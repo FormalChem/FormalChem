@@ -1,3 +1,5 @@
+import Chemlib.QuantumChemistry.AngularMomentum
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Sort
@@ -251,5 +253,117 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) {i : ℕ} (hi : i < 126) 
     have hd : slot (i + 1) - slot i ≤ 24 := by omega
     have hd' : ((slot (i + 1) - slot i : ℤ) : ℝ) ≤ 24 := by exact_mod_cast hd
     simpa [mul_comm] using (mul_le_mul_of_nonneg_right hd' m.scale_pos.le).trans_lt m.small_lt
+
+/-- Spatial oscillator states before assigning a spin projection. -/
+def oscillatorTriples (N : ℕ) : Finset (ℕ × ℕ × ℕ) :=
+  let r := range (N + 1)
+  (r ×ˢ r ×ˢ r).filter fun p => p.1 + p.2.1 + p.2.2 = N
+
+/-- Group triples by k = ny + nz, then choose ny between zero and k. -/
+theorem oscillatorCapacity_eq_two_mul_triples (N : ℕ) :
+    oscillatorCapacity N = 2 * (oscillatorTriples N).card := by
+  let choices : Finset (Σ _ : ℕ, ℕ) := (range (N + 1)).sigma fun k => range (k + 1)
+  have hc : choices.card = (oscillatorTriples N).card := by
+    refine card_bij (fun p _ => (N - p.1, p.2, p.1 - p.2)) ?_ ?_ ?_
+    · rintro ⟨k, y⟩ h
+      simp [choices, oscillatorTriples] at h ⊢
+      omega
+    · rintro ⟨k, y⟩ h ⟨m, z⟩ h' he
+      simp [choices] at h h' he
+      have : k = m := by omega
+      subst m
+      rw [he.2.1]
+    · rintro ⟨x, y, z⟩ h
+      simp [oscillatorTriples] at h
+      refine ⟨⟨y + z, y⟩, ?_, ?_⟩ <;> simp [choices] <;> omega
+  rw [← hc]
+  simp [choices, card_sigma, mul_sum, oscillatorCapacity]
+
+theorem oscillatorTriples_card (N : ℕ) :
+    (oscillatorTriples N).card = (N + 1) * (N + 2) / 2 := by
+  rw [← oscillator_degeneracy, oscillatorCapacity_eq_two_mul_triples]
+  omega
+
+/-! The algebra determines the angular factors conditional on the Casimir
+eigenstates. The radial potential, Woods–Saxon parameters and the coefficients
+used in the modified oscillator ordering are independent phenomenological inputs. -/
+
+noncomputable section
+open Chemlib.QuantumChemistry.AngularMomentum Module
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+variable (L S : Fin 3 → End ℂ V)
+
+/-- Cartesian components in x, y, z order. -/
+def totalAngularMomentum (i : Fin 3) : End ℂ V := L i + S i
+
+def spinOrbitOp : End ℂ V := L 0 * S 0 + L 1 * S 1 + L 2 * S 2
+
+variable (comm : ∀ i j, L i * S j = S j * L i)
+include comm
+
+theorem totalAngularMomentum_cartesian (hl : Cartesian (L 0) (L 1) (L 2))
+    (hs : Cartesian (S 0) (S 1) (S 2)) :
+    Cartesian (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
+      (totalAngularMomentum L S 2) := by
+  have cross (i j : Fin 3) : ⁅L i, S j⁆ = 0 := by rw [Ring.lie_def, comm, sub_self]
+  have rev (i j : Fin 3) : ⁅S i, L j⁆ = 0 := by rw [Ring.lie_def, comm, sub_self]
+  constructor <;> simp only [totalAngularMomentum, add_lie, lie_add, cross, rev,
+    add_zero, zero_add, hl.xy, hl.yz, hl.zx, hs.xy, hs.yz, hs.zx, smul_add]
+
+theorem two_mul_spinOrbitOp_eq_casimir_diff :
+    2 * spinOrbitOp L S =
+      casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
+        (totalAngularMomentum L S 2) - casimir (L 0) (L 1) (L 2) -
+        casimir (S 0) (S 1) (S 2) := by
+  simp only [spinOrbitOp, totalAngularMomentum, casimir, sq, two_mul, add_mul, mul_add, comm]
+  abel
+
+variable (v : V) (l : ℕ)
+    (hl : casimir (L 0) (L 1) (L 2) v = ((l : ℂ) * (l + 1)) • v)
+    (hs : casimir (S 0) (S 1) (S 2) v = (3 / 4 : ℂ) • v)
+include hl hs
+
+theorem spinOrbitOp_eigenvalue (j : ℝ)
+    (hj : casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
+      (totalAngularMomentum L S 2) v = ((j : ℂ) * (j + 1)) • v) :
+    spinOrbitOp L S v = (spinOrbit l j : ℂ) • v := by
+  have h := congrArg (fun A : End ℂ V => A v)
+    (two_mul_spinOrbitOp_eq_casimir_diff L S comm)
+  simp only [two_mul, LinearMap.add_apply, LinearMap.sub_apply, hj, hl, hs,
+    ← sub_smul] at h
+  rw [← two_smul ℂ] at h
+  apply (smul_right_injective V (by norm_num : (2 : ℂ) ≠ 0))
+  dsimp only
+  rw [h, smul_smul]
+  congr 1
+  unfold spinOrbit
+  push_cast
+  ring
+
+theorem spinOrbitOp_eigenvalue_aligned
+    (hj : casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
+      (totalAngularMomentum L S 2) v =
+      (((l : ℂ) + 1 / 2) * (l + 1 / 2 + 1)) • v) :
+    spinOrbitOp L S v = ((l : ℂ) / 2) • v := by
+  have h := spinOrbitOp_eigenvalue L S comm v l hl hs (l + 1 / 2) (by push_cast; exact hj)
+  rw [aligned_eigenvalue] at h
+  push_cast at h
+  exact h
+
+theorem spinOrbitOp_eigenvalue_opposed (hpos : 0 < l)
+    (hj : casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
+      (totalAngularMomentum L S 2) v =
+      (((l : ℂ) - 1 / 2) * (l - 1 / 2 + 1)) • v) :
+    spinOrbitOp L S v = (-((l : ℂ) + 1) / 2) • v := by
+  have h := spinOrbitOp_eigenvalue L S comm v l hl hs (l - 1 / 2) (by push_cast; exact hj)
+  have he : spinOrbit l (l - 1 / 2) = -((l : ℝ) + 1) / 2 := by
+    linarith [spinOrbit_splitting l hpos, aligned_eigenvalue l]
+  rw [he] at h
+  push_cast at h
+  exact h
+
+end
 
 end FormalChem.NuclearAndRadiochemistry.NuclearShellModel

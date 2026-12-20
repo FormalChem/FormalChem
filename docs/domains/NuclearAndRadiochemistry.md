@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:NuclearAndRadiochemistry:begin -->
-17 proved entries; 265 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
+17 proved entries; 283 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
 <!-- generated:domain-summary:NuclearAndRadiochemistry:end -->
 
 <!-- generated:domain-table:NuclearAndRadiochemistry:begin -->
@@ -21,10 +21,10 @@
 | `M4-W14-IsochronDating` | `FormalChem/NuclearAndRadiochemistry/IsochronDating.lean` | 16 | 0 | Isochron dating and age extraction from isotope ratios |
 | `M4-W14-DecayHeat` | `FormalChem/NuclearAndRadiochemistry/DecayHeat.lean` | 16 | 0 | Decay heat after shutdown and the Way-Wigner approximation |
 | `M4-W14-FissionProductYields` | `FormalChem/NuclearAndRadiochemistry/FissionProductYields.lean` | 15 | 0 | Fission product yields: normalisation and mass distribution |
-| `M4-W15-BetheWeizsackerMassFormula` | `FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean` | 15 | 0 | The Bethe-Weizsacker semi-empirical mass formula and beta stability |
+| `M4-W15-BetheWeizsackerMassFormula` | `FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean` | 26 | 0 | The Bethe-Weizsacker semi-empirical mass formula and beta stability |
 | `M4-W18-AlphaDecayGamowTheory` | `FormalChem/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean` | 15 | 0 | Alpha decay and the Gamow tunnelling theory |
 | `M4-W18-DeuteronBoundState` | `FormalChem/NuclearAndRadiochemistry/DeuteronBoundState.lean` | 16 | 0 | The deuteron as a square-well bound state |
-| `M4-W18-NuclearShellModel` | `FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean` | 15 | 0 | Nuclear shell model and the magic numbers |
+| `M4-W18-NuclearShellModel` | `FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean` | 22 | 0 | Nuclear shell model and the magic numbers |
 | `M4-W18-MossbauerRecoilFreeFraction` | `FormalChem/NuclearAndRadiochemistry/MossbauerRecoilFreeFraction.lean` | 15 | 0 | Recoil energy and the Mossbauer recoilless fraction |
 <!-- generated:domain-table:NuclearAndRadiochemistry:end -->
 

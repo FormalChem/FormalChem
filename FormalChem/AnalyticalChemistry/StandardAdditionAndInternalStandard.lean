@@ -1,3 +1,4 @@
+import Mathlib.Probability.Moments.Variance
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -119,6 +120,110 @@ theorem ratio_recovers_amount (hg : g ≠ 0) (ha : rA ≠ 0) (hi : rIS ≠ 0) (h
     (channelSignal g rA a / channelSignal g rIS s) * s / (rA / rIS) = a := by
   rw [signal_ratio_response_factor g rA rIS a s hg]
   field_simp
+
+section Regression
+
+variable {ι : Type*} [Fintype ι]
+
+def sampleMean (x : ι → ℝ) : ℝ :=
+  (∑ i, x i) / Fintype.card ι
+
+def centeredSum (x y : ι → ℝ) : ℝ :=
+  ∑ i, (x i - sampleMean x) * (y i - sampleMean y)
+
+def olsSlope (x y : ι → ℝ) : ℝ :=
+  centeredSum x y / centeredSum x x
+
+/-- Added amount where the fitted line crosses the blank level. -/
+def olsXIntercept (x y : ι → ℝ) (blank : ℝ) : ℝ :=
+  -(sampleMean y - blank - olsSlope x y * sampleMean x) / olsSlope x y
+
+variable [Nonempty ι] (x : ι → ℝ)
+
+private theorem mean_additionSignal :
+    sampleMean (fun i => additionSignal α k b native (x i)) =
+      additionSignal α k b native (sampleMean x) := by
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  simp only [sampleMean, additionSignal, Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  field_simp
+
+theorem ols_slope_recovers_sensitivity (hx : 0 < centeredSum x x) :
+    olsSlope x (fun i => additionSignal α k b native (x i)) = α * k := by
+  rw [olsSlope, div_eq_iff hx.ne']
+  unfold centeredSum
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [mean_additionSignal]
+  unfold additionSignal
+  ring
+
+theorem ols_intercept_recovers_amount (hx : 0 < centeredSum x x) (hm : α * k ≠ 0) :
+    -olsXIntercept x (fun i => additionSignal α k b native (x i)) b = native := by
+  rw [olsXIntercept, ols_slope_recovers_sensitivity α k b native x hx,
+    mean_additionSignal, ← neg_div, neg_neg, div_eq_iff hm]
+  unfold additionSignal
+  ring
+
+end Regression
+
+open MeasureTheory ProbabilityTheory
+
+variable {Ω : Type*}
+
+def standardAdditionEstimator (ε : Ω → ℝ) (ω : Ω) : ℝ :=
+  (additionSignal α k b native 0 + ε ω - b) / (α * k)
+
+private theorem estimator_decomposition (ε : Ω → ℝ) (hm : α * k ≠ 0) :
+    standardAdditionEstimator α k b native ε =
+      fun ω => native + (α * k)⁻¹ * ε ω := by
+  funext ω
+  simp only [standardAdditionEstimator, additionSignal, add_zero, add_right_comm _ b (ε ω),
+    add_sub_cancel_right, add_div, mul_div_cancel_left₀ _ hm]
+  rw [div_eq_inv_mul]
+
+section Noise
+
+variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {ε : Ω → ℝ}
+
+theorem standardAddition_estimator_unbiased (hm : α * k ≠ 0) (hε : MemLp ε 2 P)
+    (hmean : ∫ ω, ε ω ∂P = 0) :
+    ∫ ω, standardAdditionEstimator α k b native ε ω ∂P = native := by
+  rw [estimator_decomposition α k b native ε hm,
+    integral_add (integrable_const _) ((hε.integrable (by norm_num)).const_mul _),
+    integral_const_mul, hmean]
+  simp
+
+theorem standardAddition_estimator_variance (hm : α * k ≠ 0) (hε : MemLp ε 2 P)
+    {σ : ℝ} (hv : variance ε P = σ ^ 2) :
+    variance (standardAdditionEstimator α k b native ε) P = σ ^ 2 / (α * k) ^ 2 := by
+  rw [estimator_decomposition α k b native ε hm,
+    variance_const_add (hε.aestronglyMeasurable.const_mul _), variance_const_mul, hv,
+    inv_pow, div_eq_inv_mul]
+
+end Noise
+
+variable (G : Ω → ℝ)
+
+theorem internalStandard_randomGain_invariance (hG : ∀ ω, 0 < G ω) (ω : Ω) :
+    channelSignal (G ω) rA a / channelSignal (G ω) rIS s = (rA * a) / (rIS * s) :=
+  signal_ratio_cancel (G ω) rA rIS a s (hG ω).ne'
+
+def internalStandardEstimator (ω : Ω) : ℝ :=
+  (channelSignal (G ω) rA a / channelSignal (G ω) rIS s) * s / (rA / rIS)
+
+theorem internalStandard_estimator_exact (hG : ∀ ω, 0 < G ω)
+    (ha : rA ≠ 0) (hi : rIS ≠ 0) (hs : s ≠ 0) :
+    internalStandardEstimator rA rIS a s G = fun _ => a :=
+  funext fun ω => ratio_recovers_amount (G ω) rA rIS a s (hG ω).ne' ha hi hs
+
+theorem internalStandard_estimator_variance_zero [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (hG : ∀ ω, 0 < G ω) (ha : rA ≠ 0) (hi : rIS ≠ 0) (hs : s ≠ 0) :
+    variance (internalStandardEstimator rA rIS a s G) P = 0 := by
+  rw [internalStandard_estimator_exact rA rIS a s G hG ha hi hs,
+    variance_eq_integral aemeasurable_const]
+  simp
 
 end
 

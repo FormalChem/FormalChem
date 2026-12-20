@@ -570,6 +570,14 @@ entries:
     - FormalChem.OrganicAndInorganic.CoordinationChemistry.eighteen_electron
     - FormalChem.OrganicAndInorganic.CoordinationChemistry.no_eighteen_of_odd
     - FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_exists_iff
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.octCrystalField_trace
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.tetCrystalField_trace
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.octahedral_levels_unique
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.tetrahedral_levels_unique
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_half_iff
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_strictMono
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_tendsto_lowT
+    - FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_tendsto_highT
 - id: M4-W1-SolubilityProductPrecipitation
   title: Solubility product equilibria, general common-ion convexity and selective precipitation criteria
   domain: AnalyticalChemistry
@@ -1006,6 +1014,13 @@ entries:
     - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.linearRange_eq_interval
     - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.linearRange_foldSpan
     - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.modelAssumptions_nonempty
+    - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussianBlank_falsePositive_eq
+    - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussianBlank_falsePositive_strictAnti
+    - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussian_detectionPower_at_criticalLimit
+    - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors
+    - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.chebyshev_blank_exceedance_bound
+    - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_replicateMean_strictAnti
+    - FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_replicateMean_tendsto_zero
 - id: M4-W6-KineticMethodsOfAnalysis
   title: 'Kinetic methods of analysis: initial-rate and fixed-time determinations'
   domain: AnalyticalChemistry
@@ -1608,6 +1623,13 @@ entries:
     - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_response_factor
     - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_linear
     - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ratio_recovers_amount
+    - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ols_slope_recovers_sensitivity
+    - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ols_intercept_recovers_amount
+    - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.standardAddition_estimator_unbiased
+    - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.standardAddition_estimator_variance
+    - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.internalStandard_randomGain_invariance
+    - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.internalStandard_estimator_exact
+    - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.internalStandard_estimator_variance_zero
 - id: M4-W10-WeightedCalibrationRegression
   title: Weighted least squares for heteroscedastic calibration
   domain: AnalyticalChemistry
@@ -3754,6 +3776,17 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.specificBinding_strictAnti_above_peak
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.specificBinding_unique_peak
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fusion_fission_binding_trends
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.sphere_volume
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.sphere_area
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.surface_energy
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.enclosed_charge_deriv
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.sphere_coulomb_integral
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.nuclear_coulomb_energy
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_strict_min
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_stationary
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_second_deriv
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermi_quadratic_term
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.liquidDrop_smoothBinding_eq
 - id: M4-W15-HundsRulesTermSymbols
   title: Hund's rules and term symbols from microstate counting
   domain: OrganicAndInorganic
@@ -4932,6 +4965,13 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.first_excitation_gap
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.closed_shell_signatures
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.model_exists
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.totalAngularMomentum_cartesian
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.two_mul_spinOrbitOp_eq_casimir_diff
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue_aligned
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue_opposed
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorTriples_card
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorCapacity_eq_two_mul_triples
 - id: M4-W18-MossbauerRecoilFreeFraction
   title: Recoil energy and the Mossbauer recoilless fraction
   domain: NuclearAndRadiochemistry

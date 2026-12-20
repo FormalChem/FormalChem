@@ -1,3 +1,5 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Finset.Basic
@@ -149,5 +151,106 @@ theorem eighteen_electron (n L : ℕ) (hn : n ≤ 10) :
 
 theorem no_eighteen_of_odd (n L : ℕ) (hodd : n % 2 = 1) : n + 2 * L ≠ 18 := by
   omega
+
+/-! The trace fixes the energy origin. Given the multiplicities, only the
+relative level coefficients follow from symmetry and the prescribed gap.
+The gaps Δ and Δt and the pairing energy P remain empirical inputs. -/
+
+def octCrystalField (Δ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+  Matrix.diagonal fun i => if i.val < 3 then -(2 / 5) * Δ else (3 / 5) * Δ
+
+def tetCrystalField (Δt : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+  Matrix.diagonal fun i => if i.val < 2 then -(3 / 5) * Δt else (2 / 5) * Δt
+
+theorem octCrystalField_trace (Δ : ℝ) : (octCrystalField Δ).trace = 0 := by
+  rw [octCrystalField, Matrix.trace_diagonal]
+  norm_num [Fin.sum_univ_succ]
+  ring
+
+theorem tetCrystalField_trace (Δt : ℝ) : (tetCrystalField Δt).trace = 0 := by
+  rw [tetCrystalField, Matrix.trace_diagonal]
+  norm_num [Fin.sum_univ_succ]
+  ring
+
+theorem octahedral_levels_unique {a b Δ : ℝ} (h : 3 * a + 2 * b = 0) (gap : b - a = Δ) :
+    a = -(2 / 5) * Δ ∧ b = (3 / 5) * Δ := by
+  constructor <;> linarith
+
+theorem tetrahedral_levels_unique {a b Δt : ℝ} (h : 2 * a + 3 * b = 0) (gap : b - a = Δt) :
+    a = -(3 / 5) * Δt ∧ b = (2 / 5) * Δt := by
+  constructor <;> linarith
+
+/-! For octahedral d⁴ through d⁷ one may take ELS and EHS from energyLS
+and energyHS. The two-state canonical ensemble assumes temperature-independent
+energies and degeneracies and neglects interactions between complexes. -/
+
+open Filter Topology
+
+/-- High-spin probability after dividing both Boltzmann weights by exp(−EHS/kT). -/
+def spinCrossover (ELS EHS gLS gHS k T : ℝ) : ℝ :=
+  gHS / (gLS * Real.exp ((EHS - ELS) / k / T) + gHS)
+
+/-- Helmholtz free energy of the high-spin manifold relative to the low-spin one. -/
+def spinFreeEnergyDiff (ELS EHS gLS gHS k T : ℝ) : ℝ :=
+  (EHS - ELS) - k * T * Real.log (gHS / gLS)
+
+variable {ELS EHS gLS gHS k T : ℝ}
+
+theorem spinCrossover_half_iff (hg : 0 < gLS) (hd : gLS < gHS) (hk : 0 < k)
+    (ht : 0 < T) :
+    (spinCrossover ELS EHS gLS gHS k T = 1 / 2 ↔
+      spinFreeEnergyDiff ELS EHS gLS gHS k T = 0) ∧
+    (spinFreeEnergyDiff ELS EHS gLS gHS k T = 0 ↔
+      T = (EHS - ELS) / (k * Real.log (gHS / gLS))) := by
+  have hh := hg.trans hd
+  have hr : 1 < gHS / gLS := (one_lt_div hg).mpr hd
+  have hp := Real.log_pos hr
+  unfold spinFreeEnergyDiff
+  constructor
+  · unfold spinCrossover
+    rw [div_eq_div_iff (by positivity) (by norm_num : (2 : ℝ) ≠ 0)]
+    calc
+      _ ↔ Real.exp ((EHS - ELS) / k / T) = gHS / gLS := by
+        rw [eq_div_iff hg.ne']
+        constructor <;> intro h <;> linarith
+      _ ↔ (EHS - ELS) / k / T = Real.log (gHS / gLS) := by
+        conv_rhs => rw [← Real.exp_injective.eq_iff, Real.exp_log (zero_lt_one.trans hr)]
+      _ ↔ _ := by
+        rw [div_eq_iff ht.ne', div_eq_iff hk.ne']
+        constructor <;> intro h <;> linarith
+  · rw [eq_div_iff (mul_pos hk hp).ne']
+    constructor <;> intro h <;> linarith
+
+theorem spinCrossover_strictMono (he : ELS < EHS) (hg : 0 < gLS)
+    (hd : gLS < gHS) (hk : 0 < k) :
+    StrictMonoOn (spinCrossover ELS EHS gLS gHS k) (Set.Ioi 0) := by
+  intro x hx y hy hxy
+  have hh := hg.trans hd
+  unfold spinCrossover
+  apply div_lt_div_of_pos_left hh (by positivity)
+  exact add_lt_add_left (mul_lt_mul_of_pos_left
+    (Real.exp_lt_exp.mpr (div_lt_div_of_pos_left (div_pos (sub_pos.mpr he) hk) hx hxy)) hg) _
+
+theorem spinCrossover_tendsto_lowT (he : ELS < EHS) (hg : 0 < gLS)
+    (hk : 0 < k) (gHS : ℝ) :
+    Tendsto (spinCrossover ELS EHS gLS gHS k) (𝓝[>] 0) (𝓝 0) := by
+  have h : Tendsto (fun T : ℝ => (EHS - ELS) / k / T) (𝓝[>] 0) atTop := by
+    simp only [div_eq_mul_inv]
+    exact tendsto_inv_nhdsGT_zero.const_mul_atTop (mul_pos (sub_pos.mpr he) (inv_pos.mpr hk))
+  exact tendsto_const_nhds.div_atTop
+    (tendsto_atTop_add_const_right _ gHS ((Real.tendsto_exp_atTop.comp h).const_mul_atTop hg))
+
+theorem spinCrossover_tendsto_highT (hg : 0 < gLS) (hd : gLS < gHS) (ELS EHS k : ℝ) :
+    Tendsto (spinCrossover ELS EHS gLS gHS k) atTop (𝓝 (gHS / (gLS + gHS))) ∧
+      1 / 2 < gHS / (gLS + gHS) := by
+  have hh := hg.trans hd
+  constructor
+  · have h : Tendsto (fun T : ℝ => (EHS - ELS) / k / T) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hden := (((Real.continuous_exp.tendsto 0).comp h).const_mul gLS).add_const gHS
+    rw [Real.exp_zero, mul_one] at hden
+    exact tendsto_const_nhds.div hden (add_pos hg hh).ne'
+  · rw [div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 2) (add_pos hg hh)]
+    linarith
 
 end FormalChem.OrganicAndInorganic.CoordinationChemistry
