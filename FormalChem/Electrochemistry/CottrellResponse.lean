@@ -1,5 +1,5 @@
 import Chemlib.Electrochemistry.LimitingCurrent
-import FormalChem.EnvironmentalAndGeochemistry.ContaminantTransport
+import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -31,7 +31,7 @@ namespace FormalChem.Electrochemistry.CottrellResponse
 open Chemlib.Electrochemistry
 open Filter Real Set MeasureTheory
 open scoped Topology
-open FormalChem.EnvironmentalAndGeochemistry.ContaminantTransport
+open Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
   (erfc erfc_zero erfc_hasDerivAt erfc_tendsto_atTop)
 
 noncomputable section

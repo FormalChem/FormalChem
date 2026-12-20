@@ -28,7 +28,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.14.0"
+rev = "v0.15.0"
 
 # 显式同步锁定 mathlib（对应 lake-manifest.json 中 fc4f59e577feb1a4956671bc04ac18aaaf8cd842）：
 # 保持 mathlib 在 lake-manifest.json 中 inherited = false 且 rev 逐字节零漂移，

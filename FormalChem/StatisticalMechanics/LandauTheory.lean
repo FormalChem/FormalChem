@@ -1,4 +1,5 @@
-import FormalChem.StatisticalMechanics.MeanFieldMagnetization
+import Chemlib.StatisticalMechanics.MeanFieldMagnetization
+import Mathlib.Analysis.Calculus.Taylor
 
 /-!
 # Landau expansion at a continuous magnetic transition
@@ -344,6 +345,7 @@ theorem rushbrooke_scaling {a0 b c T : ℝ} (f0 : ℝ) (ha : 0 < a0) (hb : 0 < b
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
 
+open Chemlib.StatisticalMechanics
 open MeanFieldMagnetization
 
 /-- Temperature-dependent quadratic and quartic coefficients of the Weiss Taylor polynomial. -/

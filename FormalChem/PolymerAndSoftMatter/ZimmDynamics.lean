@@ -1,5 +1,5 @@
 import Chemlib.Foundations.Premises
-import FormalChem.PolymerAndSoftMatter.RouseDynamics
+import Chemlib.PolymerAndSoftMatter.RouseDynamics
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Data.Nat.Dist

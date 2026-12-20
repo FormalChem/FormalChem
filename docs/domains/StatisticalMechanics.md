@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:StatisticalMechanics:begin -->
-22 proved entries; 572 kernel-verified theorems in the `StatisticalMechanics` namespace.
+21 proved entries; 541 kernel-verified theorems in the `StatisticalMechanics` namespace.
 <!-- generated:domain-summary:StatisticalMechanics:end -->
 
 <!-- generated:domain-table:StatisticalMechanics:begin -->
@@ -20,7 +20,6 @@
 | `M5-W23-EnsembleEquivalence` | `FormalChem/StatisticalMechanics/EnsembleEquivalence.lean` | 32 | 0 | Equivalence of microcanonical and canonical ensembles |
 | `M5-W23-FreeEnergyPerturbation` | `FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean` | 19 | 0 | Free energy perturbation and thermodynamic integration |
 | `M5-W25-FermiGas` | `FormalChem/StatisticalMechanics/FermiGas.lean` | 31 | 0 | Ideal Fermi gas, Fermi energy and Sommerfeld heat capacity |
-| `M5-W26-MeanFieldMagnetization` | `FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean` | 31 | 0 | Mean-field magnetization, critical temperature and susceptibility divergence |
 | `M5-W27-DebyeModel` | `FormalChem/StatisticalMechanics/DebyeModel.lean` | 19 | 0 | Debye model, phonon density of states and the low-temperature T-cubed law |
 | `M5-W27-TransferMatrix` | `FormalChem/StatisticalMechanics/TransferMatrix.lean` | 21 | 0 | Transfer matrix method and the Perron-Frobenius free energy density |
 | `M5-W28-KuboLinearResponse` | `FormalChem/StatisticalMechanics/KuboLinearResponse.lean` | 33 | 0 | Kubo linear response and equilibrium correlation functions |

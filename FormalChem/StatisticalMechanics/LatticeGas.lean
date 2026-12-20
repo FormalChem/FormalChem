@@ -1,4 +1,4 @@
-import FormalChem.StatisticalMechanics.MeanFieldMagnetization
+import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
@@ -30,7 +30,7 @@ noncomputable section
 open Filter Set Topology Real
 open scoped ContDiff
 open Chemlib.StatisticalMechanics.BoltzmannGibbs
-open MeanFieldMagnetization
+open Chemlib.StatisticalMechanics.MeanFieldMagnetization
 open Chemlib.SurfaceAndCatalysis
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
