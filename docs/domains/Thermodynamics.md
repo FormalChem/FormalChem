@@ -3,13 +3,12 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-21 proved entries; 433 kernel-verified theorems in the `Thermodynamics` namespace.
+20 proved entries; 426 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M2-ThermoBridge` | `FormalChem/Thermodynamics/StoichiometryBridge.lean` | 7 | 0 | Internal, reservoir and electron-exchange blocks connected to `Foundations.Stoichiometry`; block-flux identities, full-system element conservation, closed-system reduction |
 | `M2-LiebYngvason` | `FormalChem/Thermodynamics/LiebYngvason.lean` | 18 | 0 | Manifold-free Lieb–Yngvason adiabatic order and scaling for one system and its finite positively scaled products; existence, additivity, extensivity and affine uniqueness of entropy (Lieb–Yngvason §II, Theorem 2.2) |
 | `M4-W5-ClausiusInequality` | `FormalChem/Thermodynamics/ClausiusInequality.lean` | 16 | 0 | Clausius inequality and entropy increase in isolated systems |
 | `M4-W6-FirstLawCycle` | `FormalChem/Thermodynamics/FirstLawCycle.lean` | 16 | 0 | First law, cyclic processes and path independence of internal energy |

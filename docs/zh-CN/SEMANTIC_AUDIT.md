@@ -12,7 +12,7 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`0cc51442b8316e711a21845aa93cac08771aacf5`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`51fbf53afa129ee06636a14ca5d40d80628e4437`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
@@ -28,29 +28,29 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`chemlib@v0.10.0` 升级、`PathwayThermodynamicFeasibility` 导入清理晋升与 `DrudeConductivity` 传递指纹刷新**（评估锚点 **`0cc51442b8316e711a21845aa93cac08771aacf5`**，承接 [`SA-MIGRATION-v05`](#sa-migration-v05)、[`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v090`、[`SA-MIGRATION-CHEMLIB-v0100`](#sa-migration-chemlib-v0100)（`0cc51442`），以及 `0cc51442` 处覆盖 `M4-W16-PathwayThermodynamicFeasibility` 与 `M5-W27-DrudeConductivity` 的 2 条独立双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **386** 条活跃 `core_library` `proved` 条目、覆盖 **7,934** 条已登记声明（**386 / 386 = 100.0%** 已审并通过：**158** 条 `verified_faithful` + **228** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条 `v0.5.0` 迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）、**1** 条 `v0.9.0` 整模块晋升记录（`M5-W19-GaussianChainSpring`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
+在 **`chemlib@v0.11.0` 升级与三项上游整模块晋升（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`）**（评估锚点 **`51fbf53afa129ee06636a14ca5d40d80628e4437`**，承接 [`SA-MIGRATION-v05`](#sa-migration-v05)、[`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0100`、[`SA-MIGRATION-CHEMLIB-v0110`](#sa-migration-chemlib-v0110)（`51fbf53a`），以及 `51fbf53a` 处覆盖 3 个下游导入方的独立双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **383** 条活跃 `core_library` `proved` 条目、覆盖 **7,909** 条已登记声明（**383 / 383 = 100.0%** 已审并通过：**155** 条 `verified_faithful` + **228** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条 `v0.5.0` 迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）、**1** 条 `v0.9.0` 晋升记录（`M5-W19-GaussianChainSpring`）、**3** 条 `v0.11.0` 晋升记录（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`0cc51442b8316e711a21845aa93cac08771aacf5`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`51fbf53afa129ee06636a14ca5d40d80628e4437`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
-| 本仓 `proved` 目录分母 | **386** | 100.0% | 386 条 `core_library`（`FormalChem/*`，共 7,934 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`0cc51442b8316e711a21845aa93cac08771aacf5` 未失效） | **386** | **100.0%** | **386** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
-| 已审留仓条目覆盖已登记声明总数（386 个不同条目） | **7,934** | **100.0%** | 7,934 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **386** | 占已审 **100.0%**（占本仓 100.0%） | **158** 条 `verified_faithful` + **228** 条 `verified_with_caveats`（**71** 条活跃 Schema v2 记录） |
+| 本仓 `proved` 目录分母 | **383** | 100.0% | 383 条 `core_library`（`FormalChem/*`，共 7,909 条已登记声明） |
+| 本仓 `proved` 已审条目（留仓活跃，`51fbf53afa129ee06636a14ca5d40d80628e4437` 未失效） | **383** | **100.0%** | **383** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
+| 已审留仓条目覆盖已登记声明总数（383 个不同条目） | **7,909** | **100.0%** | 7,909 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **383** | 占已审 **100.0%**（占本仓 100.0%） | **155** 条 `verified_faithful` + **228** 条 `verified_with_caveats`（**72** 条活跃 Schema v2 记录） |
 | `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | 本仓 `FormalChem/FormalChem` 共 **0** 条 |
-| `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 386 个 `core_library` 模块均为 **0** 条剩余待审 |
+| `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 383 个 `core_library` 模块均为 **0** 条剩余待审 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,934 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0100` 上游锁定与整模块晋升密码学绑定、锚定 `0cc51442` 的 `PathwayThermodynamicFeasibility` 与 `DrudeConductivity` 异构双盲复审，以及批量 `map₁` 内核审计） |
-| 迁出 / 晋升至上游 `FormalChem/chemlib` | **128** | **100.0%** 通过 | `v0.5.0` 拆仓 **127** 条（**126** 条目录 + `SA-INFRA-Premises-v2`）+ `v0.9.0` 首次整模块晋升 **1** 条（`M5-W19-GaussianChainSpring`，18 条声明）；上游 `chemlib@v0.10.0` 现含 152 模块 / 142 条目录 / 2,799 条声明，不重复计入本仓分子分母 |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,909 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0110` 上游锁定与整模块晋升密码学绑定、锚定 `51fbf53a` 的 3 条导入方异构双盲复审，以及批量 `map₁` 内核审计） |
+| 迁出 / 晋升至上游 `FormalChem/chemlib` | **131** | **100.0%** 通过 | `v0.5.0` 拆仓 **127** 条（**126** 条目录 + `SA-INFRA-Premises-v2`）+ `v0.9.0` 晋升 **1** 条（`M5-W19-GaussianChainSpring`，18 条声明）+ `v0.11.0` 晋升 **3** 条（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`，25 条声明）；上游 `chemlib@v0.11.0` 现含 169 模块 / 153 条目录 / 2,922 条声明，不重复计入本仓分子分母 |
 | 迁出至伴随仓 `FormalChem/FormalChem-Research` | **23** | **100.0%** 通过 | **23** 条已审计研究记录（共迁出 **31** 条研究条目，含 **8** 条未审 `statement_audited`），于 `SA-MIGRATION-RESEARCH-v1` 冻结 |
-| `superseded`（原样保留历史替代记录） | **389** | — | `chemlib@v0.10.0` 之前全部 931 块 YAML 逐字节原样保留 |
-| 登记簿累计追加 YAML 块总数 | **934** | — | 931 块历史记录 + `SA-MIGRATION-CHEMLIB-v0100`（第 932 块）+ 2 块 `0cc51442` schema v2 独立双盲记录（第 933–934 块） |
+| `superseded`（原样保留历史替代记录） | **392** | — | `chemlib@v0.11.0` 之前全部 934 块 YAML 逐字节原样保留 |
+| 登记簿累计追加 YAML 块总数 | **938** | — | 934 块历史记录 + `SA-MIGRATION-CHEMLIB-v0110`（第 935 块）+ 3 块 `51fbf53a` schema v2 独立双盲记录（第 936–938 块） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`0cc51442b8316e711a21845aa93cac08771aacf5`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`51fbf53afa129ee06636a14ca5d40d80628e4437`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library`（`FormalChem/*`） | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | 158 | 228 | 0 | **100.0%**（386/386） |
-| **合计（`FormalChem/FormalChem` `proved`）** | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | **158** | **228** | **0** | **100.0%**（386/386） |
+| `core_library`（`FormalChem/*`） | **383 / 383** | **100.0%** | **7,909 / 7,909** | **100.0%** | 155 | 228 | 0 | **100.0%**（383/383） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **383 / 383** | **100.0%** | **7,909 / 7,909** | **100.0%** | **155** | **228** | **0** | **100.0%**（383/383） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -58828,4 +58828,332 @@ audited_declarations:
 - FormalChem.MaterialsAndSolidState.DrudeConductivity.reflectivity_above_plasma
 - FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_relation
 - FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_heat_equation
+```
+
+## `SA-MIGRATION-CHEMLIB-v0110`
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v0110
+audit_kind: migration
+migration_commit: 51fbf53afa129ee06636a14ca5d40d80628e4437
+source_commit: fbca3651a76ac7bb8c31e5304194419186f4ea3a
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.10.0
+upstream_from_commit: 7f8ee8e299322b518db4e7ee9d30ec3e5bf814f8
+upstream_to_rev: v0.11.0
+upstream_to_tag_sha: aa67b3cadd6b4cb5be6a872b1788c5fec963ce70
+upstream_to_commit: b9e422c8e6bd1a01514192a700555ac3857a519e
+manifest_before_sha256: 6ae117d6f923ad359e8a7786dfb1d7fb4121d1f943836be4b9be7c25290d8677
+manifest_after_sha256: ec32436331d75d8cf2f7a68b431de03b237766622a534dd9d3f923a7e4fe1c12
+statement_fingerprints_before_sha256: f248a508b0989b5049ab69272c111957b039d6c0c464b701019d32fc868f66bb
+statement_fingerprints_after_sha256: 0967a84b9f42dee5b772365aad4752445d64d4c923b4aeff92b30cf40cf71d54
+changed_fingerprint_declarations:
+- FormalChem.OrganicAndInorganic.HammettMicroscopic.hammett_of_electrostatic_perturbation_SI
+changed_local_files:
+  FormalChem/Composition/MicroMacroBridges.lean:
+    before_sha256: 62c0c6b4d4f84079f830f78db78c3d952b1f20730876d98dfda0b3b5cdb579c2
+    after_sha256: 9301804da8b4f4f08429457910ed810b9730dca0560dc5ce6aefaa751ed99938
+  FormalChem/Foundations/DimensionalChains.lean:
+    before_sha256: b9bcd4b5a2d77e59d9944aab03918535acca579b8d0a58df2eb6390b68803d5b
+    after_sha256: 7bae5f9d8abf2c941ba569d19b41f6873edc4d2fa0202ea8a0863fc2f4566b35
+  FormalChem/Foundations/UnitsBridge.lean:
+    before_sha256: 576d85862ea0d7b8b0e72668a52618f381e80aace4af7f16fd2b5f003df9f516
+    after_sha256: null
+  FormalChem/Kinetics/StoichiometryBridge.lean:
+    before_sha256: e5ac4c4ea9f1ecf865f038ad897d3b8afc30eaf760765e232c9655872f9d6f93
+    after_sha256: null
+  FormalChem/OrganicAndInorganic/HammettMicroscopic.lean:
+    before_sha256: 7c57f35e88924e04291ea1994ac43a3c8fc6a91f708b7249eefd0b9c4d7c1d21
+    after_sha256: 4fd0a3fd51b3c546ed2bc7f6b96e910d4ae3d250f3ff7dd6bbbd0c784345f30f
+  FormalChem/Thermodynamics/StoichiometryBridge.lean:
+    before_sha256: e18834aa0ce45de41c3e3a9d9609f2949711d3d806fa47970bd28631ef5975fd
+    after_sha256: null
+upstream_audit_sha256: d4bfe4f4293df62c59e1da4e53e59ea6c2ad289373a4bed7d8ab3bebfb2d2014
+upstream_catalog_sha256: 99cee8126f294179ef840a5e4ade47a735536d4314680e8f3f113a665723fd58
+changed_watched_upstream_files:
+  Chemlib/Electrochemistry/NernstGuards.lean:
+    before_sha256: null
+    after_sha256: 30b948f68311d7da82c4d6d7500fa9260f1ec3229d2a1d65e2e63791f4f32b6e
+  Chemlib/Foundations/All.lean:
+    before_sha256: null
+    after_sha256: e9eff1de364306f97f518184f5351d6338bbb706d5a84849bd6e62f9a6f89a02
+  Chemlib/Foundations/UnitsAdapters.lean:
+    before_sha256: null
+    after_sha256: 529d4b45b8d25d843a469ac3c7bafa60420291036ab40e78db1640a252a8e380
+  Chemlib/Foundations/UnitsBridge.lean:
+    before_sha256: null
+    after_sha256: 74a32563527704fa5a1620a9aef236dc81084d3eb8c4cde7f6f94178a4933c26
+  Chemlib/Kinetics/All.lean:
+    before_sha256: null
+    after_sha256: b5a6015b3a42b13341c3e7e4f175fb270ba263fedf1bf15beb697ce0807efed8
+  Chemlib/Kinetics/OpenStoichiometryBridge.lean:
+    before_sha256: null
+    after_sha256: 4f2d41bdf2ac0d14870e224f1f98fe54a8857c700b16b84280a72fc8838bafef
+  Chemlib/Kinetics/StoichiometryBridge.lean:
+    before_sha256: null
+    after_sha256: 7e3ba1ecb856ee0b824e45b786bc06cd36a875f1a0c8523597e30d9029eb587b
+  Chemlib/Meta/Automation.lean:
+    before_sha256: c8861150ccd62814d8400dfadfe90a852d81cf05d0dcc6a135c1e2aeaa5f872d
+    after_sha256: dc040a47eff27cee3a896b4720703877dbb3937f29169d8e03fc91b2dfdaf069
+  Chemlib/Meta/Tactics.lean:
+    before_sha256: null
+    after_sha256: f077d9f35b48eb41e0a5525a41745f69e5ff31b412fe08bf4ea99a591cd39203
+  Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean:
+    before_sha256: d461250d98ca966d1b1feb00e04389a81ce6e29651c3f19870f3d2df8dcd6a8b
+    after_sha256: 238b526d9f6d107352f66194c0c2cc671452431ad7fd2ac1b8ded38fb5418d5c
+  Chemlib/QuantumChemistry/All.lean:
+    before_sha256: null
+    after_sha256: bcec8992d7072d0788f102a18c81e295608a82273e8f0180e36bc61e18f769df
+  Chemlib/QuantumChemistry/ElectronicStructureCore.lean:
+    before_sha256: null
+    after_sha256: 415376a28b7bc3ab3fcba4e042236ee0f6733e4e388866f001529002b824a7e1
+  Chemlib/SpectroscopyAndPhotochemistry/DipoleSelection.lean:
+    before_sha256: null
+    after_sha256: 154d4339e335d76c8a5a71528ef0b0612ba37f9952fda1e22d1eb8a82bbbe186
+  Chemlib/StatisticalMechanics/All.lean:
+    before_sha256: null
+    after_sha256: ffb7aabd92b1962b855ac1795af35ed58b39206f3ebae69123d12029ef5d9cef
+  Chemlib/StatisticalMechanics/EnsembleBridge.lean:
+    before_sha256: null
+    after_sha256: d3dfd2107ad854ce96f5300cae33e3d798d7ce6460c5577b40f94ba4f1cb076c
+  Chemlib/StatisticalMechanics/EnsembleCore.lean:
+    before_sha256: daac0b6520b37245a48851e33c3319ef0e9fdf66d13c2bdded177e24cc9da95c
+    after_sha256: d55a342a58d74bd2989b18fb289a7a289b1985ea47676ecc091c7820db9d3fa5
+  Chemlib/Structure/All.lean:
+    before_sha256: null
+    after_sha256: 864e4cbcd27767b88a418a1e5bfac7bd062c4ca5de8000c0dd75d0af8ca039a6
+  Chemlib/Structure/MolecularCore.lean:
+    before_sha256: null
+    after_sha256: c5a1773481947c7cbfc428c10e6d9da72f45226a82ca27ea46975ddd9baa55af
+  Chemlib/Thermodynamics/All.lean:
+    before_sha256: null
+    after_sha256: b0c86c63ffb0d43c98e552d1f8f4f0a4bb1cddaf1661fdd10a2fcffe4ba49ffd
+  Chemlib/Thermodynamics/StoichiometryBridge.lean:
+    before_sha256: null
+    after_sha256: a58d7604865bfc03893200bf5d572da5b90c71f9bee98070f2b95e4a6d3581c3
+promoted_entries:
+  M2-KineticsBridge:
+    from_module: FormalChem/Kinetics/StoichiometryBridge.lean
+    to_module: Chemlib/Kinetics/StoichiometryBridge.lean
+    removed_declarations:
+    - FormalChem.Kinetics.StoichiometryBridge.castReal_netStoichMatrix_col_eq_rxnVec
+    - FormalChem.Kinetics.StoichiometryBridge.conservation_on_compatClass
+    - FormalChem.Kinetics.StoichiometryBridge.conservation_on_posCompatClass
+    - FormalChem.Kinetics.StoichiometryBridge.elementBalanced_conservation_on_compatClass
+    - FormalChem.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank
+    - FormalChem.Kinetics.StoichiometryBridge.rank_netStoichMatrix_eq_finrank_stoichSubspace
+    - FormalChem.Kinetics.StoichiometryBridge.stoichSubspace_netStoichMatrix_eq
+  M2-ThermoBridge:
+    from_module: FormalChem/Thermodynamics/StoichiometryBridge.lean
+    to_module: Chemlib/Thermodynamics/StoichiometryBridge.lean
+    removed_declarations:
+    - FormalChem.Thermodynamics.StoichiometryBridge.fullMatrix_internal_flux_eq_blockFlux
+    - FormalChem.Thermodynamics.StoichiometryBridge.fullMatrix_reservoir_flux_eq_blockFlux
+    - FormalChem.Thermodynamics.StoichiometryBridge.internal_conservation_of_closed_reservoir_and_electron
+    - FormalChem.Thermodynamics.StoichiometryBridge.internal_mulVec_eq_blockFlux
+    - FormalChem.Thermodynamics.StoichiometryBridge.openStoichiometry_conservation_witness
+    - FormalChem.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation
+    - FormalChem.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation_on_compatClass
+  M5-W38-UnitsBridge:
+    from_module: FormalChem/Foundations/UnitsBridge.lean
+    to_module: Chemlib/Foundations/UnitsBridge.lean
+    removed_declarations:
+    - FormalChem.Foundations.UnitsBridge.boltzmannConstantOfUnits_kB
+    - FormalChem.Foundations.UnitsBridge.faradayConstantOfUnits_F
+    - FormalChem.Foundations.UnitsBridge.faradayConstantOfUnits_eq_avogadro_mul_elementaryCharge
+    - FormalChem.Foundations.UnitsBridge.gasConstantOfUnits_R
+    - FormalChem.Foundations.UnitsBridge.gasConstantOfUnits_eq_avogadro_mul_boltzmann
+    - FormalChem.Foundations.UnitsBridge.gasConstant_dimension_sub_boltzmann
+    - FormalChem.Foundations.UnitsBridge.molarEnergy_eq_avogadro_mul_molecularEnergy
+    - FormalChem.Foundations.UnitsBridge.planckConstantOfUnits_h
+    - FormalChem.Foundations.UnitsBridge.thermalStateOfQuantity_value
+    - FormalChem.Foundations.UnitsBridge.thermalStateOf_R
+    - FormalChem.Foundations.UnitsBridge.thermalStateOf_T
+```
+
+### `SA-M5-W38-MicroMacroBridges-v3`（FormalChem/Composition/MicroMacroBridges.lean）
+
+```yaml
+record_id: SA-M5-W38-MicroMacroBridges-v3
+audit_kind: catalog_entry
+entry_id: M5-W38-MicroMacroBridges
+module: FormalChem/Composition/MicroMacroBridges.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Foundations/JensenConvexity.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Foundations/UnitsBridge.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/PolymerAndSoftMatter/FloryHuggins.lean
+- Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/SurfaceAndCatalysis/EyringTST.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Composition/MicroMacroBridges.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51fbf53afa129ee06636a14ca5d40d80628e4437
+scope: v0.11.0 chemlib UnitsBridge promotion importer re-audit (11 declarations, zero fingerprint drift)
+derived_status: current
+supersedes: SA-M5-W38-MicroMacroBridges-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- The Arrhenius-to-Boltzmann Langmuir identity assumes first-order Arrhenius adsorption and desorption, the ideal-gas chemical-potential relation mu = mu0 + (R*T)*log(p/p0), and the energy bookkeeping mu0 - eps = Ed - Ea.
+- 'Channel detailed balance is taken at the complex-energy level: detailedBalance_of_stoichiometric_energies assumes channel balance directly, detailedBalance_of_eyring_saddle specializes to Eyring rates with shared saddle energy, and detailedBalance_boltz_of_unitComplexes requires single-species unit-multiplicity complexes.'
+- The Flory-Huggins osmotic-pressure expansion uses the finite-lattice thermodynamic limit (k -> infinity) with osmoticPressure_taylor_remainder_bound restricted to 0 <= c and vBar * c < 1, and the Henry-constant standard-state shift holds in the infinite-dilution limit (phi -> 0+).
+provenance:
+  independent_of_author: true
+  review_commit: 51fbf53afa129ee06636a14ca5d40d80628e4437
+audited_declarations_count: 11
+audited_declarations:
+- FormalChem.Composition.MicroMacroBridges.langmuir_kinetic_eq_singleSite_boltzmann
+- FormalChem.Composition.MicroMacroBridges.monomial_exp_eq_exp_complexEnergy
+- FormalChem.Composition.MicroMacroBridges.detailedBalance_of_stoichiometric_energies
+- FormalChem.Composition.MicroMacroBridges.detailedBalance_of_eyring_saddle
+- FormalChem.Composition.MicroMacroBridges.detailedBalance_boltz_of_unitComplexes
+- FormalChem.Composition.MicroMacroBridges.finiteLattice_osmoticPressure_tendsto
+- FormalChem.Composition.MicroMacroBridges.osmoticPressure_secondDeriv_zero
+- FormalChem.Composition.MicroMacroBridges.osmoticPressure_taylor_remainder_bound
+- FormalChem.Composition.MicroMacroBridges.solutePotential_eq_freeEnergy_add
+- FormalChem.Composition.MicroMacroBridges.soluteExcessPotential_tendsto_zero
+- FormalChem.Composition.MicroMacroBridges.henryConstant_of_lattice_excess
+```
+
+### `SA-M5-W38-HammettMicroscopic-v2`（FormalChem/OrganicAndInorganic/HammettMicroscopic.lean）
+
+```yaml
+record_id: SA-M5-W38-HammettMicroscopic-v2
+audit_kind: catalog_entry
+entry_id: M5-W38-HammettMicroscopic
+module: FormalChem/OrganicAndInorganic/HammettMicroscopic.lean
+watched_files:
+- Chemlib/Foundations/UnitsBridge.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/OrganicAndInorganic/HammettEquation.lean
+- FormalChem/OrganicAndInorganic/HammettMicroscopic.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51fbf53afa129ee06636a14ca5d40d80628e4437
+scope: v0.11.0 chemlib UnitsBridge promotion importer re-audit (4 declarations, 1 definitionally equivalent namespace fingerprint refresh)
+derived_status: current
+supersedes: SA-M5-W38-HammettMicroscopic-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- hasDerivAt_log10_seriesRate_zero gives only the local first derivative of log10(k/k0) at sigma = 0, with nonlinear phi and E_mol entering only through their derivatives at that point.
+- The global identities in hammett_of_electrostatic_perturbation and its SI specialization require constant derivatives (affine response) of phi and E_mol on all of R.
+- 'Entropy and solvation changes are not modeled separately: sigma-independent contributions are folded into the Arrhenius prefactor A and reference rate; the SI theorem fixes N_A, R, and k_B to exact 2019 SI constants via Chemlib.Foundations.UnitsBridge.'
+provenance:
+  independent_of_author: true
+  review_commit: 51fbf53afa129ee06636a14ca5d40d80628e4437
+audited_declarations_count: 4
+audited_declarations:
+- FormalChem.OrganicAndInorganic.HammettMicroscopic.eq_affine_of_constant_slope
+- FormalChem.OrganicAndInorganic.HammettMicroscopic.hasDerivAt_log10_seriesRate_zero
+- FormalChem.OrganicAndInorganic.HammettMicroscopic.hammett_of_electrostatic_perturbation
+- FormalChem.OrganicAndInorganic.HammettMicroscopic.hammett_of_electrostatic_perturbation_SI
+```
+
+### `SA-M5-W39-DimensionalChains-v3`（FormalChem/Foundations/DimensionalChains.lean）
+
+```yaml
+record_id: SA-M5-W39-DimensionalChains-v3
+audit_kind: catalog_entry
+entry_id: M5-W39-DimensionalChains
+module: FormalChem/Foundations/DimensionalChains.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/DimensionalLaws.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Foundations/UnitsBridge.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Automation.lean
+- Chemlib/Meta/Positivity.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/EnsembleCore.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClapeyronEquation.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/GibbsPhaseRule.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseCoexistence.lean
+- FormalChem/Foundations/DimensionalChains.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51fbf53afa129ee06636a14ca5d40d80628e4437
+scope: v0.11.0 chemlib UnitsBridge promotion importer re-audit (20 declarations, zero fingerprint drift)
+derived_status: current
+supersedes: SA-M5-W39-DimensionalChains-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Quantity d tracks SI base-dimension exponents only, not unit prefixes such as kJ/mol or bar; callers must supply coherent SI magnitudes unless converting explicitly through UnitSystems, and unguarded wrappers inherit Lean totalized division outside ModelAssumptions.
+- ModelAssumptions treats nElec as a continuous positive real and imposes no upper bound x <= 1 on the Henry-law mole fraction; wrapped laws inherit the idealization regimes of the corresponding Chemlib theorems.
+- The six 2019 SI interval bounds are outward-rounded mathematical enclosures rather than experimental measurement uncertainties.
+provenance:
+  independent_of_author: true
+  review_commit: 51fbf53afa129ee06636a14ca5d40d80628e4437
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Foundations.DimensionalChains.molarActivationRatio_eq_particle
+- FormalChem.Foundations.DimensionalChains.arrheniusRate_value
+- FormalChem.Foundations.DimensionalChains.nernstPotential_value
+- FormalChem.Foundations.DimensionalChains.langmuirCoverage_value
+- FormalChem.Foundations.DimensionalChains.langmuirAdsorbed_value
+- FormalChem.Foundations.DimensionalChains.henryConstantQ_value
+- FormalChem.Foundations.DimensionalChains.henryPressure_of_equilibrium
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff_molar
+- FormalChem.Foundations.DimensionalChains.gasConstant_si_bounds
+- FormalChem.Foundations.DimensionalChains.faradayConstant_si_bounds
+- FormalChem.Foundations.DimensionalChains.thermalPotential_298_15K_bounds
+- FormalChem.Foundations.DimensionalChains.nernst_decade_drop_298_15K_bounds
+- FormalChem.Foundations.DimensionalChains.idealGas_molarVolume_273_15K_101325Pa_bounds
+- FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
+- FormalChem.Foundations.DimensionalChains.modelAssumptions_nonempty
+- FormalChem.Foundations.DimensionalChains.modelAssumptions_bridge
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff_dimensionalLaws
+- FormalChem.Foundations.DimensionalChains.nernstPotential_eq_dimensionalLaws
+- FormalChem.Foundations.DimensionalChains.toUnits_molarActivationRatio
 ```

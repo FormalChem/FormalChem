@@ -1,4 +1,4 @@
-import FormalChem.Foundations.UnitsBridge
+import Chemlib.Foundations.UnitsBridge
 import Chemlib.OrganicAndInorganic.HammettEquation
 import Chemlib.Kinetics.ArrheniusLaw
 import Mathlib.Analysis.Calculus.MeanValue
@@ -11,7 +11,7 @@ specialization to globally constant derivatives.
 -/
 
 namespace FormalChem.OrganicAndInorganic.HammettMicroscopic
-open Chemlib.Foundations FormalChem.Foundations
+open Chemlib.Foundations
 open Chemlib.OrganicAndInorganic.HammettEquation
 open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
 noncomputable section

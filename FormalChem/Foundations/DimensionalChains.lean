@@ -1,7 +1,7 @@
 import Chemlib.Foundations.DimensionalLaws
 import Chemlib.Foundations.UnitSystems
 import Chemlib.Meta.Automation
-import FormalChem.Foundations.UnitsBridge
+import Chemlib.Foundations.UnitsBridge
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
 
