@@ -96,6 +96,19 @@ CHEMLIB_V0120_FROM_COMMIT = CHEMLIB_V0110_TO_COMMIT
 CHEMLIB_V0120_TO_REV = "v0.12.0"
 CHEMLIB_V0120_TO_TAG_SHA = "002606527fb89211195e13dc43bd50466d9b1498"
 CHEMLIB_V0120_TO_COMMIT = "d0590b7ad8ec72cea080d8de49362853284aa02f"
+CHEMLIB_V0130_RECORD = "SA-MIGRATION-CHEMLIB-v0130"
+CHEMLIB_V0130_BASE = "e26dbba1eb2d61421d9448f8933d94dac3abed9c"
+CHEMLIB_V0130_FROZEN_BLOCKS = 959
+CHEMLIB_V0130_COMMIT = "6197494bc4f8f7d0c61b9090180d719767f46f8c"  # Pin the single-parent lock commit before publishing the migration.
+CHEMLIB_V0130_FROM_REV = CHEMLIB_V0120_TO_REV
+CHEMLIB_V0130_FROM_COMMIT = CHEMLIB_V0120_TO_COMMIT
+CHEMLIB_V0130_TO_REV = "v0.13.0"
+CHEMLIB_V0130_TO_TAG_SHA = "3ca908ff1faf91f3558c2347216a994ceb36b2c6"
+CHEMLIB_V0130_TO_COMMIT = "566ca8f0f85f693799cbf3cdaf070ed610263819"
+CHEMLIB_V0130_PROMOTED = (
+    "M5-W19-BrownianLangevin", "M5-W19-NernstPlanck", "M4-W5-ClausiusInequality",
+    "M5-W20-BendixsonDulac", "M5-W19-LindemannFalloff",
+)
 
 
 def require(ok, message):
@@ -222,6 +235,8 @@ def check_lineage(root):
         require(package["rev"] == CHEMLIB_V0110_TO_COMMIT, "invalid chemlib v0.11.0 lineage")
     if catalog_pin == CHEMLIB_V0120_TO_REV:
         require(package["rev"] == CHEMLIB_V0120_TO_COMMIT, "invalid chemlib v0.12.0 lineage")
+    if catalog_pin == CHEMLIB_V0130_TO_REV:
+        require(package["rev"] == CHEMLIB_V0130_TO_COMMIT, "invalid chemlib v0.13.0 lineage")
     expected = {
         "schema_version": 1,
         "anchors": {
@@ -283,6 +298,9 @@ def release_commit(upstream, pin, *, offline=False):
         if pin == CHEMLIB_V0120_TO_REV:
             require(git(upstream, "rev-parse", tag).decode().strip() == CHEMLIB_V0120_TO_TAG_SHA,
                     "changed chemlib v0.12.0 tag object")
+        if pin == CHEMLIB_V0130_TO_REV:
+            require(git(upstream, "rev-parse", tag).decode().strip() == CHEMLIB_V0130_TO_TAG_SHA,
+                    "changed chemlib v0.13.0 tag object")
         return git(upstream, "rev-parse", tag + "^{commit}").decode().strip()
     # Lake may materialize only the locked commit, without tag refs.
     require(not offline, f"offline audit requires local chemlib tag {pin}")
@@ -306,6 +324,8 @@ def release_commit(upstream, pin, *, offline=False):
         require(refs.get(tag) == CHEMLIB_V0110_TO_TAG_SHA, "changed chemlib v0.11.0 tag object")
     if pin == CHEMLIB_V0120_TO_REV:
         require(refs.get(tag) == CHEMLIB_V0120_TO_TAG_SHA, "changed chemlib v0.12.0 tag object")
+    if pin == CHEMLIB_V0130_TO_REV:
+        require(refs.get(tag) == CHEMLIB_V0130_TO_TAG_SHA, "changed chemlib v0.13.0 tag object")
     return refs[peeled]
 
 
@@ -623,7 +643,7 @@ def toolchain_blocks(root, blocks, head):
                 f"invalid audit block {index + 1}")
         if row.get("migration_type") == "toolchain" or row["record_id"].startswith("SA-MIGRATION-TOOLCHAIN"):
             candidates[index] = row
-    validate_toolchain_migrations(candidates.values(), CHEMLIB_V0120_COMMIT, root, head=head)
+    validate_toolchain_migrations(candidates.values(), CHEMLIB_V0130_COMMIT, root, head=head)
     return candidates
 
 
@@ -688,6 +708,18 @@ def chemlib_v0120_snapshot(root, upstream):
     return record, affected, new_watches
 
 
+def chemlib_v0130_snapshot(root, upstream):
+    require(CHEMLIB_V0130_COMMIT is not None and CHEMLIB_V0130_COMMIT != "", "missing v0.13.0 lock commit pin")
+    record, affected, new_watches, _ = chemlib_bump_snapshot(
+        root, upstream, base=CHEMLIB_V0130_BASE, commit=CHEMLIB_V0130_COMMIT,
+        source=CHEMLIB_V0130_FROM_COMMIT, source_rev=CHEMLIB_V0130_FROM_REV,
+        target=CHEMLIB_V0130_TO_COMMIT, target_rev=CHEMLIB_V0130_TO_REV,
+        tag_sha=CHEMLIB_V0130_TO_TAG_SHA, record_id=CHEMLIB_V0130_RECORD,
+        allow_promotions=True, bind_all_upstream=True)
+    require(set(record["promoted_entries"]) == set(CHEMLIB_V0130_PROMOTED), "wrong v0.13.0 promotions")
+    return record, affected, new_watches
+
+
 def chemlib_bump_snapshot(root, upstream, *, base, commit, source, source_rev,
                           target, target_rev, tag_sha, record_id, allow_promotions=False,
                           bind_all_upstream=False):
@@ -732,7 +764,8 @@ def chemlib_bump_snapshot(root, upstream, *, base, commit, source, source_rev,
     blocks = BLOCK.findall(blob(root, base, REGISTRY))
     migrations = {V05_HISTORY_LEN, RESEARCH_HISTORY_LEN, CHEMLIB_V051_HISTORY_LEN,
                   CHEMLIB_V060_HISTORY_LEN, CHEMLIB_V070_HISTORY_LEN, CHEMLIB_V080_HISTORY_LEN,
-                  CHEMLIB_V090_HISTORY_LEN, CHEMLIB_V0100_HISTORY_LEN, CHEMLIB_V0110_FROZEN_BLOCKS}
+                  CHEMLIB_V090_HISTORY_LEN, CHEMLIB_V0100_HISTORY_LEN, CHEMLIB_V0110_FROZEN_BLOCKS,
+                  CHEMLIB_V0120_FROZEN_BLOCKS}
     migrations.update(toolchain_blocks(root, blocks, base))
     rows = latest(block for index, block in enumerate(blocks) if index not in migrations)
     paths = json.loads(blob(root, base, MAPS[0]))["modules"]
@@ -919,6 +952,25 @@ def check_chemlib_v0120(root, upstream, head, blocks, *, offline):
     require(isinstance(record, dict) and record.keys() == expected.keys(), "invalid v0.12.0 migration fields")
     for field, value in expected.items():
         require(record[field] == value, f"unbound v0.12.0 {field}")
+    return set(expected["changed_watched_upstream_files"]), affected, new_watches, set(expected["promoted_entries"])
+
+
+def check_chemlib_v0130(root, upstream, head, blocks, *, offline):
+    index, base, commit = CHEMLIB_V0130_FROZEN_BLOCKS, CHEMLIB_V0130_BASE, CHEMLIB_V0130_COMMIT
+    frozen = BLOCK.findall(blob(root, base, REGISTRY))
+    require(len(frozen) == index and blocks[:index] == frozen, "changed pre-chemlib v0.13.0 audit history")
+    require(len(blocks) > index, f"missing {CHEMLIB_V0130_RECORD}")
+    require(commit, "missing v0.13.0 lock commit pin")
+    record = yaml.load(blocks[index], Loader=Loader)
+    ancestry = git(root, "rev-parse", commit + "^{commit}", commit + "^@").decode().splitlines()
+    require(ancestry == [commit, base] and is_ancestor(root, commit, head), "wrong v0.13.0 ancestry")
+    require(release_commit(upstream, CHEMLIB_V0130_TO_REV, offline=offline) == CHEMLIB_V0130_TO_COMMIT
+            and is_ancestor(upstream, CHEMLIB_V0130_FROM_COMMIT, CHEMLIB_V0130_TO_COMMIT),
+            "invalid chemlib v0.13.0 release")
+    expected, affected, new_watches = chemlib_v0130_snapshot(root, upstream)
+    require(isinstance(record, dict) and record.keys() == expected.keys(), "invalid v0.13.0 migration fields")
+    for field, value in expected.items():
+        require(record[field] == value, f"unbound v0.13.0 {field}")
     return set(expected["changed_watched_upstream_files"]), affected, new_watches, set(expected["promoted_entries"])
 
 
@@ -1176,7 +1228,8 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
     bound_v090, required_v090, new_watches_v090, promoted_v090 = None, set(), set(), set()
     bound_v0100, required_v0100, new_watches_v0100 = None, set(), set()
     bound_v0110, required_v0110, new_watches_v0110, promoted_v0110 = None, set(), set(), set()
-    bound_v0120, required_v0120, new_watches_v0120 = None, set(), set()
+    bound_v0120, required_v0120, new_watches_v0120, promoted_v0120 = None, set(), set(), set()
+    bound_v0130, required_v0130, new_watches_v0130 = None, set(), set()
     promotion_ends = {}
     toolchain_migrations = toolchain_blocks(root, blocks, head)
 
@@ -1398,16 +1451,32 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
             root, upstream, head, blocks, offline=offline)
         require(promoted_v0120 <= rows.keys(), "missing promoted audit")
         promotion_ends.update(dict.fromkeys(promoted_v0120, (CHEMLIB_V0120_BASE, CHEMLIB_V0120_FROM_COMMIT)))
-        post_v0120 = blocks[CHEMLIB_V0120_FROZEN_BLOCKS + 1:]
+        post_v0120 = blocks[CHEMLIB_V0120_FROZEN_BLOCKS + 1:CHEMLIB_V0130_FROZEN_BLOCKS]
         if post_v0120:
             def v0120_snapshot(record):
                 require(is_ancestor(root, CHEMLIB_V0120_COMMIT, record["audited_commit"]),
                         f"pre-v0.12.0 audit: {record['entry_id']}")
-                return snapshot(record, historical_base=None)
+                return snapshot(record, historical_base=CHEMLIB_V0130_BASE)
 
             rows = check_tail(post_v0120, rows, v0120_snapshot, first_block=CHEMLIB_V0120_FROZEN_BLOCKS + 2,
                               toolchain_migrations=toolchain_migrations)
     require(current != CHEMLIB_V0120_TO_COMMIT or bound_v0120 is not None, f"missing {CHEMLIB_V0120_RECORD}")
+    if len(blocks) > CHEMLIB_V0130_FROZEN_BLOCKS or (
+            head != CHEMLIB_V0130_BASE and is_ancestor(root, CHEMLIB_V0130_BASE, head)):
+        bound_v0130, required_v0130, new_watches_v0130, promoted_v0130 = check_chemlib_v0130(
+            root, upstream, head, blocks, offline=offline)
+        require(promoted_v0130 <= rows.keys(), "missing promoted audit")
+        promotion_ends.update(dict.fromkeys(promoted_v0130, (CHEMLIB_V0130_BASE, CHEMLIB_V0130_FROM_COMMIT)))
+        post_v0130 = blocks[CHEMLIB_V0130_FROZEN_BLOCKS + 1:]
+        if post_v0130:
+            def v0130_snapshot(record):
+                require(is_ancestor(root, CHEMLIB_V0130_COMMIT, record["audited_commit"]),
+                        f"pre-v0.13.0 audit: {record['entry_id']}")
+                return snapshot(record, historical_base=None)
+
+            rows = check_tail(post_v0130, rows, v0130_snapshot, first_block=CHEMLIB_V0130_FROZEN_BLOCKS + 2,
+                              toolchain_migrations=toolchain_migrations)
+    require(current != CHEMLIB_V0130_TO_COMMIT or bound_v0130 is not None, f"missing {CHEMLIB_V0130_RECORD}")
     pending = active - rows.keys()
     require(pre_audit or not pending, f"missing local audits: {sorted(pending)}")
     post = 0
@@ -1478,7 +1547,9 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
         crosses_v0100 = key not in promoted_v090 and bound_v0100 is not None and is_ancestor(root, start, CHEMLIB_V0100_BASE)
         crosses_v0110 = (key not in promoted_v090 and key not in promoted_v0110 and bound_v0110 is not None
                          and is_ancestor(root, start, CHEMLIB_V0110_BASE))
-        crosses_v0120 = not promoted and bound_v0120 is not None and is_ancestor(root, start, CHEMLIB_V0120_BASE)
+        crosses_v0120 = (key not in promoted_v090 and key not in promoted_v0110 and key not in promoted_v0120
+                         and bound_v0120 is not None and is_ancestor(root, start, CHEMLIB_V0120_BASE))
+        crosses_v0130 = not promoted and bound_v0130 is not None and is_ancestor(root, start, CHEMLIB_V0130_BASE)
         crossed = [m for m in toolchain_migrations.values() if not promoted
                    and is_ancestor(root, start, m["source_commit"])]
         try:
@@ -1496,6 +1567,8 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                 raise Stale(f"missing post-v0.11.0 audit: {key}")
             if key in required_v0120 and not is_ancestor(root, CHEMLIB_V0120_COMMIT, rev):
                 raise Stale(f"missing post-v0.12.0 audit: {key}")
+            if key in required_v0130 and not is_ancestor(root, CHEMLIB_V0130_COMMIT, rev):
+                raise Stale(f"missing post-v0.13.0 audit: {key}")
             for remote, path in sorted(watched):
                 if not remote:
                     check_toolchain_watch(path, crossed)
@@ -1510,6 +1583,7 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                         (crosses_v0100, CHEMLIB_V0100_BASE, CHEMLIB_V0100_COMMIT),
                         (crosses_v0110, CHEMLIB_V0110_BASE, CHEMLIB_V0110_COMMIT),
                         (crosses_v0120, CHEMLIB_V0120_BASE, CHEMLIB_V0120_COMMIT),
+                        (crosses_v0130, CHEMLIB_V0130_BASE, CHEMLIB_V0130_COMMIT),
                     ):
                         if crosses and path == MANIFEST:
                             unchanged(False, path, cursor, base, worktree=False)
@@ -1530,6 +1604,7 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                         (crosses_v0100, new_watches_v0100, bound_v0100, CHEMLIB_V090_TO_COMMIT, CHEMLIB_V0100_TO_COMMIT),
                         (crosses_v0110, new_watches_v0110, bound_v0110, CHEMLIB_V0100_TO_COMMIT, CHEMLIB_V0110_TO_COMMIT),
                         (crosses_v0120, new_watches_v0120, bound_v0120, CHEMLIB_V0110_TO_COMMIT, CHEMLIB_V0120_TO_COMMIT),
+                        (crosses_v0130, new_watches_v0130, bound_v0130, CHEMLIB_V0130_FROM_COMMIT, CHEMLIB_V0130_TO_COMMIT),
                     )
                     for index in reversed(range(len(upgrades))):
                         crosses, new_watches, _, source, _ = upgrades[index]
