@@ -1,4 +1,6 @@
 import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # The Bethe–Weizsäcker liquid-drop mass formula
@@ -321,6 +323,152 @@ theorem fusion_fission_binding_trends {c : Coefficients} (h : ModelAssumptions c
     have dec := specificBinding_strictAnti_above_peak h hx
     exact add_lt_add (mul_lt_mul_of_pos_left (dec hpa (hpa.trans ha'.le) ha') ha)
       (mul_lt_mul_of_pos_left (dec hpb (hpb.trans hb'.le) hb') hb)
+
+/-! ### Incompressible sphere and electrostatic assembly -/
+
+open Real
+
+def radiusScale (ρ : ℝ) : ℝ := radius (3 / (4 * π * ρ))
+
+theorem sphere_volume {ρ A : ℝ} (hρ : 0 < ρ) (hA : 0 < A) :
+    4 / 3 * π * (radiusScale ρ * radius A) ^ 3 = A / ρ := by
+  unfold radiusScale
+  rw [mul_pow, radius_cube hA, radius_cube (by positivity)]
+  field_simp
+
+theorem sphere_area {A : ℝ} (hA : 0 < A) (r₀ : ℝ) :
+    4 * π * (r₀ * radius A) ^ 2 = 4 * π * r₀ ^ 2 * A ^ (2 / 3 : ℝ) := by
+  rw [mul_pow, ← mul_assoc]
+  unfold radius
+  rw [← Real.rpow_mul_natCast hA.le]
+  ring_nf
+
+theorem surface_energy {A : ℝ} (hA : 0 < A) (σ r₀ : ℝ) :
+    σ * (4 * π * (r₀ * radius A) ^ 2) =
+      (4 * π * σ * r₀ ^ 2) * A ^ (2 / 3 : ℝ) := by
+  rw [sphere_area hA]
+  ring
+
+/-- Uniform charge density gives the enclosed volume fraction (r/R)³. -/
+theorem enclosed_charge_deriv {R : ℝ} (hR : 0 < R) (Q r : ℝ) :
+    HasDerivAt (fun x : ℝ => Q * (x / R) ^ 3) (3 * Q * r ^ 2 / R ^ 3) r := by
+  convert (((hasDerivAt_id' r).div_const R).pow 3).const_mul Q using 1
+  norm_num
+  field_simp
+
+/-- Building the sphere in concentric shells counts each pair once. -/
+def coulombSelfEnergy (Q R ε : ℝ) : ℝ :=
+  ∫ r in (0 : ℝ)..R, Q * (r / R) ^ 3 * (3 * Q * r ^ 2 / R ^ 3) / (4 * π * ε * r)
+
+theorem sphere_coulomb_integral {R ε : ℝ} (hR : 0 < R) (hε : 0 < ε) (Q : ℝ) :
+    coulombSelfEnergy Q R ε = 3 * Q ^ 2 / (20 * π * ε * R) := by
+  have shell (r : ℝ) :
+      Q * (r / R) ^ 3 * (3 * Q * r ^ 2 / R ^ 3) / (4 * π * ε * r) =
+        3 * Q ^ 2 / (4 * π * ε * R ^ 6) * r ^ 4 := by
+    by_cases hr : r = 0
+    · simp [hr]
+    field_simp
+  unfold coulombSelfEnergy
+  simp_rw [shell]
+  rw [intervalIntegral.integral_const_mul, integral_pow]
+  norm_num
+  field_simp
+  ring
+
+theorem nuclear_coulomb_energy {A r₀ ε : ℝ} (hA : 0 < A) (hr : 0 < r₀)
+    (hε : 0 < ε) (Z e : ℝ) :
+    coulombSelfEnergy (Z * e) (r₀ * radius A) ε =
+      3 * e ^ 2 / (20 * π * ε * r₀) * Z ^ 2 / radius A := by
+  have ha : 0 < radius A := Real.rpow_pos_of_pos hA _
+  rw [sphere_coulomb_integral (mul_pos hr ha) hε]
+  field_simp
+
+/-! ### Two species at fixed volume -/
+
+/-- Three-dimensional Fermi kinetic energy with δ = N − Z and V = A / ρ. -/
+def fermiEnergy (κ ρ A δ : ℝ) : ℝ :=
+  κ / (A / ρ) ^ (2 / 3 : ℝ) *
+    (((A + δ) / 2) ^ (5 / 3 : ℝ) + ((A - δ) / 2) ^ (5 / 3 : ℝ))
+
+theorem fermiEnergy_strict_min {κ ρ A δ : ℝ} (hκ : 0 < κ) (hρ : 0 < ρ)
+    (hA : 0 < A) (hd : δ ∈ Icc (-A) A) (hne : δ ≠ 0) :
+    fermiEnergy κ ρ A 0 < fermiEnergy κ ρ A δ := by
+  obtain ⟨hl, hu⟩ := hd
+  have hj := (strictConvexOn_rpow (p := 5 / 3) (by norm_num)).2
+    (show (A + δ) / 2 ∈ Ici (0 : ℝ) by rw [mem_Ici]; linarith)
+    (show (A - δ) / 2 ∈ Ici (0 : ℝ) by rw [mem_Ici]; linarith)
+    (by intro he; apply hne; linarith)
+    (show (0 : ℝ) < 1 / 2 by norm_num) (show (0 : ℝ) < 1 / 2 by norm_num) (by norm_num)
+  simp only [smul_eq_mul] at hj
+  rw [show 1 / 2 * ((A + δ) / 2) + 1 / 2 * ((A - δ) / 2) = A / 2 by ring] at hj
+  unfold fermiEnergy
+  rw [add_zero, sub_zero]
+  exact mul_lt_mul_of_pos_left (by linarith only [hj]) (by positivity)
+
+private theorem fermi_slope (κ ρ A δ : ℝ) :
+    HasDerivAt (fermiEnergy κ ρ A)
+      (κ / (A / ρ) ^ (2 / 3 : ℝ) * (5 / 6) *
+        (((A + δ) / 2) ^ (2 / 3 : ℝ) - ((A - δ) / 2) ^ (2 / 3 : ℝ))) δ := by
+  have hp := (((hasDerivAt_id' δ).const_add A).div_const 2).rpow_const
+    (p := 5 / 3) (Or.inr (by norm_num))
+  have hm := (((hasDerivAt_id' δ).const_sub A).div_const 2).rpow_const
+    (p := 5 / 3) (Or.inr (by norm_num))
+  convert (hp.add hm).const_mul (κ / (A / ρ) ^ (2 / 3 : ℝ)) using 1
+  · rfl
+  rw [show (5 / 3 : ℝ) - 1 = 2 / 3 by norm_num]
+  ring
+
+theorem fermiEnergy_stationary (κ ρ A : ℝ) : HasDerivAt (fermiEnergy κ ρ A) 0 0 := by
+  simpa using fermi_slope κ ρ A 0
+
+theorem fermiEnergy_second_deriv {A ρ : ℝ} (hA : 0 < A) (hρ : 0 < ρ) (κ : ℝ) :
+    HasDerivAt (deriv (fermiEnergy κ ρ A))
+      (5 / 9 * κ * ρ ^ (2 / 3 : ℝ) * radius 2 / A) 0 := by
+  have hp := (((hasDerivAt_id' (0 : ℝ)).const_add A).div_const 2).rpow_const
+    (p := 2 / 3) (Or.inl (by simp; positivity))
+  have hm := (((hasDerivAt_id' (0 : ℝ)).const_sub A).div_const 2).rpow_const
+    (p := 2 / 3) (Or.inl (by simp; positivity))
+  convert (hp.sub hm).const_mul (κ / (A / ρ) ^ (2 / 3 : ℝ) * (5 / 6)) using 1
+  · exact funext fun δ => (fermi_slope κ ρ A δ).deriv
+  simp only [add_zero, sub_zero]
+  rw [show (2 / 3 : ℝ) - 1 = -(1 / 3) by norm_num, Real.rpow_neg (by positivity),
+    Real.div_rpow hA.le hρ.le, Real.div_rpow hA.le (by norm_num)]
+  have ha : A ^ (2 / 3 : ℝ) * A ^ (1 / 3 : ℝ) = A := by
+    rw [← Real.rpow_add hA, show (2 / 3 : ℝ) + 1 / 3 = 1 by norm_num, Real.rpow_one]
+  unfold radius
+  field_simp
+  linear_combination 18 * κ * ha
+
+/-- Only the quadratic Taylor term of the kinetic energy enters the smooth penalty. -/
+theorem fermi_quadratic_term {A ρ : ℝ} (hA : 0 < A) (hρ : 0 < ρ) (κ δ : ℝ) :
+    deriv (deriv (fermiEnergy κ ρ A)) 0 / 2 * δ ^ 2 =
+      (5 / 18 * κ * ρ ^ (2 / 3 : ℝ) * radius 2) * δ ^ 2 / A := by
+  rw [(fermiEnergy_second_deriv hA hρ κ).deriv]
+  ring
+
+/-- The net bulk binding density u includes the symmetric kinetic contribution.
+The pairingTerm correction remains empirical. Its zero placeholder is unused by smoothBinding. -/
+def liquidDropCoefficients (u σ r₀ e ε κ ρ : ℝ) : Coefficients where
+  volume := u / ρ
+  surface := 4 * π * σ * r₀ ^ 2
+  coulomb := 3 * e ^ 2 / (20 * π * ε * r₀)
+  asymmetry := 5 / 18 * κ * ρ ^ (2 / 3 : ℝ) * radius 2
+  pairing := 0
+
+/-- The smooth model uses a uniform sphere and the second-order kinetic correction. -/
+theorem liquidDrop_smoothBinding_eq {A ρ ε : ℝ} (hA : 0 < A) (hρ : 0 < ρ)
+    (hε : 0 < ε) (u σ e κ Z : ℝ) :
+    let R := radiusScale ρ * radius A
+    smoothBinding (liquidDropCoefficients u σ (radiusScale ρ) e ε κ ρ) A Z =
+      u * (4 / 3 * π * R ^ 3) - σ * (4 * π * R ^ 2) -
+        coulombSelfEnergy (Z * e) R ε -
+        deriv (deriv (fermiEnergy κ ρ A)) 0 / 2 * (A - 2 * Z) ^ 2 := by
+  have hr : 0 < radiusScale ρ := Real.rpow_pos_of_pos (by positivity) _
+  dsimp only [smoothBinding, liquidDropCoefficients]
+  rw [sphere_volume hρ hA, nuclear_coulomb_energy hA hr hε, fermi_quadratic_term hA hρ,
+    Real.rpow_neg hA.le]
+  unfold radius
+  ring
 
 end
 

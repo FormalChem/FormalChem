@@ -9,7 +9,9 @@ The response is the expected gross signal. Subtracting its value at zero
 concentration removes the blank. The three- and ten-standard-deviation
 criteria are specified one-sided cutoffs. Their blank false-positive
 probabilities are standard normal upper tails when the blank is Gaussian.
-They do not specify a detection power or an interval for an unknown sample.
+Under additive Gaussian noise, the module derives detection power at the
+critical limit and Currie's symmetric-error detection limit, while confidence
+intervals for an unknown concentration lie outside the model.
 
 The absolute noise is constant over the linear working range. Its upper end
 is specified by a net signal ceiling. Matrix effects and multiplicative
@@ -177,6 +179,119 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   rw [detectionLimit_eq M.affine M.slope_pos M.sd_pos]
   exact ⟨criterion_iff M.affine M.slope_pos M.sd_pos 3, analyticalSensitivity_eq M.affine,
     relativeSD_at_quantificationLimit M.affine M.slope_pos M.sd_pos⟩
+
+/-- Detection requires a strict exceedance of the critical gross response. -/
+def gaussianDetectionPower (f : ℝ → ℝ) (s k c : ℝ) : ℝ :=
+  (gaussianReal 0 (NNReal.mk (s ^ 2) (sq_nonneg s))).real
+    {ε | f 0 + k * s < f c + ε}
+
+theorem gaussianBlank_falsePositive_eq (f : ℝ → ℝ) (hs : 0 < s) (k : ℝ) :
+    gaussianDetectionPower f s k 0 = (gaussianReal 0 1).real (Ioi k) := by
+  simpa [gaussianDetectionPower, measureReal_def, Ioi, mul_comm k s] using
+    congrArg ENNReal.toReal (gaussianBlank_upperTail 0 s k hs)
+
+theorem gaussianBlank_falsePositive_strictAnti (f : ℝ → ℝ) (hs : 0 < s) :
+    StrictAnti (fun k => gaussianDetectionPower f s k 0) := by
+  intro x y h
+  simp only [gaussianBlank_falsePositive_eq f hs]
+  have hn : gaussianReal 0 1 (Ioc x y) ≠ 0 := by
+    intro hz
+    have hv := gaussianReal_absolutelyContinuous' 0 one_ne_zero hz
+    rw [Real.volume_Ioc, ENNReal.ofReal_eq_zero] at hv
+    exact (sub_pos.mpr h).not_ge hv
+  rw [← Ioc_union_Ioi_eq_Ioi h.le, measureReal_union Ioc_disjoint_Ioi_same measurableSet_Ioi]
+  exact lt_add_of_pos_left _ (ENNReal.toReal_pos hn (measure_ne_top _ _))
+
+private theorem noise_reflection (hs : 0 < s) (t : ℝ) :
+    let μ := gaussianReal 0 (NNReal.mk (s ^ 2) (sq_nonneg s))
+    μ.real (Iic (-t)) = μ.real (Ioi t) := by
+  let v := NNReal.mk (s ^ 2) (sq_nonneg s)
+  have hv : v ≠ 0 := by
+    apply ne_of_gt
+    exact show (0 : ℝ) < s ^ 2 from sq_pos_of_pos hs
+  have he : Iio (-t) =ᵐ[gaussianReal 0 v] Iic (-t) :=
+    Iio_ae_eq_Iic.filter_mono (gaussianReal_absolutelyContinuous 0 hv).ae_le
+  have hm : (gaussianReal 0 v).map (fun x => -x) = gaussianReal 0 v := by
+    simpa using (gaussianReal_map_neg (μ := 0) (v := v))
+  change (gaussianReal 0 v).real _ = (gaussianReal 0 v).real _
+  rw [measureReal_def, measureReal_def, ← measure_congr he]
+  conv_rhs => rw [← hm, Measure.map_apply (by fun_prop) measurableSet_Ioi]
+  have hp : (fun x : ℝ => -x) ⁻¹' Ioi t = Iio (-t) := by
+    ext x
+    change t < -x ↔ x < -t
+    constructor <;> intro h <;> linarith
+  rw [hp]
+
+theorem gaussian_detectionPower_at_criticalLimit (hf : ∀ c, f c = b + m * c)
+    (hm : 0 < m) (hs : 0 < s) (k : ℝ) :
+    gaussianDetectionPower f s k (limitAt f s k) = 1 / 2 := by
+  have he : {ε | f 0 + k * s < f (limitAt f s k) + ε} = Ioi 0 := by
+    ext ε
+    simp [limitAt_eq hf hm hs, hf, mul_div_cancel₀ _ hm.ne']
+  rw [gaussianDetectionPower, he]
+  have hr := noise_reflection hs 0
+  simp only [neg_zero, ← compl_Ioi, probReal_compl_eq_one_sub measurableSet_Ioi] at hr
+  linarith
+
+theorem currie_detectionLimit_symmetric_errors (hf : ∀ c, f c = b + m * c)
+    (hm : 0 < m) (hs : 0 < s) (k : ℝ) :
+    1 - gaussianDetectionPower f s k (2 * limitAt f s k) =
+      gaussianDetectionPower f s k 0 := by
+  have he : {ε | f 0 + k * s < f (2 * limitAt f s k) + ε} = Ioi (-(k * s)) := by
+    ext ε
+    simp only [mem_ofPred_eq, mem_Ioi, limitAt_eq hf hm hs, hf, mul_zero, add_zero,
+      mul_left_comm m 2, mul_div_cancel₀ _ hm.ne']
+    constructor <;> intro h <;> linarith
+  have hb : {ε | f 0 + k * s < f 0 + ε} = Ioi (k * s) := by ext; simp
+  rw [gaussianDetectionPower, gaussianDetectionPower, he, hb,
+    ← probReal_compl_eq_one_sub measurableSet_Ioi, compl_Ioi]
+  exact noise_reflection hs _
+
+theorem chebyshev_blank_exceedance_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P) (hmean : ∫ ω, X ω ∂P = 0)
+    (hv : variance X P = s ^ 2) (hs : 0 < s) {k : ℝ} (hk : 0 < k) :
+    P {ω | k * s < X ω} ≤ ENNReal.ofReal (1 / k ^ 2) := by
+  have h := meas_ge_le_variance_div_sq hX (mul_pos hk hs)
+  rw [hv, show s ^ 2 / (k * s) ^ 2 = 1 / k ^ 2 by field_simp] at h
+  refine (measure_mono ?_).trans h
+  intro ω hω
+  simp only [mem_ofPred_eq, hmean, sub_zero]
+  exact le_trans (le_of_lt hω) (le_abs_self _)
+
+section ReplicateLimits
+
+open Filter Topology
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X : (n : ℕ) → Fin n → Ω → ℝ}
+    (hf : ∀ c, f c = b + m * c) (hm : 0 < m) (hs : 0 < s)
+    (hL : ∀ n i, MemLp (X n i) 2 P)
+    (hi : ∀ n, Pairwise fun i j => IndepFun (X n i) (X n j) P)
+    (hv : ∀ n i, variance (X n i) P = s ^ 2)
+
+include hf hm hs hL hi hv
+
+theorem detectionLimit_replicateMean_strictAnti :
+    StrictAntiOn (fun n => limitAt f (Real.sqrt (variance (replicateMean (X n)) P)) 3)
+      (Ioi 0) := by
+  intro i hi' j hj' hij
+  change 0 < i at hi'
+  change 0 < j at hj'
+  dsimp only
+  rw [detectionLimit_replicateMean hf hm hs hj' (hL j) (hi j) (hv j),
+    detectionLimit_replicateMean hf hm hs hi' (hL i) (hi i) (hv i), detectionLimit_eq hf hm hs]
+  exact div_lt_div_of_pos_left (by positivity) (by positivity)
+    (Real.sqrt_lt_sqrt (by positivity) (by exact_mod_cast hij))
+
+theorem detectionLimit_replicateMean_tendsto_zero :
+    Tendsto (fun n => limitAt f (Real.sqrt (variance (replicateMean (X n)) P)) 3)
+      atTop (𝓝 0) := by
+  refine ((Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop).const_div_atTop
+    (limitAt f s 3)).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  exact (detectionLimit_replicateMean hf hm hs hn (hL n) (hi n) (hv n)).symm
+
+end ReplicateLimits
 
 end
 

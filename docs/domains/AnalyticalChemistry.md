@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:AnalyticalChemistry:begin -->
-23 proved entries; 392 kernel-verified theorems in the `AnalyticalChemistry` namespace.
+23 proved entries; 406 kernel-verified theorems in the `AnalyticalChemistry` namespace.
 <!-- generated:domain-summary:AnalyticalChemistry:end -->
 
 <!-- generated:domain-table:AnalyticalChemistry:begin -->
@@ -13,13 +13,13 @@
 | `M4-W1-SolubilityProductPrecipitation` | `FormalChem/AnalyticalChemistry/SolubilityProductPrecipitation.lean` | 22 | 0 | Solubility-product equilibria, common-ion convexity and selective precipitation criteria |
 | `M4-W3-UncertaintyPropagation` | `FormalChem/AnalyticalChemistry/UncertaintyPropagation.lean` | 16 | 0 | First-order uncertainty propagation: the derived variance as a sum of squared partial-derivative terms, monotone in the input uncertainties, with product and quotient relative-error forms |
 | `M4-W6-ConductometricTitration` | `FormalChem/AnalyticalChemistry/ConductometricTitration.lean` | 16 | 0 | Conductometric titration and breakpoint identification |
-| `M4-W6-DetectionLimitsFiguresOfMerit` | `FormalChem/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean` | 16 | 0 | Detection limits and figures of merit for a linear calibration |
+| `M4-W6-DetectionLimitsFiguresOfMerit` | `FormalChem/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean` | 23 | 0 | Detection limits and figures of merit for a linear calibration |
 | `M4-W6-KineticMethodsOfAnalysis` | `FormalChem/AnalyticalChemistry/KineticMethodsOfAnalysis.lean` | 16 | 0 | Kinetic methods of analysis: initial-rate and fixed-time determinations |
 | `M4-W7-QualityControlCharts` | `FormalChem/AnalyticalChemistry/QualityControlCharts.lean` | 16 | 0 | Statistical quality control charts for analytical measurement |
 | `M4-W7-RedoxIndicatorTransition` | `FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean` | 22 | 0 | Redox indicator transition ranges and end-point detection |
 | `M4-W10-MethodValidationStatistics` | `FormalChem/AnalyticalChemistry/MethodValidationStatistics.lean` | 16 | 0 | Statistical comparison of analytical methods: bias, precision and outliers |
 | `M4-W10-PhotometricErrorPropagation` | `FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean` | 18 | 0 | Photometric error propagation and the optimum transmittance |
-| `M4-W10-StandardAdditionAndInternalStandard` | `FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean` | 15 | 0 | Standard addition and internal standardization |
+| `M4-W10-StandardAdditionAndInternalStandard` | `FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean` | 22 | 0 | Standard addition and internal standardization |
 | `M4-W10-WeightedCalibrationRegression` | `FormalChem/AnalyticalChemistry/WeightedCalibrationRegression.lean` | 16 | 0 | Weighted least squares for heteroscedastic calibration |
 | `M4-W11-ComplexometricAndRedoxTitration` | `FormalChem/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean` | 16 | 0 | Complexometric and redox titration feasibility |
 | `M4-W11-IonSelectiveElectrodeSelectivity` | `FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean` | 22 | 0 | Ion-selective electrode response and Nikolsky-Eisenman selectivity |

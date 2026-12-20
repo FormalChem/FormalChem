@@ -461,7 +461,7 @@ def check_lineage_and_export(env, staged):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    expected = "Corpus: 362 entries / 7391 declarations / v2=147"
+    expected = "Corpus: 362 entries / 7431 declarations / v2=152"
     entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
     if staged:
         expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
