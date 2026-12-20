@@ -1,4 +1,5 @@
 import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -24,6 +25,7 @@ Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 7.
 namespace FormalChem.StatisticalMechanics.PlanckRadiation
 
 open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 noncomputable section
 open Real Set Filter MeasureTheory
@@ -42,17 +44,14 @@ private theorem weight_eq (β h ν : ℝ) (n : ℕ) :
     weight β h ν n = exp (-(β * h * ν)) ^ n := by
   rw [weight, mul_comm, Real.exp_nat_mul]
 
+private theorem oscillator_weight (β h ν : ℝ) (n : ℕ) :
+    weight β h ν n = exp (-(n : ℝ) * (β * h * ν)) := by
+  rw [weight, neg_mul, neg_mul, mul_comm (β * h * ν)]
+
 theorem partition_eq {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) (hν : 0 < ν) :
     partition β h ν = (1 - exp (-(β * h * ν)))⁻¹ := by
-  simp_rw [partition, weight_eq]
-  exact tsum_geometric_of_lt_one (exp_pos _).le (exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity)))
-
-private theorem moment_sum {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) (hν : 0 < ν) :
-    ∑' n : ℕ, n * weight β h ν n = exp (-(β * h * ν)) / (1 - exp (-(β * h * ν))) ^ 2 := by
-  simp_rw [weight_eq]
-  apply tsum_coe_mul_geometric_of_norm_lt_one
-  rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_lt_one_iff]
-  exact neg_neg_of_pos (by positivity)
+  simpa only [partition, oscillator_weight, excitationPartition] using
+    excitationPartition_eq (mul_pos (mul_pos hβ hh) hν)
 
 /-- Grouping the states of two polarizations by total excitation recovers
 the square of the one-polarization partition function. -/
@@ -80,9 +79,8 @@ private theorem ratio_eq (x : ℝ) :
 
 theorem occupation_eq {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) (hν : 0 < ν) :
     occupation β h ν = 1 / (exp (β * h * ν) - 1) := by
-  rw [occupation, moment_sum hβ hh hν, partition_eq hβ hh hν, ← ratio_eq]
-  have hq : exp (-(β * h * ν)) < 1 := exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity))
-  field_simp [sub_ne_zero.mpr hq.ne']
+  simpa only [occupation, partition, oscillator_weight, meanOccupation, excitationPartition] using
+    meanOccupation_eq (mul_pos (mul_pos hβ hh) hν)
 
 theorem occupation_pos {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) (hν : 0 < ν) :
     0 < occupation β h ν := by
@@ -91,20 +89,12 @@ theorem occupation_pos {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) (hν : 0 < ν
 
 theorem occupation_eq_log_deriv {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) (hν : 0 < ν) :
     occupation β h ν = -(1 / (h * ν)) * deriv (fun b => log (partition b h ν)) β := by
-  let q := exp (-(β * h * ν))
-  have hq : q < 1 := exp_lt_one_iff.mpr (neg_neg_of_pos (by positivity))
-  have hd : HasDerivAt (fun b : ℝ => exp (-(b * h * ν))) (q * -(h * ν)) β := by
-    simpa [q] using (((hasDerivAt_id β).mul_const h).mul_const ν).neg.exp
-  have hd' := ((hd.const_sub 1).log (sub_ne_zero.mpr hq.ne')).neg
-  have he : (fun b => log (partition b h ν)) =ᶠ[𝓝 β]
-      (fun b => -log (1 - exp (-(b * h * ν)))) := by
-    filter_upwards [lt_mem_nhds hβ] with b hb
-    rw [partition_eq hb hh hν, log_inv]
-  have hdLog : HasDerivAt (fun b => -log (1 - exp (-(b * h * ν))))
-      (-(-(q * -(h * ν)) / (1 - q))) β := hd'
-  rw [he.deriv_eq, hdLog.deriv, occupation_eq hβ hh hν, ← ratio_eq]
-  change q / (1 - q) = _
-  field_simp [hh.ne', hν.ne', sub_ne_zero.mpr hq.ne']
+  have hd := (log_excitationPartition_hasDerivAt (mul_pos (mul_pos hβ hh) hν)).comp β
+    (((hasDerivAt_id β).mul_const h).mul_const ν)
+  simp only [Function.comp_def, id_eq, excitationPartition] at hd
+  rw [occupation_eq hβ hh hν]
+  simp_rw [partition, oscillator_weight, hd.deriv, meanOccupation_eq (mul_pos (mul_pos hβ hh) hν)]
+  field_simp
 
 theorem rayleigh_jeans_limit {β h : ℝ} (hβ : 0 < β) (hh : 0 < h) :
     Tendsto (fun ν => occupation β h ν * (β * h * ν)) (𝓝[>] 0) (𝓝 1) := by
@@ -285,13 +275,8 @@ theorem spectrum_strict_max {h k c T ν : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0
 /-- Geometric expansion with the zero-energy term removed. -/
 theorem bose_kernel_series {x : ℝ} (hx : 0 < x) :
     ∑' n : ℕ, exp (-(((n : ℝ) + 1) * x)) = 1 / (exp x - 1) := by
-  have he (n : ℕ) : exp (-(((n : ℝ) + 1) * x)) = exp (-x) * exp (-x) ^ n := by
-    rw [← exp_nat_mul, ← exp_add]
-    congr 1
-    ring
-  simp_rw [he]
-  rw [tsum_mul_left, tsum_geometric_of_lt_one (exp_pos _).le (exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)),
-    ← div_eq_mul_inv, ratio_eq]
+  simp_rw [add_mul, one_mul, neg_add, exp_add, ← neg_mul, tsum_mul_right]
+  rw [(excitation_hasSum hx).tsum_eq, mul_comm, ← div_eq_mul_inv, ratio_eq]
 
 /-- Third Laplace moment, obtained from the defining Gamma integral. -/
 theorem integral_cubic_exp {a : ℝ} (ha : 0 < a) :

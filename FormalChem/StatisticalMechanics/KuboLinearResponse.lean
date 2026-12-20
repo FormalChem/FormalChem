@@ -1,5 +1,5 @@
 import Mathlib.MeasureTheory.Function.L2Space
-import FormalChem.StatisticalMechanics.BrownianLangevin
+import Chemlib.StatisticalMechanics.BrownianLangevin
 
 /-! # Classical Kubo response
 
@@ -10,6 +10,7 @@ at positive frequency. All time and frequency integrals use Lebesgue measure.
 
 namespace FormalChem.StatisticalMechanics.KuboLinearResponse
 
+open Chemlib.StatisticalMechanics
 open MeasureTheory Set Filter Real
 open scoped Topology ComplexConjugate
 noncomputable section

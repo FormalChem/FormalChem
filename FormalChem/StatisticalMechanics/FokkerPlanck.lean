@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Probability.Distributions.Gaussian.Real
-import FormalChem.StatisticalMechanics.BrownianLangevin
+import Chemlib.StatisticalMechanics.BrownianLangevin
 
 /-! # One-dimensional Fokker–Planck diffusion
 
@@ -15,6 +15,7 @@ Reference: H. Risken, *The Fokker–Planck Equation*, 2nd ed., Ch. 4.
 
 namespace FormalChem.StatisticalMechanics.FokkerPlanck
 
+open Chemlib.StatisticalMechanics
 open Real Filter Set MeasureTheory ProbabilityTheory
 open scoped Topology NNReal
 noncomputable section

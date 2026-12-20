@@ -1,4 +1,5 @@
 import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
@@ -34,6 +35,7 @@ absolute; zero occupation at T = 0 leaves the ground-state variance.
 namespace FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
 
 open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 noncomputable section
 
@@ -110,14 +112,8 @@ def gibbsOccupation (u : ℝ) :=
 
 theorem oscillator_mean_occupation {u : ℝ} (hu : 0 < u) :
     gibbsOccupation u = 1 / (Real.exp u - 1) := by
-  unfold gibbsOccupation
-  have hq : ‖Real.exp (-u)‖ < 1 := by
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff]
-    linarith
-  rw [tsum_coe_mul_geometric_of_norm_lt_one hq, tsum_geometric_of_norm_lt_one hq, Real.exp_neg]
-  have he := Real.exp_pos u
-  have h1 := Real.one_lt_exp_iff.mpr hu
-  field_simp
+  simpa only [meanOccupation, excitationPartition, neg_mul, neg_mul_eq_mul_neg,
+    Real.exp_nat_mul, gibbsOccupation] using meanOccupation_eq hu
 
 def recoilFreeFraction (k v : ℝ) := Real.exp (-(k ^ 2 * v))
 
@@ -151,22 +147,21 @@ def gibbsVarianceFactor (u : ℝ) :=
 
 private theorem gibbs_variance_factor {u : ℝ} (hu : 0 < u) :
     gibbsVarianceFactor u = 1 + 2 * (1 / (Real.exp u - 1)) := by
-  let q := Real.exp (-u)
-  have hq : q < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hu)
-  have hnorm : ‖q‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-  have hsum := (hasSum_coe_mul_geometric_of_norm_lt_one hnorm).summable
-  have hweight (n : ℕ) : ladderVariance n * q ^ n = q ^ n + 2 * ((n : ℝ) * q ^ n) := by
+  have hw : Summable (fun n : ℕ => Real.exp (-u) ^ n) := by
+    simpa only [neg_mul, neg_mul_eq_mul_neg, Real.exp_nat_mul] using (excitation_hasSum hu).summable
+  have hz : (∑' n : ℕ, Real.exp (-u) ^ n) = (1 - Real.exp (-u))⁻¹ := by
+    simpa only [excitationPartition, neg_mul, neg_mul_eq_mul_neg, Real.exp_nat_mul] using
+      excitationPartition_eq hu
+  have hq := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hu)
+  have hn := hasSum_coe_mul_geometric_of_norm_lt_one
+    (show ‖Real.exp (-u)‖ < 1 by rwa [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)])
+  have hv (n : ℕ) : ladderVariance n = 1 + 2 * (n : ℝ) := by
     rw [ladderVariance, Real.sq_sqrt (Nat.cast_nonneg _), Real.sq_sqrt (by positivity)]
     ring
   rw [← oscillator_mean_occupation hu]
-  unfold gibbsVarianceFactor gibbsOccupation
-  change (∑' n : ℕ, ladderVariance n * q ^ n) / _ = 1 + 2 * _
-  simp_rw [hweight]
-  rw [(summable_geometric_of_norm_lt_one hnorm).tsum_add (hsum.mul_left 2), tsum_mul_left]
-  change ((∑' n : ℕ, q ^ n) + 2 * _) / (∑' n : ℕ, q ^ n) = 1 + 2 * (_ / (∑' n : ℕ, q ^ n))
-  rw [tsum_geometric_of_norm_lt_one hnorm]
-  field_simp [ne_of_gt (sub_pos.mpr hq)]
-  rfl
+  simp_rw [gibbsVarianceFactor, gibbsOccupation, hv, add_mul, one_mul, mul_assoc]
+  rw [hw.tsum_add (hn.summable.mul_left 2), tsum_mul_left, add_div, div_self
+    (hz ▸ inv_ne_zero (sub_pos.mpr hq).ne'), mul_div_assoc]
 
 /-- Variance of the oscillator at reduced frequency x, for cutoff variance A. -/
 def modeVariance (A t x : ℝ) :=

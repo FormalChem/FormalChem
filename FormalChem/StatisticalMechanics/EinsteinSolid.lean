@@ -1,4 +1,5 @@
 import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 import Chemlib.MaterialsAndSolidState.DulongPetit
 import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
@@ -19,6 +20,7 @@ Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 3.
 namespace FormalChem.StatisticalMechanics.EinsteinSolid
 
 open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 noncomputable section
 open Filter Topology Real
@@ -79,25 +81,22 @@ theorem occupationShell_entropy (q : ℕ) :
     exact Nat.choose_pos (by omega)
   rw [boltzmann_entropy (Finset.card_pos.mp hcard), occupationShell_card]
 
-private theorem modeSum_eq (offset : ℝ) {β : ℝ} (hβ : 0 < β) :
-    modeSum M offset β = exp (-(β * quantum M) * offset) / (1 - exp (-(β * quantum M))) := by
-  have hr := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos hβ (quantum_pos M)))
-  have weight (n : ℕ) : exp (-β * level M offset n) =
-      exp (-(β * quantum M) * offset) * exp (-(β * quantum M)) ^ n := by
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
-    congr 1
-    unfold level
-    ring
-  simp only [modeSum, weight, tsum_mul_left, tsum_geometric_of_lt_one (Real.exp_pos _).le hr,
-    div_eq_mul_inv]
+private theorem shifted_sum (β : ℝ) :
+    modeSum M 0 β = excitationPartition (β * quantum M) := by
+  simp only [modeSum, level, add_zero, excitationPartition, neg_mul, ← mul_assoc]
+  exact tsum_congr fun n => by rw [mul_comm (β * quantum M), mul_assoc]
+
+private theorem absolute_sum (β : ℝ) :
+    modeSum M (1 / 2) β = zpePartition (β * quantum M) := by
+  simp only [modeSum, level, zpePartition, neg_mul, mul_assoc]
 
 theorem modeSum_shifted {β : ℝ} (hβ : 0 < β) :
     modeSum M 0 β = (1 - exp (-(β * quantum M)))⁻¹ := by
-  simp [modeSum_eq M 0 hβ]
+  rw [shifted_sum, excitationPartition_eq (mul_pos hβ (quantum_pos M))]
 
 theorem modeSum_absolute {β : ℝ} (hβ : 0 < β) :
     modeSum M (1 / 2) β = exp (-(β * quantum M) / 2) / (1 - exp (-(β * quantum M))) := by
-  rw [modeSum_eq M _ hβ, mul_one_div]
+  rw [absolute_sum, zpePartition_eq (mul_pos hβ (quantum_pos M))]
 
 theorem partition_shifted {β : ℝ} (hβ : 0 < β) :
     partition M 0 β = ((1 - exp (-(β * quantum M)))⁻¹) ^ (3 * M.N) := by
@@ -108,40 +107,27 @@ theorem partition_absolute {β : ℝ} (hβ : 0 < β) :
       (exp (-(β * quantum M) / 2) / (1 - exp (-(β * quantum M)))) ^ (3 * M.N) := by
   simp only [partition, modeSum_absolute M hβ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-private theorem logPartition_hasDerivAt (offset : ℝ) {β : ℝ} (hβ : 0 < β) :
-    HasDerivAt (fun b => log (partition M offset b))
-      (3 * M.N * (-(quantum M) * offset - quantum M / (exp (β * quantum M) - 1))) β := by
-  have hx := mul_pos hβ (quantum_pos M)
-  have hden := sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))
-  have hplus := sub_pos.mpr (Real.one_lt_exp_iff.mpr hx)
-  have harg : HasDerivAt (fun b => -(b * quantum M)) (-quantum M) β := by
-    simpa only [id_eq, one_mul, mul_neg] using (hasDerivAt_id β).mul_const (-quantum M)
-  have hd := (harg.exp.const_sub 1).log hden.ne'
-  have hs := (((harg.mul_const offset).sub hd).const_mul (3 * (M.N : ℝ)))
-  have ratio : -(-quantum M * exp (-(β * quantum M))) / (1 - exp (-(β * quantum M))) =
-      quantum M / (exp (β * quantum M) - 1) := by
-    rw [div_eq_div_iff hden.ne' hplus.ne', Real.exp_neg]
-    field_simp
-  refine HasDerivAt.congr_of_eventuallyEq (f := fun b : ℝ =>
-    3 * (M.N : ℝ) * (-(b * quantum M) * offset - log (1 - exp (-(b * quantum M))))) ?_ ?_
-  · convert hs using 1
-    rw [← ratio]
-    ring
-  · filter_upwards [lt_mem_nhds hβ] with b hb
-    have hr := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos hb (quantum_pos M)))
-    simp only [partition, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Real.log_pow,
-      modeSum_eq M offset hb, Real.log_div (Real.exp_ne_zero _) (sub_pos.mpr hr).ne',
-      Real.log_exp, Nat.cast_mul, Nat.cast_ofNat]
+private theorem log_partition (offset β : ℝ) :
+    log (partition M offset β) = 3 * M.N * log (modeSum M offset β) := by
+  simp [partition, Real.log_pow]
 
 theorem meanEnergy_shifted {β : ℝ} (hβ : 0 < β) :
     meanEnergy M 0 β = 3 * M.N * quantum M / (exp (β * quantum M) - 1) := by
-  rw [meanEnergy, (logPartition_hasDerivAt M 0 hβ).deriv]
+  have hx := mul_pos hβ (quantum_pos M)
+  have hd := ((log_excitationPartition_hasDerivAt hx).comp β
+    ((hasDerivAt_id β).mul_const (quantum M))).const_mul (3 * (M.N : ℝ))
+  simp only [Function.comp_def, id_eq, meanOccupation_eq hx] at hd
+  simp_rw [meanEnergy, log_partition, shifted_sum, hd.deriv]
   ring
 
 theorem meanEnergy_absolute {β : ℝ} (hβ : 0 < β) :
     meanEnergy M (1 / 2) β =
       (3 / 2) * M.N * quantum M + 3 * M.N * quantum M / (exp (β * quantum M) - 1) := by
-  rw [meanEnergy, (logPartition_hasDerivAt M (1 / 2) hβ).deriv]
+  have hx := mul_pos hβ (quantum_pos M)
+  have hd := ((log_zpePartition_hasDerivAt hx).comp β
+    ((hasDerivAt_id β).mul_const (quantum M))).const_mul (3 * (M.N : ℝ))
+  simp only [Function.comp_def, id_eq, meanOccupation_eq hx] at hd
+  simp_rw [meanEnergy, log_partition, absolute_sum, hd.deriv]
   ring
 
 private theorem inverseTemperature_mul_quantum (t : ℝ) :
@@ -188,22 +174,16 @@ theorem heatCapacity_bounds {T : ℝ} (hT : 0 < T) :
 /-- In the high-temperature limit the exponential difference quotient tends to one. -/
 theorem heatCapacity_tendsto_dulongPetit :
     Tendsto (heatCapacity M) atTop (𝓝 (3 * M.N * M.kB)) := by
-  have hd : HasDerivAt exp 1 0 := by simpa using Real.hasDerivAt_exp 0
-  have hs : Tendsto (fun x : ℝ => (exp x - 1) / x) (𝓝[≠] 0) (𝓝 1) :=
-    hd.tendsto_slope.congr fun x => by simp [slope_def_module, div_eq_mul_inv, mul_comm]
-  have hx : Tendsto (fun T : ℝ => theta M / T) atTop (𝓝[≠] 0) := by
+  have hx : Tendsto (fun T : ℝ => theta M / T) atTop (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
     · simpa [div_eq_mul_inv] using tendsto_inv_atTop_zero.const_mul (theta M)
-    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT using (div_pos (theta_pos M) hT).ne'
-  have he : Tendsto exp (𝓝[≠] (0 : ℝ)) (𝓝 1) := by
-    simpa using (Real.continuous_exp.tendsto 0).mono_left nhdsWithin_le_nhds
-  have h := ((((hs.inv₀ one_ne_zero).pow 2).mul he).comp hx).const_mul (3 * M.N * M.kB)
-  simp only [inv_one, one_pow, mul_one] at h
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT using div_pos (theta_pos M) hT
+  have h := (singleModeHeatCapacity_tendsto_one.comp hx).const_mul (3 * M.N * M.kB)
+  rw [mul_one] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
-  rw [heatCapacity_eq M hT]
-  simp only [Function.comp_apply, inv_div, div_pow]
-  ring
+  simp only [Function.comp_apply, singleModeHeatCapacity, heatCapacity_eq M hT, mul_div_assoc,
+    mul_assoc]
 
 private theorem tendsto_theta_div :
     Tendsto (fun T : ℝ => theta M / T) (𝓝[>] 0) atTop := by
@@ -242,14 +222,13 @@ theorem heatCapacity_lowTemperature_ratio :
 
 theorem heatCapacity_tendsto_zero :
     Tendsto (heatCapacity M) (𝓝[>] 0) (𝓝 0) := by
-  have h := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).comp (tendsto_theta_div M)).const_mul
+  have h := (singleModeHeatCapacity_tendsto_zero.comp (tendsto_theta_div M)).const_mul
     (3 * M.N * M.kB)
-  have hc := h.mul (correction_tendsto_one M)
-  simp only [mul_zero, zero_mul] at hc
-  refine hc.congr' ?_
+  rw [mul_zero] at h
+  refine h.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with T hT
-  rw [heatCapacity_expForm M hT]
-  simp [mul_assoc]
+  simp only [Function.comp_apply, singleModeHeatCapacity, heatCapacity_eq M hT, mul_div_assoc,
+    mul_assoc]
 
 end
 

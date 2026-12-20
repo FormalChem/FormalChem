@@ -1,4 +1,4 @@
-import FormalChem.Kinetics.LindemannFalloff
+import Chemlib.Kinetics.LindemannFalloff
 
 /-!
 # Isothermal chain branching
@@ -14,6 +14,7 @@ Semenov, *Chemical Kinetics and Chain Reactions* (1935), Ch. 2.
 
 namespace FormalChem.Kinetics.ChainBranching
 
+open Chemlib.Kinetics
 noncomputable section
 open Filter Topology Set
 

@@ -157,7 +157,7 @@ theorem transitionState_trigonalBipyramid {r h a b : ℝ}
 theorem frame_determinant (r z w : ℝ) :
     orient (frame r z w) = 3 * Real.sqrt 3 * r ^ 2 / 2 * (w - z) := by
   rw [orient_eq_diffDet]
-  norm_num [diffDet, Matrix.det_fin_three, frame, spectators, axial]
+  norm_num [diffDet, Chemlib.Structure.TetrahedralChirality.diffDet, Matrix.det_fin_three, frame, spectators, axial]
   ring
 
 /-- The magnitudes may differ because the two axial bond lengths are independent. -/

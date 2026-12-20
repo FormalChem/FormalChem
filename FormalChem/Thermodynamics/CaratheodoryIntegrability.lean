@@ -15,7 +15,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
-import FormalChem.Thermodynamics.ClausiusInequality
+import Chemlib.Thermodynamics.ClausiusInequality
 
 /-!
 # Carathéodory integrability: entropy and absolute temperature
@@ -53,7 +53,7 @@ Main results.
   constant scale and additive entropies by the reciprocal scale and an offset.
 * `clausius_reversible_cycle_zero` — exactness `dS = δQ_rev/T` makes the cyclic
   integral `∮ δQ_rev/T` vanish, linking to
-  `FormalChem.Thermodynamics.ClausiusInequality`.
+  `Chemlib.Thermodynamics.ClausiusInequality`.
 
 Reference: C. Carathéodory, *Untersuchungen über die Grundlagen der
 Thermodynamik*, Math. Ann. 67 (1909), 355–386.
@@ -1027,7 +1027,7 @@ result that reversible cycles carry zero reduced heat: exactness `dS = δQ_rev/T
 makes `∮ δQ_rev/T = ∮ dS = 0` by the fundamental theorem of calculus, consistent
 with `ClausiusInequality.integral_reversible_cycle_eq_zero`. -/
 
-open FormalChem.Thermodynamics.ClausiusInequality in
+open Chemlib.Thermodynamics.ClausiusInequality in
 /-- A primitive of reduced heat closes precisely when its cyclic integral vanishes. -/
 theorem clausius_cycle_zero_iff_entropy_closed (p : HeatPath) (S : ℝ → ℝ)
     (hS : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt S (p.heatRate t / (p.temperature t).val) t) :
@@ -1036,7 +1036,7 @@ theorem clausius_cycle_zero_iff_entropy_closed (p : HeatPath) (S : ℝ → ℝ)
     (fun t => (p.temperature t).property.ne')
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hS (hc.intervalIntegrable 0 1), sub_eq_zero]
 
-open FormalChem.Thermodynamics.ClausiusInequality in
+open Chemlib.Thermodynamics.ClausiusInequality in
 /-- A closed entropy primitive gives the reversible Clausius equality. -/
 theorem clausius_reversible_cycle_zero (p : HeatPath) (S : ℝ → ℝ)
     (hS : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt S (p.heatRate t / (p.temperature t).val) t)
@@ -1044,7 +1044,7 @@ theorem clausius_reversible_cycle_zero (p : HeatPath) (S : ℝ → ℝ)
     (∫ t in (0 : ℝ)..1, p.heatRate t / (p.temperature t).val) = 0 :=
   (clausius_cycle_zero_iff_entropy_closed p S hS).2 hclosed
 
-open FormalChem.Thermodynamics.ClausiusInequality in
+open Chemlib.Thermodynamics.ClausiusInequality in
 /-- For an operationally reversible cycle, a primitive of reduced heat returns
 to its initial value. The upstream Clausius equality supplies the integral. -/
 theorem clausius_entropy_closed_of_reversible {State : Type*} (M : ModelAssumptions State)

@@ -35,7 +35,7 @@ abbrev expectation (s : Finset α) (β : ℝ) (H A : α → ℝ) : ℝ :=
 abbrev freeEnergy (s : Finset α) (β : ℝ) (H : α → ℝ) : ℝ :=
   FinsetEnsemble.freeEnergy s β H
 
-/-- Variance in its second-FinsetEnsemble.moment form. -/
+/-- Variance in its second-moment form. -/
 abbrev variance (s : Finset α) (β : ℝ) (H A : α → ℝ) : ℝ :=
   FinsetEnsemble.variance s β H A
 

@@ -1,5 +1,5 @@
 import Chemlib.Foundations.Premises
-import FormalChem.Electrochemistry.NernstPlanck
+import Chemlib.Electrochemistry.NernstPlanck
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -25,7 +25,7 @@ namespace FormalChem.Electrochemistry.LiquidJunction
 
 open Chemlib.Foundations.Premises
 
-open NernstPlanck Set Filter
+open Chemlib.Electrochemistry.NernstPlanck Set Filter
 open scoped BigOperators Interval Topology
 
 noncomputable section
