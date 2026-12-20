@@ -1,4 +1,4 @@
-import FormalChem.Electrochemistry.LimitingCurrent
+import Chemlib.Electrochemistry.LimitingCurrent
 import FormalChem.EnvironmentalAndGeochemistry.ContaminantTransport
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow

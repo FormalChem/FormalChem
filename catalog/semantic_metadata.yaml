@@ -139,15 +139,6 @@ entries:
       plane spacing uses the Euclidean norm rather than a coordinate sup norm.
     - The model omits structure factors, atomic form factors, absorption, superlattices,
       aperiodic structures and space-group chirality.
-  M3-Equivariance:
-    record_id: SA-M3-Equivariance-v1
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.ComputationalChemistry.Equivariance.sum_force_eq_zero
-    rationale: Forces are the gradient of a differentiable potential, and translation
-      and orthogonal invariance of that potential are differentiated to yield force
-      equivariance, vanishing total force and vanishing total torque, with a harmonic
-      pair potential as witness.
-    caveats: []
   M3-HohenbergKohnAndHuckel:
     record_id: SA-M3-HohenbergKohnAndHuckel-v2
     derivation_depth: L3_first_principles
@@ -1710,15 +1701,6 @@ entries:
       gives the exponential profile, and minimising the free energy with the Gibbs
       inequality makes that profile the unique equilibrium.
     caveats: []
-  M4-W3-HagenPoiseuille:
-    record_id: SA-M4-W3-HagenPoiseuille-v1
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille
-    rationale: The radial Stokes equation with no slip at the wall is solved as a
-      boundary value problem for the axial velocity, and the profile is differentiated
-      at the wall and integrated over the cross section to give the quartic Hagen–Poiseuille
-      flow rate.
-    caveats: []
   M4-W3-RigidRotor:
     record_id: SA-M4-W3-RigidRotor-v2
     derivation_depth: L3_first_principles
@@ -2310,14 +2292,6 @@ entries:
       sum to one, the mean ligation is strictly increasing and the conditional constants
       follow in the side-reaction model.
     caveats: []
-  M4-W9-PolyaEnumeration:
-    record_id: SA-M4-W9-PolyaEnumeration-v1
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: FormalChem.Structure.PolyaEnumeration.polya_enumeration
-    rationale: Weighted Burnside counting over permutation cycles gives the cycle
-      index and the Polya enumeration identity for weighted colourings of a finite
-      action.
-    caveats: []
   M4-W9-PopulationAnalysis:
     record_id: SA-M4-W9-PopulationAnalysis-v1
     derivation_depth: L0_mathematical_foundation
@@ -2340,15 +2314,6 @@ entries:
     - A unit inlet pulse sets the initial tracer inventory to one.
     - Plug flow is a pure delay and each mixed tank is perfectly mixed, so the moments
       exclude any dead volume or bypass.
-  M5-W19-GouyChapman:
-    record_id: SA-M5-W19-GouyChapman-v1
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.Electrochemistry.GouyChapman.grahame
-    rationale: The symmetric-electrolyte Poisson–Boltzmann equation in the diffuse
-      layer is solved in closed form with the wall potential as boundary data, giving
-      the Grahame surface-charge law, its differential capacitance and the decay rate
-      of the potential.
-    caveats: []
   M5-W19-PointGroupOperations:
     record_id: SA-M5-W19-PointGroupOperations-v1
     derivation_depth: L0_mathematical_foundation
@@ -2757,14 +2722,6 @@ entries:
       Xeq + A cos(pi x / (2 L)) exp(-pi^2 D t / (4 L^2)) matched to the lumped falling-rate
       ODE via (2/pi) A = critical - equilibrium and decay d v = pi^2 D / (4 L^2),
       rather than solving general initial moisture profiles.
-  M5-W22-EntropyProduction:
-    record_id: SA-M5-W22-EntropyProduction-v2
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.Thermodynamics.EntropyProduction.existsUnique_minimum
-    rationale: A symmetric positive-definite conductance matrix gives a strictly convex
-      entropy production, and constrained minimisation gives the unique stationary
-      state with minimum dissipation.
-    caveats: []
   M5-W22-FilmTheory:
     record_id: SA-M5-W22-FilmTheory-v1
     derivation_depth: L3_first_principles
@@ -3328,21 +3285,6 @@ entries:
     - Molecular self-diffusion in a uniform field gradient is treated in the Gaussian
       phase approximation, giving cubic-in-delay attenuation.
     - Exchange, radiation damping and pulse imperfections are excluded.
-  M5-W26-LimitingCurrent:
-    record_id: SA-M5-W26-LimitingCurrent-v3
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq
-    rationale: With a supporting electrolyte the Nernst–Planck flux reduces to Fick's
-      law in the stagnant layer, steady conservation makes the profile affine and
-      the flux uniform, and the vapour-free surface limit yields the limiting current
-      density as the least upper bound of attainable currents.
-    caveats:
-    - A single electroactive species across a stagnant Nernst diffusion layer of fixed
-      thickness between surface and well-stirred bulk.
-    - Supporting electrolyte suppresses the field slope and convection, so only diffusion
-      carries the flux.
-    - The limiting current is the least upper bound of attainable currents, with the
-      surface relation cs/cb = 1 - i/i_lim.
   M5-W26-McCabeThiele:
     record_id: SA-M5-W26-McCabeThiele-v2
     derivation_depth: L2_reduced_derivation

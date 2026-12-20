@@ -1,4 +1,4 @@
-import FormalChem.ComputationalChemistry.Equivariance
+import Chemlib.ComputationalChemistry.Equivariance
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
@@ -25,6 +25,7 @@ second edition (2001), chapter 2.
 
 namespace FormalChem.ComputationalChemistry.MolecularMechanicsForceField
 
+open Chemlib.ComputationalChemistry
 open Matrix Equivariance
 open scoped BigOperators Topology
 

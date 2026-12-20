@@ -1,4 +1,4 @@
-import FormalChem.Structure.PolyaEnumeration
+import Chemlib.Structure.PolyaEnumeration
 import FormalChem.Structure.ChiralityCriterion
 import Mathlib.GroupTheory.Perm.Cycle.Factors
 import Mathlib.GroupTheory.SpecificGroups.Alternating
@@ -20,7 +20,7 @@ labels. See Harary and Palmer, *Graphical Enumeration* (1973), chapter 4.
 
 namespace FormalChem.Structure.StereoisomerCounting
 
-open Equiv MulAction PolyaEnumeration
+open Equiv MulAction Chemlib.Structure.PolyaEnumeration
 open scoped BigOperators
 
 /-- The subgroup specifies the allowed proper motions of a finite action. -/

@@ -1,4 +1,4 @@
-import FormalChem.ChemicalEngineering.HagenPoiseuille
+import Chemlib.ChemicalEngineering.HagenPoiseuille
 
 /-!
 # Pressure gradient in a packed bed
@@ -22,6 +22,7 @@ namespace FormalChem.ChemicalEngineering.ErgunPackedBed
 
 noncomputable section
 
+open Chemlib.ChemicalEngineering
 open Filter Set
 open scoped Topology
 

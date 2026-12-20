@@ -9,18 +9,18 @@ Every figure on this page and on the domain pages is generated from [`formalizat
 ## Status summary
 
 <!-- generated:stats:begin -->
-- **7,751** kernel-verified theorems
-- **375** proved entries of **375** registry entries
+- **7,633** kernel-verified theorems
+- **369** proved entries of **369** registry entries
 - **0** statement-audited entries (**0** hash-locked audited declarations)
 - **22** registered namespaces (20 not counting the two infrastructure ones)
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
-By entry kind (verified theorems): `core_library` **7,751** (375 proved).
+By entry kind (verified theorems): `core_library` **7,633** (369 proved).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-By layer: Layer 1 — 45 proved entries / 964 theorems; Layer 2 — 117 proved entries / 2,846 theorems; Layer 3 — 113 proved entries / 1,800 theorems; Layer 4 — 100 proved entries / 2,141 theorems.
+By layer: Layer 1 — 45 proved entries / 964 theorems; Layer 2 — 115 proved entries / 2,799 theorems; Layer 3 — 112 proved entries / 1,793 theorems; Layer 4 — 97 proved entries / 2,077 theorems.
 <!-- generated:bylayer:end -->
 
 Two facts the counts do not carry. First, the Version 1 foundation catalog is closed: every in-scope module has graduated into [`ChemPaperLib/`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib), and the few that did not are marked out of scope, leaving no active module targets. Second, `Megatheorems` holds no registered axiom, so every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`).
@@ -35,9 +35,9 @@ Two facts the counts do not carry. First, the Version 1 foundation catalog is cl
 | `Composition` | 1 | 15 | 0 | 392 | 0 |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
 | `Meta` | 1 | 0 | 0 | 0 | 0 |
-| `Structure` | 2 | 22 | 0 | 453 | 0 |
+| `Structure` | 2 | 21 | 0 | 437 | 0 |
 | `QuantumChemistry` | 2 | 21 | 0 | 550 | 0 |
-| `Thermodynamics` | 2 | 17 | 0 | 371 | 0 |
+| `Thermodynamics` | 2 | 16 | 0 | 340 | 0 |
 | `StatisticalMechanics` | 2 | 22 | 0 | 572 | 0 |
 | `Kinetics` | 2 | 16 | 0 | 397 | 0 |
 | `SpectroscopyAndPhotochemistry` | 2 | 19 | 0 | 503 | 0 |
@@ -45,14 +45,14 @@ Two facts the counts do not carry. First, the Version 1 foundation catalog is cl
 | `Biochemistry` | 3 | 24 | 0 | 393 | 0 |
 | `AnalyticalChemistry` | 3 | 23 | 0 | 395 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 17 | 0 | 268 | 0 |
-| `ComputationalChemistry` | 3 | 24 | 0 | 364 | 0 |
+| `ComputationalChemistry` | 3 | 23 | 0 | 357 | 0 |
 | `SurfaceAndCatalysis` | 4 | 11 | 0 | 190 | 0 |
-| `Electrochemistry` | 4 | 15 | 0 | 340 | 0 |
+| `Electrochemistry` | 4 | 13 | 0 | 292 | 0 |
 | `MaterialsAndSolidState` | 4 | 19 | 0 | 366 | 0 |
 | `PolymerAndSoftMatter` | 4 | 17 | 0 | 433 | 0 |
-| `ChemicalEngineering` | 4 | 17 | 0 | 362 | 0 |
+| `ChemicalEngineering` | 4 | 16 | 0 | 346 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 21 | 0 | 450 | 0 |
-| **Total** | | **375** | **0** | **7,751** | **0** |
+| **Total** | | **369** | **0** | **7,633** | **0** |
 <!-- generated:matrix:end -->
 
 ## Domain pages

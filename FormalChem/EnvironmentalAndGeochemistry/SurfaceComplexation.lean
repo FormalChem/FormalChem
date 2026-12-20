@@ -1,4 +1,4 @@
-import FormalChem.Electrochemistry.GouyChapman
+import Chemlib.Electrochemistry.GouyChapman
 import FormalChem.EnvironmentalAndGeochemistry.MetalSpeciation
 
 /-!
@@ -22,7 +22,7 @@ Oxide* (1990), chapter 3.
 
 namespace FormalChem.EnvironmentalAndGeochemistry.SurfaceComplexation
 
-open Chemlib.Electrochemistry FormalChem.Electrochemistry Chemlib.AnalyticalChemistry
+open Chemlib.Electrochemistry Chemlib.AnalyticalChemistry
 open Set
 
 noncomputable section

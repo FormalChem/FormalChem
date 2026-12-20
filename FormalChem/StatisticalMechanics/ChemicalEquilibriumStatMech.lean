@@ -50,14 +50,6 @@ theorem density_eq (V β q E μ : ℝ) :
   rw [density, meanOccupation_eq, mul_sub]
   ring
 
-private theorem exp_int (x : ℝ) (n : ℤ) : Real.exp (n * x) = Real.exp x ^ n := by
-  cases n with
-  | ofNat n => simpa using Real.exp_nat_mul x n
-  | negSucc n =>
-    rw [Int.cast_negSucc, neg_mul, Real.exp_neg, zpow_negSucc]
-    congr 1
-    simpa using Real.exp_nat_mul x (n + 1)
-
 variable {ι : Type*} [Fintype ι]
 
 /-- At zero affinity the equilibrium density quotient contains only molecular data. -/
@@ -65,7 +57,8 @@ theorem equilibrium_density_product (V β : ℝ) (ν : ι → ℤ) (q E μ : ι 
     (balance : ∑ i, (ν i : ℝ) * μ i = 0) :
     (∏ i, density V β (q i) (E i) (μ i) ^ ν i) =
       (∏ i, (q i / V) ^ ν i) * Real.exp (-β * ∑ i, (ν i : ℝ) * E i) := by
-  simp only [density_eq, mul_zpow, Finset.prod_mul_distrib, ← exp_int, ← Real.exp_sum]
+  simp only [density_eq, mul_zpow, Finset.prod_mul_distrib, ← Real.rpow_intCast,
+    ← Real.exp_mul, ← Real.exp_sum]
   congr 2
   calc
     _ = β * (∑ i, (ν i : ℝ) * μ i) - β * (∑ i, (ν i : ℝ) * E i) := by

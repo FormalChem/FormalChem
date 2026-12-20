@@ -1,5 +1,5 @@
 import Chemlib.Thermodynamics.ChemicalEquilibrium
-import FormalChem.Thermodynamics.EntropyProduction
+import Chemlib.Thermodynamics.EntropyProduction
 
 /-!
 # De Donder affinity and entropy production of chemical reactions
@@ -24,6 +24,7 @@ the ATP-driven example. There the second law constrains their combined power.
 
 namespace FormalChem.Thermodynamics.DeDonderAffinity
 
+open Chemlib.Thermodynamics
 open Chemlib.Thermodynamics.ChemicalEquilibrium Matrix
 open scoped BigOperators Matrix
 
