@@ -27,14 +27,14 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At the **`chemlib@v0.9.0` upgrade, first upstream full-module promotion (`M5-W19-GaussianChainSpring`), and post-upgrade dual-blind re-audit** (evaluated at **`62d575a7593324d4c2df3412621e2146f56b69f6`**, following [`SA-MIGRATION-v05`](#sa-migration-v05), [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), `SA-MIGRATION-CHEMLIB-v051` through `SA-MIGRATION-CHEMLIB-v080`, [`SA-MIGRATION-CHEMLIB-v090`](#sa-migration-chemlib-v090) at `9608ecea`, and 10 dual-blind re-audits at `62d575a7` covering the 6 polymer consumers and 4 bridged leaf modules), **`FormalChem/FormalChem`** holds **386** active `core_library` `proved` entries covering **7,934** registered declarations (**386 / 386 = 100.0%** audited and passing: **157** `verified_faithful` + **229** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `v0.5.0` `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`), **1** `v0.9.0` promoted entry (`M5-W19-GaussianChainSpring`), and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim below.
+At the **`chemlib@v0.9.0` upgrade, first upstream full-module promotion (`M5-W19-GaussianChainSpring`), and post-upgrade dual-blind re-audit** (evaluated at **`62d575a7593324d4c2df3412621e2146f56b69f6`**, following [`SA-MIGRATION-v05`](#sa-migration-v05), [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), `SA-MIGRATION-CHEMLIB-v051` through `SA-MIGRATION-CHEMLIB-v080`, [`SA-MIGRATION-CHEMLIB-v090`](#sa-migration-chemlib-v090) at `9608ecea`, and 10 dual-blind re-audits at `62d575a7` covering the 6 polymer consumers and 4 bridged leaf modules), **`FormalChem/FormalChem`** holds **386** active `core_library` `proved` entries covering **7,934** registered declarations (**386 / 386 = 100.0%** audited and passing: **158** `verified_faithful` + **228** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `v0.5.0` `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`), **1** `v0.9.0` promoted entry (`M5-W19-GaussianChainSpring`), and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim below.
 
 | Metric (`FormalChem/FormalChem`, post-split at `62d575a7593324d4c2df3412621e2146f56b69f6`) | Count | Share | Notes |
 |---|---:|---:|---|
 | Platform `proved` catalog denominator | **386** | 100.0% | 386 `core_library` (`FormalChem/*`, 7,934 registered declarations) |
 | Platform `proved` entries audited (retained, non-stale at `62d575a7593324d4c2df3412621e2146f56b69f6`) | **386** | **100.0%** | **386** passing + **0** `needs_revision` (**0** `stale`) |
 | Registered declarations audited (386 retained entries) | **7,934** | **100.0%** | 7,934 `core_library`; 100% FQN-matched to `formalization.yaml` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **386** | **100.0%** of audited (100.0% of platform) | **157** `verified_faithful` + **229** `verified_with_caveats` (**70** active Schema v2 records) |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **386** | **100.0%** of audited (100.0% of platform) | **158** `verified_faithful` + **228** `verified_with_caveats` (**70** active Schema v2 records) |
 | `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` |
 | `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 386 `core_library` modules |
 | `partial_scope` | **0** | 0.0% | None |
@@ -42,14 +42,14 @@ At the **`chemlib@v0.9.0` upgrade, first upstream full-module promotion (`M5-W19
 | Transferred / promoted upstream to `FormalChem/chemlib` | **128** | **100.0%** passing | **127** at `v0.5.0` split (**126** catalog + `SA-INFRA-Premises-v2`) + **1** full-module promotion at `v0.9.0` (`M5-W19-GaussianChainSpring`, 18 decls); upstream `chemlib@v0.9.0` holds 152 modules / 142 proved entries / 2,723 decls, excluded from platform numerator/denominator |
 | Transferred to companion `FormalChem/FormalChem-Research` | **23** | **100.0%** passing | **23** audited research records (out of **31** transferred research entries; **8** `statement_audited` entries unaudited), frozen at `SA-MIGRATION-RESEARCH-v1` |
 | `superseded` historical records preserved verbatim | **387** | — | All 920 pre-`chemlib@v0.9.0` YAML blocks preserved byte-for-byte verbatim |
-| Total appended YAML blocks in registry | **931** | — | 920 pre-`v0.9.0` blocks + `SA-MIGRATION-CHEMLIB-v090` (#921) + 10 `62d575a7` schema v2 dual-blind records (#922–#931) |
+| Total appended YAML blocks in registry | **934** | — | 920 pre-`v0.9.0` blocks + `SA-MIGRATION-CHEMLIB-v090` (#921) + 10 `62d575a7` schema v2 dual-blind records (#922–#934) |
 
 ### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `62d575a7593324d4c2df3412621e2146f56b69f6`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library` (`FormalChem/*`) | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | 157 | 229 | 0 | **100.0%** (386/386) |
-| **Total (`FormalChem/FormalChem` `proved`)** | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | **157** | **229** | **0** | **100.0%** (386/386) |
+| `core_library` (`FormalChem/*`) | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | 158 | 228 | 0 | **100.0%** (386/386) |
+| **Total (`FormalChem/FormalChem` `proved`)** | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | **158** | **228** | **0** | **100.0%** (386/386) |
 
 > **Historical Pre-Split Snapshot (`a6f0e447`, single-repo `ChemPaperLib` before PR #76 `M4-A7` and the `v0.5.0` split)**: Pre-split coverage stood at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, and **0** `stale` (including 39/39 Priority Baseline, 50/50 Top-50 Core Hubs, 126/126 `Chemlib` core entries now transferred to `FormalChem/chemlib@v0.5.0`, and 38/43 = 88.4% in the Stratified 10% random sample).
 
@@ -58588,4 +58588,243 @@ audited_declarations:
 - FormalChem.PolymerAndSoftMatter.ZimmDynamics.modelAssumptions_nonempty
 - FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmModeAssumptions_nonempty
 - FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmViscoelasticAssumptions_nonempty
+```
+
+### `SA-MIGRATION-CHEMLIB-v0100`
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v0100
+audit_kind: migration
+migration_commit: 19e851ad2dc51cadb6f48c9183530048cd18469d
+source_commit: ddcf891e88848b51e9c69ea901c4d2840219f956
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.9.0
+upstream_from_commit: 7a75cc2b696e15d3e837b1cf373fad49d7f3a7e9
+upstream_to_rev: v0.10.0
+upstream_to_tag_sha: 2b6ba11c089c02d68ca16947a95e1daf8a4b0ee0
+upstream_to_commit: 7f8ee8e299322b518db4e7ee9d30ec3e5bf814f8
+manifest_before_sha256: b413863aec1c1f519e3d229723546bd7681c8794a6beae4f8de5f43ed78b9ed3
+manifest_after_sha256: 6ae117d6f923ad359e8a7786dfb1d7fb4121d1f943836be4b9be7c25290d8677
+statement_fingerprints_before_sha256: 0a5670d590dbaf70ec90e18814625f1192cf14f25538e97b25575dbd8d907ff5
+statement_fingerprints_after_sha256: f248a508b0989b5049ab69272c111957b039d6c0c464b701019d32fc868f66bb
+changed_fingerprint_declarations:
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_atTop
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_dc
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_current
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_ode_iff
+changed_local_files: {}
+upstream_audit_sha256: e2f7a49b99773fa4250135a15398a876116cffc36b783b74a0f21bb376539f3b
+upstream_catalog_sha256: 38f6349d685a5e98989faad5c7fa14c4349f87e86cc06ec0b02477fdbe65ab45
+changed_watched_upstream_files:
+  Chemlib/ChemicalEngineering/HenryLaw.lean:
+    before_sha256: 6a5ada77ef0b30945117aa8aebb30952c62ab8c928a18bdbd74e69e92a9fcefb
+    after_sha256: 3bd59da7cabcad2b7982074df23e5c130c8158b6881093a4e576618623c1c100
+  Chemlib/ChemicalEngineering/Transport.lean:
+    before_sha256: cdea9e26f820dbf03324ba23984ae4c34cfe373a562b3edb0d9ce7a355920c0a
+    after_sha256: 771390646b41bd4d73a6e717c71d1392c3247b54b77dea5a78e60f14acdfc75a
+  Chemlib/Composition/OpenNetworks.lean:
+    before_sha256: 56a3dcd9186c82b6abf82184762a34898e1cb6927a9a45f678efe9000ef839f0
+    after_sha256: a1e612991d2628fff49359f3921f6a734cb7050fd720432b49ad6cf387702cc9
+  Chemlib/Composition/PetriNet.lean:
+    before_sha256: 07aa225c6bc8d9b3c8cb0ab9f957c5cb37ff27732637e30765c75399a25b5bf4
+    after_sha256: 374c653f423c94e1f62eb58fed0963a96e3338b806c2f6ffde69087f4eba4012
+  Chemlib/Composition/PlaceInvariants.lean:
+    before_sha256: c10ee42d87cede2ecd088fbc1015a909a427121bab6b41e18285911ff7fe0397
+    after_sha256: d4996e80974b94eacf00038f7cd824091029f075d215ba693cc2822f009769e9
+  Chemlib/Composition/WiringDiagrams.lean:
+    before_sha256: b2622355cfc25ea4460e57fb6d96f851cd62213949656e8d920ec3605fd6cb89
+    after_sha256: 00de67fa8b1fd0b0c023869b747ad63051b91b0bc07de64d0722063e23edd808
+  Chemlib/Dynamics/LogisticGrowth.lean:
+    before_sha256: 02e9aea2e310ccc967f34ea3de6dce977d5e2e4902951d4245461aa276d00c81
+    after_sha256: c8989367d867caae65654a6d3abfe9d6b0ec469ea042a350361ed3c8c1d46393
+  Chemlib/Electrochemistry/DebyeHuckelActivity.lean:
+    before_sha256: 6e6d6152f80bda612ff83bcf7b22ae4e489bd17f4c9d39c3bbe9c8fba789bde7
+    after_sha256: 93e618764076b487e10086f5df8526c4bdcdf7c301011fda2b041f67661ff9ff
+  Chemlib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean:
+    before_sha256: 36ee4dbfb20b18556a8394a36d0fc11b050d462ed9136c9e1c2f4b4933f9c558
+    after_sha256: 95dcd87f7a336acefd5758def3f8b24d346aae4bbf928fa34bf91813d11889df
+  Chemlib/MaterialsAndSolidState/BornLandeLattice.lean:
+    before_sha256: d8746283193514aa58bce744e794bc4a3b3a486b160ab15b059c66ef88395773
+    after_sha256: 67e820b35e6362e91b8271e84d6e44d22872b6aed2e00aba7d94345ef7ef62dc
+  Chemlib/MaterialsAndSolidState/DulongPetit.lean:
+    before_sha256: 5acdfb97ca9df8bb921bbfe5680cf5c1dff45725348f09283a83bf8809618d12
+    after_sha256: 031a423148ca91a79247fda63944e6c8898435f1f978eb20aadbcf6332c1491d
+  Chemlib/NuclearAndRadiochemistry/DecayChains.lean:
+    before_sha256: d837b33469f13c9ebd422b441f9a20b5706fec24798ce0333df363b45e7dbda2
+    after_sha256: e0656819b84ae9ca71a88b09bd2f1da5ebbf4bab8cc1f3e5002bc2f0bf29ebe0
+  Chemlib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean:
+    before_sha256: 923360faa770a7cf9f89b2f3a1cdec9dfed95e99f1b12c80e97f87ac18577e2f
+    after_sha256: f22682fd1c6ec38181f011b752dc470c601f6b395add0ca6a0578855cc3ec874
+  Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean:
+    before_sha256: 0cc6fcb0e1b4c77c3e385aef3aca302974818de3a6d96bc541a58170cf2813af
+    after_sha256: 5c99a514a4176433dd48e97523fa552f42076a451d69d42e017bc0fc3eda2e37
+  Chemlib/PolymerAndSoftMatter/WettingCapillarity.lean:
+    before_sha256: eaf3762dd409d2befa4a42f207cf3244f9df63fb3f78fd6e4069da6cb6b7ada5
+    after_sha256: 876143c86a67d2adf1406265331dfad12a785bc31583a0c251795e88f97e2f35
+  Chemlib/QuantumChemistry/AngularMomentum.lean:
+    before_sha256: 944e084fa871a7132b1e8594cf18ce1f839aef177daa16a87f954835ba3500ab
+    after_sha256: 80a49651f295728f5afa44b3ab783484108a1a63639b145ba974a5d29bde0550
+  Chemlib/QuantumChemistry/BrillouinTheorem.lean:
+    before_sha256: bd235cb17a0865ab2a333fdba573e3716e267b6b23f4e1e37bf54f0ecac460a1
+    after_sha256: a9bf8d0024d03f08f6882526bea449a350727d5a6c1f3e3d79152298c3f28ac7
+  Chemlib/QuantumChemistry/GaussianIntegrals.lean:
+    before_sha256: 7be1f9c3c9a53163907bf608525f0559ceab69394299b8a8cea44f23966cf20a
+    after_sha256: 0bce206374717f1c3140c7065be12f7e7f3ad9c8befe78553be1b181d1ae7b08
+  Chemlib/QuantumChemistry/PerturbationSeries.lean:
+    before_sha256: 77f0c366134d59dd357ddbe63b8350fb2288bd8adc4af85b6fd0585653ce4bdb
+    after_sha256: 85c3a4f8cda24dda4c6921e936f07e63e2b6fdaae9dfd8161691e84dfcb5571e
+  Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean:
+    before_sha256: f193ececda3376786130b28cfb0eab2c6c3e6fa23c7cef7db71cc5eba084ffd4
+    after_sha256: 94013d5821a04e67d2810d8e04be1c1e836bb850b1d1b5afd16258d7e318ba0d
+  Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean:
+    before_sha256: 7befeb3cafcbe0eb57212409b4be0f8a6b7d1b0af7c356293208a14498423d34
+    after_sha256: afae4bf356eaa3cb9c60d9710c1777d0e5d6b8b66d3d30d98188204b011dc769
+  Chemlib/StatisticalMechanics/EnsembleCore.lean:
+    before_sha256: bd81aceac67cc8b4f767839b08f872c107fdaa71175bf4de8c3c5adbeb55eed4
+    after_sha256: daac0b6520b37245a48851e33c3319ef0e9fdf66d13c2bdded177e24cc9da95c
+  Chemlib/StatisticalMechanics/GrandCanonical.lean:
+    before_sha256: 06aaab0099befaf3d27392b01aadf790edc508797ca9eaf2c41d9a1bd67f6b76
+    after_sha256: 298ad2ef5744bbc2e8405ba7da12cf784986ee1027381283f984c38f614d372c
+  Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean:
+    before_sha256: 3311ea74d77a5435e92da026a82a4eb061b0245b33245fb88b6c5062031ea422
+    after_sha256: 9bd94cf037e53d83e24007d052b8fb3ca324a22c1df38c6171340e89bf716c17
+  Chemlib/StatisticalMechanics/IdealGasAndEnsembles.lean:
+    before_sha256: 116f38546356bb74731abbec2180d53f90be0f11c64e216b521374996dee244d
+    after_sha256: 3e52fa9c968f6649cccada3a460f63e668b3774ccc5b2cf3c19268acbe0162d9
+  Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean:
+    before_sha256: ce82ff399c7d849ba38011b4a50b5df94c712b355b1fed5958be055c2b3de0c3
+    after_sha256: 49581c4ede822973cf467cbe8350893883a428890308ecc03fd444ab7d4607eb
+  Chemlib/SurfaceAndCatalysis/EyringTST.lean:
+    before_sha256: fe7b17726e40b971a7bebc75e1f04a31e53918f67610c0e6180f16e4c4b8317e
+    after_sha256: 1eca158559f1a55e32ced6f4dbef7e6d76666c4d74c8405959f0a805cbbe3bf2
+  Chemlib/SurfaceAndCatalysis/Simplex.lean:
+    before_sha256: 4fe3c168d9ca486795ec0d4cd2b8566edb8bc13eb84e7fccd45d87baa7819cec
+    after_sha256: ba910db070ccfd94a9f668fba548b5fbd8af3aeb897ebf01fa31b2716553917b
+  Chemlib/Thermodynamics/ActivityCoefficients.lean:
+    before_sha256: ce28b311ec04c55ece6a8aa78ce27443bdb0d95839406ca52640bdf7a0c26785
+    after_sha256: 28b2556995bbadb9aa7d3e323497c2638ea1be54e8c2e29448376f169e1f78da
+  Chemlib/Thermodynamics/ChemicalEquilibrium.lean:
+    before_sha256: 956d6157c5a4f8a7d948130d8be1b8d200902b1ecec400ee24cb9f0733649975
+    after_sha256: 03973821d129285d5d7fbd11a5899c327901a34bdcbcba3dca88c310d6e8052d
+  Chemlib/Thermodynamics/ChemicalPotential.lean:
+    before_sha256: 27b50d1de3d6ed55d392a606e91a2b88a23b6df75707a4fd690b058cf1810ed3
+    after_sha256: eb42bb82668e8f2b91ae1b45b90b5b3fef9f75b29ad3b5ba860d782c0053a1d7
+```
+
+### `SA-M4-W16-PathwayThermodynamicFeasibility-v3` (FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean)
+
+```yaml
+record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v3
+audit_kind: catalog_entry
+entry_id: M4-W16-PathwayThermodynamicFeasibility
+module: FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean
+watched_files:
+- Chemlib/Foundations/MotzkinTransposition.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/MassAction.lean
+- FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 0cc51442b8316e711a21845aa93cac08771aacf5
+scope: v0100_pathway_unused_imports_cleanup_dual_blind_refresh
+derived_status: current
+supersedes: SA-M4-W16-PathwayThermodynamicFeasibility-v2
+auditors:
+  gpt_6_3_astra: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 0cc51442b8316e711a21845aa93cac08771aacf5
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.gibbs_from_massAction
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.gibbs_eq_potential
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.netConversion_energy
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.potential_iff_cycleLaw
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.linearPath_energy
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.dissipation_zero_criterion
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.reversible_dissipation
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.stalled_counterexample
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.zeroLoopEnergy_counterexample
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.concentrationWindow_iff
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.mdf_attained
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.concentrationMargin_iff_le_mdf
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.mdf_weighted_bound
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.modelAssumptions_nonempty
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.modelAssumptions_nonempty_witness
+```
+
+### `SA-M5-W27-DrudeConductivity-v4` (FormalChem/MaterialsAndSolidState/DrudeConductivity.lean)
+
+```yaml
+record_id: SA-M5-W27-DrudeConductivity-v4
+audit_kind: catalog_entry
+entry_id: M5-W27-DrudeConductivity
+module: FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+- FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 0cc51442b8316e711a21845aa93cac08771aacf5
+scope: v0100_typeclass_fingerprint_refresh_dual_blind_audit
+derived_status: current
+supersedes: SA-M5-W27-DrudeConductivity-v3
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Classical independent carriers with one constant relaxation time and a single Cartesian component of the drift velocity.
+- Optical results assume a vacuum interface, normal incidence, unit relative permeability and collisionless carriers.
+- The Einstein relation uses local classical Boltzmann equilibrium with zero net particle flux.
+provenance:
+  independent_of_author: true
+  review_commit: 0cc51442b8316e711a21845aa93cac08771aacf5
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.steady_velocity_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.drift_speed
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.steady_current
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dc_scaling
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dc_pos
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_formula
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_ivp_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.field_off_ivp_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_tendsto
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.field_off_decay
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_ode_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_current
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_parts
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_re_pos
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_at_zero
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_dc
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_atTop
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.plasma_frequency_pos
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.plasma_frequency_sq
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.damped_dielectric_from_conductivity
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_neg_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_at_plasma
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_mem_unit_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_tendsto_one
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.refractive_index_below
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.reflectivity_below_plasma
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.reflectivity_above_plasma
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_relation
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_heat_equation
 ```

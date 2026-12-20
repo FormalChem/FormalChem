@@ -840,12 +840,11 @@ entries:
     rationale: The Maier-Saupe mean-field free energy is built from the orientational partition function of a uniform axis measure, and its self-consistency plus a Maxwell construction give the first-order isotropic-nematic transition.
     caveats: []
   M4-W16-PathwayThermodynamicFeasibility:
-    record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v2
+    record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree
     rationale: Ideal-solution chemical potentials give the Gibbs driving force, the loop-freedom cycle law characterizes when a potential exists, and that criterion is shown equivalent to flux feasibility of the oriented pathway with a zero-dissipation boundary.
-    caveats:
-    - Two Mathlib imports remain unused after delegating the duality proofs to Chemlib.Foundations.MotzkinTransposition and Chemlib.Kinetics.DetailedBalance; theorem statements and semantics are unchanged.
+    caveats: []
   M4-W16-PinchAnalysis:
     record_id: SA-M4-W16-PinchAnalysis-v1
     derivation_depth: L2_reduced_derivation
@@ -2229,7 +2228,7 @@ entries:
     rationale: The Debye density of states from three acoustic branches gives the mode-count integral and the heat capacity, with the T-cubed law and Dulong-Petit limit derived from the Bose integral.
     caveats: []
   M5-W27-DrudeConductivity:
-    record_id: SA-M5-W27-DrudeConductivity-v3
+    record_id: SA-M5-W27-DrudeConductivity-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_formula
     rationale: The damped Newton equation for a classical carrier is solved explicitly, which yields the steady drift velocity, the DC and AC conductivities, the plasma frequency and the optical response.
