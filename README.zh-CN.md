@@ -45,18 +45,18 @@
 
 ---
 
-## 本次发布内容（上游核心锁定 `chemlib@v0.9.0`）
+## 本次发布内容（上游核心锁定 `chemlib@v0.10.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
-本仓库 **依赖 [`FormalChem/chemlib@v0.9.0`](https://github.com/FormalChem/chemlib/tree/v0.9.0)**——152 个经严格审计的模块、
-142 条 proved 目录条目、2,723 条内核验证定理（另含 `Chemlib.Foundations.Premises` 的 12 条共享声明）——并在其上承载：
+本仓库 **依赖 [`FormalChem/chemlib@v0.10.0`](https://github.com/FormalChem/chemlib/tree/v0.10.0)**——152 个经严格审计的模块、
+142 条 proved 目录条目、2,799 条内核验证定理（另含 `Chemlib.Foundations.Premises` 的 12 条共享声明）——并在其上承载：
 
 - **386 个核心库模块**（`FormalChem.*`）：386 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
 即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **386 条 proved `core_library` 条目、7,934 条内核验证定理**，
-全部为 `standard_only` 公理档位。与 `chemlib@v0.9.0`（142 条 proved / 2,723 条定理）合计，审计核心栈共持有
-**528 条 proved 条目、10,657 条内核验证定理**，独立双盲语义审计覆盖率 **100%**（0 条 `stale`）。
+全部为 `standard_only` 公理档位。与 `chemlib@v0.10.0`（142 条 proved / 2,799 条定理）合计，审计核心栈共持有
+**528 条 proved 条目、10,733 条内核验证定理**，独立双盲语义审计覆盖率 **100%**（0 条 `stale`）。
 
 本次发布同时记录了首个整模块向上游晋升：`M5-W19-GaussianChainSpring` 的 18 条定理已晋升至 `chemlib@v0.9.0`，
 `AllostericMWCModel` 新增 2 条上游 Adair 桥接定理。
@@ -73,7 +73,7 @@
 诚实透明是设计规则而非口号：双盲语义审计台账 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
 **在公开场合同时保留通过的审查与未决的 `needs_revision` 发现**，适用边界如实保留、从不隐藏。
 
-工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.9.0`。
+工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.10.0`。
 全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ---
@@ -85,7 +85,7 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
 - **[`COORDINATION.md`](COORDINATION.md)**——协作契约。`[HARD]` 不变量涵盖租约校验推送、内核验证、机器可读 PR 目标标记
   （`<!--formalchem-target:v1 ...-->`）、评分板溯源与受保护路径；`[COOP]` 约定涵盖基于 GitHub Issue 的任务认领与重复工作规避。
 - **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)**——**25 条可认领的 1–2 天任务**（`TASK-01` … `TASK-25`），
-  每项任务包含对应 `issue_number`、目标文件、验收命令与建议 PR 正文，并分别发布为本仓库的 GitHub Issue（**`#102`–`#126`**）。
+  每项任务包含对应 `issue_number`、目标文件、验收命令与建议 PR 正文，并分别发布为本仓库的 GitHub Issue（**`#102`–`#137`**）。
   任务与 `roadmap/` 下 3 个活跃专题对应，
   每个专题均含不参与编译的 `Suggested.lean` 签名骨架与 `metadata.toml`：
   `QuantumChemistry/KohnShamSelfConsistency`、`ChemicalReactionNetworks/PersistenceAndGlobalAttractor`、
@@ -147,13 +147,13 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
 | **Lake 包名** | `chemlib` | `formalchem` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.9.0"`（已发布） | `rev = "main"`（或锁定提交） |
+| **锁定版本** | `rev = "v0.10.0"`（已发布） | `rev = "main"`（或锁定提交） |
 
 ```toml
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.9.0"
+rev = "v0.10.0"
 
 # 仅当你消费仍留在本平台仓的孵化模块时才需要（v0.5 两仓切分合入 main 后可用 rev = "main"；待本仓 v0.5.0 标签发布后可固定为 rev = "v0.5.0"）：
 [[require]]
@@ -191,7 +191,7 @@ open Chemlib.Foundations.Units
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建 386 个核心库模块；自动解析 chemlib@v0.9.0
+lake build FormalChem              # 构建 386 个核心库模块；自动解析 chemlib@v0.10.0
 bash scripts/build_all.sh          # 构建核心库（单一目标）
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check

@@ -1,9 +1,7 @@
 import Chemlib.Foundations.MotzkinTransposition
 import Chemlib.Kinetics.DetailedBalance
 import Chemlib.Kinetics.MassAction
-import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.LinearAlgebra.Matrix.Dual
 
 /-!
 # Ideal-solution pathway thermodynamics
