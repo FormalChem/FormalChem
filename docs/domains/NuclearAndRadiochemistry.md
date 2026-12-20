@@ -3,16 +3,16 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:NuclearAndRadiochemistry:begin -->
-17 proved entries; 268 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
+17 proved entries; 265 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
 <!-- generated:domain-summary:NuclearAndRadiochemistry:end -->
 
 <!-- generated:domain-table:NuclearAndRadiochemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M4-W7-PositronAnnihilationPairProduction` | `FormalChem/NuclearAndRadiochemistry/PositronAnnihilationPairProduction.lean` | 16 | 0 | Positron annihilation and pair production thresholds |
-| `M4-W7-RadiationDoseShielding` | `FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean` | 16 | 0 | Radiation dose quantities and shielding estimators |
-| `M4-W7-RadiochemicalYield` | `FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean` | 16 | 0 | Radiochemical yield, carrier and specific activity |
-| `M4-W13-BetaDecayEnergetics` | `FormalChem/NuclearAndRadiochemistry/BetaDecayEnergetics.lean` | 16 | 0 | Beta-decay energetics and the competition with electron capture |
+| `M4-W7-RadiationDoseShielding` | `FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean` | 15 | 0 | Radiation dose quantities and shielding estimators |
+| `M4-W7-RadiochemicalYield` | `FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean` | 15 | 0 | Radiochemical yield, carrier and specific activity |
+| `M4-W13-BetaDecayEnergetics` | `FormalChem/NuclearAndRadiochemistry/BetaDecayEnergetics.lean` | 15 | 0 | Beta-decay energetics and the competition with electron capture |
 | `M4-W13-ComptonScatteringKinematics` | `FormalChem/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean` | 16 | 0 | Compton scattering kinematics and energy transfer |
 | `M4-W13-NuclearFissionEnergetics` | `FormalChem/NuclearAndRadiochemistry/NuclearFissionEnergetics.lean` | 16 | 0 | Fission energetics and the fissility parameter |
 | `M4-W13-RadioactiveCountingStatistics` | `FormalChem/NuclearAndRadiochemistry/RadioactiveCountingStatistics.lean` | 16 | 0 | Counting statistics and dead-time models in radioactivity measurement |

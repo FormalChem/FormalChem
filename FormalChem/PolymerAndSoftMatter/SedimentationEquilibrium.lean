@@ -27,23 +27,6 @@ open Finset
 
 noncomputable section
 
-/-- Sedimentation data for a dilute suspension of Stokes spheres in a uniform field. -/
-structure ModelAssumptions where
-  n0 : ℝ
-  n0_pos : 0 < n0
-  kT : ℝ
-  kT_pos : 0 < kT
-  dm : ℝ
-  dm_pos : 0 < dm
-  g : ℝ
-  g_pos : 0 < g
-  eta : ℝ
-  eta_pos : 0 < eta
-  a : ℝ
-  a_pos : 0 < a
-  kappa : ℝ
-  kappa_pos : 0 < kappa
-
 /-- Number density at height `z` for sedimentation-diffusion equilibrium. -/
 noncomputable def profile (n0 kT dm g z : ℝ) : ℝ := n0 * Real.exp (-(dm * g * z) / kT)
 
@@ -342,39 +325,6 @@ theorem freeEnergy_eq_iff {ι : Type*} [Fintype ι] {kT dm g nref C : ℝ} {z n 
   · intro h
     rw [h]
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < profile M.n0 M.kT M.dm M.g 0 ∧
-      0 < scaleHeight M.kT M.dm M.g ∧
-      chemicalPotential 0 M.kT M.dm M.g 1 0 (profile M.n0 M.kT M.dm M.g 0) =
-        M.kT * Real.log M.n0 ∧
-      (flux (stokesDiffusion M.kT M.eta M.a M.kappa) (stokesMobility M.eta M.a) M.dm M.g
-          (profile M.n0 M.kT M.dm M.g 0) (deriv (profile M.n0 M.kT M.dm M.g) 0) = 0 ↔
-        deriv (profile M.n0 M.kT M.dm M.g) 0 = -(M.dm * M.g / M.kT) *
-          profile M.n0 M.kT M.dm M.g 0) := by
-  refine ⟨profile_pos M.n0_pos, scaleHeight_pos M.kT_pos M.dm_pos M.g_pos, ?_,
-    driftDiffusion_zero_flux M.kT_pos M.kappa_pos M.eta_pos M.a_pos⟩
-  rw [profile_zero]
-  have h := chemicalPotential_const 0 M.n0 M.kT M.dm M.g 1 0 M.n0_pos zero_lt_one M.kT_pos
-  rw [profile_zero] at h
-  simpa using h
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    n0 := 1
-    n0_pos := zero_lt_one
-    kT := 1
-    kT_pos := zero_lt_one
-    dm := 1
-    dm_pos := zero_lt_one
-    g := 1
-    g_pos := zero_lt_one
-    eta := 1
-    eta_pos := zero_lt_one
-    a := 1
-    a_pos := zero_lt_one
-    kappa := 1
-    kappa_pos := zero_lt_one }⟩
 
 end FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium

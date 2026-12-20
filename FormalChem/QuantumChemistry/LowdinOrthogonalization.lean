@@ -8,7 +8,7 @@ The positive square root and its inverse are constructed in the eigenbasis of th
 overlap. In that basis the trace maximized by symmetric orthogonalization is a
 positively weighted sum of the real parts of unitary diagonal entries.
 
-## ModelAssumptions
+## Orbital independence
 
 The finite list of occupied orbitals is linearly independent in a real or complex
 inner product space. Its Gram matrix is therefore positive definite.
@@ -349,32 +349,6 @@ theorem lowdin_distance_minimal (hφ : (gram 𝕜 φ).PosDef) {X : Matrix (Fin n
   · rw [he]
   · exact (lowdin_distance_strict hφ hx he).le
 
-/-- The orbital list is independent; its ambient space may be infinite dimensional. -/
-structure ModelAssumptions (𝕜 E : Type*) [RCLike 𝕜] [NormedAddCommGroup E]
-    [InnerProductSpace 𝕜 E] (n : ℕ) where
-  orbitals : Fin n → E
-  independent : LinearIndependent 𝕜 orbitals
-
-/-- Independent input orbitals yield a spanning orthonormal family and a unique
-minimum among all changes that make the occupied orbitals orthonormal. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions 𝕜 E n) :
-    let hφ := posDef_gram_of_linearIndependent M.independent
-    let L := inverseSqrt hφ
-    Orthonormal 𝕜 (mixOrbitals M.orbitals L) ∧
-      Submodule.span 𝕜 (Set.range (mixOrbitals M.orbitals L)) =
-        Submodule.span 𝕜 (Set.range M.orbitals) ∧
-      ∀ X, Orthonormal 𝕜 (mixOrbitals M.orbitals X) → X ≠ L →
-        orbitalDistanceSq M.orbitals L < orbitalDistanceSq M.orbitals X := by
-  dsimp only
-  refine ⟨lowdin_orthonormal _, lowdin_span _, fun X hx hne => lowdin_distance_strict _ ?_ hne⟩
-  rw [← gram_mixOrbitals]
-  exact gram_eq_one_iff_orthonormal.mpr hx
-
 end
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions ℂ (EuclideanSpace ℂ (Fin 2)) 2) := by
-  let b := EuclideanSpace.basisFun (Fin 2) ℂ
-  exact ⟨⟨b, b.orthonormal.linearIndependent⟩⟩
 
 end FormalChem.QuantumChemistry.LowdinOrthogonalization

@@ -33,12 +33,6 @@ def potential (t x : ℝ) := t * x ^ 2 / 2 - logPartition x
 def orderMean (x : ℝ) :=
   (∫ u, p2 u * Real.exp (x * p2 u) ∂axisMeasure) / partition x
 
-structure ModelAssumptions (U thermal : ℝ) : Prop where
-  attraction : 0 < U
-  temperature : 0 < thermal
-
-theorem modelAssumptions_satisfiable : ModelAssumptions 1 1 := ⟨by norm_num, by norm_num⟩
-
 theorem finite_grid_weights {ι : Type*} [Fintype ι] [Nonempty ι] (u : ι → ℝ) (x : ℝ) :
     (∑ i, Real.exp (x * p2 (u i)) /
       Chemlib.StatisticalMechanics.BoltzmannGibbs.Z 1 (fun j => -(x * p2 (u j)))) = 1 := by
@@ -456,36 +450,5 @@ temperature. A transition with a unique isotropic high-temperature phase
 requires a positive aligning coupling. -/
 theorem zero_coupling_flat (thermal S : ℝ) : freeEnergy 0 thermal S = 0 := by
   simp [freeEnergy, log_zero]
-
-theorem modelAssumptions_bridge {U thermal : ℝ} (h : ModelAssumptions U thermal) :
-    0 < thermal/U ∧ (∀ S, freeEnergy U thermal S =
-      thermal * potential (thermal/U) (U*S/thermal)) ∧
-    (∀ S, deriv (freeEnergy U thermal) S = U * (S - orderMean (U*S/thermal))) ∧
-    (thermal = U*transitionTemperature →
-      ∃ S > 0, freeEnergy U thermal S = freeEnergy U thermal 0 ∧
-        ∀ y, freeEnergy U thermal S ≤ freeEnergy U thermal y) := by
-  have hf (S : ℝ) : freeEnergy U thermal S = thermal * potential (thermal/U) (U*S/thermal) := by
-    unfold freeEnergy potential
-    field_simp [h.attraction.ne', h.temperature.ne']
-  have hd (S : ℝ) : deriv (freeEnergy U thermal) S = U * (S - orderMean (U*S/thermal)) := by
-    have hS := hasDerivAt_id S
-    have hlog := (analyticAt_cgf (domain (U*S/thermal))).differentiableAt.hasDerivAt
-    have hcomp := hlog.comp S ((hS.const_mul U).div_const thermal)
-    have hquad := ((hS.pow 2).const_mul U).div_const 2
-    refine (hquad.sub (hcomp.const_mul thermal)).deriv.trans ?_
-    rw [deriv_cgf (domain _)]
-    change _ = U * (S - (∫ u, p2 u * Real.exp ((U*S/thermal)*p2 u) ∂axisMeasure) / mgf p2 axisMeasure _)
-    simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one]
-    field_simp [h.temperature.ne']
-  refine ⟨div_pos h.temperature h.attraction, hf, hd, ?_⟩
-  intro he
-  have ht : thermal/U = transitionTemperature := by rw [he]; field_simp [h.attraction.ne']
-  let S := thermal/U * transitionField
-  have hs : U*S/thermal = transitionField := by dsimp [S]; field_simp [h.attraction.ne', h.temperature.ne']
-  refine ⟨S, mul_pos (div_pos h.temperature h.attraction) transition_spec.1, ?_, ?_⟩
-  · simp only [hf, ht, hs, mul_zero, zero_div, coexistence.1, coexistence.2.1]
-  · intro y
-    simp only [hf, ht, hs, coexistence.2.1, mul_zero]
-    exact mul_nonneg h.temperature.le (coexistence.2.2.1 _)
 
 end FormalChem.PolymerAndSoftMatter.MaierSaupeNematic

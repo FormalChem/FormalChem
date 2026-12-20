@@ -15,13 +15,14 @@ proportional to the respective populations. Other catalytic channels, if
 present, must be added separately. The intrinsic and apparent slopes refer to
 different measurements, both with respect to the natural logarithm of Ka.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: `ModelAssumptions` packages a `Family` record (`prefactor`, `barrier`, `gasConstant`, `temperature`) with `prefactor_pos : 0 < family.prefactor`, `gasConstant_pos : 0 < family.gasConstant`, and `temperature_pos : 0 < family.temperature`, together with interpolation weights `reactantWeight` (`reactant_pos : 0 < reactantWeight`) and `productWeight` (`product_nonneg : 0 ≤ productWeight`), solvated-proton rate coefficient `protonCoefficient` (`proton_pos : 0 < protonCoefficient`), and fixed conjugate-base activity `conjugateBase` (`base_pos : 0 < conjugateBase`). Physically, `gasConstant` is in `J·mol⁻¹·K⁻¹`, `temperature` is in `K`, `barrier` is in `J·mol⁻¹`, `prefactor` and `protonCoefficient` carry consistent operational rate-constant units (e.g., `s⁻¹` on the chosen activity standard state), and `reactantWeight`, `productWeight`, and `conjugateBase` are dimensionless.
-- **Model choices**: Combines independent parallel first-order substrate consumption channels (`lossFlux`, `observedRate_eq_background_add_buffer`, `observedRate_eq_weighted_totals`) with a homologous Brønsted linear free-energy family sharing prefactor and temperature (`Family.rate`, `Family.intrinsic`) and a two-channel solvent-leveling partition for one transferable proton at fixed conjugate-base activity (`molecularChannel`, `solvatedChannel`, `leveledRate`). Diffusion-limited proton transfer, nonlinear Marcus curvature, and competing unmodeled catalytic channels are excluded.
-- **Validity window**: Controlled by the dimensionless Brønsted slope `a = productWeight / (reactantWeight + productWeight) ∈ [0, 1)` (certified in `modelAssumptions_bridge`) and logarithmic acid strength `x = Real.log Ka`; solvent leveling to specific acid catalysis holds as `x → ∞` (i.e., `Ka ≫ conjugateBase`), where `molecularChannel` vanishes (`molecularChannel_tendsto_zero`) and `leveledRate` approaches `protonCoefficient` (`leveledRate_tendsto_specific`).
-- **Failure modes**: Violating `reactant_pos` (reaching `a = 1`, where `reactantWeight = 0` and `productWeight > 0`) breaks `leveledRate_tendsto_specific` and `modelAssumptions_bridge` because the molecular channel retains a nonzero limit `c * b` even though the apparent log-slope still tends to zero (`unitSlope_tendsto_residual`, `unitSlope_not_specific`), and `a > 1` causes `molecularChannel` to diverge. Dropping `prefactor_pos` or `gasConstant * temperature ≠ 0` removes the hypotheses of `bronsted_log_affine`, `intrinsic_log_hasDerivAt`, `intrinsic_slope_tendsto_zero_iff`, and `intrinsic_eq_reference_mul_exp` (where Lean's totalized `Real.log` and `x / 0 = 0` still return finite values rather than signaling domain errors), while dropping `base_pos` removes `0 < b` from both `leveledRate_tendsto_specific` (which requires `hk`, `a < 1`, and `0 < b`, allowing arbitrary real `p`) and `leveled_logSlope_tendsto_zero`, whereas dropping `proton_pos` removes `0 < p` from `leveled_logSlope_tendsto_zero` (and `modelAssumptions_bridge`). Outside `ModelAssumptions`, `buffer_partition` (for `h + K ≠ 0`), `observedRate_eq_background_add_buffer` (for `substrate ≠ 0`, `h ≠ 0`), `observedRate_eq_weighted_totals` (for `substrate ≠ 0`, `0 < h`, `∀ i ∈ s, 0 < K i`), `bronsted_slope_mem_Icc` (for `0 ≤ u`, `0 ≤ v`, `0 < u + v`), `leveledRate_of_proton_balance` (for `0 < b`), `solvatedChannel_tendsto_specific` (for any `p` and `0 < b`), and `leveled_logSlope_tendsto_zero` (which still covers the endpoint `a = 1` for `0 ≤ c`, `0 < p`, `0 < b`) remain valid.
-- **Prerequisite structure**: `ModelAssumptions` (12 local fields; no parent; embeds helper structure `Family`, 4 local fields, no parent).
+The prefactor, gas constant, temperature, solvated-proton rate coefficient
+and fixed conjugate-base activity are positive. A positive reactant weight
+and a nonnegative product weight give a Brønsted slope in `[0, 1)`.
+As `Ka` grows, the molecular contribution then vanishes and the rate tends
+to the solvated-proton coefficient. At unit slope a residual molecular
+contribution remains.
 -/
 
 namespace FormalChem.Kinetics.AcidBaseCatalysis
@@ -249,49 +250,6 @@ theorem unitSlope_not_specific (k : ℝ → ℝ) {c p b : ℝ}
   have heq := tendsto_nhds_unique (unitSlope_tendsto_residual k p hk hb) h
   linarith [mul_pos hc hb]
 
-/-- Positive thermodynamic scales and a subunit interpolation slope for solvent leveling. -/
-structure ModelAssumptions where
-  family : Family
-  prefactor_pos : 0 < family.prefactor
-  gasConstant_pos : 0 < family.gasConstant
-  temperature_pos : 0 < family.temperature
-  reactantWeight : ℝ
-  productWeight : ℝ
-  reactant_pos : 0 < reactantWeight
-  product_nonneg : 0 ≤ productWeight
-  protonCoefficient : ℝ
-  proton_pos : 0 < protonCoefficient
-  conjugateBase : ℝ
-  base_pos : 0 < conjugateBase
-
-private theorem model_inhabited : Nonempty ModelAssumptions :=
-  ⟨{ family := ⟨1, 1, 1, 1⟩, prefactor_pos := by norm_num, gasConstant_pos := by norm_num,
-     temperature_pos := by norm_num, reactantWeight := 1, productWeight := 1,
-     reactant_pos := by norm_num, product_nonneg := by norm_num, protonCoefficient := 1,
-     proton_pos := by norm_num, conjugateBase := 1, base_pos := by norm_num }⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let a := M.productWeight / (M.reactantWeight + M.productWeight)
-    let k := M.family.intrinsic a
-    a ∈ Set.Ico (0 : ℝ) 1 ∧ (∀ x, HasDerivAt (fun y => Real.log (k y)) a x) ∧
-      Tendsto (leveledRate k M.protonCoefficient M.conjugateBase) atTop (𝓝 M.protonCoefficient) ∧
-      Tendsto (deriv (fun y => Real.log (leveledRate k M.protonCoefficient M.conjugateBase y)))
-        atTop (𝓝 0) := by
-  dsimp only
-  let a := M.productWeight / (M.reactantWeight + M.productWeight)
-  have hs := add_pos_of_pos_of_nonneg M.reactant_pos M.product_nonneg
-  have hlt : a < 1 := (div_lt_iff₀ hs).2 (by linarith [M.reactant_pos])
-  have ht := (mul_pos M.gasConstant_pos M.temperature_pos).ne'
-  have hk := intrinsic_eq_reference_mul_exp M.family M.prefactor_pos ht a
-  have hc : 0 < M.family.rate a 0 := arrhenius_pos M.prefactor_pos
-  exact ⟨⟨div_nonneg M.product_nonneg hs.le, hlt⟩,
-    intrinsic_log_hasDerivAt M.family M.prefactor_pos ht a,
-    leveledRate_tendsto_specific _ _ hk hlt M.base_pos,
-    leveled_logSlope_tendsto_zero _ hk hc.le hlt.le M.proton_pos M.base_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  model_inhabited
 
 end FormalChem.Kinetics.AcidBaseCatalysis

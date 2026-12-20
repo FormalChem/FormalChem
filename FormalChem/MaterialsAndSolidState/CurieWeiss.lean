@@ -19,7 +19,7 @@ remainder. Its strictness away from zero excludes order at the critical
 temperature. The positive slope of the fixed-point residual and saturation
 give existence below the transition.
 
-## ModelAssumptions
+## Physical scope
 
 The spin is nonzero, the thermal and magnetic scales are positive, and the
 molecular field favors alignment. There are no spatial correlations.
@@ -514,42 +514,6 @@ theorem spin_curie_weiss_law (n : ℕ) (hn : 0 < n) (mu k T L chi : ℝ)
   exact response_branch_iff hT (hc.contDiffAt.hasStrictDerivAt hp one_ne_zero)
     (by simp [brillouin_zero]) L chi
 
-/-- Model parameters use the exchange field per unit normalized polarization. -/
-structure ModelAssumptions (n : ℕ) (g muB k T L : ℝ) : Prop where
-  spin_pos : 0 < n
-  lande_pos : 0 < g
-  magneton_pos : 0 < muB
-  boltzmann_pos : 0 < k
-  temperature_pos : 0 < T
-  exchange_pos : 0 < L
-
-private theorem admissible_example : ModelAssumptions 1 1 1 1 1 1 :=
-  ⟨by decide, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-
-/-- With J = n/2 and mu = g*J*muB, the same positive Weiss temperature
-    locates the susceptibility pole and the onset of spontaneous order. -/
-theorem modelAssumptions_bridge {n : ℕ} {g muB k T L : ℝ}
-    (h : ModelAssumptions n g muB k T L) :
-    let J := (n : ℝ) / 2
-    let mu := g * J * muB
-    let C := (((n : ℝ) + 2) / (3 * n)) * (mu / k)
-    let theta := L * C
-    0 < theta ∧
-      (∀ m, zeemanEquilibrium n mu k T L m ↔ m = brillouin n (g * J * muB * L * m / (k * T))) ∧
-      ((∃ m, m ≠ 0 ∧ zeemanEquilibrium n mu k T L m) ↔ T < theta) ∧
-      (∀ chi, ResponseBranch (fun H => brillouin n ((mu / (k * T)) * H)) L chi ↔
-        T ≠ theta ∧ chi = C / (T - theta)) := by
-  rcases h with ⟨hn, hg, hb, hk, hT, hL⟩
-  dsimp only
-  have hmu : 0 < g * ((n : ℝ) / 2) * muB := by positivity
-  refine ⟨by positivity, fun m => ?_, ?_, fun chi => spin_curie_weiss_law n hn _ _ _ _ chi hT⟩
-  · rw [self_consistency]
-    ring_nf
-  · convert nonzero_equilibrium_iff n hn hmu hk hT hL using 2; ring
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1 1 1) :=
-  ⟨admissible_example⟩
 
 end FormalChem.MaterialsAndSolidState.CurieWeiss

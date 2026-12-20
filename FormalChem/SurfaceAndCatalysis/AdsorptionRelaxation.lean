@@ -31,17 +31,6 @@ def rate (ka kd p : ℝ) : ℝ := ka * p + kd
 
 def equilibrium (ka kd p : ℝ) : ℝ := ka * p / rate ka kd p
 
-structure ModelAssumptions where
-  ka : ℝ
-  kd : ℝ
-  p : ℝ
-  theta : ℝ → ℝ
-  ka_pos : 0 < ka
-  kd_pos : 0 < kd
-  p_nonneg : 0 ≤ p
-  balance : SolvesBalance ka kd p theta
-  initial_mem : theta 0 ∈ Icc 0 1
-
 variable {ka kd p : ℝ} {theta : ℝ → ℝ}
 
 theorem desorption_le_rate (ha : 0 ≤ ka) (hp : 0 ≤ p) : kd ≤ rate ka kd p :=
@@ -179,17 +168,6 @@ theorem relaxationTime_strictAntiOn_pressure (ha : 0 < ka) (hd : 0 < kd) :
     StrictAntiOn (fun p => 1 / rate ka kd p) (Ici 0) := by
   intro p hp q _ hpq
   exact one_div_lt_one_div_of_lt (rate_pos ha.le hd hp) (rate_strictMono_pressure ha hpq)
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∀ t ≥ 0, M.theta t ∈ Icc 0 1) ∧ Tendsto M.theta atTop (𝓝 (equilibrium M.ka M.kd M.p)) :=
-  ⟨fun _ ht => solution_mem_unitInterval M.ka_pos.le M.kd_pos M.p_nonneg M.balance M.initial_mem ht,
-   solution_tendsto_equilibrium (rate_pos M.ka_pos.le M.kd_pos M.p_nonneg) M.balance⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  obtain ⟨theta, ⟨hinit, hbalance⟩, _⟩ :=
-    existsUnique_solution (ka := 1) (kd := 1) (p := 1) (by norm_num [rate]) (1 / 4)
-  exact ⟨⟨1, 1, 1, theta, one_pos, one_pos, zero_le_one, hbalance,
-    by rw [hinit]; norm_num [Set.mem_Icc]⟩⟩
 
 end
 end FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation

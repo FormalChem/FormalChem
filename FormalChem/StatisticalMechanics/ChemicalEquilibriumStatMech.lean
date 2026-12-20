@@ -217,32 +217,6 @@ theorem ground_energy_cancels {β ep er : ℝ} (hb : 0 < β) :
     Real.exp (-β * (ep - er)) = 1 ↔ ep = er := by
   simp [Real.exp_eq_one_iff, hb.ne', sub_eq_zero]
 
-structure ModelAssumptions where
-  volume : ℝ
-  actionUnit : ℝ
-  beta : ℝ
-  mass : ℝ
-  volume_pos : 0 < volume
-  actionUnit_pos : 0 < actionUnit
-  beta_pos : 0 < beta
-  mass_pos : 0 < mass
-
-private theorem model_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
-
-theorem modelAssumptions_bridge (s : ModelAssumptions) :
-    0 < translation s.volume s.actionUnit s.beta s.mass ∧
-    translation s.volume s.actionUnit s.beta s.mass =
-      s.volume / wavelength s.actionUnit s.beta s.mass ^ 3 := by
-  refine ⟨?_, translation_wavelength _ _ s.beta_pos s.mass_pos⟩
-  rw [translation_gaussian _ _ s.beta_pos s.mass_pos]
-  exact mul_pos s.volume_pos (pow_pos (div_pos (Real.sqrt_pos.2
-    (div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos) s.mass_pos) s.beta_pos))
-    s.actionUnit_pos) _)
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  model_nonempty
 
 end FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech

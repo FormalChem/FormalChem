@@ -120,27 +120,6 @@ theorem ratio_recovers_amount (hg : g ≠ 0) (ha : rA ≠ 0) (hi : rIS ≠ 0) (h
   rw [signal_ratio_response_factor g rA rIS a s hg]
   field_simp
 
-/-- Nondegeneracy conditions for recovering the amount by both calibrations. -/
-structure ModelAssumptions (α k spike g rA rIS s : ℝ) : Prop where
-  sensitivity_ne_zero : α * k ≠ 0
-  spike_ne_zero : spike ≠ 0
-  gain_ne_zero : g ≠ 0
-  analyte_response_ne_zero : rA ≠ 0
-  standard_response_ne_zero : rIS ≠ 0
-  standard_amount_ne_zero : s ≠ 0
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 1 1 1 1 1 1) := by
-  exact ⟨by constructor <;> simp⟩
-
-theorem modelAssumptions_bridge (h : ModelAssumptions α k spike g rA rIS s) :
-    -xIntercept spike (additionSignal α k b native 0 - b)
-      (additionSignal α k b native spike - b) = native ∧
-    (channelSignal g rA native / channelSignal g rIS s) * s / (rA / rIS) = native :=
-  ⟨blank_subtraction_recovers_amount α k b native spike h.spike_ne_zero h.sensitivity_ne_zero,
-   ratio_recovers_amount g rA rIS native s h.gain_ne_zero h.analyte_response_ne_zero
-     h.standard_response_ne_zero h.standard_amount_ne_zero⟩
-
 end
 
 end FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard

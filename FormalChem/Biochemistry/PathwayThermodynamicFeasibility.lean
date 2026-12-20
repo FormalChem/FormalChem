@@ -284,33 +284,6 @@ theorem mdf_weighted_bound (A : J → I → ℝ) (g0 : J → ℝ) {rt : ℝ} (hr
     netConversion_energy]
   exact neg_le_neg (add_le_add_right (mul_le_mul_of_nonneg_left hmin hrt) _)
 
-/-- Independent physical inputs for feasibility in a positive bounded window. -/
-structure ModelAssumptions (I J : Type*) [Fintype I] [Fintype J] where
-  columns : J → I → ℝ
-  standardPotential : I → ℝ
-  rt : ℝ
-  rt_pos : 0 < rt
-  lower : I → ℝ
-  upper : I → ℝ
-  lower_pos : IsPos lower
-  ordered : lower ≤ upper
-
-omit [Nonempty J] in
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions I J) :=
-  ⟨⟨0, 0, 1, zero_lt_one, 1, 1, fun _ => zero_lt_one, le_rfl⟩⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions I J) (m : ℝ) :
-    let g0 := fun j => M.standardPotential ⬝ᵥ M.columns j
-    ((∃ c : I → ℝ, IsPos c ∧ ∀ j, gibbs (M.columns j) (g0 j) M.rt c < 0) ↔
-      CycleFree M.columns) ∧
-    ((∃ c ∈ Set.Icc M.lower M.upper, ∀ j, m ≤ -gibbs (M.columns j) (g0 j) M.rt c) ↔
-      m ≤ mdf M.columns g0 M.rt (Real.log ∘ M.lower) (Real.log ∘ M.upper)) :=
-  ⟨downhill_concentrations_iff_cycleFree _ _ M.rt_pos,
-    concentrationMargin_iff_le_mdf _ _ _ _ M.lower_pos M.ordered⟩
-
 end
-
-theorem modelAssumptions_nonempty_witness : Nonempty (ModelAssumptions Unit Unit) :=
-  modelAssumptions_nonempty
 
 end FormalChem.Biochemistry.PathwayThermodynamicFeasibility

@@ -350,32 +350,6 @@ theorem sigmoidal_counterexample {a : ℝ} (ha : 0 ≤ a) :
   norm_num [curvatureNumerator]
   nlinarith [sq_nonneg a, pow_nonneg ha 3]
 
-/-- Interior domain of the strictly cooperative MWC model. The natural k counts
-the other sites seen by a distinguished site. -/
-structure ModelAssumptions where
-  k : ℕ
-  c : ℝ
-  L : ℝ
-  a : ℝ
-  other_site : 0 < k
-  affinity_nonneg : 0 ≤ c
-  affinities_differ : c ≠ 1
-  ratio_pos : 0 < L
-  activity_pos : 0 < a
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1 / 2, 2, 1, by decide, by norm_num, by norm_num, by norm_num, by norm_num⟩⟩
-
-/-- Every admissible parameter set gives interior occupancy and a Hill response
-strictly above unity bounded by the oligomer size. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    0 < saturation (m.k + 1) m.c m.L m.a ∧ saturation (m.k + 1) m.c m.L m.a < 1 ∧
-    1 < hillSlope (m.k + 1) m.c m.L m.a ∧ hillSlope (m.k + 1) m.c m.L m.a ≤ (m.k : ℝ) + 1 := by
-  obtain ⟨hpos, hlt⟩ := saturation_mem_unitInterval m.k m.affinity_nonneg m.ratio_pos.le m.activity_pos
-  exact ⟨hpos, hlt, (hillSlope_gt_one_iff m.k m.affinity_nonneg m.ratio_pos.le m.activity_pos).2
-    ⟨m.other_site, m.ratio_pos, m.affinities_differ⟩,
-    (hillSlope_bounds m.k m.affinity_nonneg m.ratio_pos.le m.activity_pos).2⟩
-
 open Chemlib.Biochemistry.ProteinLigandBindingAdair
 
 /-- Each occupancy class combines the relaxed and tense binomial weights.

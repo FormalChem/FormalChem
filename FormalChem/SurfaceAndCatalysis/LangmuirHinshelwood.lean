@@ -30,18 +30,6 @@ def optimalPressure (KA KB pB : ℝ) : ℝ := (1 + KB * pB) / KA
 def apparentOrder (k KA KB pA pB : ℝ) : ℝ :=
   pA * deriv (fun p => rate k KA KB p pB) pA / rate k KA KB pA pB
 
-structure ModelAssumptions where
-  k : ℝ
-  KA : ℝ
-  KB : ℝ
-  pA : ℝ
-  pB : ℝ
-  k_pos : 0 < k
-  KA_pos : 0 < KA
-  KB_pos : 0 < KB
-  pA_nonneg : 0 ≤ pA
-  pB_pos : 0 < pB
-
 variable {k KA KB pA pB : ℝ}
 
 theorem rate_eq :
@@ -220,16 +208,6 @@ theorem apparentOrder_tendsto_high (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hy 
   change 2 * (1 + KB * pB) * (1 + KA * p + KB * pB)⁻¹ - 1 = _
   field_simp [show 1 + KA * p + KB * pB ≠ 0 by positivity]
   ring
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    rate M.k M.KA M.KB M.pA M.pB < M.k / 4 ∧
-      ((∀ p ≥ 0, rate M.k M.KA M.KB p M.pB ≤ rate M.k M.KA M.KB M.pA M.pB) ↔
-        M.KA * M.pA = 1 + M.KB * M.pB) :=
-  ⟨rate_lt_quarter M.k_pos M.KA_pos M.KB_pos M.pA_nonneg M.pB_pos,
-    rate_maximal_iff M.k_pos M.KA_pos M.KB_pos M.pA_nonneg M.pB_pos⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 2, 1, 1, one_pos, one_pos, by norm_num, zero_le_one, one_pos⟩⟩
 
 end
 end FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood

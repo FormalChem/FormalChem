@@ -10,21 +10,6 @@ namespace FormalChem.Biochemistry.HaldaneRelationReversibleKinetics
 
 noncomputable section
 
-/-- Positive kinetic constants and concentrations for the reversible rate law. -/
-structure ModelAssumptions where
-  Vf : ℝ
-  Vf_pos : 0 < Vf
-  Vr : ℝ
-  Vr_pos : 0 < Vr
-  Ks : ℝ
-  Ks_pos : 0 < Ks
-  Kp : ℝ
-  Kp_pos : 0 < Kp
-  S : ℝ
-  S_pos : 0 < S
-  P : ℝ
-  P_pos : 0 < P
-
 /-- Reversible one-substrate one-product rate law. -/
 noncomputable def reversibleRate (Vf Vr Ks Kp S P : ℝ) : ℝ :=
   (Vf * S / Ks - Vr * P / Kp) / (1 + S / Ks + P / Kp)
@@ -170,14 +155,6 @@ theorem rate_eq_zero_iff_product_ratio {Vf Vr Ks Kp S P : ℝ} (hVf : 0 < Vf) (h
 
 theorem specificity_pos {V K : ℝ} (hV : 0 < V) (hK : 0 < K) : 0 < specificity V K := by
   exact div_pos hV hK
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    equilibriumRatio M.Vf M.Vr M.Ks M.Kp =
-        specificity M.Vf M.Ks / specificity M.Vr M.Kp ∧
-      0 < denominator M.Ks M.Kp M.S M.P ∧
-      0 < equilibriumRatio M.Vf M.Vr M.Ks M.Kp := by
-  exact ⟨haldane_relation, denominator_pos M.Ks_pos M.Kp_pos M.S_pos.le M.P_pos.le,
-    equilibriumRatio_pos M.Vf_pos M.Vr_pos M.Ks_pos M.Kp_pos⟩
 
 /-! ### Mass action for the two reversible elementary steps -/
 
@@ -387,9 +364,5 @@ theorem firstPrinciples_haldane_witness :
     norm_num [elementaryKeq, Matrix.cons_val_succ', Matrix.cons_val_zero']
 
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one,
-    1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one⟩⟩
 
 end FormalChem.Biochemistry.HaldaneRelationReversibleKinetics

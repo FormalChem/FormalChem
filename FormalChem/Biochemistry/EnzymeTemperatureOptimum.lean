@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Chemlib.Kinetics.ArrheniusLaw
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
@@ -22,18 +21,15 @@ time-averaged assay signal are different observables.
 For background see A. Cornish-Bowden, Fundamentals of Enzyme Kinetics
 (4th ed., 2012), "Temperature Effects on Enzyme Activity".
 
-## ModelAssumptions
+## Physical domain
 
-- **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`); catalytic prefactor `Ac` (`s⁻¹`, `Ac_pos : 0 < Ac`), catalytic activation energy `Ea` (`J·mol⁻¹`, `Ea_pos : 0 < Ea`), inactivation prefactor `Ad` (`s⁻¹`, `Ad_pos : 0 < Ad`), inactivation activation energy `Ed` (`J·mol⁻¹`, `Ed_pos : 0 < Ed`), and isothermal exposure duration `t` (`s`, `t_nonneg : 0 ≤ t`). Temperature `T` (`K`) is the independent variable, and the comparison model `linearActivity` introduces a linear loss slope `k` (`s⁻¹·K⁻¹`).
-- **Model choices**: Instantaneous catalytic activity (`irreversibleActivity`) is modeled as one Arrhenius catalytic step multiplied by an irreversible first-order exponential survival fraction (`survival`, `survival_initial_and_hasDerivAt`) driven by one Arrhenius inactivation rate. Reversible folding equilibria, aggregation, parallel inactivation pathways, and time-averaged assay signals are excluded; `linearActivity` provides a linear-in-`T` loss comparison.
-- **Validity window**: A finite strict temperature optimum exists if and only if the dimensionless group `t * Ad * Ed / Ea` exceeds `1` (`Ea < t * Ad * Ed`, proved in `irreversibleActivity_unique_optimum_iff` and `irreversibleActivity_bellShaped`); ordering `Ea` and `Ed` alone is neither necessary nor sufficient (`irreversibleActivity_energy_comparison_counterexamples`).
-- **Failure modes**: When `t * Ad * Ed ≤ Ea` (including `t = 0`), no local or global temperature optimum exists (`irreversibleActivity_no_peak`), so `irreversibleOptimum_balance` and `irreversibleActivity_bellShaped` fail. Even when `t * Ad * Ed ≤ Ea`, `survival_initial_and_hasDerivAt`, `irreversibleActivity_hasDerivAt`, and strict monotonicity on `T > 0` (`irreversibleActivity_no_peak`, `modelAssumptions_bridge`) still hold, while `linearActivity_bellShaped` holds unconditionally for positive `Ac`, `Ea`, `R`, `k`, and `t`.
-- **Prerequisite structure**: `ModelAssumptions` (10 local fields; `extends GasConstant`).
+The Arrhenius model assumes positive absolute temperature, gas constant,
+prefactors and activation energies, with nonnegative exposure time.
+The linear loss model requires a positive loss slope and exposure time
+for a finite optimum.
 -/
 
 namespace FormalChem.Biochemistry.EnzymeTemperatureOptimum
-
-open Chemlib.Foundations.Premises
 
 open Chemlib.Kinetics.ArrheniusLaw Set
 
@@ -61,18 +57,6 @@ def linearActivity (Ac Ea R k t T : ℝ) : ℝ :=
   arrhenius Ac Ea R T * survival (k * T) t
 
 def linearOptimum (Ea R k t : ℝ) : ℝ := Real.sqrt (Ea / (R * (t * k)))
-
-structure ModelAssumptions extends GasConstant where
-  Ac : ℝ
-  Ea : ℝ
-  Ad : ℝ
-  Ed : ℝ
-  t : ℝ
-  Ac_pos : 0 < Ac
-  Ea_pos : 0 < Ea
-  Ad_pos : 0 < Ad
-  Ed_pos : 0 < Ed
-  t_nonneg : 0 ≤ t
 
 private theorem bell_of_slopes {v : ℝ → ℝ} {u : ℝ} (hu : 0 < u)
     (hc : ContinuousOn v (Ioi 0))
@@ -292,25 +276,6 @@ theorem linearOptimum_strictAnti_time (hEa : 0 < Ea) (hR : 0 < R) (hk : 0 < k) :
   exact (Real.sqrt_lt_sqrt_iff_of_pos (div_pos hEa hden)).2
     (div_lt_div_of_pos_left hEa hden (mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right hsu hk) hR))
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    ((∃! T, IsStrictOptimum (irreversibleActivity M.Ac M.Ea M.Ad M.Ed M.R M.t) T) ↔
-      M.Ea < M.t * M.Ad * M.Ed) ∧
-    (M.Ea < M.t * M.Ad * M.Ed → BellShapedAt (irreversibleActivity M.Ac M.Ea M.Ad M.Ed M.R M.t)
-      (irreversibleOptimum M.Ea M.Ad M.Ed M.R M.t)) ∧
-    (M.t * M.Ad * M.Ed ≤ M.Ea →
-      StrictMonoOn (irreversibleActivity M.Ac M.Ea M.Ad M.Ed M.R M.t) (Ioi 0)) :=
-  ⟨irreversibleActivity_unique_optimum_iff M.Ac_pos M.Ea_pos M.Ad_pos M.Ed_pos M.R_pos M.t_nonneg,
-   irreversibleActivity_bellShaped M.Ac_pos M.Ea_pos M.Ad_pos M.Ed_pos M.R_pos,
-   fun hn => (irreversibleActivity_no_peak M.Ac_pos M.Ea_pos M.Ad_pos M.Ed_pos M.R_pos
-     M.t_nonneg hn).1⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{ Ac := 1, Ea := 1, Ad := 2, Ed := 2, R := 1, t := 1
-           Ac_pos := one_pos, Ea_pos := one_pos
-           Ad_pos := by norm_num
-           Ed_pos := by norm_num
-           R_pos := one_pos, t_nonneg := zero_le_one }⟩
 
 end FormalChem.Biochemistry.EnzymeTemperatureOptimum

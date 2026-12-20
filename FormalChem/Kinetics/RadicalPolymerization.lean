@@ -10,13 +10,10 @@ removes two radicals, so the radical-loss coefficient is twice the event
 rate constant kt. All concentrations and rate constants are held fixed over
 the life of a tagged chain. Chain transfer and reverse propagation are absent.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Initiator efficiency `f` (dimensionless, `f_pos : 0 < f`, `f_le_one : f ≤ 1`), first-order initiator decomposition rate constant `kd` (`s⁻¹`, `kd_pos : 0 < kd`), propagation rate constant `kp` (`L·mol⁻¹·s⁻¹`, `kp_pos : 0 < kp`), bimolecular termination event rate constant `kt` (`L·mol⁻¹·s⁻¹`, `kt_pos : 0 < kt`), initiator concentration `i` (`mol·L⁻¹`, `i_pos : 0 < i`), and monomer concentration `m` (`mol·L⁻¹`, `m_nonneg : 0 ≤ m`).
-- **Model choices**: Encodes quasi-steady-state radical balance (`IsSteadyState`: `ri - 2 * (kt * r ^ 2) = 0`) driven by first-order initiation producing two primary radicals at efficiency `f` (`initiationRate`), chain-length-independent `kp` and `kt`, fixed concentrations during a tagged chain's lifetime (`IsMeanChainLength`), and bimolecular termination removing two radicals per event (factor `2 * kt`). Chain transfer, depropagation, primary-radical termination, gel/Trommsdorff diffusion control of `kt`, and non-steady initiation transients are excluded.
-- **Validity window**: Low-conversion quasi-steady-state regime with `0 < f ≤ 1`, positive initiation (`0 < initiationRate f kd i`), and positive bimolecular termination (`0 < kt`), yielding half-order initiator scaling for propagation (`propagation_rate_law`, `propagation_scales_with_initiator`) and inverse-square-root initiator scaling for mean kinetic chain length (`chainLength_inverse_sqrt_law`, `chainLength_scales_with_initiator`), with `m = 0` allowed (`m_nonneg`). No explicit conversion or viscosity upper bound is formalized.
-- **Failure modes**: Taking `kt = 0` eliminates the unique steady radical concentration (`existsUnique_steadyState`): by `zero_termination_steadyState_iff`, no steady state exists when `ri ≠ 0`, while when `kt = ri = 0` every real `r` is a steady state (so uniqueness fails); taking `i = 0`, `f = 0`, or `kd = 0` forces `r = 0` (`steadyState_zero_iff_zero_initiation`), removing the hypotheses of `existsUnique_chainLength`, `chainLength_eq_rate_ratio`, `chainLength_inverse_sqrt_law`, and `modelAssumptions_bridge` and making any finite kinetic chain length impossible whenever `0 < kp * m` (`no_finite_chainLength_at_zero_initiation`); violating `f ≤ 1` breaks `initiationRate M.f M.kd M.i ≤ 2 * (M.kd * M.i)` in `modelAssumptions_bridge`; and dropping `0 ≤ r` permits the unphysical negative root of `IsSteadyState` (breaking `steadyState_radical_eq_sqrt`). Outside `ModelAssumptions`, `steadyState_iff_flux_balance`, `zero_termination_steadyState_iff`, and `chainLength_iff_hazard_balance` hold unconditionally for all real parameters; `steadyState_radical_eq_sqrt`, `existsUnique_steadyState`, and `steadyState_zero_iff_zero_initiation` apply to any initiation source `ri` given `0 < kt` (plus `0 ≤ r` or `0 ≤ ri`); `steadyState_radical_massAction` and `propagation_rate_law` require `0 ≤ f`, `0 ≤ kd`, `0 < kt`, `0 ≤ r`, and the steady-state equation `IsSteadyState (initiationRate f kd i) kt r` (allowing `i = 0`, `f > 1`, or any `m`), and `propagation_scales_with_initiator` additionally requires a nonnegative scaling factor `0 ≤ a` and two nonnegative steady states (`0 ≤ r`, `0 ≤ s`) at initiator concentrations `i` and `a * i`; `chainLength_eq_rate_ratio` holds for any `0 < ri` without positivity of `kp`, `kt`, or `m`; and `propagation_arrhenius_coefficient` holds for arbitrary real `R`, `T`, and activation energies given `0 ≤ f`, `0 ≤ Ad`, `0 < At`.
-- **Prerequisite structure**: `ModelAssumptions` (13 local fields; no parent).
+The low-conversion steady-state regime assumes `0 < f ≤ 1`, positive `kd`, `i`,
+`kp` and `kt`, and nonnegative monomer and radical concentrations.
 -/
 
 namespace FormalChem.Kinetics.RadicalPolymerization
@@ -39,27 +36,6 @@ Termination contributes zero further units. The equation is weighted by the
 total hazard to avoid dividing by it. -/
 def IsMeanChainLength (kp m kt r n : ℝ) : Prop :=
   (kp * m + 2 * kt * r) * n = kp * m * (1 + n)
-
-/-- Positive initiation, active propagation and bimolecular termination.
-Monomer concentration may vanish. -/
-structure ModelAssumptions where
-  f : ℝ
-  kd : ℝ
-  kp : ℝ
-  kt : ℝ
-  i : ℝ
-  m : ℝ
-  f_pos : 0 < f
-  f_le_one : f ≤ 1
-  kd_pos : 0 < kd
-  kp_pos : 0 < kp
-  kt_pos : 0 < kt
-  i_pos : 0 < i
-  m_nonneg : 0 ≤ m
-
-private theorem model_inhabited : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, 1, by norm_num, le_rfl, by norm_num, by norm_num,
-    by norm_num, by norm_num, by norm_num⟩⟩
 
 theorem steadyState_iff_flux_balance {ri kt r : ℝ} :
     IsSteadyState ri kt r ↔ ri = (2 * kt) * r ^ 2 := by
@@ -189,29 +165,6 @@ theorem propagation_arrhenius_coefficient {f Ad Ap At Ed Ep Et R T : ℝ}
   congr 2
   ring
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    initiationRate M.f M.kd M.i ≤ 2 * (M.kd * M.i) ∧
-      ∃ r n, IsSteadyState (initiationRate M.f M.kd M.i) M.kt r ∧
-        IsMeanChainLength M.kp M.m M.kt r n ∧ 0 < r ∧ 0 ≤ n ∧
-        propagationRate M.kp M.m r =
-          (M.kp * Real.sqrt (M.f * M.kd / M.kt)) * M.m * Real.sqrt M.i ∧
-        n = (M.kp / (2 * Real.sqrt (M.f * M.kd * M.kt))) * M.m / Real.sqrt M.i := by
-  have hi : 0 < initiationRate M.f M.kd M.i :=
-    mul_pos (mul_pos (by norm_num) M.f_pos) (mul_pos M.kd_pos M.i_pos)
-  obtain ⟨r, ⟨hr, hs⟩, _⟩ := existsUnique_steadyState hi.le M.kt_pos
-  have hr' := radical_pos hi M.kt_pos hr hs
-  obtain ⟨n, hn, _⟩ := existsUnique_chainLength (kp := M.kp) (m := M.m) M.kt_pos hr'
-  refine ⟨?_, r, n, hs, hn, hr', ?_, propagation_rate_law M.f_pos.le M.kd_pos.le M.kt_pos hr hs,
-    chainLength_inverse_sqrt_law M.f_pos M.kd_pos M.kt_pos M.i_pos hr hs hn⟩
-  · unfold initiationRate
-    apply mul_le_mul_of_nonneg_right _ (mul_nonneg M.kd_pos.le M.i_pos.le)
-    simpa using (mul_le_mul_of_nonneg_left M.f_le_one (by norm_num : (0 : ℝ) ≤ 2))
-  · rw [chainLength_eq_rate_ratio hi hs hn]
-    exact div_nonneg (mul_nonneg (mul_nonneg M.kp_pos.le M.m_nonneg) hr) hi.le
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  model_inhabited
 
 end FormalChem.Kinetics.RadicalPolymerization

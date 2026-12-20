@@ -18,13 +18,6 @@ namespace FormalChem.MaterialsAndSolidState.CrystalPacking
 
 noncomputable section
 
-/-- Sphere radius and sphere count for a populated cubic cell. -/
-structure ModelAssumptions where
-  r : ℝ
-  r_pos : 0 < r
-  n : ℕ
-  n_pos : 0 < n
-
 /-- Volume of the spheres in a cell divided by its volume at edge length `a`. -/
 def packingFraction (n : ℕ) (r a : ℝ) : ℝ :=
   (n : ℝ) * (4 / 3 * Real.pi * r ^ 3) / a ^ 3
@@ -133,18 +126,6 @@ theorem packing_ratio_faceCentred_simpleCubic (r : ℝ) (hr : 0 < r) :
   field_simp
   norm_num
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < packingFraction M.n M.r (simpleCubicParameter M.r) ∧
-      simpleCubicPacking M.r < bodyCentredPacking M.r ∧
-      bodyCentredPacking M.r < faceCentredPacking M.r ∧
-      faceCentredPacking M.r < 1 :=
-  ⟨packingFraction_pos M.n_pos M.r_pos (mul_pos (by norm_num) M.r_pos),
-    simpleCubic_lt_bodyCentred M.r M.r_pos, bodyCentred_lt_faceCentred M.r M.r_pos,
-    faceCentred_lt_one M.r M.r_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_lt_one, 1, Nat.zero_lt_one⟩⟩
 
 end FormalChem.MaterialsAndSolidState.CrystalPacking

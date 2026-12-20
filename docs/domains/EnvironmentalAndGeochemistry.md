@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:begin -->
-19 proved entries; 409 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
+19 proved entries; 405 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:end -->
 
 <!-- generated:domain-table:EnvironmentalAndGeochemistry:begin -->
@@ -11,7 +11,7 @@
 |---|---|---:|---:|---|
 | `M3-AquaticAndPourbaix` | `FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean` | 28 | 0 | Pourbaix predominance domains as intersections of affine half-spaces with continuity and overlap structure, water stability window with the shared Nernst slope, carbonate Bjerrum speciation simplex with alkalinity conservation and Revelle buffer factor |
 | `M3-AtmosphericAndBoxModels` | `FormalChem/EnvironmentalAndGeochemistry/AtmosphericAndBoxModels.lean` | 23 | 0 | Leighton $\mathrm{NO}_x$–$\mathrm{O}_3$ photostationary state, Chapman ozone balance with exact quadratic and square-root approximation plus a neglect criterion, and open linear Metzler box models with unique steady state and residence-time identity $\tau = \mathbf{1}^\top M^*/F_{\mathrm{in}}$ |
-| `M4-W2-IsotopeMixing` | `FormalChem/EnvironmentalAndGeochemistry/IsotopeMixing.lean` | 18 | 0 | Delta-notation isotope ratios as an affine map, two-endmember mass balance conserving total amount, the exact isotopic composition of a mixture, and recovery of the mixing fraction from a measured delta |
+| `M4-W2-IsotopeMixing` | `FormalChem/EnvironmentalAndGeochemistry/IsotopeMixing.lean` | 16 | 0 | Delta-notation isotope ratios as an affine map, two-endmember mass balance conserving total amount, the exact isotopic composition of a mixture, and recovery of the mixing fraction from a measured delta |
 | `M4-W7-SolubilityProduct` | `FormalChem/EnvironmentalAndGeochemistry/SolubilityProduct.lean` | 16 | 0 | Solubility product and common-ion precipitation |
 | `M4-W10-PhotolysisRate` | `FormalChem/EnvironmentalAndGeochemistry/PhotolysisRate.lean` | 24 | 0 | Photolysis rates from actinic flux and quantum yields |
 | `M4-W9-GeothermalConduction` | `FormalChem/EnvironmentalAndGeochemistry/GeothermalConduction.lean` | 15 | 0 | Steady geothermal heat conduction |
@@ -19,7 +19,7 @@
 | `M4-W9-MetalSpeciation` | `FormalChem/EnvironmentalAndGeochemistry/MetalSpeciation.lean` | 16 | 0 | Metal-ligand speciation and conditional formation constants |
 | `M5-W20-MineralDissolution` | `FormalChem/EnvironmentalAndGeochemistry/MineralDissolution.lean` | 27 | 0 | Transition-state theory of mineral dissolution |
 | `M5-W20-FugacityModel` | `FormalChem/EnvironmentalAndGeochemistry/FugacityModel.lean` | 17 | 0 | Equilibrium fugacity partitioning among environmental compartments |
-| `M5-W21-TransientDiffusion` | `FormalChem/EnvironmentalAndGeochemistry/TransientDiffusion.lean` | 25 | 0 | Transient diffusion from a finite source |
+| `M5-W21-TransientDiffusion` | `FormalChem/EnvironmentalAndGeochemistry/TransientDiffusion.lean` | 23 | 0 | Transient diffusion from a finite source |
 | `M5-W22-DepositionVelocity` | `FormalChem/EnvironmentalAndGeochemistry/DepositionVelocity.lean` | 24 | 0 | Dry deposition velocity and pollutant removal |
 | `M5-W22-GasParticlePartitioning` | `FormalChem/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean` | 23 | 0 | Gas-particle partitioning of semivolatile organics |
 | `M5-W24-KohlerActivation` | `FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean` | 19 | 0 | Kohler theory of cloud droplet activation |

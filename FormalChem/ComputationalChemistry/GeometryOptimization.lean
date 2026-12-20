@@ -339,26 +339,6 @@ theorem bfgs_positive_definite {B : LinearMap.BilinForm ℝ U} {s : U} {y : Modu
     simpa [hw] using div_pos (sq_pos_of_ne_zero hy) curv
   · exact add_pos_of_pos_of_nonneg (pd w hw) (div_nonneg (sq_nonneg _) curv.le)
 
-/-- Data for one positive-curvature quasi-Newton update. -/
-structure ModelAssumptions (U : Type*) [AddCommGroup U] [Module ℝ U] where
-  metric : LinearMap.BilinForm ℝ U
-  step : U
-  change : Module.Dual ℝ U
-  symmetric : metric.IsSymm
-  definite : Positive metric
-  curvature : 0 < change step
-
-private theorem assumptions_inhabited : Nonempty (ModelAssumptions ℝ) := by
-  let I := LinearMap.id (R := ℝ) (M := ℝ)
-  exact ⟨⟨LinearMap.BilinForm.linMulLin I I, 1, I, ⟨fun x y => mul_comm x y⟩,
-    fun x hx => mul_self_pos.mpr hx, zero_lt_one⟩⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions U) :
-    let B := bfgs M.metric M.step M.change
-    B.IsSymm ∧ Positive B ∧ B M.step = M.change :=
-  ⟨bfgs_symmetric M.symmetric _ _, bfgs_positive_definite M.symmetric M.definite M.curvature,
-    bfgs_secant M.definite M.curvature⟩
-
 end Update
 
 /-- Weak Wolfe conditions. Both slopes are evaluated on the accepted
@@ -638,8 +618,5 @@ theorem damped_newton_wolfe_not_quadratic (a : ℝ) (ha : 0 < a) :
     nlinarith [mul_lt_mul_of_pos_right hsmall (hx n)]
 
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℝ) :=
-  assumptions_inhabited
 
 end FormalChem.ComputationalChemistry.GeometryOptimization

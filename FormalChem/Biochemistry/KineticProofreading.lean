@@ -29,17 +29,6 @@ namespace FormalChem.Biochemistry.KineticProofreading
 
 noncomputable section
 
-/-- Energy gap, thermal energy k_B T, common forward rate, and work per activation. -/
-structure ModelAssumptions where
-  gap : ℝ
-  thermal : ℝ
-  forward : ℝ
-  drive : ℝ
-  gap_pos : 0 < gap
-  thermal_pos : 0 < thermal
-  forward_pos : 0 < forward
-  drive_pos : 0 < drive
-
 def boltzmann (gap thermal : ℝ) : ℝ := Real.exp (-(gap / thermal))
 
 /-- Fraction of a trial's incoming current reaching the next intermediate. -/
@@ -67,17 +56,6 @@ private lemma pass_bounds {k off : ℝ} (hk : 0 < k) (ho : 0 < off) :
     0 < pass k off ∧ pass k off < 1 := by
   unfold pass
   exact ⟨by positivity, (div_lt_one (by positivity)).2 (by linarith)⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    0 < boltzmann m.gap m.thermal ∧ boltzmann m.gap m.thermal < 1 ∧
-    0 < pass m.forward (boltzmann m.gap m.thermal) ∧
-    0 < power 1 m.forward (boltzmann m.gap m.thermal) m.drive 1 := by
-  have hf := Real.exp_pos (-(m.gap / m.thermal))
-  exact ⟨hf, Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (div_pos m.gap_pos m.thermal_pos)),
-    (pass_bounds m.forward_pos hf).1, by simpa [power, current] using m.drive_pos⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num⟩⟩
 
 /-- Detailed balance for each ligand fixes equilibrium occupancy odds. -/
 theorem detailedBalance_odds {gap thermal supply right wrong : ℝ} (hr : 0 < right)

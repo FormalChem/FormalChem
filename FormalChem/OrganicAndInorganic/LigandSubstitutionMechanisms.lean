@@ -228,45 +228,6 @@ theorem ground_state_order_counterexample :
   apply (trans_rate_lt_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ _ _).2
   norm_num [barrier]
 
-/-- A positive-concentration mixed-channel comparison for two trans ligands. -/
-structure ModelAssumptions where
-  complexConc : ℝ
-  enteringConc : ℝ
-  solventRate : ℝ
-  prefactor : ℝ
-  thermal : ℝ
-  weak : Profile
-  strong : Profile
-  complex_pos : 0 < complexConc
-  entering_pos : 0 < enteringConc
-  solvent_pos : 0 < solventRate
-  prefactor_pos : 0 < prefactor
-  thermal_pos : 0 < thermal
-  energy_shift : strong.activated - weak.activated < strong.reactant - weak.reactant
-
-example : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, ⟨0, 2⟩, ⟨0, 1⟩, by norm_num, by norm_num, by norm_num,
-    by norm_num, by norm_num, by norm_num⟩⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    let a := capture m.prefactor m.thermal m.weak
-    let a' := capture m.prefactor m.thermal m.strong
-    let n := ligandOrder m.solventRate a m.complexConc m.enteringConc
-    0 < n ∧ n < 1 ∧ observed m.solventRate a m.complexConc m.enteringConc <
-      observed m.solventRate a' m.complexConc m.enteringConc := by
-  dsimp only
-  have ha : 0 < capture m.prefactor m.thermal m.weak := mul_pos m.prefactor_pos (Real.exp_pos _)
-  have h : Active m.solventRate (capture m.prefactor m.thermal m.weak) :=
-    ⟨m.solvent_pos.le, ha.le, add_pos m.solvent_pos ha⟩
-  obtain ⟨hl, hu⟩ := (mixed_order_iff h m.complex_pos m.entering_pos).2 ⟨m.solvent_pos, ha⟩
-  refine ⟨hl, hu, (trans_rate_lt_iff m.prefactor_pos m.thermal_pos m.complex_pos
-    m.entering_pos _ _ _).2 ?_⟩
-  unfold barrier
-  linarith [m.energy_shift]
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨1, 1, 1, 1, 1, ⟨0, 2⟩, ⟨0, 1⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;> norm_num
 
 end FormalChem.OrganicAndInorganic.LigandSubstitutionMechanisms

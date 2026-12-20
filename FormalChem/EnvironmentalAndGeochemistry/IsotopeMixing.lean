@@ -58,20 +58,6 @@ noncomputable def mixtureRatio (q LA HA LB HB : ℝ) : ℝ :=
 /-- Fraction of the denominator isotope that comes from endmember A. -/
 noncomputable def effectiveFraction (q LA LB : ℝ) : ℝ := q * LA / lightMixed q LA LB
 
-/-- Mixing data for two well-mixed endmembers, including the requirement that the
-endmember ratios differ so that the mixing fraction is identifiable. -/
-structure ModelAssumptions where
-  Rstd : ℝ
-  Rstd_pos : 0 < Rstd
-  RA : ℝ
-  RA_pos : 0 < RA
-  RB : ℝ
-  RB_pos : 0 < RB
-  RA_ne_RB : RA ≠ RB
-  f : ℝ
-  f_nonneg : 0 ≤ f
-  f_le_one : f ≤ 1
-
 theorem delta_affine (f RA RB Rstd : ℝ) (hR : Rstd ≠ 0) :
     delta (mix f RA RB) Rstd = f * delta RA Rstd + (1 - f) * delta RB Rstd := by
   unfold delta mix
@@ -232,20 +218,6 @@ theorem fraction_from_delta {f RA RB Rstd : ℝ} (hR : Rstd ≠ 0) (h : RA ≠ R
   field_simp
   linarith [hq]
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < mix M.f M.RA M.RB ∧
-      delta (mix M.f M.RA M.RB) M.Rstd =
-        M.f * delta M.RA M.Rstd + (1 - M.f) * delta M.RB M.Rstd ∧
-      M.f = (delta (mix M.f M.RA M.RB) M.Rstd - delta M.RB M.Rstd) /
-        (delta M.RA M.Rstd - delta M.RB M.Rstd) := by
-  refine ⟨mix_pos M.f_nonneg M.f_le_one M.RA_pos M.RB_pos,
-    delta_affine M.f M.RA M.RB M.Rstd M.Rstd_pos.ne', ?_⟩
-  exact fraction_from_delta M.Rstd_pos.ne' M.RA_ne_RB
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨⟨1, zero_lt_one, 1, zero_lt_one, 2, by norm_num, by norm_num,
-    1 / 2, by norm_num, by norm_num⟩⟩
 
 end FormalChem.EnvironmentalAndGeochemistry.IsotopeMixing

@@ -178,31 +178,6 @@ theorem no_common_mean_fraction {e a : ℝ} (he : 0 < e) (ha : 0 < a) :
   rintro ⟨c, h₁, h₂⟩
   linarith
 
-/-- Conditions for a positive-energy positron branch and nonzero spectral weight. -/
-structure ModelAssumptions (p d m a : ℝ) : Prop where
-  electron_pos : 0 < m
-  parent_above_rest : d + m < p
-  strength_pos : 0 < a
-
-private theorem assumptions_witness : ModelAssumptions 5 2 1 1 :=
-  ⟨by norm_num, by norm_num, by norm_num⟩
-
-theorem modelAssumptions_bridge {p d m a : ℝ} (h : ModelAssumptions p d m a) :
-    let q := release p (d + m)
-    0 < q ∧ q < release (p + m) d ∧
-      meanEnergy (fun u => q * u^1) (phaseWeight 1 a) = q / 2 ∧
-      meanEnergy (fun u => q * u^2) (phaseWeight 2 a) = q / 3 := by
-  dsimp only
-  exact ⟨sub_pos.mpr h.parent_above_rest, by unfold release; linarith [h.electron_pos],
-    ultrarelativistic_mean h.strength_pos _, nonrelativistic_mean h.strength_pos _⟩
-
 end FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics
 
 end
-
-namespace FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 5 2 1 1) :=
-  ⟨assumptions_witness⟩
-
-end FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics

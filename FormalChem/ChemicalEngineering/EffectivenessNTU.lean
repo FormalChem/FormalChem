@@ -276,29 +276,5 @@ theorem counter_area_limit_iff {ι : Type*} {l : Filter ι} {A : ι → ℝ} {k 
       (mul_nonneg hk.le hB.le) (mul_le_mul_of_nonneg_left hleB hk.le))
   · exact fun h => (counter_tendsto_one hle).comp (h.const_mul_atTop hk)
 
-structure ModelAssumptions where
-  U : ℝ
-  area : ℝ
-  Cmin : ℝ
-  Cmax : ℝ
-  U_pos : 0 < U
-  area_pos : 0 < area
-  Cmin_pos : 0 < Cmin
-  ordered : Cmin ≤ Cmax
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let n := M.U * M.area / M.Cmin
-    let r := M.Cmin / M.Cmax
-    0 < parallel n r ∧ parallel n r < counter n r ∧ counter n r < 1 := by
-  have hn := div_pos (mul_pos M.U_pos M.area_pos) M.Cmin_pos
-  have hmax := M.Cmin_pos.trans_le M.ordered
-  have hr := div_pos M.Cmin_pos hmax
-  have hle := (div_le_one hmax).mpr M.ordered
-  exact ⟨(effectiveness_bounds hn hr.le hle).1.1, parallel_lt_counter hn hr hle,
-    (effectiveness_bounds hn hr.le hle).2.2⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 2, zero_lt_one, zero_lt_one, zero_lt_one, by norm_num⟩⟩
-
 end
 end FormalChem.ChemicalEngineering.EffectivenessNTU

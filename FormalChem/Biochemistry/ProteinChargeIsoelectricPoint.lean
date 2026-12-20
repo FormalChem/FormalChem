@@ -55,11 +55,6 @@ def bufferCapacity (acids bases : List ℝ) (p : ℝ) : ℝ :=
   ((bases ++ acids).map (fun k =>
     Real.log 10 * deprotonated k p * (1 - deprotonated k p))).sum
 
-/-- A polyampholyte has at least one acidic and one basic site. -/
-structure ModelAssumptions (acids bases : List ℝ) : Prop where
-  acidicSite : acids ≠ []
-  basicSite : bases ≠ []
-
 private theorem log_ten_pos : 0 < Real.log 10 := Real.log_pos (by norm_num)
 
 theorem deprotonated_hendersonHasselbalch (k p : ℝ) :
@@ -264,13 +259,6 @@ theorem twoSite_isoelectricPoint_iff (a b p : ℝ) :
   exact ⟨fun hp => (netCharge_strictAnti (acids := [a]) (bases := [b]) (by simp)).injective
     (hp.trans hm.symm), fun hp => hp ▸ hm⟩
 
-theorem modelAssumptions_bridge {acids bases : List ℝ} (h : ModelAssumptions acids bases) :
-    ∃! p, netCharge acids bases p = 0 :=
-  existsUnique_isoelectricPoint h.acidicSite h.basicSite
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions [4] [9]) :=
-  ⟨⟨List.cons_ne_nil _ _, List.cons_ne_nil _ _⟩⟩
 
 end FormalChem.Biochemistry.ProteinChargeIsoelectricPoint

@@ -29,13 +29,6 @@ open scoped BigOperators
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Energy data of a finite conformer ensemble at fixed temperature. -/
-structure ModelAssumptions (ι : Type*) [Fintype ι] where
-  E : ι → ℝ
-  kT : ℝ
-  kT_pos : 0 < kT
-  nonempty : Nonempty ι
-
 /-- Boltzmann weight of one conformer. -/
 abbrev weight (E : ι → ℝ) (kT : ℝ) (i : ι) : ℝ :=
   FinsetEnsemble.boltzmannWeight E kT i
@@ -228,16 +221,6 @@ theorem average_highEnergy_contribution {E O : ι → ℝ} {kT M Δ : ℝ} (hkT 
         (S.card : ℝ) * (M * (partition E kT * Real.exp (-Δ / kT))) := hnum
     _ = (S.card : ℝ) * M * Real.exp (-Δ / kT) * partition E kT := by ring
 
-theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
-    0 < partition M.E M.kT ∧ 0 < weight M.E M.kT M.nonempty.some ∧
-      (∑ i, weight M.E M.kT i / partition M.E M.kT) = 1 ∧
-      freeEnergy M.E M.kT ≤ M.E M.nonempty.some := by
-  exact ⟨partition_pos M.nonempty, weight_pos M.E M.kT M.nonempty.some,
-    weights_sum_one M.nonempty, freeEnergy_le_energy M.kT_pos M.nonempty _⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) :=
-  ⟨⟨fun _ => 0, 1, zero_lt_one, ⟨()⟩⟩⟩
 
 end FormalChem.ComputationalChemistry.ConformationalAveraging

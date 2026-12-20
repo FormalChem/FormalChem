@@ -20,17 +20,6 @@ namespace FormalChem.AnalyticalChemistry.SolubilityProductPrecipitation
 noncomputable section
 open Filter Topology
 
-structure ModelAssumptions where
-  Ksp : ℝ
-  Ksp_pos : 0 < Ksp
-  a : ℕ
-  b : ℕ
-  a_pos : 0 < a
-  b_pos : 0 < b
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_lt_one, 1, 2, by decide, by decide⟩⟩
-
 /-- Molar solubility of an `a:b` salt in pure water by the solubility product alone. -/
 noncomputable def molarSolubility (Ksp : ℝ) (a b : ℕ) : ℝ :=
   (Ksp / ((a : ℝ) ^ a * (b : ℝ) ^ b)) ^ (1 / ((a : ℝ) + (b : ℝ)))
@@ -205,13 +194,6 @@ theorem separationCriterion_sufficient {Ksp₁ Ksp₂ cRes cB : ℝ} (h₁ : 0 <
     (hres : 0 < cRes) (hcB : 0 < cB) (h : cB / cRes < Ksp₂ / Ksp₁) :
     ∃ aX : ℝ, Ksp₁ / cRes ≤ aX ∧ aX < Ksp₂ / cB :=
   ⟨Ksp₁ / cRes, le_rfl, (separation_ratio_iff h₁ h₂ hres hcB).mpr h⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < molarSolubility M.Ksp M.a M.b ∧
-      molarSolubility M.Ksp M.a M.b ^ (M.a + M.b) =
-        M.Ksp / ((M.a : ℝ) ^ M.a * (M.b : ℝ) ^ M.b) :=
-  ⟨molarSolubility_pos M.Ksp_pos M.a_pos M.b_pos,
-   molarSolubility_rpow M.Ksp_pos M.a_pos M.b_pos⟩
 
 /-- The pure solid has unit activity and is represented by the empty aqueous complex.
 The forward channel dissolves one formula unit into `a` cations and `b` anions. -/

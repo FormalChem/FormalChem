@@ -58,17 +58,6 @@ the coupled two-conformer system. -/
 def terminalRatio (k12 k21 kA kB A0 B0 : ℝ) : ℝ :=
   kA / kB * ((k21 + kB) * A0 + k21 * B0) / (k12 * A0 + (k12 + kA) * B0)
 
-/-- Data for two rapidly equilibrating conformers forming two products. -/
-structure ModelAssumptions where
-  A : ℝ
-  A_pos : 0 < A
-  GtsA : ℝ
-  GtsB : ℝ
-  GA : ℝ
-  GB : ℝ
-  RT : ℝ
-  RT_pos : 0 < RT
-
 theorem rateConstant_pos {A Gts Gstate RT : ℝ} (hA : 0 < A) : 0 < rateConstant A Gts Gstate RT := by
   exact mul_pos hA (Real.exp_pos _)
 
@@ -220,29 +209,6 @@ theorem finiteExchange_ne_fastExchange :
       terminalRatio 1 1 4 2 9 1 ≠ 4 / 2 / (1 / 1) := by
   norm_num [terminalRatio]
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < rateConstant M.A M.GtsA M.GA M.RT ∧
-      population M.GA M.RT (partition M.GA M.GB M.RT) +
-          population M.GB M.RT (partition M.GA M.GB M.RT) = 1 ∧
-      productRate M.A M.GtsA M.GA M.RT (partition M.GA M.GB M.RT) /
-          productRate M.A M.GtsB M.GB M.RT (partition M.GA M.GB M.RT) =
-        productRatioFromTS M.GtsA M.GtsB M.RT ∧
-      StrictAnti (fun GtsA => productRatioFromTS GtsA M.GtsB M.RT) := by
-  exact ⟨rateConstant_pos M.A_pos, population_normalized,
-    productRatio_eq_ts_only M.A_pos.ne' (partition_pos M.GA M.GB M.RT).ne',
-    productRatioFromTS_strictAnti M.RT_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    A := 1
-    A_pos := zero_lt_one
-    GtsA := 1
-    GtsB := 1
-    GA := 0
-    GB := 0
-    RT := 1
-    RT_pos := zero_lt_one }⟩
 
 end FormalChem.OrganicAndInorganic.CurtinHammettPrinciple
