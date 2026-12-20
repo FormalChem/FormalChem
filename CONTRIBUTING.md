@@ -43,6 +43,24 @@ python3 -B scripts/check_repo.py
    `python3 -B scripts/check_repo.py` passes with axiom checking enabled, and generating a proof
    is never a substitute for independent semantic review of its statement.
 
+## Premise structures (`ModelAssumptions`)
+
+Physical hypotheses must always appear explicitly in theorem types or typed premise structures,
+never hidden inside definitions. Declare a new `ModelAssumptions` (or domain-specific premise)
+structure **only when** at least one of the following holds:
+
+1. substantive theorems or core definitions in the module consume it directly (explicitly or via
+   `variable`),
+2. a downstream module imports, extends, or composes it, or
+3. it packages coupled physical equations, balance laws, or regularity predicates defining a
+   nontrivial feasible domain.
+
+When theorems only need a few independent scalar positivity or domain conditions (`0 < x`), place
+them directly in theorem signatures or reuse `Chemlib.Foundations.Premises` — do not add a
+boilerplate `ModelAssumptions` wrapper paired only with a forwarding `modelAssumptions_bridge`.
+Every premise structure that is declared must still carry a same-file public zero-argument
+non-vacuity witness.
+
 If you are an AI agent, follow [`docs/AI-POLICY.md`](docs/AI-POLICY.md) exactly, and remember that
 your own self-review summary is a pre-PR self-check — it does not waive the repository's
 independent review or a human maintainer's merge authority over protected paths.
