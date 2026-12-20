@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-17 proved entries; 371 kernel-verified theorems in the `Thermodynamics` namespace.
+16 proved entries; 340 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
@@ -14,7 +14,6 @@
 | `M4-W8-Thermochemistry` | `FormalChem/Thermodynamics/Thermochemistry.lean` | 16 | 0 | Hess's law and Kirchhoff's law for reaction enthalpies |
 | `M5-W21-CarnotTheorems` | `FormalChem/Thermodynamics/CarnotTheorems.lean` | 23 | 0 | Carnot bound for cyclic heat engines with arbitrary working substance |
 | `M5-W21-ColligativeProperties` | `FormalChem/Thermodynamics/ColligativeProperties.lean` | 25 | 0 | Colligative properties from equality of solvent chemical potential |
-| `M5-W22-EntropyProduction` | `FormalChem/Thermodynamics/EntropyProduction.lean` | 31 | 0 | Local entropy production and the minimum entropy production principle |
 | `M5-W24-MaxwellConstruction` | `FormalChem/Thermodynamics/MaxwellConstruction.lean` | 23 | 0 | Maxwell equal-area construction and coexistence of liquid and vapour |
 | `M5-W24-VirialExpansion` | `FormalChem/Thermodynamics/VirialExpansion.lean` | 24 | 0 | Virial equation of state and the second virial coefficient |
 | `M5-W24-JouleThomson` | `FormalChem/Thermodynamics/JouleThomson.lean` | 20 | 0 | Joule-Thomson expansion and the inversion curve |

@@ -1,4 +1,4 @@
-import FormalChem.Electrochemistry.GouyChapman
+import Chemlib.Electrochemistry.GouyChapman
 import Mathlib.Analysis.RCLike.Sqrt
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Asymptotics.Lemmas
@@ -26,6 +26,7 @@ I. Capacitance effects, Electrochimica Acta 8 (1963), 751–780.
 namespace FormalChem.Electrochemistry.PorousElectrodeImpedance
 
 noncomputable section
+open Chemlib.Electrochemistry
 open Filter Set Complex
 open scoped Topology
 

@@ -60,30 +60,33 @@ If you want to contribute, read **[`start.md`](start.md)** — a zero-credential
 
 ---
 
-## What is in this release (`v0.13.0` upstream core pin)
+## What is in this release (`v0.14.0` upstream core pin)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-This repository **depends on [`FormalChem/chemlib@v0.13.0`](https://github.com/FormalChem/chemlib/tree/v0.13.0)**
-— 178 strictly audited modules, 162 proved catalog entries, 3,108 kernel-verified theorems (plus
+This repository **depends on [`FormalChem/chemlib@v0.14.0`](https://github.com/FormalChem/chemlib/tree/v0.14.0)**
+— 184 strictly audited modules, 168 proved catalog entries, 3,226 kernel-verified theorems (plus
 12 shared declarations in `Chemlib.Foundations.Premises`) — and houses, on top of it:
 
-- **375 core library modules** (`FormalChem.*`): 375 proved catalog entries, one registered
+- **369 core library modules** (`FormalChem.*`): 369 proved catalog entries, one registered
   `core_library` entry per module, so every module is covered by the kernel and witness audits.
 
-That is **375 proved `core_library` entries across 7,751 kernel-verified theorems** registered in
+That is **369 proved `core_library` entries across 7,633 kernel-verified theorems** registered in
 this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
-axiom profile. Combined with `chemlib@v0.13.0` (162 proved entries / 3,108 theorems), the audited
+axiom profile. Combined with `chemlib@v0.14.0` (168 proved entries / 3,226 theorems), the audited
 core stack holds **537 proved entries across 10,859 kernel-verified theorems**, covered by
 independent dual-blind semantic audits at **100%** (0 `stale`).
 
-Upstream full-module promotions now total twelve modules (201 registered theorems):
+Upstream full-module promotions now total eighteen modules (319 registered theorems):
 `M5-W19-GaussianChainSpring` (18 theorems, `chemlib@v0.9.0`), `M2-KineticsBridge`,
 `M2-ThermoBridge`, and `M5-W38-UnitsBridge` (25 theorems, `chemlib@v0.11.0`), `M5-W20-LaSalle`,
-`M5-W19-HeatCapacityRelations`, and `M4-W9-VanDerWaals` (57 theorems, `chemlib@v0.12.0`), plus
+`M5-W19-HeatCapacityRelations`, and `M4-W9-VanDerWaals` (57 theorems, `chemlib@v0.12.0`),
 `M5-W19-BrownianLangevin`, `M5-W19-NernstPlanck`, `M4-W5-ClausiusInequality`,
-`M5-W20-BendixsonDulac`, and `M5-W19-LindemannFalloff` (101 theorems, `chemlib@v0.13.0`).
+`M5-W20-BendixsonDulac`, and `M5-W19-LindemannFalloff` (101 theorems, `chemlib@v0.13.0`), plus
+`M3-Equivariance`, `M4-W3-HagenPoiseuille`, `M4-W9-PolyaEnumeration`,
+`M5-W26-LimitingCurrent`, `M5-W19-GouyChapman`, and `M5-W22-EntropyProduction` (118 theorems,
+`chemlib@v0.14.0`).
 
 The accompanying papers, frontier open conjectures and comparator challenges — **31 research
 entries** (8 papers, 15 conjectures, 8 comparator challenges; 23 `proved` + 8 `statement_audited`,
@@ -102,7 +105,7 @@ Honest transparency is a design rule, not a slogan: the dual-blind semantic audi
 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) preserves **both passing reviews and
 unresolved `needs_revision` findings in public**, with caveats kept rather than hidden.
 
-Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`, `chemlib` pinned at tag `v0.13.0`.
+Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`, `chemlib` pinned at tag `v0.14.0`.
 All dependency revisions are locked in [`lake-manifest.json`](lake-manifest.json).
 
 ---
@@ -193,13 +196,13 @@ Add whichever you import. Until Reservoir indexes the packages, pin them by Git 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
 | **Lake package name** | `chemlib` | `formalchem` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.13.0"` (published) | `rev = "main"` (or pinned commit) |
+| **Pinned revision** | `rev = "v0.14.0"` (published) | `rev = "main"` (or pinned commit) |
 
 ```toml
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.13.0"
+rev = "v0.14.0"
 
 # Only if you consume incubation modules that still live in this platform repository
 # (available on rev = "main" once the v0.5 split merges to main; pin rev = "v0.5.0" once tagged):
@@ -239,7 +242,7 @@ full name map between the two repositories.
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the 375 core library modules; resolves chemlib@v0.13.0
+lake build FormalChem              # build the 369 core library modules; resolves chemlib@v0.14.0
 bash scripts/build_all.sh          # build the core library (single target)
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check

@@ -1,4 +1,4 @@
-import FormalChem.Thermodynamics.EntropyProduction
+import Chemlib.Thermodynamics.EntropyProduction
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -27,6 +27,7 @@ Boltzmann constant. Nonnegative entropy production is a separate hypothesis.
 
 namespace FormalChem.Thermodynamics.OnsagerReciprocity
 
+open Chemlib.Thermodynamics
 open Matrix Set
 open scoped Matrix
 open EntropyProduction (Force System)

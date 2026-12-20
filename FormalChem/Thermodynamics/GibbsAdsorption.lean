@@ -1,4 +1,5 @@
 import Chemlib.Thermodynamics.ActivityCoefficients
+import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.MeanValue
@@ -30,6 +31,7 @@ ideal-dilute concentration through `μ = μ° + R T log a`, proved via the chain
 namespace FormalChem.Thermodynamics.GibbsAdsorption
 
 open Set Filter
+open Chemlib.SurfaceAndCatalysis
 open scoped Topology BigOperators
 open Chemlib.Thermodynamics.ActivityCoefficients (activity chemicalPotential_activity)
 
@@ -46,7 +48,7 @@ def relExcess (Γ₁ Γ₂ Δc₁ Δc₂ : ℝ) : ℝ := Γ₂ - (Δc₂ / Δc�
 def szyszkowskiTension (γ₀ rt Γmax K c : ℝ) : ℝ := γ₀ - rt * Γmax * Real.log (1 + K * c)
 
 /-- Langmuir surface excess `Γ(c) = Γ_max K c / (1 + K c)`. -/
-def langmuirExcess (Γmax K c : ℝ) : ℝ := Γmax * K * c / (1 + K * c)
+def langmuirExcess (Γmax K c : ℝ) : ℝ := Γmax * LangmuirIsotherm.coverage K c
 
 /-! ## Surface Gibbs–Duhem equation -/
 
@@ -265,36 +267,21 @@ theorem szyszkowski_gibbs_isotherm {γ₀ rt Γmax K c : ℝ} (hrt : 0 < rt)
         (-(rt * Γmax * K / (1 + K * c))) c ∧
       langmuirExcess Γmax K c = -(c / rt) * (-(rt * Γmax * K / (1 + K * c))) := by
   refine ⟨szyszkowski_hasDerivAt hden, ?_⟩
-  simp only [langmuirExcess]
+  simp only [langmuirExcess, LangmuirIsotherm.coverage]
   field_simp [hrt.ne', hden.ne']
 
 /-- The Langmuir surface excess stays strictly between `0` and the saturation value
 `Γ_max` at every positive concentration. -/
 theorem langmuirExcess_mem_Ioo {Γmax K c : ℝ} (hΓ : 0 < Γmax) (hK : 0 < K) (hc : 0 < c) :
     langmuirExcess Γmax K c ∈ Set.Ioo 0 Γmax := by
-  have hden : (0:ℝ) < 1 + K * c := by positivity
-  have hlow : 0 < langmuirExcess Γmax K c := by simp only [langmuirExcess]; positivity
-  have hkey : Γmax - langmuirExcess Γmax K c = Γmax / (1 + K * c) := by
-    simp only [langmuirExcess]; field_simp; ring
-  have hpos : 0 < Γmax / (1 + K * c) := by positivity
-  exact ⟨hlow, by linarith⟩
+  exact ⟨mul_pos hΓ (LangmuirIsotherm.coverage_pos hK hc),
+    mul_lt_of_lt_one_right hΓ (LangmuirIsotherm.coverage_lt_one hK hc)⟩
 
 /-- At high concentration the Langmuir excess saturates at the monolayer value `Γ_max`. -/
 theorem langmuirExcess_tendsto_atTop {Γmax K : ℝ} (hK : 0 < K) :
     Tendsto (langmuirExcess Γmax K) atTop (𝓝 Γmax) := by
-  have hbig : Tendsto (fun c : ℝ => 1 + K * c) atTop atTop :=
-    tendsto_atTop_add_const_left atTop 1 (Tendsto.const_mul_atTop hK tendsto_id)
-  have hzero : Tendsto (fun c : ℝ => Γmax / (1 + K * c)) atTop (𝓝 0) :=
-    Tendsto.div_atTop tendsto_const_nhds hbig
-  have heq : (fun c : ℝ => Γmax - Γmax / (1 + K * c)) =ᶠ[atTop] langmuirExcess Γmax K := by
-    filter_upwards [eventually_ge_atTop 0] with c hc
-    have hden : (0:ℝ) < 1 + K * c := by positivity
-    simp only [langmuirExcess]
-    field_simp
-    ring
-  have hlim : Tendsto (fun c : ℝ => Γmax - Γmax / (1 + K * c)) atTop (𝓝 (Γmax - 0)) :=
-    tendsto_const_nhds.sub hzero
-  simpa using hlim.congr' heq
+  change Tendsto (fun c => Γmax * LangmuirIsotherm.coverage K c) atTop (𝓝 Γmax)
+  simpa only [mul_one] using (LangmuirIsotherm.coverage_tendsto_one hK).const_mul Γmax
 
 /-- The Szyszkowski surface tension is strictly decreasing in concentration on `[0, ∞)`. -/
 theorem szyszkowski_strictAntiOn {γ₀ rt Γmax K : ℝ} (hrt : 0 < rt) (hΓ : 0 < Γmax)

@@ -1,4 +1,4 @@
-import FormalChem.Structure.PolyaEnumeration
+import Chemlib.Structure.PolyaEnumeration
 import Mathlib.GroupTheory.Perm.Cycle.Factors
 import Mathlib.Algebra.Polynomial.Expand
 
@@ -15,7 +15,7 @@ chemische Verbindungen*, Acta Mathematica 68 (1937), 145–254.
 
 namespace FormalChem.Structure.AlkaneIsomers
 
-open Equiv MulAction PolyaEnumeration
+open Equiv MulAction Chemlib.Structure.PolyaEnumeration
 open scoped BigOperators Polynomial
 
 private def block {k : ℕ} (p : Perm (Fin k)) (x : Fin k) : Finset (Fin k) :=

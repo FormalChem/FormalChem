@@ -3,14 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ChemicalEngineering:begin -->
-17 proved entries; 362 kernel-verified theorems in the `ChemicalEngineering` namespace.
+16 proved entries; 346 kernel-verified theorems in the `ChemicalEngineering` namespace.
 <!-- generated:domain-summary:ChemicalEngineering:end -->
 
 <!-- generated:domain-table:ChemicalEngineering:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-Separations` | `FormalChem/ChemicalEngineering/Separations.lean` | 21 | 0 | Fenske minimum stages at total reflux, Kremser absorption recovery for a finite stage count, atom economy and E-factor material-efficiency bounds |
-| `M4-W3-HagenPoiseuille` | `FormalChem/ChemicalEngineering/HagenPoiseuille.lean` | 16 | 0 | The parabolic Hagen–Poiseuille velocity profile as the unique radial-ODE solution with no-slip walls, the quartic radius dependence of flow rate, the mean velocity, and wall shear |
 | `M4-W5-ReactionEnthalpy` | `FormalChem/ChemicalEngineering/ReactionEnthalpy.lean` | 17 | 0 | Kirchhoff law and Hess law for reaction enthalpies |
 | `M4-W6-ConversionSelectivity` | `FormalChem/ChemicalEngineering/ConversionSelectivity.lean` | 16 | 0 | Conversion, yield and selectivity relations |
 | `M4-W9-ResidenceTimeDistribution` | `FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean` | 16 | 0 | Residence time distributions of ideal reactors |

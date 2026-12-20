@@ -3,7 +3,7 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.13.0
+upstream_rev: v0.14.0
 license: Apache-2.0
 lean_version: 4.36.0
 toolchain: leanprover/lean4:v4.36.0
@@ -119,23 +119,6 @@ entries:
     - FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_iff_prec
     - FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique
     - FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique_scaled
-- id: M3-Equivariance
-  title: Rigid-motion symmetries, O(3)-equivariant forces, zero net force and zero net torque
-  domain: ComputationalChemistry
-  kind: core_library
-  path: FormalChem/ComputationalChemistry/Equivariance.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.ComputationalChemistry.Equivariance
-    declarations:
-    - FormalChem.ComputationalChemistry.Equivariance.fderiv_eq_sum_dotProduct
-    - FormalChem.ComputationalChemistry.Equivariance.force_translate
-    - FormalChem.ComputationalChemistry.Equivariance.force_orthogonal_equivariant
-    - FormalChem.ComputationalChemistry.Equivariance.sum_force_eq_zero
-    - FormalChem.ComputationalChemistry.Equivariance.sum_torque_eq_zero_of_SO3
-    - FormalChem.ComputationalChemistry.Equivariance.sum_torque_eq_zero_of_O3
-    - FormalChem.ComputationalChemistry.Equivariance.harmonicPairPotential_witness
 - id: M3-MolecularDynamics
   title: Velocity Verlet time-reversibility, symplecticity, Liouville volume preservation and shadow energy
   domain: ComputationalChemistry
@@ -852,32 +835,6 @@ entries:
     - FormalChem.Biochemistry.TwoStateProteinFolding.vanTHoff_slope
     - FormalChem.Biochemistry.TwoStateProteinFolding.vanTHoffEnthalpy_eq_calorimetric
     - FormalChem.Biochemistry.TwoStateProteinFolding.modelAssumptions_nonempty
-- id: M4-W3-HagenPoiseuille
-  title: Hagen-Poiseuille flow in a circular tube
-  domain: ChemicalEngineering
-  kind: core_library
-  path: FormalChem/ChemicalEngineering/HagenPoiseuille.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.ChemicalEngineering.HagenPoiseuille
-    declarations:
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_zero_at_wall
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_centreline
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_strictAntiOn
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_pos
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_satisfies_radialODE
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_eq_of_radialODE
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_quartic
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_linear_in_pressure
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_strictMono_radius
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_half_centreline
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.wallShear_eq
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.wallShear_pos
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_le_centreline
-    - FormalChem.ChemicalEngineering.HagenPoiseuille.modelAssumptions_nonempty
 - id: M4-W5-ReactionEnthalpy
   title: Kirchhoff law and Hess law for reaction enthalpies
   domain: ChemicalEngineering
@@ -2626,32 +2583,6 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableUniquePeak
     - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableTwoRates
     - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.modelAssumptions_nonempty
-- id: M4-W9-PolyaEnumeration
-  title: Polya enumeration theorem and cycle index polynomials
-  domain: Structure
-  kind: core_library
-  path: FormalChem/Structure/PolyaEnumeration.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Structure.PolyaEnumeration
-    declarations:
-    - FormalChem.Structure.PolyaEnumeration.weighted_burnside
-    - FormalChem.Structure.PolyaEnumeration.cycleLength_pos
-    - FormalChem.Structure.PolyaEnumeration.sum_cycleLengths
-    - FormalChem.Structure.PolyaEnumeration.colouringWeight_smul
-    - FormalChem.Structure.PolyaEnumeration.fixedColouring_iff
-    - FormalChem.Structure.PolyaEnumeration.cycleColouring_weight
-    - FormalChem.Structure.PolyaEnumeration.fixedColouring_sum
-    - FormalChem.Structure.PolyaEnumeration.polya_enumeration
-    - FormalChem.Structure.PolyaEnumeration.cycleMonomial_of_partition
-    - FormalChem.Structure.PolyaEnumeration.cycleMonomial_disjointUnion
-    - FormalChem.Structure.PolyaEnumeration.cycleIndex_disjointUnion
-    - FormalChem.Structure.PolyaEnumeration.cycleIndex_uniform
-    - FormalChem.Structure.PolyaEnumeration.cycleIndex_one
-    - FormalChem.Structure.PolyaEnumeration.benzene_fixed_pairs
-    - FormalChem.Structure.PolyaEnumeration.benzene_disubstitution_orbits
-    - FormalChem.Structure.PolyaEnumeration.modelAssumptions_nonempty
 - id: M4-W4-Gronwall
   title: Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs
   domain: Dynamics
@@ -5269,44 +5200,6 @@ entries:
     - FormalChem.Structure.PointGroupOperations.trace_conjugate
     - FormalChem.Structure.PointGroupOperations.rotation_pow
     - FormalChem.Structure.PointGroupOperations.cyclic_rotation_pow
-- id: M5-W19-GouyChapman
-  title: Gouy-Chapman diffuse layer and Grahame equation
-  domain: Electrochemistry
-  kind: core_library
-  path: FormalChem/Electrochemistry/GouyChapman.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Planar, uniformly charged wall in contact with a symmetric point-charge electrolyte at the mean-field level. Excludes
-    specifically adsorbed ions, finite ion size (Stern layer), and dielectric saturation; the capacitance minimum belongs
-    to the diffuse-layer model alone. The planar potential is ψ(x) = (4RT/(zF)) artanh(tanh(zFψ₀/(4RT)) exp(-κx)) for a symmetric
-    z:z electrolyte. Reference: Grahame, D. C., The electrical double layer and the theory of electrocapillarity, Chem. Rev.
-    41 (1947) 441-501.'
-  verified_declarations:
-  - module: FormalChem.Electrochemistry.GouyChapman
-    declarations:
-    - FormalChem.Electrochemistry.GouyChapman.kappa_eq
-    - FormalChem.Electrochemistry.GouyChapman.kappa_pos
-    - FormalChem.Electrochemistry.GouyChapman.potential_closed_form
-    - FormalChem.Electrochemistry.GouyChapman.potential_one_one
-    - FormalChem.Electrochemistry.GouyChapman.potential_at_wall
-    - FormalChem.Electrochemistry.GouyChapman.half_prefactor_at_wall
-    - FormalChem.Electrochemistry.GouyChapman.potential_hasDerivAt
-    - FormalChem.Electrochemistry.GouyChapman.potential_second_hasDerivAt
-    - FormalChem.Electrochemistry.GouyChapman.potential_tendsto
-    - FormalChem.Electrochemistry.GouyChapman.potential_deriv_tendsto
-    - FormalChem.Electrochemistry.GouyChapman.potential_decay_rate
-    - FormalChem.Electrochemistry.GouyChapman.potential_solves_poissonBoltzmann
-    - FormalChem.Electrochemistry.GouyChapman.grahame
-    - FormalChem.Electrochemistry.GouyChapman.grahame_one_one
-    - FormalChem.Electrochemistry.GouyChapman.surfaceCharge_neg
-    - FormalChem.Electrochemistry.GouyChapman.surfaceCharge_zero
-    - FormalChem.Electrochemistry.GouyChapman.surfaceCharge_eq_zero_iff
-    - FormalChem.Electrochemistry.GouyChapman.surfaceCharge_hasDerivAt
-    - FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_eq
-    - FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_neg
-    - FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_zero
-    - FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_min
-    - FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_eq_min_iff
 - id: M5-W20-RadiusOfGyration
   title: Radius of gyration of an ideal chain
   domain: PolymerAndSoftMatter
@@ -6390,50 +6283,6 @@ entries:
     - FormalChem.ChemicalEngineering.DryingKinetics.slabMode_surface_equilibrium
     - FormalChem.ChemicalEngineering.DryingKinetics.slabMeanMoisture_eq
     - FormalChem.ChemicalEngineering.DryingKinetics.slabMeanMoisture_satisfies_balance
-- id: M5-W22-EntropyProduction
-  title: Local entropy production and the minimum entropy production principle
-  domain: Thermodynamics
-  kind: core_library
-  path: FormalChem/Thermodynamics/EntropyProduction.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Local equilibrium with continuous fields, linear phenomenological relations and no inertia; the minimum entropy
-    production statement holds only for the linear regime with fixed forces. Turbulent and far-from-equilibrium regimes are
-    excluded. Reference: de Groot and Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 4'
-  verified_declarations:
-  - module: FormalChem.Thermodynamics.EntropyProduction
-    declarations:
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_flux_force
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_quadratic
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_nonneg
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_pos
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_zero_iff
-    - FormalChem.Thermodynamics.EntropyProduction.flux_zero_iff
-    - FormalChem.Thermodynamics.EntropyProduction.clausius_reversible_iff
-    - FormalChem.Thermodynamics.EntropyProduction.form_apply
-    - FormalChem.Thermodynamics.EntropyProduction.form_symmetric
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_add
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_strictConvex
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_hasFDerivAt
-    - FormalChem.Thermodynamics.EntropyProduction.sigma_fderiv_apply
-    - FormalChem.Thermodynamics.EntropyProduction.flux_hasDerivAt
-    - FormalChem.Thermodynamics.EntropyProduction.force_flux_variation
-    - FormalChem.Thermodynamics.EntropyProduction.freeBlock_posDef
-    - FormalChem.Thermodynamics.EntropyProduction.stationary_iff_block
-    - FormalChem.Thermodynamics.EntropyProduction.stationary_excess
-    - FormalChem.Thermodynamics.EntropyProduction.stationary_strict_minimum
-    - FormalChem.Thermodynamics.EntropyProduction.existsUnique_stationary
-    - FormalChem.Thermodynamics.EntropyProduction.minimum_iff_stationary
-    - FormalChem.Thermodynamics.EntropyProduction.existsUnique_minimum
-    - FormalChem.Thermodynamics.EntropyProduction.relaxation_decay
-    - FormalChem.Thermodynamics.EntropyProduction.freeFlux_zero_iff_stationary_state
-    - FormalChem.Thermodynamics.EntropyProduction.steadyField_boundary
-    - FormalChem.Thermodynamics.EntropyProduction.steadyField_stationary
-    - FormalChem.Thermodynamics.EntropyProduction.stationary_field_unique
-    - FormalChem.Thermodynamics.EntropyProduction.field_variation
-    - FormalChem.Thermodynamics.EntropyProduction.field_cross_term_zero
-    - FormalChem.Thermodynamics.EntropyProduction.field_strict_minimum
-    - FormalChem.Thermodynamics.EntropyProduction.field_minimum
 - id: M5-W22-DepositionVelocity
   title: Dry deposition velocity and pollutant removal
   domain: EnvironmentalAndGeochemistry
@@ -8304,44 +8153,6 @@ entries:
     - FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_mem_Ioo
     - FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_tendsto_atTop
     - FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_strictAntiOn
-- id: M5-W26-LimitingCurrent
-  title: Diffusion-limited current and the mass-transfer coefficient
-  domain: Electrochemistry
-  kind: core_library
-  path: FormalChem/Electrochemistry/LimitingCurrent.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Steady one-dimensional diffusion across a stagnant layer with no migration and no homogeneous reaction. Excludes
-    convective enhancement and transient depletion; i_lim is a supremum for the given transport model. Reference: Bard, A.
-    J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 1.'
-  verified_declarations:
-  - module: FormalChem.Electrochemistry.LimitingCurrent
-    declarations:
-    - FormalChem.Electrochemistry.LimitingCurrent.migration_vanishes
-    - FormalChem.Electrochemistry.LimitingCurrent.toFick
-    - FormalChem.Electrochemistry.LimitingCurrent.concentration_profile
-    - FormalChem.Electrochemistry.LimitingCurrent.flux_eq
-    - FormalChem.Electrochemistry.LimitingCurrent.faraday_current
-    - FormalChem.Electrochemistry.LimitingCurrent.current_eq_massTransfer
-    - FormalChem.Electrochemistry.LimitingCurrent.current_eq
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_massTransfer
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_current_zero
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_pos
-    - FormalChem.Electrochemistry.LimitingCurrent.le_limiting_iff_surface_nonneg
-    - FormalChem.Electrochemistry.LimitingCurrent.eq_limiting_iff_surface_zero
-    - FormalChem.Electrochemistry.LimitingCurrent.surface_relation
-    - FormalChem.Electrochemistry.LimitingCurrent.isLUB_limitingCurrent
-    - FormalChem.Electrochemistry.LimitingCurrent.isGreatest_limitingCurrent
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_scale_bulk
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_bulk
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_diffusivity
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictAntiOn_thickness
-    - FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_hasDerivAt_thickness
-    - FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_eq_surface
-    - FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_nonpos
-    - FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_strictAntiOn
-    - FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot
 - id: M5-W26-RouseDynamics
   title: Rouse model of unentangled polymer dynamics
   domain: PolymerAndSoftMatter

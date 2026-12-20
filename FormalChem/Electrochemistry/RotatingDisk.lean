@@ -1,4 +1,4 @@
-import FormalChem.Electrochemistry.LimitingCurrent
+import Chemlib.Electrochemistry.LimitingCurrent
 import Chemlib.ChemicalEngineering.Transport
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
@@ -20,7 +20,7 @@ numerical corollaries. Radius is the length convention for all dimensionless gro
 namespace FormalChem.Electrochemistry.RotatingDisk
 
 open Filter MeasureTheory Set Topology
-open Chemlib.Electrochemistry FormalChem.Electrochemistry
+open Chemlib.Electrochemistry
 
 noncomputable section
 

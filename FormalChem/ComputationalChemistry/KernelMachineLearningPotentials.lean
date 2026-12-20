@@ -1,4 +1,4 @@
-import FormalChem.ComputationalChemistry.Equivariance
+import Chemlib.ComputationalChemistry.Equivariance
 import Mathlib.Analysis.InnerProductSpace.Reproducing
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
@@ -137,7 +137,7 @@ end Regression
 
 section LocalEnergy
 
-open FormalChem.ComputationalChemistry.Equivariance
+open Chemlib.ComputationalChemistry.Equivariance
 
 variable {N S D : Type*} [Fintype N]
 

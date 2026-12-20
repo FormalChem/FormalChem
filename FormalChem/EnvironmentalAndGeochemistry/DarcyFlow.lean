@@ -1,4 +1,4 @@
-import FormalChem.ChemicalEngineering.HagenPoiseuille
+import Chemlib.ChemicalEngineering.HagenPoiseuille
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
@@ -62,9 +62,9 @@ def capillaryConductivity (θ ρ g R μ : ℝ) : ℝ := θ * ρ * g * R ^ 2 / (8
 theorem darcy_of_hagenPoiseuille {A μ L R θ N dp ρ g h1 h2 : ℝ}
     (hA : 0 < A) (hμ : 0 < μ) (hL : 0 < L) (_hR : 0 < R)
     (hθ : θ = N * (Real.pi * R ^ 2) / A) (hdp : dp = ρ * g * (h1 - h2)) :
-    N * FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate dp μ L R / A =
+    N * Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate dp μ L R / A =
       columnDischarge (capillaryConductivity θ ρ g R μ) h1 h2 L := by
-  rw [FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille,
+  rw [Chemlib.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille,
     columnDischarge, capillaryConductivity, hθ, hdp]
   field_simp
 
@@ -73,8 +73,8 @@ theorem seepageVelocity_eq_hagenPoiseuille_meanVelocity {μ L R θ dp ρ g h1 h2
     (hμ : 0 < μ) (hL : 0 < L) (_hR : 0 < R) (hθ : θ ≠ 0)
     (hdp : dp = ρ * g * (h1 - h2)) :
     seepageVelocity (columnDischarge (capillaryConductivity θ ρ g R μ) h1 h2 L) θ =
-      FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity dp μ L R := by
-  rw [FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm,
+      Chemlib.ChemicalEngineering.HagenPoiseuille.meanVelocity dp μ L R := by
+  rw [Chemlib.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm,
     seepageVelocity, columnDischarge, capillaryConductivity, hdp]
   field_simp
 

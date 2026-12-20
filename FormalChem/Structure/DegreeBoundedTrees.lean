@@ -81,7 +81,7 @@ private theorem weight_coeff (a : Family) (n : ℕ) :
     Fintype.card_subtype, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
   simp [eq_comm]
 
-open PolyaEnumeration Equiv MulAction in
+open Chemlib.Structure.PolyaEnumeration Equiv MulAction in
 private theorem weight_cycle (k : ℕ) (a : Family) :
     (∑ p : Perm (Fin k), cycleMonomial p (fun j => Polynomial.expand ℚ j (weight a))) =
       k.factorial * weight (unordered k a) := by
