@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Foundations:begin -->
-18 proved entries; 276 kernel-verified theorems in the `Foundations` namespace.
+17 proved entries; 265 kernel-verified theorems in the `Foundations` namespace.
 <!-- generated:domain-summary:Foundations:end -->
 
 <!-- generated:domain-table:Foundations:begin -->
@@ -25,7 +25,6 @@
 | `M5-W22-AlgebraicConnectivity` | `FormalChem/Foundations/AlgebraicConnectivity.lean` | 22 | 0 | Algebraic connectivity and Fiedler inequality |
 | `M5-W24-LogarithmicNorm` | `FormalChem/Foundations/LogarithmicNorm.lean` | 17 | 0 | Logarithmic norm bounds for linear evolution |
 | `M5-W29-HoffmanWielandt` | `FormalChem/Foundations/HoffmanWielandt.lean` | 11 | 0 | Hoffman-Wielandt perturbation bound for eigenvalues |
-| `M5-W38-UnitsBridge` | `FormalChem/Foundations/UnitsBridge.lean` | 11 | 0 | SI units to symbolic premises bridge |
 | `M5-W39-DimensionalChains` | `FormalChem/Foundations/DimensionalChains.lean` | 20 | 0 | Dimensioned Quantity wrappers and 2019 SI numerical bounds for five flagship chemical laws |
 <!-- generated:domain-table:Foundations:end -->
 

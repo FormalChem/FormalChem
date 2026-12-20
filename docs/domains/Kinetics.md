@@ -3,13 +3,12 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Kinetics:begin -->
-18 proved entries; 429 kernel-verified theorems in the `Kinetics` namespace.
+17 proved entries; 422 kernel-verified theorems in the `Kinetics` namespace.
 <!-- generated:domain-summary:Kinetics:end -->
 
 <!-- generated:domain-table:Kinetics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M2-KineticsBridge` | `FormalChem/Kinetics/StoichiometryBridge.lean` | 7 | 0 | Integer net-stoichiometry mapping into `Foundations.Stoichiometry`; stoichiometric-subspace and rank equality, compatibility-class conservation, rank–nullity |
 | `M4-W13-AcidBaseCatalysis` | `FormalChem/Kinetics/AcidBaseCatalysis.lean` | 16 | 0 | General acid-base catalysis and the Bronsted relation |
 | `M4-W13-RadicalPolymerization` | `FormalChem/Kinetics/RadicalPolymerization.lean` | 16 | 0 | Radical polymerization kinetics and kinetic chain length |
 | `M5-W19-LindemannFalloff` | `FormalChem/Kinetics/LindemannFalloff.lean` | 25 | 0 | Lindemann-Hinshelwood falloff of unimolecular reactions |
