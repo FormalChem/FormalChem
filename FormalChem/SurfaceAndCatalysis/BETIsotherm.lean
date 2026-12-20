@@ -321,6 +321,16 @@ theorem catalog_counterexample :
   rw [coverage_convexOn_iff (by norm_num : (0 : ℝ) < 4)]
   norm_num [coverage, betOrdinate]
 
+/-- At the saturation boundary `x = 1`, the pressure-window premise is false and the
+BET-plot affine identity fails because both the coverage and ordinate denominators degenerate. -/
+theorem betOrdinate_affine_saturation_counterexample :
+    (1 : ℝ) ∉ Ioo 0 1 ∧
+      betOrdinate 1 ((1 : ℝ) * coverage 4 1) ≠
+        1 / ((1 : ℝ) * 4) + ((4 - 1) / ((1 : ℝ) * 4)) * 1 := by
+  constructor
+  · norm_num
+  · norm_num [coverage, betOrdinate]
+
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     HasSum (fun n : ℕ => (n + 1 : ℝ) * M.occupied n) (coverage M.c M.x) ∧
       betOrdinate M.x (M.capacity * coverage M.c M.x) =
