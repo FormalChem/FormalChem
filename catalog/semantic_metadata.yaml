@@ -1082,15 +1082,6 @@ entries:
     - The propagation is that of the linearization at a fixed operating point and ignores higher-order terms.
     - The diagonal sum formula presupposes independent inputs; the correlated case is carried separately by the covariance form.
     - The probabilistic reading of the weights requires them to be nonnegative and normalized.
-  M4-W4-AutomorphismActions:
-    record_id: SA-M4-W4-AutomorphismActions-v1
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: FormalChem.Structure.AutomorphismActions.stabilizerChain_index_product
-    rationale: Automorphisms of a finite graph form a group acting on vertices and edges, and orbit-stabilizer plus stabilizer-chain index products give the orbit and fixed-site counts.
-    caveats:
-    - Automorphisms are adjacency-preserving vertex permutations of a hydrogen-suppressed finite skeleton.
-    - Refined-label conclusions assume an automorphism-invariant labelling.
-    - Topological automorphisms are not identified with geometric symmetry operations.
   M4-W4-CurtinHammettPrinciple:
     record_id: SA-M4-W4-CurtinHammettPrinciple-v2
     derivation_depth: L3_first_principles
@@ -1438,12 +1429,6 @@ entries:
     - Non-reacting, non-adsorbing tracer at steady volumetric flow and constant density.
     - A unit inlet pulse sets the initial tracer inventory to one.
     - Plug flow is a pure delay and each mixed tank is perfectly mixed, so the moments exclude any dead volume or bypass.
-  M5-W19-PointGroupOperations:
-    record_id: SA-M5-W19-PointGroupOperations-v1
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: FormalChem.Structure.PointGroupOperations.det_rotation
-    rationale: Rodrigues rotations, reflections and inversion are verified to be orthogonal, and their determinants, traces and composition rules are computed algebraically.
-    caveats: []
   M5-W20-EinsteinSolid:
     record_id: SA-M5-W20-EinsteinSolid-v2
     derivation_depth: L3_first_principles

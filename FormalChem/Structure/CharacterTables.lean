@@ -4,7 +4,7 @@ import Mathlib.Algebra.DirectSum.Module
 import Mathlib.FieldTheory.Separable
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
-import FormalChem.Structure.PointGroupOperations
+import Chemlib.Structure.PointGroupOperations
 
 /-! # Character tables and isotypic projections
 
@@ -510,7 +510,7 @@ theorem sum_squared_dimensions :
 
 section TrigonalPyramid
 
-open DihedralGroup PointGroupOperations
+open DihedralGroup Chemlib.Structure.PointGroupOperations
 open scoped Matrix
 
 /-- The six operations of a trigonal pyramid, with its three ligands on the
