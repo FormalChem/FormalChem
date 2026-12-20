@@ -3,7 +3,7 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.15.0
+upstream_rev: v0.16.0
 license: Apache-2.0
 lean_version: 4.36.0
 toolchain: leanprover/lean4:v4.36.0
@@ -2662,32 +2662,6 @@ entries:
     - FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.fastExchange_tendsto
     - FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.finiteExchange_ne_fastExchange
     - FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.modelAssumptions_nonempty
-- id: M4-W4-AutomorphismActions
-  title: Automorphism groups, orbit-stabilizer and molecular orbits
-  domain: Structure
-  kind: core_library
-  path: FormalChem/Structure/AutomorphismActions.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Structure.AutomorphismActions
-    declarations:
-    - FormalChem.Structure.AutomorphismActions.graphAut_mul
-    - FormalChem.Structure.AutomorphismActions.mem_edgeSet_map_iff
-    - FormalChem.Structure.AutomorphismActions.orbit_card_dvd_group
-    - FormalChem.Structure.AutomorphismActions.orbit_eq_of_mem
-    - FormalChem.Structure.AutomorphismActions.finRotate_isAut_C6_and_vertexTransitive
-    - FormalChem.Structure.AutomorphismActions.refinedLabel_eq_of_mem_orbit
-    - FormalChem.Structure.AutomorphismActions.stabilizerChain_index_product
-    - FormalChem.Structure.AutomorphismActions.vertexOrbitCount_eq_one_iff_vertexTransitive
-    - FormalChem.Structure.AutomorphismActions.edgeOrbitCount_pos
-    - FormalChem.Structure.AutomorphismActions.orbitCount_mul_stabilizerChain_index_product
-    - FormalChem.Structure.AutomorphismActions.C6_automorphism_card_ge_six
-    - FormalChem.Structure.AutomorphismActions.C6_vertexStabilizer_card_mul
-    - FormalChem.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve
-    - FormalChem.Structure.AutomorphismActions.C6_edgeOrbit_card_eq_six
-    - FormalChem.Structure.AutomorphismActions.edgeOrbit_card_dvd_group_and_le
-    - FormalChem.Structure.AutomorphismActions.modelAssumptions_nonempty
 - id: M4-W11-ComplexometricAndRedoxTitration
   title: Complexometric and redox titration feasibility
   domain: AnalyticalChemistry
@@ -5133,45 +5107,6 @@ entries:
     - FormalChem.Structure.Planarity.k33_subdivision_not_planar
     - FormalChem.Structure.Planarity.fan_straight_line
     - FormalChem.Structure.Planarity.model_exists
-- id: M5-W19-PointGroupOperations
-  title: Point-group operations as orthogonal transformations
-  domain: Structure
-  kind: core_library
-  path: FormalChem/Structure/PointGroupOperations.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Finite point groups acting on three-dimensional Euclidean space with a fixed origin. Non-claims: no classification
-    of all crystallographic space groups and no treatment of translations. Reference: Cotton, F.A., Chemical Applications
-    of Group Theory (3rd ed., 1990), Ch. 3.'
-  verified_declarations:
-  - module: FormalChem.Structure.PointGroupOperations
-    declarations:
-    - FormalChem.Structure.PointGroupOperations.rotation_mul
-    - FormalChem.Structure.PointGroupOperations.rotation_orthogonal
-    - FormalChem.Structure.PointGroupOperations.det_eq_one_or_neg_one
-    - FormalChem.Structure.PointGroupOperations.det_rotation
-    - FormalChem.Structure.PointGroupOperations.reflection_orthogonal
-    - FormalChem.Structure.PointGroupOperations.det_reflection
-    - FormalChem.Structure.PointGroupOperations.inversion_orthogonal
-    - FormalChem.Structure.PointGroupOperations.det_inversion
-    - FormalChem.Structure.PointGroupOperations.improperRotation_orthogonal
-    - FormalChem.Structure.PointGroupOperations.det_improperRotation
-    - FormalChem.Structure.PointGroupOperations.orthogonal_preserves_dot
-    - FormalChem.Structure.PointGroupOperations.orthogonal_preserves_norm
-    - FormalChem.Structure.PointGroupOperations.orthogonal_preserves_distance
-    - FormalChem.Structure.PointGroupOperations.inverse_eq_transpose
-    - FormalChem.Structure.PointGroupOperations.mem_properRotations
-    - FormalChem.Structure.PointGroupOperations.properRotations_normal
-    - FormalChem.Structure.PointGroupOperations.properRotations_index
-    - FormalChem.Structure.PointGroupOperations.trace_identity
-    - FormalChem.Structure.PointGroupOperations.trace_inversion
-    - FormalChem.Structure.PointGroupOperations.trace_reflection
-    - FormalChem.Structure.PointGroupOperations.trace_rotation
-    - FormalChem.Structure.PointGroupOperations.trace_improperRotation
-    - FormalChem.Structure.PointGroupOperations.trace_similarity
-    - FormalChem.Structure.PointGroupOperations.trace_conjugate
-    - FormalChem.Structure.PointGroupOperations.rotation_pow
-    - FormalChem.Structure.PointGroupOperations.cyclic_rotation_pow
 - id: M5-W20-RadiusOfGyration
   title: Radius of gyration of an ideal chain
   domain: PolymerAndSoftMatter

@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-21 proved entries; 437 kernel-verified theorems in the `Structure` namespace.
+19 proved entries; 395 kernel-verified theorems in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
@@ -12,9 +12,7 @@
 | `M3-Stereochemistry` | `FormalChem/Structure/Stereochemistry.lean` | 16 | 0 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
 | `M4-W8-CayleyPrufer` | `FormalChem/Structure/CayleyPrufer.lean` | 16 | 0 | Cayley formula and Prufer sequences for trees |
 | `M4-W8-WienerIndex` | `FormalChem/Structure/WienerIndex.lean` | 16 | 0 | Wiener index of trees and extremal values |
-| `M4-W4-AutomorphismActions` | `FormalChem/Structure/AutomorphismActions.lean` | 16 | 0 | Automorphism groups, orbit-stabilizer and molecular orbits |
 | `M4-W18-Planarity` | `FormalChem/Structure/Planarity.lean` | 15 | 0 | Combinatorial planarity: Euler bounds, subdivision obstructions and straight-line drawings |
-| `M5-W19-PointGroupOperations` | `FormalChem/Structure/PointGroupOperations.lean` | 26 | 0 | Point-group operations as orthogonal transformations |
 | `M5-W21-CanonicalLabelling` | `FormalChem/Structure/CanonicalLabelling.lean` | 14 | 0 | Canonical labelling and the Morgan algorithm |
 | `M5-W21-AlkaneIsomers` | `FormalChem/Structure/AlkaneIsomers.lean` | 18 | 0 | Counting alkane constitutional isomers by cycle index |
 | `M5-W22-ValenceConstraints` | `FormalChem/Structure/ValenceConstraints.lean` | 23 | 0 | Coordination number, degree bounds and molecular formula constraints |

@@ -1,4 +1,4 @@
-import FormalChem.Structure.PointGroupOperations
+import Chemlib.Structure.PointGroupOperations
 import FormalChem.Structure.Stereochemistry
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace FormalChem.Structure.ChiralityCriterion
 
-open Matrix PointGroupOperations
+open Matrix Chemlib.Structure.PointGroupOperations
 open scoped Matrix BigOperators
 
 /-- The special orthogonal group inside the orthogonal group of Cartesian space. -/

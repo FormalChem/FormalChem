@@ -180,8 +180,8 @@ end Mirror
 
 /-- A spatial point group with an improper operation supplies the index-two
 hypothesis for the orbit decomposition. -/
-theorem spatial_model {G : Subgroup PointGroupOperations.O3} (t : G) (h : t.val.val.det = -1) :
-    ModelAssumptions (PointGroupOperations.properRotations G) :=
+theorem spatial_model {G : Subgroup Chemlib.Structure.PointGroupOperations.O3} (t : G) (h : t.val.val.det = -1) :
+    ModelAssumptions (Chemlib.Structure.PointGroupOperations.properRotations G) :=
   ⟨(ChiralityCriterion.normal_index_two_of_improper t h).2⟩
 
 /-- The permutation criterion agrees with spatial superposition on the regular

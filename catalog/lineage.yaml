@@ -11,8 +11,8 @@ repositories:
     repo: FormalChem/chemlib
     url: https://github.com/FormalChem/chemlib.git
     core_library: Chemlib
-    pinned_tag: v0.15.0
-    pinned_commit: d6ba692b134a1d75637751524593e57ff482ab59
+    pinned_tag: v0.16.0
+    pinned_commit: eac04d6772915ba18385161d47f0ad8a4ca57dd6
   formalchem:
     repo: FormalChem/FormalChem
     core_library: FormalChem
