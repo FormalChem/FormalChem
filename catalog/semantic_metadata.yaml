@@ -1076,12 +1076,18 @@ entries:
       coefficient with its limits.
     caveats: []
   M4-W16-BETIsotherm:
-    record_id: SA-M4-W16-BETIsotherm-v2
+    record_id: SA-M4-W16-BETIsotherm-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
     rationale: Layer-by-layer detailed balance with a first-layer constant and a common later ratio gives
       the geometric layer occupations, and normalisation plus the first moment give the BET coverage.
-    caveats: []
+    caveats:
+    - The added saturation-boundary counterexample betOrdinate_affine_saturation_counterexample
+      relies on Lean's totalized real division (1/0 = 0) at the pole x = 1 outside the
+      model pressure window (0, 1); in ordinary real analysis coverage diverges as x ->
+      1- and the continuous one-sided limit of betOrdinate approaches the affine right-hand
+      side, so the theorem witnesses indispensability of the x in (0, 1) hypothesis in
+      Lean's totalized semantics rather than a physical failure of BET linearization.
   M4-W16-BisubstrateKinetics:
     record_id: SA-M4-W16-BisubstrateKinetics-v1
     derivation_depth: L2_reduced_derivation
