@@ -270,7 +270,7 @@ entries:
       apparent order and bounds.
     caveats: []
   M4-W10-MethodValidationStatistics:
-    record_id: SA-M4-W10-MethodValidationStatistics-v1
+    record_id: SA-M4-W10-MethodValidationStatistics-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance
     rationale: Generic sampling theory—unbiased sample variance, the chi-square and t laws, orthogonal
@@ -278,7 +278,7 @@ entries:
       no chemical constitutive assumption in the statements.
     caveats: []
   M4-W10-PhotolysisRate:
-    record_id: SA-M4-W10-PhotolysisRate-v2
+    record_id: SA-M4-W10-PhotolysisRate-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanProduction_eq_peak_iff
     rationale: Derives the barometric density profile from hydrostatic-balance ODE uniqueness, slant optical
@@ -286,17 +286,10 @@ entries:
       transfer ODE uniqueness, and the Chapman production-rate peak at unit optical depth, alongside spectral
       band integration and first-order photolytic decay.
     caveats:
-    - A locally optically thin absorber with a prescribed external light field; no multiple scattering,
-      temperature dependence, secondary chemistry or product photolysis.
-    - Cross section and yield may be held constant separately in each wavelength band.
-    - Exponential attenuation over a whole spectrum uses one common optical depth.
-    - The Chapman-layer derivation assumes a monochromatic direct beam in a plane-parallel isothermal
-      hydrostatic atmosphere of constant scale height H, single absorbing species with constant cross
-      section and quantum yield, positive zenith cosine cos(theta) > 0, and no scattering, refraction,
-      or Earth curvature, with the transfer ODE anchored at infinite altitude.
-    - The Chapman peak characterization requires positive yield, incident flux, cross section, ground
-      density, scale height, and zenith cosine, and solves z = H * log(sigma * n0 * H / cos(theta)) on
-      the real line (which lies below ground when ground slant optical depth is below 1).
+    - slantOpticalDepth and slant attenuation divide by cos theta; slantOpticalDepth_eq_integral
+      and chapmanActinicFlux_unique omit cos theta != 0, so at cos theta = 0 the identities hold
+      only via Lean's division-by-zero totalization (physical slant-ray model requires cos theta
+      > 0).
   M4-W10-PhotometricErrorPropagation:
     record_id: SA-M4-W10-PhotometricErrorPropagation-v2
     derivation_depth: L2_reduced_derivation
@@ -310,17 +303,13 @@ entries:
     - The optimum statement concerns the first-order additive-noise error curve at unit natural optical
       depth and carries no statistical noise model.
   M4-W10-SmoluchowskiCoagulation:
-    record_id: SA-M4-W10-SmoluchowskiCoagulation-v2
+    record_id: SA-M4-W10-SmoluchowskiCoagulation-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique
     rationale: The diffusion-limited equal-sphere encounter kernel is evaluated from the exterior steady
       diffusion profile, and the constant-kernel coagulation hierarchy is solved for the number density
       and mean size.
-    caveats:
-    - Two independently diffusing equal spheres meet at absorbing contact with hydrodynamic and electrostatic
-      interactions neglected, using a constant pair kernel with no shear or size-dependent mobility.
-    - Sums run over all positive cluster sizes without a cutoff, unordered pairs are counted once, and
-      indices denote n+1 monomers.
+    caveats: []
   M4-W10-StandardAdditionAndInternalStandard:
     record_id: SA-M4-W10-StandardAdditionAndInternalStandard-v3
     derivation_depth: L2_reduced_derivation
@@ -343,37 +332,23 @@ entries:
       standard errors, with linearity of the response as a statistical model rather than a chemical postulate.'
     caveats: []
   M4-W11-ComplexometricAndRedoxTitration:
-    record_id: SA-M4-W11-ComplexometricAndRedoxTitration-v1
+    record_id: SA-M4-W11-ComplexometricAndRedoxTitration-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration.conversion_target_iff
     rationale: From the reduced 1:1 complexometric mass-action model the module derives the conditional
       formation constant, the monotone conversion–demand law, the quantitative feasibility thresholds
       and the redox equivalence relations.
-    caveats:
-    - Buffered aqueous medium in which ligand protonation is absorbed into the unbound EDTA pool; the
-      metal forms no competing complex.
-    - Equimolar metal and ligand totals at a single conditional stability constant.
-    - 'Equilibrium only: electrode kinetics, indicator transition widths and kinetic hindrance lie outside
-      the model.'
+    caveats: []
   M4-W11-CoulometricAnalysis:
-    record_id: SA-M4-W11-CoulometricAnalysis-v3
+    record_id: SA-M4-W11-CoulometricAnalysis-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_amount_of_depletion_ode
     rationale: Derives exponential potentiostatic current decay, finite-time charge balance, and exhaustive-electrolysis
       charge and amount recovery from a lumped first-order depletion ODE coupled to instantaneous Faradaic
       current, alongside Faraday-law consistency and background/efficiency bias bounds.
     caveats:
-    - The kinetic depletion chain assumes a closed, well-mixed, isothermal, first-order lumped depletion
-      law n' = -k*n with constant k rather than spatial Cottrell diffusion; for positive k, exhaustion
-      occurs only as T -> infinity, and finite-time charge retains the residual term z*F*n(T).
-    - The instantaneous relation I = -z*F*n' attributes all current to analyte consumption (100% current
-      efficiency, excluding capacitive, background, and side-reaction currents); apparent-amount recovery
-      additionally requires positive z and F, and physical elapsed times are nonnegative.
-    - The ideal exhaustive ModelAssumptions assumes zero net background charge and analyte charge equal
-      to z*F*n; background-bias theorems require an added background current, with positive bias tied
-      to positive net background charge.
-    - The Faraday cross-module identity is a definitional consistency bridge (charge on 0..T equals passedCharge)
-      and introduces no independent kinetic mechanism.
+    - potentiostatic_amount_limit omits 0 < z and 0 < F; at z = 0 or F = 0 both sides vanish only
+      through Lean's division-by-zero totalization in apparentAmount.
   M4-W11-EffectivenessNTU:
     record_id: SA-M4-W11-EffectivenessNTU-v2
     derivation_depth: L3_first_principles
@@ -383,7 +358,7 @@ entries:
       reservoir effectiveness formulas as consequences of the stated orientation.
     caveats: []
   M4-W11-EnergyChargeCoupling:
-    record_id: SA-M4-W11-EnergyChargeCoupling-v1
+    record_id: SA-M4-W11-EnergyChargeCoupling-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.EnergyChargeCoupling.composition_existsUnique
     rationale: The adenylate kinase mass-action model at conserved total pool fixes a unique composition
@@ -429,43 +404,33 @@ entries:
     - Steady-state single-boundary response with a fixed internal reference potential absorbed into the
       intercept; drift, response time, and ion-pair association are excluded.
   M4-W11-IsotopeDilutionMassSpectrometry:
-    record_id: SA-M4-W11-IsotopeDilutionMassSpectrometry-v1
+    record_id: SA-M4-W11-IsotopeDilutionMassSpectrometry-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry.isotope_dilution_equation
     rationale: Isotope inventories and ratios form the reduced two-isotope model from which the isotope-dilution
       equation, recovery cancellation, blend-ratio bounds, the optimum blend ratio and the first-order
       variance budget are derived.
-    caveats:
-    - Complete equilibration and homogenisation after spiking, with recovery and instrument response multiplying
-      both isotope signals equally.
-    - Two isotopes of one element, with the spike ratio strictly above the sample ratio.
-    - The optimum assumes constant relative blend-ratio precision and the variance budget assumes uncorrelated
-      inputs.
+    caveats: []
   M4-W11-NucleicAcidMelting:
-    record_id: SA-M4-W11-NucleicAcidMelting-v1
+    record_id: SA-M4-W11-NucleicAcidMelting-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.NucleicAcidMelting.halfHybridised_iff_reciprocal_temperature
     rationale: Two-state mass action combined with the van 't Hoff relation for the association constant
       yields the sigmoid duplex fraction, its strict decrease in temperature, the reciprocal-temperature
       half-hybridisation law and the salt and concentration shifts of the melting temperature.
     caveats:
-    - Only complete duplexes and random-coil strands are populated; hairpins, mismatches and tertiary
-      structure are excluded.
-    - Standard association enthalpy and entropy are constant over the transition, as the van 't Hoff treatment
-      requires.
-    - Concentrations and monovalent salt activities are relative to their standard states, with an effective
-      salt factor restricted to 1 or 4 for the two strand topologies.
+    - meltingTemperature totalizes to 0 at zero denominator, and reciprocalMelting_log_slope lacks
+      H != 0 or a nonvanishing-denominator hypothesis, so at H = 0 or S + R log(C/a) = 0 the identity
+      relies on Lean's 1/0 = 0 convention; the physical domain requires H < 0 and S + R log(C/a)
+      < 0.
   M4-W11-PHRateProfile:
-    record_id: SA-M4-W11-PHRateProfile-v1
+    record_id: SA-M4-W11-PHRateProfile-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.PHRateProfile.optimum_pH
     rationale: Two successive dissociation equilibria plus a single active EH species define the reduced
       ionisation model, from which the bell-shaped rate, the optimum pH at the mean of the two pKa values,
       the half-height condition and the asymptotic log slopes are derived.
-    caveats:
-    - Only two ionisable groups, each in rapid proton-transfer equilibrium with fixed pKa values.
-    - A single rate-limiting step fed by EH alone, with intrinsic rate independent of pH.
-    - Substrate ionisation, conformational change and diffusion are excluded.
+    caveats: []
   M4-W11-PhotosyntheticQuantumRequirement:
     record_id: SA-M4-W11-PhotosyntheticQuantumRequirement-v1
     derivation_depth: L1_constitutive
@@ -479,21 +444,15 @@ entries:
     - All photons in the energy budget share one representative wavelength at the absorption maximum.
     - Antenna organisation, cyclic transport kinetics and photorespiration lie outside the balance.
   M4-W11-ProtonMotiveForce:
-    record_id: SA-M4-W11-ProtonMotiveForce-v1
+    record_id: SA-M4-W11-ProtonMotiveForce-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.ProtonMotiveForce.mitchell_equation
     rationale: The electrochemical potential of proton transfer is integrated across the membrane to give
       the Mitchell proton-motive force, from which the Gibbs energies of inward and outward transfer,
       the ATP stoichiometry bound and the ionophore equilibria follow.
-    caveats:
-    - Ideal activities with the same standard state on both sides and voltage and pH differences taken
-      inside minus outside.
-    - A steady proton budget with fixed synthase stoichiometry and no leak; other coupled work is left
-      as an unmodelled nonnegative term.
-    - Passive proton equilibration is treated separately from the flux budget, and oxygen is counted in
-      atoms.
+    caveats: []
   M4-W11-SequenceAlignmentOptimality:
-    record_id: SA-M4-W11-SequenceAlignmentOptimality-v1
+    record_id: SA-M4-W11-SequenceAlignmentOptimality-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Biochemistry.SequenceAlignmentOptimality.needlemanWunsch_optimal
     rationale: 'Dynamic-programming optimality for additive alignment scores: boundary cases, the three-neighbour
@@ -551,7 +510,7 @@ entries:
     - Equilibrium potentials may appear in either order and the mixed potential need not lie between them
       without the explicit inequality hypotheses stated in the between-potential theorems.
   M4-W12-DistanceGeometryEmbedding:
-    record_id: SA-M4-W12-DistanceGeometryEmbedding-v1
+    record_id: SA-M4-W12-DistanceGeometryEmbedding-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.ComputationalChemistry.DistanceGeometryEmbedding.realizable_iff_gram
     rationale: Anchored Gram matrices characterize exact distance realizability by positive semidefiniteness
@@ -559,7 +518,7 @@ entries:
       while preserving compatibility.
     caveats: []
   M4-W12-EquilibriumConversion:
-    record_id: SA-M4-W12-EquilibriumConversion-v1
+    record_id: SA-M4-W12-EquilibriumConversion-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq
     rationale: The reaction quotient at constant volume defines the equilibrium condition, the standard
@@ -567,12 +526,9 @@ entries:
       fixes the forward and reverse coefficients, yielding the equilibrium conversion and its exothermic
       temperature decrease.
     caveats:
-    - An ideal reversible isomerization at constant volume; the usual pure-reactant conversion requires
-      a zero product charge in the inlet.
-    - Standard reaction Gibbs energy and entropy are held with temperature derivatives taken at fixed
-      pressure.
-    - Reactor-sizing and plug-flow divergence claims need an additional kinetic hypothesis, as the square-root
-      rate counterexample shows.
+    - pfrVolume_eq omits 0 < kr (and 0 < q); at kr = 0 both sides evaluate to 0 only by Lean's
+      division-by-zero totalization of tauPFR, whereas the physical PFR volume diverges at zero
+      rate (positivity appears in pfrVolume_tendsto and cstrVolume_eq).
   M4-W12-GeometryOptimization:
     record_id: SA-M4-W12-GeometryOptimization-v2
     derivation_depth: L0_mathematical_foundation
@@ -586,17 +542,13 @@ entries:
       construction does not enforce the consecutive BFGS update recursion, and no global BFGS convergence
       theorem is asserted.
   M4-W12-GraphCanonicalization:
-    record_id: SA-M4-W12-GraphCanonicalization-v1
+    record_id: SA-M4-W12-GraphCanonicalization-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.ComputationalChemistry.GraphCanonicalization.canonicalString_eq_iff
     rationale: An exhaustive canonical string is shown invariant and complete for molecular-graph isomorphism,
       while colour refinement is proved to be polynomial, stable and strictly coarser than automorphism
       orbits.
-    caveats:
-    - Atom labels and bond labels are natural numbers with zero reserved for a missing bond.
-    - The exhaustive canonical string and the polynomial colour refinement serve different purposes; only
-      the former decides isomorphism outright.
-    - Colour refinement is strictly coarser than orbits, so regular graphs remain indistinguishable.
+    caveats: []
   M4-W12-KernelMachineLearningPotentials:
     record_id: SA-M4-W12-KernelMachineLearningPotentials-v2
     derivation_depth: L0_mathematical_foundation
@@ -612,30 +564,28 @@ entries:
       so orientation-dependent, many-body, cutoff, and charge-aware interactions enter only through the
       supplied channel.
   M4-W12-MetropolisMonteCarlo:
-    record_id: SA-M4-W12-MetropolisMonteCarlo-v1
+    record_id: SA-M4-W12-MetropolisMonteCarlo-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.ComputationalChemistry.MetropolisMonteCarlo.boltzmann_stationary
     rationale: Metropolis transition kernels with symmetric proposals satisfy detailed balance for the
       Boltzmann distribution, are row stochastic and, under primitivity, converge to a unique stationary
       law with the corresponding empirical-mean variance.
     caveats:
-    - The state space is finite and nonempty with a symmetric row-stochastic proposal matrix.
-    - Convergence of the iterates uses the finite ergodic primitivity condition on the transition matrix.
-    - The integrated autocorrelation convention counts both signs of each lag, so the variance-equivalent
-      sample count may exceed the actual number of samples for anticorrelated chains.
+    - weight divides by T, and acceptance_energy, boltzmann_stationary, detailed_balance, and
+      converge_to_boltzmann omit 0 < T; at T = 0 Lean's totalization makes exp(-E/0) = 1, degenerating
+      Boltzmann weights to uniform and acceptance to 1 (only acceptance_downhill carries 0 < T).
   M4-W12-NormalModesThermochemistry:
-    record_id: SA-M4-W12-NormalModesThermochemistry-v1
+    record_id: SA-M4-W12-NormalModesThermochemistry-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ComputationalChemistry.NormalModesThermochemistry.molecular_partition
     rationale: Rigid-motion vectors are shown to span a six-dimensional subspace with weighted-Hessian
       kernel, leaving 3N − 6 normal modes whose harmonic oscillator spectra sum to a molecular partition
       function with additive Helmholtz contributions.
     caveats:
-    - Cartesian force constants are the quadratic coefficients at a stationary geometry, with rigid translations
-      and rotations of zero restoring force.
-    - Positive frequencies and convergent oscillator traces use the positive-curvature hypothesis.
-    - Energies are in units with hbar = k_B = 1, and translation, free rigid rotation and electronic states
-      act on separate labels.
+    - Harmonic RRHO ideal-gas factorization in units hbar = k_B = 1; Nonlinear geometry excludes
+      linear molecules (3N - 5).
+    - normal_mode_basis provides an eigenbasis without asserting positive eigenvalues; thermochemical
+      convergence and additivity require positive frequencies and summable sector spectra.
   M4-W12-OverpotentialDecomposition:
     record_id: SA-M4-W12-OverpotentialDecomposition-v4
     derivation_depth: L2_reduced_derivation
@@ -694,18 +644,17 @@ entries:
     - spin_curie_weiss_law is stated for arbitrary real magnetic moment mu and Boltzmann constant k with
       T > 0, so physical positivity and moment conversion mu = g*(n/2)*muB must be supplied by callers.
   M4-W13-GriffithFracture:
-    record_id: SA-M4-W13-GriffithFracture-v1
+    record_id: SA-M4-W13-GriffithFracture-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.MaterialsAndSolidState.GriffithFracture.favourable_iff_above_criticalStress
     rationale: The module takes the classical plane-stress crack-opening displacement as its elastic input
       and derives the released energy, energy release rate and critical stress by integration and stationarity
       of the total energy.
     caveats:
-    - Constant surface energy, plane stress, fixed remote traction and no plastic work; energies are per
-      unit thickness measured from the uncracked state.
-    - 'Signed loads give only the algebraic continuation: the tensile comparison of stress with the critical
-      stress concerns nonnegative loads.'
-    - Crack area bookkeeping uses the projected area 2a against the two exposed faces of total area 4a.
+    - Linear-elastic plane-stress infinite plate with a sharp traction-free slit, constant surface
+      energy, and no plastic work, per unit thickness.
+    - Signed-stress and surface statements are algebraic continuations; the tensile threshold
+      concerns nonnegative loads.
   M4-W13-KKTDuality:
     record_id: SA-M4-W13-KKTDuality-v2
     derivation_depth: L0_mathematical_foundation
@@ -720,27 +669,26 @@ entries:
     - Dual attainment covers primal infima that need not be attained, so the conclusions concern values
       rather than optimal points.
   M4-W13-LiebigMinimum:
-    record_id: SA-M4-W13-LiebigMinimum-v1
+    record_id: SA-M4-W13-LiebigMinimum-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum.growth_eq_minimum
     rationale: Independent resource constraints from positive fixed quotas bound the feasible growth rate,
       so realized growth equals the infimum of the resource-limited rates, attained at a limiting resource,
       with the marginal and invariance consequences following from that material balance.
-    caveats: []
+    caveats:
+    - Static independent-resource model where growth is the supremum of feasible rates without
+      resource interactions or dynamics; nonlimiting_marginal_zero is a finite forward difference
+      quotient rather than a derivative.
   M4-W13-Majorization:
-    record_id: SA-M4-W13-Majorization-v1
+    record_id: SA-M4-W13-Majorization-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.Majorization.karamata
     rationale: Robin Hood transfers generate exactly the majorization order at fixed total mass, and Schur
       convexity with Karamata's inequality gives the observable ordering, with the closed weight interval
       allowing permutations.
-    caveats:
-    - Fixed total mass with descending prefix-sum comparison.
-    - Transfers mix a pair with its transposition, so coordinate labels may be permuted by the reachability
-      relation.
-    - The noncrossing counterexample delimits which vectors are reachable by a single-chain construction.
+    caveats: []
   M4-W13-MatrixInversionUpdate:
-    record_id: SA-M4-W13-MatrixInversionUpdate-v1
+    record_id: SA-M4-W13-MatrixInversionUpdate-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.MatrixInversionUpdate.woodbury
     rationale: Block LDU elimination gives the Schur formulas, the block determinant factorization and
@@ -748,18 +696,18 @@ entries:
       follow.
     caveats: []
   M4-W13-NuclearFissionEnergetics:
-    record_id: SA-M4-W13-NuclearFissionEnergetics-v1
+    record_id: SA-M4-W13-NuclearFissionEnergetics-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.NuclearAndRadiochemistry.NuclearFissionEnergetics.exothermic_iff
     rationale: Symmetric fission energetics are obtained by evaluating liquid-drop surface and Coulomb
       terms for two equal daughters, which yields the exothermicity criterion, the fissility parameter
       and the barrier trend.
     caveats:
-    - Symmetric liquid-drop split with conserved charge, composition and volume, constant surface tension
-      and uniform charge density.
-    - Shell effects, asymmetric splits and prompt neutrons are omitted.
-    - The barrier is the maximum of a local cubic quadrupole deformation path rather than an adiabatic
-      fission path.
+    - Symmetric liquid-drop model omits shell effects, asymmetric splits, and prompt neutrons;
+      the cubic quadrupole expansion is local to the sphere and its maximum defines a model barrier.
+    - Rate comparison uses fixed-energy parabolic-barrier transmission with fixed curvature, surface
+      scale, and frequency; scission motion is purely radial with conserved relative mechanical
+      energy.
   M4-W13-RadicalPolymerization:
     record_id: SA-M4-W13-RadicalPolymerization-v2
     derivation_depth: L2_reduced_derivation
@@ -774,42 +722,31 @@ entries:
       callers where intended, as individual theorems enforce only the weaker positivity hypotheses needed
       for each identity.
   M4-W13-RadioactiveCountingStatistics:
-    record_id: SA-M4-W13-RadioactiveCountingStatistics-v1
+    record_id: SA-M4-W13-RadioactiveCountingStatistics-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.intervalCountLaw
     rationale: The Poisson interval law is derived as the limit of independent Bernoulli time slots, and
       the dead-time counting rules follow from the empty-window probability of independent increments.
     caveats:
-    - Constant Poisson source with no background, describing incident counts before detector losses.
-    - Extending and non-extending dead-time models assume stationary independent Poisson increments.
-    - The slot limit requires indefinitely fine partitions whose slot probabilities are proportional to
-      their durations.
+    - Constant background-free Poisson source applied to incident counts before detector losses.
+    - Extending (paralyzable) model assumes independent Poisson increments in the preceding window;
+      non-extending model assumes disjoint busy intervals via an abstract live-time balance.
   M4-W13-SchurComplement:
-    record_id: SA-M4-W13-SchurComplement-v1
+    record_id: SA-M4-W13-SchurComplement-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.SchurComplement.block_posDef_iff
     rationale: Block elimination with an invertible bordered pivot gives the block determinant factorization
       and the Hermitian square completion, so positive (semi)definiteness is equivalent to that of the
       pivot and of the Schur complement, and the constrained Hessian on feasible directions is recovered.
-    caveats:
-    - The eliminated block must be invertible (a unit), which is the bordered-pivot hypothesis.
-    - Positive semidefiniteness of the full block also requires the off-diagonal block to be the conjugate
-      transpose of the coupling block.
-    - The off-diagonal counterexample shows the Schur complement condition alone does not imply semidefiniteness.
+    caveats: []
   M4-W13-SeparationAndTangent:
-    record_id: SA-M4-W13-SeparationAndTangent-v1
+    record_id: SA-M4-W13-SeparationAndTangent-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.SeparationAndTangent.supporting_hyperplane_at_frontier
     rationale: Projection gives an explicit separating gap, normalized limits extend support to boundary
       points of sets with empty interior, and bounded one-sided secants characterize supporting slopes,
       two of which give the common-tangent coexistence segment.
-    caveats:
-    - Closed convex sets in Euclidean coordinates for strict separation, with support obtained for frontier
-      points as well.
-    - Supporting slopes exist exactly when the one-sided secant slopes are bounded, so functions such
-      as −√x at 0 have none.
-    - Two contacts with a common supporting line determine an affine coexistence segment on the domain,
-      not a phase diagram.
+    caveats: []
   M4-W13-VoigtReussBounds:
     record_id: SA-M4-W13-VoigtReussBounds-v1
     derivation_depth: L3_first_principles
@@ -834,16 +771,15 @@ entries:
       energy strictly inside the reorganization window) and separately assumed affine series; the diabatic
       parabola crossing connection resides in the imported Chemlib.Electrochemistry.Marcus lemmas.
   M4-W14-ChelateEffect:
-    record_id: SA-M4-W14-ChelateEffect-v1
+    record_id: SA-M4-W14-ChelateEffect-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.OrganicAndInorganic.ChelateEffect.net_translation_entropy
     rationale: Chelate and macrocyclic free-energy differences are derived from ideal state counting of
       translational cells, released water sites, closure modes and ligand conformers.
     caveats:
-    - Ideal counting model with equally weighted translational cells and conformers; interactions, specific
-      solvation and ring strain are outside its scope.
-    - Every coordinated water occupies one fixed site and is released independently on substitution.
-    - Macrocycle comparisons use identical bound states and identical binding enthalpy.
+    - Ideal equal-weight state-counting model at fixed temperature and ionic strength; interactions,
+      specific solvation, and ring strain are excluded.
+    - Macrocycle comparisons assume identical bound states and identical binding enthalpy.
   M4-W14-ChemicalEquilibriumStatMech:
     record_id: SA-M4-W14-ChemicalEquilibriumStatMech-v4
     derivation_depth: L3_first_principles
@@ -880,19 +816,17 @@ entries:
       dihedral and evaluated on the chair geometry, which yields the stereoelectronic requirement.
     caveats: []
   M4-W14-FissionProductYields:
-    record_id: SA-M4-W14-FissionProductYields-v1
+    record_id: SA-M4-W14-FissionProductYields-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.NuclearAndRadiochemistry.FissionProductYields.empirical_bimodal
     rationale: Mass yields are derived from normalised event weights counted in both complementary fragments,
       and bimodality follows from assumed rising, falling and symmetric-suppression hypotheses on the
       light-fragment distribution.
     caveats:
-    - Event weights are nonnegative, normalised primary yields, and the lighter-fragment distribution
-      fixes both halves of the curve.
-    - Bimodality and the peak-to-valley difference require the empirical rising, falling and symmetric-suppression
-      hypotheses rather than a fission model.
-    - Conservation alone permits a central maximum, so the shape statements are not consequences of mass
-      balance.
+    - Bimodality depends on empirical rise/fall monotonicity and symmetric-suppression gap inputs;
+      conservation alone permits a central maximum.
+    - Decay calculation is a finite serial isobaric chain without feedback branches; prompt-neutron
+      convention must match the event mass balance.
   M4-W14-GrunwaldWinsteinSolventScale:
     record_id: SA-M4-W14-GrunwaldWinsteinSolventScale-v2
     derivation_depth: L1_constitutive
@@ -907,12 +841,16 @@ entries:
     - Identifying the effective charge separation with a microscopic charge requires an additional physical
       model.
   M4-W14-IsochronDating:
-    record_id: SA-M4-W14-IsochronDating-v1
+    record_id: SA-M4-W14-IsochronDating-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.NuclearAndRadiochemistry.IsochronDating.age_from_two_samples
     rationale: Single-parent decay with a constant stable reference isotope gives affine daughter-versus-parent
       ratios, from which the common intercept and the age are read off the isochron slope.
-    caveats: []
+    caveats:
+    - Balance laws apply only after closure with constant reference isotope; statistical line
+      fitting and slope-error estimation are outside scope.
+    - Uncertainty is first-order propagation at fixed decay rate; Sample requires only right derivatives
+      on [0, inf).
   M4-W14-LigandSubstitutionMechanisms:
     record_id: SA-M4-W14-LigandSubstitutionMechanisms-v2
     derivation_depth: L2_reduced_derivation
@@ -922,12 +860,16 @@ entries:
       parent loss.
     caveats: []
   M4-W14-NeutronActivationAnalysis:
-    record_id: SA-M4-W14-NeutronActivationAnalysis-v2
+    record_id: SA-M4-W14-NeutronActivationAnalysis-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.irradiation_activity
     rationale: The first-order balance during irradiation and cooling is solved explicitly, giving the
       saturation factor, the activity limits and the delayed-activity relation.
-    caveats: []
+    caveats:
+    - Thin target with negligible burnup, single first-order decaying product, and constant production
+      during irradiation.
+    - Only right derivatives at phase start are required; cooling assumes no further production
+      and background/competing channels are omitted.
   M4-W14-ProchiralityAndStereotopicFaces:
     record_id: SA-M4-W14-ProchiralityAndStereotopicFaces-v5
     derivation_depth: L0_mathematical_foundation
@@ -954,19 +896,17 @@ entries:
       < alphaCl < alphaBr < 1, excluding steric, polar, diffusion, and chain-termination effects; in rate-law
       theorems T denotes elapsed time while temp denotes temperature.
   M4-W14-SN2WaldenInversion:
-    record_id: SA-M4-W14-SN2WaldenInversion-v5
+    record_id: SA-M4-W14-SN2WaldenInversion-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.OrganicAndInorganic.SN2WaldenInversion.walden_inversion
     rationale: An umbrella reaction coordinate with three co-moving spectator bonds and a symmetric quartic
       energy profile locates the trigonal-bipyramidal transition state, and the oriented volume inverts
       between substrate and product.
     caveats:
-    - The reaction path uses an idealized one-dimensional symmetric quartic double-well umbrella model
-      with three equal-radius spectator bonds and excludes solvent-cage dynamics, frontside retention,
-      and competing SN1/E2 channels.
-    - CIP priority permutations are supplied as independent inputs rather than computed from ligand structures,
-      and the second-order rate law is an algebraic quasi-equilibrium flux balance rather than a full
-      dynamical trajectory proof.
+    - Umbrella path and quartic double-well energy are postulated model inputs; CIP priority orders
+      at endpoints are external inputs.
+    - Quasi-equilibrium activated-complex balance assumes an ideal dilute mixture with equal encounter
+      coefficients at fixed medium and temperature.
   M4-W15-AllostericMWCModel:
     record_id: SA-M4-W15-AllostericMWCModel-v4
     derivation_depth: L3_first_principles
@@ -992,20 +932,25 @@ entries:
       with those coefficients omits pairing; deformation, shell corrections, and reaction rates lie outside
       the liquid-drop model.
   M4-W15-DissociativeAdsorption:
-    record_id: SA-M4-W15-DissociativeAdsorption-v2
+    record_id: SA-M4-W15-DissociativeAdsorption-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff
     rationale: Balancing adsorption of a diatomic molecule against recombinative desorption with squared
       coverage gives a unique equilibrium coverage, the Sieverts limit and the apparent order.
-    caveats: []
+    caveats:
+    - Ideal Langmuir model with independent equivalent sites and no lateral interactions; pressure
+      enters through activity K*p, and Sieverts' law is stated as a ratio limit in activity units.
   M4-W15-GaussianIntegrals:
-    record_id: SA-M4-W15-GaussianIntegrals-v3
+    record_id: SA-M4-W15-GaussianIntegrals-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.ComputationalChemistry.GaussianIntegrals.four_center_eri
     rationale: 'Cartesian Gaussian primitives are integrated analytically: separation of the product centre,
       Gamma-function polynomial moments, the Boys function with its recursion and derivative, and the
       six-dimensional electron-repulsion integral by shear substitution.'
-    caveats: []
+    caveats:
+    - Primitive Cartesian Gaussians are unnormalized, the inverse-distance Coulomb kernel is totalized
+      to 0 at coincidence as a measure-zero convention, and the divided forward Boys recurrence
+      requires T != 0.
   M4-W15-HundsRulesTermSymbols:
     record_id: SA-M4-W15-HundsRulesTermSymbols-v1
     derivation_depth: L2_reduced_derivation
@@ -1019,13 +964,16 @@ entries:
       an effective coefficient positive below and negative above half filling.
     - Ligand-field quenching and spin-orbit mixing are excluded.
   M4-W15-IsotopePatternMassSpectrometry:
-    record_id: SA-M4-W15-IsotopePatternMassSpectrometry-v2
+    record_id: SA-M4-W15-IsotopePatternMassSpectrometry-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_peak_formula
     rationale: With independent isotope draws as the reduced combinatorial model, polynomial convolution
       yields normalized envelopes, the binomial satellite formula, mass moments and light-peak bounds
       on a common nominal-mass lattice.
-    caveats: []
+    caveats:
+    - Nominal-mass generating-polynomial lattice for independent atoms and binary first satellites;
+      exact isotope mass defects and multi-element bin structure are outside scope, and the exponential
+      light-peak bound assumes a nonnegative background envelope.
   M4-W15-KineticProofreading:
     record_id: SA-M4-W15-KineticProofreading-v3
     derivation_depth: L2_reduced_derivation
@@ -1037,13 +985,17 @@ entries:
     - Models a multi-step irreversible proofreading cascade parameterized by the abstract discrimination
       factor f and forward/off rates; positivity and rate hypotheses are carried directly on each theorem.
   M4-W15-MembranePotentialGHK:
-    record_id: SA-M4-W15-MembranePotentialGHK-v2
+    record_id: SA-M4-W15-MembranePotentialGHK-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.MembranePotentialGHK.zeroCurrent_iff_voltage
     rationale: Constant-field electrodiffusion is posed as a Nernst–Planck equation whose integrating
       factor yields the Goldman flux and current, and the zero-current condition gives the Goldman–Hodgkin–Katz
       reversal voltage with strict bounds.
-    caveats: []
+    caveats:
+    - 'Multi-ion voltage and net-current theorems use Ion with cation : Bool, covering monovalent
+      species (z = +/-1) only under a constant affine field on a unit slab.'
+    - Donnan balance covers individual permeant-ion electrochemical equilibrium only, without
+      bulk charge balance or fixed-charge inventories.
   M4-W15-MetabolicControlAnalysis:
     record_id: SA-M4-W15-MetabolicControlAnalysis-v4
     derivation_depth: L0_mathematical_foundation
@@ -1089,19 +1041,17 @@ entries:
       side, so the theorem witnesses indispensability of the x in (0, 1) hypothesis in
       Lean's totalized semantics rather than a physical failure of BET linearization.
   M4-W16-BisubstrateKinetics:
-    record_id: SA-M4-W16-BisubstrateKinetics-v1
+    record_id: SA-M4-W16-BisubstrateKinetics-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.BisubstrateKinetics.ordered_steady_state
     rationale: Ordered, rapid-equilibrium random and ping-pong bisubstrate schemes are reduced through
       species balances to their initial-velocity forms, whose reciprocal plots, intersection or parallel
       diagnostics and inhibition signatures are then derived.
     caveats:
-    - The ordered model resolves E, EA and EAB with one irreversible turnover; the random model is rapid-equilibrium
-      binding only and does not claim bilinear denominators for general random steady states.
-    - Reciprocal-line tests use extrapolated lines at distinct fixed cosubstrate levels with a positive
-      coefficient of A.
-    - Product inhibition statements are conditional on separate binding conditions; an unliganded free-enzyme
-      term can invalidate the reduction.
+    - Random bisubstrate model is treated only under rapid binding equilibrium; the ordered model
+      uses irreversible turnover in initial-rate assays.
+    - The four-form collision comparison does not resolve encounter complexes; comparisons are
+      restricted to the stated mass-action and rapid-equilibrium schemes.
   M4-W16-FourierTransformInstrumentation:
     record_id: SA-M4-W16-FourierTransformInstrumentation-v2
     derivation_depth: L2_reduced_derivation
@@ -1131,7 +1081,7 @@ entries:
     - The Ni-Cu and Cu-Zn orderings require explicit positive margin hypotheses (nickelMargin, zincMargin),
       so the Zn drop has no universal positive lower bound when the margin fails.
   M4-W16-KramersDegeneracy:
-    record_id: SA-M4-W16-KramersDegeneracy-v1
+    record_id: SA-M4-W16-KramersDegeneracy-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.KramersDegeneracy.kramers_degeneracy
     rationale: An antiunitary square-minus-one operator pairs orthogonal states and forces even complex
@@ -1157,27 +1107,27 @@ entries:
       of the oriented pathway with a zero-dissipation boundary.
     caveats: []
   M4-W16-PinchAnalysis:
-    record_id: SA-M4-W16-PinchAnalysis-v1
+    record_id: SA-M4-W16-PinchAnalysis-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.PinchAnalysis.feasible_cascade_iff
     rationale: Clipped linear temperature profiles give the shifted stream inventories, whose interval
       differences are exactly the cascade residuals, so utility targets, feasibility, pinch location and
       the network lower bounds follow from the shifted problem table.
     caveats:
-    - Sensible streams are described by a lower temperature, a positive span and a constant heat-capacity
-      flow rate, with one shifted minimum approach.
-    - The target cascade permits unrestricted downhill heat routing, so it bounds utility use rather than
-      describing a particular network.
-    - The network bound assumes each process match has two affine profiles, equal duty and the specified
-      approach at both terminals; network area need not decrease with the approach.
+    - Cascade and utility targets assume unrestricted stream splitting/mixing and downhill heat
+      routing without matching constraints; area bounds depend on the modeled Network inventories
+      and installedTrainArea/trainArea family.
   M4-W16-PrincipalComponentCalibration:
-    record_id: SA-M4-W16-PrincipalComponentCalibration-v2
+    record_id: SA-M4-W16-PrincipalComponentCalibration-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.spectral_best_approximation
     rationale: Eigenvalue theory of the centered scatter matrix, the Eckart–Young truncated best approximation
       and principal-component-regression bias–variance bookkeeping, with no chemical constitutive assumption
       in the statements.
-    caveats: []
+    caveats:
+    - Sample covariance divides by m - 1 (used with m >= 2); PCR bias/variance and one-component
+      tradeoff assume a fixed design and a finite discrete isotropic zero-mean noise law in coefficient-space
+      MSE with k <= rank X.
   M4-W16-RandlesSevcik:
     record_id: SA-M4-W16-RandlesSevcik-v1
     derivation_depth: L2_reduced_derivation
@@ -1229,17 +1179,13 @@ entries:
       intracell amplitudes; the scalar cosine band is realised only for one orbital per cell with real
       nearest-neighbour hopping.
   M4-W17-ConfigurationInteraction:
-    record_id: SA-M4-W17-ConfigurationInteraction-v1
+    record_id: SA-M4-W17-ConfigurationInteraction-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ComputationalChemistry.ConfigurationInteraction.ci_variational_upper_bound
     rationale: The Rayleigh quotient of a Hermitian Hamiltonian matrix gives the variational upper bound
       and its attained ground state, principal compression gives monotone nested-CI energies with Cauchy
       interlacing, and size consistency is traced to a product basis with additive fragment terms.
-    caveats:
-    - The Hamiltonian is a fixed Hermitian matrix in an orthonormal determinant (or fixed-symmetry) basis.
-    - Selecting configurations is principal compression with zero extension of trial coefficients.
-    - The size-consistency example fixes fragment particle numbers and sectors in a complete product basis,
-      so the conclusion is not a general CISD property.
+    caveats: []
   M4-W17-CoupledClusterExponential:
     record_id: SA-M4-W17-CoupledClusterExponential-v2
     derivation_depth: L3_first_principles
@@ -1271,32 +1217,30 @@ entries:
     - Frozen removal keeps the opposite-spin partner occupied, so open-shell and spin-polarized cases
       are outside the model.
   M4-W17-JahnTellerTheorem:
-    record_id: SA-M4-W17-JahnTellerTheorem-v1
+    record_id: SA-M4-W17-JahnTellerTheorem-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.OrganicAndInorganic.JahnTellerTheorem.arbitrarily_small_descent
     rationale: The linear E tensor e Hamiltonian is factorised through the symmetric-square decomposition
       and solved exactly, giving the conical intersection, the arbitrary small descent and the non-differentiable
       cusp at the symmetric geometry.
     caveats:
-    - Linear E tensor e Hamiltonian only, with no higher-order warping and no spin interactions.
-    - Energies are relative to the degenerate electronic level at the reference geometry, with isotropic
-      harmonic stiffness and a single coupling strength.
-    - The symmetry tests use explicit half-turn and time-reversal actions for a linear molecule and an
-      isolated Kramers pair respectively.
+    - Results cover only linear E x e coupling in a real orbital doublet with isotropic harmonic
+      stiffness, without quadratic warping, spin-orbit coupling, or additional modes.
+    - linear_bend_selection and kramers_scalar are algebraic symmetry checks under explicitly
+      supplied half-turn and time-reversal action hypotheses.
   M4-W17-KohnShamDensityFunctional:
-    record_id: SA-M4-W17-KohnShamDensityFunctional-v2
+    record_id: SA-M4-W17-KohnShamDensityFunctional-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ComputationalChemistry.KohnShamDensityFunctional.ks_search_decomposition
     rationale: A Levy constrained search decomposes the interacting ground energy into a universal functional
       plus an external term, and the resulting stationarity of the relaxed energy gives the Kohn–Sham
       equations, the Janak derivative and the adjacent-sector ensemble bounds.
     caveats:
-    - A finite-lattice model in which the one-body variable is a real density matrix and the variational
-      searches run over representable densities.
-    - Janak's derivative is taken inside a fractional-occupation branch at a point where the relaxed energy
-      is differentiable.
-    - At integer particle number the adjacent stable sectors supply separate affine ensembles, so the
-      derivative statement does not globalize across occupations.
+    - Finite-lattice model; FrontierBranch takes an externally supplied active orbital, orthogonal
+      core projector, and Hamiltonian/XC data on each fractional-occupation branch without enforcing
+      global occupied/virtual ordering or shared data across branches.
+    - fundamental_gap assumes a supplied limiting LUMO eigenpair and a spatially uniform limiting
+      KS matrix jump; Janak's theorem requires differentiability and envelope-touching hypotheses.
   M4-W17-MollerPlessetPerturbation:
     record_id: SA-M4-W17-MollerPlessetPerturbation-v2
     derivation_depth: L3_first_principles
@@ -1312,18 +1256,17 @@ entries:
     - The dispersion coefficient covers fluctuation interactions only; permanent electrostatics, induction
       and exchange are outside it.
   M4-W17-PeriodicBoundaryEwald:
-    record_id: SA-M4-W17-PeriodicBoundaryEwald-v1
+    record_id: SA-M4-W17-PeriodicBoundaryEwald-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ComputationalChemistry.PeriodicBoundaryEwald.total_energy_alpha_invariant
     rationale: Poisson summation on the cubic lattice gives the reciprocal-space representation, the Coulomb
       kernel is split into real and screened parts with an explicit reciprocal integral, and neutrality
       is shown to make the zero-mode finite and the total energy independent of the Ewald parameter.
     caveats:
-    - A unit cubic cell with distances measured in cell edges and the Ewald heat variable tied to the
-      inverse length.
-    - The reciprocal boundary condition omits the uniform mode, i.e. a conducting exterior.
-    - Charge neutrality is required for a finite zero-mode limit; a nonneutral cell leaves the zero mode
-      divergent.
+    - Unit cubic cell with point charges and conducting (tin-foil) reciprocal boundary condition
+      omitting the k = 0 mode; total-energy alpha invariance requires charge neutrality.
+    - Minimum-image cutoff uniqueness holds sharply only for R < 1/2 and fails at R = 1/2; coincident
+      pairs carry the regularized Ewald self-term convention.
   M4-W17-SommerfeldGas:
     record_id: SA-M4-W17-SommerfeldGas-v1
     derivation_depth: L3_first_principles
@@ -1398,18 +1341,15 @@ entries:
       exponent, the transmission factor and the Geiger-Nuttall line.
     caveats: []
   M4-W18-CycloadditionSigmatropicRules:
-    record_id: SA-M4-W18-CycloadditionSigmatropicRules-v2
+    record_id: SA-M4-W18-CycloadditionSigmatropicRules-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.OrganicAndInorganic.CycloadditionSigmatropicRules.woodward_hoffmann_count
     rationale: Frontier orbital terminal phase products and cyclic closed-shell electron counts give the
       Woodward-Hoffmann selection rules for cycloadditions and sigmatropic shifts.
     caveats:
-    - Open-chain Huckel standing waves with one pi electron per site and two electrons per occupied spatial
-      orbital.
-    - The periodic (Huckel) and antiperiodic (Mobius) shell multiplicities used for cyclic components
-      are model input.
-    - Only orbital symmetry of a concerted path is decided; geometric accessibility and rates lie outside
-      the model.
+    - Frontier-orbital shell multiplicities (Huckel/Mobius) are taken as model input; selection
+      rules cover only orbital symmetry of concerted paths, not geometric accessibility or reaction
+      rates.
   M4-W18-DeuteronBoundState:
     record_id: SA-M4-W18-DeuteronBoundState-v1
     derivation_depth: L3_first_principles
@@ -1418,12 +1358,17 @@ entries:
       equation gives the cotangent quantisation condition, the unique bound state and the rms radius.
     caveats: []
   M4-W18-MossbauerRecoilFreeFraction:
-    record_id: SA-M4-W18-MossbauerRecoilFreeFraction-v3
+    record_id: SA-M4-W18-MossbauerRecoilFreeFraction-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_spectral_decomposition
     rationale: The free-nucleus recoil follows from energy-momentum conservation and the Lamb-Mossbauer
       factor from the Gaussian displacement variance of a harmonic Debye mode spectrum.
-    caveats: []
+    caveats:
+    - Harmonic isotropic Debye spectrum with centered Gaussian nuclear displacement; anharmonicity,
+      defect modes, anisotropy, and line-tail overlaps are excluded.
+    - thermalKernel and modeVariance totalize to 0 for T <= 0, so spectral decomposition requires
+      T >= 0 and strict anti-monotonicity holds only on [0, inf); nonrelativistic recoil error
+      is bounded by (recoil R E)^2/(2R).
   M4-W18-NuclearShellModel:
     record_id: SA-M4-W18-NuclearShellModel-v2
     derivation_depth: L2_reduced_derivation
@@ -1439,19 +1384,21 @@ entries:
       Woods-Saxon/spin-orbit parameters on the truncated N = 0..6 basis; deformation, pairing, and residual
       interactions are excluded.
   M4-W18-OrganometallicCatalyticCycle:
-    record_id: SA-M4-W18-OrganometallicCatalyticCycle-v1
+    record_id: SA-M4-W18-OrganometallicCatalyticCycle-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.OrganicAndInorganic.OrganometallicCatalyticCycle.turnover_closed_form
     rationale: Setting the steady state of a closed reversible catalytic cycle gives the common flux,
       the cycle-path identity and a closed-form turnover frequency constrained by detailed balance.
     caveats: []
   M4-W18-Planarity:
-    record_id: SA-M4-W18-Planarity-v1
+    record_id: SA-M4-W18-Planarity-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Structure.Planarity.planar_edge_bound
     rationale: Rotation systems trace faces whose Euler characteristic on the sphere bounds the edge count,
       and parabolic chord drawings characterise noninterleaving vertex orders.
-    caveats: []
+    caveats:
+    - Planar is combinatorial (existence of a spherical rotation system); equivalence to topological/straight-line
+      planarity and the converse Kuratowski implication are not formalized.
   M4-W2-ConformationalAveraging:
     record_id: SA-M4-W2-ConformationalAveraging-v4
     derivation_depth: L3_first_principles
@@ -1507,18 +1454,16 @@ entries:
       midpoint and the midpoint slope tied to the van 't Hoff enthalpy.
     caveats: []
   M4-W3-UncertaintyPropagation:
-    record_id: SA-M4-W3-UncertaintyPropagation-v1
+    record_id: SA-M4-W3-UncertaintyPropagation-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_eq_sum_squares
     rationale: 'First-order propagation is presented as algebra: the linearized deviation, its quadratic
       form against the covariance matrix, the independent-input sum of squared weighted standard deviations
       and the product and quotient relative-variance identities.'
     caveats:
-    - The propagation is that of the linearization at a fixed operating point and ignores higher-order
-      terms.
-    - The diagonal sum formula presupposes independent inputs; the correlated case is carried separately
-      by the covariance form.
-    - The probabilistic reading of the weights requires them to be nonnegative and normalized.
+    - First-order linearization only; propagatedCovariance_nonneg_of_correlation_bounds covers
+      2x2 correlation matrices with unit diagonal and |rho| <= 1, and sampleVariance_linearCombination
+      assumes only sum p = 1 without nonnegativity.
   M4-W4-CurtinHammettPrinciple:
     record_id: SA-M4-W4-CurtinHammettPrinciple-v3
     derivation_depth: L3_first_principles
@@ -1528,7 +1473,7 @@ entries:
       with a finite-rate correction from the coupled population balances.
     caveats: []
   M4-W4-DimensionalAnalysis:
-    record_id: SA-M4-W4-DimensionalAnalysis-v2
+    record_id: SA-M4-W4-DimensionalAnalysis-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.DimensionalAnalysis.rankNullity
     rationale: Dimensionless groups are the kernel of the rational dimension matrix, so rank–nullity fixes
@@ -1544,17 +1489,18 @@ entries:
       to a steady state and the quadratic blow-up bound.'
     caveats: []
   M4-W4-ReactionQValueThreshold:
-    record_id: SA-M4-W4-ReactionQValueThreshold-v3
+    record_id: SA-M4-W4-ReactionQValueThreshold-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.feasible_iff_physicalThreshold_le
     rationale: Rest-energy conservation and the Galilean centre-of-mass decomposition give the Q value,
       the available energy and the kinematic threshold as a genuine inequality on laboratory kinetic energy.
     caveats:
-    - Non-relativistic projectile kinematics with ground-state masses and a stationary target.
-    - 'No channel coupling or cross-section dynamics: feasibility is purely kinematic.'
-    - Excitation of the residual nucleus, relativistic corrections and photon momentum are not modelled.
+    - Q is defined from relativistic rest energy (m c^2) while kinetic energy, momentum, and the
+      threshold formula are non-relativistic, so the hybrid model is valid only for v << c.
+    - The threshold is purely kinematic for a stationary target in ground states, excluding cross
+      sections, excitation, and photon momentum.
   M4-W5-CauchyBinet:
-    record_id: SA-M4-W5-CauchyBinet-v1
+    record_id: SA-M4-W5-CauchyBinet-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.CauchyBinet.cauchyBinet
     rationale: Exterior-algebra expansion gives the Cauchy–Binet formula, from which Gram determinants,
@@ -1573,7 +1519,7 @@ entries:
       and relaxation; the Lamb diamagnetic response uses a discretised positive-weight radial-shell sum
       with a free positive prefactor rather than an electronic wavefunction derivation.
   M4-W5-Gershgorin:
-    record_id: SA-M4-W5-Gershgorin-v2
+    record_id: SA-M4-W5-Gershgorin-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.Gershgorin.root_mem_row_disc
     rationale: Gershgorin's theorem is proved from the eigenvector component of maximal modulus, with
@@ -1591,38 +1537,29 @@ entries:
       a free-energy model, excluding interfacial energy, coring, and eutectic reaction kinetics; physical
       interior positivity requires cAlpha < c0 < cEutectic < cBeta.
   M4-W5-ReactionEnthalpy:
-    record_id: SA-M4-W5-ReactionEnthalpy-v2
+    record_id: SA-M4-W5-ReactionEnthalpy-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_hasDerivAt
     rationale: Molar enthalpy is defined through a reversible heating path so the fundamental theorem
       of calculus yields its temperature derivative, from which the differential and integral Kirchhoff
       laws, the affine case and Hess additivity follow.
     caveats:
-    - Species heat capacities are continuous on the temperature interval and enthalpy is a state function
-      of temperature alone.
-    - Strict monotonicity or anti-monotonicity on a window requires a signed stoichiometric heat-capacity
-      difference there.
-    - Hess additivity is stated for linear combinations of reaction stoichiometries sharing one reference
-      enthalpy.
+    - heatPerConversion is the signed heat -Delta H_r per unit written reaction extent (not normalized
+      by feed or fractional conversion); single-phase standard-state model without latent heat
+      or pressure contributions.
   M4-W6-CellEfficiency:
-    record_id: SA-M4-W6-CellEfficiency-v2
+    record_id: SA-M4-W6-CellEfficiency-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
     rationale: Couples steady-state Faradaic, voltage, and energy efficiencies directly to OverpotentialDecomposition's
       Butler-Volmer kinetics, 1D steady Fick diffusion layer, and uniform ohmic slab potential profile,
       proving sub-unit energy efficiency at positive current and ohmic peak power from the slab profile.
     caveats:
-    - A steady-state cell with voltages as positive magnitudes oriented along the chosen reaction and
-      currents and powers per unit area.
-    - The side current represents parallel electrode reactions, so crossover, ageing, heat integration
-      and auxiliary loads are omitted.
-    - Efficiency bounds require nonnegative losses and a positive total current density.
-    - The transport-coupled efficiency theorems couple Butler-Volmer kinetics to a steady one-dimensional
-      Fick diffusion layer and uniform ohmic slab where mass-transport flux and current density i remain
-      independent real parameters not coupled by Faraday's law, requiring sub-limiting flux.
-    - The strict energy-efficiency bound below one requires positive current, positive reversible voltage,
-      nonnegative overpotential scale, and surface enrichment (flux <= 0); ohmicPower_of_potentialProfile
-      includes only ohmic slab losses.
+    - drivenVoltage_nernst_eq_gibbs_add_loss is stated unconditionally and holds at degenerate
+      parameters (n*F = 0 or Q <= 0) only via Lean's totalized division and Real.log; it is physically
+      meaningful only for n*F != 0 and Q > 0.
+    - Transport theorems assume positive bulk activity, sub-limiting flux, and a lumped steady-state
+      cell model excluding crossover, ageing, heat integration, and auxiliary loads.
   M4-W6-ConductometricTitration:
     record_id: SA-M4-W6-ConductometricTitration-v1
     derivation_depth: L2_reduced_derivation
@@ -1636,20 +1573,18 @@ entries:
       so it describes the extrapolated segments rather than the rounded equilibrium curve.
     - The strong-acid limit counts all residual acid as dissociated.
   M4-W6-ConversionSelectivity:
-    record_id: SA-M4-W6-ConversionSelectivity-v1
+    record_id: SA-M4-W6-ConversionSelectivity-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity
     rationale: Steady single-pass balances on reactant-equivalent flows give the extent identities, from
       which conversion, yield and fractional selectivity are related and the CSTR and plug-flow selectivity
       expressions are derived.
     caveats:
-    - Steady single-pass operation with no recycle, intermediate removal, accumulation or catalyst deactivation.
-    - Only the unreacted feed pool is fed, and the three pools are measured on a common reactant-equivalent
-      basis.
-    - The plug-flow selectivity conclusion needs monotone or integrable local selectivity; only the weighted-average
-      identity is unconditional.
+    - Selectivity and yield use Lean's totalized division x/0 = 0 at zero consumption or feed;
+      PlugFlowBalance and SeriesTank assume steady ideal kinetics with no accumulation, recycle,
+      or deactivation.
   M4-W6-DegreeOfReductionBalance:
-    record_id: SA-M4-W6-DegreeOfReductionBalance-v1
+    record_id: SA-M4-W6-DegreeOfReductionBalance-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.DegreeOfReductionBalance.oxidation_electrons_eq
     rationale: Conservation of C, H, O, N and signed charge under complete oxidation to CO2 and NH3 fixes
@@ -1657,21 +1592,14 @@ entries:
       and feasible-yield bounds are derived.
     caveats: []
   M4-W6-DetectionLimitsFiguresOfMerit:
-    record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v2
+    record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors
     rationale: Derives the standardized Gaussian blank false-positive tail and strict monotonicity, detection
       power 1/2 at the critical limit L_C, Currie's symmetric-error detection limit L_D = 2*L_C, a distribution-free
       Chebyshev exceedance bound, and 1/sqrt(n) replicate-mean convergence from an affine additive-noise
       calibration model.
-    caveats:
-    - Gaussian false-positive, detection-power, and Currie symmetric-error theorems assume affine calibration
-      with positive slope and constant additive zero-mean Gaussian noise; matrix effects, heteroscedastic/multiplicative
-      noise, calibration-parameter uncertainty, and confidence intervals for unknown concentrations are
-      excluded.
-    - The distribution-free Chebyshev blank bound 1/k^2 requires only zero mean and finite variance, and
-      replicate-mean limit theorems assume pairwise independent constant-variance measurements with positive
-      replicate count.
+    caveats: []
   M4-W6-FaradayLaws:
     record_id: SA-M4-W6-FaradayLaws-v2
     derivation_depth: L2_reduced_derivation
@@ -1708,20 +1636,19 @@ entries:
       and the two-component resolution are derived.
     caveats: []
   M4-W6-MolecularMechanicsForceField:
-    record_id: SA-M4-W6-MolecularMechanicsForceField-v3
+    record_id: SA-M4-W6-MolecularMechanicsForceField-v4
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.ComputationalChemistry.MolecularMechanicsForceField.harmonic_equilibrium_global_min
     rationale: The fixed-topology force field supplies stretch, bend, torsion and nonbonded profiles as
       given constitutive terms, and the module derives their rigid-motion invariance, the vanishing total
       force and torque, the attained global minimum and the ring and Z-matrix coordinate counts.
     caveats:
-    - The force field has a fixed covalent graph with harmonic bond-stretch and angle-bend terms and externally
-      supplied torsional and distance-only nonbonded profiles; bond breaking, anharmonicity, polarization,
-      and many-body electronic response are absent.
-    - Nonbonded sums run over every graph-non-adjacent pair, including 1-3 and 1-4 pairs, so exclusions
-      and scaling must be encoded in the supplied pair profiles.
-    - Smoothness and curvature conclusions are local to regular nondegenerate geometries away from coincident
-      atoms and collinear bond angles, and the 3n-6 Z-matrix count assumes nonsingular sequential placement.
+    - bondAngle and dihedral are totalized at degenerate geometries (zero-length bonds or collinear
+      atoms yield 0/0 -> arccos 0 = pi/2 and Complex.arg 0 = 0), where they carry no geometric
+      meaning.
+    - Smoothness and local-minimum theorems require RegularAt chart hypotheses; nonbonded pairs
+      include 1-3 pairs with exclusions represented by zero profiles, and potential_equilibrium_global_min
+      assumes each term attains its minimum at the rest geometry.
   M4-W6-OsmoticVirial:
     record_id: SA-M4-W6-OsmoticVirial-v1
     derivation_depth: L3_first_principles
@@ -1737,20 +1664,18 @@ entries:
     - The Donnan companion calculation assumes a positive monovalent salt reservoir and electroneutrality
       across the membrane.
   M4-W6-ScatchardAnalysis:
-    record_id: SA-M4-W6-ScatchardAnalysis-v1
+    record_id: SA-M4-W6-ScatchardAnalysis-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.ScatchardAnalysis.scatchard_line
     rationale: Site conservation combined with the detailed-balance binding balance gives the isotherm,
       the Scatchard line, the heterogeneous chord test and the paired-residual statistics of a bound-reading
       error.
     caveats:
-    - Each class has independent identical sites with a fixed dissociation constant; negative cooperativity
-      is captured only through distinct classes.
-    - Scatchard coordinates are algebraically coupled, so ordinary least squares on them is biased when
-      the bound reading carries additive error.
-    - The statistical part treats the free concentration as exact and only the bound reading as noisy.
+    - OLS bias theorem assumes a uniform finite design with symmetric bound-coordinate errors
+      +/-e rather than a general regression error model; heterogeneous_strict_chord requires a
+      nonempty class index and two distinct dissociation constants.
   M4-W7-AlkaneConformationalAnalysis:
-    record_id: SA-M4-W7-AlkaneConformationalAnalysis-v4
+    record_id: SA-M4-W7-AlkaneConformationalAnalysis-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_heatCapacity_pos
     rationale: Recovers the ethane and butane torsional potentials by integrating the quasi-static applied
@@ -1758,18 +1683,11 @@ entries:
       function, mean conformational energy, strictly positive Schottky heat capacity, and high/low-temperature
       anti-population limits.
     caveats:
-    - Torsional profiles and torque laws are fitted rigid-rotor Fourier model inputs (with positive barrier
-      and 0 < s < b, zeroed at staggered ethane and anti butane) without ab initio derivation, absolute
-      barrier calibration, or solvent and dispersion corrections.
-    - Canonical results sample only the three discrete staggered conformers (one anti at pi and two gauche
-      at +/-pi/3 at energy 9s/10) with equal intrawell partition factors, omitting continuous torsional-well
-      integration and vibrational, rotational, and translational entropy contributions.
-    - The strictly positive heat capacity is the three-level configurational rotamer contribution in units
-      of R for positive splitting s > 0, and the temperature limits (1/3 as T -> infinity and 1 as T ->
-      0+) pertain to this discrete three-state ensemble; s = 0 removes the heat capacity, unequal intrawell
-      factors shift populations, and s >= b can make the torque factor vanish.
+    - Three-state rigid-rotor canonical ensemble with equal intrawell factors and fitted profiles
+      (no absolute barrier or solvent effects); rotamer definitions use totalized division at
+      R*T = 0 while thermal theorems require R, T > 0.
   M4-W7-BirkhoffVonNeumann:
-    record_id: SA-M4-W7-BirkhoffVonNeumann-v1
+    record_id: SA-M4-W7-BirkhoffVonNeumann-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.BirkhoffVonNeumann.polytope_eq_convexHull
     rationale: Hall's condition on the support of a doubly stochastic matrix supplies a positive permutation,
@@ -1777,12 +1695,16 @@ entries:
       convex combination of permutation matrices and the two sets coincide.
     caveats: []
   M4-W7-PositronAnnihilationPairProduction:
-    record_id: SA-M4-W7-PositronAnnihilationPairProduction-v1
+    record_id: SA-M4-W7-PositronAnnihilationPairProduction-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.nuclear_pair_threshold
     rationale: The relativistic dispersion relation and the triangle inequality for the Minkowski norm
       exclude single-photon annihilation and vacuum pair production and fix the recoil-target threshold.
-    caveats: []
+    caveats:
+    - Longitudinal Doppler results use a first-order model in bound-electron momentum, neglect
+      binding and kinetic energy corrections to the energy sum, and exclude three-photon channels.
+    - The 511 keV rest energy is rounded, and pair thresholds are purely kinematic (independent
+      of cross section) for a target initially at rest.
   M4-W7-ProteinChargeIsoelectricPoint:
     record_id: SA-M4-W7-ProteinChargeIsoelectricPoint-v3
     derivation_depth: L3_first_principles
@@ -1845,17 +1767,13 @@ entries:
       common-ion decrease, the saturation index and the precipitation Gibbs sign.
     caveats: []
   M4-W7-SylvesterInertia:
-    record_id: SA-M4-W7-SylvesterInertia-v1
+    record_id: SA-M4-W7-SylvesterInertia-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.SylvesterInertia.inertia_congruence
     rationale: The inertia indices are characterized as maximal dimensions of definite subspaces, shown
       invariant under congruence by invertible matrices and identified with the spectral multiplicities
       of the symmetric matrix.
-    caveats:
-    - A real symmetric matrix with a congruence by an invertible matrix (a unit) as the change of coordinates.
-    - The indices count maximal definite subspaces plus the radical, so they are curvature invariants
-      and not eigenvalue magnitudes.
-    - At a stationary point they describe the Hessian curvature only in invertible tangent coordinates.
+    caveats: []
   M4-W8-AdsorptionRelaxation:
     record_id: SA-M4-W8-AdsorptionRelaxation-v3
     derivation_depth: L3_first_principles
@@ -1864,22 +1782,32 @@ entries:
       the exponential approach to the Langmuir equilibrium and the relaxation time.
     caveats: []
   M4-W8-AdsorptionVanHoff:
-    record_id: SA-M4-W8-AdsorptionVanHoff-v2
+    record_id: SA-M4-W8-AdsorptionVanHoff-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio
     rationale: Constant standard enthalpy and entropy give an exponential equilibrium constant whose logarithmic
       ratio integrates to the van 't Hoff relation and the isosteric heat.
-    caveats: []
+    caveats:
+    - Assumes temperature-independent standard adsorption enthalpy and entropy (Delta Cp = 0)
+      and non-interacting equivalent Langmuir sites; strict monotonicity in T requires exothermic
+      H < 0.
+    - Lean's totalized division gives equilibriumConstant = 1 at R = 0 or T = 0; physical reading
+      requires R, T > 0 and 0 < theta < 1 for isostere results.
   M4-W8-BensonGroupAdditivity:
-    record_id: SA-M4-W8-BensonGroupAdditivity-v2
+    record_id: SA-M4-W8-BensonGroupAdditivity-v3
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_count_formula
     rationale: Tabulated first-shell group increments plus a species offset are postulated as the thermochemical
       estimate, and the module proves the additive count formula, reaction and isodesmic identities and
       the uncertainty propagation.
-    caveats: []
+    caveats:
+    - Group additivity is a linear first-shell increment plus per-species zero-order offset model
+      at 298 K; isomer constructions use ordered chains between fixed distinguishable end groups
+      rather than general molecular graphs.
+    - Uncertainty propagation holds only when per-species deviations lie within the supplied radii;
+      steric, conjugation, and ring-strain terms are not formalized.
   M4-W8-CayleyPrufer:
-    record_id: SA-M4-W8-CayleyPrufer-v1
+    record_id: SA-M4-W8-CayleyPrufer-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.CayleyPrufer.cayley_formula
     rationale: The Prufer encoding is a bijection between labelled trees on n vertices and words of length
@@ -1897,16 +1825,17 @@ entries:
     - The cumulative-yield calculation holds the reactant concentration fixed.
     - Temperature compensation keeps the deactivation constant fixed while varying the intrinsic rate.
   M4-W8-DensityOfStates:
-    record_id: SA-M4-W8-DensityOfStates-v1
+    record_id: SA-M4-W8-DensityOfStates-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.DensityOfStates.canonicalPartition_eq_laplace
     rationale: Continuum mode counting in a Dirichlet box gives the cumulative count and its energy derivative,
       and the canonical partition function is the Laplace transform of that density with derivative identities
       following.
     caveats:
-    - One spinless particle in a Dirichlet box with the continuum cell-density momentum count.
-    - Canonical averages weight the density on positive energies within the domain of exponential integrability.
-    - Reflection into all orthants supplies the full momentum-space factor V over (2 pi hbar)^d.
+    - Replaces the discrete momentum lattice by the continuum phase-space density V/(2*pi*hbar)^d
+      for a spinless single particle in a Dirichlet box, excluding spin and interactions.
+    - Canonical derivative, variance, and convexity identities are restricted to the interior
+      of the exponential-integrability domain.
   M4-W8-KineticTheory:
     record_id: SA-M4-W8-KineticTheory-v2
     derivation_depth: L3_first_principles
@@ -1918,12 +1847,16 @@ entries:
       formal dilute-gas cutoff density * diameter^3 << 1; maxwell_stationary holds for any energy-conserving
       binary collision kernel.
   M4-W8-SiteBlocking:
-    record_id: SA-M4-W8-SiteBlocking-v2
+    record_id: SA-M4-W8-SiteBlocking-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
     rationale: Site conservation and competitive adsorption give the poison coverage, and a required accessible-site
       ensemble gives the (1 - theta) to the m residual activity.
-    caveats: []
+    caveats:
+    - Ensemble rate is the phenomenological independent-site law clean*(1-theta)^m at fixed intrinsic
+      kinetics, excluding reconstruction and bulk diffusion; electronic promotion is modeled as
+      a fixed-coverage, fixed-prefactor Arrhenius barrier reduction.
+    - poisonCoverage_of_balance requires nonzero desorption constants (totalized division otherwise).
   M4-W8-Thermochemistry:
     record_id: SA-M4-W8-Thermochemistry-v1
     derivation_depth: L3_first_principles
@@ -1945,23 +1878,23 @@ entries:
     - Pi bonding and relativistic effects are omitted, and the AX3E comparison predicts only the direction
       of angular deformation.
   M4-W8-WienerIndex:
-    record_id: SA-M4-W8-WienerIndex-v1
+    record_id: SA-M4-W8-WienerIndex-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.WienerIndex.wienerIndex_edge_cuts
     rationale: Summing inter-vertex distances and splitting them by edge cuts gives the Wiener index of
       a tree as a sum over edge cut products, together with its star and path extremes.
     caveats: []
   M4-W9-GeothermalConduction:
-    record_id: SA-M4-W9-GeothermalConduction-v1
+    record_id: SA-M4-W9-GeothermalConduction-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction.temperature_eq_quadratic
     rationale: The steady heat balance with constant conductivity and volumetric heating is integrated
       to an affine flux and a quadratic temperature profile, and surface temperature and flux data are
       shown to determine the layer profile uniquely.
     caveats:
-    - Steady conduction with constant conductivity and volumetric heating and no advection or time dependence.
-    - Flux is positive upward while depth increases downward from the surface to the base.
-    - Uniqueness is fixed by surface temperature and surface flux; basal data are derived consequences.
+    - One-dimensional steady conduction with constant conductivity and volumetric heating, no
+      advection or time dependence; fields and uniqueness are constrained only on [0, L].
+    - temperature_strictMonoOn additionally requires nonnegative basal flux.
   M4-W9-MetalSpeciation:
     record_id: SA-M4-W9-MetalSpeciation-v1
     derivation_depth: L2_reduced_derivation
@@ -1971,25 +1904,30 @@ entries:
       strictly increasing and the conditional constants follow in the side-reaction model.
     caveats: []
   M4-W9-PopulationAnalysis:
-    record_id: SA-M4-W9-PopulationAnalysis-v1
+    record_id: SA-M4-W9-PopulationAnalysis-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.ComputationalChemistry.PopulationAnalysis.population_eq_sum_diagonal
     rationale: A diagonal atom selector resolves the density–overlap trace into atom populations, so the
       population sum equals the trace, the charges sum to the molecular charge, and the orthonormal and
       block-diagonal invariance statements follow.
-    caveats: []
+    caveats:
+    - Mulliken populations and charges use a diagonal atomic projector basis partition and are
+      basis-dependent with no physical uniqueness; invariance holds only under intra-atomic block-diagonal
+      basis transformations.
+    - The single-determinant trace identity assumes orbital normalization C^T*S*C = 1, while general
+      trace/overlap identities treat P and S as arbitrary real matrices.
   M4-W9-ResidenceTimeDistribution:
-    record_id: SA-M4-W9-ResidenceTimeDistribution-v1
+    record_id: SA-M4-W9-ResidenceTimeDistribution-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_erlang
     rationale: The tracer balance on a perfectly mixed vessel is posed as a differential equation and
       solved for the cumulative distribution, plug flow is a shifted Dirac delay, and convolution of the
       tank exit-time densities gives the Erlang distribution of a tank series with its moments.
     caveats:
-    - Non-reacting, non-adsorbing tracer at steady volumetric flow and constant density.
-    - A unit inlet pulse sets the initial tracer inventory to one.
-    - Plug flow is a pure delay and each mixed tank is perfectly mixed, so the moments exclude any dead
-      volume or bypass.
+    - 'Ideal-reactor scope: constant density and volumetric flow, non-reacting non-adsorbing tracer,
+      perfect mixing in CSTR, pure delay PFR with no axial dispersion.'
+    - Series densities are physically indexed by n >= 1 equal stages at fixed total space time
+      tau (n = 0 is only a totalized formal case).
   M5-W20-EinsteinSolid:
     record_id: SA-M5-W20-EinsteinSolid-v2
     derivation_depth: L3_first_principles
@@ -2022,7 +1960,7 @@ entries:
       Kamke comparison, ordered solutions and ordered limits.
     caveats: []
   M5-W20-LowdinOrthogonalization:
-    record_id: SA-M5-W20-LowdinOrthogonalization-v2
+    record_id: SA-M5-W20-LowdinOrthogonalization-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal
     rationale: The positive square root and inverse of the overlap matrix are constructed in its eigenbasis,
@@ -2080,7 +2018,7 @@ entries:
       with isomorphism classes of unrooted simple-graph carbon trees is outside the proved declarations
       of this module.
   M5-W21-BellEvansPolanyi:
-    record_id: SA-M5-W21-BellEvansPolanyi-v3
+    record_id: SA-M5-W21-BellEvansPolanyi-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_bep_tangent_error
     rationale: Derives the local Bell-Evans-Polanyi barrier, slope bounds in (0, 1), Hammond postulate
@@ -2088,15 +2026,12 @@ entries:
       diabatic parabolas, complementing the reaction-family Arrhenius detailed-balance and Bronsted-exponent
       identities.
     caveats:
-    - The local BEP derivation models the barrier as the crossing of two equal-curvature one-dimensional
-      harmonic diabatic parabolas with displaced minima, identifying the vertical energy offset with reaction
-      enthalpy and neglecting electronic coupling, anharmonicity, and nonadiabatic tunneling.
-    - The local tangent slope 1/2 + DeltaE / (2 * lam) lies strictly in (0, 1) only inside the normal
-      region |DeltaE| < lam, the linear tangent carries exact quadratic remainder (DeltaE - DeltaE_0)^2
-      / (4 * lam), and the Hammond statement gives the crossing-coordinate rate 1 / (k * d) for k, d >
-      0.
-    - The Arrhenius and Bronsted theorems in the module still postulate a global affine forwardBarrier
-      across the reaction family with fixed prefactors and reaction entropy.
+    - Assumes an affine barrier-enthalpy law with fixed alpha and beta across a reaction family
+      at fixed temperature, entropy, and prefactor ratio exp(Delta S/R); the barrier interval
+      requires 0 < alpha < 1.
+    - The local diabatic BEP law uses two equal-curvature harmonic surfaces with displaced minima,
+      neglecting electronic coupling and nonadiabatic rates, with a quadratic remainder away from
+      Delta E0.
   M5-W21-CanonicalLabelling:
     record_id: SA-M5-W21-CanonicalLabelling-v1
     derivation_depth: L0_mathematical_foundation
@@ -2155,12 +2090,17 @@ entries:
     - Conclusions are local or semiconjugacy statements under the stated Lipschitz bounds, not global
       topological conjugacy.
   M5-W21-PlanckRadiation:
-    record_id: SA-M5-W21-PlanckRadiation-v2
+    record_id: SA-M5-W21-PlanckRadiation-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux
     rationale: The geometric mode partition and occupation give the Planck spectral density, whose frequency
       integral yields the Stefan-Boltzmann law and the quarter-flux relation.
-    caveats: []
+    caveats:
+    - Ideal blackbody cavity thermodynamics with continuum mode density 8*pi*nu^2/c^3, zero photon
+      chemical potential, subtracted ground-state energy, and isotropic flux; finite-size corrections
+      and interactions are excluded.
+    - planck_spectrum, spectral_scaling, and totalDensity_scaling omit c > 0 and hold at c = 0
+      only via Lean's totalized division; physical scope requires positive h, k, c, T.
   M5-W21-RamanScattering:
     record_id: SA-M5-W21-RamanScattering-v2
     derivation_depth: L2_reduced_derivation
@@ -2280,29 +2220,23 @@ entries:
       fine as that quotient.
     - Reaction decorations retain complexes and multiplicities only up to renaming transition indices.
   M5-W22-DepositionVelocity:
-    record_id: SA-M5-W22-DepositionVelocity-v3
+    record_id: SA-M5-W22-DepositionVelocity-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.fluxBalance_of_diffusiveLayers
     rationale: Derives aerodynamic and quasi-laminar layer resistances and the series FluxBalance deposition
       velocity from continuous 1D steady variable-diffusivity K-theory transport layers via the Fundamental
       Theorem of Calculus, coupled to the well-mixed column mass-balance ODE for atmospheric removal lifetimes.
-    caveats:
-    - A single surface with zero compensation concentration and steady resistances in series; downward
-      flux is positive and mixing height and removal rates are constant.
-    - Parallel surface pathways are handled only through the stated equivalent-resistance condition, and
-      the vanishing theorem uses the exponential solution on the nonnegative time axis.
-    - The diffusive-layer derivation prescribes a uniform steady downward flux F across each layer with
-      continuous positive height-dependent K-theory diffusivity (without deriving flux constancy from
-      divergence-free conservation or eddy diffusivity from momentum equations) and retains a postulated
-      linear surface uptake resistance F = C(z0) / rc.
+    caveats: []
   M5-W22-DonnanEquilibrium:
-    record_id: SA-M5-W22-DonnanEquilibrium-v2
+    record_id: SA-M5-W22-DonnanEquilibrium-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
     rationale: Equal electrochemical potentials of both mobile ions across the membrane combined with
       internal electroneutrality give the Donnan product relation, a unique internal composition, the
       membrane potential and the osmotic excess.
-    caveats: []
+    caveats:
+    - Explicit results assume ideal-dilute activities for a symmetric monovalent 1:1 salt with
+      equal external concentrations; activity coefficients and multivalent mixtures are not covered.
   M5-W22-DryingKinetics:
     record_id: SA-M5-W22-DryingKinetics-v2
     derivation_depth: L2_reduced_derivation
@@ -2324,18 +2258,16 @@ entries:
       x / (2 L)) exp(-pi^2 D t / (4 L^2)) matched to the lumped falling-rate ODE via (2/pi) A = critical
       - equilibrium and decay d v = pi^2 D / (4 L^2), rather than solving general initial moisture profiles.
   M5-W22-FilmTheory:
-    record_id: SA-M5-W22-FilmTheory-v1
+    record_id: SA-M5-W22-FilmTheory-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ChemicalEngineering.FilmTheory.overall_flux
     rationale: Equal steady diffusive fluxes through two stagnant films, closed by local Henry equilibrium
       at the interface, determine a unique interfacial tie line and yield the overall gas and liquid coefficients
       together with the series-resistance law and its bounds.
     caveats:
-    - Two stagnant planar films of constant diffusivity and thickness with neither interfacial resistance
-      nor reaction.
-    - Local Henry equilibrium at the interface and ideal-dilute activities in the liquid film.
-    - Pressure and activity coordinates are converted at constant factors absorbed into the transport
-      parameters.
+    - Two stagnant planar films with local linear Henry equilibrium and no interfacial resistance
+      or reaction; kG, kL, and m remain abstract parameters without an in-file diffusivity/thickness
+      derivation.
   M5-W22-GasParticlePartitioning:
     record_id: SA-M5-W22-GasParticlePartitioning-v3
     derivation_depth: L2_reduced_derivation
@@ -2561,26 +2493,27 @@ entries:
     - The infinite-dilution limit is a property of the closed form and lies outside the dilute-electrolyte
       regime in which the model applies.
   M5-W24-AdiabaticReactor:
-    record_id: SA-M5-W24-AdiabaticReactor-v4
+    record_id: SA-M5-W24-AdiabaticReactor-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.AdiabaticReactor.coupled_balances_iff
     rationale: The ideal-tank mass balance with a first-order Arrhenius rate is combined with the adiabatic
       enthalpy balance to give the coupled steady-state condition, the mass-conversion bound and the slope
       stability criterion.
     caveats:
-    - Ideal constant-density tank with constant species heat capacities, zero reaction heat-capacity change
-      and no shaft work or heat transfer.
-    - Stoichiometry and flows are normalized per mole of inlet limiting reactant at full conversion.
-    - Stability uses the scalar thermal balance slope criterion with positive thermal inertia, not a full
-      multivariate analysis.
+    - Constant density and heat capacities, zero reaction heat-capacity change, and no shaft work
+      or heat transfer; stability is the scalar slope criterion with positive thermal inertia
+      rather than full transient dynamics.
   M5-W24-AxialDispersion:
-    record_id: SA-M5-W24-AxialDispersion-v2
+    record_id: SA-M5-W24-AxialDispersion-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ChemicalEngineering.AxialDispersion.wehner_wilhelm
     rationale: The closed-closed Danckwerts boundary conditions are imposed on the dispersion balances,
       the second central moment is evaluated from the kernel and moment balances, and the resulting variance,
       conversion interpolation and Wehner–Wilhelm relation follow at finite Péclet number.
-    caveats: []
+    caveats:
+    - Closed-closed Danckwerts boundary conditions with constant velocity and first-order decay;
+      open-open variance 2/Pe + 8/Pe^2 is defined and its zero-Pe limit proved without an in-file
+      derivation of that variance formula.
   M5-W24-ClassicalNucleation:
     record_id: SA-M5-W24-ClassicalNucleation-v1
     derivation_depth: L2_reduced_derivation
@@ -2644,18 +2577,13 @@ entries:
       regimes, not a derivation.
     - Friction is per unit mass and the results are algebraic in the barrier height.
   M5-W24-LogarithmicNorm:
-    record_id: SA-M5-W24-LogarithmicNorm-v2
+    record_id: SA-M5-W24-LogarithmicNorm-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.LogarithmicNorm.solution_upper
     rationale: The right derivative of the operator norm at the identity defines the logarithmic norm,
       whose convexity gives existence, subadditivity and scaling, and whose values bound exponential growth
       of linear solutions, contractivity and eigenvalue real parts.
-    caveats:
-    - The matrix measure is a one-sided right derivative at the identity and exists by convexity even
-      where the norm has no two-sided derivative.
-    - Exponential bounds apply to solutions on nonnegative time under the stated differential inclusion
-      bounds.
-    - Eigenvalue real parts are bounded above by the measure, not by the norm.
+    caveats: []
   M5-W24-MadelungLattice:
     record_id: SA-M5-W24-MadelungLattice-v1
     derivation_depth: L3_first_principles
@@ -2676,19 +2604,16 @@ entries:
       with outer volume bounds covering the full spinodal interval.
     - No critical fluctuation corrections are included, and the concrete example is a van der Waals fluid.
   M5-W24-MembraneSeparation:
-    record_id: SA-M5-W24-MembraneSeparation-v2
+    record_id: SA-M5-W24-MembraneSeparation-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.MembraneSeparation.idealSelectivity_factorization
     rationale: A constant-diffusivity solution-diffusion slab closed by Henry sorption, together with
       the stage-cut balance, gives the permeance, the ideal selectivity factorization, the enrichment
       bounds and the Weller–Steiner relations.
     caveats:
-    - An isothermal homogeneous slab with constant component diffusivities and face concentrations in
-      normalized ideal-dilute units.
-    - Feed and permeate partial pressures refer to the membrane surfaces, so concentration polarisation
-      is not modelled.
-    - The mixed-stage calculation uses the retentate composition at the high-pressure face; cross-flow
-      collection is a separate balance.
+    - Ideal isothermal solution-diffusion slab with constant diffusivities and Henry sorption;
+      the mixed-stage Weller-Steiner solution reaches ideal selectivity only in the infinite-pressure-ratio
+      limit.
   M5-W24-TikhonovReduction:
     record_id: SA-M5-W24-TikhonovReduction-v2
     derivation_depth: L0_mathematical_foundation
@@ -2726,17 +2651,19 @@ entries:
       as counterexample.
     caveats: []
   M5-W25-DLVOColloids:
-    record_id: SA-M5-W25-DLVOColloids-v4
+    record_id: SA-M5-W25-DLVOColloids-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.DLVOColloids.exists_primary_barrier_secondary_min
     rationale: The Derjaguin pair potential, a dispersion attraction plus a screened-Coulomb repulsion
       supplied as model input, is analysed by differentiation to give the barrier, secondary minimum and
       critical coagulation concentration.
     caveats:
-    - Derjaguin approximation for identical spheres with pairwise-additive dispersion and a constant-surface-potential
-      double layer, excluding hydration, steric and charge-regulation forces.
-    - The Schulze-Hardy law is the asymptotic high-potential limit of the screened-Coulomb coefficient
-      rather than a separate microscopic result.
+    - Pair potential uses Derjaguin sphere-sphere 1/h dispersion and constant-surface-potential
+      screened Coulomb repulsion, excluding hydration, steric, and charge-regulation forces and
+      planar 1/h^2 geometry.
+    - Sticking probability is postulated as exp(-Vmax/kT) rather than derived from the barrier,
+      and Schulze-Hardy/CCC results assume a symmetric z:z electrolyte with constant high-potential
+      gamma0.
   M5-W25-FermiGas:
     record_id: SA-M5-W25-FermiGas-v2
     derivation_depth: L2_reduced_derivation
@@ -3133,17 +3060,16 @@ entries:
       rate.
     caveats: []
   M5-W29-RoothaanHall:
-    record_id: SA-M5-W29-RoothaanHall-v2
+    record_id: SA-M5-W29-RoothaanHall-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical
     rationale: Varying the closed-shell energy over overlap-orthonormal orbital coefficients shows stationarity
       is equivalent to a canonical Fock eigenproblem, giving the Roothaan-Hall equations and the SCF fixed-point
       form.
     caveats:
-    - Restricted to real finite closed-shell bases with a linear, symmetric, reciprocal two-electron response;
-      orbital occupations may select any invariant subspace, excluding Aufbau ordering and complex spin-orbitals,
-      and brillouin_stationarity consumes the upstream Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions
-      structure.
+    - Real closed-shell RHF in a finite linearly independent AO basis with linear symmetric reciprocal
+      two-electron response; occupied orbitals may be any invariant subspace without Aufbau ordering,
+      and brillouin_stationarity relies on upstream BrillouinTheorem.ModelAssumptions.
   M5-W29-SilicateWeathering:
     record_id: SA-M5-W29-SilicateWeathering-v2
     derivation_depth: L2_reduced_derivation
@@ -3153,18 +3079,16 @@ entries:
       a unique physical equilibrium and global convergence of the carbon–climate dynamics.
     caveats: []
   M5-W29-StreeterPhelps:
-    record_id: SA-M5-W29-StreeterPhelps-v4
+    record_id: SA-M5-W29-StreeterPhelps-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_distinct
     rationale: First-order BOD oxidation and first-order reaeration give coupled linear balances whose
       explicit oxygen-deficit solution, including the equal-rate limit, yields the travel-time profile,
       the critical sag and its parameter sensitivities.
     caveats:
-    - Models a fully mixed plug-flow parcel at constant positive velocity with no longitudinal dispersion
-      and constant first-order deoxygenation and reaeration rates; photosynthesis, sediment oxygen demand,
-      downstream inputs, and temperature-dependent rates are excluded.
-    - Interior critical-sag time, peak deficit, and sensitivity theorems assume the rising-deficit regime
-      a*z < d*l, while monotone recovery covers d*l <= a*z.
+    - Plug flow without dispersion at constant positive velocity, temperature, and first-order
+      rates, excluding photosynthesis, sediment demand, and distributed inputs; peak results additionally
+      require rising deficit a*z < d*l.
   M5-W29-SurfaceComplexation:
     record_id: SA-M5-W29-SurfaceComplexation-v2
     derivation_depth: L2_reduced_derivation
@@ -3251,17 +3175,18 @@ entries:
     - When wall capacitance is specialized to Gouy–Chapman, only the diffuse-layer differential capacitance
       of a symmetric binary electrolyte is included, omitting the Stern layer and finite ion-size effects.
   M5-W31-BoseEinsteinCondensation:
-    record_id: SA-M5-W31-BoseEinsteinCondensation-v2
+    record_id: SA-M5-W31-BoseEinsteinCondensation-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
     rationale: The continuum density of states with a separately counted ground state and number conservation
       in the thermodynamic limit fix the saturation condition and the condensate fraction.
     caveats:
-    - Homogeneous noninteracting Bose gas with one internal state and quadratic dispersion in the thermodynamic
-      limit.
-    - The ground state is counted separately and the saturation condition is n lambda cubed equals the
-      zeta value at three halves.
-    - Interactions, finite-size rounding and the critical region are excluded.
+    - Uses the thermodynamic-limit continuum density of states for a homogeneous 3D noninteracting
+      spinless Bose gas; wavelength totalizes Real.sqrt(scale/T) to 0 for T <= 0, and condensateFraction
+      becomes negative for T > Tc.
+    - Condensation results (condensed_pinning, equilibrium_condensate_fraction) take the finite-volume
+      fugacity sequence and its ground-state density limit as hypotheses rather than deriving
+      them.
   M5-W31-ExcitonCoupling:
     record_id: SA-M5-W31-ExcitonCoupling-v2
     derivation_depth: L3_first_principles
@@ -3348,12 +3273,15 @@ entries:
       sixth-power distance law for Forster transfer, together with the transfer efficiency.
     caveats: []
   M5-W31-SabatierOptimum:
-    record_id: SA-M5-W31-SabatierOptimum-v3
+    record_id: SA-M5-W31-SabatierOptimum-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SurfaceAndCatalysis.SabatierOptimum.strict_global_maximum
     rationale: Two irreversible forward steps with fixed prefactors and affine barriers in the descriptor
       give a turnover frequency whose inverse is strictly convex, yielding a unique volcano maximum.
-    caveats: []
+    caveats:
+    - Two-step irreversible cycle at unit site loading with affine BEP barriers extrapolated over
+      the full real descriptor axis for tail limits, excluding coverage interactions and reverse
+      flux; symmetric formulas assume equal slopes and prefactors.
   M5-W31-ZeemanEffect:
     record_id: SA-M5-W31-ZeemanEffect-v2
     derivation_depth: L3_first_principles
@@ -3630,24 +3558,19 @@ entries:
       and ignition and extinction jumps at strictly positive feeds.
     caveats: []
   M5-W35-JahnTeller:
-    record_id: SA-M5-W35-JahnTeller-v2
+    record_id: SA-M5-W35-JahnTeller-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
     rationale: Character theory of the symmetric square of an orbitally degenerate representation and
       the configuration-space orbit analysis give the vibrational selection theorem and the linear Jahn-Teller
       instability.
     caveats:
-    - Energies are projected adiabatic surfaces of a spin-free harmonic model with linear coupling to
-      one vibrational irreducible representation and positive stiffness; full dynamical vibronic coupling,
-      spin-orbit/Kramers double groups, and anharmonic warping are excluded.
-    - General selection theorems assume absolutely irreducible orbital blocks (or real-irreducible blocks
-      in the real variant), a faithful orthogonal point-group action on a noncollinear configuration,
-      and a free nuclear orbit; non-free-orbit coverage uses Frobenius reciprocity plus explicit C3v (X3),
-      C3, and Td (AX4) constructions rather than an exhaustive point-group/Wyckoff classification.
-    - Strict first-order splitting requires a nonzero physical electronic derivative in an active direction
-      (character theory guarantees only a nonzero space of allowed couplings), and the linear-molecule
-      bend theorem assumes half-turn evenness of the linear coupling rather than deriving it from axial
-      C∞v/D∞h representations.
+    - Linear harmonic spin-free vibronic model; jahn_teller_instability assumes an active nonzero
+      Hermitian vibronic derivative because symmetry guarantees only a nonzero allowed coupling
+      space.
+    - General free-orbit selection assumes a faithful nonabelian point group, noncollinear geometry,
+      and an absolutely irreducible orbital block (AX4 handled separately); linear-molecule Renner-Teller
+      splitting enters quadratically.
   M5-W35-NonequilibriumWork:
     record_id: SA-M5-W35-NonequilibriumWork-v4
     derivation_depth: L3_first_principles
@@ -3811,17 +3734,12 @@ entries:
       interval makes every point of that band realizable.
     caveats: []
   M5-W38-GraphGroupAdditivity:
-    record_id: SA-M5-W38-GraphGroupAdditivity-v1
+    record_id: SA-M5-W38-GraphGroupAdditivity-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.OrganicAndInorganic.GraphGroupAdditivity.estimate_eq_of_iso
     rationale: Benson group occurrences are read off labelled first coordination shells of a molecular
       graph, and additivity together with isomorphism invariance is derived from the vertex sum.
-    caveats:
-    - Groups are first-shell vertex environments of a hydrogen-suppressed skeleton with fixed bond-order
-      data.
-    - Additivity is assumed through the vertex sum, so three-dimensional structure and non-additive interactions
-      lie outside the model.
-    - All statements are simple-graph identities and carry no thermochemical calibration.
+    caveats: []
   M5-W38-HammettMicroscopic:
     record_id: SA-M5-W38-HammettMicroscopic-v2
     derivation_depth: L2_reduced_derivation
