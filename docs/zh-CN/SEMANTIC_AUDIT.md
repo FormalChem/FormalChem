@@ -73408,3 +73408,236 @@ audited_declarations:
 - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.estimate_eq_of_iso
 - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.composition_eq_of_iso
 ```
+
+## ModelAssumptions 样板外壳补退场独立复审（3 模块 / 4 条目）
+
+```yaml
+record_id: SA-M4-W11-PhotosyntheticQuantumRequirement-v2
+audit_kind: catalog_entry
+entry_id: M4-W11-PhotosyntheticQuantumRequirement
+module: FormalChem/Biochemistry/PhotosyntheticQuantumRequirement.lean
+watched_files:
+- FormalChem/Biochemistry/PhotosyntheticQuantumRequirement.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W11-PhotosyntheticQuantumRequirement-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+provenance:
+  independent_of_author: true
+  generating_model_family: gpt
+  review_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+caveats:
+- The 8-photon-per-O2 minimum rests on the linear-transport PhotonBudget axiom (one photon
+  per electron per photosystem); cyclic electron transport, antenna organization, and photorespiration
+  lie outside the model.
+- All photons share one representative wavelength via molarPhotonEnergy, and conversion-efficiency
+  caps take the four-electrons-per-carbon and energy-balance inequalities as explicit hypotheses.
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.waterOxidation_electrons
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.carbonFixed_eq_oxygen
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.serialPhotonBudget_iff
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.oxygenPhotonMinimum
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.carbonPhotonRequirement
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.molarPhotonEnergy_pos
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.photonRequirement_perPair
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.photonRequirement_perOxygen
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.jointPhotonMinimum
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.eightPhotons_feasible_iff
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_nonneg
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_le_one
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_antitone
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_le_stoichiometricCap
+- FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_le_jointCap
+```
+
+```yaml
+record_id: SA-M4-W12-OverpotentialDecomposition-v5
+audit_kind: catalog_entry
+entry_id: M4-W12-OverpotentialDecomposition
+module: FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W12-OverpotentialDecomposition-v4
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+provenance:
+  independent_of_author: true
+  generating_model_family: gpt
+  review_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+caveats:
+- Lumped 1-D electrode/electrolyte slab with constant conductivity and current-independent
+  Butler-Volmer kinetics; concentration-dependent conductivity, double-layer charging, and
+  mass-transport limiting currents are excluded.
+- Nernst concentration terms use totalized Real.log (physically meaningful only for positive
+  surface/bulk activities), and interior_min_marginal_balance requires an interior local minimum
+  in a free current variable.
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_nonneg_iff
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_drop_eq_log_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_linear
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_losses_nonneg
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_cell_voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.interior_min_marginal_balance
+- FormalChem.Electrochemistry.OverpotentialDecomposition.constrained_min_counterexample
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_slope
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_tafel_limit
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_activation_to_ohmic_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayer_surface_eq
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
+```
+
+```yaml
+record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v3
+audit_kind: catalog_entry
+entry_id: M4-W17-VariationalQuantumMonteCarlo
+module: FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-VariationalQuantumMonteCarlo-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+provenance:
+  independent_of_author: true
+  generating_model_family: gpt
+  review_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+caveats:
+- Finite-dimensional real symmetric configuration Hamiltonian; fixedNodeEnergy is the ideal
+  Dirichlet variational energy on the node-complement subspace, excluding DMC time-step and
+  population-control biases.
+- localEnergy and rayleigh use Lean's totalized division (x / 0 = 0), so physical unbiasedness
+  requires a nonzero state, and zeroVariance_iff_eigenstate/variance_eq_residual require the
+  nodeCompatibility hypothesis.
+audited_declarations_count: 14
+audited_declarations:
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.bornWeight_normalized
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_unbiased
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_residual
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_tendsto_zero
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.projectedWeight_ratio
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.imaginaryTime_tendsto_ground
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.groundProjection_eigenstate
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_minimum_attained
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNodeEnergy_eq_dirichletGround
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_upper_bound
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_eq_iff
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_strict
+```
+
+```yaml
+record_id: SA-M4-W6-CellEfficiency-v4
+audit_kind: catalog_entry
+entry_id: M4-W6-CellEfficiency
+module: FormalChem/Electrochemistry/CellEfficiency.lean
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Electrochemistry/CellEfficiency.lean
+- FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W6-CellEfficiency-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+provenance:
+  independent_of_author: true
+  generating_model_family: gpt
+  review_commit: 04cd1e9cfa2b45fab1e636beb00178ad0a52ea58
+caveats:
+- Steady-state lumped cell model excludes crossover, ageing, heat integration, and auxiliary
+  loads; ohmic peak-power assumes constant area-specific resistance, and transport theorems
+  require positive bulk equilibrium voltage, nonnegative scale, nonpositive flux, and sub-limiting
+  flux.
+- Lean's totalized division and Real.log make algebraic identities such as drivenVoltage_nernst_eq_gibbs_add_loss
+  and energyEfficiency_eq_voltage_mul_faradaic hold unconditionally, while physical interpretation
+  requires positive denominators and nonnegative losses.
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_nernst_eq_gibbs_add_loss
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_eq_voltage_mul_faradaic
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.polarization_power_balance
+- FormalChem.Electrochemistry.CellEfficiency.input_sub_useful_power
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictAntiOn_overpotential
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictMonoOn_reversibleVoltage
+- FormalChem.Electrochemistry.CellEfficiency.discharge_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_peak_gap
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_le_peak
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_eq_peak_iff
+- FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_of_potentialProfile
+```

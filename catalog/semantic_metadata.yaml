@@ -432,17 +432,18 @@ entries:
       the half-height condition and the asymptotic log slopes are derived.
     caveats: []
   M4-W11-PhotosyntheticQuantumRequirement:
-    record_id: SA-M4-W11-PhotosyntheticQuantumRequirement-v1
+    record_id: SA-M4-W11-PhotosyntheticQuantumRequirement-v2
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.oxygenPhotonMinimum
     rationale: Water-oxidation stoichiometry, the four-electron carbon balance and a per-photosystem photon
       budget are taken as premises, and the module derives the eight-photon minimum per O2, the joint
       requirements and the conversion-efficiency caps.
     caveats:
-    - Linear electron flow with two photosystems each absorbing at least one photon per electron; extra
-      cyclic photons are counted separately.
-    - All photons in the energy budget share one representative wavelength at the absorption maximum.
-    - Antenna organisation, cyclic transport kinetics and photorespiration lie outside the balance.
+    - The 8-photon-per-O2 minimum rests on the linear-transport PhotonBudget axiom (one photon
+      per electron per photosystem); cyclic electron transport, antenna organization, and photorespiration
+      lie outside the model.
+    - All photons share one representative wavelength via molarPhotonEnergy, and conversion-efficiency
+      caps take the four-electrons-per-carbon and energy-balance inequalities as explicit hypotheses.
   M4-W11-ProtonMotiveForce:
     record_id: SA-M4-W11-ProtonMotiveForce-v2
     derivation_depth: L3_first_principles
@@ -587,19 +588,19 @@ entries:
     - normal_mode_basis provides an eigenbasis without asserting positive eigenvalues; thermochemical
       convergence and additivity require positive frequencies and summable sector spectra.
   M4-W12-OverpotentialDecomposition:
-    record_id: SA-M4-W12-OverpotentialDecomposition-v4
+    record_id: SA-M4-W12-OverpotentialDecomposition-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
     rationale: Combining the global Butler–Volmer inverse with a 1D steady Fick diffusion boundary layer
       (limiting-flux concentration drop) and a 1D constant-conductivity ohmic potential profile derives
       the terminal voltage decomposition and low/high-current regimes.
     caveats:
-    - Steady one-dimensional Fick diffusion layer and constant-conductivity ohmic slab with current-independent
-      geometry, kinetics and conductivity; only the single oxidation-product activity varies.
-    - The concentration term requires flux below the limiting flux, and migration, double-layer charging
-      and concentration-dependent conductivity are excluded.
-    - In voltage_decomposition_of_transport, the mass-transport flux and interfacial/ohmic current density
-      i are independent real parameters rather than coupled by Faraday's law.
+    - Lumped 1-D electrode/electrolyte slab with constant conductivity and current-independent
+      Butler-Volmer kinetics; concentration-dependent conductivity, double-layer charging, and
+      mass-transport limiting currents are excluded.
+    - Nernst concentration terms use totalized Real.log (physically meaningful only for positive
+      surface/bulk activities), and interior_min_marginal_balance requires an interior local minimum
+      in a free current variable.
   M4-W13-AcidBaseCatalysis:
     record_id: SA-M4-W13-AcidBaseCatalysis-v2
     derivation_depth: L2_reduced_derivation
@@ -1313,18 +1314,19 @@ entries:
     - Identifiability concerns existing finite solutions; disconnected support leaves the reduced free
       energies determined only up to gauge.
   M4-W17-VariationalQuantumMonteCarlo:
-    record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v2
+    record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
     rationale: Born-distributed walkers give an unbiased Rayleigh-quotient mean, and the local-energy
       variance is identified with the squared Hamiltonian residual, making zero variance equivalent to
       an eigenstate and the fixed-node energy the Dirichlet ground energy.
     caveats:
-    - A real symmetric finite configuration Hamiltonian, i.e. a discretized electronic Hamiltonian.
-    - Unbiasedness only requires correct one-walker marginals, and the global zero-variance converse needs
-      node-compatibility.
-    - The diffusion energy is the ideal Dirichlet variational energy; time-step and population errors
-      are excluded.
+    - Finite-dimensional real symmetric configuration Hamiltonian; fixedNodeEnergy is the ideal
+      Dirichlet variational energy on the node-complement subspace, excluding DMC time-step and
+      population-control biases.
+    - localEnergy and rayleigh use Lean's totalized division (x / 0 = 0), so physical unbiasedness
+      requires a nonzero state, and zeroVariance_iff_eigenstate/variance_eq_residual require the
+      nodeCompatibility hypothesis.
   M4-W17-WulffConstruction:
     record_id: SA-M4-W17-WulffConstruction-v3
     derivation_depth: L3_first_principles
@@ -1548,18 +1550,20 @@ entries:
       by feed or fractional conversion); single-phase standard-state model without latent heat
       or pressure contributions.
   M4-W6-CellEfficiency:
-    record_id: SA-M4-W6-CellEfficiency-v3
+    record_id: SA-M4-W6-CellEfficiency-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
     rationale: Couples steady-state Faradaic, voltage, and energy efficiencies directly to OverpotentialDecomposition's
       Butler-Volmer kinetics, 1D steady Fick diffusion layer, and uniform ohmic slab potential profile,
       proving sub-unit energy efficiency at positive current and ohmic peak power from the slab profile.
     caveats:
-    - drivenVoltage_nernst_eq_gibbs_add_loss is stated unconditionally and holds at degenerate
-      parameters (n*F = 0 or Q <= 0) only via Lean's totalized division and Real.log; it is physically
-      meaningful only for n*F != 0 and Q > 0.
-    - Transport theorems assume positive bulk activity, sub-limiting flux, and a lumped steady-state
-      cell model excluding crossover, ageing, heat integration, and auxiliary loads.
+    - Steady-state lumped cell model excludes crossover, ageing, heat integration, and auxiliary
+      loads; ohmic peak-power assumes constant area-specific resistance, and transport theorems
+      require positive bulk equilibrium voltage, nonnegative scale, nonpositive flux, and sub-limiting
+      flux.
+    - Lean's totalized division and Real.log make algebraic identities such as drivenVoltage_nernst_eq_gibbs_add_loss
+      and energyEfficiency_eq_voltage_mul_faradaic hold unconditionally, while physical interpretation
+      requires positive denominators and nonnegative losses.
   M4-W6-ConductometricTitration:
     record_id: SA-M4-W6-ConductometricTitration-v1
     derivation_depth: L2_reduced_derivation
