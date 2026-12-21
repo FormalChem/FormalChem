@@ -213,34 +213,6 @@ theorem momentum_width_from_line {r c p q E F : ℝ} (hc : 0 < c)
   rw [doppler_line_width hc he hf]
   field_simp
 
-/-- Positive electron mass, target mass and light speed, and a normalized beam. -/
-structure ModelAssumptions where
-  m : ℝ
-  M : ℝ
-  c : ℝ
-  u : Momentum
-  electron_mass_pos : 0 < m
-  target_mass_pos : 0 < M
-  light_speed_pos : 0 < c
-  beam_unit : ‖u‖ = 1
-
-/-- The model parameters determine the least allowed incident energy. -/
-theorem modelAssumptions_bridge (A : ModelAssumptions) :
-    IsLeast (targetEnergies (A.m * A.c ^ 2) (A.M * A.c ^ 2) A.u)
-      (2 * A.m * A.c ^ 2 * (1 + A.m / A.M)) :=
-  nuclear_pair_threshold A.electron_mass_pos A.target_mass_pos A.light_speed_pos A.beam_unit
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    m := 1
-    M := 1
-    c := 1
-    u := PiLp.single 2 0 (1 : ℝ)
-    electron_mass_pos := zero_lt_one
-    target_mass_pos := zero_lt_one
-    light_speed_pos := zero_lt_one
-    beam_unit := by simp [PiLp.norm_single] }⟩
 
 end FormalChem.NuclearAndRadiochemistry.PositronAnnihilationPairProduction

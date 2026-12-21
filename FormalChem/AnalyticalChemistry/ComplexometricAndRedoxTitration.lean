@@ -207,31 +207,4 @@ theorem endpoint_potential_jump (beforeMix afterMix : RedoxMixture formalA forma
   rw [Real.log_inv] at hB
   linarith only [beforeMix.nernstA, afterMix.nernstB, hA, hB]
 
-structure ModelAssumptions where
-  edta : EDTAEquilibrium
-  equimolar : edta.metalTotal = edta.ligandTotal
-  formalA : ℝ
-  formalB : ℝ
-  slope : ℝ
-  slope_pos : 0 < slope
-  redox : RedoxMixture formalA formalB slope
-  equivalence : AtEquivalence redox
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  let edta : EDTAEquilibrium :=
-    ⟨2, 2, 1, 1, 1, 1, 1, by norm_num, by norm_num, le_rfl, by norm_num,
-      by norm_num, by norm_num, by norm_num⟩
-  let redox : RedoxMixture 1 1 1 :=
-    ⟨1, 1, 1, 1, 1, zero_lt_one, zero_lt_one, rfl, zero_lt_one, by simp, by simp⟩
-  exact ⟨⟨edta, rfl, 1, 1, 1, zero_lt_one, redox, rfl⟩⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    conditionalK m.edta = m.edta.absoluteK * (m.edta.active / m.edta.ligand) ∧
-    (999 / 1000 ≤ m.edta.bound / m.edta.metalTotal ↔ 999000 ≤ conditionalK m.edta * m.edta.metalTotal) ∧
-    m.redox.potential = (m.formalA + m.formalB) / 2 ∧
-    (1000 ≤ m.redox.oxA / m.redox.redA ↔ 6 * (m.slope * Real.log 10) ≤ m.formalB - m.formalA) :=
-  ⟨conditionalFormation_eq m.edta, (conversion_999_per_mille m.edta m.equimolar).1,
-   equivalence_potential_mean m.redox m.equivalence,
-   redox_threeDecade_separation m.redox m.equivalence m.slope_pos⟩
-
 end FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration

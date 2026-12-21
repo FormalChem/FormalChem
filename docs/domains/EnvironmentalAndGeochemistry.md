@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:begin -->
-19 proved entries; 405 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
+19 proved entries; 398 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:end -->
 
 <!-- generated:domain-table:EnvironmentalAndGeochemistry:begin -->
@@ -13,9 +13,9 @@
 | `M3-AtmosphericAndBoxModels` | `FormalChem/EnvironmentalAndGeochemistry/AtmosphericAndBoxModels.lean` | 23 | 0 | Leighton $\mathrm{NO}_x$–$\mathrm{O}_3$ photostationary state, Chapman ozone balance with exact quadratic and square-root approximation plus a neglect criterion, and open linear Metzler box models with unique steady state and residence-time identity $\tau = \mathbf{1}^\top M^*/F_{\mathrm{in}}$ |
 | `M4-W2-IsotopeMixing` | `FormalChem/EnvironmentalAndGeochemistry/IsotopeMixing.lean` | 16 | 0 | Delta-notation isotope ratios as an affine map, two-endmember mass balance conserving total amount, the exact isotopic composition of a mixture, and recovery of the mixing fraction from a measured delta |
 | `M4-W7-SolubilityProduct` | `FormalChem/EnvironmentalAndGeochemistry/SolubilityProduct.lean` | 16 | 0 | Solubility product and common-ion precipitation |
-| `M4-W10-PhotolysisRate` | `FormalChem/EnvironmentalAndGeochemistry/PhotolysisRate.lean` | 24 | 0 | Photolysis rates from actinic flux and quantum yields |
-| `M4-W9-GeothermalConduction` | `FormalChem/EnvironmentalAndGeochemistry/GeothermalConduction.lean` | 15 | 0 | Steady geothermal heat conduction |
-| `M4-W13-LiebigMinimum` | `FormalChem/EnvironmentalAndGeochemistry/LiebigMinimum.lean` | 16 | 0 | Liebig's law of the minimum |
+| `M4-W10-PhotolysisRate` | `FormalChem/EnvironmentalAndGeochemistry/PhotolysisRate.lean` | 22 | 0 | Photolysis rates from actinic flux and quantum yields |
+| `M4-W9-GeothermalConduction` | `FormalChem/EnvironmentalAndGeochemistry/GeothermalConduction.lean` | 14 | 0 | Steady geothermal heat conduction |
+| `M4-W13-LiebigMinimum` | `FormalChem/EnvironmentalAndGeochemistry/LiebigMinimum.lean` | 15 | 0 | Liebig's law of the minimum |
 | `M4-W9-MetalSpeciation` | `FormalChem/EnvironmentalAndGeochemistry/MetalSpeciation.lean` | 16 | 0 | Metal-ligand speciation and conditional formation constants |
 | `M5-W20-MineralDissolution` | `FormalChem/EnvironmentalAndGeochemistry/MineralDissolution.lean` | 27 | 0 | Transition-state theory of mineral dissolution |
 | `M5-W20-FugacityModel` | `FormalChem/EnvironmentalAndGeochemistry/FugacityModel.lean` | 17 | 0 | Equilibrium fugacity partitioning among environmental compartments |
@@ -25,7 +25,7 @@
 | `M5-W24-KohlerActivation` | `FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean` | 19 | 0 | Kohler theory of cloud droplet activation |
 | `M5-W28-Bioaccumulation` | `FormalChem/EnvironmentalAndGeochemistry/Bioaccumulation.lean` | 19 | 0 | Bioaccumulation and biomagnification factors |
 | `M5-W29-SurfaceComplexation` | `FormalChem/EnvironmentalAndGeochemistry/SurfaceComplexation.lean` | 28 | 0 | Surface complexation and pH-dependent surface charge |
-| `M5-W29-StreeterPhelps` | `FormalChem/EnvironmentalAndGeochemistry/StreeterPhelps.lean` | 30 | 0 | Streeter-Phelps oxygen sag in rivers |
+| `M5-W29-StreeterPhelps` | `FormalChem/EnvironmentalAndGeochemistry/StreeterPhelps.lean` | 27 | 0 | Streeter-Phelps oxygen sag in rivers |
 | `M5-W29-SilicateWeathering` | `FormalChem/EnvironmentalAndGeochemistry/SilicateWeathering.lean` | 27 | 0 | Silicate weathering thermostat |
 | `M5-W31-GaussianPlume` | `FormalChem/EnvironmentalAndGeochemistry/GaussianPlume.lean` | 14 | 0 | Gaussian plume dispersion from a continuous source |
 <!-- generated:domain-table:EnvironmentalAndGeochemistry:end -->

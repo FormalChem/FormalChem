@@ -379,45 +379,6 @@ theorem anticorrelated_two_state :
     rw [hsum.tsum_eq, hc]
     norm_num
 
-/-- Physical inputs and finite ergodicity of the resulting transition kernel. -/
-structure ModelAssumptions (S : Type*) [Fintype S] [DecidableEq S] where
-  energy : S → ℝ
-  thermalEnergy : ℝ
-  thermalEnergy_pos : 0 < thermalEnergy
-  proposal : Matrix S S ℝ
-  stochastic : proposal ∈ rowStochastic ℝ S
-  symmetric : ∀ i j, proposal i j = proposal j i
-  nonempty : Nonempty S
-  primitive : ∃ n : ℕ, ∀ i j, 0 < (transition energy thermalEnergy proposal ^ n) i j
-
-private def twoStateModel : ModelAssumptions Bool where
-  energy := fun _ => 0
-  thermalEnergy := 1
-  thermalEnergy_pos := zero_lt_one
-  proposal := flipProposal
-  stochastic := flip_stochastic
-  symmetric := fun i j => by simp [flipProposal, eq_comm]
-  nonempty := inferInstance
-  primitive := ⟨1, fun i j => by
-    cases i <;> cases j <;> norm_num [flip_transition, flipProposal]⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions S) :
-    let K := transition M.energy M.thermalEnergy M.proposal
-    let b := boltzmann M.energy M.thermalEnergy
-    (∀ i j, M.energy j ≤ M.energy i → acceptance M.energy M.thermalEnergy i j = 1) ∧
-    (∑ i, b i = 1) ∧ b ᵥ* K = b ∧
-    (∀ p : S → ℝ, ∑ i, p i = 1 → p ᵥ* K = p → p = b) ∧
-    (∀ p : S → ℝ, ∑ i, p i = 1 → ∀ j, Tendsto (fun n : ℕ => (p ᵥ* K ^ n) j) atTop (𝓝 (b j))) := by
-  let := M.nonempty
-  obtain ⟨n, hn⟩ := M.primitive
-  exact ⟨fun _ _ => acceptance_downhill M.thermalEnergy_pos,
-    (boltzmann_probability _ _).2, boltzmann_stationary _ _ M.stochastic M.symmetric,
-    fun _ => unique_stationary _ _ M.stochastic M.symmetric (fun i j => ⟨n, hn i j⟩),
-    fun _ hp => converge_to_boltzmann _ _ M.stochastic M.symmetric M.primitive hp⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) :=
-  ⟨twoStateModel⟩
 
 end FormalChem.ComputationalChemistry.MetropolisMonteCarlo

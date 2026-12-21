@@ -20,7 +20,7 @@ to the mean. Nominal bins alone do not encode exact isotope mass defects.
 For a binary element let `p` be the fixed heavy fraction, with both isotopes present.
 The index counts heavy substitutions. For carbon the first satellite is M+1; for
 chlorine it is M+2 in nominal mass units. Other elements in a common M+1 bin
-contribute their own first-satellite ratios (see `modelAssumptions_bridge`).
+contribute their own first-satellite ratios.
 
 The absolute all-light probability is exactly `(1-p)^n`. Relative
 to the base peak it admits an exponential upper bound, but can remain 1 over
@@ -334,40 +334,6 @@ theorem relative_light_peak_plateau :
     (binaryEnvelope 4 (1/4)).coeff 0 / (binaryEnvelope 4 (1/4)).coeff 1 = 3/4 := by
   norm_num [binary_mode_iff _ _ (by norm_num : 0 < (1/4 : ℝ)) (by norm_num),
     binary_peak_formula, Nat.choose]
-
-/-- Independent unit-gap binary atoms plus a known background envelope on the same
-mass-shift grid. Positive light background permits a measured first-to-light ratio. -/
-structure ModelAssumptions where
-  count : ℕ
-  heavyFraction : ℝ
-  heavy_pos : 0 < heavyFraction
-  light_pos : heavyFraction < 1
-  background : ℝ[X]
-  background_valid : IsEnvelope background
-  background_light : 0 < background.coeff 0
-
-theorem modelAssumptions_satisfiable : Nonempty ModelAssumptions :=
-  ⟨⟨4, 1/4, by norm_num, by norm_num, binaryEnvelope 1 (1/3),
-    binary_valid _ (by norm_num) (by norm_num), by norm_num [light_peak]⟩⟩
-
-/-- Subtract the known background first-satellite ratio to recover the binary atom count. -/
-theorem modelAssumptions_bridge (a : ModelAssumptions) :
-    let P := convolve (binaryEnvelope a.count a.heavyFraction) a.background
-    IsEnvelope P ∧ (P.coeff 1 / P.coeff 0 - a.background.coeff 1 / a.background.coeff 0) *
-      ((1 - a.heavyFraction) / a.heavyFraction) = a.count := by
-  dsimp only
-  refine ⟨convolution_closed (binary_valid _ a.heavy_pos.le a.light_pos.le) a.background_valid, ?_⟩
-  let B := binaryEnvelope a.count a.heavyFraction
-  have hz : 0 < B.coeff 0 := peak_pos (Nat.zero_le _) a.heavy_pos a.light_pos
-  have hb := a.background_light
-  have hr := (binary_peak_ratio a.count a.heavy_pos a.light_pos).2
-  change ((B * a.background).coeff 1 / (B * a.background).coeff 0 - _) * _ = _
-  rw [mul_coeff_one, mul_coeff_zero]
-  have hratio : (B.coeff 0 * a.background.coeff 1 + B.coeff 1 * a.background.coeff 0) /
-      (B.coeff 0 * a.background.coeff 0) - a.background.coeff 1 / a.background.coeff 0 =
-      B.coeff 1 / B.coeff 0 := by field_simp; ring
-  rw [hratio]
-  exact hr
 
 end
 end FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry

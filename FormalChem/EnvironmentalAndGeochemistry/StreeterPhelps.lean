@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 /-!
 # Streeter–Phelps oxygen sag in a river
 
-## ModelAssumptions
+## Physical scope
 
 A fully mixed parcel moves at constant positive velocity without dispersion. First-order
 oxidation of its remaining biochemical oxygen demand supplies the oxygen deficit, and
@@ -187,26 +187,6 @@ theorem trajectory_unique {d a l z : ℝ} {y : ℝ → Bool → ℝ}
         (deficit_hasDerivAt d a l z s).hasDerivWithinAt).congr_deriv
       simp [balances, state, hL s hs]; ring
   · exact hL t ht
-
-/-- Steady plug flow with constant positive velocity and rates. The parcel balances
-start at the fully mixed section with nonnegative initial BOD and oxygen deficit. -/
-structure ModelAssumptions (d a l z u : ℝ) (y : ℝ → Bool → ℝ) : Prop where
-  velocity_pos : 0 < u
-  deoxygenation_pos : 0 < d
-  reaeration_pos : 0 < a
-  initial_bod_nonneg : 0 ≤ l
-  initial_deficit_nonneg : 0 ≤ z
-  parcel_balances : IsGlobalForwardSolution (balances d a) (state l z) y
-
-/-- At every downstream station the parcel has the exact BOD and oxygen deficit
-at travel time x/u. Its oxygen deficit remains nonnegative. -/
-theorem modelAssumptions_bridge {d a l z u x : ℝ} {y : ℝ → Bool → ℝ}
-    (M : ModelAssumptions d a l z u y) (hx : 0 ≤ x) :
-    y (travelTime x u) = state (bod d l (x / u)) (deficit d a l z (x / u)) ∧
-      0 ≤ y (travelTime x u) false := by
-  have ht := div_nonneg hx M.velocity_pos.le
-  rw [travelTime_eq, trajectory_unique M.parcel_balances ht]
-  exact ⟨rfl, deficit_nonneg a M.deoxygenation_pos.le M.initial_bod_nonneg M.initial_deficit_nonneg ht⟩
 
 /-- The critical time in the initially rising regime. -/
 def criticalTime (d a l z : ℝ) : ℝ :=
@@ -535,19 +515,6 @@ theorem downstream_recovery {d a u : ℝ} (hd : 0 < d) (ha : 0 < a) (hu : 0 < u)
   simpa only [travelTime_eq, Function.comp_def, id_eq] using
     (deficit_recovery hd ha l z).comp (tendsto_id.atTop_div_const hu)
 
-theorem modelAssumptions_deficit_tendsto_zero {d a l z u : ℝ} {y : ℝ → Bool → ℝ}
-    (M : ModelAssumptions d a l z u y) :
-    Tendsto (fun x => y (travelTime x u) false) atTop (𝓝 0) := by
-  apply (downstream_recovery M.deoxygenation_pos M.reaeration_pos M.velocity_pos l z).congr'
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
-  rw [(modelAssumptions_bridge M hx).1, travelTime_eq]
-  rfl
-
 end
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 2 1 0 1 (trajectory 1 2 1 0)) := by
-  exact ⟨⟨zero_lt_one, zero_lt_one, by norm_num, zero_le_one, le_rfl,
-    trajectory_solves 1 2 1 0⟩⟩
 
 end FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps

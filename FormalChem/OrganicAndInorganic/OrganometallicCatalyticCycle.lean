@@ -291,54 +291,5 @@ theorem energetic_span_upper_bound (ν RT : ℝ) (A B x : Profile n) (hν : 0 < 
   rw [eyring_path_time ν RT A B hν hRT, ← he] at hbound
   simpa [neg_div, Real.exp_neg, div_eq_mul_inv] using hbound
 
-structure ModelAssumptions (n : ℕ) [NeZero n] where
-  forward : Profile n
-  reverse : Profile n
-  quotient : Profile n
-  concentration : Profile n
-  RT : ℝ
-  Keq : ℝ
-  forward_pos : PosRates forward
-  reverse_pos : PosRates reverse
-  quotient_pos : IsPos quotient
-  concentration_pos : IsPos concentration
-  RT_pos : 0 < RT
-  equilibrium : HasDetailedState forward reverse Keq
-  steady : Steady forward (effectiveReverse reverse quotient) concentration
-
-/-- A driven two-intermediate cycle, with an independently balanced equilibrium
-composition, carries strictly positive working current at both steps. -/
-theorem model_exists : ∃ M : ModelAssumptions 2,
-    M.Keq = 4 ∧ turnover M.forward (effectiveReverse M.reverse M.quotient) M.concentration = 1 / 2 := by
-  let M : ModelAssumptions 2 := {
-    forward := fun _ => 2, reverse := fun _ => 1, quotient := fun _ => 1,
-    concentration := fun _ => 1, RT := 1, Keq := 4,
-    forward_pos := fun _ => by norm_num, reverse_pos := fun _ => by norm_num,
-    quotient_pos := fun _ => by norm_num, concentration_pos := fun _ => by norm_num,
-    RT_pos := by norm_num,
-    equilibrium := ⟨fun _ => 2, fun _ => 1, fun _ => by norm_num, fun _ => by norm_num,
-      by norm_num [rateProduct, Fin.prod_univ_two], fun _ => by norm_num⟩,
-    steady := fun _ => by simp [velocity, flux, effectiveReverse] }
-  refine ⟨M, rfl, ?_⟩
-  norm_num [M, turnover, flux, total, effectiveReverse, Fin.sum_univ_two]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions n) :
-    let f := M.forward
-    let b := effectiveReverse M.reverse M.quotient
-    let x := M.concentration
-    (∀ i, flux f b x i = flux f b x 0) ∧ (∑ i, velocity f b x i) = 0 ∧
-      turnover f b x = (rateProduct f - rateProduct b) / denominator f b ∧
-      (∏ i, f i / M.reverse i) = M.Keq ∧
-      (reactionFreeEnergy M.RT M.Keq M.quotient < 0 ↔ 0 < turnover f b x) := by
-  have hb : PosRates (effectiveReverse M.reverse M.quotient) :=
-    fun i => mul_pos (M.reverse_pos i) (M.quotient_pos i)
-  have hx : 0 < total M.concentration :=
-    Finset.sum_pos (fun i _ => M.concentration_pos i) Finset.univ_nonempty
-  exact ⟨(steady_iff_common_flux _ _ _).mp M.steady, catalyst_balance _ _ _,
-    turnover_closed_form _ _ _ M.forward_pos hb M.steady hx,
-    equilibrium_product _ _ _ M.reverse_pos M.equilibrium,
-    driving_iff_positive_turnover _ _ _ _ _ _ M.forward_pos M.reverse_pos M.quotient_pos
-      M.RT_pos M.equilibrium M.steady hx⟩
-
 end
 end FormalChem.OrganicAndInorganic.OrganometallicCatalyticCycle

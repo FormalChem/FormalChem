@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:MaterialsAndSolidState:begin -->
-19 proved entries; 362 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
+19 proved entries; 361 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
 <!-- generated:domain-summary:MaterialsAndSolidState:end -->
 
 <!-- generated:domain-table:MaterialsAndSolidState:begin -->
@@ -14,7 +14,7 @@
 | `M4-W2-CrystalPacking` | `FormalChem/MaterialsAndSolidState/CrystalPacking.lean` | 15 | 0 | Atomic packing fractions of the simple-cubic, body-centred-cubic and face-centred-cubic structures from their contact conditions, and the strict ordering simple < body-centred < face-centred < 1 |
 | `M4-W5-LeverRule` | `FormalChem/MaterialsAndSolidState/LeverRule.lean` | 15 | 0 | Binary alloy eutectic and proeutectic microconstituent fractions |
 | `M4-W13-CurieWeiss` | `FormalChem/MaterialsAndSolidState/CurieWeiss.lean` | 15 | 0 | Curie-Weiss law and mean-field ferromagnetism |
-| `M4-W13-GriffithFracture` | `FormalChem/MaterialsAndSolidState/GriffithFracture.lean` | 16 | 0 | Griffith criterion for brittle fracture |
+| `M4-W13-GriffithFracture` | `FormalChem/MaterialsAndSolidState/GriffithFracture.lean` | 15 | 0 | Griffith criterion for brittle fracture |
 | `M4-W13-VoigtReussBounds` | `FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean` | 16 | 0 | Voigt and Reuss bounds for elastic composites |
 | `M4-W17-WulffConstruction` | `FormalChem/MaterialsAndSolidState/WulffConstruction.lean` | 15 | 0 | Wulff construction for equilibrium crystal shape |
 | `M4-W17-SommerfeldGas` | `FormalChem/MaterialsAndSolidState/SommerfeldGas.lean` | 15 | 0 | Sommerfeld free electron gas |

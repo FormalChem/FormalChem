@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Donnan membrane equilibrium
 
-## ModelAssumptions
+## Physical scope
 
 Ideal activities are concentrations measured relative to a common standard concentration.
 Both mobile ions equilibrate across the membrane with the same species standards on both sides.
@@ -199,32 +199,6 @@ theorem potential_eq_zero_iff (hs : 0 < s) (hRT : R * T ≠ 0) (hF : F ≠ 0) (q
   rw [hlog, ← h0]
   exact (partitionRatio_strictAnti hs).injective.eq_iff
 
-/-- Physical input for an ideal 1:1 salt with equal external ion concentrations and
-a signed immobile charge inside. Each mobile species has its own common standard state. -/
-structure ModelAssumptions (μp μn R T F s q p n φIn φOut : ℝ) : Prop where
-  gasConstant_pos : 0 < R
-  temperature_pos : 0 < T
-  faraday_pos : 0 < F
-  reservoir_pos : 0 < s
-  cation_pos : 0 < p
-  anion_pos : 0 < n
-  electroneutral : p + q = n
-  cation_eq : IonEquilibrium μp R T 1 F p s φIn φOut
-  anion_eq : IonEquilibrium μn R T (-1) F n s φIn φOut
-
-/-- Observed equilibrium concentrations have the explicit composition, and the measured
-potential vanishes exactly when the immobile charge does. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions μp μn R T F s q p n φIn φOut) :
-    (p = cation s q ∧ n = anion s q) ∧ (φIn - φOut = 0 ↔ q = 0) := by
-  have hRT := (mul_pos h.gasConstant_pos h.temperature_pos).ne'
-  have hprod := symmetric_product h.cation_pos h.anion_pos h.reservoir_pos h.reservoir_pos
-    hRT h.cation_eq h.anion_eq
-  refine ⟨composition_eq ⟨h.cation_pos, h.anion_pos, h.electroneutral, ?_⟩, ?_⟩
-  · simpa [pow_two] using hprod
-  · rw [potential_eq_of_equilibrium h.reservoir_pos h.cation_pos h.anion_pos hRT
-      h.faraday_pos.ne' h.electroneutral h.cation_eq h.anion_eq]
-    exact potential_eq_zero_iff h.reservoir_pos hRT h.faraday_pos.ne' q
-
 /-- van 't Hoff mobile-ion pressure inside minus outside. -/
 def osmoticExcess (R T s q : ℝ) : ℝ := R * T * (cation s q + anion s q - 2 * s)
 
@@ -276,14 +250,6 @@ theorem potential_tendsto_zero (R T F q : ℝ) :
   have h := (partitionRatio_tendsto_one q).inv₀ one_ne_zero
   have hl := (Real.continuousAt_log (x := (1 : ℝ)⁻¹) (by norm_num)).tendsto.comp h
   simpa [potential, Function.comp_def] using hl.const_mul (R * T / F)
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 0 0 1 1 1 1 1 (cation 1 1) (anion 1 1)
-      (potential 1 1 1 1 1) 0) := by
-  obtain ⟨hp, hn, hneutral, _⟩ := equilibrium_composition (s := 1) one_pos 1
-  have h := explicit_ion_equilibria (s := 1) (F := 1) one_pos one_ne_zero 0 0 1 1 1 0
-  exact ⟨⟨one_pos, one_pos, one_pos, one_pos, hp, hn, hneutral,
-    by simpa only [zero_add] using h.1, by simpa only [zero_add] using h.2⟩⟩
 
 end
 

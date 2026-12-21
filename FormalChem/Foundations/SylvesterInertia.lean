@@ -284,23 +284,6 @@ theorem stationaryHessian_coordinateChange (V : (ι → ℝ) → ℝ) (g : (ι �
   exact ⟨hs, hs ▸ inertia_congruence _ hJ, hs ▸ morseIndex_congruence _ hJ,
     hs ▸ minimumCurvature_congruence _ hJ⟩
 
-/-- Two Hessian matrices at a stationary point in invertibly related tangent coordinates. -/
-structure ModelAssumptions (A B P : Matrix ι ι ℝ) : Prop where
-  symmetric : A.IsHermitian
-  invertibleChange : IsUnit P
-  pullback : B = Pᵀ * A * P
-
-/-- The coordinate data yield a symmetric Hessian with identical spectral counts and Morse index. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions A B P) :
-    ∃ hB : B.IsHermitian, signCounts hB.eigenvalues = signCounts h.symmetric.eigenvalues ∧
-      morseIndex B = morseIndex A := by
-  obtain ⟨hA, hP, rfl⟩ := h
-  exact ⟨hermitian_congruence hA P, eigenvalueCounts_congruence hA hP _,
-    morseIndex_congruence A hP⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (1 : Matrix Unit Unit ℝ) 1 1) :=
-  ⟨⟨Matrix.isHermitian_one, isUnit_one, by simp⟩⟩
 
 end FormalChem.Foundations.SylvesterInertia

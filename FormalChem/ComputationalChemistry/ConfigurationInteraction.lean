@@ -5,7 +5,7 @@ import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Configuration interaction in a fixed finite orbital basis
 
-## ModelAssumptions
+## Physical scope
 
 Coordinates are orthonormal determinants (or spin-adapted configurations in a fixed
 symmetry sector). The Hamiltonian matrix is Hermitian. Selecting configurations is
@@ -343,30 +343,5 @@ theorem cisd_not_size_consistent (g : ℝ) (hg : 0 < g) :
 theorem cisd_zero_coupling_additive :
     ground (cisd_hermitian 0) = ground (fragment_hermitian 0) + ground (fragment_hermitian 0) := by
   simp [cisd_ground, fragment_ground]
-
-/-- Fragment Hamiltonians and the determinant selection used in a composite CI calculation. -/
-structure ModelAssumptions (ι κ τ : Type*) [Fintype ι] [Fintype κ] [Fintype τ] where
-  left : Matrix ι ι ℂ
-  right : Matrix κ κ ℂ
-  leftHermitian : left.IsHermitian
-  rightHermitian : right.IsHermitian
-  selection : τ ↪ (ι × κ)
-
-theorem model_exists :
-    ∃ M : ModelAssumptions (Fin 2) (Fin 2) (Fin 3),
-      M.selection = cisdBasis ∧ (1,1) ∉ Set.range M.selection ∧
-      ground M.leftHermitian + ground M.rightHermitian <
-        ground ((separated_hermitian M.leftHermitian M.rightHermitian).submatrix M.selection) := by
-  exact ⟨⟨_, _, fragment_hermitian 1, fragment_hermitian 1, cisdBasis⟩,
-    rfl, by decide, cisd_not_size_consistent 1 zero_lt_one⟩
-
-theorem modelAssumptions_bridge {T : Type*} [Fintype T] [DecidableEq T]
-    [Nonempty I] [Nonempty J] [Nonempty T] (M : ModelAssumptions I J T) :
-    ground (separated_hermitian M.leftHermitian M.rightHermitian) =
-        ground M.leftHermitian + ground M.rightHermitian ∧
-      ground M.leftHermitian + ground M.rightHermitian ≤
-        ground ((separated_hermitian M.leftHermitian M.rightHermitian).submatrix M.selection) := by
-  have he := fullCI_size_consistent M.leftHermitian M.rightHermitian
-  exact ⟨he, he ▸ nested_ci_ground_mono _ M.selection⟩
 
 end FormalChem.ComputationalChemistry.ConfigurationInteraction

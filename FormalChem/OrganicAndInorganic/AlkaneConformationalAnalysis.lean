@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -23,13 +22,13 @@ the fitted profiles are outside the model. No absolute barrier is assigned.
 Reference: Carey and Sundberg, Advanced Organic Chemistry, Part A, 5th ed.,
 chapter 3 (2007).
 
-## ModelAssumptions
+## Physical scope
 
 - **Dimensions and positivity**: Angles are in radians. The ethane barrier v and butane
   scales b, s are molar energies (J·mol⁻¹), with v > 0 and 0 < s < b. The gas constant
   R (J·mol⁻¹·K⁻¹) and absolute temperature T (K) are positive.
 - **Model choices**: The applied torque balances the restoring torque. Its integral
-  gives the potential relative to the staggered ethane or anti butane configuration.
+  gives the potential relative to the staggered ethane or anti butane configuration. The work identities hold for arbitrary real coefficients.
   One anti state and two gauche states at energy 9s/10 form the canonical ensemble.
   Chemlib reports the heat capacity in units of R.
 - **Validity window**: The three-state approximation assumes equilibrated wells with
@@ -37,9 +36,6 @@ chapter 3 (2007).
 - **Failure modes**: At s = 0 the wells are degenerate and the rotamer heat capacity
   vanishes. For s ≥ b the torque factor can vanish. Unequal intrawell factors change
   the population weights.
-- **Prerequisite structure**: `ModelAssumptions` (10 local fields) supplies a
-  `ThermalState` through `ModelAssumptions.toThermalState`. The work identities
-  hold for arbitrary real coefficients.
 -/
 
 namespace FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis
@@ -48,35 +44,6 @@ open Real
 open Chemlib.StatisticalMechanics.BoltzmannGibbs
 
 noncomputable section
-
-structure ModelAssumptions where
-  ethaneBarrier : ℝ
-  barrier_pos : 0 < ethaneBarrier
-  torqueScale : ℝ
-  splitting : ℝ
-  splitting_pos : 0 < splitting
-  splitting_lt : splitting < torqueScale
-  gasConstant : ℝ
-  gasConstant_pos : 0 < gasConstant
-  temperature : ℝ
-  temperature_pos : 0 < temperature
-
-def ModelAssumptions.toThermalState (M : ModelAssumptions) :
-    Chemlib.Foundations.Premises.ThermalState where
-  R := M.gasConstant
-  R_pos := M.gasConstant_pos
-  T := M.temperature
-  T_pos := M.temperature_pos
-
-theorem ModelAssumptions.toThermalState_R (M : ModelAssumptions) :
-    M.toThermalState.R = M.gasConstant := rfl
-
-theorem ModelAssumptions.toThermalState_T (M : ModelAssumptions) :
-    M.toThermalState.T = M.temperature := rfl
-
-theorem ModelAssumptions.thermalEnergy_pos (M : ModelAssumptions) :
-    0 < M.toThermalState.R * M.toThermalState.T :=
-  mul_pos M.toThermalState.R_pos M.toThermalState.T_pos
 
 def ethane (v x : ℝ) : ℝ := v / 2 * (1 - cos (3 * x))
 
@@ -384,30 +351,6 @@ theorem rotamer_anti_tendsto_lowT {b s R : ℝ} (hs : 0 < s) (hR : 0 < R) :
   norm_num at hz
   exact hz.congr' (eventually_mem_nhdsWithin.mono fun T hT => (anti_fraction b s hR hT).symm)
 
-/-- Positive barrier, resolved rotamer wells, and their thermal population ratio. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    0 < deriv (deriv (ethane m.ethaneBarrier)) 0 ∧
-    IsLocalMin (butane m.torqueScale m.splitting) (π / 3) ∧
-    let p := population m.torqueScale m.splitting m.gasConstant m.temperature
-    (p 1 + p 2) / p 0 = 2 * exp (-(9 * m.splitting / 10) / (m.gasConstant * m.temperature)) := by
-  exact ⟨(ethane_stationary_curvature m.barrier_pos 0).2.1 (by simp),
-    (butane_gauche_minima m.splitting_pos m.splitting_lt).1,
-    total_gauche_to_anti_ratio m.splitting_pos m.splitting_lt m.gasConstant_pos
-      m.temperature_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    ethaneBarrier := 1
-    barrier_pos := zero_lt_one
-    torqueScale := 2
-    splitting := 1
-    splitting_pos := zero_lt_one
-    splitting_lt := by norm_num
-    gasConstant := 1
-    gasConstant_pos := zero_lt_one
-    temperature := 1
-    temperature_pos := zero_lt_one }⟩
 
 end FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis

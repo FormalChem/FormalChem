@@ -30,23 +30,6 @@ def ensembleRate (clean theta : ℝ) : ℕ → ℝ
   | 0 => clean
   | n + 1 => ensembleRate clean theta n * (1 - theta)
 
-/-- Species zero is the poison and species one is the reactant. -/
-structure ModelAssumptions where
-  adsorption : Fin 2 → ℝ
-  desorption : Fin 2 → ℝ
-  pressure : Fin 2 → ℝ
-  coverage : Fin 2 → ℝ
-  vacant : ℝ
-  adsorption_pos : ∀ i, 0 < adsorption i
-  desorption_pos : ∀ i, 0 < desorption i
-  pressure_pos : ∀ i, 0 < pressure i
-  site_balance : (∑ i, coverage i) + vacant = 1
-  flux_balance : ∀ i, adsorption i * pressure i * vacant = desorption i * coverage i
-  cleanRate : ℝ
-  cleanRate_pos : 0 < cleanRate
-  sites : ℕ
-  sites_pos : 0 < sites
-
 /-- The accessible count follows from partitioning the clean population into
 accessible sites and sites permanently occupied by poison. -/
 theorem accessibleSites_of_conservation {total accessible blocked theta : ℝ}
@@ -171,46 +154,6 @@ theorem promotedRate_gt {prefactor energy drop R T theta : ℝ} (m : ℕ)
   · rw [ensembleRate_eq]
     exact mul_pos (arrhenius_pos hA) (pow_pos (sub_pos.mpr ht) m)
   · exact Real.one_lt_exp_iff.mpr (div_pos hd (mul_pos hR hT))
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let kp := M.adsorption 0 / M.desorption 0
-    let ka := M.adsorption 1 / M.desorption 1
-    let p := M.pressure 0
-    let a := M.pressure 1
-    ensembleRate M.cleanRate (M.coverage 0) M.sites / M.cleanRate =
-      ((1 + ka * a) / (1 + kp * p + ka * a)) ^ M.sites ∧
-    ensembleRate M.cleanRate (M.coverage 0) M.sites ∈ Set.Ioo 0 M.cleanRate := by
-  dsimp only
-  have he : M.coverage 0 = coverage1 _ _ _ _ :=
-    poisonCoverage_of_balance (fun i => (M.desorption_pos i).ne') M.site_balance M.flux_balance
-  rw [he]
-  have hk (i : Fin 2) := div_pos (M.adsorption_pos i) (M.desorption_pos i)
-  have hp := M.pressure_pos
-  have ht := coverage_mem (hk 0) (hk 1) (hp 0).le (hp 1).le
-  have hpos := Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_pos (hk 0) (hk 1) (hp 0) (hp 1)
-  refine ⟨equilibriumPoisoningFactor_eq M.cleanRate_pos ?_ _, ?_, ?_⟩
-  · linarith only [mul_pos (hk 0) (hp 0), mul_pos (hk 1) (hp 1)]
-  · exact (ensembleRate_pos_iff M.cleanRate_pos ht.2.le M.sites_pos).2 ht.2
-  · exact (ensembleRate_strictAnti_coverage M.cleanRate_pos M.sites_pos
-      ⟨le_rfl, zero_le_one⟩ (Set.Ico_subset_Icc_self ht) hpos).trans_eq
-        (ensembleRate_endpoints M.sites_pos).1
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨{
-    adsorption := fun _ => 1
-    desorption := fun _ => 1
-    pressure := fun _ => 1
-    coverage := fun _ => 1 / 3
-    vacant := 1 / 3
-    cleanRate := 1
-    sites := 2
-    adsorption_pos := fun _ => one_pos
-    desorption_pos := fun _ => one_pos
-    pressure_pos := fun _ => one_pos
-    site_balance := by norm_num [Fin.sum_univ_two]
-    flux_balance := fun _ => by norm_num
-    cleanRate_pos := one_pos
-    sites_pos := by decide }⟩
 
 end
 end FormalChem.SurfaceAndCatalysis.SiteBlocking

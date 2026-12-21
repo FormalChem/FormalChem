@@ -428,20 +428,6 @@ theorem degree_sequence_realizable {n : ℕ} (hn : 2 ≤ n) (d : Fin n → ℕ) 
     rw [prescribed_degree_count hn d hp, ite_eq_left hs]
     exact Nat.multinomial_pos _ _
 
-/-- Domain and compatibility conditions for a prescribed degree vector. -/
-structure ModelAssumptions {n : ℕ} (d : Fin n → ℕ) : Prop where
-  order_ge_two : 2 ≤ n
-  degree_positive : ∀ v, 0 < d v
-  excess_sum : ∑ v, (d v - 1) = n - 2
-
-theorem modelAssumptions_bridge {n : ℕ} {d : Fin n → ℕ} (h : ModelAssumptions d) :
-    Nat.card {T : LabelledTree n // ∀ v, T.val.degree v = d v} =
-      (n - 2).factorial / ∏ v, (d v - 1).factorial :=
-  prescribed_degree_factorial h.order_ge_two d h.degree_positive h.excess_sum
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (fun _ : Fin 2 => 1)) :=
-  ⟨⟨by decide, fun _ => by decide, by simp⟩⟩
 
 end FormalChem.Structure.CayleyPrufer

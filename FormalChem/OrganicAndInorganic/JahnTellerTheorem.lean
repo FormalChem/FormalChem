@@ -9,7 +9,7 @@ import Mathlib.Tactic.Ring
 
 Reference: H. A. Jahn and E. Teller, Proc. R. Soc. A 161 (1937), 220–235.
 
-## ModelAssumptions
+## Physical scope
 
 In a real orbital basis the symmetric electronic bilinears split into the trace
 and a traceless pair. An active vibrational doublet couples to the pair with
@@ -172,23 +172,5 @@ theorem kramers_scalar (a d : ℝ) (b : ℂ)
   have hd := congrArg Prod.snd h
   simp at hb hd
   exact ⟨by simpa using hd.symm, by linear_combination (norm := ring_nf) hb / 2⟩
-
-structure ModelAssumptions where
-  stiffness : ℝ
-  coupling : ℝ
-  stiffness_pos : 0 < stiffness
-  coupling_ne : coupling ≠ 0
-
-theorem model_exists : ∃ M : ModelAssumptions,
-    lowerSheet M.stiffness M.coupling (0, 1) < lowerSheet M.stiffness M.coupling (0, 0) := by
-  refine ⟨⟨2, -2, by norm_num, by norm_num⟩, ?_⟩
-  norm_num [lowerSheet, radialEnergy, axis_radius]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∀ ε > 0, ∃ x, 0 < x ∧ x < ε ∧ lowerSheet M.stiffness M.coupling (0, x) <
-      lowerSheet M.stiffness M.coupling (0, 0)) ∧
-    ¬ DifferentiableAt ℝ (lowerSheet M.stiffness M.coupling) (0, 0) :=
-  ⟨fun ε => arbitrarily_small_descent _ _ ε M.stiffness_pos M.coupling_ne,
-    conical_cusp _ _ M.coupling_ne⟩
 
 end FormalChem.OrganicAndInorganic.JahnTellerTheorem

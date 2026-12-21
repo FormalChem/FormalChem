@@ -282,40 +282,5 @@ theorem blend_variance_dominates {x y r ub ux uy ur : ℝ} (hx : 0 < x) (hl : x 
     exact (mul_le_mul_of_nonneg_left hd.2 hc).trans_lt (mul_lt_mul_of_pos_right h hur)
   exact ⟨by simpa using step zero_le_one hb h1, step hs0 hs h2, step ht0 ht h3⟩
 
-/-- Experimental inputs. A single recovery fraction acts on the equilibrated
-isotope inventories; the detector reports their ratio without mass discrimination. -/
-structure ModelAssumptions where
-  sample : ℝ
-  spike : ℝ
-  sampleRatio : ℝ
-  spikeRatio : ℝ
-  recovery : ℝ
-  observedRatio : ℝ
-  sample_pos : 0 < sample
-  spike_pos : 0 < spike
-  sampleRatio_pos : 0 < sampleRatio
-  enriched : sampleRatio < spikeRatio
-  recovery_mem : recovery ∈ Set.Ioc 0 1
-  observed : observedRatio =
-    (recovery * (sampleRatio * denominatorAmount sample sampleRatio +
-      spikeRatio * denominatorAmount spike spikeRatio)) /
-    (recovery * (denominatorAmount sample sampleRatio + denominatorAmount spike spikeRatio))
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨1, 1, 1, 2, 1, 7 / 5, zero_lt_one, zero_lt_one, zero_lt_one,
-    by norm_num, ⟨zero_lt_one, le_rfl⟩, ?_⟩⟩
-  norm_num [denominatorAmount]
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    sampleAmount m.spike m.sampleRatio m.spikeRatio m.observedRatio = m.sample ∧
-      m.observedRatio ∈ Set.Ioo m.sampleRatio m.spikeRatio ∧
-      m.recovery * (m.sample + m.spike) ≤ m.sample + m.spike := by
-  rw [m.observed]
-  refine ⟨recovered_sampleAmount m.sample_pos m.spike_pos m.sampleRatio_pos m.enriched
-    m.recovery_mem.1, ?_, ?_⟩
-  · rw [recovered_ratio m.recovery_mem.1]
-    exact blendRatio_between m.sample_pos m.spike_pos m.sampleRatio_pos m.enriched
-  · exact mul_le_of_le_one_left (add_pos m.sample_pos m.spike_pos).le m.recovery_mem.2
-
 end
 end FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry

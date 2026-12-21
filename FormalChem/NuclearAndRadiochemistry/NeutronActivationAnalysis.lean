@@ -30,18 +30,6 @@ def Balance (source lam : ℝ) (pop : ℝ → ℝ) : Prop :=
 /-- Integral of the lifetime density up to the irradiation time. -/
 def saturationFactor (lam t : ℝ) : ℝ := ∫ u in (0 : ℝ)..t, lam * Real.exp (-lam * u)
 
-/-- The cooling inventory is indexed by the irradiation duration and the delay. -/
-structure ModelAssumptions (target crossSection flux lam : ℝ)
-    (irr : ℝ → ℝ) (cool : ℝ → ℝ → ℝ) : Prop where
-  target_nonneg : 0 ≤ target
-  crossSection_nonneg : 0 ≤ crossSection
-  flux_nonneg : 0 ≤ flux
-  decay_pos : 0 < lam
-  fresh : irr 0 = 0
-  irradiation : Balance (target * crossSection * flux) lam irr
-  shutdown : ∀ t ≥ 0, cool t 0 = irr t
-  cooling : ∀ t ≥ 0, Balance 0 lam (cool t)
-
 private theorem expRate_deriv (k t : ℝ) :
     HasDerivAt (fun u => Real.exp (k * u)) (Real.exp (k * t) * k) t := by
   simpa using ((hasDerivAt_id t).const_mul k).exp
@@ -170,43 +158,6 @@ theorem delayed_activity_tendsto {src lam d : ℝ} {irr : ℝ → ℝ} {cool : �
   rw [cooling_activity (hc t ht) hd]
   simp [activity, hs t ht]
 
-/-- Every admissible parameter tuple admits matching irradiation and cooling histories. -/
-theorem modelAssumptions_exists {N sigma flux lam : ℝ} (hN : 0 ≤ N) (hs : 0 ≤ sigma)
-    (hp : 0 ≤ flux) (hl : 0 < lam) :
-    ∃ irr cool, ModelAssumptions N sigma flux lam irr cool := by
-  let src := N * sigma * flux
-  let irr := fun t => (src / lam) * (1 - Real.exp (-lam * t))
-  let cool := fun t d => irr t * Real.exp (-lam * d)
-  refine ⟨irr, cool, hN, hs, hp, hl, by simp [irr], ?_, by simp [cool], ?_⟩
-  · intro t _
-    apply HasDerivAt.hasDerivWithinAt
-    convert ((expRate_deriv (-lam) t).const_sub 1).const_mul (src / lam) using 1
-    dsimp [irr, src]
-    field_simp [hl.ne']
-    ring
-  · intro t _ d _
-    apply HasDerivAt.hasDerivWithinAt
-    convert (expRate_deriv (-lam) d).const_mul (irr t) using 1
-    dsimp [cool]
-    ring
-
-theorem modelAssumptions_bridge {N sigma flux lam : ℝ} {irr : ℝ → ℝ} {cool : ℝ → ℝ → ℝ}
-    (m : ModelAssumptions N sigma flux lam irr cool) {t d : ℝ} (ht : 0 ≤ t) (hd : 0 ≤ d) :
-    0 ≤ activity lam (cool t) d ∧
-      activity lam (cool t) d = N * sigma * flux * (1 - Real.exp (-lam * t)) * Real.exp (-lam * d) ∧
-      Tendsto (derivWithin (activity lam irr) (Ici 0)) atTop (𝓝 0) := by
-  have h := delayed_activity m.irradiation m.fresh (m.cooling t ht) (m.shutdown t ht) ht hd
-  refine ⟨?_, by simpa [saturationFactor_eq] using h,
-    marginal_gain_tendsto_zero m.irradiation m.fresh m.decay_pos⟩
-  rw [h]
-  exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg m.target_nonneg m.crossSection_nonneg)
-    m.flux_nonneg) (saturationFactor_bounds m.decay_pos.le ht).1) (Real.exp_pos _).le
-
 end
-
-theorem modelAssumptions_nonempty :
-    ∃ irr cool, Nonempty (ModelAssumptions 1 1 1 1 irr cool) := by
-  obtain ⟨irr, cool, h⟩ := modelAssumptions_exists zero_le_one zero_le_one zero_le_one one_pos
-  exact ⟨irr, cool, ⟨h⟩⟩
 
 end FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis

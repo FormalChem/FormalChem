@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Chemlib.PolymerAndSoftMatter.StokesEinstein
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.ODE.Gronwall
@@ -17,12 +16,12 @@ so the quadratic number-loss coefficient is K/2.
 Index n represents a cluster of n+1 monomers. All sums run over positive
 physical sizes, including the full gain convolution without a size cutoff.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (`extends BoltzmannConstant`; 2 inherited fields `kB` [`J·K⁻¹`], `kB_pos : 0 < kB` and 12 local fields: `temperature` [`K`, `temperature_pos`], fluid viscosity `viscosity` [`Pa·s`, `viscosity_pos`], sphere radius `radius` [`m`, `radius_pos`], harmonic-trap stiffness `trap` [`N·m⁻¹`, `trap_pos`], initial total particle number density `initialNumber` [`m⁻³`, `initialNumber_pos`], and dimensionless sticking probability `sticking` [`sticking_mem : sticking ∈ Icc 0 1`]); separately, `RegularSolutionOn K c s` (6 fields) encodes classical summably dominated solutions of the coagulation ODE hierarchy on an open preconnected time set `s`.
+- **Parameters**: Positive quantities are the Boltzmann constant `kB` (J·K⁻¹), temperature `T` (K), viscosity `eta` (Pa·s), sphere radius `r` (m), trap stiffness `trap` (N·m⁻¹), and initial number density `N₀` (m⁻³). The sticking probability lies in [0, 1]. `RegularSolutionOn K c s` (6 fields) encodes classical summably dominated solutions of the coagulation ODE hierarchy on an open preconnected time set `s`.
 - **Physical idealizations**: Computes the Brownian encounter kernel (`absorbingKernel`, `equalSphereKernel`) from steady exterior diffusion of two equal spheres of relative diffusivity `2 * D` meeting at absorbing contact radius `2 * radius` via Stokes–Einstein diffusivity, neglecting hydrodynamic, van der Waals, and electrostatic double-layer interactions; the kinetic hierarchy (`rate`, `RegularSolutionOn`) assumes a size-independent constant pair kernel `K` (`m³·s⁻¹`), irreversible binary aggregation with unordered-pair loss factor `K / 2`, no shear or fragmentation, and no upper size cutoff.
-- **Validity regime**: Physically valid for dilute, low-Reynolds-number Brownian coagulation of uncharged (or screened) near-monodisperse spheres where radius cancels from `equalSphereKernel = 8 * kB * T / (3 * eta)` (with lemma parameter `eta` instantiated by `ModelAssumptions.viscosity` in `modelAssumptions_bridge`; `equalSphereKernel_eq`, `equalSphereKernel_radius_independent`); kinetics are governed by the dimensionless elapsed time `t / halfTime K N₀ = (K * N₀ / 2) * t ≥ 0` (`numberSolution_unique`, `halfTime_characterization`, `meanSize_linear`), with reaction-limited slowing modeled solely by a uniform `sticking ∈ [0, 1]` (`stickingRate_bound`).
-- **Failure modes**: Dropping `viscosity_pos`, `radius_pos`, or `trap_pos` removes the hypotheses of `equalSphereKernel_eq` and `equalSphereKernel_radius_independent` (with `radius ≤ 0` invalidating `absorbingKernel_eq` at `2 * r` and zero `viscosity` or `trap` collapsing quotients via division-by-zero totalization); non-positive `kB` or `temperature` breaks `0 < K` for `stickingRate_bound` and `modelAssumptions_bridge`, while non-positive `initialNumber` breaks `numberSolution_unique`, `halfTime_characterization`, and `modelAssumptions_bridge` (`stickingRate_bound` itself does not take `initialNumber`); `sticking ∉ Icc 0 1` breaks `stickingRate_bound`; negative `K`, `N₀`, or `t` removes the hypotheses of `numberProfile_hasDerivAt`, `monodisperse_number`, `monodisperse_mass`, `monodisperse_solves`, `monodisperse_unique`, and `meanSize_linear`; and dropping the summable majorant or finite-mass hypotheses in `RegularSolutionOn` removes term-by-term differentiation in `number_hasDerivAt` and `mass_conserved`.
+- **Validity regime**: Physically valid for dilute, low-Reynolds-number Brownian coagulation of uncharged (or screened) near-monodisperse spheres where radius cancels from `equalSphereKernel = 8 * kB * T / (3 * eta)` (`equalSphereKernel_eq`, `equalSphereKernel_radius_independent`); kinetics are governed by the dimensionless elapsed time `t / halfTime K N₀ = (K * N₀ / 2) * t ≥ 0` (`numberSolution_unique`, `halfTime_characterization`, `meanSize_linear`), with reaction-limited slowing modeled solely by a uniform `sticking ∈ [0, 1]` (`stickingRate_bound`).
+- **Failure modes**: Dropping `0 < eta`, `0 < r`, or `0 < trap` removes the hypotheses of `equalSphereKernel_eq` and `equalSphereKernel_radius_independent` (with `r ≤ 0` invalidating `absorbingKernel_eq` at `2 * r` and zero `eta` or `trap` collapsing quotients via division-by-zero totalization); non-positive `kB` or `T` breaks `0 < K` for `stickingRate_bound`, while non-positive `N₀` breaks `numberSolution_unique` and `halfTime_characterization` (`stickingRate_bound` itself does not take `N₀`); `sticking ∉ Icc 0 1` breaks `stickingRate_bound`; negative `K`, `N₀`, or `t` removes the hypotheses of `numberProfile_hasDerivAt`, `monodisperse_number`, `monodisperse_mass`, `monodisperse_solves`, `monodisperse_unique`, and `meanSize_linear`; and dropping the summable majorant or finite-mass hypotheses in `RegularSolutionOn` removes term-by-term differentiation in `number_hasDerivAt` and `mass_conserved`.
 - **Regime-independent results**: `monodisperse_initial` holds unconditionally for all real `K`, `N₀` and `n : ℕ`; `absorbingKernel_eq` requires only `0 < R` for arbitrary real `D`; `number_hasDerivAt` and `mass_conserved` hold for any `RegularSolutionOn K c s` without requiring `K > 0`, Stokes–Einstein kinetics, or monodisperse initial data; `numberProfile_hasDerivAt`, `monodisperse_number`, `monodisperse_mass`, and `monodisperse_solves` hold for any `0 ≤ K`, `0 ≤ N₀`, `0 ≤ t` (with `monodisperse_unique` additionally requiring a locally regular solution `hreg` and monodisperse initial state `h₀`, and `meanSize_linear` requiring `0 ≤ K`, `0 < N₀`, `0 ≤ t`); and `stickingRate_bound` holds for any `0 < K` and `p ∈ Icc 0 1`.
 -/
 
@@ -326,65 +325,6 @@ theorem meanSize_linear {K N₀ t : ℝ} (hK : 0 ≤ K) (hN : 0 < N₀) (ht : 0 
   have hd : 0 < 1 + K * N₀ / 2 * t := by positivity
   field_simp
 
-structure ModelAssumptions extends Chemlib.Foundations.Premises.BoltzmannConstant where
-  temperature : ℝ
-  viscosity : ℝ
-  radius : ℝ
-  trap : ℝ
-  initialNumber : ℝ
-  sticking : ℝ
-  temperature_pos : 0 < temperature
-  viscosity_pos : 0 < viscosity
-  radius_pos : 0 < radius
-  trap_pos : 0 < trap
-  initialNumber_pos : 0 < initialNumber
-  sticking_mem : sticking ∈ Icc 0 1
-
-def ModelAssumptions.toPositiveTemperature (M : ModelAssumptions) :
-    Chemlib.Foundations.Premises.PositiveTemperature where
-  T := M.temperature
-  T_pos := M.temperature_pos
-
-theorem ModelAssumptions.toPositiveTemperature_T (M : ModelAssumptions) :
-    M.toPositiveTemperature.T = M.temperature := rfl
-
-theorem ModelAssumptions.kBT_pos (M : ModelAssumptions) :
-    0 < M.kB * M.toPositiveTemperature.T :=
-  mul_pos M.kB_pos M.toPositiveTemperature.T_pos
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let K := equalSphereKernel M.kB M.temperature M.viscosity M.radius M.trap
-    K = 8 * M.kB * M.temperature / (3 * M.viscosity) ∧
-      M.sticking * K ≤ K ∧ (M.sticking * K = K ↔ M.sticking = 1) ∧
-      numberProfile K M.initialNumber (halfTime K M.initialNumber) = M.initialNumber / 2 := by
-  dsimp only
-  have he := equalSphereKernel_eq (kB := M.kB) (T := M.temperature)
-    M.viscosity_pos M.radius_pos M.trap_pos
-  have hK : 0 < equalSphereKernel M.kB M.temperature M.viscosity M.radius M.trap := by
-    rw [he]
-    exact div_pos (mul_pos (mul_pos (by norm_num) M.kB_pos) M.temperature_pos)
-      (mul_pos (by norm_num) M.viscosity_pos)
-  have hs := stickingRate_bound hK M.sticking_mem
-  have ht : 0 < halfTime _ M.initialNumber := div_pos (by norm_num) (mul_pos hK M.initialNumber_pos)
-  exact ⟨he, hs.2.1, hs.2.2, (halfTime_characterization hK M.initialNumber_pos ht.le).2.mpr rfl⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    kB := 1
-    kB_pos := zero_lt_one
-    temperature := 1
-    temperature_pos := zero_lt_one
-    viscosity := 1
-    viscosity_pos := zero_lt_one
-    radius := 1
-    radius_pos := zero_lt_one
-    trap := 1
-    trap_pos := zero_lt_one
-    initialNumber := 1
-    initialNumber_pos := zero_lt_one
-    sticking := 1
-    sticking_mem := ⟨zero_le_one, le_rfl⟩ }⟩
 
 end FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation

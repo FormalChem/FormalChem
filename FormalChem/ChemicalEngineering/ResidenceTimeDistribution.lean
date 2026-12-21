@@ -29,18 +29,6 @@ def residenceMeasure (density : ℝ → ℝ) : Measure ℝ :=
 /-- The single-tank density on nonnegative elapsed times. -/
 def cstrDensity (τ t : ℝ) : ℝ := Real.exp (-t / τ) / τ
 
-/-- A unit initial inventory and the post-injection tracer material balance. -/
-structure ModelAssumptions where
-  volume : ℝ
-  flow : ℝ
-  volume_pos : 0 < volume
-  flow_pos : 0 < flow
-  concentration : ℝ → ℝ
-  slope : ℝ → ℝ
-  initial : volume * concentration 0 = 1
-  derivative : ∀ t ∈ Ici 0, HasDerivWithinAt concentration (slope t) (Ici 0) t
-  balance : ∀ t ∈ Ici 0, volume * slope t = -(flow * concentration t)
-
 /-- The integrating factor turns the material balance into conservation of
 weighted inventory. The measured exit flux therefore has exponential density. -/
 theorem cstr_from_balance {V v : ℝ} {C D : ℝ → ℝ} (hV : 0 < V) (hv : 0 < v)
@@ -245,23 +233,6 @@ theorem series_variance_tendsto {τ : ℝ} (hτ : 0 < τ) :
   apply (tendsto_const_div_atTop_nhds_zero_nat (τ ^ 2)).congr'
   filter_upwards [eventually_ge_atTop 1] with n hn using (series_variance hτ hn).symm
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∀ t ∈ Ici 0, M.flow * M.concentration t = cstrDensity (M.volume / M.flow) t) ∧
-      (∫ t, t ∂residenceMeasure (cstrDensity (M.volume / M.flow))) = M.volume / M.flow ∧
-      variance id (residenceMeasure (cstrDensity (M.volume / M.flow))) = (M.volume / M.flow) ^ 2 :=
-  ⟨fun _ ht => cstr_from_balance M.volume_pos M.flow_pos M.initial M.derivative M.balance ht,
-    cstr_mean (div_pos M.volume_pos M.flow_pos), cstr_variance (div_pos M.volume_pos M.flow_pos)⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨{ volume := 1, flow := 1
-            volume_pos := zero_lt_one, flow_pos := zero_lt_one
-            concentration := fun t => Real.exp (-t)
-            slope := fun t => -Real.exp (-t)
-            initial := by simp
-            derivative := ?_, balance := fun _ _ => by simp }⟩
-  intro t _
-  simpa using (hasDerivAt_id t).neg.exp.hasDerivWithinAt
 
 end FormalChem.ChemicalEngineering.ResidenceTimeDistribution

@@ -62,19 +62,6 @@ def centreOfMassRoot (Q ma mA : ℝ) : ℝ := -Q * (ma + mA) / mA
 reaction of released energy `Q` on a projectile-target pair can proceed. -/
 def physicalThreshold (Q ma mA : ℝ) : ℝ := max 0 (-Q * (1 + ma / mA))
 
-/-- Data for a non-relativistic two-body reaction on a stationary target. -/
-structure ModelAssumptions where
-  mInit : ℝ
-  mFinal : ℝ
-  c : ℝ
-  c_pos : 0 < c
-  ma : ℝ
-  ma_pos : 0 < ma
-  mA : ℝ
-  mA_pos : 0 < mA
-  v : ℝ
-  v_pos : 0 < v
-
 /-- The released energy in mass-difference form, obtained from the rest energies of the two
 channels. -/
 theorem releasedEnergy_eq_massDifference (mInit mFinal c : ℝ) :
@@ -181,42 +168,6 @@ theorem comKineticEnergy_pos {Tlab ma mA : ℝ} (hTlab : 0 < Tlab) (hma : 0 < ma
     0 < comKineticEnergy Tlab ma mA := by
   exact div_pos (mul_pos hTlab hmA) (add_pos hma hmA)
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < comKineticEnergy (kineticEnergy M.ma M.v) M.ma M.mA ∧
-      comKineticEnergy (kineticEnergy M.ma M.v) M.ma M.mA ≤ kineticEnergy M.ma M.v ∧
-      (0 < releasedEnergy M.mInit M.mFinal M.c ↔ M.mFinal < M.mInit) ∧
-      releasedEnergy M.mInit M.mFinal M.c = (M.mInit - M.mFinal) * M.c ^ 2 := by
-  have hT : 0 < kineticEnergy M.ma M.v :=
-    div_pos (mul_pos M.ma_pos (pow_pos M.v_pos 2)) (by norm_num)
-  exact ⟨comKineticEnergy_pos hT M.ma_pos M.mA_pos,
-    comKineticEnergy_le_lab hT.le M.ma_pos.le M.mA_pos,
-    releasedEnergy_pos_iff_exothermic M.c_pos.ne', releasedEnergy_eq_massDifference ..⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    mInit := 1
-    mFinal := 1
-    c := 1
-    c_pos := zero_lt_one
-    ma := 1
-    ma_pos := zero_lt_one
-    mA := 1
-    mA_pos := zero_lt_one
-    v := 1
-    v_pos := zero_lt_one }⟩
-
-theorem nonrelativistic_exothermic_witness :
-    ∃ M : ModelAssumptions, M.v < M.c ∧ M.ma ≠ M.mA ∧
-      0 < releasedEnergy M.mInit M.mFinal M.c ∧
-      comKineticEnergy (kineticEnergy M.ma M.v) M.ma M.mA < kineticEnergy M.ma M.v := by
-  let M : ModelAssumptions := {
-    mInit := 3, mFinal := 3 - 1 / 10000
-    c := 100, c_pos := by norm_num
-    ma := 1, ma_pos := zero_lt_one
-    mA := 2, mA_pos := by norm_num
-    v := 1, v_pos := zero_lt_one }
-  exact ⟨M, by norm_num [M, releasedEnergy, restEnergy, comKineticEnergy, kineticEnergy]⟩
 
 end FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold

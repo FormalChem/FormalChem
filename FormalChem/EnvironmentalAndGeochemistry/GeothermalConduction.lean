@@ -207,33 +207,6 @@ theorem basal_temperature_excess (hk : 0 < k) (hL : 0 ≤ L) (s : Steady u k H L
   rw [surface_flux_eq_basal_plus_production hL s]
   ring
 
-/-- A physical layer with its observed fields and local steady laws. -/
-structure ModelAssumptions where
-  conductivity : ℝ
-  production : ℝ
-  thickness : ℝ
-  fields : Fields
-  conductivity_pos : 0 < conductivity
-  thickness_pos : 0 < thickness
-  steady : Steady fields conductivity production thickness
-
-/-- A unit layer with positive heating and zero basal flux realizes the laws. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, profile 0 1 1 1, by norm_num, by norm_num,
-    profile_steady 0 1 1 1 (by norm_num)⟩⟩
-
-/-- Recover surface flux from measured endpoint temperatures in the model. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    m.fields.flux 0 =
-      m.conductivity * (m.fields.temperature m.thickness - m.fields.temperature 0) /
-        m.thickness + m.production * m.thickness / 2 ∧
-    m.fields.flux 0 = m.fields.flux m.thickness + m.production * m.thickness := by
-  obtain ⟨_, unique⟩ := endpoint_temperatures_unique m.conductivity_pos m.thickness_pos
-    (m.fields.temperature 0) (m.fields.temperature m.thickness) m.production
-  have eqFlux := (unique m.fields ⟨m.steady, rfl, rfl⟩).2.2 (left_mem_Icc.mpr m.thickness_pos.le)
-  exact ⟨by simpa [profile] using eqFlux,
-    surface_flux_eq_basal_plus_production m.thickness_pos.le m.steady⟩
-
 end
 
 end FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction

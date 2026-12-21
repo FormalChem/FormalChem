@@ -3,14 +3,14 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:QuantumChemistry:begin -->
-21 proved entries; 548 kernel-verified theorems in the `QuantumChemistry` namespace.
+21 proved entries; 547 kernel-verified theorems in the `QuantumChemistry` namespace.
 <!-- generated:domain-summary:QuantumChemistry:end -->
 
 <!-- generated:domain-table:QuantumChemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-HohenbergKohnAndHuckel` | `FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 0 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
-| `M4-W16-KramersDegeneracy` | `FormalChem/QuantumChemistry/KramersDegeneracy.lean` | 15 | 0 | Kramers degeneracy from time-reversal symmetry |
+| `M4-W16-KramersDegeneracy` | `FormalChem/QuantumChemistry/KramersDegeneracy.lean` | 14 | 0 | Kramers degeneracy from time-reversal symmetry |
 | `M5-W20-LowdinOrthogonalization` | `FormalChem/QuantumChemistry/LowdinOrthogonalization.lean` | 22 | 0 | Lowdin symmetric orthogonalization of nonorthogonal orbitals |
 | `M5-W21-SlaterCondonRules` | `FormalChem/QuantumChemistry/SlaterCondonRules.lean` | 17 | 0 | Slater-Condon rules for matrix elements between determinants |
 | `M5-W22-ClebschGordan` | `FormalChem/QuantumChemistry/ClebschGordan.lean` | 28 | 0 | Clebsch-Gordan series and addition of angular momenta |

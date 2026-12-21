@@ -260,42 +260,6 @@ theorem triangle_bounds_do_not_certify_three_dimensions :
   rw [hid, Matrix.rank_one, Fintype.card_fin] at hsub
   omega
 
-/-- Data supplied by an exact distance model and its experimental intervals. -/
-structure ModelAssumptions [Fintype ι] (D : Matrix ι ι ℝ) (B : Bounds ι) (o : ι) : Prop where
-  diagonal_zero : ∀ i, D i i = 0
-  nonnegative : ∀ i j, 0 ≤ D i j
-  positive_semidefinite : (anchoredGram D o).PosSemidef
-  rank_bound : (anchoredGram D o).rank ≤ 3
-  enclosed : ∀ i j, B.lower i j ≤ D i j ∧ D i j ≤ B.upper i j
-
-private theorem exact_configuration_model [Fintype ι] (p : ι → Point) (o : ι) :
-    ModelAssumptions (distances p) ⟨distances p, distances p⟩ o := by
-  constructor
-  · exact fun i => dist_self (p i)
-  · exact fun i j => dist_nonneg (x := p i) (y := p j)
-  · rw [anchoredGram_distances]; exact posSemidef_gram _ _
-  · rw [anchoredGram_distances]; exact gram_rank_le_three _
-  · exact fun _ _ => ⟨le_rfl, le_rfl⟩
-
-theorem modelAssumptions_bridge [Fintype ι] {D : Matrix ι ι ℝ} {B : Bounds ι} {o : ι}
-    (h : ModelAssumptions D B o) (pivots : List ι) :
-    ∃ p : ι → Point, distances p = D ∧ Compatible (smooth B pivots) p := by
-  obtain ⟨p, hp⟩ := (realizable_iff_gram D o h.diagonal_zero h.nonnegative).mpr
-    ⟨h.positive_semidefinite, h.rank_bound⟩
-  refine ⟨p, hp, (smooth_compatible_iff B p pivots).mpr ?_⟩
-  intro i j
-  change B.lower i j ≤ distances p i j ∧ distances p i j ≤ B.upper i j
-  rw [hp]
-  exact h.enclosed i j
-
 end FormalChem.ComputationalChemistry.DistanceGeometryEmbedding
 
 end
-
-namespace FormalChem.ComputationalChemistry.DistanceGeometryEmbedding
-
-theorem modelAssumptions_nonempty :
-    ∃ (D : Matrix Unit Unit ℝ) (B : Bounds Unit), Nonempty (ModelAssumptions D B ()) :=
-  ⟨_, _, ⟨exact_configuration_model (fun _ : Unit => (0 : Point)) ()⟩⟩
-
-end FormalChem.ComputationalChemistry.DistanceGeometryEmbedding

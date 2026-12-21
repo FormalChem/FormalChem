@@ -178,16 +178,6 @@ theorem enrichment_strict_iff (i : ι) (y : ℝ≥0) :
 
 end Enrichment
 
-/-- A unit of growth consumes a fixed, strictly positive amount of each resource. -/
-structure ModelAssumptions (ι : Type*) where
-  supply : ι → ℝ≥0
-  quota : ι → ℝ≥0
-  quota_pos : ∀ i, 0 < quota i
-
-omit [Fintype ι] [Nonempty ι] in
-private theorem assumptions_inhabited : Nonempty (ModelAssumptions ι) :=
-  ⟨⟨fun _ => 1, fun _ => 1, fun _ => zero_lt_one⟩⟩
-
 /-- Feasible outputs from the resource budgets, before solving any inequalities. -/
 def budgetGrowth (q s : ι → ℝ≥0) : ℝ≥0 :=
   sSup {g | ∀ i, g * q i ≤ s i}
@@ -213,18 +203,6 @@ theorem budget_growth_scales (q : ι → ℝ≥0) (hq : ∀ i, 0 < q i) (c : ℝ
     simpa only [mul_div_assoc] using mul_le_mul_of_nonneg_left (hi j) (zero_le : 0 ≤ c)
   simp only [budget_eq_growth _ q hq, growth_at _ _ scaled, he, mul_div_assoc]
 
-/-- All budgets hold at the optimum and at least one is exhausted exactly. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
-    (∀ j, budgetGrowth M.quota M.supply * M.quota j ≤ M.supply j) ∧
-      ∃ i, budgetGrowth M.quota M.supply * M.quota i = M.supply i := by
-  rw [budget_eq_growth _ _ M.quota_pos]
-  obtain ⟨i, _, he⟩ := exists_limiting_resource (fun j x => x / M.quota j) M.supply
-  exact ⟨fun j => (le_div_iff₀ (M.quota_pos j)).mp (growth_feasible _ _ j),
-    i, (eq_div_iff (M.quota_pos i).ne').mp he⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) :=
-  assumptions_inhabited
 
 end FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum

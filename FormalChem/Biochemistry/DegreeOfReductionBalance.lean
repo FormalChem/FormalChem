@@ -238,45 +238,6 @@ theorem maximum_product_yield (j : I) (hs : 0 ≤ gamma s)
     exact le_min ((Finset.single_le_sum (fun i _ => hn i) (Finset.mem_univ j)).trans hc)
       (biomass_yield_le hv j hg hx)
 
-/-- Measured flows at unit substrate uptake and the sign conditions for growth. -/
-structure ModelAssumptions (I : Type*) [Fintype I] where
-  substrate : Organic
-  products : I → Organic
-  biomass : I
-  yields : I → ℝ
-  co2 : ℝ
-  water : ℝ
-  oxygen : ℝ
-  ammonia : ℝ
-  balance : GrowthBalance substrate products 1 yields co2 water oxygen ammonia
-  yields_nonneg : ∀ i, 0 ≤ yields i
-  co2_nonneg : 0 ≤ co2
-  oxygen_pos : 0 < oxygen
-  degrees_nonneg : ∀ i, 0 ≤ gamma (products i)
-  biomass_degree_pos : 0 < gamma (products biomass)
-
-theorem modelAssumptions_bridge (M : ModelAssumptions I) :
-    M.co2 / M.oxygen =
-        4 * (1 - ∑ i, M.yields i) / (gamma M.substrate - ∑ i, M.yields i * gamma (M.products i)) ∧
-      M.yields M.biomass ≤ min 1 (gamma M.substrate / gamma (M.products M.biomass)) := by
-  have hf : Feasible M.substrate M.products M.yields :=
-    ⟨M.yields_nonneg, M.co2, M.water, M.oxygen, M.ammonia, M.co2_nonneg, M.oxygen_pos.le, M.balance⟩
-  have hc := (feasible_yields_iff.mp hf).2.1
-  exact ⟨by simpa using respiratory_quotient M.balance M.oxygen_pos,
-    le_min ((Finset.single_le_sum (fun i _ => M.yields_nonneg i) (Finset.mem_univ M.biomass)).trans hc)
-      (biomass_yield_le hf M.biomass M.degrees_nonneg M.biomass_degree_pos)⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) := by
-  let carbohydrate : Organic := ![2, 1, 0]
-  have degree_pos : 0 < gamma carbohydrate := by
-    norm_num [neutral_degree_per_carbon, carbohydrate]
-  refine ⟨⟨carbohydrate, fun _ => carbohydrate, (), fun _ => 1 / 2,
-    1 / 2, 1 / 2, 1 / 2, 0, ?_, fun _ => by norm_num, by norm_num, by norm_num,
-    fun _ => degree_pos.le, degree_pos⟩⟩
-  funext j
-  fin_cases j <;>
-    norm_num [GrowthBalance, organicNet, inorganicNet, organicColumn, formula, carbohydrate]
 
 end FormalChem.Biochemistry.DegreeOfReductionBalance

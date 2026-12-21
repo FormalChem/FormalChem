@@ -3,18 +3,18 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:SurfaceAndCatalysis:begin -->
-11 proved entries; 187 kernel-verified theorems in the `SurfaceAndCatalysis` namespace.
+11 proved entries; 180 kernel-verified theorems in the `SurfaceAndCatalysis` namespace.
 <!-- generated:domain-summary:SurfaceAndCatalysis:end -->
 
 <!-- generated:domain-table:SurfaceAndCatalysis:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M4-W8-AdsorptionRelaxation` | `FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean` | 15 | 0 | Adsorption-desorption relaxation kinetics |
-| `M4-W8-AdsorptionVanHoff` | `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` | 18 | 0 | van 't Hoff temperature dependence of adsorption equilibrium |
+| `M4-W8-AdsorptionVanHoff` | `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` | 15 | 0 | van 't Hoff temperature dependence of adsorption equilibrium |
 | `M4-W8-Deactivation` | `FormalChem/SurfaceAndCatalysis/Deactivation.lean` | 17 | 0 | First-order catalyst deactivation and time on stream |
 | `M4-W10-LangmuirHinshelwood` | `FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean` | 16 | 0 | Langmuir-Hinshelwood bimolecular surface kinetics |
-| `M4-W8-SiteBlocking` | `FormalChem/SurfaceAndCatalysis/SiteBlocking.lean` | 17 | 0 | Site blocking by poisons and promoters |
-| `M4-W15-DissociativeAdsorption` | `FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean` | 16 | 0 | Dissociative Langmuir adsorption of diatomic molecules |
+| `M4-W8-SiteBlocking` | `FormalChem/SurfaceAndCatalysis/SiteBlocking.lean` | 15 | 0 | Site blocking by poisons and promoters |
+| `M4-W15-DissociativeAdsorption` | `FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean` | 14 | 0 | Dissociative Langmuir adsorption of diatomic molecules |
 | `M4-W16-BETIsotherm` | `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean` | 17 | 0 | BET multilayer adsorption and monolayer capacity |
 | `M5-W21-BellEvansPolanyi` | `FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean` | 23 | 0 | Bell-Evans-Polanyi linear free-energy relation |
 | `M5-W23-SurfaceDiffusion` | `FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean` | 19 | 0 | Surface diffusion as a random walk |

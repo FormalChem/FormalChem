@@ -170,30 +170,6 @@ theorem rankOne_solve (b : m → K) (hA : A.det ≠ 0) (hd : 1 + v ⬝ᵥ (A⁻�
   ext i
   simp [dotProduct_mulVec, div_eq_mul_inv, mul_comm, mul_assoc]
 
-/-- Data required for a nonsingular rank-one update. -/
-structure ModelAssumptions (A : Matrix m m K) (u v : m → K) : Prop where
-  base_det_ne : A.det ≠ 0
-  denominator_ne : 1 + v ⬝ᵥ (A⁻¹ *ᵥ u) ≠ 0
-
-private theorem identity_model :
-    ModelAssumptions (1 : Matrix Unit Unit ℚ) (fun _ => 1) (fun _ => 1) :=
-  ⟨by simp, by norm_num [dotProduct]⟩
-
-/-- Under the model assumptions the determinant and inverse formulas hold together. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions A u v) :
-    (A + vecMulVec u v).det = A.det * (1 + v ⬝ᵥ (A⁻¹ *ᵥ u)) ∧
-    (A + vecMulVec u v)⁻¹ =
-      A⁻¹ - (1 + v ⬝ᵥ (A⁻¹ *ᵥ u))⁻¹ • vecMulVec (A⁻¹ *ᵥ u) (v ᵥ* A⁻¹) :=
-  ⟨det_rankOne_update A u v h.base_det_ne, sherman_morrison A u v h.base_det_ne h.denominator_ne⟩
-
 end RankOne
-
-end FormalChem.Foundations.MatrixInversionUpdate
-
-namespace FormalChem.Foundations.MatrixInversionUpdate
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (1 : Matrix Unit Unit ℚ) (fun _ => 1) (fun _ => 1)) :=
-  ⟨identity_model⟩
 
 end FormalChem.Foundations.MatrixInversionUpdate

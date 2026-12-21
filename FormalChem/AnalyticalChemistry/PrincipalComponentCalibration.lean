@@ -388,15 +388,6 @@ theorem calibration_dimensions (m n : ℕ) :
   exact ⟨by rw [sub_pos]; norm_cast, unit_iff n, by simp,
     fun h => (Nat.lt_irrefl 0) ((unit_iff 0).mp h)⟩
 
-/-- Fixed centered spectral data with a defined sample covariance and a first loading. -/
-structure ModelAssumptions where
-  observations : ℕ
-  channels : ℕ
-  data : Matrix (Fin observations) (Fin channels) ℝ
-  enoughRows : 1 < observations
-  hasChannels : 0 < channels
-  centered : ∀ j, ∑ a, data a j = 0
-
 /-- Sample covariance of a column-centered data matrix with at least two observations. -/
 def sampleCovariance (A : Matrix (Fin m) (Fin n) ℝ) :=
   ((m : ℝ) - 1)⁻¹ • (Aᵀ * A)
@@ -429,22 +420,6 @@ theorem sample_variance_maximised (A : Matrix (Fin m) (Fin (n+1)) ℝ) (hm : 1 <
   exact ⟨score_centered A centered 0,
     div_le_div_of_nonneg_right hub ((calibration_dimensions m n).1.mpr hm).le,
     congrArg (fun z => z / ((m : ℝ) - 1)) he⟩
-
-theorem modelAssumptions_satisfiable : Nonempty ModelAssumptions := by
-  refine ⟨⟨2, 1, fun a _ => if a = 0 then 1 else -1, by decide, by decide, ?_⟩⟩
-  intro j
-  simp [Fin.sum_univ_two]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < (M.observations : ℝ) - 1 ∧
-    (∃ v : VectorSpace M.channels, ‖v‖ = 1) ∧
-    (∀ i, ∑ a, score M.data.toEuclideanLin i a = 0) ∧
-    (sampleCovariance M.data).trace =
-      (∑ i : Fin M.channels, eigenvalue M.data.toEuclideanLin i) / ((M.observations : ℝ) - 1) := by
-  have hd := calibration_dimensions M.observations M.channels
-  refine ⟨hd.1.mpr M.enoughRows, hd.2.1.mpr M.hasChannels, score_centered M.data M.centered, ?_⟩
-  rw [sampleCovariance, Matrix.trace_smul, scatter_trace_eq_sum, smul_eq_mul, mul_comm,
-    div_eq_mul_inv]
 
 end
 

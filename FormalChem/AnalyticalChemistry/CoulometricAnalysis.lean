@@ -15,7 +15,7 @@ current in the same direction can give positive bias.
 Reference: Bard and Faulkner, Electrochemical Methods: Fundamentals and
 Applications, 2nd ed. (2001), Ch. 1.
 
-## ModelAssumptions
+## Physical scope
 
 - **Dimensions and positivity**: The electron count `z` is dimensionless. The ideal run
   assumes positive `z`, Faraday constant `F` (C·mol⁻¹) and initial amount `n` (mol).
@@ -30,8 +30,7 @@ Applications, 2nd ed. (2001), Ch. 1.
 - **Failure modes**: Residual analyte reduces the charge by `z F n(T)`. A positive
   net background charge raises the inferred amount by that charge divided by `z F`.
   A zero rate leaves the initial amount unchanged.
-- **Prerequisite structure**: `ModelAssumptions` has seven local fields and no parent.
-  The kinetic results use `FirstOrderRateLaws.IsSolution` and the current balance.
+- The kinetic results use `FirstOrderRateLaws.IsSolution` and the current balance.
   The reaction extent formula uses `FaradayLaws.ModelAssumptions`.
 -/
 
@@ -209,36 +208,6 @@ theorem positive_background_bias (hz : 0 < z) (hF : 0 < F) (hT : 0 < T)
   apply sub_pos.mp
   rw [amount_bias_eq_background hz hF ha hbi hfar]
   exact div_pos (intervalIntegral.integral_pos hT hb hnonneg hpos) (by positivity)
-
-/-- In an exhaustive ideal run the analyte accounts for the full amount, and
-the integrated contribution of charging and side reactions vanishes. -/
-structure ModelAssumptions (z : ℕ) (F n T : ℝ) (analyte background : ℝ → ℝ) : Prop where
-  electrons_pos : 0 < z
-  faraday_pos : 0 < F
-  amount_pos : 0 < n
-  analyte_integrable : IntervalIntegrable analyte volume 0 T
-  background_integrable : IntervalIntegrable background volume 0 T
-  exhaustive : charge analyte T = faradayCharge z F n
-  background_zero : charge background T = 0
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 1 1 1 (fun _ => 1) (fun _ => 0)) := by
-  refine ⟨⟨by decide, zero_lt_one, zero_lt_one, intervalIntegrable_const,
-    intervalIntegrable_const, ?_, ?_⟩⟩ <;> simp [charge_constant, faradayCharge]
-
-theorem modelAssumptions_bridge (h : ModelAssumptions z F n T analyte background) :
-    let measured := charge (fun t => analyte t + background t) T
-    currentEfficiency (charge analyte T) measured = 1 ∧ apparentAmount z F measured = n ∧
-      apparentElectronNumber F n measured = z := by
-  dsimp only
-  rw [charge_add h.analyte_integrable h.background_integrable, h.background_zero, add_zero,
-    h.exhaustive]
-  have hQ : 0 < faradayCharge z F n :=
-    mul_pos (mul_pos (Nat.cast_pos.mpr h.electrons_pos) h.faraday_pos) h.amount_pos
-  refine ⟨(currentEfficiency_eq_one_iff hQ).2 rfl,
-    (faraday_amount_iff h.electrons_pos h.faraday_pos).2 rfl, ?_⟩
-  apply (div_eq_iff (mul_pos h.faraday_pos h.amount_pos).ne').2
-  exact mul_assoc _ _ _
 
 end
 

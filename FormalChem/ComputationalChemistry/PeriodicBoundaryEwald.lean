@@ -11,7 +11,7 @@ inverse length divided by √π. Thus twice the integral of exp(-π r² t²) is 
 Using ordered pairs absorbs this factor of two into the pair-counting factor 1/2.
 The reciprocal boundary condition omits the uniform mode (conducting exterior).
 
-## ModelAssumptions
+## Physical scope
 
 Neutrality gives a finite zero-mode limit and makes the total energy independent
 of the positive Ewald parameter. A nonzero charge makes the sum of squared charges
@@ -475,44 +475,5 @@ theorem total_energy_alpha_invariant (q : ι → ℝ) (p : ι → Point) (hq : �
       not_false_eq_true, zero_pow, zero_mul, add_zero, totalEnergy]
   rw [← h a, ← h b]
   simp_rw [pair_shift ha hb]
-
-structure ModelAssumptions (q : ι → ℝ) (p : ι → Point) : Prop where
-  neutral : ∑ i, q i = 0
-  charged : ∃ i, q i ≠ 0
-  separated : ∀ i j, i ≠ j → ∀ n, radiusSq (p i - p j) n ≠ 0
-
-/-- A dipole with unit opposite charges, separated by half an edge. -/
-theorem model_exists : ∃ (q : Fin 2 → ℝ) (p : Fin 2 → Point), ModelAssumptions q p := by
-  let q : Fin 2 → ℝ := ![1, -1]
-  let p (i : Fin 2) : Point := ![(i:ℕ)/2, 0, 0]
-  refine ⟨q,p, ⟨by norm_num [q, Fin.sum_univ_two], ⟨0, by norm_num [q]⟩, ?_⟩⟩
-  intro i j hij n hz
-  have h : ((i:ℕ):ℝ)/2 - ((j:ℕ):ℝ)/2 + (n.1:ℝ) = 0 := by
-    simp [radiusSq, p] at hz
-    nlinarith [sq_nonneg (n.2.1:ℝ), sq_nonneg (n.2.2:ℝ)]
-  have h' : ((i:ℕ):ℤ) - ((j:ℕ):ℤ) + 2*n.1 = 0 := by
-    exact_mod_cast (show ((i:ℕ):ℝ) - ((j:ℕ):ℝ) + 2*(n.1:ℝ) = 0 by linarith)
-  omega
-
-theorem modelAssumptions_bridge {q : ι → ℝ} {p : ι → Point} (M : ModelAssumptions q p)
-    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    (∀ i j, Summable (fun n => ‖realTerm (p i-p j) n a‖) ∧
-      Summable (fun k => ‖reciprocalTerm (p i-p j) k a‖)) ∧
-    (∀ i j, i ≠ j → ∀ n, let d := radiusSq (p i - p j) n
-      0 < d ∧ (∫ t in (0:ℝ)..a, exp (-(π*d)*t^2)) + realTerm (p i-p j) n a = 1/(2*√d)) ∧
-    (∃ L, Tendsto (uniformEnergy q) (𝓝[>] (0:ℝ)) (𝓝 L)) ∧
-    totalEnergy q p a = totalEnergy q p b ∧
-    0 < ∑ i, q i ^ 2 ∧ -a * (∑ i, q i ^ 2) < 0 := by
-  obtain ⟨i, hi⟩ := M.charged
-  have hsq : 0 < ∑ j, q j ^ 2 :=
-    Finset.sum_pos' (fun j _ => sq_nonneg (q j)) ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero hi⟩
-  refine ⟨fun i j => ⟨real_space_abs_summable ha (p i-p j), reciprocal_space_abs_summable ha (p i-p j)⟩,
-    ?_, (neutrality_iff_finite_zero_mode q).2 M.neutral, total_energy_alpha_invariant q p M.neutral ha hb,
-    hsq, mul_neg_of_neg_of_pos (neg_lt_zero.mpr ha) hsq⟩
-  intro i j hij n
-  have hd := lt_of_le_of_ne (radius_nonneg (p i-p j) n) (M.separated i j hij n).symm
-  refine ⟨hd, ?_⟩
-  simpa only [realTerm, ite_eq_right hd.ne', Real.sq_sqrt hd.le] using
-    coulomb_split (Real.sqrt_pos.mpr hd) a
 
 end FormalChem.ComputationalChemistry.PeriodicBoundaryEwald

@@ -177,30 +177,6 @@ theorem meanLifetime_eq_reciprocal (h : FirstOrderLoss J amount) (h₀ : 0 < amo
       field_simp
     _ = _ := by rw [integral_exp_mul_Ioi (neg_lt_zero.mpr hj)]; simp
 
-/-- A single band under steady illumination, with one isolated parent species. -/
-structure ModelAssumptions (a b s q : ℝ) (flux events amount : ℝ → ℝ) : Prop where
-  spectral : BandBalance a b (fun _ => s) (fun _ => q) flux events
-  crossSection_nonneg : 0 ≤ s
-  yield_fraction : q ∈ Icc 0 1
-  flux_nonneg : ∀ w ∈ Icc a b, 0 ≤ flux w
-  kinetics : FirstOrderLoss (bandFrequency events a b) amount
-  initially_present : 0 < amount 0
-
-theorem modelAssumptions_bridge {s q : ℝ} (m : ModelAssumptions a b s q flux events amount) :
-    let rate := bandFrequency events a b
-    rate = (s * q) * (∫ w in a..b, flux w) ∧ 0 ≤ rate ∧
-      rate ≤ s * (∫ w in a..b, flux w) ∧
-      (∀ t, 0 ≤ t → amount t = amount 0 * Real.exp (-rate * t)) ∧
-      (0 < rate → (∫ t : ℝ in Ioi 0, amount t / amount 0) = 1 / rate) := by
-  have hflux := intervalIntegral.integral_nonneg (μ := volume) m.spectral.ordered m.flux_nonneg
-  refine ⟨frequency_constant_band m.spectral, frequency_nonneg m.spectral
-    (fun _ _ => m.crossSection_nonneg) (fun _ _ => m.yield_fraction.1) m.flux_nonneg, ?_,
-    fun _ ht => concentration_eq_exponential m.kinetics ht,
-    meanLifetime_eq_reciprocal m.kinetics m.initially_present⟩
-  rw [frequency_constant_band m.spectral]
-  exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right m.crossSection_nonneg m.yield_fraction.2)
-    hflux
-
 section Chapman
 
 open Filter
@@ -346,14 +322,5 @@ theorem chapmanProduction_eq_peak_iff (z : ℝ) (hq : 0 < q) (hF : 0 < F0)
 end Chapman
 
 end
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 2 1 1 (fun _ => 0) (fun _ => 0) (fun _ => 1)) := by
-  refine ⟨⟨⟨by norm_num, continuousOn_const, ?_, intervalIntegrable_const⟩, zero_le_one,
-    ⟨zero_le_one, le_rfl⟩, fun _ _ => le_rfl, ⟨continuousOn_const, ?_⟩, zero_lt_one⟩⟩
-  · intro w _
-    exact ⟨0, by simp, by simpa using hasDerivAt_const w (0 : ℝ)⟩
-  · intro t _
-    simpa [bandFrequency] using hasDerivAt_const t (1 : ℝ)
 
 end FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate

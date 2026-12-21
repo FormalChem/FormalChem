@@ -16,19 +16,6 @@ noncomputable section
 open Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 open scoped BigOperators
 
-/-- Occupied and vacant fractions of one class at equilibrium. -/
-structure ModelAssumptions where
-  capacity : ℝ
-  kd : ℝ
-  free : ℝ
-  occupied : ℝ
-  vacant : ℝ
-  capacity_pos : 0 < capacity
-  kd_pos : 0 < kd
-  free_pos : 0 < free
-  conserved : occupied + vacant = 1
-  balanced : free * vacant = kd * occupied
-
 /-- Amount bound in a class with dissociation constant k and total capacity c. -/
 def bound (c k f : ℝ) : ℝ := c * f / (k + f)
 
@@ -61,13 +48,6 @@ theorem scatchard_secant_slope {c k f g : ℝ} (hk : 0 < k) (hf : 0 < f) (hg : 0
 theorem scatchard_intercepts {c k : ℝ} (hk : 0 < k) :
     (c - 0) / k = c * (1 / k) ∧ ∀ b : ℝ, (c - b) / k = 0 ↔ b = c := by
   exact ⟨by ring, fun b => by simp [div_eq_zero_iff, hk.ne', sub_eq_zero, eq_comm]⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    0 < m.capacity * m.occupied ∧ m.capacity * m.occupied < m.capacity ∧
-    m.capacity * m.occupied / m.free = (m.capacity - m.capacity * m.occupied) / m.kd := by
-  rw [isotherm_of_site_balance m.kd_pos m.free_pos m.conserved m.balanced]
-  exact ⟨(bound_range m.capacity_pos m.kd_pos m.free_pos).1,
-    (bound_range m.capacity_pos m.kd_pos m.free_pos).2, scatchard_line m.kd_pos m.free_pos⟩
 
 variable {n : ℕ}
 
@@ -294,9 +274,5 @@ theorem paired_ols_slope_bias {c k : ℝ} (hk : 0 < k) {f e : Fin n → ℝ} (hf
     ⟨j, Finset.mem_univ _, mul_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero he)) (factor j)⟩
 
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨⟨1, 1, 1, 1 / 2, 1 / 2, zero_lt_one, zero_lt_one,
-    zero_lt_one, by norm_num, rfl⟩⟩
 
 end FormalChem.Biochemistry.ScatchardAnalysis

@@ -750,27 +750,6 @@ theorem eri_horizontal_recurrences (a : Fin 4 → ℝ) (ha : ∀ j, 0 < a j) (A 
   refine ⟨first N, ?_⟩
   rw [second, commute, first, first, ← commute]; ring
 
-/-- Four primitive exponents and their centres in Cartesian three-space. -/
-structure ModelAssumptions where
-  exponent : Fin 4 → ℝ
-  positive : ∀ j, 0 < exponent j
-  center : Fin 4 → Point
-
-instance : Inhabited ModelAssumptions :=
-  ⟨⟨fun _ => 1, fun _ => zero_lt_one, fun j i => (j.val : ℝ) + (i.val : ℝ)⟩⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) (N : Fin 4 → Fin 3 → ℕ) :
-    Integrable (fun z : Point × Point =>
-      (cartesian (N 0) (M.exponent 0) (M.center 0) z.1 * cartesian (N 1) (M.exponent 1) (M.center 1) z.1) *
-      (cartesian (N 2) (M.exponent 2) (M.center 2) z.2 * cartesian (N 3) (M.exponent 3) (M.center 3) z.2) *
-      coulomb z.1 z.2) ∧
-    eriComponent M.exponent M.center N = angularDerivative (indexList N)
-      (fun u => sourceFactor M.exponent u * eriBase M.exponent (shiftedCenter M.exponent M.center u)) 0 := by
-  refine ⟨?_, cartesian_eri M.exponent M.positive M.center N⟩
-  simpa [Fin.prod_univ_four, electron, mul_assoc] using (eri_shell M.exponent M.positive M.center N).1
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨default⟩
-
 /- The recursion defining angularDerivative has one level per list entry. For any proposed
 uniform bound c, a shell with c+1 quanta in one Cartesian direction exceeds it. -/
 private theorem unbounded_angular_ladder (c : ℕ) :

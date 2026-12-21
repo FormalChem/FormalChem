@@ -201,31 +201,6 @@ theorem zeroSurfaceEnergy_boundary {E : ℝ} (hE : 0 < E) :
     simp [totalEnergy, releasedEnergy_eq, (totalEnergy_hasDerivAt E 0 0 a).deriv,
       energyReleaseRate_eq]
 
-/-- Physical interior for an open crack under nonzero tensile load. -/
-structure ModelAssumptions (E surface stress a : ℝ) : Prop where
-  modulus_pos : 0 < E
-  surface_pos : 0 < surface
-  stress_pos : 0 < stress
-  halfLength_pos : 0 < a
-
-private theorem unit_model : ModelAssumptions 1 1 1 1 :=
-  ⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩
-
-theorem modelAssumptions_bridge {E surface stress a : ℝ} (h : ModelAssumptions E surface stress a) :
-    0 < criticalStress E surface a ∧
-      (deriv (totalEnergy E surface stress) a = 0 ↔ stress = criticalStress E surface a) ∧
-      (deriv (totalEnergy E surface stress) a < 0 ↔ criticalStress E surface a < stress) ∧
-      StrictAntiOn (totalEnergy E surface stress) (Ici (2 * E * surface / (Real.pi * stress ^ 2))) := by
-  obtain ⟨hE, hg, hs, ha⟩ := h
-  refine ⟨?_, ?_, ?_, totalEnergy_strictAntiOn_beyond_criticalLength hE hs.ne' surface⟩
-  · rw [criticalStress_eq hE surface ha]
-    positivity
-  · simpa [abs_of_pos hs] using stationary_iff_criticalStress hE hg.le ha stress
-  · simpa [abs_of_pos hs] using favourable_iff_above_criticalStress hE hg.le ha stress
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1) :=
-  ⟨unit_model⟩
 
 end FormalChem.MaterialsAndSolidState.GriffithFracture

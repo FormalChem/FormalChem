@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 /-!
 # Variational and diffusion quantum Monte Carlo
 
-## ModelAssumptions
+## Physical scope
 
 A real symmetric finite configuration Hamiltonian models a discretized electronic Hamiltonian.
 Walkers sample the normalized squared amplitudes. Unbiasedness of their mean only needs correct
@@ -392,54 +392,5 @@ theorem fixedNode_strict {H : Matrix ι ι ℝ} (hH : H.IsHermitian) {N : Set ι
   refine lt_of_le_of_ne (fixedNode_upper_bound hH hfree) fun h => ?_
   obtain ⟨ψ, hψ, he⟩ := (fixedNode_eq_iff hH hfree).1 h.symm
   exact hexcl ψ hψ he
-
-structure ModelAssumptions (ι : Type*) [Fintype ι] [DecidableEq ι] where
-  H : Matrix ι ι ℝ
-  symmetric : H.IsHermitian
-  trial : State ι
-  nonzero : trial ≠ 0
-  compatible : nodeCompatible H trial
-
-/-- Fixed-node propagation pins precisely the zeros of the guiding trial state. -/
-def ModelAssumptions.nodes (M : ModelAssumptions ι) : Set ι := {x | M.trial x = 0}
-
-omit [Nonempty ι] in
-private theorem freeSite (M : ModelAssumptions ι) : ∃ i, i ∉ M.nodes := by
-  by_contra! h
-  exact M.nonzero (PiLp.ext h)
-
-/-- A diagonal three-site model has a genuine trial node at site 0 and samples energies
-0 and 2 with equal weights on sites 1 and 2. -/
-theorem model_exists : ∃ M : ModelAssumptions (Fin 3),
-    variance M.H M.trial = 1 ∧ M.nodes = {0} := by
-  let H : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 0, 2]
-  let ψ : State (Fin 3) := WithLp.toLp 2 ![0, 1, 1]
-  have hψ (i : Fin 3) : ψ i = (![0, 1, 1] : Fin 3 → ℝ) i := rfl
-  have ha (i : Fin 3) : (H.toEuclideanLin ψ) i = (![0, 0, 2] : Fin 3 → ℝ) i := by
-    change (Matrix.diagonal (![1, 0, 2] : Fin 3 → ℝ)).mulVec ![0, 1, 1] i = _
-    fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_succ, Matrix.diagonal_apply]
-  have hn : ‖ψ‖ ^ 2 = 2 := by rw [EuclideanSpace.real_norm_sq_eq]; norm_num [hψ, Fin.sum_univ_succ]
-  let M : ModelAssumptions (Fin 3) := ⟨H, Matrix.isHermitian_diagonal _, ψ,
-    fun h => by simp [h] at hn, fun x hx => by
-      rw [ha]; rw [hψ] at hx; fin_cases x <;> norm_num at *⟩
-  refine ⟨M, ?_, ?_⟩
-  · have hr : rayleigh H ψ = 1 := by
-      rw [← localEnergy_unbiased]
-      norm_num [Fin.sum_univ_succ, bornWeight, localEnergy, ha, hψ, hn]
-    change variance H ψ = 1
-    norm_num [variance, Fin.sum_univ_succ, bornWeight, localEnergy, ha, hψ, hn, hr]
-  · ext i
-    change (ψ i = 0) ↔ i ∈ ({0} : Set (Fin 3))
-    rw [hψ]
-    fin_cases i <;> norm_num
-
-theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
-    (∑ x, bornWeight M.trial x * localEnergy M.H M.trial x = rayleigh M.H M.trial) ∧
-    (variance M.H M.trial = 0 ↔ ∃ E : ℝ, M.H.toEuclideanLin M.trial = E • M.trial) ∧
-    (∀ Eref, Tendsto (fun τ => Real.exp ((groundEnergy M.symmetric - Eref) * τ) •
-      imaginaryTime M.symmetric M.trial Eref τ) atTop (𝓝 (groundProjection M.symmetric M.trial))) ∧
-    groundEnergy M.symmetric ≤ fixedNodeEnergy M.H M.nodes :=
-  ⟨localEnergy_unbiased _ _, zeroVariance_iff_eigenstate M.nonzero M.compatible,
-    imaginaryTime_tendsto_ground _ _, fixedNode_upper_bound _ (freeSite M)⟩
 
 end FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo
