@@ -4071,6 +4071,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
 - id: M4-W16-BisubstrateKinetics
   title: Bisubstrate kinetics and mechanism discrimination
