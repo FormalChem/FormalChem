@@ -19,13 +19,12 @@ comparison concerns activation and ohmic losses in the kinetic law, with no
 limiting current imposed. A stationarity condition in current requires current
 to be a free variable in a neighborhood of the operating point.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Inherited from `Kinetics`: exchange current density `i0` (`A·m⁻²`, `i0_pos : 0 < i0`), anodic transfer coefficient `alpha` (dimensionless, `alpha_pos : 0 < alpha`, `alpha_lt_one : alpha < 1`), and inverse thermal voltage `f = n * F / (R * T)` (`V⁻¹`, `f_pos : 0 < f`). Local fields: electrolyte slab thickness `length` (`m`, `length_pos : 0 < length`), uniform electrolyte conductivity `conductivity` (`S·m⁻¹`, `conductivity_pos : 0 < conductivity`), and Nernst potential scale `nernstScale` (`V`, `nernstScale_pos : 0 < nernstScale`).
+- **Dimensions and positivity**: `Kinetics` specifies the exchange current density `i0` (`A·m⁻²`, `i0_pos : 0 < i0`), anodic transfer coefficient `alpha` (dimensionless, `alpha_pos : 0 < alpha`, `alpha_lt_one : alpha < 1`), and inverse thermal voltage `f = n * F / (R * T)` (`V⁻¹`, `f_pos : 0 < f`). The slab laws take positive thickness `length` (m) and conductivity `conductivity` (S·m⁻¹) as arguments. The Nernst potential scale `scale` is measured in volts.
 - **Model choices**: Lumped one-dimensional electrode/electrolyte slab combining reversible two-branch Butler–Volmer kinetics inverted globally for activation overpotential (`activation`), Nernstian local equilibrium for a single oxidation-product activity with other activities fixed (`equilibrium`, `concentration_drop_eq_log_ratio`), and uniform-conductivity linear Ohm's law (`ohmic_drop_linear`), telescoping into additive half-cell and full-cell overpotential decompositions (`voltage_decomposition`, `driven_cell_voltage_decomposition`). Mass-transport limiting currents, concentration-dependent conductivity, double-layer charging, and current-dependent kinetic parameters are excluded.
-- **Validity window**: Activation inversion (`activation`, `activation_inverse`, `activation_nonneg_iff`) holds for all signed currents `i ∈ ℝ` (dimensionless drive `i / i0` and resistance ratio `R * i0 * f` with `R = length / conductivity`). As `i → 0⁺`, the activation secant resistance `activation K i / i` (while `activation K i → 0`) approaches the linear charge-transfer resistance `(i0 * f)⁻¹` (`low_current_activation_slope`), dominating ohmic loss if `R < (i0 * f)⁻¹` (`low_current_activation_dominates`) and dominated by ohmic loss if `(i0 * f)⁻¹ < R` (`low_current_ohmic_dominates`); as `i → +∞`, activation follows the logarithmic Tafel asymptote (`high_current_tafel_limit`), so any positive ohmic resistance eventually dominates (`high_current_activation_to_ohmic_ratio`, `high_current_ohmic_dominates`, `modelAssumptions_bridge`).
-- **Failure modes**: Violating `Kinetics` positivity or `0 < alpha < 1` breaks strict monotonicity and surjectivity of the Butler–Volmer law, invalidating `activation` and all asymptotic bounds; violating `length_pos` or `conductivity_pos` (`length ≤ 0` or `conductivity ≤ 0`) breaks `ohmic_drop_linear`, `voltage_decomposition`, and `modelAssumptions_bridge` (while `high_current_activation_to_ohmic_ratio` and `high_current_ohmic_dominates` take `0 < R` directly without slab thickness or conductivity fields); nonpositive `surface` or `bulk` activity removes the positivity hypotheses of `concentration_drop_eq_log_ratio`, `voltage_decomposition`, and `driven_cell_voltage_decomposition` (where Lean's totalized `Real.log` still returns a finite real value); and operating on a boundary or fixed-current constraint invalidates the interior stationarity balance `interior_min_marginal_balance` (`constrained_min_counterexample`). Outside `ModelAssumptions` (without slab geometry or `nernstScale`), all `Kinetics`-level theorems (`activation_inverse`, `activation_nonneg_iff`, `low_current_activation_slope`, `low_current_activation_dominates`, `low_current_ohmic_dominates`, `high_current_tafel_limit`, `high_current_activation_to_ohmic_ratio`, `high_current_ohmic_dominates`, `constrained_min_counterexample`) hold for any `K : Kinetics`; `concentration_drop_eq_log_ratio` holds for arbitrary `standard`, `scale` and `0 < surface`, `0 < bulk`; `ohmic_drop_linear` requires only `0 < length`, `0 < conductivity`, and Ohm's law; `driven_losses_nonneg` allows `scale = 0` or `R = 0`; and `interior_min_marginal_balance` holds for any differentiable `a`, `c` and real `R` at an interior local minimum.
-- **Prerequisite structure**: `ModelAssumptions` (6 local fields; `extends Kinetics`, which itself has 7 local fields and no parent).
+- **Validity window**: Activation inversion (`activation`, `activation_inverse`, `activation_nonneg_iff`) holds for all signed currents `i ∈ ℝ` (dimensionless drive `i / i0` and resistance ratio `R * i0 * f` with `R = length / conductivity`). As `i → 0⁺`, the activation secant resistance `activation K i / i` (while `activation K i → 0`) approaches the linear charge-transfer resistance `(i0 * f)⁻¹` (`low_current_activation_slope`), dominating ohmic loss if `R < (i0 * f)⁻¹` (`low_current_activation_dominates`) and dominated by ohmic loss if `(i0 * f)⁻¹ < R` (`low_current_ohmic_dominates`); as `i → +∞`, activation follows the logarithmic Tafel asymptote (`high_current_tafel_limit`), so any positive ohmic resistance eventually dominates (`high_current_activation_to_ohmic_ratio`, `high_current_ohmic_dominates`).
+- **Failure modes**: Violating `Kinetics` positivity or `0 < alpha < 1` breaks strict monotonicity and surjectivity of the Butler–Volmer law, invalidating `activation` and all asymptotic bounds; violating slab positivity (`length ≤ 0` or `conductivity ≤ 0`) breaks `ohmic_drop_linear` and `voltage_decomposition` (while `high_current_activation_to_ohmic_ratio` and `high_current_ohmic_dominates` take `0 < R` directly without slab thickness or conductivity fields); nonpositive `surface` or `bulk` activity removes the positivity hypotheses of `concentration_drop_eq_log_ratio`, `voltage_decomposition`, and `driven_cell_voltage_decomposition` (where Lean's totalized `Real.log` still returns a finite real value); and operating on a boundary or fixed-current constraint invalidates the interior stationarity balance `interior_min_marginal_balance` (`constrained_min_counterexample`). All `Kinetics`-level theorems (`activation_inverse`, `activation_nonneg_iff`, `low_current_activation_slope`, `low_current_activation_dominates`, `low_current_ohmic_dominates`, `high_current_tafel_limit`, `high_current_activation_to_ohmic_ratio`, `high_current_ohmic_dominates`, `constrained_min_counterexample`) hold for any `K : Kinetics`; `concentration_drop_eq_log_ratio` holds for arbitrary `standard`, `scale` and `0 < surface`, `0 < bulk`; `ohmic_drop_linear` requires only `0 < length`, `0 < conductivity`, and Ohm's law; `driven_losses_nonneg` allows `scale = 0` or `R = 0`; and `interior_min_marginal_balance` holds for any differentiable `a`, `c` and real `R` at an interior local minimum.
 -/
 
 namespace FormalChem.Electrochemistry.OverpotentialDecomposition
@@ -42,15 +41,6 @@ structure Kinetics where
   alpha_pos : 0 < alpha
   alpha_lt_one : alpha < 1
   f_pos : 0 < f
-
-/-- Material parameters for a uniform slab and a single electrode reaction. -/
-structure ModelAssumptions extends Kinetics where
-  length : ℝ
-  conductivity : ℝ
-  nernstScale : ℝ
-  length_pos : 0 < length
-  conductivity_pos : 0 < conductivity
-  nernstScale_pos : 0 < nernstScale
 
 open Chemlib.Electrochemistry (bvCurrent)
 
@@ -361,35 +351,6 @@ theorem high_current_ohmic_dominates (K : Kinetics) {R : ℝ} (hR : 0 < R) :
   filter_upwards [h, eventually_gt_atTop (0 : ℝ)] with i hi hp
   simpa only [one_mul] using (div_lt_iff₀ (mul_pos hp hR)).mp hi
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∀ i surface bulk : ℝ, 0 ≤ i → 0 < bulk → bulk ≤ surface →
-      0 ≤ activation M.toKinetics i ∧ 0 ≤ M.nernstScale * Real.log (surface / bulk) ∧
-        0 ≤ i * (M.length / M.conductivity)) ∧
-    Tendsto (fun i => activation M.toKinetics i / i) (𝓝[>] 0) (𝓝 (M.i0 * M.f)⁻¹) ∧
-    (∀ᶠ i in atTop, activation M.toKinetics i < i * (M.length / M.conductivity)) := by
-  have hR := div_pos M.length_pos M.conductivity_pos
-  exact ⟨fun _ _ _ hi hb hs => driven_losses_nonneg M.toKinetics hi hb hs M.nernstScale_pos.le hR.le,
-    low_current_activation_slope M.toKinetics, high_current_ohmic_dominates M.toKinetics hR⟩
-
-/-- A concrete slab with resistance two and charge-transfer resistance one. -/
-private theorem low_current_counterexample :
-    ∃ M : ModelAssumptions, ∀ᶠ i in 𝓝[>] 0,
-      activation M.toKinetics i < i * (M.length / M.conductivity) := by
-  let M : ModelAssumptions := {
-    i0 := 1, alpha := 1 / 2, f := 1, length := 2, conductivity := 1, nernstScale := 1
-    i0_pos := by norm_num
-    alpha_pos := by norm_num
-    alpha_lt_one := by norm_num
-    f_pos := by norm_num
-    length_pos := by norm_num
-    conductivity_pos := by norm_num
-    nernstScale_pos := by norm_num }
-  exact ⟨M, low_current_ohmic_dominates M.toKinetics (R := M.length / M.conductivity) (by norm_num [M])⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  obtain ⟨M, _⟩ := low_current_counterexample
-  exact ⟨M⟩
 
 end FormalChem.Electrochemistry.OverpotentialDecomposition

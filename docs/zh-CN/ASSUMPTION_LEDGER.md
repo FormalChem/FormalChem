@@ -71,12 +71,12 @@
 | 域 | 结构体 | 模块 | 本地字段 | 继承字段 | data | prop | 共享底座迁移 | 有见证的结构体 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `AnalyticalChemistry` | 9 | 9 | 44 | 6 | 4 | 5 | 1 | 9/9 |
-| `Biochemistry` | 3 | 3 | 49 | 2 | 2 | 1 | 1 | 3/3 |
+| `Biochemistry` | 2 | 2 | 26 | 2 | 1 | 1 | 1 | 2/2 |
 | `ChemicalEngineering` | 2 | 2 | 24 | 0 | 2 | 0 | 0 | 2/2 |
 | `Composition` | 2 | 2 | 16 | 0 | 1 | 1 | 0 | 2/2 |
-| `ComputationalChemistry` | 11 | 11 | 63 | 0 | 8 | 3 | 0 | 11/11 |
+| `ComputationalChemistry` | 10 | 10 | 58 | 0 | 7 | 3 | 0 | 10/10 |
 | `Dynamics` | 7 | 4 | 34 | 0 | 6 | 1 | 0 | 7/7 |
-| `Electrochemistry` | 7 | 7 | 39 | 18 | 5 | 2 | 3 | 7/7 |
+| `Electrochemistry` | 6 | 6 | 33 | 18 | 4 | 2 | 3 | 6/6 |
 | `EnvironmentalAndGeochemistry` | 7 | 7 | 68 | 8 | 2 | 5 | 2 | 7/7 |
 | `Foundations` | 1 | 1 | 3 | 0 | 0 | 1 | 0 | 1/1 |
 | `Kinetics` | 3 | 3 | 30 | 6 | 3 | 0 | 1 | 3/3 |
@@ -90,7 +90,7 @@
 | `Structure` | 5 | 4 | 12 | 0 | 2 | 3 | 0 | 5/5 |
 | `SurfaceAndCatalysis` | 4 | 4 | 31 | 8 | 3 | 1 | 2 | 4/4 |
 | `Thermodynamics` | 4 | 4 | 18 | 0 | 0 | 4 | 0 | 4/4 |
-| **合计** | **113** | **96** | **751** | **62** | **72** | **41** | **16** | **113/113** |
+| **合计** | **110** | **93** | **717** | **62** | **69** | **41** | **16** | **110/110** |
 <!-- generated:ledger-summary:end -->
 
 合计：**188 个结构体 / 171 个模块 / 1,381 个字段（1,307 个本地显式字段 + 74 个共享前提底座继承字段）**，其中数据型（`Type`）119 个、命题型（`: Prop`）69 个；30 个结构体使用 `extends`，其中 **21 个**继承共享前提底座 `Chemlib/Foundations/Premises.lean`（其余 9 个仅继承本地或上游库内记录）。本地字段共 **1,307** 个，另有 **74** 个字段经共享前提底座继承；`本地 + 继承 = 1,381`。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——各自附带无条件的 `*_nonempty` 非空见证，并由 `FormalChem/Foundations/UnitsBridge.lean` 以 2019 SI 精确值实例化。
@@ -186,7 +186,6 @@
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
 | 1 | `FormalChem.Biochemistry.MetabolicControlAnalysis.ModelAssumptions` | `prop` | 56 | — | 6 · `state_one`, `kinetics_one`, `state_diff` | ✓ | Tier 2 | 参考点处状态量与动力学量归一化为 1，在该点可微、邻域内稳态，且弹性映射单射 | `FormalChem.Biochemistry.MetabolicControlAnalysis.massAction_balance`, `FormalChem.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance`, `FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous` (+12 more) | 若弹性映射非单射，控制系数不唯一；不可微则缩放弹性系数不存在 | 稳定稳态附近的无穷小扰动 |
 | 2 | `FormalChem.Biochemistry.OsmoticVirial.ModelAssumptions` | `data` | 140 | `Chemlib.Foundations.Premises.PositiveTemperature` | 20 · `M`, `v`, `mass_pos` | ✓ | Tier 2 | 摩尔质量、温度与比容为正，壳层亏损权重可积，且在浓度趋于零时活度／压力／尾项具有渐近展开 | `FormalChem.Biochemistry.OsmoticVirial.secondVirial_of_meanForce`, `FormalChem.Biochemistry.OsmoticVirial.secondVirial_split`, `FormalChem.Biochemistry.OsmoticVirial.secondVirial_pos_iff` (+13 more) | 若集团尾项在 `c → 0` 不消失，维里展开不是幂级数，第二维里系数不等于给定集团积分 | 稀溶液极限 c → 0；维里系数即集团展开的首项 |
-| 3 | `FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.ModelAssumptions` | `data` | 145 | — | 23 · `water`, `protons`, `electrons` | ✓ | Tier 2 | 水、质子、电子与碳平衡，光子预算中额外光子非负，Planck 常数、光速与波长为正 | `FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.waterOxidation_electrons`, `FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.carbonFixed_eq_oxygen`, `FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.serialPhotonBudget_iff` (+13 more) | 若碳平衡 `electrons = 4·carbon` 不成立，每固定 CO₂ 的量子需求推导错误；波长取零使光子能量发散 | 理想量子产额记账：每次电荷分离一个光子，除给定耗散外无光化学损失 |
 <!-- generated:ledger-table:Biochemistry:end -->
 
 ### 4.3 ChemicalEngineering — 化学工程
@@ -225,7 +224,6 @@
 | 8 | `FormalChem.ComputationalChemistry.TensorNetworkDMRG.ModelAssumptions` | `data` | 44 | — | 3 · `leftBlock`, `rightBlock`, `normalized` | ✓ | Tier 2 | 左右分块映射，键上的截断谱已归一化 | `FormalChem.ComputationalChemistry.TensorNetworkDMRG.schmidtRank_le_bond`, `FormalChem.ComputationalChemistry.TensorNetworkDMRG.exact_bond_factorization`, `FormalChem.ComputationalChemistry.TensorNetworkDMRG.canonical_forms_equivalent` (+12 more) | 若截断奇异值未归一，环境张量不构成密度矩阵，扫描能量不具变分性 | 固定键维 χ 的矩阵乘积态截断 |
 | 9 | `FormalChem.ComputationalChemistry.ThermostatsAndBarostats.ModelAssumptions` | `data` | 35 | — | 4 · `β`, `Q`, `beta_pos` | ✓ | Tier 2 | 逆温度为正，恒温器惯量为正 | `FormalChem.ComputationalChemistry.ThermostatsAndBarostats.extendedEnergy_conserved`, `FormalChem.ComputationalChemistry.ThermostatsAndBarostats.phaseDivergence_eq`, `FormalChem.ComputationalChemistry.ThermostatsAndBarostats.weightedLiouville_stationary` (+12 more) | 若惯量为零，恒温器方程奇异，扩展系统动力学没有良定的质量矩阵 | 扩展系统（Nosé–Hoover／Langevin）恒温器，弛豫时间有限 |
 | 10 | `FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.ModelAssumptions` | `data` | 91 | — | 7 · `kernel`, `hist`, `kernel_nonneg` | ✓ | Tier 2 | 伞形采样直方图与核函数非负，各窗口在采样点上有正权重，各直方图总权为正，且直方图支撑处核函数非零 | `FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.windowPartition_pos`, `FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.windowLaw_sum_one`, `FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.singleWindow_reweight` (+12 more) | 若某窗口为空，该处偏置因子无定义，WHAM 方程丢失该窗口；核函数支撑不足使似然不自洽 | 伞形窗口重叠充分，WHAM 自洽 |
-| 11 | `FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.ModelAssumptions` | `data` | 396 | — | 5 · `H`, `symmetric`, `trial` | ✓ | Tier 2 | Hamiltonian 为 Hermitian，试探态非零且与节点结构相容 | `FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.bornWeight_normalized`, `FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased`, `FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_unbiased` (+12 more) | 若试探态在真基态非零处为零（节点失配），固定节点能量将高于真实基态能量 | 固定节点变分 Monte Carlo，节点面给定 |
 <!-- generated:ledger-table:ComputationalChemistry:end -->
 
 ### 4.6 Dynamics — 动力系统
@@ -252,10 +250,9 @@
 | 1 | `FormalChem.Electrochemistry.CottrellResponse.ModelAssumptions` | `prop` | 39 | — | 5 · `electrons_pos`, `faraday_pos`, `area_pos` | ✓ | Tier 2 | 电子数、Faraday 常数、电极面积、体相浓度与扩散系数为正 | `FormalChem.Electrochemistry.CottrellResponse.erf_eq_integral`, `FormalChem.Electrochemistry.CottrellResponse.depletion_eq_erfc`, `FormalChem.Electrochemistry.CottrellResponse.concentration_surface` (+20 more) | 若扩散系数为零，耗竭层不增长，`1/√t` 律失效；体相浓度为零则无信号 | 平面半无限线性扩散，阶跃至传质控制 |
 | 2 | `FormalChem.Electrochemistry.FaradayLaws.ModelAssumptions` | `data` | 62 | — | 7 · `electronNumber_pos`, `molarMass_pos`, `productRate` | ✓ | Tier 2 | 电子数与摩尔质量为正，产物速率与电子速率可积，满足化学计量平衡与电流平衡 | `FormalChem.Electrochemistry.FaradayLaws.electronRate_eq_stoich`, `FormalChem.Electrochemistry.FaradayLaws.passedCharge_add_adjacent`, `FormalChem.Electrochemistry.FaradayLaws.passedCharge_constant` (+20 more) | 若电流效率低于 100%，积分电荷高估产物量；化学计量不平衡则质量与电荷记账不一致 | 电流效率 100%，单一电子转移化学计量 |
 | 3 | `FormalChem.Electrochemistry.LiquidJunction.ModelAssumptions` | `data` | 35 | `ThermalState`, `FaradayConstant` | 4 · `z`, `D`, `charged` | ✓ | Tier 2 | 价数非零，扩散系数为正，`R`、`T`、`F` 为正 | `FormalChem.Electrochemistry.LiquidJunction.strength_pos`, `FormalChem.Electrochemistry.LiquidJunction.transport_pos_sum`, `FormalChem.Electrochemistry.LiquidJunction.weightedSlope_eq` (+25 more) | 若某价数为零，该离子不承载电流，在液接电位中消失；扩散系数为零则该离子不可迁移 | Nernst–Planck 液接界，扩散系数恒定，活度系数取 1 |
-| 4 | `FormalChem.Electrochemistry.OverpotentialDecomposition.ModelAssumptions` | `data` | 47 | `Kinetics` | 6 · `length`, `conductivity`, `nernstScale` | ✓ | Tier 2 | 在动力学模型之上，有效长度、电导率与 Nernst 尺度均为正 | `FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse`, `FormalChem.Electrochemistry.OverpotentialDecomposition.activation_nonneg_iff`, `FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_drop_eq_log_ratio` (+18 more) | 若电导率极小，欧姆项主导，分解数值病态；Nernst 尺度为零则热力学项消失 | 线性欧姆电阻与动力学过电位串联；电流密度均匀 |
-| 5 | `FormalChem.Electrochemistry.RandlesSevcik.ModelAssumptions` | `data` | 47 | `ThermalState`, `FaradayConstant` | 8 · `n`, `A`, `D` | ✓ | Tier 2 | `R`、`T`、电子数、`F`、面积、扩散系数与体相浓度为正 | `FormalChem.Electrochemistry.RandlesSevcik.nernst_linear_ramp`, `FormalChem.Electrochemistry.RandlesSevcik.nernst_coverage_bounds`, `FormalChem.Electrochemistry.RandlesSevcik.planar_step_diffusion` (+12 more) | 若 `D ≤ 0`，不形成扩散层；面积为零则电流为零；浓度为零则峰消失 | 可逆循环伏安，平面半无限扩散，活度系数取 1 |
-| 6 | `FormalChem.Electrochemistry.SandEquation.ModelAssumptions` | `prop` | 160 | — | 5 · `electrons_pos`, `faraday_pos`, `bulk_pos` | ✓ | Tier 2 | 电子数、Faraday 常数、体相浓度、扩散系数与外施电流密度为正 | `FormalChem.Electrochemistry.SandEquation.concentration_eq`, `FormalChem.Electrochemistry.SandEquation.concentration_time_zero`, `FormalChem.Electrochemistry.SandEquation.concentration_bulk` (+19 more) | 若外施电流低于扩散极限，不存在过渡时间；扩散系数非正则无耗竭层 | 恒流计时电位法，平面半无限扩散 |
-| 7 | `FormalChem.Electrochemistry.WarburgImpedance.ModelAssumptions` | `data` | 28 | `RandlesSevcik.ModelAssumptions` | 4 · `Dred`, `Cred`, `Dred_pos` | ✓ | Tier 2 | 在 Randles–Sevcik 模型之上，还原态扩散系数与浓度为正 | `FormalChem.Electrochemistry.WarburgImpedance.waveNumber_sq`, `FormalChem.Electrochemistry.WarburgImpedance.concentration_hasDerivAt`, `FormalChem.Electrochemistry.WarburgImpedance.harmonic_diffusion` (+18 more) | 若还原态浓度为零，Warburg 导纳消失，扩散尾不存在；`1/√(iω)` 形式要求半无限边界 | 半无限线性扩散与可逆氧化还原电对 |
+| 4 | `FormalChem.Electrochemistry.RandlesSevcik.ModelAssumptions` | `data` | 47 | `ThermalState`, `FaradayConstant` | 8 · `n`, `A`, `D` | ✓ | Tier 2 | `R`、`T`、电子数、`F`、面积、扩散系数与体相浓度为正 | `FormalChem.Electrochemistry.RandlesSevcik.nernst_linear_ramp`, `FormalChem.Electrochemistry.RandlesSevcik.nernst_coverage_bounds`, `FormalChem.Electrochemistry.RandlesSevcik.planar_step_diffusion` (+12 more) | 若 `D ≤ 0`，不形成扩散层；面积为零则电流为零；浓度为零则峰消失 | 可逆循环伏安，平面半无限扩散，活度系数取 1 |
+| 5 | `FormalChem.Electrochemistry.SandEquation.ModelAssumptions` | `prop` | 160 | — | 5 · `electrons_pos`, `faraday_pos`, `bulk_pos` | ✓ | Tier 2 | 电子数、Faraday 常数、体相浓度、扩散系数与外施电流密度为正 | `FormalChem.Electrochemistry.SandEquation.concentration_eq`, `FormalChem.Electrochemistry.SandEquation.concentration_time_zero`, `FormalChem.Electrochemistry.SandEquation.concentration_bulk` (+19 more) | 若外施电流低于扩散极限，不存在过渡时间；扩散系数非正则无耗竭层 | 恒流计时电位法，平面半无限扩散 |
+| 6 | `FormalChem.Electrochemistry.WarburgImpedance.ModelAssumptions` | `data` | 28 | `RandlesSevcik.ModelAssumptions` | 4 · `Dred`, `Cred`, `Dred_pos` | ✓ | Tier 2 | 在 Randles–Sevcik 模型之上，还原态扩散系数与浓度为正 | `FormalChem.Electrochemistry.WarburgImpedance.waveNumber_sq`, `FormalChem.Electrochemistry.WarburgImpedance.concentration_hasDerivAt`, `FormalChem.Electrochemistry.WarburgImpedance.harmonic_diffusion` (+18 more) | 若还原态浓度为零，Warburg 导纳消失，扩散尾不存在；`1/√(iω)` 形式要求半无限边界 | 半无限线性扩散与可逆氧化还原电对 |
 <!-- generated:ledger-table:Electrochemistry:end -->
 
 ### 4.8 EnvironmentalAndGeochemistry — 环境与地球化学

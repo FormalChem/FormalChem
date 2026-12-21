@@ -2892,7 +2892,6 @@ entries:
     - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_antitone
     - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_le_stoichiometricCap
     - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_le_jointCap
-    - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.modelAssumptions_nonempty
 - id: M4-W11-PHRateProfile
   title: pH-rate profiles and active-site ionisation
   domain: Biochemistry
@@ -3222,12 +3221,10 @@ entries:
     - FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_tafel_limit
     - FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_activation_to_ohmic_ratio
     - FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_ohmic_dominates
-    - FormalChem.Electrochemistry.OverpotentialDecomposition.modelAssumptions_nonempty
     - FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayer_surface_eq
     - FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
     - FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
     - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
-    - FormalChem.Electrochemistry.OverpotentialDecomposition.modelAssumptions_bridge
 - id: M4-W12-CorrosionMixedPotential
   title: Mixed-potential theory of corrosion
   domain: Electrochemistry
@@ -4608,7 +4605,6 @@ entries:
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_upper_bound
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_eq_iff
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_strict
-    - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.model_exists
 - id: M4-W17-TensorNetworkDMRG
   title: Matrix product states and the density matrix renormalisation group
   domain: ComputationalChemistry
