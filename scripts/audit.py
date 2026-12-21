@@ -1786,7 +1786,8 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
         require(promoted <= rows.keys() and promoted.isdisjoint(promotion_ends), "missing promoted audit")
         promotion_ends.update(dict.fromkeys(promoted, (base, source)))
         promotion_index.update(dict.fromkeys(promoted, i))
-        require_author |= release["record_id"] == AUTHOR_PROVENANCE_START_RECORD
+        require_author |= (release["record_id"] == AUTHOR_PROVENANCE_START_RECORD
+                           or tuple(map(int, release["tag"][1:].split("."))) >= (0, 18, 0))
         following = releases[i + 1] if i + 1 < len(releases) else {}
         segment = blocks[index + 1:following.get("frozen_blocks")]
 
