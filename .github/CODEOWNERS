@@ -38,6 +38,7 @@
 /lakefile.toml                          @hukq16
 /lake-manifest.json                     @hukq16
 /lean-toolchain                         @hukq16
+/catalog/lineage.yaml                   @hukq16
 /catalog/v05_module_map.json            @hukq16
 /catalog/v05_fqn_map.json               @hukq16
 /docs/SEMANTIC_AUDIT.md                 @hukq16

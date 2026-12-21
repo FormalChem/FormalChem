@@ -436,8 +436,65 @@ def check_superseded_vote():
     print("PASS reject audit history not descending from v0.5.1", flush=True)
 
 
+def check_release_chain(lineage):
+    releases = lineage["chemlib_releases"]
+    with patch.object(audit, "CHEMLIB_RELEASES_HEAD", "0" * 64), rejected("invalid chemlib releases head"):
+        audit.check_lineage(ROOT)
+    for field, value in (("tag_sha", "0" * 40), ("frozen_blocks", 1022), ("promoted_entries", [])):
+        changed = [dict(releases[0], **{field: value}), *releases[1:]]
+        with rejected("invalid v0.16.0 chain_sha256"):
+            audit.validate_releases(changed)
+    for i in (0, 1):
+        changed = [dict(entry) for entry in releases]
+        changed[i]["tag_sha"] = "0" * 40
+        previous = None
+        for entry in changed:
+            previous = entry["chain_sha256"] = audit.release_digest(entry, previous)
+        with patch.object(audit, "CHEMLIB_RELEASES_HEAD", previous), rejected(
+                f"changed chemlib release prefix: {changed[i]['tag']}"):
+            audit.validate_releases(changed)
+    original = Path.read_bytes
+    changed = json.loads(json.dumps(lineage))
+    changed["repositories"]["chemlib"]["pinned_tag"] = releases[0]["tag"]
+
+    def modified(file):
+        return json.dumps(changed).encode() if file == ROOT / "catalog/lineage.yaml" else original(file)
+
+    with patch.object(Path, "read_bytes", modified), rejected("lineage mismatch: lineage.repositories.chemlib.pinned_tag"):
+        audit.check_lineage(ROOT)
+
+
+def check_author_sources():
+    for family, aliases in {"openai": ("GPT-5", "openai", "Codex"), "google": ("Gemini", "google"),
+                            **{name: (name,) for name in ("claude", "deepseek", "kimi", "qwen", "llama", "grok")}}.items():
+        if any(audit.auditor_family(alias) != family for alias in aliases):
+            raise ValueError(f"incorrect family normalization: {family}")
+    row = {"record_id": "example", "auditors": {"GPT-5": None, "gemini": None}}
+    for source in ({"author_kind": "human"}, {"generating_model_family": "claude"},
+                   {"generating_model_families": ["Kimi", "Qwen3"]}):
+        audit.check_author_provenance(dict(row, provenance=source))
+    for source, error in (
+        ({}, "expected one author source: example"),
+        ({"author_kind": "human", "generating_model_family": "kimi"}, "expected one author source: example"),
+        ({"generating_model_family": "kimi", "generating_model_families": ["qwen"]}, "expected one author source: example"),
+        ({"author_kind": "other"}, "invalid author kind: example"),
+        ({"generating_model_family": "gptfake"}, "unknown auditor family: gptfake"),
+        ({"generating_model_families": []}, "invalid author families: example"),
+        ({"generating_model_families": ["GPT", "codex"]}, "duplicate author family: example"),
+        ({"generating_model_family": "codex"}, "author and auditor families overlap: example"),
+        ({"generating_model_families": ["kimi", "Google"]}, "author and auditor families overlap: example"),
+    ):
+        with rejected(error):
+            audit.check_author_provenance(dict(row, provenance=source))
+    with rejected("expected distinct auditor families: example"):
+        audit.check_author_provenance(dict(row, auditors={"GPT": None, "codex": None},
+                                           provenance={"author_kind": "human"}))
+
+
 def check_lineage_and_export(env, staged):
     lineage = audit.check_lineage(ROOT)
+    check_release_chain(lineage)
+    releases = lineage["chemlib_releases"]
     print("PASS repository lineage", flush=True)
     original = Path.read_bytes
     for field, value in (("v051_frozen_blocks", audit.V051_HISTORY_LEN + 1), ("v05_base_commit", "0" * 40)):
@@ -463,9 +520,9 @@ def check_lineage_and_export(env, staged):
            "[corpus] --out must be outside the repository", reject=True)
     expected = "Corpus: 362 entries / 7431 declarations / v2=152"
     entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
-    if staged:
+    if staged is not None:
         expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
-               f"[corpus] missing {audit.CHEMLIB_V0170_RECORD}", reject=True)
+               f"[corpus] missing {releases[-1]['record_id']}", reject=True)
         audit.check_audit(ROOT, entries, kernel=False, offline=True)
     else:
         expect(ROOT, env, [*command, "--check-only"], "offline corpus", expected, reject=False)
@@ -487,7 +544,7 @@ def check_lineage_and_export(env, staged):
                 audit.CHEMLIB_V0130_FROZEN_BLOCKS + 2: "v0.13.0",
                 audit.CHEMLIB_V0140_FROZEN_BLOCKS + 2: "v0.14.0",
                 audit.CHEMLIB_V0150_FROZEN_BLOCKS + 2: "v0.15.0",
-                audit.CHEMLIB_V0160_FROZEN_BLOCKS + 2: "v0.16.0",
+                **{r["frozen_blocks"] + 2: r["tag"] for r in releases},
             }.get(first_block)
             if version:
                 errors = {f"missing post-{version} audit: {key}" for key in omitted}
@@ -503,7 +560,7 @@ def check_lineage_and_export(env, staged):
             raise ValueError(f"unexpected pending reviews: {sorted(pending ^ expected_pending)}")
         print(f"PASS missing reviews from block {first_block} ({len(pending)} pending)", flush=True)
 
-    baseline = V0170_AFFECTED if staged else set()
+    baseline = staged or set()
     check_missing_reviews(audit.CHEMLIB_V0110_FROZEN_BLOCKS + 2, V0110_AFFECTED,
                           (V0110_AFFECTED & entries.keys()) | baseline)
     check_missing_reviews(audit.CHEMLIB_V0120_FROZEN_BLOCKS + 2, V0120_AFFECTED,
@@ -514,7 +571,12 @@ def check_lineage_and_export(env, staged):
                           (V0140_AFFECTED & entries.keys()) | baseline)
     check_missing_reviews(audit.CHEMLIB_V0150_FROZEN_BLOCKS + 2, V0150_AFFECTED,
                           (V0150_AFFECTED & entries.keys()) | baseline)
-    check_missing_reviews(audit.CHEMLIB_V0160_FROZEN_BLOCKS + 2, V0160_AFFECTED, V0160_AFFECTED | baseline)
+    for i, release in enumerate(releases):
+        if i == len(releases) - 1 and staged is not None:
+            break
+        _, affected, _ = audit.release_snapshot(ROOT, ROOT / ".lake/packages/chemlib", releases, i)
+        if affected & entries.keys():
+            check_missing_reviews(release["frozen_blocks"] + 2, affected, (affected & entries.keys()) | baseline)
     return baseline or None
 
 
@@ -620,6 +682,11 @@ def check_chemlib_upgrade():
                 "provenance": {"independent_of_author": True, "review_commit": "a" * 40}}
     check_tail([json.dumps(post_row)], {}, lambda _: (post_entry, "import Init\n"),
                first_block=audit.CHEMLIB_V051_HISTORY_LEN + 2)
+    with rejected("expected one author source: SA-postExample-v1"):
+        check_tail([json.dumps(post_row)], {}, None, first_block=900, require_author=True)
+    overlap = dict(post_row, provenance=dict(post_row["provenance"], generating_model_family="codex"))
+    with rejected("author and auditor families overlap: SA-postExample-v1"):
+        check_tail([json.dumps(overlap)], {}, None, first_block=900)
     no_prov = dict(post_row)
     del no_prov["provenance"]
     try:
@@ -1193,20 +1260,21 @@ V0160_AFFECTED = {
 }
 
 
-def check_chemlib_v0160():
+def check_chemlib_v0160(releases):
+    release = releases[0]
     upstream = ROOT / ".lake/packages/chemlib"
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
-    blocks = audit.BLOCK.findall(audit.blob(ROOT, audit.CHEMLIB_V0160_BASE, audit.REGISTRY))
-    with rejected(f"missing {audit.CHEMLIB_V0160_RECORD}"):
-        audit.check_chemlib_v0160(ROOT, upstream, head, blocks, offline=True)
+    blocks = audit.BLOCK.findall(audit.blob(ROOT, release["base_commit"], audit.REGISTRY))
+    with rejected(f"missing {release['record_id']}"):
+        audit.check_release(ROOT, upstream, head, blocks, releases, 0, offline=True)
     with rejected("changed pre-chemlib v0.16.0 audit history"):
-        audit.check_chemlib_v0160(ROOT, upstream, head, blocks[:-1] + [b"{}"], offline=True)
-    record, affected, watches = audit.chemlib_v0160_snapshot(ROOT, upstream)
+        audit.check_release(ROOT, upstream, head, blocks[:-1] + [b"{}"], releases, 0, offline=True)
+    record, affected, watches = audit.release_snapshot(ROOT, upstream, releases, 0)
     promoted = record["promoted_entries"]
     counts = {key: len(entry["removed_declarations"]) for key, entry in promoted.items()}
     local = record["changed_local_files"]
     remote = record["changed_watched_upstream_files"]
-    if (counts != dict(zip(audit.CHEMLIB_V0160_PROMOTED, (16, 26)))
+    if (counts != dict(zip(release["promoted_entries"], (16, 26)))
             or affected != V0160_AFFECTED or len(remote) != 3
             or set(local) != {f"FormalChem/Structure/{name}.lean" for name in (
                 "AutomorphismActions", "PointGroupOperations", "CharacterTables", "ChiralityCriterion",
@@ -1215,8 +1283,8 @@ def check_chemlib_v0160():
                    or remote[entry["to_module"]]["before_sha256"] is not None for entry in promoted.values())):
         raise ValueError(f"unexpected v0.16.0 promotions or affected entries: {sorted(affected ^ V0160_AFFECTED)}")
     encoded = yaml.safe_dump(record, sort_keys=False).encode()
-    result = audit.check_chemlib_v0160(ROOT, upstream, head, blocks + [encoded], offline=True)
-    if result != (set(remote), affected, watches, set(promoted)):
+    result = audit.check_release(ROOT, upstream, head, blocks + [encoded], releases, 0, offline=True)
+    if result != (set(remote), affected, watches):
         raise ValueError("incorrect v0.16.0 migration replay")
     print(f"PASS v0.16.0 promotions (42 declarations, {len(affected)} affected entries)", flush=True)
     entry = promoted["M4-W4-AutomorphismActions"]
@@ -1231,33 +1299,34 @@ def check_chemlib_v0160():
         ("statement_fingerprints_before_sha256", record["statement_fingerprints_after_sha256"]),
         ("statement_fingerprints_after_sha256", record["statement_fingerprints_before_sha256"]),
         ("changed_fingerprint_declarations", record["changed_fingerprint_declarations"] + ["unknown"]),
-        ("upstream_to_tag_sha", audit.CHEMLIB_V0160_TO_COMMIT),
+        ("upstream_to_tag_sha", release["commit"]),
     ):
         block = yaml.safe_dump({**record, field: value}).encode()
         with rejected(f"unbound v0.16.0 {field}"):
-            audit.check_chemlib_v0160(ROOT, upstream, head, blocks + [block], offline=True)
+            audit.check_release(ROOT, upstream, head, blocks + [block], releases, 0, offline=True)
     return encoded
 
 
 V0170_AFFECTED = set()
 
 
-def check_chemlib_v0170():
+def check_chemlib_v0170(releases):
+    release = releases[1]
     upstream = ROOT / ".lake/packages/chemlib"
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
-    blocks = audit.BLOCK.findall(audit.blob(ROOT, audit.CHEMLIB_V0170_BASE, audit.REGISTRY))
-    with rejected(f"missing {audit.CHEMLIB_V0170_RECORD}"):
-        audit.check_chemlib_v0170(ROOT, upstream, head, blocks, offline=True)
+    blocks = audit.BLOCK.findall(audit.blob(ROOT, release["base_commit"], audit.REGISTRY))
+    with rejected(f"missing {release['record_id']}"):
+        audit.check_release(ROOT, upstream, head, blocks, releases, 1, offline=True)
     with rejected("changed pre-chemlib v0.17.0 audit history"):
-        audit.check_chemlib_v0170(ROOT, upstream, head, blocks[:-1] + [b"{}"], offline=True)
-    record, affected, watches = audit.chemlib_v0170_snapshot(ROOT, upstream)
+        audit.check_release(ROOT, upstream, head, blocks[:-1] + [b"{}"], releases, 1, offline=True)
+    record, affected, watches = audit.release_snapshot(ROOT, upstream, releases, 1)
     remote = record["changed_watched_upstream_files"]
     if ("promoted_entries" in record or affected != V0170_AFFECTED or len(remote) != 45
             or record["changed_local_files"] != {} or record["changed_fingerprint_declarations"] != []
             or record["statement_fingerprints_before_sha256"] != record["statement_fingerprints_after_sha256"]):
         raise ValueError("unexpected v0.17.0 upstream or local changes")
     encoded = yaml.safe_dump(record, sort_keys=False).encode()
-    result = audit.check_chemlib_v0170(ROOT, upstream, head, blocks + [encoded], offline=True)
+    result = audit.check_release(ROOT, upstream, head, blocks + [encoded], releases, 1, offline=True)
     if result != (set(remote), set(), watches):
         raise ValueError("incorrect v0.17.0 migration replay")
     target = next(iter(remote))
@@ -1268,28 +1337,31 @@ def check_chemlib_v0170():
         ("changed_fingerprint_declarations", ["unknown"]),
         ("statement_fingerprints_before_sha256", "0" * 64),
         ("statement_fingerprints_after_sha256", "0" * 64),
-        ("upstream_to_tag_sha", audit.CHEMLIB_V0170_TO_COMMIT),
+        ("upstream_to_tag_sha", release["commit"]),
     ):
         block = yaml.safe_dump({**record, field: value}).encode()
         with rejected(f"unbound v0.17.0 {field}"):
-            audit.check_chemlib_v0170(ROOT, upstream, head, blocks + [block], offline=True)
+            audit.check_release(ROOT, upstream, head, blocks + [block], releases, 1, offline=True)
     with rejected("invalid v0.17.0 migration fields"):
         block = yaml.safe_dump(dict(record, promoted_entries={})).encode()
-        audit.check_chemlib_v0170(ROOT, upstream, head, blocks + [block], offline=True)
+        audit.check_release(ROOT, upstream, head, blocks + [block], releases, 1, offline=True)
     print("PASS v0.17.0 migration (45 upstream files, 0 affected entries)", flush=True)
     return encoded
 
 
 @contextmanager
-def migration_fixture(encoded):
+def migration_fixture(releases):
+    release = releases[-1]
     # Only the exact lock commit precedes publication of the bilingual record.
     # All later revisions must exercise the actual registries.
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
-    if (head != audit.CHEMLIB_V0170_COMMIT or
-            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V0170_FROZEN_BLOCKS):
-        yield False
+    if (head != release["lock_commit"] or
+            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != release["frozen_blocks"]):
+        yield None
         return
 
+    record, affected, _ = audit.release_snapshot(ROOT, ROOT / ".lake/packages/chemlib", releases, len(releases) - 1)
+    encoded = yaml.safe_dump(record, sort_keys=False).encode()
     original = Path.read_bytes
 
     def with_migration(file):
@@ -1298,9 +1370,9 @@ def migration_fixture(encoded):
             return data + b"\n```yaml\n" + encoded + b"```\n"
         return data
 
-    print("Using in-memory v0.17.0 migration at lock commit", flush=True)
+    print(f"Using in-memory {release['tag']} migration at lock commit", flush=True)
     with patch.object(Path, "read_bytes", with_migration):
-        yield True
+        yield affected
 
 
 def check_upgrade_watches(staged_pending=None):
@@ -1444,9 +1516,11 @@ def main():
         check_chemlib_v0130()
         check_chemlib_v0140()
         check_chemlib_v0150()
-        check_chemlib_v0160()
-        encoded = check_chemlib_v0170()
-        with migration_fixture(encoded) as staged:
+        check_author_sources()
+        releases = audit.check_lineage(ROOT)["chemlib_releases"]
+        check_chemlib_v0160(releases)
+        check_chemlib_v0170(releases)
+        with migration_fixture(releases) as staged:
             staged_pending = check_lineage_and_export(env, staged)
             check_chemlib_v060(staged_pending)
             if not args.fast:
