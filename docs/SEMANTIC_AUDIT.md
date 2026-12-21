@@ -69042,3 +69042,108 @@ changed_watched_upstream_files:
     before_sha256: 93f63c12d58f8be85c4743169e3713a7c441c2fb07255777f310254831153140
     after_sha256: 104ddb5059a4f3becf28795b2131ae5a33cf9a1fc9b0f364ab965fa363ca0a62
 ```
+
+## chemlib v0.19.0 Adoption Migration Record
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v0190
+audit_kind: migration
+migration_commit: 85f6f87d7ca5895c26a2866a55acc176dbf3c978
+source_commit: 2f7045c565b1155508cb405d74fe89e76a69674c
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.18.0
+upstream_from_commit: 5e425253138b5e50c8e347b0bd3e0721b48a385a
+upstream_to_rev: v0.19.0
+upstream_to_tag_sha: 9c7500e8557eeff3cae496a3ccf1a6d748c749ff
+upstream_to_commit: edecf69b5b6e9dc0d804b58326deafbba0a2fb1d
+manifest_before_sha256: a740920e872a8ac8f66a048ccf417168f238f563c19b5a8dd0b6ac12fb44645f
+manifest_after_sha256: 1b9d7f06539c45adc5a2ab62cd9727db43625c8635bb7e24b3f6ce5693fafb0a
+statement_fingerprints_before_sha256: 226879d63244e09245faad6b98e7bc979e2a6c42f8af52d5daf9bb4575fbf18c
+statement_fingerprints_after_sha256: 226879d63244e09245faad6b98e7bc979e2a6c42f8af52d5daf9bb4575fbf18c
+changed_fingerprint_declarations: []
+changed_local_files: {}
+upstream_audit_sha256: 90035699f3071055240b80c9bca788a104f01c7339f755c2ab3c54fa8fe64a39
+upstream_catalog_sha256: 6a4431d856b5a0ac1e67b56bb9f7dc571e1e4c0c7bf58998eaa02cdff7b23ca2
+changed_watched_upstream_files:
+  Chemlib/Composition/OpenNetworks.lean:
+    before_sha256: a1e612991d2628fff49359f3921f6a734cb7050fd720432b49ad6cf387702cc9
+    after_sha256: 5a43824925f4a197e1e986feda6c291446eff9dbae8a89be7f89e32e3274dad6
+  Chemlib/Composition/PetriNet.lean:
+    before_sha256: 374c653f423c94e1f62eb58fed0963a96e3338b806c2f6ffde69087f4eba4012
+    after_sha256: 4daeb57823b1949a534bfcacac087b7442a0c46f7d5c4dfae1706756b16c9ed0
+  Chemlib/Composition/PlaceInvariants.lean:
+    before_sha256: d4996e80974b94eacf00038f7cd824091029f075d215ba693cc2822f009769e9
+    after_sha256: 2c22b1fad4f016594319e5142a3b8d54f76c5cda76ed6e3d3c6d79ce45dd5e64
+  Chemlib/Composition/StoichiometricMonoid.lean:
+    before_sha256: b183dbe19da3835e103c874ae3c7359ffe4e65904a3c4b2b16bb5ab28e76576c
+    after_sha256: b3812b8cdd096a5ee73d8522e3ff94c1dc234ab8aefd5e68d4a0972f238bd361
+  Chemlib/Composition/WiringDiagrams.lean:
+    before_sha256: 00de67fa8b1fd0b0c023869b747ad63051b91b0bc07de64d0722063e23edd808
+    after_sha256: 557d33b294e0e4afd5b7c90bcc604e59258e260c7d5ac5f5edf0bcd71d34573b
+  Chemlib/ComputationalChemistry/ImplicitSolvationContinuum.lean:
+    before_sha256: 2fefe1173ea7a04bb26a9ffcbc8548405edc34883f8e6e6064e1b2c39f8e14ea
+    after_sha256: 57b1caa8d0bff0f3ea0caeb177a3158d7c1a5d635e7f706c8bdad7bbadb669f3
+  Chemlib/ComputationalChemistry/NudgedElasticBand.lean:
+    before_sha256: c62d2c0f62de8e53ccb6cd7bd192007982b7d09c27a3a6eadc8f95fac5efb8a8
+    after_sha256: ebcdfe23afac158bc0bd1e41f7675efdca795d051110bb25364fc9dcfa1d4d20
+  Chemlib/ComputationalChemistry/QMMMEnergyPartitioning.lean:
+    before_sha256: 6a88794e3760a2a7556dba0544622c4b0ea87a10377791ca514a03751e12ca42
+    after_sha256: 817023a1fda6e3b48af66b4292d956538afae2794eb0baa4b1f24e2fa54fbfee
+  Chemlib/Dynamics/FirstIntegrals.lean:
+    before_sha256: ccc377b3a49459864c43d631211c4cfe4199ae74f24efc8db4880680c1e8c74d
+    after_sha256: df313bde0b3f4a287de04bf07e063291a47dab0e76b25797cc86a5932614e46c
+  Chemlib/Dynamics/NagumoTangency.lean:
+    before_sha256: b162a42de8dafeb2da12e70103a8c4c1d8fccec7ab12859ba14c88393ab0d3b5
+    after_sha256: 2519f8b75b34a1a7ae47bff61179094fde3970f37f027ce0393a9134e27af79f
+  Chemlib/Dynamics/ScalarFlows.lean:
+    before_sha256: b649563cdafcd719053c02354759cfffdcc20742856503161a15bf967e2cc738
+    after_sha256: 2b4fe4c66c8c6b09f880c847e34cf786a2d82e8c2fdcc87cedeeb670909c3337
+  Chemlib/Electrochemistry/BatteryThermodynamics.lean:
+    before_sha256: 487af45714ea91fe881c5228a3be80e0bcfe97cb4d5cb3e5bb428a6df9dc59cd
+    after_sha256: 952c1d284ee1a1b9806345acae6fa44bdf36a7ee9e56465d0e7d30c736e33455
+  Chemlib/Electrochemistry/DebyeHuckelActivity.lean:
+    before_sha256: 93e618764076b487e10086f5df8526c4bdcdf7c301011fda2b041f67661ff9ff
+    after_sha256: def8432e5376d87a4b233b911014b661f3f32c1ddfbb103c3e55e5d74af6924a
+  Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean:
+    before_sha256: c847fb50f2b7e34e8ef32e8ed198e4610c7e31a84a7d7485a3a682e50cd891bb
+    after_sha256: d73f69aba965c6a5309593c942916230e25f492c0fd89cca448da42e4e16f526
+  Chemlib/Foundations/CourantFischer.lean:
+    before_sha256: ac4e9a271416ff73ad36520247a8b8c2d3258bdfd51178f108e70900861493de
+    after_sha256: f73cd3aacf4a3e16f344c2a4f60ca554728008c223ce3486252fb269afae9815
+  Chemlib/Foundations/JensenConvexity.lean:
+    before_sha256: 55cdc85a3c79bbdc9e91b3d6eebb52b88874ed87430483a726f4d27d94720645
+    after_sha256: 0226140321b2d9580112db973f9d1c40b5043648dcf51e30bb1f1312a1beb06c
+  Chemlib/Foundations/MatrixTree.lean:
+    before_sha256: 461a1f1c4a3d712bb616392d18d4ace64a1c2cf96f9482cffb0f758a32e80818
+    after_sha256: cdb0bb13bb394212cbf8489aa693b0d7ca02cfcaee7de251d42c97314428b77d
+  Chemlib/Foundations/MotzkinTransposition.lean:
+    before_sha256: 92ec40adb29736f80bb57b90beca715e70ee845e86208f32bd31fb6cc3ef6bea
+    after_sha256: 328f6d2a9e35bf92266f3f06bb3fe8107e1fcf950874bdb9e070ee2d222402ef
+  Chemlib/Kinetics/DiffusionControlled.lean:
+    before_sha256: bcc43e8632d130bca6bbcbbc54e453cf4d1b4696c22922fe872abf9a1b3af453
+    after_sha256: 3ae440b015c4082caea329c5e6808310cdf5b5958cd0beb6aa691980e0c85dcf
+  Chemlib/MaterialsAndSolidState/DulongPetit.lean:
+    before_sha256: 031a423148ca91a79247fda63944e6c8898435f1f978eb20aadbcf6332c1491d
+    after_sha256: 037923ea3a7167d9192a27eb415eda564be8ebf1cb47af37a532b9d0282f2715
+  Chemlib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean:
+    before_sha256: f22682fd1c6ec38181f011b752dc470c601f6b395add0ca6a0578855cc3ec874
+    after_sha256: bfdb7bfdbdffc0e5eabdb264eb639f20918a32155f969fac4df5818cc0e379ca
+  Chemlib/OrganicAndInorganic/HammettEquation.lean:
+    before_sha256: 92aed575713c068b454103911e6dadca907ba242720e6610e782a4173b4eeee5
+    after_sha256: 5f3e803f08c299d141e9a0a225612677a3d3be3c6942f9ba2e2e76598bbb4b52
+  Chemlib/PolymerAndSoftMatter/WettingCapillarity.lean:
+    before_sha256: 876143c86a67d2adf1406265331dfad12a785bc31583a0c251795e88f97e2f35
+    after_sha256: 5e4e7da73b7773504e93a07a590e42c4ac554b069d766c74249699e6768e6243
+  Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean:
+    before_sha256: d538afddf5e0e6eda068f86d10e2dd4102f340e278d0d2a058f00b31eb0f2e0c
+    after_sha256: d32c77c409f40a42387454fca97de5ba5610c4ab2cd753ad68fcda60477d2cd6
+  Chemlib/Structure/DegreeSequences.lean:
+    before_sha256: 8c9f68a4a6fdd244dee617a3974fba806a30d5b7cb02f53a77e5aa7c45a79fd0
+    after_sha256: 4a3dfc507424b1c1a6b4794ce40b744be25b1d09fbea3bb764720848d23ddea1
+  Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean:
+    before_sha256: c1bb827c60726c19e025fbddfc71814176b9e5d12a027d4241a1b67556c44091
+    after_sha256: 7797b6ce5262738eb7c5b5e5a2535863c2186d6de7ddc62e6b6ef1b4ce7322c7
+  Chemlib/Thermodynamics/IdealSolutionMixing.lean:
+    before_sha256: 104ddb5059a4f3becf28795b2131ae5a33cf9a1fc9b0f364ab965fa363ca0a62
+    after_sha256: f8dfc5ab6ce5737f05b502630b90b42b56473bf42dc09e763b1993865a3e3792
+```

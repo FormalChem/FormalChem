@@ -67,3 +67,12 @@ chemlib_releases:
     frozen_blocks: 1089
     promoted_entries: []
     chain_sha256: 3573a8a5a6ef1da5b59fb9996ccfe9cf5786f4629a7ebf9363bdd2211f79ebee
+  - tag: v0.19.0
+    tag_sha: 9c7500e8557eeff3cae496a3ccf1a6d748c749ff
+    commit: edecf69b5b6e9dc0d804b58326deafbba0a2fb1d
+    record_id: SA-MIGRATION-CHEMLIB-v0190
+    base_commit: 2f7045c565b1155508cb405d74fe89e76a69674c
+    lock_commit: 85f6f87d7ca5895c26a2866a55acc176dbf3c978
+    frozen_blocks: 1090
+    promoted_entries: []
+    chain_sha256: 2d4309f762a9da55e28fb100772c2d3342f4ca803a9a44e74be019e2107352f6
