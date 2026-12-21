@@ -30,6 +30,7 @@ protected_paths = [
   "tools/**",
   "start.md",
   "scripts/statement_hashes.json",
+  "catalog/lineage.yaml",
   "catalog/v05_module_map.json",
   "catalog/v05_fqn_map.json",
   "lakefile.toml",

@@ -37,3 +37,24 @@ anchors:
   transferred_entry_count: 31
   v051_base_commit: 94e9ea7b45c7aa2481ddd4020a1e8368aaa4a05a
   v051_frozen_blocks: 846
+chemlib_releases:
+  - tag: v0.16.0
+    tag_sha: a38a70bb1b829b80db3176f4ae65530c38d7175f
+    commit: eac04d6772915ba18385161d47f0ad8a4ca57dd6
+    record_id: SA-MIGRATION-CHEMLIB-v0160
+    base_commit: 1b8f3c13ff228514462ed340e314a22e8b54e332
+    lock_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+    frozen_blocks: 1021
+    promoted_entries:
+    - M4-W4-AutomorphismActions
+    - M5-W19-PointGroupOperations
+    chain_sha256: dddb44e6c57377c2f8910e1b1497d9304cc5fd630a0461a427a16178422af9d5
+  - tag: v0.17.0
+    tag_sha: a2562e763a916441ebeec757542cda8df5860a06
+    commit: c596022c0953e61811053ef0a88531b0fb9f8b09
+    record_id: SA-MIGRATION-CHEMLIB-v0170
+    base_commit: 433aa804578f198d81d8ba9174eabca719f5415c
+    lock_commit: 8afaee27237651c4b1e7507c3bfeea916af6c691
+    frozen_blocks: 1082
+    promoted_entries: []
+    chain_sha256: d869da4fbe39d9d59880407ddf0d1ccda3448b669eb2e9e6a330a70672279f5a
