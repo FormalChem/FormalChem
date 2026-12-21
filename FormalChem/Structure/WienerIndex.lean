@@ -1,4 +1,4 @@
-import Chemlib.Structure.MolecularGraph
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Data.Nat.Dist
 import Mathlib.Algebra.BigOperators.Intervals
@@ -26,14 +26,6 @@ variable {V : Type*} [Fintype V]
 
 /-- Half the total shortest-path distance over ordered pairs. -/
 def wienerIndex (G : SimpleGraph V) : ℕ := (∑ u, ∑ v, G.dist u v) / 2
-
-/-- Connectivity and the edge count of the acyclic molecular skeleton. -/
-structure ModelAssumptions (G : SimpleGraph V) : Prop where
-  connected : G.Connected
-  edgeCount : Nat.card G.edgeSet + 1 = Nat.card V
-
-theorem modelAssumptions_bridge (G : SimpleGraph V) (h : ModelAssumptions G) : G.IsTree :=
-  Chemlib.Structure.MolecularGraph.isTree_of_connected_and_card G h.connected h.edgeCount
 
 private theorem ordered_sum [LinearOrder V] (G : SimpleGraph V) :
     (∑ u, ∑ v, G.dist u v) = 2 * ∑ u, ∑ v, if u < v then G.dist u v else 0 := by
@@ -422,10 +414,5 @@ theorem star_le_tree_le_path (G : SimpleGraph V) (h : G.IsTree) (r : V) :
   exact tree_bounds G h
 
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (SimpleGraph.pathGraph 2)) := by
-  obtain ⟨hc, he⟩ := SimpleGraph.isTree_iff_connected_and_card.mp
-    (SimpleGraph.isTree_pathGraph_add_one 1)
-  exact ⟨⟨hc, he⟩⟩
 
 end FormalChem.Structure.WienerIndex

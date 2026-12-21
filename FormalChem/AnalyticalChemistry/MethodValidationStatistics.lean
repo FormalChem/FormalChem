@@ -415,48 +415,5 @@ theorem dixon_reject_iff {k : ℕ} (side : SuspectEnd) (x : Sample (k + 3))
     (q : ℝ) (hr : 0 < sampleRange x) :
     q < dixonQ side x ↔ q * sampleRange x < extremeGap side x := lt_div_iff₀ hr
 
-/-- Two independent variance estimates from normal methods of equal precision. -/
-structure ModelAssumptions (P : Measure Ω) where
-  k : ℕ
-  l : ℕ
-  first_df_pos : 0 < k
-  second_df_pos : 0 < l
-  first : Ω → Sample (k + 1)
-  second : Ω → Sample (l + 1)
-  certified : ℝ
-  secondMean : ℝ
-  commonSD : ℝ
-  sd_pos : 0 < commonSD
-  first_normal : NormalSample first certified commonSD P
-  second_normal : NormalSample second secondMean commonSD P
-  independent_variances :
-    (fun w => sampleVariance (first w)) ⟂ᵢ[P] (fun w => sampleVariance (second w))
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions ((normalCoordinates 2).prod (normalCoordinates 2))) := by
-  let ν := normalCoordinates 2
-  have normal (X : Sample 2 × Sample 2 → Sample 2) (hX : HasLaw X ν (ν.prod ν)) :
-      NormalSample X 0 1 (ν.prod ν) := by
-    have law (i : Fin 2) : HasLaw (fun w => X w i) (gaussianReal 0 1) (ν.prod ν) :=
-      (measurePreserving_eval _ i).fun_comp_hasLaw hX
-    refine ⟨(iIndepFun_iff_hasLaw_pi_pi law).2 hX, fun i => ?_⟩
-    have hv : (⟨(1 : ℝ) ^ 2, sq_nonneg _⟩ : NNReal) = 1 := by ext; norm_num
-    rw [hv]
-    exact law i
-  have measurableVariance : Measurable (@sampleVariance 1) := by
-    unfold sampleVariance residualSS sampleMean
-    fun_prop
-  exact ⟨⟨1, 1, by decide, by decide, Prod.fst, Prod.snd, 0, 0, 1, zero_lt_one,
-    normal _ measurePreserving_fst.hasLaw, normal _ measurePreserving_snd.hasLaw,
-    indepFun_prod measurableVariance measurableVariance⟩⟩
-
-theorem modelAssumptions_bridge (a : ModelAssumptions P) :
-    HasLaw (fun w => tStatistic a.certified (a.first w)) (studentT a.k) P ∧
-    HasLaw (fun w => sampleVariance (a.first w) / sampleVariance (a.second w))
-      (fisherF a.k a.l) P :=
-  ⟨tStatistic_hasLaw a.first_df_pos a.sd_pos a.first_normal,
-   varianceRatio_hasLaw a.first_df_pos a.second_df_pos a.sd_pos a.first_normal
-     a.second_normal a.independent_variances⟩
-
 end
 end FormalChem.AnalyticalChemistry.MethodValidationStatistics

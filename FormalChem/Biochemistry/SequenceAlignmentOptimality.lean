@@ -488,43 +488,4 @@ theorem editDistance_triangle (xs ys zs : List A) :
     editDistance xs zs ≤ editDistance xs ys + editDistance ys zs :=
   (editDistance_isLeast xs zs).2 (joinScripts (editDistance_isLeast xs ys).1 (editDistance_isLeast ys zs).1)
 
-/-- Standard penalty convention. Optimality itself also permits positive gap scores. -/
-structure ModelAssumptions (A : Type u) (B : Type v) (R : Type w) [Zero R] [LE R] where
-  scoring : Scoring A B R
-  openLeft_nonpos : ∀ x, scoring.openLeft x ≤ 0
-  extendLeft_nonpos : ∀ x, scoring.extendLeft x ≤ 0
-  openRight_nonpos : ∀ y, scoring.openRight y ≤ 0
-  extendRight_nonpos : ∀ y, scoring.extendRight y ≤ 0
-
-/-- With nonpositive openings and extensions both local axes are zero; the global
-and local tracebacks attain the respective optima for these model parameters. -/
-theorem modelAssumptions_bridge [IsOrderedAddMonoid R] (h : ModelAssumptions A B R)
-    (xs : List A) (ys : List B) :
-    (∀ q, dp h.scoring true xs [] q = 0 ∧ dp h.scoring true [] ys q = 0) ∧
-    IsGreatest (Set.range (fun p : Alignment false xs ys => score h.scoring p .neutral))
-      (dp h.scoring false xs ys .neutral) ∧
-    IsGreatest {z | SegmentScore h.scoring xs ys z} (smithWaterman h.scoring xs ys) := by
-  refine ⟨?_, needlemanWunsch_optimal _ _ _ _, smithWaterman_optimal _ _ _⟩
-  intro q
-  constructor
-  · induction xs generalizing q with
-    | nil => exact dp_origin _ _
-    | cons x xs ih =>
-      rw [dp_left_boundary, ih, zero_add]
-      apply max_eq_left
-      cases q <;> first | exact h.openLeft_nonpos x | exact h.extendLeft_nonpos x
-  · induction ys generalizing q with
-    | nil => exact dp_origin _ _
-    | cons y ys ih =>
-      rw [dp_right_boundary, ih, zero_add]
-      apply max_eq_left
-      cases q <;> first | exact h.openRight_nonpos y | exact h.extendRight_nonpos y
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool Bool Int) := by
-  let scoring : Scoring Bool Bool Int :=
-    ⟨fun x y => if x = y then 1 else -1, fun _ => -2, fun _ => -1,
-      fun _ => -2, fun _ => -1⟩
-  exact ⟨⟨scoring, fun _ => (by decide : (-2 : Int) ≤ 0), fun _ => (by decide : (-1 : Int) ≤ 0),
-    fun _ => (by decide : (-2 : Int) ≤ 0), fun _ => (by decide : (-1 : Int) ≤ 0)⟩⟩
-
 end FormalChem.Biochemistry.SequenceAlignmentOptimality

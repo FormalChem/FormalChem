@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 # Finite-lattice Kohn–Sham theory
 
-## ModelAssumptions
+## Physical scope
 
 The interacting states may be wavefunctions or ensembles. The one-body variable is a real
 density matrix: its diagonal is the site density, orthogonal conjugation rotates the
@@ -16,7 +16,7 @@ orbitals at fixed occupations, and adding a normalized rank-one projector change
 occupation. The variational searches are over representable densities. Attainment is
 explicit where a minimizing state is used.
 
-The kinetic matrix and Hartree kernel are symmetric. In the variational bridge, the
+The kinetic matrix and Hartree kernel are symmetric. In the variational argument, the
 normalized active orbital has a simple occupation and lies in the kernel of the background.
 The relaxed energy attains its frozen trial bound at the reference occupation.
 Janak's derivative is taken inside a fractional-occupation branch at a differentiability
@@ -439,106 +439,5 @@ theorem fundamental_gap (L R : SectorPair κ)
   constructor
   · linarith only [hE, hm, hs]
   · constructor <;> intro h <;> linarith only [hE, hm, hs, h]
-
-/-- A fractional canonical orbital with a simple occupation. The background has zero
-occupation in that orbital. The trial bound compares the relaxed value with *every*
-orthogonal rotation of the frozen trial. No eigenvalue or energy derivative is specified. -/
-structure ModelAssumptions (ι : Type*) [Fintype ι] [DecidableEq ι] where
-  kinetic : OneBody ι
-  interaction : OneBody ι
-  background : OneBody ι
-  external : ι → ℝ
-  xc : (ι → ℝ) → ℝ
-  xcPotential : ι → ℝ
-  orbital : ι → ℝ
-  occupation : ℝ
-  relaxed : ℝ → ℝ
-  interior : occupation ∈ Ioo 0 1
-  normalized : orbital ⬝ᵥ orbital = 1
-  kinetic_symm : kinetic.transpose = kinetic
-  interaction_symm : interaction.transpose = interaction
-  background_symm : background.transpose = background
-  other_orbitals : background *ᵥ orbital = 0
-  simple : ∀ y, (occupied background orbital occupation) *ᵥ y = occupation • y →
-    ∃ c : ℝ, y = c • orbital
-  xc_derivative : HasFDerivAt xc (potential xcPotential) (occupied background orbital occupation).diag
-  differentiable : DifferentiableAt ℝ relaxed occupation
-  attained : relaxed occupation = energy kinetic interaction external xc (occupied background orbital occupation)
-  trial : ∀ s ∈ Ioo (0 : ℝ) 1, ∀ U : OneBody ι, U.transpose * U = 1 →
-    relaxed s ≤ energy kinetic interaction external xc (U * occupied background orbital s * U.transpose)
-
-/-- The same eigenvalue is obtained from orbital rotation and occupation differentiation. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
-    ∃ ε : ℝ, (hamiltonian M.kinetic M.interaction M.external M.xcPotential
-      (occupied M.background M.orbital M.occupation).diag) *ᵥ M.orbital = ε • M.orbital ∧
-      HasDerivAt M.relaxed ε M.occupation := by
-  let D := occupied M.background M.orbital M.occupation
-  let H := hamiltonian M.kinetic M.interaction M.external M.xcPotential D.diag
-  have hD : D.transpose = D := by
-    simp [D, occupied, transpose_vecMulVec, M.background_symm]
-  have hm : orbitalMinimum (energy M.kinetic M.interaction M.external M.xc) D := by
-    intro A hA
-    apply Filter.Eventually.of_forall
-    intro t
-    obtain ⟨hu, ht⟩ := rotation_orthogonal A hA t
-    have h := M.trial M.occupation M.interior _ (mul_eq_one_comm.mp hu)
-    rw [ht] at h
-    simpa [← M.attained, D] using! h
-  have hc := orbital_stationarity M.kinetic M.interaction D M.external M.xcPotential M.xc
-    M.kinetic_symm M.interaction_symm hD M.xc_derivative hm
-  have hd : D *ᵥ M.orbital = M.occupation • M.orbital := by
-    simp [D, occupied, add_mulVec, smul_mulVec, M.other_orbitals, vecMulVec_mulVec,
-      M.normalized]
-  have hvec : D *ᵥ (H *ᵥ M.orbital) = M.occupation • (H *ᵥ M.orbital) := by
-    rw [mulVec_mulVec, hc.eq, ← mulVec_mulVec, hd, mulVec_smul]
-  obtain ⟨ε, he⟩ := M.simple _ hvec
-  refine ⟨ε, he, janak _ _ _ _ _ _ _ _ _ _ M.interior M.interaction_symm M.xc_derivative
-    M.normalized he M.differentiable M.attained ?_⟩
-  intro s hs
-  simpa using M.trial s hs 1 (by simp)
-
-/-- A two-site, two-level Hamiltonian with a half-occupied lower orbital. Rotating its
-projector toward the higher site costs energy, and the relaxed derivative is nonzero. -/
-theorem model_exists : ∃ M : ModelAssumptions (Fin 2),
-    M.occupation = 1/2 ∧ M.kinetic 0 0 < M.kinetic 1 1 ∧
-    HasDerivAt M.relaxed 1 M.occupation := by
-  let φ : Fin 2 → ℝ := ![1, 0]
-  let T : OneBody (Fin 2) := diagonal ![1, 3]
-  have proj (s : ℝ) : occupied 0 φ s = diagonal ![s, 0] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [occupied, vecMulVec, φ, Matrix.diagonal]
-  have eval (Q : OneBody (Fin 2)) : energy T 0 0 (fun _ => 0) Q = Q 0 0 + 3 * Q 1 1 := by
-    simp [energy, T, hartree, trace, diag, diagonal_mul, Fin.sum_univ_two]
-  let M : ModelAssumptions (Fin 2) := {
-    kinetic := T, interaction := 0, external := 0, background := 0, xc := fun _ => 0,
-    xcPotential := 0, orbital := φ, occupation := 1/2, relaxed := id,
-    interior := ⟨by norm_num, by norm_num⟩,
-    normalized := by simp [φ, dotProduct, Fin.sum_univ_two],
-    kinetic_symm := by simp [T], interaction_symm := by simp, background_symm := by simp,
-    other_orbitals := by simp,
-    simple := by
-      intro y hy
-      rw [proj] at hy
-      have h := congrFun hy 1
-      simp [mulVec_diagonal] at h
-      refine ⟨y 0, ?_⟩
-      ext i
-      fin_cases i <;> simp [φ]
-      linarith,
-    xc_derivative := by
-      simpa [potential] using (hasFDerivAt_const (F := ℝ) (0 : ℝ) (occupied 0 φ (1/2)).diag),
-    differentiable := differentiableAt_id,
-    attained := by simp [eval, proj],
-    trial := by
-      intro s hs U hU
-      have col := congrArg (fun Q : OneBody (Fin 2) => Q 0 0) hU
-      simp [Matrix.mul_apply, Fin.sum_univ_two] at col
-      rw [eval, proj]
-      simp [Matrix.mul_apply, Fin.sum_univ_two, id_eq]
-      nlinarith [mul_nonneg hs.1.le (sq_nonneg (U 1 0)),
-        congrArg (fun z : ℝ => s*z) col] }
-  refine ⟨M, rfl, ?_, hasDerivAt_id _⟩
-  change (diagonal (![1,3] : Fin 2 → ℝ)) 0 0 < (diagonal (![1,3] : Fin 2 → ℝ)) 1 1
-  norm_num
 
 end FormalChem.ComputationalChemistry.KohnShamDensityFunctional

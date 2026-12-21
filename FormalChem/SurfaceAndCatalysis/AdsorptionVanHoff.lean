@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -13,12 +12,12 @@ describes molecular adsorption on equivalent sites, without phase transitions.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern Catalysis
 and Kinetics (2003), chapter 2.
 
-## ModelAssumptions
+## Physical scope
 
-- **Premise structure**: `ModelAssumptions` (`extends GasConstant`; 2 inherited fields `R` [`J·mol⁻¹·K⁻¹`], `R_pos : 0 < R` and 5 local fields: standard molar adsorption enthalpy `H` [`J·mol⁻¹`, `exothermic : H < 0`], standard molar adsorption entropy `S` [`J·mol⁻¹·K⁻¹`], and dimensionless gas pressure `p` relative to the standard state `p°` [`pressure_pos : 0 < p`]).
+- **Parameters**: The gas constant `R` (J·mol⁻¹·K⁻¹) and relative gas pressure `p` (dimensionless, referenced to `p°`) are positive. Standard molar adsorption enthalpy `H` (J·mol⁻¹) is negative for exothermic adsorption. Standard molar adsorption entropy `S` has units J·mol⁻¹·K⁻¹.
 - **Physical idealizations**: Models non-dissociative molecular adsorption on equivalent, non-interacting Langmuir surface sites (`isobarCoverage`, `coverage_eq_iff_pressure_eq_isostere`) in equilibrium with an ideal gas (`equilibriumConstant_of_freeEnergy_balance`), assuming temperature-independent standard adsorption enthalpy `H` and entropy `S` (`ΔCp = 0` in `standardFreeEnergy`, `equilibriumConstant`) and excluding lateral interactions, surface heterogeneity, multilayer uptake, and surface phase transitions.
-- **Validity regime**: Applies on positive temperatures `T > 0` (`K`) and interior coverages `theta ∈ (0, 1)` (dimensionless) over a temperature range where constant `H` and `S` hold; adsorption strength is governed by the dimensionless ratio `-standardFreeEnergy H S T / (R * T) = -H / (R * T) + S / R` and dimensionless loading `equilibriumConstant H S R T * p`, with `H < 0` guaranteeing strictly decreasing `equilibriumConstant` and `isobarCoverage` in `T` (`equilibriumConstant_strictAntiOn`, `isobarCoverage_strictAntiOn`, `modelAssumptions_bridge`).
-- **Failure modes**: Violating `exothermic` (`H ≥ 0`) makes `equilibriumConstant` and `isobarCoverage` constant (`H = 0`) or strictly increasing (`H > 0`) in `T`, breaking `equilibriumConstant_strictAntiOn`, `isobarCoverage_strictAntiOn`, and `modelAssumptions_bridge`; dropping `R_pos` or `T > 0` removes the hypotheses of `equilibriumConstant_eq_exp`, `logEquilibriumConstant_hasDerivAt`, `vanTHoff_intervalIntegral`, `vanTHoff_log_ratio`, `logIsosterePressure_hasDerivAt`, and `isostericHeat_eq_neg_enthalpy` (at `R = 0` or `T = 0`, totalized division yields `isostericHeat = 0 ≠ -H` whenever `H ≠ 0`); dropping `pressure_pos` (`p ≤ 0`) breaks `isobarCoverage_strictAntiOn` and falls outside the `0 < p` hypothesis of `coverage_eq_iff_pressure_eq_isostere` (for `0 < theta < 1`, at `p = 0` both sides of the equivalence are false, so the equivalence itself holds vacuously); and taking `theta ∉ Set.Ioo 0 1` lies outside the physical coverage interval and the hypotheses of `isosterePressure_pos`, `coverage_eq_iff_pressure_eq_isostere`, `isostericHeat_eq_neg_enthalpy`, and `isostericHeat_independent_of_coverage` (the theorems make no assertion outside the physical interval, although Lean's totalized `Real.log (-x) = Real.log x` allows some algebraic identities to persist formally for negative odds).
+- **Validity regime**: Applies on positive temperatures `T > 0` (`K`) and interior coverages `theta ∈ (0, 1)` (dimensionless) over a temperature range where constant `H` and `S` hold; adsorption strength is governed by the dimensionless ratio `-standardFreeEnergy H S T / (R * T) = -H / (R * T) + S / R` and dimensionless loading `equilibriumConstant H S R T * p`, with `H < 0` guaranteeing strictly decreasing `equilibriumConstant` and `isobarCoverage` in `T` (`equilibriumConstant_strictAntiOn`, `isobarCoverage_strictAntiOn`).
+- **Failure modes**: Taking `H ≥ 0` makes `equilibriumConstant` and `isobarCoverage` constant (`H = 0`) or strictly increasing (`H > 0`) in `T`, breaking `equilibriumConstant_strictAntiOn` and `isobarCoverage_strictAntiOn`; dropping `R > 0` or `T > 0` removes the hypotheses of `equilibriumConstant_eq_exp`, `logEquilibriumConstant_hasDerivAt`, `vanTHoff_intervalIntegral`, `vanTHoff_log_ratio`, `logIsosterePressure_hasDerivAt`, and `isostericHeat_eq_neg_enthalpy` (at `R = 0` or `T = 0`, totalized division yields `isostericHeat = 0 ≠ -H` whenever `H ≠ 0`); dropping `p > 0` (`p ≤ 0`) breaks `isobarCoverage_strictAntiOn` and falls outside the `0 < p` hypothesis of `coverage_eq_iff_pressure_eq_isostere` (for `0 < theta < 1`, at `p = 0` both sides of the equivalence are false, so the equivalence itself holds vacuously); and taking `theta ∉ Set.Ioo 0 1` lies outside the physical coverage interval and the hypotheses of `isosterePressure_pos`, `coverage_eq_iff_pressure_eq_isostere`, `isostericHeat_eq_neg_enthalpy`, and `isostericHeat_independent_of_coverage` (the theorems make no assertion outside the physical interval, although Lean's totalized `Real.log (-x) = Real.log x` allows some algebraic identities to persist formally for negative odds).
 - **Regime-independent results**: `fixedState_gibbs_difference` holds unconditionally for all real `Ha`, `Hb`, `Sa`, `Sb`, and `T`; `equilibriumConstant_of_freeEnergy_balance`, `equilibriumConstant_eq_exp`, `logEquilibriumConstant_hasDerivAt`, `vanTHoff_intervalIntegral`, `vanTHoff_log_ratio`, `equilibriumConstant_hasDerivAt`, `isobarCoverage_hasDerivAt` (with `0 < p`), `logIsosterePressure_hasDerivAt`, `isostericHeat_eq_neg_enthalpy`, and `isostericHeat_independent_of_coverage` all hold for arbitrary real `H` and `S` (including endothermic `H ≥ 0`) under their positivity and interior-coverage hypotheses; and `isosterePressure_pos` and `coverage_eq_iff_pressure_eq_isostere` hold for all real `H`, `S`, `R`, `T` whenever `0 < theta < 1` (and `0 < p`).
 -/
 
@@ -28,16 +27,6 @@ noncomputable section
 
 open Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 open Chemlib.Thermodynamics.LegendreStability (legendreStar)
-
-structure ModelAssumptions extends Chemlib.Foundations.Premises.GasConstant where
-  H : ℝ
-  S : ℝ
-  p : ℝ
-  exothermic : H < 0
-  pressure_pos : 0 < p
-
-/-- Compatibility projection for the shared positivity premise. -/
-theorem ModelAssumptions.gasConstant_pos (self : ModelAssumptions) : 0 < self.R := self.R_pos
 
 def standardFreeEnergy (H S T : ℝ) : ℝ := H - T * S
 
@@ -191,18 +180,6 @@ theorem isostericHeat_independent_of_coverage {H S R theta phi T : ℝ}
     isostericHeat H S R theta T = isostericHeat H S R phi T := by
   rw [isostericHeat_eq_neg_enthalpy hR htheta.1 htheta.2 hT,
     isostericHeat_eq_neg_enthalpy hR hphi.1 hphi.2 hT]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    StrictAntiOn (equilibriumConstant M.H M.S M.R) (Set.Ioi 0) ∧
-    StrictAntiOn (isobarCoverage M.H M.S M.R M.p) (Set.Ioi 0) ∧
-    ∀ theta ∈ Set.Ioo (0 : ℝ) 1, ∀ T > 0, isostericHeat M.H M.S M.R theta T = -M.H :=
-  ⟨equilibriumConstant_strictAntiOn M.gasConstant_pos M.exothermic,
-    isobarCoverage_strictAntiOn M.gasConstant_pos M.exothermic M.pressure_pos,
-    fun _ ht _ hT => isostericHeat_eq_neg_enthalpy M.gasConstant_pos ht.1 ht.2 hT⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{ H := -1, S := -1, R := 1, p := 1, exothermic := by norm_num,
-     R_pos := one_pos, pressure_pos := one_pos }⟩
 
 end
 end FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff

@@ -141,33 +141,6 @@ theorem atp_uphill_at_uncoupler_equilibrium (hCost : 0 < atpCost) (heq : gH = 0)
     0 < synthesisEnergy atpCost n gH := by
   simpa [synthesisEnergy, heq] using hCost
 
-/-- Physical domain and leak-free steady proton balance for one observation interval. -/
-structure ModelAssumptions (R T F inside outside oxygen atp perO n other : ℝ) : Prop where
-  gas_pos : 0 < R
-  temperature_pos : 0 < T
-  faraday_pos : 0 < F
-  inside_pos : 0 < inside
-  outside_pos : 0 < outside
-  oxygen_pos : 0 < oxygen
-  stoichiometry_pos : 0 < n
-  other_nonneg : 0 ≤ other
-  proton_balance : perO * oxygen = n * atp + other
-
-theorem modelAssumptions_bridge (M : ModelAssumptions R T F inside outside oxygen atp perO n other)
-    : 0 < Real.log 10 * R * T / F ∧
-    dp = voltage - Real.log 10 * R * T / F * (AcidBase.pH inside - AcidBase.pH outside) ∧
-    atp / oxygen ≤ perO / n ∧
-    (gH = 0 ↔ voltage = NernstEquation.nernst 0 R T 1 F (inside / outside)) :=
-  ⟨pH_coefficient_pos M.gas_pos M.temperature_pos M.faraday_pos,
-   mitchell_equation M.faraday_pos M.inside_pos M.outside_pos,
-   phosphate_oxygen_bound M.oxygen_pos M.stoichiometry_pos M.other_nonneg M.proton_balance,
-   permeant_ion_equilibrium_iff one_ne_zero M.faraday_pos M.inside_pos M.outside_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1 2 1 1 3 3 0) := by
-  refine ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, by norm_num,
-    zero_lt_one, by norm_num, le_rfl, ?_⟩⟩
-  norm_num
 
 end FormalChem.Biochemistry.ProtonMotiveForce

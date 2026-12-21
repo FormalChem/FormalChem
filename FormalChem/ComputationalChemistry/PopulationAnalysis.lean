@@ -149,33 +149,6 @@ theorem mixingRotation_strictly_changes_charge :
   norm_num [charge, population_orthonormal_basis, Finset.sum_filter, Fin.sum_univ_two,
     Matrix.mul_apply, Matrix.transpose_apply, localizedOrbital, mixingRotation]
 
-/-- Occupied orbitals normalized in the atomic overlap metric, with nuclear data. -/
-structure ModelAssumptions (n m k : ℕ) where
-  atomOf : Fin n → Fin m
-  nuclearCharge : Fin m → ℝ
-  overlap : Matrix (Fin n) (Fin n) ℝ
-  occupied : Matrix (Fin n) (Fin k) ℝ
-  normalized : occupiedᵀ * overlap * occupied = 1
-
-/-- Concrete normalized one-electron model used by the rotation example. -/
-def localizedModel : ModelAssumptions 2 2 1 where
-  atomOf := id
-  nuclearCharge := fun _ => 1
-  overlap := 1
-  occupied := localizedOrbital
-  normalized := by
-    ext i j
-    fin_cases i
-    fin_cases j
-    norm_num [localizedOrbital, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions n m k) :
-    let P := M.occupied * M.occupiedᵀ
-    (∑ a, population M.atomOf P M.overlap a) = (k : ℝ) ∧
-      (∑ a, charge M.atomOf M.nuclearCharge P M.overlap a) = (∑ a, M.nuclearCharge a) - k := by
-  have h := orbital_density_trace M.overlap M.occupied M.normalized
-  exact ⟨sum_population_eq_electron_count _ _ _ _ h, sum_charge_eq_molecular_charge _ _ _ _ _ h⟩
-
 end
 
 end FormalChem.ComputationalChemistry.PopulationAnalysis

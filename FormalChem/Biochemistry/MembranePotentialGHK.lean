@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -402,69 +401,6 @@ theorem reversal_without_donnan :
       goldmanFlux 1 ((a false).z * 0) (a false).inside (a false).outside = -1 := by
   refine ⟨counterIon, ?_⟩
   norm_num [netCurrent, Fintype.univ_bool, counterIon, Ion.current, Ion.z, goldmanFlux, fieldFactor]
-
-/-- Independent steady profiles with measured boundary concentrations on a common slab.
-The voltage and fluxes are data; reversal is a conclusion conditional on their net current. -/
-structure ModelAssumptions (ι : Type*) where
-  species : Finset ι
-  species_nonempty : species.Nonempty
-  ion : ι → Ion
-  permeability : ι → ℝ
-  permeability_pos : ∀ i ∈ species, 0 < permeability i
-  faraday : ℝ
-  faraday_pos : 0 < faraday
-  thermal : ℝ
-  thermal_pos : 0 < thermal
-  potential : ℝ
-  profile : ι → ℝ → ℝ
-  flux : ι → ℝ
-  inside_eq : ∀ i ∈ species, profile i 0 = (ion i).inside
-  outside_eq : ∀ i ∈ species, profile i 1 = (ion i).outside
-  steady : ∀ i ∈ species, NernstPlanck (profile i) (affinePotential 0 potential)
-    (permeability i) (ion i).z thermal (flux i)
-
-def ModelAssumptions.toFaradayConstant (M : ModelAssumptions ι) :
-    Chemlib.Foundations.Premises.FaradayConstant where
-  F := M.faraday
-  F_pos := M.faraday_pos
-
-theorem ModelAssumptions.toFaradayConstant_F (M : ModelAssumptions ι) :
-    M.toFaradayConstant.F = M.faraday := rfl
-
-/-- A nonempty steady model with two different profiles and nonzero counterfluxes. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
-  refine ⟨{ species := Finset.univ, species_nonempty := Finset.univ_nonempty
-            ion := counterIon, permeability := fun _ => 1, permeability_pos := by simp
-            faraday := 1, faraday_pos := zero_lt_one, thermal := 1, thermal_pos := zero_lt_one
-            potential := 0, profile := fun i x => if i then 2 - x else 1 + x
-            flux := fun i => if i then 1 else -1
-            inside_eq := ?_, outside_eq := ?_, steady := ?_ }⟩
-  · intro i _
-    cases i <;> norm_num [counterIon]
-  · intro i _
-    cases i <;> norm_num [counterIon]
-  · intro i _ x _
-    cases i
-    · refine ⟨1, 0, ?_, by simpa only [neg_zero] using affine_derivative 0 0 x, by norm_num⟩
-      simpa using (hasDerivAt_id' x).const_add 1
-    · refine ⟨-1, 0, ?_, by simpa only [neg_zero] using affine_derivative 0 0 x, by norm_num⟩
-      simpa using (hasDerivAt_id' x).const_sub 2
-
-/-- Zero total measured charge flux is equivalent to the permeability-weighted
-GHK voltage, using only the independent ODEs and their boundary values. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions ι) :
-    (∑ i ∈ m.species, (m.ion i).z * m.faraday * m.flux i) = 0 ↔
-      m.potential = voltage m.species m.ion m.permeability m.thermal := by
-  have he : (∑ i ∈ m.species, (m.ion i).z * m.faraday * m.flux i) =
-      netCurrent m.species m.ion m.permeability m.faraday (m.potential / m.thermal) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [steadyFlux_eq_goldman (affine_steadyFlux (m.steady i hi)), m.inside_eq i hi, m.outside_eq i hi]
-    unfold Ion.current
-    rw [mul_div_assoc]
-  rw [he]
-  exact zeroCurrent_iff_voltage m.ion m.species_nonempty m.permeability_pos
-    m.faraday_pos m.thermal_pos
 
 end
 end FormalChem.Biochemistry.MembranePotentialGHK

@@ -1,10 +1,9 @@
 import Chemlib.ChemicalEngineering.FickDiffusion
-import Chemlib.ChemicalEngineering.HenryLaw
 
 /-!
 # Two-film theory and overall mass-transfer coefficients
 
-## ModelAssumptions
+## Physical scope
 
 Two stagnant planar films carry the same steady diffusive flux toward the liquid.
 The gas coordinate is expressed on a pressure basis and the liquid coordinate on
@@ -22,23 +21,6 @@ open Filter Set Topology
 
 noncomputable section
 
-/-- Pressure and liquid activity at the interface are supplied by the Henry model. -/
-structure ModelAssumptions where
-  interface : Chemlib.ChemicalEngineering.HenryLaw.ModelAssumptions
-  pG : ℝ
-  cL : ℝ
-  DG : ℝ
-  DL : ℝ
-  δG : ℝ
-  δL : ℝ
-  flux : ℝ
-  gas_diffusivity_pos : 0 < DG
-  liquid_diffusivity_pos : 0 < DL
-  gas_thickness_pos : 0 < δG
-  liquid_thickness_pos : 0 < δL
-  gas_flux : flux = Chemlib.ChemicalEngineering.FickDiffusion.slabFlux DG δG (pG - interface.p)
-  liquid_flux : flux = Chemlib.ChemicalEngineering.FickDiffusion.slabFlux DL δL (interface.x - cL)
-
 /-- The common flux on the two sides, with the local linear equilibrium condition. -/
 structure SteadyInterface (kG kL m pG cL ci pi N : ℝ) : Prop where
   gas : N = kG * (pG - pi)
@@ -49,20 +31,6 @@ private theorem slab_film_law {D δ a b : ℝ} (hD : 0 < D) (hδ : 0 < δ) :
     Chemlib.ChemicalEngineering.FickDiffusion.slabFlux D δ (a - b) = (D / δ) * (a - b) :=
   Chemlib.ChemicalEngineering.FickDiffusion.filmLaw_of_slab (Chemlib.ChemicalEngineering.FickDiffusion.affineSolution hD hδ)
     (x := 0) ⟨le_rfl, hδ.le⟩
-
-/-- The two Fick boundary-value solutions and Henry equilibrium give the film laws. -/
-theorem modelAssumptions_bridge (s : ModelAssumptions) :
-    let kG := s.DG / s.δG
-    let kL := s.DL / s.δL
-    let i := s.interface
-    let m := Chemlib.ChemicalEngineering.HenryLaw.henryConstant i.R i.T i.pRef i.gas i.liq
-    0 < kG ∧ 0 < kL ∧ 0 < m ∧ SteadyInterface kG kL m s.pG s.cL i.x i.p s.flux :=
-  ⟨div_pos s.gas_diffusivity_pos s.gas_thickness_pos,
-    div_pos s.liquid_diffusivity_pos s.liquid_thickness_pos,
-    Chemlib.ChemicalEngineering.HenryLaw.henryConstant_pos s.interface.pRef_pos,
-    s.gas_flux.trans (slab_film_law s.gas_diffusivity_pos s.gas_thickness_pos),
-    s.liquid_flux.trans (slab_film_law s.liquid_diffusivity_pos s.liquid_thickness_pos),
-    Chemlib.ChemicalEngineering.HenryLaw.modelAssumptions_bridge s.interface⟩
 
 variable {kG kL m pG cL ci pi N : ℝ}
 
@@ -266,20 +234,6 @@ theorem interface_ratio_limit (m pG cL : ℝ) :
     unfold ratioC
     simpa only [add_zero] using hd.const_add cL
   exact ⟨hc, hc.const_mul m⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  obtain ⟨m⟩ := Chemlib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
-  refine ⟨{ interface := m, pG := m.p + m.x / 2, cL := m.x / 2
-            DG := 1, DL := 1, δG := 1, δL := 1, flux := m.x / 2
-            gas_diffusivity_pos := zero_lt_one
-            liquid_diffusivity_pos := zero_lt_one
-            gas_thickness_pos := zero_lt_one
-            liquid_thickness_pos := zero_lt_one
-            gas_flux := ?_, liquid_flux := ?_ }⟩
-  · rw [slab_film_law zero_lt_one zero_lt_one]
-    ring
-  · rw [slab_film_law zero_lt_one zero_lt_one]
-    ring
 
 end
 end FormalChem.ChemicalEngineering.FilmTheory

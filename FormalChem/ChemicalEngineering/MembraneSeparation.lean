@@ -1,5 +1,4 @@
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Chemlib.ChemicalEngineering.FickDiffusion
 import Chemlib.ChemicalEngineering.HenryLaw
 
 /-!
@@ -25,36 +24,12 @@ def permeability (D S : ℝ) : ℝ := D * S
 
 def permeance (D S L : ℝ) : ℝ := permeability D S / L
 
-/-- The same sorption standard state applies at both faces of the Fickian slab. -/
-structure ModelAssumptions (D L R T pRef gas liq pf pp cf cp : ℝ) (c J : ℝ → ℝ) : Prop where
-  slab : Chemlib.ChemicalEngineering.FickDiffusion.ModelAssumptions D L cf cp c J
-  gasConstant_pos : 0 < R
-  temperature_pos : 0 < T
-  reference_pos : 0 < pRef
-  feedPressure_pos : 0 < pf
-  permeatePressure_pos : 0 < pp
-  feedActivity_pos : 0 < cf
-  permeateActivity_pos : 0 < cp
-  feedEquilibrium : Chemlib.ChemicalEngineering.HenryLaw.Equilibrium R T pRef gas liq pf cf
-  permeateEquilibrium : Chemlib.ChemicalEngineering.HenryLaw.Equilibrium R T pRef gas liq pp cp
-
 theorem sorption_eq {R T pRef gas liq p c : ℝ} (hR : 0 < R) (hT : 0 < T)
     (href : 0 < pRef) (hp : 0 < p) (hc : 0 < c)
     (he : Chemlib.ChemicalEngineering.HenryLaw.Equilibrium R T pRef gas liq p c) :
     c = solubility (Chemlib.ChemicalEngineering.HenryLaw.henryConstant R T pRef gas liq) * p := by
   rw [Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity hR hT href hp hc he, solubility]
   field_simp [(Chemlib.ChemicalEngineering.HenryLaw.henryConstant_pos href).ne']
-
-theorem modelAssumptions_bridge {D L R T pRef gas liq pf pp cf cp : ℝ} {c J : ℝ → ℝ}
-    (m : ModelAssumptions D L R T pRef gas liq pf pp cf cp c J) {z : ℝ} (hz : z ∈ Icc 0 L) :
-    J z = permeance D (solubility (Chemlib.ChemicalEngineering.HenryLaw.henryConstant R T pRef gas liq)) L * (pf - pp) := by
-  rw [Chemlib.ChemicalEngineering.FickDiffusion.filmLaw_of_slab m.slab hz,
-    sorption_eq m.gasConstant_pos m.temperature_pos m.reference_pos m.feedPressure_pos
-      m.feedActivity_pos m.feedEquilibrium,
-    sorption_eq m.gasConstant_pos m.temperature_pos m.reference_pos m.permeatePressure_pos
-      m.permeateActivity_pos m.permeateEquilibrium]
-  unfold permeance permeability
-  ring
 
 theorem idealSelectivity_factorization (DA DB SA SB : ℝ) :
     permeability DA SA / permeability DB SB = (DA / DB) * (SA / SB) := by
@@ -413,15 +388,6 @@ theorem separationFactor_tendsto_one {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo 
   have hox : 0 < odds x := div_pos hx.1 (sub_pos.mpr hx.2)
   simpa only [separationFactor, div_self hox.ne'] using
     factor_tendsto hx hx.2 (permeateFraction_tendsto_one ha hx)
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 1 1 1 1 0 0 (1 / 2) (1 / 4) (1 / 2) (1 / 4)
-      (Chemlib.ChemicalEngineering.FickDiffusion.affineConcentration 1 (1 / 2) (1 / 4))
-      (fun _ => Chemlib.ChemicalEngineering.FickDiffusion.slabFlux 1 1 (1 / 2 - 1 / 4))) := by
-  refine ⟨⟨Chemlib.ChemicalEngineering.FickDiffusion.affineSolution zero_lt_one zero_lt_one,
-    zero_lt_one, zero_lt_one, zero_lt_one, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;>
-    norm_num [Chemlib.ChemicalEngineering.HenryLaw.Equilibrium,
-      Chemlib.Thermodynamics.ChemicalPotential.PhaseEquilibrium]
 
 end
 end FormalChem.ChemicalEngineering.MembraneSeparation

@@ -71,13 +71,6 @@ def RowsDimensionless {k n m : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) (B : Matrix
     Prop :=
   ∀ i, IsDimensionless D (B i)
 
-/-- Data for a dimensionally homogeneous relation whose dimension matrix has full row rank. -/
-structure ModelAssumptions where
-  k : ℕ
-  n : ℕ
-  D : Matrix (Fin k) (Fin n) ℚ
-  fullRowRank : D.rank = k
-
 theorem zero_isDimensionless {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) :
     IsDimensionless D 0 := by
   exact (dimensionlessSpace D).zero_mem
@@ -279,19 +272,6 @@ theorem homogeneousLaw_factors_through_groups {k n m : ℕ} {D : Matrix (Fin k) 
   refine ⟨fun c => Φ (Classical.choose (hsurj c)), fun x => ?_⟩
   exact (hfiber _ _ (Classical.choose_spec (hsurj (B.mulVec x)))).symm
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    piGroupCount M.D = M.n - M.k ∧
-      M.D.rank = M.k ∧
-      M.k ≤ M.n ∧
-      piGroupCount M.D + M.k = M.n := by
-  have hcount := rankNullity M.D
-  rw [M.fullRowRank] at hcount
-  exact ⟨piGroupCount_eq_of_fullRowRank M.D M.fullRowRank, M.fullRowRank,
-    by omega, by omega⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, by simp⟩⟩
 
 end FormalChem.Foundations.DimensionalAnalysis

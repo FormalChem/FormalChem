@@ -570,18 +570,6 @@ theorem network_area_counterexample :
       simpa only [mul_zero] using (mul_le_mul_iff_right₀ (b := 100 * d * e - 1) (c := 0) (sub_pos.mpr hde))
     _ ↔ _ := sub_nonpos
 
-structure ModelAssumptions where
-  problem : Problem
-  approach : ℝ
-  approach_nonneg : 0 ≤ approach
-  hot_covered : ∀ s ∈ problem.hot, problem.bottom + approach ≤ s.low ∧
-    s.low + s.span ≤ problem.top + approach
-  cold_covered : ∀ s ∈ problem.cold, problem.bottom ≤ s.low ∧ s.low + s.span ≤ problem.top
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨balancedPair, 1 / 2, by norm_num, ?_, ?_⟩⟩ <;>
-    simp [balancedPair, unitStream] <;> norm_num
-
 private theorem covered_ends (ss : List Stream) (a b : ℝ)
     (h : ∀ s ∈ ss, a ≤ s.low ∧ s.low + s.span ≤ b) :
     inventory ss a = total ss ∧ inventory ss b = 0 := by
@@ -592,26 +580,6 @@ private theorem covered_ends (ss : List Stream) (a b : ℝ)
     obtain ⟨ha, hb⟩ := ih (fun x hx => h x (List.mem_cons_of_mem s hx))
     exact ⟨congrArg₂ (· + ·) (above_below_low s hs) ha,
       by change s.above b + inventory ss b = 0; rw [above_past_high s ht, hb, add_zero]⟩
-
-/-- For a covering problem table the optimal external duties are the actual
-endpoint residuals, both nonnegative. Comparing to zero shift uses the sign
-of the specified approach. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    let p := m.problem
-    let d := m.approach
-    let r := residual p d (hotTarget p d)
-    r p.top = hotTarget p d ∧ r p.bottom = coldTarget p d ∧
-      0 ≤ hotTarget p d ∧ 0 ≤ coldTarget p d ∧ hotTarget p 0 ≤ hotTarget p d := by
-  dsimp only
-  obtain ⟨ha, hb⟩ := covered_ends _ _ _ m.hot_covered
-  obtain ⟨ca, cb⟩ := covered_ends _ _ _ m.cold_covered
-  have top : residual m.problem m.approach (hotTarget m.problem m.approach) m.problem.top =
-      hotTarget m.problem m.approach := by simp [residual, surplus, hb, cb]
-  have bot : residual m.problem m.approach (hotTarget m.problem m.approach) m.problem.bottom =
-      coldTarget m.problem m.approach := by simp [residual, surplus, coldTarget, ha, ca]
-  have hf := (feasible_cascade_iff m.problem m.approach _).2 le_rfl
-  exact ⟨top, bot, top ▸ hf _ ⟨m.problem.ordered, le_rfl⟩,
-    bot ▸ hf _ ⟨le_rfl, m.problem.ordered⟩, (utilities_mono_approach _ m.approach_nonneg).1⟩
 
 end
 end FormalChem.ChemicalEngineering.PinchAnalysis

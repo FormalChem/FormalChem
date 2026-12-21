@@ -236,46 +236,6 @@ theorem independent_concentration_scaling {m n : ℕ}
   simp only [concentration, NNReal.coe_mul, ← Finset.mul_sum]
   ring
 
-private theorem positive_effective_coefficient {association dissociation crossing : ℝ}
-    (ha : 0 < association) (hd : 0 < dissociation) (hc : 0 < crossing) :
-    0 < crossing * association / dissociation := div_pos (mul_pos hc ha) hd
-
-structure ModelAssumptions {m n : ℕ} (r h a b association dissociation crossing activated : ℝ)
-    (s : Fin m → ℝ≥0) (u : Fin n → ℝ≥0) : Prop where
-  radius_pos : 0 < r
-  height_pos : 0 < h
-  leaving_pos : 0 < a
-  incoming_pos : 0 < b
-  association_pos : 0 < association
-  dissociation_pos : 0 < dissociation
-  crossing_pos : 0 < crossing
-  exchange_balance : dissociation * activated = encounterFlux association s u
-
-/-- A unit partial concentration of each reactant gives a populated transition state. -/
-theorem modelAssumptions_satisfiable :
-    ModelAssumptions 1 1 1 1 1 1 1 1 (fun _ : Fin 1 => 1) (fun _ : Fin 1 => 1) := by
-  constructor <;> norm_num [encounterFlux, Fin.sum_univ_succ]
-
-theorem modelAssumptions_bridge {m n : ℕ}
-    {r h a b association dissociation crossing activated : ℝ}
-    {s : Fin m → ℝ≥0} {u : Fin n → ℝ≥0}
-    (model : ModelAssumptions r h a b association dissociation crossing activated s u)
-    (initial finalOrder : Equiv.Perm (Fin 4)) :
-    (∃! t ∈ Set.Icc (-1 : ℝ) 1, (∀ v ∈ Set.Icc (-1 : ℝ) 1, energy v ≤ energy t) ∧
-      TrigonalBipyramid (incoming b t) (leaving a t) (spectators r (h * t))) ∧
-    (0 < orient (substrate r h a) ∧ orient (product r h b) < 0) ∧
-    (OppositeDescriptors (substrate r h a ∘ initial) (product r h b ∘ finalOrder) ↔
-      Equiv.Perm.sign initial = Equiv.Perm.sign finalOrder) ∧
-    0 < crossing * association / dissociation ∧
-    productFlux crossing activated =
-      (crossing * association / dissociation) * concentration s * concentration u := by
-  have hv := walden_inversion model.radius_pos model.height_pos model.leaving_pos model.incoming_pos
-  exact ⟨transitionState_trigonalBipyramid model.radius_pos model.height_pos.ne' model.leaving_pos
-      model.incoming_pos,
-    hv, descriptor_inverts_iff_same_parity hv.1 hv.2 initial finalOrder,
-    positive_effective_coefficient model.association_pos model.dissociation_pos model.crossing_pos,
-    second_order_rate_law crossing model.dissociation_pos model.exchange_balance⟩
-
 end
 
 end FormalChem.OrganicAndInorganic.SN2WaldenInversion

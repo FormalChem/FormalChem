@@ -127,15 +127,6 @@ theorem gram_det_in_basis (b : Basis (Fin n) ℝ E) (v : Fin n → E) :
   rw [gram_in_basis b v, det_mul, det_mul, det_transpose]
   ring
 
-/-- A coordinate description of an independent family in a specified basis. -/
-structure ModelAssumptions (b : Basis (Fin n) ℝ E) (v : Fin m → E)
-    (C : Matrix (Fin n) (Fin m) ℝ) : Prop where
-  coordinates : b.toMatrix v = C
-  independent : LinearIndependent ℝ v
-
-private theorem basis_model (b : Basis (Fin n) ℝ E) :
-    ModelAssumptions b b 1 := ⟨b.toMatrix_self, b.linearIndependent⟩
-
 variable [MeasurableSpace E] [BorelSpace E]
 
 /-- Intrinsic m-volume, including families in ambient dimension different from m. -/
@@ -170,20 +161,8 @@ theorem lebesgue_volume_sq_in_basis [FiniteDimensional ℝ E]
   rw [← InnerProductSpace.euclideanHausdorffMeasure_eq_volume, hd]
   exact parallelepiped_volume_sq_in_basis b v
 
-/-- Coordinates of an independent family determine its strictly positive squared volume. -/
-theorem modelAssumptions_bridge {b : Basis (Fin n) ℝ E} {v : Fin m → E}
-    {C : Matrix (Fin n) (Fin m) ℝ} (h : ModelAssumptions b v C) :
-    (μHE[m].real (parallelepiped v)) ^ 2 = (Cᵀ * gram ℝ b * C).det ∧
-      0 < (Cᵀ * gram ℝ b * C).det := by
-  rw [← h.coordinates, ← gram_in_basis]
-  exact ⟨parallelepiped_volume_sq v, (linearIndependent_iff_gram_det_pos v).mp h.independent⟩
-
 end Geometry
 
 end
-
-theorem modelAssumptions_nonempty :
-    ∃ b : Basis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2)), Nonempty (ModelAssumptions b b 1) :=
-  ⟨_, ⟨basis_model (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis⟩⟩
 
 end FormalChem.Foundations.CauchyBinet

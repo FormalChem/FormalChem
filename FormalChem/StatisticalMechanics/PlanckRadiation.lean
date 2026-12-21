@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
@@ -9,7 +8,7 @@ import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 /-!
 # Photon gas, Planck spectrum and the Stefan-Boltzmann law
 
-## ModelAssumptions
+## Physical scope
 
 A cavity mode of frequency `ν` has excitation energies `n h ν`, with the ground
 state energy subtracted and photon chemical potential zero. The two transverse
@@ -24,7 +23,6 @@ Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 7.
 
 namespace FormalChem.StatisticalMechanics.PlanckRadiation
 
-open Chemlib.Foundations.Premises
 open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 noncomputable section
@@ -362,31 +360,6 @@ theorem stefan_boltzmann_flux {h k c T : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 
   rw [flux_eq_quarter, stefan_boltzmann_density c hh hk hT]
   field_simp
   ring
-
-/-- An equilibrium cavity with positive constants and a continuum mode count
-that agrees with the two-polarization density at every positive frequency. -/
-structure ModelAssumptions extends PositiveTemperature, PlanckConstant where
-  k : ℝ
-  c : ℝ
-  k_pos : 0 < k
-  c_pos : 0 < c
-  modes : ℝ → ℝ
-  continuum : ∀ ν > 0, modes ν = modeDensity c ν
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{ h := 1, k := 1, c := 1, T := 1
-     h_pos := one_pos, k_pos := one_pos, c_pos := one_pos, T_pos := one_pos
-     modes := modeDensity 1, continuum := fun _ _ => rfl }⟩
-
-/-- Integrating the supplied cavity mode count against the canonical mean mode
-energy gives the Stefan-Boltzmann density. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∫ ν in Ioi 0, M.modes ν * (M.h * ν) * occupation (1 / (M.k * M.T)) M.h ν) =
-      (8 * π ^ 5 * M.k ^ 4 / (15 * M.c ^ 3 * M.h ^ 3)) * M.T ^ 4 := by
-  rw [← stefan_boltzmann_density M.c M.h_pos M.k_pos M.T_pos]
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro ν hν
-  simp only [M.continuum ν hν, spectralDensity]
 
 end
 

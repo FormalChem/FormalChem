@@ -44,19 +44,6 @@ def relativeSignalSD (response : ℝ → ℝ) (s c : ℝ) : ℝ :=
 def linearRange (response : ℝ → ℝ) (s ceiling : ℝ) : Set ℝ :=
   {c | 10 ≤ signalToNoise response s c ∧ response c - response 0 ≤ ceiling}
 
-/-- Parameters of an affine calibration with positive gain and blank noise. -/
-structure ModelAssumptions where
-  response : ℝ → ℝ
-  blank : ℝ
-  slope : ℝ
-  sd : ℝ
-  affine : ∀ c, response c = blank + slope * c
-  slope_pos : 0 < slope
-  sd_pos : 0 < sd
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨fun c => 1 + c, 1, 1, 1, fun _ => by simp, zero_lt_one, zero_lt_one⟩⟩
-
 variable {f : ℝ → ℝ} {b m s : ℝ}
 
 private theorem netSignal_eq (hf : ∀ c, f c = b + m * c) (c : ℝ) :
@@ -171,14 +158,6 @@ theorem linearRange_foldSpan (hf : ∀ c, f c = b + m * c) (hm : 0 < m) (hs : 0 
     (linearRange f s ceiling).Nonempty ∧ (ceiling / m) / limitAt f s 10 = ceiling / (10 * s) := by
   rw [linearRange_eq_interval hf hm hs, nonempty_Icc, quantificationLimit_eq hf hm hs]
   exact ⟨(div_le_div_iff_of_pos_right hm).mpr hc, by field_simp⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∀ c, 3 ≤ signalToNoise M.response M.sd c ↔ limitAt M.response M.sd 3 ≤ c) ∧
-      analyticalSensitivity M.response M.sd = M.slope / M.sd ∧
-      relativeSignalSD M.response M.sd (limitAt M.response M.sd 10) = 1 / 10 := by
-  rw [detectionLimit_eq M.affine M.slope_pos M.sd_pos]
-  exact ⟨criterion_iff M.affine M.slope_pos M.sd_pos 3, analyticalSensitivity_eq M.affine,
-    relativeSD_at_quantificationLimit M.affine M.slope_pos M.sd_pos⟩
 
 /-- Detection requires a strict exceedance of the critical gross response. -/
 def gaussianDetectionPower (f : ℝ → ℝ) (s k c : ℝ) : ℝ :=

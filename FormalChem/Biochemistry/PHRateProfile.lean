@@ -22,16 +22,6 @@ open scoped Topology
 
 noncomputable section
 
-/-- Positive parameters and mass-action balances for the two proton transfers. -/
-structure ModelAssumptions (a b V h eh2 eh e : ℝ) : Prop where
-  first_pos : 0 < a
-  second_pos : 0 < b
-  scale_pos : 0 < V
-  hydrogen_pos : 0 < h
-  active_pos : 0 < eh
-  first_balance : a * eh2 = h * eh
-  second_balance : b * eh = h * e
-
 def denominator (a b h : ℝ) : ℝ := 1 + h / a + b / h
 def rate (a b V h : ℝ) : ℝ := V / denominator a b h
 def optimum (a b : ℝ) : ℝ := Real.sqrt (a * b)
@@ -326,18 +316,6 @@ theorem singleFraction_inflection {k : ℝ} (hk : 0 < k) (p : ℝ) :
       (And.intro (hanti.injective.eq_iff (a := p) (b := pKa k))
         (hanti.lt_iff_gt (a := p) (b := pKa k)))
 
-theorem modelAssumptions_bridge {a b V h eh2 eh e : ℝ}
-    (m : ModelAssumptions a b V h eh2 eh e) :
-    V * (eh / (eh2 + eh + e)) = rate a b V h ∧
-    0 < rate a b V h ∧ rate a b V (optimum a b) < V := by
-  exact ⟨rate_from_mass_action m.first_pos m.hydrogen_pos m.active_pos
-      m.first_balance m.second_balance,
-    div_pos m.scale_pos (den_pos m.first_pos m.second_pos m.hydrogen_pos),
-    peak_lt_intrinsic m.first_pos m.second_pos m.scale_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1 1 1 1) :=
-  ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, rfl, rfl⟩⟩
 
 end FormalChem.Biochemistry.PHRateProfile

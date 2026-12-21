@@ -351,27 +351,6 @@ theorem majorizes_mean (x : Fin n → ℝ) : Majorizes x (fun _ => (∑ a, x a) 
   | zero => simp
   | succ n => field_simp
 
-/-- A vector, a specified common mean, and a convex symmetric observable. -/
-structure ModelAssumptions (n : ℕ) where
-  x : Fin n → ℝ
-  mean : ℝ
-  total : (∑ a, x a) = n * mean
-  observable : (Fin n → ℝ) → ℝ
-  convex : ConvexOn ℝ Set.univ observable
-  symmetric : Symmetric observable
-
-/-- Equalization is reachable and decreases the specified observable. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions n) :
-    Reachable h.x (fun _ => h.mean) ∧ h.observable (fun _ => h.mean) ≤ h.observable h.x := by
-  have hm := majorizes_constant h.x h.mean h.total
-  exact ⟨reachable_of_majorizes hm, schur_convex h.convex h.symmetric hm⟩
-
-private theorem assumptions_nonempty (n : ℕ) : Nonempty (ModelAssumptions n) :=
-  ⟨⟨fun _ => 0, 0, by simp, fun _ => 0, convexOn_const 0 convex_univ, fun _ _ => rfl⟩⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) :=
-  assumptions_nonempty 2
 
 end FormalChem.Foundations.Majorization

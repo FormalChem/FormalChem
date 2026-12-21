@@ -179,26 +179,5 @@ theorem apparentOrder_tendsto_zero {K : ℝ} (hK : 0 < K) :
     simpa using h).congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp using (apparentOrder_eq hK hp).symm
 
-/-- Independent kinetic parameters and a physical coverage in diatomic equilibrium. -/
-structure ModelAssumptions where
-  ka : ℝ
-  kd : ℝ
-  p : ℝ
-  θ : ℝ
-  ka_pos : 0 < ka
-  kd_pos : 0 < kd
-  p_pos : 0 < p
-  coverage_mem : θ ∈ Set.Icc 0 1
-  rate_balance : ka * p * (1 - θ) ^ 2 = kd * θ ^ 2
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1 / 2, one_pos, one_pos, one_pos, by constructor <;> norm_num, by norm_num⟩⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    M.θ = coverage (langmuirK M.ka M.kd) M.p ∧
-    apparentOrder (langmuirK M.ka M.kd) M.p = (1 - M.θ) / 2 := by
-  have heq := (diatomic_balance_iff M.ka_pos.le M.kd_pos M.p_pos.le M.coverage_mem).1 M.rate_balance
-  exact ⟨heq, heq ▸ apparentOrder_eq (div_pos M.ka_pos M.kd_pos) M.p_pos⟩
-
 end
 end FormalChem.SurfaceAndCatalysis.DissociativeAdsorption

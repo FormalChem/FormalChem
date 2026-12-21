@@ -148,19 +148,6 @@ theorem finite_age_change_lt_linear {m delta : ℝ} (hr : 0 < rate) (hm : 0 < 1 
     _ < ((1 + (m + delta)) / (1 + m) - 1) / rate := div_lt_div_of_pos_right hlog hr
     _ = _ := by field_simp; ring
 
-/-- A suite with a common initial ratio and an identifiable two-point slope. -/
-structure ModelAssumptions (ι : Type*) where
-  rate : ℝ
-  age : ℝ
-  intercept : ℝ
-  samples : ι → Sample rate
-  rate_pos : 0 < rate
-  age_nonneg : 0 ≤ age
-  common_initial : ∀ i, (samples i).daughterRatio 0 = intercept
-  first : ι
-  second : ι
-  distinct_parent : (samples first).parentRatio age ≠ (samples second).parentRatio age
-
 private def closedSample (p d : ℝ) : Sample 1 where
   parent := fun u => p * Real.exp (-u)
   daughter := fun u => d + p - p * Real.exp (-u)
@@ -186,31 +173,6 @@ theorem collinearity_without_common_initial :
     norm_num [closedSample, Sample.daughterRatio] at h0 h1
     linarith
 
-private theorem model_nonempty : Nonempty (ModelAssumptions ℕ) := by
-  refine ⟨{ rate := 1, age := 1, intercept := 2, samples := fun n => closedSample (n + 1) 2,
-            rate_pos := zero_lt_one, age_nonneg := zero_le_one, common_initial := ?_,
-            first := 0, second := 1, distinct_parent := ?_ }⟩
-  · simp [Sample.daughterRatio, closedSample]
-  · norm_num [Sample.parentRatio, closedSample]
-
-theorem modelAssumptions_bridge (M : ModelAssumptions ι) :
-    let m := ((M.samples M.first).daughterRatio M.age - (M.samples M.second).daughterRatio M.age) /
-      ((M.samples M.first).parentRatio M.age - (M.samples M.second).parentRatio M.age)
-    (∀ i, (M.samples i).daughterRatio M.age = M.intercept + m * (M.samples i).parentRatio M.age) ∧
-      0 ≤ m ∧ M.age = Real.log (1 + m) / M.rate ∧
-      ∀ sigma : ℝ, 0 ≤ sigma →
-        |deriv (fun x : ℝ => Real.log (1 + x) / M.rate) m * sigma| = sigma / (M.rate * (1 + m)) := by
-  dsimp only
-  rw [slope_from_two_samples _ _ M.age_nonneg
-    ((M.common_initial M.first).trans (M.common_initial M.second).symm) M.distinct_parent]
-  have hm := (slope_nonneg_iff M.rate_pos).2 M.age_nonneg
-  have hp : 0 < 1 + (Real.exp (M.rate * M.age) - 1) := by linarith
-  exact ⟨(suite_isochron_iff _ M.age_nonneg _).1 M.common_initial, hm,
-    (age_from_slope_iff M.rate_pos hp).1 rfl, fun _ => first_order_age_uncertainty M.rate_pos hp⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℕ) :=
-  model_nonempty
 
 end FormalChem.NuclearAndRadiochemistry.IsochronDating

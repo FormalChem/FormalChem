@@ -299,33 +299,6 @@ theorem neg_sqrt_endpoint_no_supporting_slope :
 
 end Tangents
 
-/-- Two interior compositions of a convex Gibbs energy on its composition domain. -/
-structure ModelAssumptions where
-  domain : Set ℝ
-  energy : ℝ → ℝ
-  left : ℝ
-  right : ℝ
-  convexEnergy : ConvexOn ℝ domain energy
-  leftInterior : left ∈ interior domain
-  rightInterior : right ∈ interior domain
-  ordered : left < right
-
-private theorem quadratic_model_exists : Nonempty ModelAssumptions :=
-  ⟨⟨univ, fun z => z ^ 2, 0, 1, Chemlib.Foundations.JensenConvexity.convex_sq, by simp, by simp, zero_lt_one⟩⟩
-
-/-- Two interior Gibbs states have supporting slopes bracketing their chord slope. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    ∃ m n : ℝ, (∀ z ∈ M.domain, M.energy M.left + m * (z - M.left) ≤ M.energy z) ∧
-      (∀ z ∈ M.domain, M.energy M.right + n * (z - M.right) ≤ M.energy z) ∧
-      m ≤ slope M.energy M.left M.right ∧ slope M.energy M.left M.right ≤ n := by
-  obtain ⟨m, hm⟩ := exists_supporting_slope_at_interior M.convexEnergy M.leftInterior
-  obtain ⟨n, hn⟩ := exists_supporting_slope_at_interior M.convexEnergy M.rightInterior
-  exact ⟨m, n, hm, hn, supporting_slopes_bound_chord (interior_subset M.leftInterior)
-    (interior_subset M.rightInterior) M.ordered hm hn⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  quadratic_model_exists
 
 end FormalChem.Foundations.SeparationAndTangent

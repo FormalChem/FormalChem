@@ -243,32 +243,6 @@ theorem kinetic_limit_from_rest {K : ℝ → ℝ} {k Z d : ℝ}
   convert kinetic_limit h using 2
   rw [hrest, zero_add]; unfold pairEnergy; ring
 
-structure ModelAssumptions (K : ℝ → ℝ) (k Z d : ℝ) : Prop where
-  coupling_pos : 0 < k
-  charge_pos : 0 < Z
-  distance_pos : 0 < d
-  starts_at_rest : K d = 0
-  energy_conserved : ConservesEnergy K k Z d
-
-private theorem assumptions_realized : ModelAssumptions (fun r => 1 - 1 / r) 1 2 1 := by
-  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
-  intro r _
-  norm_num [pairEnergy]
-
-theorem modelAssumptions_bridge {K : ℝ → ℝ} {k Z d : ℝ}
-    (h : ModelAssumptions K k Z d) :
-    ∃ E > (0 : ℝ), E = k * Z ^ 2 / (4 * d) ∧ Tendsto K atTop (𝓝 E) := by
-  refine ⟨_, div_pos (mul_pos h.coupling_pos (sq_pos_of_pos h.charge_pos))
-    (mul_pos (by norm_num) h.distance_pos), rfl, ?_⟩
-  exact kinetic_limit_from_rest h.energy_conserved h.starts_at_rest
-
 end FormalChem.NuclearAndRadiochemistry.NuclearFissionEnergetics
 
 end
-
-namespace FormalChem.NuclearAndRadiochemistry.NuclearFissionEnergetics
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (fun r => 1 - 1 / r) 1 2 1) :=
-  ⟨assumptions_realized⟩
-
-end FormalChem.NuclearAndRadiochemistry.NuclearFissionEnergetics

@@ -16,13 +16,12 @@ requires units with the same element inventory and compatible attachment sites.
 These are constructions in this chain model, not a graph realization theorem for
 arbitrary Benson count vectors.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Group increments `increments g`, species offsets `offset i`, observed ideal-gas formation enthalpies `observed i`, and uncertainty radii `radius i` share molar enthalpy units (`J·mol⁻¹` or `kJ·mol⁻¹` at 298 K, or `J·mol⁻¹·K⁻¹` for entropy and heat capacity in `reaction_entropy` and `reaction_heatCapacity`), while `groups i : List G` and stoichiometric coefficients `nu i : ℤ` are dimensionless; `ModelAssumptions` carries no `*_pos` fields (`radius i ≥ 0` follows from `withinRadius`), whereas `symmetry_entropy_shift` and `reaction_entropy` require `hq : 0 < q` and `sigma : ℕ+`.
-- **Model choices**: Approximates ideal-gas thermochemical properties at 298 K as a linear sum of transferable first-shell group increments plus a species-specific zero-order offset (`estimate`), bounding empirical deviations species-by-species via `withinRadius`; the isomer results (`distinct_chains_same_estimates`, `isomers_prescribed_enthalpy_gap`, `homologous_CH2_increment`) model ordered chains between fixed distinguishable end groups rather than general molecular graphs.
-- **Validity window**: Determined structurally by transferability of first-shell group increments across the calibrated compound family and quantitatively by the supplied uncertainty bounds `withinRadius` (which propagate linearly with `|nu i|` in `modelAssumptions_bridge`); no independent dimensionless steric, ring-strain, or temperature-range parameter is formalized.
-- **Failure modes**: When unmodeled steric, conjugation, or ring-strain interactions violate `withinRadius`, the per-species hypotheses of `modelAssumptions_bridge` and `reaction_uncertainty` no longer hold, so the proof no longer guarantees the reaction error bound (though an actual reaction error may still fall within the bound if per-species errors cancel). Even then, the exact additive identities `enthalpy_count_formula`, `enthalpy_append`, `reaction_enthalpy`, `group_balanced_cancellation`, `isodesmic_cancellation`, `homologous_CH2_increment`, and `homologous_exchange` remain valid for arbitrary real increments and offsets, and `symmetry_entropy_shift` still holds for every `q > 0` and `sigma : ℕ+`.
-- **Prerequisite structure**: `ModelAssumptions` (6 local fields; no parent).
+- **Dimensions and positivity**: Group increments `increments g`, species offsets `offset i`, observed ideal-gas formation enthalpies `observed i`, and uncertainty radii `radius i` share molar enthalpy units (`J·mol⁻¹` or `kJ·mol⁻¹` at 298 K, or `J·mol⁻¹·K⁻¹` for entropy and heat capacity in `reaction_entropy` and `reaction_heatCapacity`), while `groups i : List G` and stoichiometric coefficients `nu i : ℤ` are dimensionless. The error bound implies `radius i ≥ 0`. `symmetry_entropy_shift` and `reaction_entropy` require `hq : 0 < q` and `sigma : ℕ+`.
+- **Model choices**: Approximates ideal-gas thermochemical properties at 298 K as a linear sum of transferable first-shell group increments plus a species-specific zero-order offset (`estimate`), bounding empirical deviations species-by-species via `bound`; the isomer results (`distinct_chains_same_estimates`, `isomers_prescribed_enthalpy_gap`, `homologous_CH2_increment`) model ordered chains between fixed distinguishable end groups rather than general molecular graphs.
+- **Validity window**: Determined structurally by transferability of first-shell group increments across the calibrated compound family and quantitatively by the supplied uncertainty bounds `bound` (which propagate linearly with `|nu i|` in `reaction_uncertainty`); no independent dimensionless steric, ring-strain, or temperature-range parameter is formalized.
+- **Failure modes**: When unmodeled steric, conjugation, or ring-strain interactions violate `bound`, the per-species hypotheses of `reaction_uncertainty` no longer hold, so the proof no longer guarantees the reaction error bound (though an actual reaction error may still fall within the bound if per-species errors cancel). Even then, the exact additive identities `enthalpy_count_formula`, `enthalpy_append`, `reaction_enthalpy`, `group_balanced_cancellation`, `isodesmic_cancellation`, `homologous_CH2_increment`, and `homologous_exchange` remain valid for arbitrary real increments and offsets, and `symmetry_entropy_shift` still holds for every `q > 0` and `sigma : ℕ+`.
 -/
 
 namespace FormalChem.OrganicAndInorganic.BensonGroupAdditivity
@@ -220,32 +219,6 @@ theorem reaction_uncertainty (nu : I → ℤ) (observed fitted radius : I → �
       rw [abs_mul]
       exact mul_le_mul_of_nonneg_left (bound i) (abs_nonneg _)
 
-/-- Ideal-gas formation enthalpy data at the reference temperature. The user
-supplies a species-specific uncertainty from calibration or measurement. -/
-structure ModelAssumptions (G I : Type*) where
-  groups : I → List G
-  increments : G → ℝ
-  offset : I → ℝ
-  observed : I → ℝ
-  radius : I → ℝ
-  withinRadius : ∀ i, |observed i - estimate increments (offset i) (groups i)| ≤ radius i
-
-theorem modelAssumptions_bridge [Fintype G] [DecidableEq G] (M : ModelAssumptions G I) (nu : I → ℤ) :
-    |reaction nu M.observed -
-      (reaction nu M.offset + ∑ g, groupChange nu M.groups g * M.increments g)| ≤
-      ∑ i, |(nu i : ℝ)| * M.radius i := by
-  rw [← reaction_enthalpy]
-  exact reaction_uncertainty nu M.observed _ M.radius M.withinRadius
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit Unit) :=
-  ⟨{
-    groups := fun _ => [()]
-    increments := fun _ => 1
-    offset := fun _ => 0
-    observed := fun _ => 1
-    radius := fun _ => 0
-    withinRadius := fun _ => by simp [estimate] }⟩
 
 end FormalChem.OrganicAndInorganic.BensonGroupAdditivity

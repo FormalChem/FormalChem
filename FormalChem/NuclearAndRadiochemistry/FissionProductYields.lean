@@ -11,7 +11,7 @@ An event contributes both binary fragments, including two counts in a shared
 mass bin. The masses can refer to primary fragments or to products after prompt
 neutron emission, provided the event balance uses the same convention.
 
-## ModelAssumptions
+## Physical scope
 
 The primary event weights are nonnegative and sum to one. For complementary
 primary masses, the distribution of the lighter fragment determines both halves
@@ -24,7 +24,7 @@ two adjacent central bins of equal height.
 The decay calculation concerns a finite serial isobaric chain ending in a
 stable member. Each branching fraction describes transfer to the next member.
 Any other branch leaves the selected chain without feeding back into it.
-Independent production at the stable member is included. In the bridge, all
+Independent production at the stable member is included. All
 direct yields are nonnegative and sum to the selected mass yield, and each
 on-chain branching fraction lies between zero and one.
 -/
@@ -283,79 +283,6 @@ theorem stableYield_eq_sum_of_unit_branches (independent branch : ℕ → ℝ) (
   apply sum_congr rfl
   intro i _
   rw [prod_eq_one (fun j hj => hb j (mem_Ico.mp hj).2), mul_one]
-
-/-- A primary binary ensemble and the independent production in its k-isobar chain. -/
-structure ModelAssumptions (c k n : ℕ) (p independent branch : ℕ → ℝ) : Prop where
-  lightMode : k < c
-  nonnegative : ∀ i ∈ range (c + 1), 0 ≤ p i
-  normalized : ∑ i ∈ range (c + 1), p i = 1
-  rising : StrictMonoOn p (Set.Iic k)
-  falling : StrictAntiOn p (Set.Icc k (c - 1))
-  symmetricSuppression : 2 * p c < p (c - 1)
-  independentNonnegative : ∀ i ≤ n, 0 ≤ independent i
-  independentTotal : ∑ i ∈ range (n + 1), independent i = complementaryYield c p k
-  branchFraction : ∀ j < n, branch j ∈ Set.Icc 0 1
-
-/-- A normalized example with positive equal-split probability and partial chain transfer. -/
-theorem modelAssumptions_satisfiable :
-    ∃ p independent branch, ModelAssumptions 3 1 1 p independent branch ∧
-      0 < p 3 ∧ 0 < branch 0 ∧ branch 0 < 1 := by
-  let p : ℕ → ℝ := fun i => if i = 1 then 5 / 8 else if i = 2 then 5 / 16
-    else if i = 3 then 1 / 16 else 0
-  refine ⟨p, fun _ => 5 / 16, fun _ => 1 / 2, ?_, by norm_num [p], by norm_num, by norm_num⟩
-  constructor
-  · decide
-  · intro i _
-    dsimp [p]
-    split_ifs <;> norm_num
-  · norm_num [sum_range_succ, p]
-  · intro i hi j hj hij
-    change i ≤ 1 at hi
-    change j ≤ 1 at hj
-    obtain rfl : i = 0 := by omega
-    obtain rfl : j = 1 := by omega
-    norm_num [p]
-  · intro i hi j hj hij
-    change 1 ≤ i ∧ i ≤ 3 - 1 at hi
-    change 1 ≤ j ∧ j ≤ 3 - 1 at hj
-    obtain rfl : i = 1 := by omega
-    obtain rfl : j = 2 := by omega
-    norm_num [p]
-  · norm_num [p]
-  · intros
-    norm_num
-  · rw [complementaryYield_light p (by decide)]
-    norm_num [sum_range_succ, p]
-  · intros
-    constructor <;> norm_num
-
-theorem modelAssumptions_bridge {c k n : ℕ} {p independent branch : ℕ → ℝ}
-    (h : ModelAssumptions c k n p independent branch) :
-    let y := complementaryYield c p
-    (∀ a, 0 ≤ y a) ∧ (∑ a ∈ range (2 * c + 1), y a) = 2 ∧
-    (∑ a ∈ range (2 * c + 1), (a : ℝ) * y a) = (2 * c : ℕ) ∧
-    y k = y (2 * c - k) ∧ (∀ a ≤ 2 * c, a ≠ k → a ≠ 2 * c - k → y a < y k) ∧
-    y c < y (c - 1) ∧ y c < y (c + 1) ∧ y k - y c = p k - 2 * p c ∧
-    independent n ≤ cumulativeYield independent branch n ∧ cumulativeYield independent branch n ≤ y k ∧
-    cumulativeYield independent branch n =
-      ∑ i ∈ range (n + 1), independent i * ∏ j ∈ Ico i n, branch j := by
-  dsimp only
-  have cover (i : ℕ) (hi : i ∈ range (c + 1)) :
-      id i ∈ range (2 * c + 1) ∧ 2 * c - i ∈ range (2 * c + 1) := by
-    simp only [mem_range, id_eq] at *
-    omega
-  obtain ⟨peaks, away, valleyL, valleyR, depth⟩ :=
-    empirical_bimodal p h.lightMode h.rising h.falling h.symmetricSuppression
-  refine ⟨massYield_nonneg _ _ _ _ h.nonnegative,
-    sum_massYield _ _ _ _ _ cover h.normalized, ?_, peaks, away, valleyL, valleyR, depth,
-    stableYield_ge_direct _ _ _ h.independentNonnegative (fun j hj => (h.branchFraction j hj).1),
-    (stableYield_le_independent_sum _ _ _ h.independentNonnegative h.branchFraction).trans_eq
-      h.independentTotal, stableYield_path_sum _ _ _⟩
-  simpa [complementaryYield, binaryYield] using massMoment_eq_parent_sub_emission _ p id
-    (fun i => 2 * c - i) (fun _ => 0) (2 * c) _ cover h.normalized (fun i hi => by
-      have := mem_range.mp hi
-      dsimp
-      omega)
 
 end
 end FormalChem.NuclearAndRadiochemistry.FissionProductYields

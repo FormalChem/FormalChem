@@ -497,33 +497,6 @@ theorem compartment_eigenvalue_re_nonpos {m : ℕ} {A : Matrix (Fin m) (Fin m) �
     linarith [hcol j]
   linarith
 
-/-! ## Model assumptions -/
-
-/-- Data of a compartmental kinetic network: a real rate matrix with nonnegative off-diagonal
-transfer rates and nonpositive column sums, expressing that no compartment produces net mass. -/
-structure ModelAssumptions where
-  /-- The dimension of the state space. -/
-  n : ℕ
-  /-- The real rate matrix of the linearized kinetics. -/
-  A : Matrix (Fin n) (Fin n) ℝ
-  /-- Off-diagonal entries are nonnegative transfer rates. -/
-  offdiag_nonneg : ∀ i j : Fin n, i ≠ j → 0 ≤ A i j
-  /-- Column sums are nonpositive, so no compartment produces net mass. -/
-  col_sum_nonpos : ∀ j : Fin n, ∑ i : Fin n, A i j ≤ 0
-
-/-- The localization data pins the diagonal entries to be nonpositive and confines the spectrum
-of the rate matrix to the closed left half-plane. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∀ j, M.A j j ≤ 0) ∧
-      ∀ μ : ℂ, (∃ v : Fin M.n → ℂ, v ≠ 0 ∧ (M.A.map Complex.ofReal).mulVec v = μ • v) →
-        μ.re ≤ 0 := by
-  refine ⟨fun j => compartment_diag_nonpos M.offdiag_nonneg M.col_sum_nonpos j, ?_⟩
-  rintro μ ⟨v, hne, hv⟩
-  exact compartment_eigenvalue_re_nonpos M.offdiag_nonneg M.col_sum_nonpos hv hne
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨2, 0, fun _ _ _ => le_rfl, fun _ => by simp⟩⟩
 
 end FormalChem.Foundations.Gershgorin

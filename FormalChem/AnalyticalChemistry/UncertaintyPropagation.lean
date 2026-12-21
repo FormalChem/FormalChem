@@ -59,18 +59,6 @@ def sampleVariance {m : ℕ} (p : Fin m → ℝ) (X : Fin m → ℝ) : ℝ :=
 def sampleCovariance {m : ℕ} (p : Fin m → ℝ) (X Y : Fin m → ℝ) : ℝ :=
   ∑ j, p j * (X j - sampleExpectation p X) * (Y j - sampleExpectation p Y)
 
-/-- Data for a first-order propagation at a fixed operating point. -/
-structure ModelAssumptions where
-  n : ℕ
-  g : Fin n → ℝ
-  sigma : Fin n → ℝ
-  sigma_nonneg : ∀ i, 0 ≤ sigma i
-  x : Fin n → ℝ
-  x_pos : ∀ i, 0 < x i
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨2, fun _ => 1, fun _ => 1, fun _ => zero_le_one, fun _ => 1, fun _ => zero_lt_one⟩⟩
-
 theorem linearizedDeviation_sq_eq_double_sum {n : ℕ} (g delta : Fin n → ℝ) :
     linearizedDeviation g delta ^ 2 = ∑ i, ∑ j, (g i * delta i) * (g j * delta j) := by
   rw [linearizedDeviation, pow_two, Finset.sum_mul_sum]
@@ -200,14 +188,6 @@ theorem propagatedVariance_quotient_eq_relative {x1 x2 s1 s2 : ℝ} (hx1 : x1 �
       (x1 / x2) ^ 2 * ((s1 / x1) ^ 2 + (s2 / x2) ^ 2) := by
   simp [propagatedVariance, quotientSensitivity, Fin.sum_univ_two]
   field_simp
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 ≤ propagatedVariance M.g M.sigma ∧
-      (∀ i, 0 ≤ M.sigma i / M.x i) ∧
-      (∀ i, (M.sigma i / M.x i) ^ 2 = M.sigma i ^ 2 / M.x i ^ 2) := by
-  exact ⟨propagatedVariance_nonneg M.g M.sigma,
-    fun i => div_nonneg (M.sigma_nonneg i) (M.x_pos i).le,
-    fun i => div_pow _ _ _⟩
 
 end
 end FormalChem.AnalyticalChemistry.UncertaintyPropagation

@@ -1,8 +1,7 @@
-import Chemlib.Structure.MolecularGraph
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.List.OfFn
 import Mathlib.Logic.Encodable.Basic
-import Mathlib.Combinatorics.SimpleGraph.Hasse
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Tactic.Ring
 import Std.Data.String.ToNat
 
@@ -567,43 +566,5 @@ theorem regular_graphs_indistinguishable :
   · rintro ⟨e⟩
     have ht := triangle_transport e (x := 0) (by unfold TriangleAt; decide)
     exact (by unfold TriangleAt; decide : ∀ x, ¬TriangleAt (fixture false) x) _ ht
-
-/-- Connected skeletons with one fewer bond than atoms. -/
-structure ModelAssumptions (G : Molecule V) (H : Molecule W) : Prop where
-  connectedLeft : G.skeleton.Connected
-  bondsLeft : Nat.card G.skeleton.edgeSet + 1 = Nat.card V
-  connectedRight : H.skeleton.Connected
-  bondsRight : Nat.card H.skeleton.edgeSet + 1 = Nat.card W
-
-theorem modelAssumptions_bridge {G : Molecule (Fin n)} {H : Molecule (Fin m)}
-    (h : ModelAssumptions G H) :
-    HistAgree G H (Fintype.card (Fin n ⊕ Fin m)^2) ↔ canonicalString G = canonicalString H := by
-  classical
-  have tg := Chemlib.Structure.MolecularGraph.isTree_of_connected_and_card
-    G.skeleton h.connectedLeft h.bondsLeft
-  have th := Chemlib.Structure.MolecularGraph.isTree_of_connected_and_card
-    H.skeleton h.connectedRight h.bondsRight
-  exact (tree_histogram_iff tg th).trans canonicalString_eq_iff.symm
-
-private theorem assumptions_realised :
-    ∃ G : Molecule (Fin 2), ModelAssumptions G G ∧ G.bond 0 1 = 2 := by
-  let G : Molecule (Fin 2) :=
-    ⟨fun i => 6 + i.val, fun i j => if i = j then 0 else 2, by decide, by decide⟩
-  have hc : G.skeleton.Connected := by
-    apply (SimpleGraph.connected_pathGraph_add_one 1).mono
-    intro i j h
-    change (if i = j then 0 else 2) ≠ 0
-    simp [h.ne]
-  have ht : G.skeleton.IsTree := ⟨hc, .of_card_le_two (by simp)⟩
-  have hb := ht.ncard_edgeSet_add_one
-  exact ⟨G, ⟨hc, hb, hc, hb⟩, rfl⟩
-
-end FormalChem.ComputationalChemistry.GraphCanonicalization
-
-namespace FormalChem.ComputationalChemistry.GraphCanonicalization
-
-theorem modelAssumptions_nonempty : ∃ G : Molecule (Fin 2), Nonempty (ModelAssumptions G G) := by
-  obtain ⟨G, hG, _⟩ := assumptions_realised
-  exact ⟨G, ⟨hG⟩⟩
 
 end FormalChem.ComputationalChemistry.GraphCanonicalization

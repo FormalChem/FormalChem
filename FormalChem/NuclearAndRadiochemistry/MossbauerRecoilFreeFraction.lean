@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -23,18 +22,16 @@ Debye density is 3x² dx on 0 < x = ω/ω_D ≤ 1, with ħω_D = k_B Θ_D.
 Only the positive-frequency modes contribute to the integral. Temperature is
 absolute; zero occupation at T = 0 leaves the ground-state variance.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Inherited `kB` (`J·K⁻¹`, `kB_pos : 0 < kB`); nuclear mass `mass` (`kg`, `mass_pos : 0 < mass`), speed of light `c` (`m·s⁻¹`, `c_pos : 0 < c`), reduced Planck constant `hbar` (`J·s`, `hbar_pos : 0 < hbar`), Debye temperature `theta` (`K`, `theta_pos : 0 < theta`), photon wavenumber `k` (`m⁻¹`, `k_pos : 0 < k`), and photon energy `photon` (`J`) linked by `dispersion : photon = hbar * k * c`.
+- **Dimensions and positivity**: Boltzmann constant `kB` (`J·K⁻¹`, `0 < kB`); nuclear mass `mass` (`kg`, `0 < mass`), speed of light `c` (`m·s⁻¹`, `0 < c`), reduced Planck constant `hbar` (`J·s`, `0 < hbar`), Debye temperature `theta` (`K`, `0 < theta`), photon wavenumber `k` (`m⁻¹`, `0 < k`), and photon energy `photon` (`J`) linked by `photon = hbar * k * c`.
 - **Model choices**: Lattice vibrations follow an isotropic harmonic Debye spectrum `3 * x^2 dx` on `0 < x ≤ 1` with cutoff `ℏ * ω_D = kB * theta` (`cutoffVariance`, `debyeVariance`), Bose–Einstein mode occupation (`gibbsOccupation`, `oscillator_mean_occupation`), and a centered Gaussian nuclear displacement distribution (`gaussian_elastic_fraction`). Anharmonicity, localized defect modes, crystal anisotropy, and finite line-tail overlaps are excluded.
 - **Validity window**: Free-nucleus nonrelativistic recoil is controlled by the dimensionless ratio `E / (mass * c^2) ≪ 1` with explicit error bound `(recoil R E)^2 / (2 * R)` (`nonrelativistic_recoil_error`), while lattice thermal suppression is controlled by reduced temperature `T / theta ≥ 0` (`thermalKernel`, `debye_spectral_decomposition`) with cold limit `T → 0⁺` (`debye_variance_cold_limit`, `debye_fraction_cold_limit`).
-- **Failure modes**: Departing from the harmonic Debye spectrum or Gaussian displacement law invalidates `debye_fraction_zero` and `modelAssumptions_bridge`; negative `T` lies outside the physical model and the `T ≥ 0` hypotheses of `debye_spectral_decomposition` and `debye_fraction_strictAntiOn` (the totalized definitions extend constantly to the `T = 0` value on `T ≤ 0`, so the spectral-decomposition equality still holds formally there while strict anti-monotonicity fails). Independently of the Debye lattice assumptions, the free-nucleus conservation theorems (`relativistic_recoil_of_conservation`, `nonrelativistic_recoil_error`, `free_line_centers_of_conservation`) and the general Gaussian elastic identity `gaussian_elastic_fraction` still hold.
-- **Prerequisite structure**: `ModelAssumptions` (12 local fields; `extends BoltzmannConstant`).
+- **Failure modes**: Departing from the harmonic Debye spectrum or Gaussian displacement law invalidates `debye_fraction_zero`; negative `T` lies outside the physical model and the `T ≥ 0` hypotheses of `debye_spectral_decomposition` and `debye_fraction_strictAntiOn` (the totalized definitions extend constantly to the `T = 0` value on `T ≤ 0`, so the spectral-decomposition equality still holds formally there while strict anti-monotonicity fails). Independently of the Debye lattice assumptions, the free-nucleus conservation theorems (`relativistic_recoil_of_conservation`, `nonrelativistic_recoil_error`, `free_line_centers_of_conservation`) and the general Gaussian elastic identity `gaussian_elastic_fraction` still hold.
 -/
 
 namespace FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
 
-open Chemlib.Foundations.Premises
 open Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
 
 noncomputable section
@@ -296,64 +293,6 @@ theorem debye_fraction_strictAntiOn {k A θ : ℝ} (hk : 0 < k) (hA : 0 < A) (h�
   apply mul_lt_mul_of_pos_left _ (sq_pos_of_pos hk)
   rw [debye_spectral_decomposition hθ hS, debye_spectral_decomposition hθ hT]
   exact mul_lt_mul_of_pos_left (by linarith) (by positivity)
-
-/-- Physical parameters and photon dispersion in a harmonic Debye solid. -/
-structure ModelAssumptions extends BoltzmannConstant where
-  mass : ℝ
-  c : ℝ
-  hbar : ℝ
-  theta : ℝ
-  k : ℝ
-  photon : ℝ
-  mass_pos : 0 < mass
-  c_pos : 0 < c
-  hbar_pos : 0 < hbar
-  theta_pos : 0 < theta
-  k_pos : 0 < k
-  dispersion : photon = hbar * k * c
-
-/-- The same photon sets the free recoil and the limiting elastic intensity. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    let A := cutoffVariance m.hbar m.mass m.kB m.theta
-    let R := m.mass * m.c ^ 2
-    let f := fun T => recoilFreeFraction m.k (debyeVariance A m.theta T)
-    f 0 = Real.exp (-(3 * recoil R m.photon / (2 * m.kB * m.theta))) ∧
-      f 0 ∈ Ioo 0 1 ∧ Tendsto f (𝓝[>] 0) (𝓝 (f 0)) ∧ StrictAntiOn f (Ici 0) ∧
-      ∀ T ≥ 0, ∃ v : ℝ≥0, (v : ℝ) = debyeVariance A m.theta T ∧
-        ‖charFun (gaussianReal 0 v) m.k‖ ^ 2 = f T := by
-  dsimp only
-  have hA : 0 < cutoffVariance m.hbar m.mass m.kB m.theta := by
-    unfold cutoffVariance
-    exact div_pos (sq_pos_of_pos m.hbar_pos)
-      (mul_pos (mul_pos (mul_pos (by norm_num) m.mass_pos) m.kB_pos) m.theta_pos)
-  obtain ⟨hz, hi⟩ := debye_fraction_zero m.hbar_pos m.mass_pos m.kB_pos m.theta_pos m.k_pos
-  have hr : recoil (m.mass * m.c ^ 2) m.photon = (m.hbar * m.k) ^ 2 / (2 * m.mass) := by
-    rw [m.dispersion, recoil]
-    field_simp [m.c_pos.ne', m.mass_pos.ne']
-  refine ⟨by rw [hr]; exact hz, hi, ?_, debye_fraction_strictAntiOn m.k_pos hA m.theta_pos, ?_⟩
-  · rw [(debye_zero_point_variance hA m.theta_pos).1]
-    exact debye_fraction_cold_limit _ _ m.theta_pos
-  · intro T hT
-    have hvariance : 0 ≤ debyeVariance (cutoffVariance m.hbar m.mass m.kB m.theta) m.theta T := by
-      rw [debye_spectral_decomposition m.theta_pos hT]
-      have := thermal_integral_nonneg (div_nonneg hT m.theta_pos.le)
-      positivity
-    exact ⟨⟨_, hvariance⟩, rfl, gaussian_elastic_fraction _ _⟩
-
-/-- Concrete positive-mass, nonzero-momentum witness with strictly subunit intensity. -/
-theorem model_exists : ∃ m : ModelAssumptions,
-    0 < recoil (m.mass * m.c ^ 2) m.photon ∧
-    recoilFreeFraction m.k (debyeVariance (cutoffVariance m.hbar m.mass m.kB m.theta) m.theta 0)
-      ∈ Ioo 0 1 := by
-  let m : ModelAssumptions :=
-    { mass := 2, c := 3, hbar := 1, kB := 1, theta := 4, k := 2, photon := 6
-      mass_pos := by norm_num
-      c_pos := by norm_num
-      hbar_pos := one_pos, kB_pos := one_pos
-      theta_pos := by norm_num
-      k_pos := by norm_num
-      dispersion := by norm_num }
-  exact ⟨m, by norm_num [m, recoil], (modelAssumptions_bridge m).2.1⟩
 
 end
 

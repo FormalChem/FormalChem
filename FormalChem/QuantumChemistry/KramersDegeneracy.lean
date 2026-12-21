@@ -320,31 +320,5 @@ theorem nonreal_simple_energy :
         ext i; fin_cases i <;> simp [imaginaryDiagonal, up]
     rw [he, finrank_span_singleton up_ne_zero]
 
-/-- A Kramers eigenstate, its Hamiltonian and time reversal. -/
-structure ModelAssumptions (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℂ V] where
-  theta : V →ₗ⋆[ℂ] V
-  reverseInner : ReversesInner theta
-  square : ∀ x, theta (theta x) = -x
-  hamiltonian : End ℂ V
-  symmetric : hamiltonian.IsSymmetric
-  commutes : Function.Commute hamiltonian theta
-  energy : ℂ
-  state : V
-  eigenstate : hamiltonian.HasEigenvector energy state
-
-theorem modelAssumptions_satisfiable : Nonempty (ModelAssumptions Spinor) := by
-  refine ⟨⟨spinReversal, spinReversal_inner, spinReversal_square, LinearMap.id,
-    fun _ _ => rfl, fun _ => rfl, 1, up, ⟨mem_eigenspace_iff.mpr ?_, up_ne_zero⟩⟩⟩
-  simp
-
-theorem modelAssumptions_bridge [FiniteDimensional ℂ V] (M : ModelAssumptions V) :
-    M.hamiltonian.HasEigenvector M.energy (M.theta M.state) ∧
-      inner ℂ M.state (M.theta M.state) = 0 ∧
-      Even (finrank ℂ (M.hamiltonian.eigenspace M.energy)) ∧
-      2 ≤ finrank ℂ (M.hamiltonian.eigenspace M.energy) := by
-  obtain ⟨hp, ho⟩ := kramers_partner _ _ M.symmetric M.commutes M.reverseInner M.square M.eigenstate
-  exact ⟨hp, ho, eigenspace_finrank_even _ _ M.symmetric M.commutes M.square _,
-    kramers_degeneracy _ _ M.symmetric M.commutes M.square (hasEigenvalue_of_hasEigenvector M.eigenstate)⟩
-
 end
 end FormalChem.QuantumChemistry.KramersDegeneracy

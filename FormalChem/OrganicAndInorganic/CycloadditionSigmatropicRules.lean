@@ -200,38 +200,5 @@ theorem hydrogen_shift_one_seven :
   rw [hydrogen_shift_supra_iff (by decide), hydrogen_shift_antara_iff (by decide)]
   decide
 
-/-- Admissible frontier-orbital fillings for the two cycloaddition partners
-and the odd-site radical fragment in the separate hydrogen-shift model. -/
-structure ModelAssumptions (m n j : ℕ) : Prop where
-  donorChain : ClosedShellChain m
-  acceptorChain : ClosedShellChain n
-  radicalSize : 3 ≤ j
-  radicalOdd : j % 2 = 1
-
-theorem model_exists : ∃ m n j, ModelAssumptions m n j ∧ CycloAllowed .thermal .supra m n ∧
-    ¬ HydrogenShiftAllowed .supra j ∧ HydrogenShiftAllowed .antara j :=
-  ⟨4, 2, 7, ⟨by decide, by decide, by decide, by decide⟩, diels_alder_thermal, hydrogen_shift_one_seven⟩
-
-/-- The independently computed frontier overlaps recover the component count.
-The hydrogen-shift cycle contains the migrating σ pair and (j−1)/2 π pairs. -/
-theorem modelAssumptions_bridge {m n j : ℕ} (h : ModelAssumptions m n j) (f : Face) :
-    let cyclo : List Component :=
-      [⟨m / 2, .supra, Nat.div_pos h.donorChain.1 (by decide)⟩,
-       ⟨n / 2, f, Nat.div_pos h.acceptorChain.1 (by decide)⟩]
-    let shift : List Component :=
-      [⟨1, .supra, by decide⟩, ⟨(j - 1) / 2, f, by have := h.radicalSize; omega⟩]
-    (CycloAllowed .thermal f m n ↔ cyclo.countP Component.counted % 2 = 1) ∧
-    (CycloAllowed .photo f m n ↔ ¬ cyclicClosedShell cyclo) ∧
-    (HydrogenShiftAllowed f j ↔ shift.countP Component.counted % 2 = 1) := by
-  dsimp only
-  rw [woodward_hoffmann_count, count_parity, count_parity,
-    cyclo_parity _ _ h.donorChain h.acceptorChain, cyclo_parity _ _ h.donorChain h.acceptorChain]
-  have hme := h.donorChain.2
-  have hne := h.acceptorChain.2
-  have hjo := h.radicalOdd
-  cases f <;> simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-    Face.twists, Activation.promotion, hydrogen_shift_supra_iff hjo,
-    hydrogen_shift_antara_iff hjo] <;> omega
-
 end
 end FormalChem.OrganicAndInorganic.CycloadditionSigmatropicRules

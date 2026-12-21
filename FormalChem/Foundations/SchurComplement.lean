@@ -283,32 +283,7 @@ theorem constrained_negative_iff_finite (hP : IsUnit P) (hE : E.IsHermitian) (hD
   rw [constrained_negative_iff P E Q F D hP hE hD]
   exact negative_iff_coefficients (borderedHermitian P E Q F D hP hE hD)
 
-/-- Independent hypotheses on a chart for the constrained Hessian. -/
-structure ModelAssumptions (P E : Matrix m m ℝ) (D : Matrix n n ℝ) : Prop where
-  independent : IsUnit P
-  dependentSymmetry : E.IsHermitian
-  freeSymmetry : D.IsHermitian
-
-omit [Fintype n] in
-private theorem identity_model : ModelAssumptions (1 : Matrix m m ℝ) 1 (-1 : Matrix n n ℝ) :=
-  ⟨isUnit_one, isHermitian_one, isHermitian_one.neg⟩
-
-/-- Under the model hypotheses, the bordered determinant and the finite sign
-test follow from the same elimination. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions P E D) :
-    (fromBlocks (borderedPivot P E) (fromRows Q F) (fromCols Qᵀ Fᵀ) D).det =
-        (borderedPivot P E).det * (borderedSchur P E Q F D).det ∧
-      (NegativeOnKernel (fromCols P Q) (fromBlocks E F Fᵀ D) ↔
-        0 < (borderedSchur P E Q F D).charpoly.coeff 0 ∧
-          ∀ k ∈ Finset.range (Fintype.card n + 1), 0 ≤ (borderedSchur P E Q F D).charpoly.coeff k) :=
-  ⟨block_det_factorization _ _ _ _ (borderedPivot_isUnit P E h.independent),
-    constrained_negative_iff_finite P E Q F D h.independent h.dependentSymmetry h.freeSymmetry⟩
-
 end Bordered
 end
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (1 : Matrix Unit Unit ℝ) 1 (-1 : Matrix Unit Unit ℝ)) :=
-  ⟨identity_model⟩
 
 end FormalChem.Foundations.SchurComplement

@@ -228,39 +228,6 @@ theorem squareRootRate_finiteVolume {e : ℝ} (he : 0 < e) :
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds he)] with X hX hpos
     exact (squareRootRate_volume ⟨le_of_lt hpos, le_of_lt (mem_Iio.mp hX)⟩).symm
 
-/-- Fixed-pressure thermodynamic data and isothermal reactor operating parameters. -/
-structure ModelAssumptions (R kr q : ℝ) (G S : ℝ → ℝ) : Prop where
-  gasConstant_pos : 0 < R
-  reverseCoefficient_pos : 0 < kr
-  feedFlow_pos : 0 < q
-  gibbs_derivative : ∀ T > 0, HasDerivAt G (-S T) T
-  exothermic : ∀ T > 0, G T + T * S T < 0
-
-private theorem modelAssumptions_example :
-    ModelAssumptions 1 1 1 (fun _ => -1) (fun _ => 0) := by
-  refine ⟨one_pos, one_pos, one_pos, ?_, ?_⟩
-  · intro T _
-    simpa using hasDerivAt_const T (-1 : ℝ)
-  · intros
-    norm_num
-
-theorem modelAssumptions_bridge {R kr q : ℝ} {G S : ℝ → ℝ} (h : ModelAssumptions R kr q G S) :
-    StrictAntiOn (fun T => equilibriumConversion (equilibriumConstant R G T)) (Ioi 0) ∧
-    ∀ T > 0, let K := equilibriumConstant R G T
-             let e := equilibriumConversion K
-             e = K / (1 + K) ∧
-               Tendsto (cstrVolume q (netRate K kr)) (𝓝[<] e) atTop ∧
-               Tendsto (pfrVolume q (netRate K kr)) (𝓝[<] e) atTop := by
-  refine ⟨exothermic_conversion_strictAntiOn h.gasConstant_pos (convex_Ioi _)
-    (fun _ ht => ht) h.gibbs_derivative h.exothermic, ?_⟩
-  intro T _
-  have hK : 0 < equilibriumConstant R G T := Real.exp_pos _
-  exact ⟨equilibriumConversion_eq hK, cstrVolume_tendsto hK h.reverseCoefficient_pos h.feedFlow_pos,
-    pfrVolume_tendsto hK h.reverseCoefficient_pos h.feedFlow_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 (fun _ => -1) (fun _ => 0)) :=
-  ⟨modelAssumptions_example⟩
 
 end FormalChem.ChemicalEngineering.EquilibriumConversion

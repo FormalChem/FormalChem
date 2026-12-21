@@ -3,18 +3,18 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:StatisticalMechanics:begin -->
-21 proved entries; 538 kernel-verified theorems in the `StatisticalMechanics` namespace.
+21 proved entries; 535 kernel-verified theorems in the `StatisticalMechanics` namespace.
 <!-- generated:domain-summary:StatisticalMechanics:end -->
 
 <!-- generated:domain-table:StatisticalMechanics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M4-W3-RigidRotor` | `FormalChem/StatisticalMechanics/RigidRotor.lean` | 15 | 0 | The quantum rigid-rotor level ladder and partition function, its classical limit, the equipartition energy, and a rotational heat capacity tending to R at high temperature and to zero at low temperature, with the symmetry-number entropy shift |
-| `M4-W8-DensityOfStates` | `FormalChem/StatisticalMechanics/DensityOfStates.lean` | 16 | 0 | Density of states and the Laplace transform relation to the partition function |
+| `M4-W8-DensityOfStates` | `FormalChem/StatisticalMechanics/DensityOfStates.lean` | 15 | 0 | Density of states and the Laplace transform relation to the partition function |
 | `M4-W8-KineticTheory` | `FormalChem/StatisticalMechanics/KineticTheory.lean` | 15 | 0 | Kinetic theory, Maxwell velocity distribution and collision frequency |
 | `M4-W14-ChemicalEquilibriumStatMech` | `FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean` | 15 | 0 | Statistical mechanics of chemical equilibrium from molecular partition functions |
 | `M5-W20-EinsteinSolid` | `FormalChem/StatisticalMechanics/EinsteinSolid.lean` | 15 | 0 | Einstein solid, harmonic partition function and Dulong-Petit limit |
-| `M5-W21-PlanckRadiation` | `FormalChem/StatisticalMechanics/PlanckRadiation.lean` | 30 | 0 | Photon gas, Planck spectrum and the Stefan-Boltzmann law |
+| `M5-W21-PlanckRadiation` | `FormalChem/StatisticalMechanics/PlanckRadiation.lean` | 28 | 0 | Photon gas, Planck spectrum and the Stefan-Boltzmann law |
 | `M5-W21-StructureFactor` | `FormalChem/StatisticalMechanics/StructureFactor.lean` | 28 | 0 | Pair distribution function, structure factor and the compressibility sum rule |
 | `M5-W23-TwoLevelSystem` | `FormalChem/StatisticalMechanics/TwoLevelSystem.lean` | 36 | 0 | Two-level system, Schottky anomaly and negative temperature |
 | `M5-W23-EnsembleEquivalence` | `FormalChem/StatisticalMechanics/EnsembleEquivalence.lean` | 32 | 0 | Equivalence of microcanonical and canonical ensembles |

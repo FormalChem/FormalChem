@@ -39,7 +39,7 @@ four-form random binding model has a quadratic one. The collision model
 does not resolve encounter complexes. These comparisons concern the stated
 mechanisms and ordinary mass-action or rapid-equilibrium equations.
 
-## ModelAssumptions
+## Physical scope
 
 The reciprocal-line assay uses a positive numerator coefficient, a positive
 A concentration and two distinct positive B concentrations. The constant and
@@ -487,59 +487,6 @@ theorem specificity_haldane {A B P Q Ks Kp k l E T U Et : ℝ}
     apply mul_right_cancel₀ (mul_pos hs hp).ne'
     linear_combination k * Kp * hf - l * Ks * hr - E * hz
 
-/-- Common physical domain for two initial-rate assays at distinct B levels. -/
-structure ModelAssumptions where
-  d : Denominator
-  n : ℝ
-  A : ℝ
-  B₁ : ℝ
-  B₂ : ℝ
-  c_nonneg : 0 ≤ d.c
-  a_pos : 0 < d.a
-  b_nonneg : 0 ≤ d.b
-  ab_pos : 0 < d.ab
-  n_pos : 0 < n
-  A_pos : 0 < A
-  B₁_pos : 0 < B₁
-  B₂_pos : 0 < B₂
-  distinct : B₁ ≠ B₂
-
-/-- Both sides of the constant-term diagnostic have admissible assays. -/
-theorem modelAssumptions_satisfiable :
-    (∃ M : ModelAssumptions, M.d.c = 0) ∧ (∃ M : ModelAssumptions, 0 < M.d.c) := by
-  let witness (c : ℝ) (hc : 0 ≤ c) : ModelAssumptions :=
-    ⟨⟨c, 1, 1, 1⟩, 1, 1, 1, 2, hc, by norm_num, by norm_num, by norm_num,
-      by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  exact ⟨⟨witness 0 le_rfl, rfl⟩, ⟨witness 1 zero_le_one, zero_lt_one⟩⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (∀ B ∈ ({M.B₁, M.B₂} : Set ℝ),
-      0 < initialRate M.n M.d M.A B ∧
-      1 / initialRate M.n M.d M.A B = line M.n M.d (1 / B) (1 / M.A)) ∧
-    (∀ x, line M.n M.d (1 / M.B₁) x = line M.n M.d (1 / M.B₂) x ↔ M.d.c * x + M.d.a = 0) ∧
-    (∀ x, 0 ≤ x → line M.n M.d (1 / M.B₁) x ≠ line M.n M.d (1 / M.B₂) x) := by
-  have hlevels : 1 / M.B₁ ≠ 1 / M.B₂ := by simpa using M.distinct
-  refine ⟨?_, fun _ => incidence M.d M.n_pos.ne' hlevels, ?_⟩
-  · intro B hB
-    have hb : 0 < B := by
-      rcases (show B = M.B₁ ∨ B = M.B₂ by simpa using hB) with rfl | rfl
-      · exact M.B₁_pos
-      · exact M.B₂_pos
-    have hd : 0 < M.d.value M.A B := by
-      unfold Denominator.value
-      exact add_pos_of_nonneg_of_pos
-        (add_nonneg (add_nonneg M.c_nonneg (mul_pos M.a_pos M.A_pos).le)
-          (mul_nonneg M.b_nonneg hb.le)) (mul_pos (mul_pos M.ab_pos M.A_pos) hb)
-    exact ⟨div_pos (mul_pos (mul_pos M.n_pos M.A_pos) hb) hd,
-      reciprocal_rate M.d M.A_pos hb M.n_pos hd⟩
-  · intro x hx h
-    exact (add_pos_of_nonneg_of_pos (mul_nonneg M.c_nonneg hx) M.a_pos).ne'
-      ((incidence _ M.n_pos.ne' hlevels).mp h)
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  obtain ⟨m, _⟩ := modelAssumptions_satisfiable.1
-  exact ⟨m⟩
 
 end FormalChem.Biochemistry.BisubstrateKinetics

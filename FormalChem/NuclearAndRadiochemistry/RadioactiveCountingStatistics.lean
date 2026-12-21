@@ -260,38 +260,6 @@ theorem paralysableTwoRates {d m : ℝ} (hd : 0 < d) (hm : 0 < m)
     · exact Or.inl ((paralysableIncreasing hd).injOn ⟨hr, hlo⟩ hx (he.trans hxm.symm))
     · exact Or.inr ((paralysableDecreasing hd).injOn hhi.le hy.1 (he.trans hym.symm))
 
-/-- Source and detector data with operational assumptions on counting and live time. -/
-structure ModelAssumptions where
-  rate : ℝ≥0
-  time : ℝ≥0
-  dead : ℝ≥0
-  counts : ℝ≥0 → ProbabilityMeasure ℕ
-  slots : ∀ t, HasSlotLimit (counts t) rate t
-  extending : ℝ
-  nonextending : ℝ
-  accepts : ExtendingReading rate extending (counts dead)
-  liveBalance : NonextendingReading rate dead nonextending
-
-private theorem modelAssumptions_realizable (r t d : ℝ≥0) :
-    ∃ M : ModelAssumptions, M.rate = r ∧ M.time = t ∧ M.dead = d := by
-  let counts (s : ℝ≥0) : ProbabilityMeasure ℕ := ⟨poissonMeasure (r * s), inferInstance⟩
-  exact ⟨⟨r, t, d, counts, binomialSlotLimit r, _, _, extending_limit r _,
-    (nonparalysableRate r.coe_nonneg d.coe_nonneg).mpr rfl⟩, rfl, rfl, rfl⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    (M.counts M.time : Measure ℕ) = poissonMeasure (M.rate * M.time) ∧
-    (∫ n : ℕ, (n : ℝ) ∂(M.counts M.time : Measure ℕ)) = M.rate * (M.time : ℝ) ∧
-    variance (fun n : ℕ => (n : ℝ)) (M.counts M.time : Measure ℕ) = M.rate * (M.time : ℝ) ∧
-    M.extending = M.rate * Real.exp (-(M.rate * (M.dead : ℝ))) ∧
-    M.nonextending = M.rate / (1 + M.rate * (M.dead : ℝ)) :=
-  ⟨intervalCountLaw (M.slots _), intervalCountMean (M.slots _), intervalCountVariance (M.slots _),
-    paralysableRate (M.slots _) M.accepts,
-    (nonparalysableRate M.rate.coe_nonneg M.dead.coe_nonneg).mp M.liveBalance⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  obtain ⟨M, _⟩ := modelAssumptions_realizable 1 1 1
-  exact ⟨M⟩
 
 end FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics

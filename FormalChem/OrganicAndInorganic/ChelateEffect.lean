@@ -188,39 +188,6 @@ theorem macrocycle_gibbs_lt_iff {R T : ℝ} (hR : 0 < R) (hT : 0 < T)
     mul_lt_mul_iff_right₀ hT]
   exact macrocycle_entropy_gt_iff hR n q σ linear cyclic hq hσ hl hc
 
-/-- Conditions for both a strict translational gain and a strict macrocyclic gain. -/
-structure ModelAssumptions (R T : ℝ) (n q σ linear cyclic : ℕ) : Prop where
-  gas_pos : 0 < R
-  temperature_pos : 0 < T
-  polydentate : 1 < n
-  translation_cells : 1 < q
-  has_mode : 0 < σ
-  has_conformer : 0 < cyclic
-  preorganized : cyclic < linear
-
-private theorem assumptions_realizable : ModelAssumptions 1 1 2 2 1 2 1 := by
-  constructor <;> norm_num
-
-theorem modelAssumptions_bridge {R T : ℝ} {n q σ linear cyclic : ℕ}
-    (h : ModelAssumptions R T n q σ linear cyclic) (Hfree Hbound : ℝ) :
-    0 < translationEntropy R n q ∧
-      exchangeEntropy R n q 1 linear ≤ exchangeEntropy R n q σ linear ∧
-      exchangeGibbs R T Hfree Hbound n q σ cyclic < exchangeGibbs R T Hfree Hbound n q σ linear := by
-  have hq : 0 < q := Nat.zero_lt_one.trans h.translation_cells
-  have hn : 0 < n := Nat.zero_lt_one.trans h.polydentate
-  have hl := h.has_conformer.trans h.preorganized
-  exact ⟨(net_translation_pos_iff h.gas_pos hn hq).2 ⟨h.polydentate, h.translation_cells⟩,
-    (ring_closure_entropy_favored h.gas_pos n q σ linear hq h.has_mode hl).1,
-    (macrocycle_gibbs_lt_iff h.gas_pos h.temperature_pos Hfree Hbound n q σ linear cyclic
-      hq h.has_mode hl h.has_conformer).2 h.preorganized⟩
-
 end FormalChem.OrganicAndInorganic.ChelateEffect
 
 end
-
-namespace FormalChem.OrganicAndInorganic.ChelateEffect
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 2 2 1 2 1) :=
-  ⟨assumptions_realizable⟩
-
-end FormalChem.OrganicAndInorganic.ChelateEffect

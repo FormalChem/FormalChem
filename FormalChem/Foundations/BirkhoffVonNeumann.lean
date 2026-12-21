@@ -25,13 +25,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 def HasMargins (M : Matrix n n ℝ) (s : ℝ) : Prop :=
   (∀ i j, 0 ≤ M i j) ∧ (∀ i, ∑ j, M i j = s) ∧ ∀ j, ∑ i, M i j = s
 
-/-- The assumptions on an input matrix use only its entries and margins. -/
-structure ModelAssumptions (n : Type*) [Fintype n] where
-  matrix : Matrix n n ℝ
-  nonnegative : ∀ i j, 0 ≤ matrix i j
-  rowSum : ∀ i, ∑ j, matrix i j = 1
-  columnSum : ∀ j, ∑ i, matrix i j = 1
-
 /-- The columns available to a row of a nonnegative matrix. -/
 noncomputable def neighbors (M : Matrix n n ℝ) (i : n) : Finset n :=
   univ.filter fun j => M i j ≠ 0
@@ -124,12 +117,6 @@ theorem convexCombination {M : Matrix n n ℝ} (hM : M ∈ doublyStochastic ℝ 
     ∃ w : Equiv.Perm n → ℝ, (∀ σ, 0 ≤ w σ) ∧ ∑ σ, w σ = 1 ∧
       ∑ σ, w σ • σ.permMatrix ℝ = M :=
   scaledPermutationDecomposition M 1 zero_le_one (mem_doublyStochastic_iff_sum.mp hM)
-
-/-- Input data with unit row and column sums give explicit convex weights. -/
-theorem modelAssumptions_bridge (data : ModelAssumptions n) :
-    ∃ w : Equiv.Perm n → ℝ, (∀ σ, 0 ≤ w σ) ∧ ∑ σ, w σ = 1 ∧
-      ∑ σ, w σ • σ.permMatrix ℝ = data.matrix :=
-  scaledPermutationDecomposition _ 1 zero_le_one ⟨data.nonnegative, data.rowSum, data.columnSum⟩
 
 /-- The polytope is the convex hull of the finite permutation family. -/
 theorem polytope_eq_convexHull :
@@ -237,12 +224,5 @@ theorem average_eq_bound_iff (L : Matrix n n ℝ →ₗ[ℝ] ℝ) {b : ℝ}
     rcases (hw σ).eq_or_lt with hz | hpos
     · simp [← hz]
     · simp [h σ hpos]
-
-end FormalChem.Foundations.BirkhoffVonNeumann
-
-namespace FormalChem.Foundations.BirkhoffVonNeumann
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) :=
-  ⟨⟨fun _ _ => 1, fun _ _ => zero_le_one, fun _ => by simp, fun _ => by simp⟩⟩
 
 end FormalChem.Foundations.BirkhoffVonNeumann

@@ -244,32 +244,6 @@ theorem atp_coupled_forward_iff (muS muP muATP muADP muPi : ℝ) :
   rw [feasible_iff]
   constructor <;> intro h <;> linarith
 
-structure ModelAssumptions where
-  pool : Pool
-  conservedTotal : ℝ
-  kinaseConstant : ℝ
-  nonnegative : pool.Nonnegative
-  total_pos : 0 < conservedTotal
-  conservation : pool.total = conservedTotal
-  kinase_pos : 0 < kinaseConstant
-  equilibrium : pool.AtEquilibrium kinaseConstant
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    M.pool.charge ∈ Set.Icc 0 1 ∧
-    ∀ q : Pool, q.Nonnegative → q.total = M.conservedTotal →
-      q.AtEquilibrium M.kinaseConstant → q.charge = M.pool.charge → q = M.pool := by
-  have ht : 0 < M.pool.total := M.conservation.symm ▸ M.total_pos
-  refine ⟨charge_mem_unitInterval M.nonnegative ht, ?_⟩
-  intro q hq htotal hk he
-  exact (pool_eq_of_conserved_total_and_charge M.kinase_pos M.nonnegative hq ht
-    (M.conservation.trans htotal.symm) M.equilibrium hk he.symm).symm
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨⟨1, 1, 1⟩, 3, 1, ?_, by norm_num, ?_, zero_lt_one, ?_⟩⟩
-  · norm_num [Pool.Nonnegative]
-  · norm_num [Pool.total]
-  · norm_num [Pool.AtEquilibrium]
 
 end FormalChem.Biochemistry.EnergyChargeCoupling
