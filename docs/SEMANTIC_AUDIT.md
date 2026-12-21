@@ -69147,3 +69147,55 @@ changed_watched_upstream_files:
     before_sha256: 104ddb5059a4f3becf28795b2131ae5a33cf9a1fc9b0f364ab965fa363ca0a62
     after_sha256: f8dfc5ab6ce5737f05b502630b90b42b56473bf42dc09e763b1993865a3e3792
 ```
+
+## M4-W16-BETIsotherm Saturation-Boundary Counterexample Re-Audit (PR #144)
+
+```yaml
+record_id: SA-M4-W16-BETIsotherm-v3
+audit_kind: catalog_entry
+entry_id: M4-W16-BETIsotherm
+module: FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 2a26b9a3b1ea548a02b0c4fbfe0f86f5897f1bfe
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W16-BETIsotherm-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+provenance:
+  independent_of_author: true
+  author_kind: human
+  review_commit: 2a26b9a3b1ea548a02b0c4fbfe0f86f5897f1bfe
+caveats:
+- The added saturation-boundary counterexample betOrdinate_affine_saturation_counterexample
+  relies on Lean's totalized real division (1/0 = 0) at the pole x = 1 outside the
+  model pressure window (0, 1); in ordinary real analysis coverage diverges as x ->
+  1- and the continuous one-sided limit of betOrdinate approaches the affine right-hand
+  side, so the theorem witnesses indispensability of the x in (0, 1) hypothesis in
+  Lean's totalized semantics rather than a physical failure of BET linearization.
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.parameters_of_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_atTop
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_langmuir_limit
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_eq_one_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.normalized_ordinate_conditions
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_second_derivative
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+```
