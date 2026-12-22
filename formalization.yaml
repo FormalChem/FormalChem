@@ -168,6 +168,14 @@ entries:
     - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_unique
     - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_absorbance
     - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_recoverConc
+    - FormalChem.AnalyticalChemistry.BeerLambert.InhomogeneousRadiativeAttenuation.integral
+    - FormalChem.AnalyticalChemistry.BeerLambert.InhomogeneousRadiativeAttenuation.intensity_bounds
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_nonneg
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_min_residual
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_min_residual_eq_iff
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_eq_leftInvOLS_iff
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_absorbance
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_error_propagation_bound
 - id: M3-StepGrowth
   title: Carothers equation, Schulz–Flory dispersity and Flory–Stockmayer gelation threshold
   domain: PolymerAndSoftMatter
@@ -383,6 +391,11 @@ entries:
     - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominance_boundary_of_equal_gibbs
     - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.bjerrum_of_dissociation_equilibria
     - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.dissociation_of_chemicalPotential_eq
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.nernstScale_pos
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.EH2_lt_EO2
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_conv_of_pos
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_width_of_pos
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_crossovers_of_pos
 - id: M3-AtmosphericAndBoxModels
   title: Atmospheric photostationary states and open box models
   domain: EnvironmentalAndGeochemistry
@@ -2660,6 +2673,15 @@ entries:
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_phaseBoundaryPotential
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_reciprocity
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchangeEquilibrium_nonempty
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.binaryIonExchangeEquilibrium_nonempty
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.partition_ratio
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.membrane_fractions
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.phaseBoundaryPotential
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.ideal_occupancy_iff
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.ideal_phaseBoundaryPotential
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.nikolskyEisenman_iff
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.nikolskyEisenman_fractions
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonExchangeEquilibrium.toBinary
 - id: M4-W11-IsotopeDilutionMassSpectrometry
   title: Isotope dilution mass spectrometry and optimum blend isotope ratio
   domain: AnalyticalChemistry
@@ -3225,6 +3247,17 @@ entries:
     - FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
     - FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
     - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.variableOhmicPotentialProfile_example
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.OhmicPotentialProfile.toVariable
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_eq_integral
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayers_surface_eq
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayers
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_multiProduct_transport
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.faradaicDiffusionLayer_example
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.FaradaicDiffusionLayer.flux_eq
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.FaradaicDiffusionLayer.surface_eq
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_faraday_transport
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_singleProduct_faraday_transport
 - id: M4-W12-CorrosionMixedPotential
   title: Mixed-potential theory of corrosion
   domain: Electrochemistry
@@ -3994,6 +4027,8 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_supersaturation_counterexample
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_monolayer_counterexample
 - id: M4-W16-BisubstrateKinetics
   title: Bisubstrate kinetics and mechanism discrimination
   domain: Biochemistry
@@ -8841,6 +8876,11 @@ entries:
     - FormalChem.QuantumChemistry.RoothaanHall.scf_fixed_point_iff
     - FormalChem.QuantumChemistry.RoothaanHall.generalized_eigenbasis
     - FormalChem.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_fock
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_density
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_aufbau
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_cycle
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_scf_not_tendsto
 - id: M5-W29-FermiGoldenRule
   title: Fermi golden rule from time-dependent perturbation theory
   domain: QuantumChemistry
@@ -11925,3 +11965,26 @@ entries:
     - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
     - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
     - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_two_temp_Ea_bounds_of_log_rates
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_log_falsification_of_log_rates
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_linear_falsification_of_pos_lower_bounds
+    - FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_falsification_of_ne_zero
+    - FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_sign_falsification_of_pos_mul
+    - FormalChem.Composition.MultiPointFalsification.nernst_three_quotient_falsification_of_disjoint_slopes
+    - FormalChem.Composition.MultiPointFalsification.langmuir_coverage_above_one_falsification_of_lower_bound
+    - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_coverage_falsification_of_upper_bounds
+    - FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds
+    - FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_physical_falsification
+    - FormalChem.Composition.MultiPointFalsification.henry_two_activity_falsification_of_disjoint_intervals
+    - FormalChem.Composition.MultiPointFalsification.henry_two_equilibrium_falsification_of_disjoint_intervals
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_log_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.nernst_fixed_n_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.nernst_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.langmuir_coverage_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.langmuir_adsorbed_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.henry_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.arrhenius_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.nernst_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.coverage_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.henry_not_multiPointRealizable

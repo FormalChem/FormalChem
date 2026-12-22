@@ -23,21 +23,29 @@ import Mathlib.Tactic.Positivity
   activity corrections. Equilibrium selects the global minimum over a finite nonempty species
   family and ignores kinetic metastability. A predominance domain may be empty or unbounded.
   Domains overlap exactly where species share the global minimum.
-- **Validity window**: At unit gas and water activities the hydrogen and oxygen boundaries have
-  the same Nernst slope `−R T ln(10) / F` (about −0.0592 V per pH unit at 25 °C). Each
-  half-reaction consumes one proton per electron. Fixed contributions enter the effective standard
-  potentials, with oxygen above hydrogen. For a closed dilute carbonate system with unit activity
-  coefficients, take positive dissociation constants (physically K₁ > K₂), hydrogen concentration
-  h and total inorganic carbon concentration C_T. In standard concentration units h = 10^(−pH).
-  The carbonate alkalinity is Alk_C = C_T(α₁ + 2α₂): the Bjerrum fractions are dimensionless and
-  bicarbonate and carbonate contribute one and two equivalents per mole. Alkalinity therefore has
+- **Water stability**: At unit gas and water activities each reduction half-reaction consumes one
+  proton per electron. Both boundaries have slope `−s0` (about −0.0592 V per pH unit at 25 °C).
+  For positive R, T and F, `nernstScale_pos` gives `0 < R T ln(10) / F`. Taking this ratio as
+  `s0` satisfies the positivity hypothesis of `waterWindow_conv_of_pos` and
+  `waterWindow_width_of_pos`. The underlying geometric results hold for any common slope.
+  Fixed contributions enter the effective standard potentials. If `e0 < eO2`, `EH2_lt_EO2`
+  proves that the oxygen boundary lies strictly above the hydrogen boundary at every pH.
+- **Carbonate buffering**: For a closed dilute system with unit activity coefficients, take
+  positive dissociation constants (physically K₁ > K₂), hydrogen concentration h and total
+  inorganic carbon concentration C_T. In standard concentration units h = 10^(−pH).
+  `alpha_crossovers_of_pos` restricts the algebraic crossover identities to positive K₁ and K₂,
+  so both crossover concentrations and their denominators are positive.
+  Carbonate alkalinity Alk_C = C_T(α₁ + 2α₂) excludes water and borate contributions.
+  The Bjerrum fractions are dimensionless. Bicarbonate and carbonate contribute one and two
+  equivalents per mole, respectively. Alkalinity therefore has
   units of equivalents per volume. The Revelle derivative follows the curve of fixed positive
-  carbonate alkalinity L, with C = C_T and S = [CO₂*] = C α₀.
+  carbonate alkalinity L, with C = C_T and S = [CO₂*] = C α₀. The closed form defines
+  `revelleFactor`, and `revelleFactor_eq_implicit` relates it to the derivatives along this curve.
 - **Failure modes**: Variable activity coefficients change the concentration laws. Gas exchange
   breaks the closed carbon balance. Equal energies alone do not imply global predominance.
-- **Prerequisite structure**: Ideal chemical potentials and electron electrochemical balance give
+- **Prerequisite structure**: Ideal chemical potentials and reversible electrochemical balance give
   the affine energy and water lines. Two mass-action equations and carbon conservation determine
-  the Bjerrum fractions. No additional assumption structure is required.
+  the Bjerrum fractions.
 -/
 
 namespace FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix
@@ -115,6 +123,16 @@ def EH2 (e0 s0 pH : ℝ) : ℝ := e0 - s0 * pH
 def EO2 (eO2 s0 pH : ℝ) : ℝ := eO2 - s0 * pH
 def waterWidth (eO2 e0 : ℝ) : ℝ := eO2 - e0
 
+/-- The magnitude of the Nernst slope is positive for positive physical parameters. -/
+theorem nernstScale_pos {R T F : ℝ} (hR : 0 < R) (hT : 0 < T) (hF : 0 < F) :
+    0 < R * T * Real.log 10 / F :=
+  div_pos (mul_pos (mul_pos hR hT) (Real.log_pos (by norm_num))) hF
+
+/-- A common pH correction preserves the strict order of the standard potentials. -/
+theorem EH2_lt_EO2 {e0 eO2 : ℝ} (he : e0 < eO2) (s0 pH : ℝ) :
+    EH2 e0 s0 pH < EO2 eO2 s0 pH :=
+  sub_lt_sub_right he (s0 * pH)
+
 theorem waterWindow_conv (e0 eO2 s0 : ℝ) :
     Convex ℝ {x : ℝ × ℝ | EH2 e0 s0 x.2 < x.1 ∧ x.1 < EO2 eO2 s0 x.2} := by
   let potential := LinearMap.fst ℝ ℝ ℝ + s0 • LinearMap.snd ℝ ℝ ℝ
@@ -128,6 +146,17 @@ theorem waterWindow_conv (e0 eO2 s0 : ℝ) :
 theorem waterWindow_width {e0 eO2 : ℝ} (he : e0 < eO2) (s0 : ℝ) :
     (∀ pH, EO2 eO2 s0 pH - EH2 e0 s0 pH = waterWidth eO2 e0) ∧ 0 < waterWidth eO2 e0 := by
   exact ⟨fun _ => by unfold EO2 EH2 waterWidth; ring, sub_pos.mpr he⟩
+
+/-- The water stability window is convex for a positive Nernst scale. -/
+theorem waterWindow_conv_of_pos (e0 eO2 : ℝ) {s0 : ℝ} (_hs0 : 0 < s0) :
+    Convex ℝ {x : ℝ × ℝ | EH2 e0 s0 x.2 < x.1 ∧ x.1 < EO2 eO2 s0 x.2} :=
+  waterWindow_conv e0 eO2 s0
+
+/-- With ordered standard potentials and a positive Nernst scale, the width is positive and
+independent of pH. -/
+theorem waterWindow_width_of_pos {e0 eO2 s0 : ℝ} (he : e0 < eO2) (_hs0 : 0 < s0) :
+    (∀ pH, EO2 eO2 s0 pH - EH2 e0 s0 pH = waterWidth eO2 e0) ∧ 0 < waterWidth eO2 e0 :=
+  waterWindow_width he s0
 
 /-- The linear parts have coefficients b and c; a is the intercept. -/
 theorem triplePoint_unique (a b c : ι → ℝ) (s t u : ι) {x y : ℝ × ℝ}
@@ -238,6 +267,11 @@ theorem alpha1_max_iff (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
 theorem alpha_crossovers (K1 K2 : ℝ) :
     alpha0 K1 K2 K1 = alpha1 K1 K2 K1 ∧ alpha1 K1 K2 K2 = alpha2 K1 K2 K2 := by
   simp [alpha0, alpha1, alpha2, pow_two]
+
+/-- Adjacent Bjerrum fractions coincide at the respective positive dissociation constants. -/
+theorem alpha_crossovers_of_pos (_hk : 0 < K1) (_hj : 0 < K2) :
+    alpha0 K1 K2 K1 = alpha1 K1 K2 K1 ∧ alpha1 K1 K2 K2 = alpha2 K1 K2 K2 :=
+  alpha_crossovers K1 K2
 
 theorem carbAlk_fixedAlkCT (hk : 0 < K1) (hj : 0 < K2) (hl : 0 < L) (hh : 0 < h) :
     carbAlk K1 K2 h (fixedAlkCT K1 K2 L h) = L ∧ 0 < fixedAlkCT K1 K2 L h := by

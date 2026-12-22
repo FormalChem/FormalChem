@@ -7,7 +7,7 @@
 
 - Active `proved` entries audited: **362 / 362** (100.0%)
 - Latest active audit records: **362** (`verified_faithful`: **141**, `verified_with_caveats`: **221**, `needs_revision`: **0**)
-- Audited declarations: **7,328 / 7,328** (100.0%)
+- Audited declarations: **7,391 / 7,391** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 
@@ -19395,6 +19395,663 @@ watched_files:
 - FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean
 - FormalChem/StatisticalMechanics/DebyeModel.lean
 - FormalChem/StatisticalMechanics/EinsteinSolid.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M3-AquaticAndPourbaix-v3`
+
+```yaml
+record_id: SA-M3-AquaticAndPourbaix-v3
+entry_id: M3-AquaticAndPourbaix
+audit_kind: catalog_entry
+module: FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 caveat tightening (TASK-26 / #128)'
+derived_status: fresh
+supersedes: SA-M3-AquaticAndPourbaix-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Equilibrium predominance uses affine species free energies over a finite nonempty family with fixed activity corrections and global-minimum selection, ignoring kinetic metastability; domains may be empty, unbounded, or overlap at species ties.
+- Water-boundary and Pourbaix-line derivations assume ideal chemical potentials, reversible electrochemical balance, and one proton per electron; the oxygen boundary reuses the hydrogen-line balance with fixed contributions absorbed into an effective standard potential, and EH2_lt_EO2 proves strict ordering conditionally on e0 < eO2 rather than deriving it from a four-electron O2/H2O balance.
+- Carbonate buffering assumes a closed dilute system with unit activity coefficients, positive dissociation constants (physically K1 > K2), pure carbonate alkalinity omitting water and borate terms, and fixed positive alkalinity for the Revelle derivative; revelleFactor_eq_closed is definitional.
+- Guarded variants (alpha_crossovers_of_pos, waterWindow_conv_of_pos, waterWindow_width_of_pos, nernstScale_pos) restrict to positive constants and slope, while legacy unguarded alpha_crossovers, waterWindow_conv, and waterWindow_width remain in the API with totalized-division or unconstrained-slope semantics.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.pourbaix_continuous
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_closed
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_convex
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_cover
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_can_be_empty
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_unbounded
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_conv
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_width
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.triplePoint_unique
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.triplePoint_stable_requires_global_lowest
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_pos
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_sum_one
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha0_strictAnti_pH
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha2_strictMono_pH
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha1_max_iff
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_crossovers
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.carbAlk_fixedAlkCT
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.fixedAlkCT_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_closed
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_implicit
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelle_gt_one
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.proton_chemicalPotential_pH
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.pourbaixG_of_electrochem_reaction
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_of_electrochem_balance
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_EO2_of_electrochem_balance
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominance_boundary_of_equal_gibbs
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.bjerrum_of_dissociation_equilibria
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.dissociation_of_chemicalPotential_eq
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.nernstScale_pos
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.EH2_lt_EO2
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_conv_of_pos
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_width_of_pos
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_crossovers_of_pos
+audited_declarations_count: 33
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M3-BeerLambert-v3`
+
+```yaml
+record_id: SA-M3-BeerLambert-v3
+entry_id: M3-BeerLambert
+audit_kind: catalog_entry
+module: FormalChem/AnalyticalChemistry/BeerLambert.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 NNLS and variable-attenuation extensions (TASK-27 / #129)'
+derived_status: fresh
+supersedes: SA-M3-BeerLambert-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- The linear absorbance model assumes a homogeneous dilute medium with constant per-channel attenuation coefficients, additive multicomponent absorbance, and no scattering, fluorescence, or nonlinear saturation; InhomogeneousRadiativeAttenuation generalizes the integral slab law for continuous position-dependent coefficients without deriving the coefficient from composition or extending multicomponent inversion.
+- Ordinary least squares ranges over all real concentration vectors; recoverConcNNLS restricts to the nonnegative orthant as a noncomputable Hilbert-space projection representative (characterizing existence, uniqueness, exact recovery, and error bounds rather than an executable solver) under positive path length and full-column-rank sensitivity.
+- The slab attenuation ODE requires boundary-face continuity and interior differentiability; positivity of the attenuation coefficient and incident intensity are additional hypotheses for strict intensity bounds, with the homogeneous exponential law recovered as the constant-coefficient corollary.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.AnalyticalChemistry.BeerLambert.identifiable_tfae
+- FormalChem.AnalyticalChemistry.BeerLambert.leftInvOLS_mul_self
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS
+- FormalChem.AnalyticalChemistry.BeerLambert.error_propagation_exact
+- FormalChem.AnalyticalChemistry.BeerLambert.error_propagation_bound
+- FormalChem.AnalyticalChemistry.BeerLambert.leftInv_gram_pythagoras
+- FormalChem.AnalyticalChemistry.BeerLambert.leftInvOLS_gauss_markov_optimal
+- FormalChem.AnalyticalChemistry.BeerLambert.leftInvOLS_frobenius_sq_eq
+- FormalChem.AnalyticalChemistry.BeerLambert.leftInvOLS_frobenius_le
+- FormalChem.AnalyticalChemistry.BeerLambert.leftInvOLS_opNorm_le
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS_min_residual
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS_min_residual_eq_iff
+- FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_unique
+- FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_absorbance
+- FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_recoverConc
+- FormalChem.AnalyticalChemistry.BeerLambert.InhomogeneousRadiativeAttenuation.integral
+- FormalChem.AnalyticalChemistry.BeerLambert.InhomogeneousRadiativeAttenuation.intensity_bounds
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_nonneg
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_min_residual
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_min_residual_eq_iff
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_eq_leftInvOLS_iff
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_absorbance
+- FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_error_propagation_bound
+audited_declarations_count: 23
+watched_files:
+- FormalChem/AnalyticalChemistry/BeerLambert.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W10-PhotometricErrorPropagation-v3`
+
+```yaml
+record_id: SA-M4-W10-PhotometricErrorPropagation-v3
+entry_id: M4-W10-PhotometricErrorPropagation
+audit_kind: catalog_entry
+module: FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: independent dual-blind semantic re-audit after upstream BeerLambert extension (downstream dependency refresh)
+derived_status: fresh
+supersedes: SA-M4-W10-PhotometricErrorPropagation-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Ideal single-wavelength Beer-Lambert slab with constant attenuation coefficient and deterministic first-order additive or multiplicative transmittance noise, excluding stray light, source drift, spectral overlap, nonlinear detector response, and statistical noise models.
+- Optimum statements characterize deterministic first-order relative error curves at unit natural optical depth (and the shot-noise analog); some algebraic identities rely on Lean totalized division outside ModelAssumptions, so physical interpretation requires positive absorptivity, path length, and transmittance in (0, 1).
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.absorbance_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.beer_lambert
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.concentration_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.differential_relative_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.additive_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.shot_noise_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.depthCurve_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.additive_unique_min
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.shot_noise_unique_min
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.optimum_absorbances
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_at_zero
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_at_one
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_strictMono
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_nonempty
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.transmittance_of_radiativeAttenuation
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.radiativeAttenuation_error_bound
+audited_declarations_count: 18
+watched_files:
+- FormalChem/AnalyticalChemistry/BeerLambert.lean
+- FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W11-IonSelectiveElectrodeSelectivity-v3`
+
+```yaml
+record_id: SA-M4-W11-IonSelectiveElectrodeSelectivity-v3
+entry_id: M4-W11-IonSelectiveElectrodeSelectivity
+audit_kind: catalog_entry
+module: FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 unequal-valence phase-boundary derivation (TASK-32 / #134)'
+derived_status: fresh
+supersedes: SA-M4-W11-IonSelectiveElectrodeSelectivity-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- BinaryIonExchangeEquilibrium derives same-sign equal- and unequal-valence binary ion exchange at a single steady-state aqueous-membrane phase boundary under ideal electrochemical balance, charge-equivalent site conservation (m_i + m_j = c_site), and zero membrane diffusion or liquid-junction potential; the constant-coefficient Nikolsky-Eisenman form holds exactly under the site-activity law b_j = m_j^(1/r), whereas ideal membrane activities b_j = m_j retain the occupancy factor m_j^(1-r), and multi-ion mixing remains empirical.
+- Steady-state single-boundary response with fixed internal reference potential absorbed into the intercept; drift, response time, ion-pair association, and nonideal activity coefficients are excluded.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.nernstPotentialDifference
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.nikolskyEisenman
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.apparentActivity_eq
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.selectivityCoefficient_equalPotential
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.relativeActivityError_le_iff
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.interferencePotentialError
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.potentialError_le_iff
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.backgroundPlateau
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.highActivityAsymptote
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.detectionLimit_iff
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.decadeSlope
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.roomTemperatureSlope
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.subNernstianSlope
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.mixedDecadeSlope
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.firstOrderInterference
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_nonempty
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_bridge
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_partition_ratio
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_membrane_fractions
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_phaseBoundaryPotential
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_reciprocity
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchangeEquilibrium_nonempty
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.binaryIonExchangeEquilibrium_nonempty
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.partition_ratio
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.membrane_fractions
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.phaseBoundaryPotential
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.ideal_occupancy_iff
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.ideal_phaseBoundaryPotential
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.nikolskyEisenman_iff
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.nikolskyEisenman_fractions
+- FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonExchangeEquilibrium.toBinary
+audited_declarations_count: 31
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W12-OverpotentialDecomposition-v6`
+
+```yaml
+record_id: SA-M4-W12-OverpotentialDecomposition-v6
+entry_id: M4-W12-OverpotentialDecomposition
+audit_kind: catalog_entry
+module: FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 variable-conductivity and Faradaic multi-product transport generalization (TASK-35 / #137)'
+derived_status: fresh
+supersedes: SA-M4-W12-OverpotentialDecomposition-v5
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Lumped steady 1-D electrode/electrolyte model with current-independent Butler-Volmer kinetics, uniform current density, and prescribed continuous positive conductivity (spatially variable in VariableOhmicPotentialProfile without a composition-dependent conductivity law); double-layer charging, electromigration, convection, homogeneous reactions, and parallel Faradaic reactions are excluded.
+- Multi-species and Faradaic diffusion layers assume ideal dilute Nernst activities, steady pure-Fick layers with fixed thickness and constant diffusivities, signed stoichiometric coefficients and Nernst scale supplied as external inputs without an explicit charge-balance or RT/(nF) constraint, and fluxes strictly below each species limiting consumption flux.
+- Equilibrium potential expressions use totalized Real.log (physically meaningful only for positive surface and bulk concentrations supplied by the transport hypotheses), and interior_min_marginal_balance requires an interior local minimum with current free in a neighborhood.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_nonneg_iff
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_drop_eq_log_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_linear
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_losses_nonneg
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_cell_voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.interior_min_marginal_balance
+- FormalChem.Electrochemistry.OverpotentialDecomposition.constrained_min_counterexample
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_slope
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_tafel_limit
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_activation_to_ohmic_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayer_surface_eq
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
+- FormalChem.Electrochemistry.OverpotentialDecomposition.variableOhmicPotentialProfile_example
+- FormalChem.Electrochemistry.OverpotentialDecomposition.OhmicPotentialProfile.toVariable
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_eq_integral
+- FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayers_surface_eq
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayers
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_multiProduct_transport
+- FormalChem.Electrochemistry.OverpotentialDecomposition.faradaicDiffusionLayer_example
+- FormalChem.Electrochemistry.OverpotentialDecomposition.FaradaicDiffusionLayer.flux_eq
+- FormalChem.Electrochemistry.OverpotentialDecomposition.FaradaicDiffusionLayer.surface_eq
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_faraday_transport
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_singleProduct_faraday_transport
+audited_declarations_count: 30
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W14-RadicalHalogenationSelectivity-v5`
+
+```yaml
+record_id: SA-M4-W14-RadicalHalogenationSelectivity-v5
+entry_id: M4-W14-RadicalHalogenationSelectivity
+audit_kind: catalog_entry
+module: FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 physical-domain guard tightening (TASK-29 / #131)'
+derived_status: fresh
+supersedes: SA-M4-W14-RadicalHalogenationSelectivity-v4
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Hammond-Arrhenius selectivity model assuming one shared prefactor and early-barrier intercept per halogen, affine barriers in bond dissociation energy, ordered bond energies, fixed site abundances, and common positive integrated radical exposure; steric, polar, diffusion, and chain-termination effects are excluded.
+- Selectivity identities require positive thermal scale R * T (individual positivity of R and T is a separate physical assumption) and bromination_more_selective formally requires aCl < aBr while physical interpolation expects 0 < alphaCl < alphaBr < 1; parallel-ODE yield-ratio theorems require positive elapsed time T (with temp denoting absolute temperature), nonnegative first-channel abundance and rate, and strictly positive reference-channel values.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_fractions
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_with_sites
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_rate_ratio_iff
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_eq_exp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_weighted_exp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log10
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.uncorrected_log10_iff
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.partial_barrier_shift
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.tertiary_secondary_primary_rates
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_strictMono
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_zero
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_one
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_bounds
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bromination_more_selective
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.yield_eq_amount_of_parallel_ode
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_of_parallel_ode
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bulk_ratio_of_parallel_ode_arrhenius
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_strictAntiOn_temp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_tendsto_one_atTop_temp
+audited_declarations_count: 20
+watched_files:
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W16-BETIsotherm-v4`
+
+```yaml
+record_id: SA-M4-W16-BETIsotherm-v4
+entry_id: M4-W16-BETIsotherm
+audit_kind: catalog_entry
+module: FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 supersaturation and monolayer regime counterexamples (TASK-15 / #116)'
+derived_status: fresh
+supersedes: SA-M4-W16-BETIsotherm-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Unrestricted ideal multilayer BET adsorption model on x in (0, 1) with positive C, positive monolayer capacity, and uniform later-layer equilibrium ratio; lateral interactions, finite layer caps, capillary condensation, surface heterogeneity, and nonideal activities are excluded.
+- 'The regime-boundary counterexamples characterize failures outside the BET hypotheses rather than inside the physical window: saturation at x = 1 uses totalized division, supersaturation at x = 3/2 evaluates the rational continuation outside (0, 1) (yielding negative coverage), and the monolayer counterexample turns off higher-layer adsorption at C = 4 to show non-affinity of the BET ordinate.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.parameters_of_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_atTop
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_langmuir_limit
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_eq_one_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.normalized_ordinate_conditions
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_second_derivative
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_supersaturation_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_monolayer_counterexample
+audited_declarations_count: 19
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W6-CellEfficiency-v5`
+
+```yaml
+record_id: SA-M4-W6-CellEfficiency-v5
+entry_id: M4-W6-CellEfficiency
+audit_kind: catalog_entry
+module: FormalChem/Electrochemistry/CellEfficiency.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: independent dual-blind semantic re-audit after upstream OverpotentialDecomposition generalization (downstream dependency refresh)
+derived_status: fresh
+supersedes: SA-M4-W6-CellEfficiency-v4
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Steady-state lumped cell model excluding crossover, ageing, heat integration, auxiliary loads, and detailed parallel-reaction kinetics; ohmic peak power assumes constant area-specific resistance, and transport theorems instantiate the single-product uniform-conductivity specialization of OverpotentialDecomposition.
+- Lean totalized division and Real.log make algebraic identities hold unconditionally, whereas physical interpretation requires positive denominators, nonnegative losses, positive bulk equilibrium voltage, nonnegative scale, nonpositive sub-limiting flux, and positive current.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_nernst_eq_gibbs_add_loss
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_eq_voltage_mul_faradaic
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.polarization_power_balance
+- FormalChem.Electrochemistry.CellEfficiency.input_sub_useful_power
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictAntiOn_overpotential
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictMonoOn_reversibleVoltage
+- FormalChem.Electrochemistry.CellEfficiency.discharge_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_peak_gap
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_le_peak
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_eq_peak_iff
+- FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_of_potentialProfile
+audited_declarations_count: 19
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Electrochemistry/CellEfficiency.lean
+- FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W29-RoothaanHall-v4`
+
+```yaml
+record_id: SA-M5-W29-RoothaanHall-v4
+entry_id: M5-W29-RoothaanHall
+audit_kind: catalog_entry
+module: FormalChem/QuantumChemistry/RoothaanHall.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 two-site undamped Aufbau SCF oscillation counterexample (TASK-14 / #115)'
+derived_status: fresh
+supersedes: SA-M5-W29-RoothaanHall-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Real closed-shell Roothaan-Hall equations in a finite linearly independent AO basis with linear symmetric reciprocal two-electron response; the general SCF relation allows any invariant occupied subspace without Aufbau ordering, and brillouin_stationarity relies on upstream BrillouinTheorem.ModelAssumptions.
+- The added two-site counterexample is a minimal orthogonal model with only on-site repulsion (no hopping or intersite integrals) demonstrating that undamped Aufbau iteration can enter a period-2 cycle despite positive Fock gaps; general SCF convergence or damping is not proved, and helper two_site_aufbau accepts any trace-two matrix while the cycle theorems use physical densities.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.QuantumChemistry.RoothaanHall.fock_symmetric
+- FormalChem.QuantumChemistry.RoothaanHall.density_idempotent
+- FormalChem.QuantumChemistry.RoothaanHall.density_electron_count
+- FormalChem.QuantumChemistry.RoothaanHall.reducedFock_symmetric
+- FormalChem.QuantumChemistry.RoothaanHall.lowdin_equivalence
+- FormalChem.QuantumChemistry.RoothaanHall.lowdin_commutator
+- FormalChem.QuantumChemistry.RoothaanHall.energy_derivative
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_normalized_paths
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_zeroBlock
+- FormalChem.QuantumChemistry.RoothaanHall.density_rotation
+- FormalChem.QuantumChemistry.RoothaanHall.zeroBlock_iff_canonical
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical
+- FormalChem.QuantumChemistry.RoothaanHall.brillouin_stationarity
+- FormalChem.QuantumChemistry.RoothaanHall.density_representation
+- FormalChem.QuantumChemistry.RoothaanHall.scf_fixed_point_iff
+- FormalChem.QuantumChemistry.RoothaanHall.generalized_eigenbasis
+- FormalChem.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_fock
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_density
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_aufbau
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_cycle
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_scf_not_tendsto
+audited_declarations_count: 22
+watched_files:
+- Chemlib/QuantumChemistry/BrillouinTheorem.lean
+- Chemlib/QuantumChemistry/DeterminantExpansion.lean
+- Chemlib/QuantumChemistry/SlaterDeterminant.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- FormalChem/Foundations/CauchyBinet.lean
+- FormalChem/QuantumChemistry/LowdinOrthogonalization.lean
+- FormalChem/QuantumChemistry/RoothaanHall.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W39-MultiPointFalsification-v3`
+
+```yaml
+record_id: SA-M5-W39-MultiPointFalsification-v3
+entry_id: M5-W39-MultiPointFalsification
+audit_kind: catalog_entry
+module: FormalChem/Composition/MultiPointFalsification.lean
+audited_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 1 scaffold bridging, hypothesis pruning, and physical-unit Langmuir falsification (TASK-28 / #130)'
+derived_status: fresh
+supersedes: SA-M5-W39-MultiPointFalsification-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Falsification theorems assume deterministic inclusive worst-case error bands on untyped real observations with strictly shared parameters; several strengthened algebraic and indexed theorems drop unused physical positivity hypotheses, so physical application requires the stated domain assumptions.
+- MultiPointRealizable and TwoPointObservationAssumptions are now bridged to Arrhenius, Nernst, Langmuir, and Henry falsification theorems (with TwoPointObservationAssumptions wrappers restricting to positive observations), and langmuir_three_pressure_physical_falsification works directly in positive pressure coordinates alongside the legacy reciprocal-coordinate theorem.
+- Concrete examples are synthetic regime benchmarks with normalized constants outside the 298.15 K SI Nernst cases, strict-monotonicity criteria can falsify at touching endpoints, and indexed theorems depend only on the selected observation indices.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 2814679cf44dc453d2eaf487883ba9f7379975d3
+audited_declarations:
+- FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty
+- FormalChem.Composition.MultiPointFalsification.falsification_of_disjoint_param_intervals
+- FormalChem.Composition.MultiPointFalsification.affine_two_point_slope_bounds
+- FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
+- FormalChem.Composition.MultiPointFalsification.affine_three_point_symmetric_falsification
+- FormalChem.Composition.MultiPointFalsification.arrhenius_two_temp_Ea_bounds
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_log_falsification
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_linear_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_sign_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_three_quotient_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_coverage_above_one_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_coverage_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_adsorbed_falsification
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_falsification
+- FormalChem.Composition.MultiPointFalsification.henry_two_equilibrium_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.arrhenius_two_temp_Ea_bounds_of_log_rates
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_log_falsification_of_log_rates
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_linear_falsification_of_pos_lower_bounds
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_falsification_of_ne_zero
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_sign_falsification_of_pos_mul
+- FormalChem.Composition.MultiPointFalsification.nernst_three_quotient_falsification_of_disjoint_slopes
+- FormalChem.Composition.MultiPointFalsification.langmuir_coverage_above_one_falsification_of_lower_bound
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_coverage_falsification_of_upper_bounds
+- FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds
+- FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_physical_falsification
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_falsification_of_disjoint_intervals
+- FormalChem.Composition.MultiPointFalsification.henry_two_equilibrium_falsification_of_disjoint_intervals
+- FormalChem.Composition.MultiPointFalsification.arrhenius_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.arrhenius_log_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.nernst_fixed_n_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.nernst_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.langmuir_coverage_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.langmuir_adsorbed_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.henry_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.arrhenius_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.nernst_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.coverage_not_multiPointRealizable
+- FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.henry_not_multiPointRealizable
+audited_declarations_count: 47
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Composition/MultiPointFalsification.lean
 - lake-manifest.json
 - lean-toolchain
 ```

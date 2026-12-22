@@ -78,10 +78,10 @@ houses, on top of it:
 - **362 core library modules** (`FormalChem.*`): 362 proved catalog entries, one registered
   `core_library` entry per module, so every module is covered by the kernel and witness audits.
 
-That is **362 proved `core_library` entries across 7,328 kernel-verified theorems** registered in
+That is **362 proved `core_library` entries across 7,391 kernel-verified theorems** registered in
 this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
 axiom profile. Combined with `chemlib@v0.20.0` (182 proved entries / 3,542 theorems), the audited
-core stack holds **544 proved entries across 10,870 kernel-verified theorems** (**10,882** audited
+core stack holds **544 proved entries across 10,933 kernel-verified theorems** (**10,945** audited
 declarations including the 12 `Chemlib.Foundations.Premises` declarations). Independent dual-blind
 semantic audits cover all **544 / 544** entries: **259** `verified_faithful` (118 + 141), **285**
 `verified_with_caveats` (64 + 221), **0** `needs_revision`, and **0** `stale`.

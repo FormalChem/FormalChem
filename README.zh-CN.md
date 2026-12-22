@@ -54,9 +54,9 @@
 
 - **362 个核心库模块**（`FormalChem.*`）：362 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
-即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **362 条 proved `core_library` 条目、7,328 条内核验证定理**，
+即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **362 条 proved `core_library` 条目、7,391 条内核验证定理**，
 全部为 `standard_only` 公理档位。与 `chemlib@v0.20.0`（182 条 proved / 3,542 条定理）合计，审计核心栈共持有
-**544 条 proved 条目、10,870 条内核验证定理**（含 12 条 `Chemlib.Foundations.Premises` 声明共 **10,882** 条已审声明）。独立双盲语义审计覆盖全部 **544 / 544** 条条目：**259** 条 `verified_faithful`（118 + 141）、**285** 条 `verified_with_caveats`（64 + 221）、**0** 条 `needs_revision`、**0** 条 `stale`。
+**544 条 proved 条目、10,933 条内核验证定理**（含 12 条 `Chemlib.Foundations.Premises` 声明共 **10,945** 条已审声明）。独立双盲语义审计覆盖全部 **544 / 544** 条条目：**259** 条 `verified_faithful`（118 + 141）、**285** 条 `verified_with_caveats`（64 + 221）、**0** 条 `needs_revision`、**0** 条 `stale`。
 
 `chemlib@v0.20.0` 带来轻装历史归档重置——v0.20 之前的名称映射、旧版重放台账与重放工作流归档于提交 `52b80830`，压缩基线 `SA-BASELINE-COMPACT-v1` 使常规校验保持独立运行——同时提供统一根入口（`import Chemlib` 重新导出全部 21 个领域 `All.lean` 聚合入口）、`lake exe chemlib-cache` 预编译缓存流程、4 个核心化学类型类（`AdsorptionIsotherm`、`ActivatedRateLaw`、`EquationOfState`、`CanonicalEnsemble`）、`DimensionalLawsExt` 量纲定律扩展与证明自动化（`Chemlib.Meta.FunProp`、`Chemlib.Meta.PositivityExt`、`chemlib_auto`）、6 个核心模块的显式物理定义域守卫（`LimitingCurrent`、`ContaminantTransport`、`FinsetEnsemble`、`TemkinIsotherm`、`HeatCapacityRelations`、`VanDerWaals`）、`Examples/` 下 9 个可编译教程，以及双语 API Map（`docs/API_MAP.md`）。
 
