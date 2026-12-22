@@ -212,11 +212,15 @@ instance (p : Perm (Fin 6)) : Decidable (p ∈ octFull) :=
 private def axis (x : Fin 6) : Fin 3 := ⟨x.val % 3, Nat.mod_lt _ (by decide)⟩
 private def positive (a : Fin 3) : Fin 6 := a.castLE (by decide)
 
+private theorem axis_cases (x : Fin 6) :
+    positive (axis x) = x ∨ opposite (positive (axis x)) = x := by
+  revert x
+  decide
+
 private theorem axis_map (p : octFull) (x : Fin 6) :
     axis (p.val (positive (axis x))) = axis (p.val x) := by
-  have cases' : ∀ y : Fin 6, positive (axis y) = y ∨ opposite (positive (axis y)) = y := by decide
   have neg : ∀ y, axis (opposite y) = axis y := by decide
-  rcases cases' x with h | h
+  rcases axis_cases x with h | h
   · rw [h]
   · rw [← h, p.property, neg, neg]
     rw [show axis (positive (axis x)) = axis x from (by revert x; decide)]
@@ -323,12 +327,56 @@ def octahedralClassSignature (p : octFull) := (orientation p, cycleProfile p.val
 
 private def conjugates (p : octFull) := Finset.univ.image fun g : octFull => g * p * g⁻¹
 
+/-- The images of the three positive endpoints determine a signed permutation. -/
+private def endpoints (p : octFull) := (p.val 0, p.val 1, p.val 2)
+
+private theorem endpoints_injective : Function.Injective endpoints := by
+  intro p q h
+  simp only [endpoints, Prod.mk.injEq] at h
+  obtain ⟨h₀, h₁, h₂⟩ := h
+  apply Subtype.ext
+  apply Perm.ext
+  intro x
+  have hpos (i : Fin 3) : p.val (positive i) = q.val (positive i) := by
+    fin_cases i
+    · exact h₀
+    · exact h₁
+    · exact h₂
+  rcases axis_cases x with hx | hx
+  · rw [← hx, hpos]
+  · rw [← hx, p.property, q.property, hpos]
+
+/-- Choose one representative of each signed cycle type on the three axes. -/
+private def classReps : Finset octFull :=
+  Finset.univ.filter fun p =>
+    endpoints p ∈ ([(0, 1, 2), (0, 1, 5), (0, 4, 5), (3, 4, 5),
+      (0, 2, 1), (0, 2, 4), (3, 2, 1), (3, 2, 4), (1, 2, 0), (1, 2, 3)] :
+      List (Fin 6 × Fin 6 × Fin 6))
+
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 4000000 in
 private theorem conjugate_partition (p : octFull) :
     conjugates p = Finset.univ.filter fun q => octahedralClassSignature q = octahedralClassSignature p := by
-  revert p
-  decide +kernel
+  -- Compare each representative's conjugates with its signature fibre once.
+  have checks :
+      (∀ a : octFull, ∃ r ∈ classReps, octahedralClassSignature a = octahedralClassSignature r) ∧
+      (∀ r ∈ classReps, (Finset.univ.image fun g : octFull => endpoints (g * r * g⁻¹)) =
+        (Finset.univ.filter fun q => octahedralClassSignature q = octahedralClassSignature r).image
+          endpoints) := by
+    decide +kernel
+  obtain ⟨r, hr, hp⟩ := checks.1 p
+  have classOf (q : octFull) : IsConj r q ↔ octahedralClassSignature q = octahedralClassSignature r := by
+    have he : conjugates r = Finset.univ.filter fun a =>
+        octahedralClassSignature a = octahedralClassSignature r := by
+      apply Finset.image_injective endpoints_injective
+      rw [conjugates, Finset.image_image]
+      exact checks.2 r hr
+    simpa [isConj_iff, conjugates] using Finset.ext_iff.mp he q
+  have h := (classOf p).mpr hp
+  ext q
+  simp only [conjugates, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_filter,
+    ← isConj_iff, hp, ← classOf]
+  exact ⟨h.trans, h.symm.trans⟩
 
 /-- Within each orientation coset the five listed cycle types distinguish
 the actual conjugacy classes of the full octahedral group. -/
@@ -383,18 +431,20 @@ private theorem table_correct {R : Type*} [CommSemiring R] (l : Table) (s : ℕ 
 
 abbrev octInclusion := octFull.subtype.comp octRot.subtype
 
-private theorem tetra_rot_types : inventory tetraRot.subtype = expandTable tetraProper := by decide
+private theorem tetra_rot_types : inventory tetraRot.subtype = expandTable tetraProper := by decide +kernel
 private theorem tetra_full_types : inventory (MonoidHom.id (Perm (Fin 4))) =
-    expandTable (tetraProper ++ tetraImproper) := by decide
+    expandTable (tetraProper ++ tetraImproper) := by decide +kernel
 
+-- Check both inventories together so the kernel can share the enumeration of octFull.
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 4000000 in
-private theorem oct_rot_types : inventory octInclusion = expandTable octProper := by decide +kernel
-
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 4000000 in
-private theorem oct_full_types : inventory octFull.subtype = expandTable (octProper ++ octImproper) := by
+private theorem oct_types : inventory octInclusion = expandTable octProper ∧
+    inventory octFull.subtype = expandTable (octProper ++ octImproper) := by
   decide +kernel
+
+private theorem oct_rot_types : inventory octInclusion = expandTable octProper := oct_types.1
+private theorem oct_full_types : inventory octFull.subtype = expandTable (octProper ++ octImproper) :=
+  oct_types.2
 
 private theorem order_of_table {G : Type*} [Fintype G] {n : ℕ}
     (ρ : G → Perm (Fin n)) {l : Table} (h : inventory ρ = expandTable l) :
@@ -476,7 +526,7 @@ private instance (p : Perm (Fin 4)) : Decidable (p ∈ tetraRot) :=
 
 private theorem tetra_improper_types :
     inventory (Subtype.val : {p : Perm (Fin 4) // p ∉ tetraRot} → _) = expandTable tetraImproper := by
-  decide
+  decide +kernel
 
 theorem tetra_reflection_index {R : Type*} [CommSemiring R] [Algebra ℚ R] (s : ℕ → R) :
     algebraMap ℚ R (1/12) * (∑ p : {p : Perm (Fin 4) // p ∉ tetraRot}, cycleMonomial p.val s) =
@@ -660,6 +710,14 @@ private theorem oct_extract {k : ℕ} (d : Fin k → ℕ) {r f a e : ℕ}
     rw [group_orders.2.2.2] at h
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 48) (h.trans hf.symm)
 
+/-- The rotation contribution also occurs in the full inventory. -/
+private theorem oct_extract_split {k : ℕ} (d : Fin k → ℕ) {r f a e : ℕ}
+    (hr : 24 * r = tableCoeff octProper d) (hi : 48 * f = 24 * r + tableCoeff octImproper d)
+    (ha : 2 * f - r = a) (he : r - f = e) : OctCounts d r f a e := by
+  apply oct_extract d hr _ ha he
+  rw [hi, hr]
+  simp only [tableCoeff, List.map_append, List.sum_append]
+
 /-- All five multiplicity partitions of four tetrahedral sites. -/
 theorem tetrahedral_compositions :
     TetraCounts ![4] 1 1 1 0 ∧ TetraCounts ![3, 1] 1 1 1 0 ∧ TetraCounts ![2, 2] 1 1 1 0 ∧
@@ -671,12 +729,15 @@ def binaryCounts : Fin 7 → ℕ := ![1, 1, 2, 2, 2, 1, 1]
 
 theorem octahedral_binary (m : Fin 7) :
     OctCounts ![6 - m.val, m.val] (binaryCounts m) (binaryCounts m) (binaryCounts m) 0 := by
-  fin_cases m <;> apply oct_extract <;> decide
+  fin_cases m <;> apply oct_extract_split <;> decide
+
+private theorem six_distinct_ligands : OctCounts ![1, 1, 1, 1, 1, 1] 30 15 0 15 := by
+  apply oct_extract_split <;> decide +kernel
 
 theorem octahedral_multiligand :
     OctCounts ![2, 2, 2] 6 5 4 1 ∧ OctCounts ![2, 2, 1, 1] 8 6 4 2 ∧
     OctCounts ![1, 1, 1, 1, 1, 1] 30 15 0 15 := by
-  refine ⟨?_, ?_, ?_⟩ <;> apply oct_extract <;> decide
+  refine ⟨?_, ?_, six_distinct_ligands⟩ <;> apply oct_extract_split <;> decide
 
 
 section Palettes
@@ -769,8 +830,20 @@ two sites are cis or the three sites form a face, respectively. -/
 def containsOppositePair (f : Fin 6 → Fin 2) (c : Fin 2) : Prop :=
   ∃ i, f i = c ∧ f (opposite i) = c
 
+/-- Place colour c at site 0 and either its neighbour 1 or its opposite 3.
+A third occurrence occupies site 2. -/
+private def binaryForm (c : Fin 2) (n : ℕ) (paired : Bool) (i : Fin 6) : Fin 2 :=
+  if i = 0 ∨ i = (if paired then 3 else 1) ∨ (n = 3 ∧ i = 2) then c else c + 1
+
 set_option maxRecDepth 65536 in
-set_option maxHeartbeats 4000000 in
+private theorem binary_normalize (c : Fin 2) (f : Fin 6 → Fin 2)
+    (hf : (Finset.univ.filter fun i => f i = c).card ∈ ({2, 3} : Finset ℕ)) :
+    ∃ r : octRot, ∀ i, f (r.val.val i) =
+      binaryForm c (Finset.univ.filter fun j => f j = c).card
+        (decide (∃ j, f j = c ∧ f (opposite j) = c)) i := by
+  revert c f
+  decide +kernel
+
 theorem octahedral_binary_geometry (c : Fin 2) (f g : Fin 6 → Fin 2)
     (hf : (Finset.univ.filter fun i => f i = c).card ∈ ({2, 3} : Finset ℕ))
     (hg : (Finset.univ.filter fun i => f i = c).card = (Finset.univ.filter fun i => g i = c).card) :
@@ -778,7 +851,23 @@ theorem octahedral_binary_geometry (c : Fin 2) (f g : Fin 6 → Fin 2)
       (containsOppositePair f c ↔ containsOppositePair g c) := by
   unfold containsOppositePair
   revert c f g
-  decide +kernel
+  as_aux_lemma =>
+    intro c f g hf hg
+    constructor
+    · rintro ⟨r, hr⟩
+      constructor
+      · rintro ⟨i, hi, ho⟩
+        obtain ⟨j, rfl⟩ := r.val.val.surjective i
+        exact ⟨j, (hr j).symm.trans hi, by rw [← hr, r.val.property, ho]⟩
+      · rintro ⟨i, hi, ho⟩
+        exact ⟨r.val.val i, (hr i).trans hi, by rw [← r.val.property, hr, ho]⟩
+    · intro h
+      obtain ⟨r, hr⟩ := binary_normalize c f hf
+      obtain ⟨s, hs⟩ := binary_normalize c g (hg ▸ hf)
+      refine ⟨r * s⁻¹, fun i => ?_⟩
+      obtain ⟨j, rfl⟩ := s.val.val.surjective i
+      change f (r.val.val (s.val.val.symm (s.val.val j))) = _
+      rw [Equiv.symm_apply_apply, hr, hs, hg, decide_eq_decide.mpr h]
 
 /-- All ten unrestricted binary octahedral patterns are achiral. -/
 theorem octahedral_binary_total :
