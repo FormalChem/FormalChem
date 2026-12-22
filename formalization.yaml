@@ -4650,8 +4650,8 @@ entries:
   notes: Electronic Hamiltonians with real trial wavefunctions. Establishes unbiasedness of the Born-weighted local-energy
     average, zero variance exactly for an eigenstate under explicit nodal compatibility, imaginary-time norm convergence to
     the ground-state space, and the fixed-node Dirichlet variational upper bound with equality characterized exactly. Sample-mean
-    unbiasedness requires only matching single-walker Born marginals (no independent-walker sample-mean variance or standard-error
-    theorem is proved).
+    unbiasedness requires a nonzero state, nonnegative joint weights with matching single-walker Born marginals, and a positive
+    walker count (no independent-walker sample-mean variance or standard-error theorem is proved).
   verified_declarations:
   - module: FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo
     declarations:

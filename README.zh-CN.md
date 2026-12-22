@@ -54,9 +54,9 @@
 
 - **362 个核心库模块**（`FormalChem.*`）：362 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
-即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **362 条 proved `core_library` 条目、7,518 条内核验证定理**，
+即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **362 条 proved `core_library` 条目、7,527 条内核验证定理**，
 全部为 `standard_only` 公理档位。与 `chemlib@v0.20.0`（182 条 proved / 3,542 条定理）合计，审计核心栈共持有
-**544 条 proved 条目、11,060 条内核验证定理**（含 12 条 `Chemlib.Foundations.Premises` 声明共 **11,072** 条已审声明）。独立双盲语义审计覆盖全部 **544 / 544** 条条目：**262** 条 `verified_faithful`（118 + 144）、**282** 条 `verified_with_caveats`（64 + 218）、**0** 条 `needs_revision`、**0** 条 `stale`。
+**544 条 proved 条目、11,069 条内核验证定理**（含 12 条 `Chemlib.Foundations.Premises` 声明共 **11,081** 条已审声明）。独立双盲语义审计覆盖全部 **544 / 544** 条条目：**268** 条 `verified_faithful`（118 + 150）、**276** 条 `verified_with_caveats`（64 + 212）、**0** 条 `needs_revision`、**0** 条 `stale`。
 
 `chemlib@v0.20.0` 带来轻装历史归档重置——v0.20 之前的名称映射、旧版重放台账与重放工作流归档于提交 `52b80830`，压缩基线 `SA-BASELINE-COMPACT-v1` 使常规校验保持独立运行——同时提供统一根入口（`import Chemlib` 重新导出全部 21 个领域 `All.lean` 聚合入口）、`lake exe chemlib-cache` 预编译缓存流程、4 个核心化学类型类（`AdsorptionIsotherm`、`ActivatedRateLaw`、`EquationOfState`、`CanonicalEnsemble`）、`DimensionalLawsExt` 量纲定律扩展与证明自动化（`Chemlib.Meta.FunProp`、`Chemlib.Meta.PositivityExt`、`chemlib_auto`）、6 个核心模块的显式物理定义域守卫（`LimitingCurrent`、`ContaminantTransport`、`FinsetEnsemble`、`TemkinIsotherm`、`HeatCapacityRelations`、`VanDerWaals`）、`Examples/` 下 9 个可编译教程，以及双语 API Map（`docs/API_MAP.md`）。
 
@@ -94,8 +94,8 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
 
 - **[`COORDINATION.md`](COORDINATION.md)**——协作契约。`[HARD]` 不变量涵盖租约校验推送、内核验证、机器可读 PR 目标标记
   （`<!--formalchem-target:v1 ...-->`）、评分板溯源与受保护路径；`[COOP]` 约定涵盖基于 GitHub Issue 的任务认领与重复工作规避。
-- **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)**——**35 条 1–2 天任务**（`TASK-01` … `TASK-35`），
-  每项任务包含对应 `issue_number`、目标文件、验收命令与建议 PR 正文；`TASK-15`（issue `#116`，BET 饱和边界反例）已在 PR #155 完成并关闭。各项任务分别发布为本仓库的 GitHub Issue（**`#102`–`#126`** 与 **`#128`–`#137`**）。
+- **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)**——**12 条开放的 1–2 天任务**（`TASK-04`–`TASK-10`、`TASK-12`、`TASK-13`、`TASK-21`–`TASK-23`），
+  为原始 35 条任务板中其余 23 条完成并关闭后剩余的任务，每项包含对应 `issue_number`、目标文件、验收命令与建议 PR 正文；原始任务中的 `TASK-15`（issue `#116`，BET 饱和边界反例）已在 PR #155 完成并关闭。各项开放任务分别发布为本仓库的 GitHub Issue（**`#105`–`#111`**、**`#113`–`#114`** 与 **`#122`–`#124`**）。
   任务与 `roadmap/` 下 3 个活跃专题对应，
   每个专题均含不参与编译的 `Suggested.lean` 签名骨架与 `metadata.toml`：
   `QuantumChemistry/KohnShamSelfConsistency`、`ChemicalReactionNetworks/PersistenceAndGlobalAttractor`、
@@ -108,10 +108,10 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
   # 或在克隆中：pip install -e tools/worker
   formalchem doctor
   formalchem status
-  formalchem claim acquire TASK-01
+  formalchem claim acquire TASK-04
   formalchem review 123
-  formalchem work --target TASK-01
-  formalchem claim release TASK-01
+  formalchem work --target TASK-04
+  formalchem claim release TASK-04
   ```
 
   `doctor` 检查检出目录与本地 `git`、`gh`、`python3`、`lake`、`lean` 工具；`status` 列出开放的 `claimable` 任务 Issue 及其认领状态；
@@ -223,7 +223,7 @@ python3 -B scripts/self_test_ci.py
 - [`review/README.md`](review/README.md) —— 两阶段短路式对抗审查体系；[`review/rubrics/_common.md`](review/rubrics/_common.md) 规定共用的不可信证据协议与单 JSON 裁决格式。
 - [`docs/zh-CN/AI-POLICY.md`](docs/zh-CN/AI-POLICY.md)（英文 [`docs/AI-POLICY.md`](docs/AI-POLICY.md)）—— AI 辅助形式化的诚信规则。
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六轨道可认领入门任务。
-- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) —— 35 条 1–2 天任务（`TASK-01` … `TASK-35`；`TASK-15` 已在 PR #155 关闭；含 `issue_number`、目标文件与验收命令）。
+- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) —— 12 条开放的 1–2 天任务（`TASK-04`–`TASK-10`、`TASK-12`、`TASK-13`、`TASK-21`–`TASK-23`；原始 35 条中 23 条已关闭；含 `issue_number`、目标文件与验收命令）。
 - [`roadmap/README.md`](roadmap/README.md) —— 维护者主控的研究专题（3 个活跃专题，均含 `Suggested.lean` 与 `metadata.toml`）。
 
 ### 参考索引
