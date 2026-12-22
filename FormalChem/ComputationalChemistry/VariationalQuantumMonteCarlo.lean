@@ -7,9 +7,11 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 ## Physical scope
 
 A real symmetric finite configuration Hamiltonian models a discretized electronic Hamiltonian.
-Walkers sample the normalized squared amplitudes. Unbiasedness of their mean only needs correct
-one-walker marginals. At zero-amplitude configurations no samples occur. The global converse in
-the zero-variance principle therefore requires the Hamiltonian residual to vanish there.
+For `ψ ≠ 0`, the squared norm is positive and the Born weights sum to one. Both the expectation
+and variance can be summed over the support `ψ x ≠ 0`, where local energy is well defined.
+For a positive number of walkers, nonnegative joint weights with Born marginals sum to one
+and every positive-probability outcome places all walkers on this support. Independence is
+unnecessary. The global zero-variance converse requires the residual to vanish at nodes.
 Imaginary time is treated by exact finite spectral calculus, allowing degenerate ground energy.
 Fixed nodes impose homogeneous Dirichlet values on a set of configurations. The DMC energy here
 is the ideal Dirichlet variational energy; time-step and population errors are outside the model.
@@ -47,55 +49,101 @@ theorem bornWeight_normalized {ψ : State ι} (hψ : ψ ≠ 0) :
   simp only [bornWeight, ← Finset.sum_div, ← EuclideanSpace.real_norm_sq_eq]
   exact div_self (pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ))
 
-theorem localEnergy_unbiased (H : Matrix ι ι ℝ) (ψ : State ι) :
-    ∑ x, bornWeight ψ x * localEnergy H ψ x = rayleigh H ψ := by
-  unfold rayleigh
-  rw [EuclideanSpace.inner_eq_star_dotProduct]
+omit [DecidableEq ι] in
+private theorem born_sum_support {ψ : State ι} (hψ : ψ ≠ 0) (f : ι → ℝ) :
+    ∑ x, bornWeight ψ x * f x =
+      ∑ x ∈ Finset.univ.filter (fun x => ψ x ≠ 0), bornWeight ψ x * f x := by
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro x _
+  split_ifs with hx
+  · rfl
+  · have hz : bornWeight ψ x = 0 :=
+      (div_eq_iff (pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ))).2 (by simp [not_ne_iff.mp hx])
+    rw [hz, zero_mul]
+
+theorem localEnergy_unbiased_support (H : Matrix ι ι ℝ) (ψ : State ι) (hψ : ψ ≠ 0) :
+    ∑ x ∈ Finset.univ.filter (fun x => ψ x ≠ 0), bornWeight ψ x * localEnergy H ψ x =
+      rayleigh H ψ := by
+  rw [Finset.sum_filter, rayleigh, EuclideanSpace.inner_eq_star_dotProduct]
   simp only [dotProduct, Pi.star_apply, star_trivial, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro x _
-  change (ψ x ^ 2 / ‖ψ‖ ^ 2) * ((H.toEuclideanLin ψ) x / ψ x) =
-    (H.toEuclideanLin ψ) x * ψ x / ‖ψ‖ ^ 2
   by_cases hx : ψ x = 0
   · simp [hx]
-  · field_simp [hx]
+  · rw [ite_eq_left hx, bornWeight, localEnergy]
+    field_simp [hx, norm_ne_zero_iff.mpr hψ]
+
+theorem localEnergy_unbiased (H : Matrix ι ι ℝ) (ψ : State ι) (hψ : ψ ≠ 0) :
+    ∑ x, bornWeight ψ x * localEnergy H ψ x = rayleigh H ψ := by
+  rw [born_sum_support hψ, localEnergy_unbiased_support H ψ hψ]
+
+/-- Any one marginal normalizes the law. Each marginal excludes nodes almost surely. -/
+theorem sampleMean_walker_nonzero {Ω : Type*} [Fintype Ω] {m : ℕ} (hm : 0 < m)
+    (ψ : State ι) (p : Ω → ℝ) (walk : Ω → Fin m → ι)
+    (hψ : ψ ≠ 0) (hp : ∀ ω, 0 ≤ p ω)
+    (hmarg : ∀ j x, ∑ ω, (if walk ω j = x then p ω else 0) = bornWeight ψ x) :
+    (∀ ω, 0 < p ω → ∀ j, ψ (walk ω j) ≠ 0) ∧ ∑ ω, p ω = 1 := by
+  constructor
+  · intro ω hω j hz
+    have hpos : 0 < bornWeight ψ (walk ω j) := by
+      rw [← hmarg j]
+      apply Finset.sum_pos' (fun w _ => ite_nonneg (hp w) le_rfl)
+      exact ⟨ω, Finset.mem_univ _, by simpa using hω⟩
+    simp [bornWeight, hz] at hpos
+  · rw [← (bornWeight_normalized hψ).2]
+    simp_rw [← hmarg ⟨0, hm⟩]
+    rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ) (f := fun x ω =>
+      if walk ω ⟨0, hm⟩ = x then p ω else 0)]
+    simp
 
 /-- A joint finite walker law with Born marginals gives an unbiased sample mean. -/
 theorem sampleMean_unbiased {Ω : Type*} [Fintype Ω] {m : ℕ} (hm : 0 < m)
     (H : Matrix ι ι ℝ) (ψ : State ι) (p : Ω → ℝ) (walk : Ω → Fin m → ι)
+    (hψ : ψ ≠ 0) (hp : ∀ ω, 0 ≤ p ω)
     (hmarg : ∀ j x, ∑ ω, (if walk ω j = x then p ω else 0) = bornWeight ψ x) :
     ∑ ω, p ω * ((∑ j, localEnergy H ψ (walk ω j)) / m) = rayleigh H ψ := by
   classical
+  have hs := (sampleMean_walker_nonzero hm ψ p walk hψ hp hmarg).1
   have hsingle (j : Fin m) : ∑ ω, p ω * localEnergy H ψ (walk ω j) = rayleigh H ψ := by
-    rw [← localEnergy_unbiased H ψ]
+    rw [← localEnergy_unbiased_support H ψ hψ]
     simp_rw [← hmarg j, Finset.sum_mul]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro ω _
-    simp [ite_mul]
+    rcases (hp ω).eq_or_lt with hz | hpos
+    · simp [hz.symm]
+    · simp [ite_mul, hs ω hpos j]
   simp_rw [← mul_div_assoc, Finset.mul_sum]
   rw [← Finset.sum_div, Finset.sum_comm]
   simp [hsingle, Nat.ne_of_gt hm]
 
+theorem variance_eq_support_sum (H : Matrix ι ι ℝ) (ψ : State ι) (hψ : ψ ≠ 0) :
+    variance H ψ = ∑ x ∈ Finset.univ.filter (fun x => ψ x ≠ 0),
+      bornWeight ψ x * (localEnergy H ψ x - rayleigh H ψ) ^ 2 :=
+  born_sum_support hψ _
+
 private def residual (H : Matrix ι ι ℝ) (ψ : State ι) : State ι :=
   H.toEuclideanLin ψ - rayleigh H ψ • ψ
 
-private theorem variance_support (H : Matrix ι ι ℝ) (ψ : State ι) :
+private theorem variance_support (H : Matrix ι ι ℝ) (ψ : State ι) (hψ : ψ ≠ 0) :
     variance H ψ =
       (∑ x, if ψ x = 0 then 0 else (residual H ψ x) ^ 2) / ‖ψ‖ ^ 2 := by
-  rw [variance, Finset.sum_div]
+  rw [variance_eq_support_sum H ψ hψ, Finset.sum_filter, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro x _
   by_cases hx : ψ x = 0
-  · simp [bornWeight, hx]
-  · simp only [bornWeight, localEnergy, residual, PiLp.sub_apply, PiLp.smul_apply,
+  · simp [hx]
+  · rw [ite_eq_left hx]
+    simp only [bornWeight, localEnergy, residual, PiLp.sub_apply, PiLp.smul_apply,
       smul_eq_mul, hx, ↓reduceIte]
-    have hn : ‖ψ‖ ≠ 0 := norm_ne_zero_iff.mpr fun h => hx (by simp [h])
+    have hn : ‖ψ‖ ≠ 0 := norm_ne_zero_iff.mpr hψ
     field_simp [hx, hn]
 
-theorem variance_eq_residual {H : Matrix ι ι ℝ} {ψ : State ι} (hc : nodeCompatible H ψ) :
+theorem variance_eq_residual {H : Matrix ι ι ℝ} {ψ : State ι} (hψ : ψ ≠ 0)
+    (hc : nodeCompatible H ψ) :
     variance H ψ = ‖H.toEuclideanLin ψ - rayleigh H ψ • ψ‖ ^ 2 / ‖ψ‖ ^ 2 := by
-  rw [variance_support]
+  rw [variance_support H ψ hψ]
   congr 1
   rw [EuclideanSpace.real_norm_sq_eq]
   apply Finset.sum_congr rfl
@@ -112,7 +160,7 @@ private theorem rayleigh_of_eigen {H : Matrix ι ι ℝ} {ψ : State ι} {E : �
 theorem zeroVariance_iff_eigenstate {H : Matrix ι ι ℝ} {ψ : State ι}
     (hψ : ψ ≠ 0) (hc : nodeCompatible H ψ) :
     variance H ψ = 0 ↔ ∃ E : ℝ, H.toEuclideanLin ψ = E • ψ := by
-  rw [variance_eq_residual hc, div_eq_zero_iff]
+  rw [variance_eq_residual hψ hc, div_eq_zero_iff]
   constructor
   · rintro (h | h)
     · exact ⟨_, sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp h))⟩
@@ -138,11 +186,11 @@ theorem variance_tendsto_zero {H : Matrix ι ι ℝ} {ψ : State ι} {E : ℝ}
     (𝓝 (‖H.toEuclideanLin ψ - rayleigh H ψ • ψ‖ ^ 2 / ‖ψ‖ ^ 2)) at hlim
   rw [rayleigh_of_eigen hψ he, he, sub_self, norm_zero, zero_pow (by decide : 2 ≠ 0),
     zero_div] at hlim
-  apply squeeze_zero (fun k => Finset.sum_nonneg fun x _ =>
+  apply squeeze_zero' (Eventually.of_forall fun k => Finset.sum_nonneg fun x _ =>
     mul_nonneg (div_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)) _ hlim
-  intro k
+  filter_upwards [hu.eventually (isOpen_ne.mem_nhds hψ)] with k hk
   change variance H (u k) ≤ _
-  rw [variance_support]
+  rw [variance_support H (u k) hk]
   apply div_le_div_of_nonneg_right _ (sq_nonneg _)
   rw [EuclideanSpace.real_norm_sq_eq]
   apply Finset.sum_le_sum

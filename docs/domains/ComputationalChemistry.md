@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ComputationalChemistry:begin -->
-23 proved entries; 348 kernel-verified theorems in the `ComputationalChemistry` namespace.
+23 proved entries; 351 kernel-verified theorems in the `ComputationalChemistry` namespace.
 <!-- generated:domain-summary:ComputationalChemistry:end -->
 
 <!-- generated:domain-table:ComputationalChemistry:begin -->
@@ -30,7 +30,7 @@
 | `M4-W17-UmbrellaSamplingWHAM` | `FormalChem/ComputationalChemistry/UmbrellaSamplingWHAM.lean` | 15 | 0 | Umbrella sampling, weighted histogram analysis and optimal reweighting |
 | `M4-W17-PeriodicBoundaryEwald` | `FormalChem/ComputationalChemistry/PeriodicBoundaryEwald.lean` | 14 | 0 | Periodic boundary conditions and Ewald summation |
 | `M4-W17-ThermostatsAndBarostats` | `FormalChem/ComputationalChemistry/ThermostatsAndBarostats.lean` | 15 | 0 | Thermostats, barostats and canonical sampling |
-| `M4-W17-VariationalQuantumMonteCarlo` | `FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean` | 14 | 0 | Variational and diffusion quantum Monte Carlo |
+| `M4-W17-VariationalQuantumMonteCarlo` | `FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean` | 17 | 0 | Variational and diffusion quantum Monte Carlo |
 | `M4-W17-TensorNetworkDMRG` | `FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean` | 15 | 0 | Matrix product states and the density matrix renormalisation group |
 <!-- generated:domain-table:ComputationalChemistry:end -->
 

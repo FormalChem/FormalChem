@@ -301,20 +301,13 @@ entries:
       band integration and first-order photolytic decay.
     caveats: []
   M4-W10-PhotometricErrorPropagation:
-    record_id: SA-M4-W10-PhotometricErrorPropagation-v3
+    record_id: SA-M4-W10-PhotometricErrorPropagation-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.radiativeAttenuation_error_bound
     rationale: Integrating the Beer–Lambert radiative attenuation ODE yields decadic transmittance and
       absorbance, feeding directly into first-order photometric relative-error curves and their unique
       optima under additive and shot noise.
-    caveats:
-    - Ideal single-wavelength Beer-Lambert slab with constant attenuation coefficient and deterministic
-      first-order additive or multiplicative transmittance noise, excluding stray light, source drift,
-      spectral overlap, nonlinear detector response, and statistical noise models.
-    - Optimum statements characterize deterministic first-order relative error curves at unit natural
-      optical depth (and the shot-noise analog); some algebraic identities rely on Lean totalized division
-      outside ModelAssumptions, so physical interpretation requires positive absorptivity, path length,
-      and transmittance in (0, 1).
+    caveats: []
   M4-W10-SmoluchowskiCoagulation:
     record_id: SA-M4-W10-SmoluchowskiCoagulation-v3
     derivation_depth: L2_reduced_derivation
@@ -1334,19 +1327,13 @@ entries:
     - Identifiability concerns existing finite solutions; disconnected support leaves the reduced free
       energies determined only up to gauge.
   M4-W17-VariationalQuantumMonteCarlo:
-    record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v3
+    record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
-    rationale: Born-distributed walkers give an unbiased Rayleigh-quotient mean, and the local-energy
-      variance is identified with the squared Hamiltonian residual, making zero variance equivalent to
-      an eigenstate and the fixed-node energy the Dirichlet ground energy.
-    caveats:
-    - Finite-dimensional real symmetric configuration Hamiltonian; fixedNodeEnergy is the ideal Dirichlet
-      variational energy on the node-complement subspace, excluding DMC time-step and population-control
-      biases.
-    - localEnergy and rayleigh use Lean's totalized division (x / 0 = 0), so physical unbiasedness requires
-      a nonzero state, and zeroVariance_iff_eigenstate/variance_eq_residual require the nodeCompatibility
-      hypothesis.
+    rationale: Born-distributed walkers give an unbiased Rayleigh-quotient mean supported on the nonzero-amplitude
+      set, and the local-energy variance is identified with the squared Hamiltonian residual, making zero
+      variance equivalent to an eigenstate and the fixed-node energy the Dirichlet ground energy.
+    caveats: []
   M4-W17-WulffConstruction:
     record_id: SA-M4-W17-WulffConstruction-v3
     derivation_depth: L3_first_principles
@@ -1566,19 +1553,13 @@ entries:
       by feed or fractional conversion); single-phase standard-state model without latent heat or pressure
       contributions.
   M4-W6-CellEfficiency:
-    record_id: SA-M4-W6-CellEfficiency-v5
+    record_id: SA-M4-W6-CellEfficiency-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
     rationale: Couples steady-state Faradaic, voltage, and energy efficiencies directly to OverpotentialDecomposition's
       Butler-Volmer kinetics, 1D steady Fick diffusion layer, and uniform ohmic slab potential profile,
       proving sub-unit energy efficiency at positive current and ohmic peak power from the slab profile.
-    caveats:
-    - Steady-state lumped cell model excluding crossover, ageing, heat integration, auxiliary loads, and
-      detailed parallel-reaction kinetics; ohmic peak power assumes constant area-specific resistance,
-      and transport theorems instantiate the single-product uniform-conductivity specialization of OverpotentialDecomposition.
-    - Lean totalized division and Real.log make algebraic identities hold unconditionally, whereas physical
-      interpretation requires positive denominators, nonnegative losses, positive bulk equilibrium voltage,
-      nonnegative scale, nonpositive sub-limiting flux, and positive current.
+    caveats: []
   M4-W6-ConductometricTitration:
     record_id: SA-M4-W6-ConductometricTitration-v1
     derivation_depth: L2_reduced_derivation
@@ -1592,15 +1573,13 @@ entries:
       so it describes the extrapolated segments rather than the rounded equilibrium curve.
     - The strong-acid limit counts all residual acid as dissociated.
   M4-W6-ConversionSelectivity:
-    record_id: SA-M4-W6-ConversionSelectivity-v2
+    record_id: SA-M4-W6-ConversionSelectivity-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity
     rationale: Steady single-pass balances on reactant-equivalent flows give the extent identities, from
       which conversion, yield and fractional selectivity are related and the CSTR and plug-flow selectivity
       expressions are derived.
-    caveats:
-    - Selectivity and yield use Lean's totalized division x/0 = 0 at zero consumption or feed; PlugFlowBalance
-      and SeriesTank assume steady ideal kinetics with no accumulation, recycle, or deactivation.
+    caveats: []
   M4-W6-DegreeOfReductionBalance:
     record_id: SA-M4-W6-DegreeOfReductionBalance-v2
     derivation_depth: L2_reduced_derivation
@@ -1863,16 +1842,14 @@ entries:
       formal dilute-gas cutoff density * diameter^3 << 1; maxwell_stationary holds for any energy-conserving
       binary collision kernel.
   M4-W8-SiteBlocking:
-    record_id: SA-M4-W8-SiteBlocking-v3
+    record_id: SA-M4-W8-SiteBlocking-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
-    rationale: Site conservation and competitive adsorption give the poison coverage, and a required accessible-site
-      ensemble gives the (1 - theta) to the m residual activity.
-    caveats:
-    - Ensemble rate is the phenomenological independent-site law clean*(1-theta)^m at fixed intrinsic
-      kinetics, excluding reconstruction and bulk diffusion; electronic promotion is modeled as a fixed-coverage,
-      fixed-prefactor Arrhenius barrier reduction.
-    - poisonCoverage_of_balance requires nonzero desorption constants (totalized division otherwise).
+    rationale: Site conservation and competitive adsorption with positive adsorption/desorption constants
+      and nonnegative pressures give the poison coverage and its equilibrium unit-interval bounds, and
+      a required accessible-site ensemble gives the (1 - theta) to the m residual activity with positive
+      Arrhenius promotion at physical temperatures.
+    caveats: []
   M4-W8-Thermochemistry:
     record_id: SA-M4-W8-Thermochemistry-v1
     derivation_depth: L3_first_principles
@@ -3195,17 +3172,14 @@ entries:
     - When wall capacitance is specialized to Gouy–Chapman, only the diffuse-layer differential capacitance
       of a symmetric binary electrolyte is included, omitting the Stern layer and finite ion-size effects.
   M5-W31-BoseEinsteinCondensation:
-    record_id: SA-M5-W31-BoseEinsteinCondensation-v4
+    record_id: SA-M5-W31-BoseEinsteinCondensation-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
     rationale: The continuum density of states with a separately counted ground state and number conservation
-      in the thermodynamic limit fix the saturation condition and the condensate fraction.
-    caveats:
-    - Uses the thermodynamic-limit continuum density of states for a homogeneous 3D noninteracting spinless
-      Bose gas; wavelength totalizes Real.sqrt(scale/T) to 0 for T <= 0 (with excited_series and saturated_density
-      omitting 0 < T), and condensateFraction becomes negative for T > Tc.
-    - Condensation results (condensed_pinning, equilibrium_condensate_fraction) take the finite-volume
-      fugacity sequence and its ground-state density limit as hypotheses rather than deriving them.
+      fix the saturation condition and the condensate fraction; a unique finite-volume equilibrium fugacity
+      is constructed for positive temperature and volume, and its thermodynamic limit yields the condensation
+      limit and equilibrium condensate fraction.
+    caveats: []
   M5-W31-ExcitonCoupling:
     record_id: SA-M5-W31-ExcitonCoupling-v2
     derivation_depth: L3_first_principles

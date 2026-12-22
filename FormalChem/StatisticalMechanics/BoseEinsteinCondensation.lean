@@ -10,8 +10,16 @@ We take the thermodynamic limit of a homogeneous, noninteracting gas with one
 internal state. Energies are measured from the ground state. With quadratic
 dispersion and dimensionless energy `x = E/(k T)`, the continuum density of
 states gives the measure `(2/√π) √x dx / λ³`. The ground state is counted
-separately. The finite-volume ground-state occupation is geometric. Number conservation
-and its large-volume limit determine the chemical potential below saturation.
+separately. The formulas for `wavelength`, `excited` and `saturated_density`
+apply at `0 < T`. The condensate fraction lies in `[0, 1)` throughout this
+domain and vanishes at and above the critical temperature.
+
+At finite volume we retain the continuum approximation for excited states
+and add the geometric ground-state occupation divided by volume. For every
+positive volume and temperature, number conservation determines a unique
+fugacity in `(0, 1)`. Below the critical temperature these fugacities tend
+to one as volume grows. The ground-state density and condensate fraction
+limits then follow from continuity of the Bose series and number conservation.
 
 Scope note: the saturation condition is `n λ³ = ζ(3/2)`. The factor
 comes from the full Bose occupation at saturation. We prove it lies strictly
@@ -235,20 +243,25 @@ private lemma cube {T : ℝ} (hT : 0 < T) :
   rw [wavelength, sqrt_eq_rpow, ← rpow_mul_natCast (div_pos G.scale_pos hT).le]
   norm_num [s]
 
+private lemma volume_pos {T : ℝ} (hT : 0 < T) : 0 < G.wavelength T ^ 3 := by
+  rw [G.cube hT]
+  exact rpow_pos_of_pos (div_pos G.scale_pos hT) _
+
 /-- Number density of particles in the continuum of excited states. -/
 def excited (T z : ℝ) :=
   ((2 / √π) * ∫ x in Ioi 0, kernel z x) / G.wavelength T ^ 3
 
-theorem excited_series {z : ℝ} (T : ℝ) (hz : z ∈ Ioc 0 1) :
-    G.excited T z = bose z / G.wavelength T ^ 3 := by rw [excited, bose_integral hz]
+theorem excited_series {z : ℝ} (T : ℝ) (hT : 0 < T) (hz : z ∈ Ioc 0 1) :
+    G.excited T z = bose z / G.wavelength T ^ 3 := by
+  rw [excited, div_left_inj₀ (G.volume_pos hT).ne', bose_integral hz]
 
-theorem saturated_density (T : ℝ) :
+theorem saturated_density (T : ℝ) (hT : 0 < T) :
     G.excited T 1 = zetaThreeHalves / G.wavelength T ^ 3 :=
-  G.excited_series T ⟨zero_lt_one, le_rfl⟩
+  G.excited_series T hT ⟨zero_lt_one, le_rfl⟩
 
 theorem saturated_density_scaling {T : ℝ} (hT : 0 < T) :
     G.excited T 1 = (zetaThreeHalves / G.scale ^ (3/2 : ℝ)) * T ^ (3/2 : ℝ) := by
-  rw [G.saturated_density, G.cube hT, div_rpow G.scale_pos.le hT.le]
+  rw [G.saturated_density T hT, G.cube hT, div_rpow G.scale_pos.le hT.le]
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
 
@@ -278,9 +291,9 @@ private lemma relative_density {T : ℝ} (hT : 0 < T) :
 
 theorem critical_characterization {T : ℝ} (hT : 0 < T) :
     G.density * G.wavelength T ^ 3 = zetaThreeHalves ↔ T = G.critical := by
-  have hw : 0 < G.wavelength T ^ 3 := by rw [G.cube hT]; positivity [G.scale_pos]
+  have hw := G.volume_pos hT
   have hr := G.relative_density hT
-  rw [G.saturated_density] at hr
+  rw [G.saturated_density T hT] at hr
   constructor
   · intro h
     rw [← h] at hr
@@ -300,28 +313,26 @@ theorem critical_existsUnique :
   ⟨G.critical, ⟨G.critical_pos, (G.critical_characterization G.critical_pos).2 rfl⟩,
     fun _ h => (G.critical_characterization h.1).1 h.2⟩
 
-private lemma volume_pos {T : ℝ} (hT : 0 < T) : 0 < G.wavelength T ^ 3 := by
-  rw [G.cube hT]
-  exact rpow_pos_of_pos (div_pos G.scale_pos hT) _
-
 private lemma normal_load {T : ℝ} (hT : G.critical < T) :
     G.density * G.wavelength T ^ 3 ∈ Ioo 0 zetaThreeHalves := by
   have ht := G.critical_pos.trans hT
   have h := G.relative_density ht
   have hr : 1 < (T/G.critical)^s := one_lt_rpow ((one_lt_div G.critical_pos).mpr hT) (by norm_num)
-  rw [← h, one_lt_div G.density_pos, G.saturated_density, lt_div_iff₀ (G.volume_pos ht)] at hr
+  rw [← h, one_lt_div G.density_pos, G.saturated_density T ht,
+    lt_div_iff₀ (G.volume_pos ht)] at hr
   exact ⟨mul_pos G.density_pos (G.volume_pos ht), hr⟩
 
 theorem normal_existsUnique {T : ℝ} (hT : G.critical < T) :
     ∃! z : ℝ, z ∈ Ioo 0 1 ∧ G.excited T z = G.density := by
-  have hw := G.volume_pos (G.critical_pos.trans hT)
+  have ht := G.critical_pos.trans hT
+  have hw := G.volume_pos ht
   have h := G.normal_load hT
   rw [← bose_zero] at h
   obtain ⟨z, hz, he⟩ := intermediate_value_Ioo zero_le_one bose_continuous h
   refine ⟨z, ⟨hz, ?_⟩, ?_⟩
-  · rw [G.excited_series T ⟨hz.1, hz.2.le⟩, he, mul_div_cancel_right₀ _ hw.ne']
+  · rw [G.excited_series T ht ⟨hz.1, hz.2.le⟩, he, mul_div_cancel_right₀ _ hw.ne']
   · rintro w ⟨hw', hwe⟩
-    rw [G.excited_series T ⟨hw'.1, hw'.2.le⟩, div_eq_iff hw.ne'] at hwe
+    rw [G.excited_series T ht ⟨hw'.1, hw'.2.le⟩, div_eq_iff hw.ne'] at hwe
     exact bose_strictMono.injOn ⟨hw'.1.le, hw'.2.le⟩ ⟨hz.1.le, hz.2.le⟩ (hwe.trans he.symm)
 
 /-- Equilibrium fugacity, extended by saturation at and below the transition. -/
@@ -331,8 +342,9 @@ def fugacity (T : ℝ) : ℝ :=
 private lemma fugacity_spec {T : ℝ} (hT : G.critical < T) :
     G.fugacity T ∈ Ioo 0 1 ∧ bose (G.fugacity T) = G.density * G.wavelength T ^ 3 := by
   rw [fugacity, dite_eq_left hT]
+  have ht := G.critical_pos.trans hT
   obtain ⟨hz, he⟩ := (G.normal_existsUnique hT).exists.choose_spec
-  rw [G.excited_series T ⟨hz.1, hz.2.le⟩, div_eq_iff (G.volume_pos (G.critical_pos.trans hT)).ne'] at he
+  rw [G.excited_series T ht ⟨hz.1, hz.2.le⟩, div_eq_iff (G.volume_pos ht).ne'] at he
   exact ⟨hz, he⟩
 
 /-- Inverse of the fugacity relation with zero ground-state energy. -/
@@ -422,7 +434,7 @@ theorem boltzmann_limit :
 theorem condensed_capacity {T z : ℝ} (ht : 0 < T) (hT : T < G.critical) (hz : z ∈ Ioc 0 1) :
     G.excited T z ≤ G.excited T 1 ∧ G.excited T 1 < G.density := by
   constructor
-  · rw [G.excited_series T hz, G.saturated_density]
+  · rw [G.excited_series T ht hz, G.saturated_density T ht]
     exact div_le_div_of_nonneg_right (bose_le_saturation ⟨hz.1.le, hz.2⟩) (G.volume_pos ht).le
   · have hr := rpow_lt_one (div_pos ht G.critical_pos).le ((div_lt_one G.critical_pos).mpr hT)
       (by norm_num : 0 < s)
@@ -451,12 +463,30 @@ theorem condensed_pinning {T μ n0 : ℝ} (ht : 0 < T) (hT : T < G.critical) (h�
   have hc := (G.condensed_capacity ht hT ⟨exp_pos _, hz.le⟩)
   linarith
 
-/-- Ground-state density as the remainder after filling the saturated continuum. -/
-def condensateFraction (T : ℝ) := (G.density - G.excited T 1) / G.density
+/-- Fraction of particles left in the ground state after filling the continuum. -/
+def condensateFraction (T : ℝ) := max 0 ((G.density - G.excited T 1) / G.density)
 
-theorem condensate_fraction {T : ℝ} (hT : 0 < T) :
-    G.condensateFraction T = 1 - (T/G.critical) ^ (3/2 : ℝ) := by
-  rw [condensateFraction, sub_div, div_self G.density_pos.ne', G.relative_density hT]
+private lemma relative_deficit {T : ℝ} (hT : 0 < T) :
+    (G.density - G.excited T 1) / G.density = 1 - (T / G.critical) ^ s := by
+  rw [sub_div, div_self G.density_pos.ne', G.relative_density hT]
+
+theorem condensate_fraction {T : ℝ} (hT : 0 < T) (hTc : T ≤ G.critical) :
+    G.condensateFraction T = 1 - (T / G.critical) ^ (3 / 2 : ℝ) := by
+  rw [condensateFraction, G.relative_deficit hT]
+  exact max_eq_right (sub_nonneg.mpr (rpow_le_one (div_pos hT G.critical_pos).le
+    ((div_le_one G.critical_pos).mpr hTc) (by norm_num)))
+
+theorem condensate_vanishes_above_critical {T : ℝ} (hT : G.critical ≤ T) :
+    G.condensateFraction T = 0 := by
+  rw [condensateFraction, G.relative_deficit (G.critical_pos.trans_le hT)]
+  exact max_eq_left (sub_nonpos.mpr (one_le_rpow ((one_le_div G.critical_pos).mpr hT)
+    (by norm_num)))
+
+theorem condensate_mem_unitInterval {T : ℝ} (hT : 0 < T) :
+    G.condensateFraction T ∈ Ico 0 1 := by
+  rw [condensateFraction, G.relative_deficit hT]
+  exact ⟨le_max_left .., max_lt zero_lt_one
+    (sub_lt_self _ (rpow_pos_of_pos (div_pos hT G.critical_pos) _))⟩
 
 theorem equilibrium_condensate_fraction {T μ n0 : ℝ} (ht : 0 < T) (hT : T < G.critical)
     (hμ : μ ≤ 0) (zV : ℝ → ℝ) (hzV : Tendsto zV atTop (𝓝 (exp (μ/(G.k*T)))))
@@ -464,42 +494,126 @@ theorem equilibrium_condensate_fraction {T μ n0 : ℝ} (ht : 0 < T) (hT : T < G
     (hcount : n0 + G.excited T (exp (μ/(G.k*T))) = G.density) :
     n0 / G.density = 1 - (T/G.critical) ^ (3/2 : ℝ) := by
   rw [G.condensed_pinning ht hT hμ zV hzV hn0 hcount, zero_div, exp_zero] at hcount
-  rw [← G.condensate_fraction ht, condensateFraction, ← hcount, add_sub_cancel_right]
+  rw [← G.relative_deficit ht, ← hcount, add_sub_cancel_right]
 
 theorem condensate_positive {T : ℝ} (ht : 0 < T) (hT : T < G.critical) :
     0 < G.condensateFraction T :=
-  div_pos (sub_pos.mpr (G.condensed_capacity ht hT ⟨zero_lt_one, le_rfl⟩).2) G.density_pos
+  lt_max_of_lt_right (div_pos
+    (sub_pos.mpr (G.condensed_capacity ht hT ⟨zero_lt_one, le_rfl⟩).2) G.density_pos)
 
-/-- Existence of a condensed thermodynamic state. For the density left after
-saturation, choose finite-volume fugacities giving precisely that many
-ground-state particles per unit volume. -/
+/-- Number density at `V > 0`, `T > 0` and `0 < z < 1`, with an explicit
+ground state and the continuum approximation for excited states. -/
+def finiteVolumeDensity (V T z : ℝ) : ℝ :=
+  (z / (1 - z)) / V + G.excited T z
+
+private lemma finiteVolumeDensity_strictMono {V T : ℝ} (hV : 0 < V) (hT : 0 < T) :
+    StrictMonoOn (G.finiteVolumeDensity V T) (Ioo 0 1) := by
+  intro a ha b hb hab
+  rw [finiteVolumeDensity, finiteVolumeDensity, G.excited_series T hT ⟨ha.1, ha.2.le⟩,
+    G.excited_series T hT ⟨hb.1, hb.2.le⟩]
+  apply add_lt_add
+  · rw [div_lt_div_iff_of_pos_right hV, div_lt_div_iff₀ (sub_pos.mpr ha.2) (sub_pos.mpr hb.2)]
+    linarith
+  · exact (div_lt_div_iff_of_pos_right (G.volume_pos hT)).mpr
+      (bose_strictMono (Ioo_subset_Icc_self ha) (Ioo_subset_Icc_self hb) hab)
+
+/-- Number conservation determines the finite-volume fugacity uniquely. -/
+theorem finiteVolume_fugacity_existsUnique {V T : ℝ} (hV : 0 < V) (hT : 0 < T) :
+    ∃! z : ℝ, z ∈ Ioo 0 1 ∧ G.finiteVolumeDensity V T z = G.density := by
+  -- Multiply the density difference by 1 - z to extend it continuously to both endpoints.
+  let F (z : ℝ) := z / V - (G.density - bose z / G.wavelength T ^ 3) * (1 - z)
+  have hc : ContinuousOn F (Icc 0 1) :=
+    (continuousOn_id.div_const V).sub ((continuousOn_const.sub
+      (bose_continuous.div_const _)).mul (continuousOn_const.sub continuousOn_id))
+  have hsign : 0 ∈ Ioo (F 0) (F 1) := by
+    simp [F, bose_zero, G.density_pos, hV]
+  obtain ⟨z, hz, he⟩ := intermediate_value_Ioo zero_le_one hc hsign
+  have hsol : G.finiteVolumeDensity V T z = G.density := by
+    rw [finiteVolumeDensity, G.excited_series T hT ⟨hz.1, hz.2.le⟩, ← eq_sub_iff_add_eq,
+      div_right_comm, div_eq_iff (sub_pos.mpr hz.2).ne']
+    exact sub_eq_zero.mp he
+  exact ⟨z, ⟨hz, hsol⟩, fun _ hw =>
+    (G.finiteVolumeDensity_strictMono hV hT).injOn hw.1 hz (hw.2.trans hsol.symm)⟩
+
+/-- Below the transition, finite-volume number conservation forces fugacity
+to one and fixes the limiting ground-state density and fraction. -/
+theorem finiteVolume_condensed_limit {T : ℝ} (ht : 0 < T) (hT : T < G.critical)
+    {zV : ℝ → ℝ} (hz : ∀ V > 0, zV V ∈ Ioo 0 1 ∧ G.finiteVolumeDensity V T (zV V) = G.density) :
+    Tendsto zV atTop (𝓝 1) ∧
+    Tendsto (fun V => (zV V / (1 - zV V)) / V) atTop (𝓝 (G.density - G.excited T 1)) ∧
+    Tendsto (fun V => ((zV V / (1 - zV V)) / V) / G.density) atTop
+      (𝓝 (1 - (T / G.critical) ^ (3 / 2 : ℝ))) := by
+  have hpos := eventually_gt_atTop (0 : ℝ)
+  have hpin : Tendsto zV atTop (𝓝 1) := by
+    apply tendsto_order.mpr
+    constructor
+    · intro a ha
+      obtain ⟨b, hb, hb1⟩ := exists_between (max_lt zero_lt_one ha)
+      obtain ⟨hb0, hab⟩ := max_lt_iff.mp hb
+      have hlim : Tendsto (fun V => G.finiteVolumeDensity V T b) atTop (𝓝 (G.excited T b)) := by
+        simpa only [finiteVolumeDensity, id_eq, zero_add] using
+          ((tendsto_const_nhds (x := b / (1 - b))).div_atTop tendsto_id).add
+            (tendsto_const_nhds (x := G.excited T b))
+      obtain ⟨hle, hlt⟩ := G.condensed_capacity ht hT ⟨hb0, hb1.le⟩
+      filter_upwards [hpos, hlim.eventually (gt_mem_nhds (hle.trans_lt hlt))] with V hV hbelow
+      obtain ⟨hzV, he⟩ := hz V hV
+      apply hab.trans
+      rw [← (G.finiteVolumeDensity_strictMono hV ht).lt_iff_lt ⟨hb0, hb1⟩ hzV, he]
+      exact hbelow
+    · intro a ha
+      filter_upwards [hpos] with V hV using (hz V hV).1.2.trans ha
+  have hw : Tendsto zV atTop (𝓝[Icc 0 1] 1) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨hpin, ?_⟩
+    filter_upwards [hpos] with V hV using Ioo_subset_Icc_self (hz V hV).1
+  have hexc : Tendsto (fun V => G.excited T (zV V)) atTop (𝓝 (G.excited T 1)) := by
+    rw [G.excited_series T ht ⟨zero_lt_one, le_rfl⟩]
+    refine (((bose_continuous 1 (right_mem_Icc.mpr zero_le_one)).tendsto.comp hw).div_const
+      (G.wavelength T ^ 3)).congr' ?_
+    filter_upwards [hpos] with V hV
+    exact (G.excited_series T ht (Ioo_subset_Ioc_self (hz V hV).1)).symm
+  have hground : Tendsto (fun V => (zV V / (1 - zV V)) / V) atTop
+      (𝓝 (G.density - G.excited T 1)) := by
+    refine (tendsto_const_nhds.sub hexc).congr' ?_
+    filter_upwards [hpos] with V hV
+    exact (eq_sub_iff_add_eq.mpr (hz V hV).2).symm
+  refine ⟨hpin, hground, ?_⟩
+  rw [← G.relative_deficit ht]
+  exact hground.div_const _
+
+/-- The equilibrium fugacity is unique on positive volumes. Its values at
+nonpositive volumes are immaterial to the thermodynamic limit. -/
+theorem thermodynamic_limit_condensation {T : ℝ} (ht : 0 < T) (hT : T < G.critical) :
+    ∃ zV : ℝ → ℝ,
+      (∀ V > 0, zV V ∈ Ioo 0 1 ∧ G.finiteVolumeDensity V T (zV V) = G.density) ∧
+      (∀ w : ℝ → ℝ, (∀ V > 0, w V ∈ Ioo 0 1 ∧ G.finiteVolumeDensity V T (w V) = G.density) →
+        EqOn w zV (Ioi 0)) ∧
+      Tendsto zV atTop (𝓝 1) ∧
+      Tendsto (fun V => (zV V / (1 - zV V)) / V) atTop (𝓝 (G.density - G.excited T 1)) ∧
+      Tendsto (fun V => ((zV V / (1 - zV V)) / V) / G.density) atTop
+        (𝓝 (1 - (T / G.critical) ^ (3 / 2 : ℝ))) := by
+  let zV (V : ℝ) := if hV : 0 < V then (G.finiteVolume_fugacity_existsUnique hV ht).exists.choose
+    else 0
+  have hz : ∀ V > 0, zV V ∈ Ioo 0 1 ∧ G.finiteVolumeDensity V T (zV V) = G.density := by
+    intro V hV
+    simp only [zV, dite_eq_left hV]
+    exact (G.finiteVolume_fugacity_existsUnique hV ht).exists.choose_spec
+  refine ⟨zV, hz, ?_, G.finiteVolume_condensed_limit ht hT hz⟩
+  intro w hw V hV
+  exact (G.finiteVolume_fugacity_existsUnique hV ht).unique (hw V hV) (hz V hV)
+
+/-- A condensed state obtained from the finite-volume equilibrium solutions. -/
 theorem condensed_state_exists {T : ℝ} (ht : 0 < T) (hT : T < G.critical) :
     ∃ (n0 : ℝ) (zV : ℝ → ℝ), 0 < n0 ∧ n0 + G.excited T 1 = G.density ∧
       (∀ V > 0, zV V ∈ Ioo 0 1) ∧ Tendsto zV atTop (𝓝 1) ∧
       Tendsto (fun V => (zV V / (1 - zV V)) / V) atTop (𝓝 n0) := by
-  let d := G.density - G.excited T 1
-  have hd : 0 < d := sub_pos.mpr (G.condensed_capacity ht hT ⟨zero_lt_one, le_rfl⟩).2
-  let z (V : ℝ) := 1 - 1 / (1 + d * V)
-  refine ⟨d, z, hd, sub_add_cancel .., ?_, ?_, ?_⟩
-  · intro V hV
-    have h : 0 < d * V := mul_pos hd hV
-    constructor
-    · exact sub_pos.mpr ((div_lt_one (by linarith)).mpr (by linarith))
-    · exact sub_lt_self _ (one_div_pos.mpr (by linarith))
-  · have h := tendsto_id.const_mul_atTop hd
-    have hden := tendsto_atTop_add_const_left atTop (1 : ℝ) h
-    simpa [z] using (tendsto_const_nhds (x := (1 : ℝ))).sub
-      ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop hden)
-  · apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with V hV
-    have hden : 0 < 1 + d * V := by positivity
-    simp only [z, sub_sub_cancel]
-    field_simp [hden.ne', hV.ne']
-    ring
+  obtain ⟨zV, hz, _, hpin, hground, _⟩ := G.thermodynamic_limit_condensation ht hT
+  exact ⟨G.density - G.excited T 1, zV,
+    sub_pos.mpr (G.condensed_capacity ht hT ⟨zero_lt_one, le_rfl⟩).2, sub_add_cancel ..,
+    fun V hV => (hz V hV).1, hpin, hground⟩
 
 theorem condensate_decreasing : StrictAntiOn G.condensateFraction (Ioo 0 G.critical) := by
   intro a ha b hb hab
-  rw [G.condensate_fraction ha.1, G.condensate_fraction hb.1]
+  rw [G.condensate_fraction ha.1 ha.2.le, G.condensate_fraction hb.1 hb.2.le]
   exact sub_lt_sub_left (rpow_lt_rpow (div_pos ha.1 G.critical_pos).le
     ((div_lt_div_iff_of_pos_right G.critical_pos).mpr hab) (by norm_num)) _
 
@@ -511,14 +625,18 @@ private lemma fraction_limit (a : ℝ) :
 theorem condensate_at_zero : Tendsto G.condensateFraction (𝓝[>] 0) (𝓝 1) := by
   have h := (G.fraction_limit 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
   simp [zero_rpow (by norm_num : s ≠ 0)] at h
-  exact h.congr' (by filter_upwards [self_mem_nhdsWithin] with T hT using (G.condensate_fraction hT).symm)
+  apply h.congr'
+  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+    (gt_mem_nhds G.critical_pos)] with T ht hT
+  exact (G.condensate_fraction ht (le_of_lt hT)).symm
 
 theorem condensate_at_critical : Tendsto G.condensateFraction (𝓝[<] G.critical) (𝓝 0) := by
   have h := (G.fraction_limit G.critical).mono_left (nhdsWithin_le_nhds (s := Iio G.critical))
   rw [div_self G.critical_pos.ne', one_rpow, sub_self] at h
   apply h.congr'
-  filter_upwards [mem_nhdsWithin_of_mem_nhds (lt_mem_nhds G.critical_pos)] with T hT
-  exact (G.condensate_fraction hT).symm
+  filter_upwards [mem_nhdsWithin_of_mem_nhds (lt_mem_nhds G.critical_pos),
+    self_mem_nhdsWithin] with T ht hT
+  exact (G.condensate_fraction ht (le_of_lt hT)).symm
 
 end Gas
 end

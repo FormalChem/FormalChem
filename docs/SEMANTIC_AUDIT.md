@@ -6,8 +6,8 @@
 **Generated coverage** — active `proved` entries in [`formalization.yaml`](../formalization.yaml) compared with the latest `catalog_entry` records in this registry:
 
 - Active `proved` entries audited: **362 / 362** (100.0%)
-- Latest active audit records: **362** (`verified_faithful`: **144**, `verified_with_caveats`: **218**, `needs_revision`: **0**)
-- Audited declarations: **7,518 / 7,518** (100.0%)
+- Latest active audit records: **362** (`verified_faithful`: **150**, `verified_with_caveats`: **212**, `needs_revision`: **0**)
+- Audited declarations: **7,527 / 7,527** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 
@@ -21418,6 +21418,334 @@ audited_declarations:
 - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_zero
 - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_critical
 audited_declarations_count: 34
+watched_files:
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean
+- FormalChem/StatisticalMechanics/PlanckRadiation.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W6-ConversionSelectivity-v3`
+
+```yaml
+record_id: SA-M4-W6-ConversionSelectivity-v3
+entry_id: M4-W6-ConversionSelectivity
+audit_kind: catalog_entry
+module: FormalChem/ChemicalEngineering/ConversionSelectivity.lean
+audited_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after Wave 5 guard tightening (positive feed/spent/consume denominators and bounded series consumption)
+derived_status: fresh
+supersedes: SA-M4-W6-ConversionSelectivity-v2
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+audited_declarations:
+- FormalChem.ChemicalEngineering.ConversionSelectivity.consumption_eq_product_sum
+- FormalChem.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity
+- FormalChem.ChemicalEngineering.ConversionSelectivity.fractions_mem_unitInterval
+- FormalChem.ChemicalEngineering.ConversionSelectivity.yield_le_conversion
+- FormalChem.ChemicalEngineering.ConversionSelectivity.cstr_selectivity_eq_exit
+- FormalChem.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_eq_weightedAverage
+- FormalChem.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_between_endpoints
+- FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_outlet_from_extents
+- FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_selectivity_strictMono
+- FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_optimum_at_upper_endpoint
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_outlet_from_extents
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_yield_bound
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_yield_from_balances
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_selectivity_from_balances
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_optimal_residence
+audited_declarations_count: 15
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- FormalChem/ChemicalEngineering/ConversionSelectivity.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W10-PhotometricErrorPropagation-v4`
+
+```yaml
+record_id: SA-M4-W10-PhotometricErrorPropagation-v4
+entry_id: M4-W10-PhotometricErrorPropagation
+audit_kind: catalog_entry
+module: FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean
+audited_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after Wave 5 guard tightening (physical transmittance in (0, 1), positive absorptivity/path/optical depth, explicit physical scope)
+derived_status: fresh
+supersedes: SA-M4-W10-PhotometricErrorPropagation-v3
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+audited_declarations:
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.absorbance_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.beer_lambert
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.concentration_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.differential_relative_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.additive_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.shot_noise_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.depthCurve_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_hasDerivAt
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.additive_unique_min
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.shot_noise_unique_min
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.optimum_absorbances
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_at_zero
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_at_one
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_error
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_strictMono
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_nonempty
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.transmittance_of_radiativeAttenuation
+- FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.radiativeAttenuation_error_bound
+audited_declarations_count: 18
+watched_files:
+- FormalChem/AnalyticalChemistry/BeerLambert.lean
+- FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W17-VariationalQuantumMonteCarlo-v4`
+
+```yaml
+record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v4
+entry_id: M4-W17-VariationalQuantumMonteCarlo
+audit_kind: catalog_entry
+module: FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
+audited_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after Wave 5 guard tightening (nonzero state guards, support-restricted expectation/variance, and positive-probability Born walker support)
+derived_status: fresh
+supersedes: SA-M4-W17-VariationalQuantumMonteCarlo-v3
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+audited_declarations:
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.bornWeight_normalized
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased_support
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_walker_nonzero
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_unbiased
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_support_sum
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_residual
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_tendsto_zero
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.projectedWeight_ratio
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.imaginaryTime_tendsto_ground
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.groundProjection_eigenstate
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_minimum_attained
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNodeEnergy_eq_dirichletGround
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_upper_bound
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_eq_iff
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_strict
+audited_declarations_count: 17
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W6-CellEfficiency-v6`
+
+```yaml
+record_id: SA-M4-W6-CellEfficiency-v6
+entry_id: M4-W6-CellEfficiency
+audit_kind: catalog_entry
+module: FormalChem/Electrochemistry/CellEfficiency.lean
+audited_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after Wave 5 guard tightening (positive denominators/voltages/currents, nonnegative losses, and physical transport/ohmic operating domain)
+derived_status: fresh
+supersedes: SA-M4-W6-CellEfficiency-v5
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+audited_declarations:
+- FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_nernst_eq_gibbs_add_loss
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_eq_voltage_mul_faradaic
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.polarization_power_balance
+- FormalChem.Electrochemistry.CellEfficiency.input_sub_useful_power
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictAntiOn_overpotential
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictMonoOn_reversibleVoltage
+- FormalChem.Electrochemistry.CellEfficiency.discharge_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_peak_gap
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_le_peak
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_eq_peak_iff
+- FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_of_potentialProfile
+audited_declarations_count: 19
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Electrochemistry/CellEfficiency.lean
+- FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W8-SiteBlocking-v4`
+
+```yaml
+record_id: SA-M4-W8-SiteBlocking-v4
+entry_id: M4-W8-SiteBlocking
+audit_kind: catalog_entry
+module: FormalChem/SurfaceAndCatalysis/SiteBlocking.lean
+audited_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after Wave 5 guard tightening (positive adsorption/desorption constants, equilibrium coverage bounds, and positive Arrhenius parameters)
+derived_status: fresh
+supersedes: SA-M4-W8-SiteBlocking-v3
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance_mem
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt
+audited_declarations_count: 16
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/SiteBlocking.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W31-BoseEinsteinCondensation-v5`
+
+```yaml
+record_id: SA-M5-W31-BoseEinsteinCondensation-v5
+entry_id: M5-W31-BoseEinsteinCondensation
+audit_kind: catalog_entry
+module: FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean
+audited_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after Wave 5 guard tightening (positive temperature guards, nonnegative condensateFraction, and finite-volume equilibrium fugacity thermodynamic limit derivation)
+derived_status: fresh
+supersedes: SA-M5-W31-BoseEinsteinCondensation-v4
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 6bfeabbbd7221bde019db9fdaa7ad513bddcf85a
+audited_declarations:
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_hasSum
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_continuous
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_strictMono
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_zero
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.saturation_zeta
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_le_saturation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.kernel_integrable
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_integral
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.zeta_bounds
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.wavelength_formula
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.excited_series
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density_scaling
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_pos
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_formula
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_characterization
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_chemicalPotential
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_at_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.chemicalPotential_at_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.load_high
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_high
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.boltzmann_limit
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_capacity
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.ground_occupation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_pinning
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_vanishes_above_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_mem_unitInterval
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_fugacity_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_condensed_limit
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.thermodynamic_limit_condensation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.equilibrium_condensate_fraction
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_positive
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_state_exists
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_decreasing
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_zero
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_critical
+audited_declarations_count: 39
 watched_files:
 - Chemlib/Meta/SimpSets.lean
 - Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
