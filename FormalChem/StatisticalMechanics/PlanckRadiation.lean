@@ -12,7 +12,7 @@ import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 
 A cavity mode of frequency `ν` has excitation energies `n h ν`, with the ground
 state energy subtracted and photon chemical potential zero. The two transverse
-polarizations have independent occupation numbers. Frequencies are ordinary
+polarizations have independent occupation numbers. We use positive ordinary
 frequencies (cycles per unit time). The temperature, Planck constant, Boltzmann
 constant and light speed are positive. The continuum spectrum is the mean energy
 per mode times the two-polarization mode density. Isotropy gives a
@@ -69,11 +69,11 @@ theorem polarization_pair_partition {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) 
   field_simp [sub_ne_zero.mpr hq.ne']
   ring
 
-private theorem ratio_eq (x : ℝ) :
+private theorem ratio_eq {x : ℝ} (hx : 0 < x) :
     exp (-x) / (1 - exp (-x)) = 1 / (exp x - 1) := by
-  rw [exp_neg]
-  rw [show 1 - (exp x)⁻¹ = (exp x - 1) / exp x by field_simp]
-  simp [div_eq_mul_inv, exp_ne_zero]
+  have h₁ := sub_pos.mpr (exp_lt_one_iff.mpr (neg_neg_of_pos hx))
+  have h₂ := sub_pos.mpr (one_lt_exp_iff.mpr hx)
+  rw [div_eq_div_iff h₁.ne' h₂.ne', mul_sub, ← exp_add, neg_add_cancel, exp_zero, mul_one, one_mul]
 
 theorem occupation_eq {β h ν : ℝ} (hβ : 0 < β) (hh : 0 < h) (hν : 0 < ν) :
     occupation β h ν = 1 / (exp (β * h * ν) - 1) := by
@@ -117,7 +117,7 @@ theorem wien_tail {β h : ℝ} (hβ : 0 < β) (hh : 0 < h) :
   simp only [sub_zero, inv_one] at hl
   refine hl.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with ν hν
-  rw [occupation_eq hβ hh hν, ← ratio_eq]
+  rw [occupation_eq hβ hh hν, ← ratio_eq (mul_pos (mul_pos hβ hh) hν)]
   change (1 - exp (-(β * h * ν)))⁻¹ = _
   field_simp
 
@@ -132,18 +132,20 @@ def spectralDensity (h k c T ν : ℝ) : ℝ :=
 /-- Dimensionless frequency profile. -/
 def profile (x : ℝ) : ℝ := x ^ 3 / (exp x - 1)
 
-theorem planck_spectrum {h k T ν : ℝ} (c : ℝ) (hh : 0 < h) (hk : 0 < k)
+/-- Planck's law per unit ordinary frequency for positive physical parameters. -/
+theorem planck_spectrum {h k c T ν : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 < c)
     (hT : 0 < T) (hν : 0 < ν) :
     spectralDensity h k c T ν = (8 * π * h * ν ^ 3 / c ^ 3) / (exp (h * ν / (k * T)) - 1) := by
   rw [spectralDensity, occupation_eq (by positivity) hh hν, modeDensity,
     show 1 / (k * T) * h * ν = h * ν / (k * T) by ring]
-  ring
+  field_simp
 
-theorem spectral_scaling {h k T ν : ℝ} (c : ℝ) (hh : 0 < h) (hk : 0 < k)
+/-- The dimensionless profile determines the spectrum at every positive temperature. -/
+theorem spectral_scaling {h k c T ν : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 < c)
     (hT : 0 < T) (hν : 0 < ν) :
     spectralDensity h k c T ν =
       (8 * π * k ^ 3 * T ^ 3 / (c ^ 3 * h ^ 2)) * profile (h * ν / (k * T)) := by
-  rw [planck_spectrum c hh hk hT hν, profile]
+  rw [planck_spectrum hh hk hc hT hν, profile]
   simp only [mul_pow, div_eq_mul_inv, mul_inv_rev, inv_pow]
   field_simp [hh.ne', hk.ne', hT.ne']
 
@@ -248,6 +250,8 @@ theorem profile_strict_max {x : ℝ} (hx : 0 < x) (hne : x ≠ wienRoot) :
 /-- Wien's displacement law in the frequency parametrization. -/
 def peakFrequency (h k T : ℝ) : ℝ := (wienRoot * k / h) * T
 
+/-- The linear extension of the peak frequency is strictly increasing on the real line.
+Its physical interpretation is restricted to positive temperatures. -/
 theorem peakFrequency_strictMono {h k : ℝ} (hh : 0 < h) (hk : 0 < k) :
     StrictMono (peakFrequency h k) := by
   have hp : 0 < wienRoot := lt_trans (by norm_num) wien_root_bounds.1
@@ -261,7 +265,7 @@ theorem spectrum_strict_max {h k c T ν : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0
   have he : h * peakFrequency h k T / (k * T) = wienRoot := by
     unfold peakFrequency
     field_simp
-  rw [spectral_scaling c hh hk hT hν, spectral_scaling c hh hk hT hv, he]
+  rw [spectral_scaling hh hk hc hT hν, spectral_scaling hh hk hc hT hv, he]
   apply mul_lt_mul_of_pos_left _ (by positivity)
   apply profile_strict_max (by positivity)
   intro heq
@@ -274,7 +278,7 @@ theorem spectrum_strict_max {h k c T ν : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0
 theorem bose_kernel_series {x : ℝ} (hx : 0 < x) :
     ∑' n : ℕ, exp (-(((n : ℝ) + 1) * x)) = 1 / (exp x - 1) := by
   simp_rw [add_mul, one_mul, neg_add, exp_add, ← neg_mul, tsum_mul_right]
-  rw [(excitation_hasSum hx).tsum_eq, mul_comm, ← div_eq_mul_inv, ratio_eq]
+  rw [(excitation_hasSum hx).tsum_eq, mul_comm, ← div_eq_mul_inv, ratio_eq hx]
 
 /-- Third Laplace moment, obtained from the defining Gamma integral. -/
 theorem integral_cubic_exp {a : ℝ} (ha : 0 < a) :
@@ -325,7 +329,8 @@ theorem profile_integral_zeta : ((∫ x : ℝ in Ioi 0, profile x : ℝ) : ℂ) 
 /-- Total cavity energy density, integrated over positive frequencies. -/
 def totalDensity (h k c T : ℝ) : ℝ := ∫ ν in Ioi 0, spectralDensity h k c T ν
 
-theorem totalDensity_scaling {h k T : ℝ} (c : ℝ) (hh : 0 < h) (hk : 0 < k) (hT : 0 < T) :
+/-- Integration over positive frequencies gives the fourth-power temperature dependence. -/
+theorem totalDensity_scaling {h k c T : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 < c) (hT : 0 < T) :
     totalDensity h k c T =
       (8 * π * k ^ 4 / (c ^ 3 * h ^ 3)) * (∫ x : ℝ in Ioi 0, profile x) * T ^ 4 := by
   let a := h / (k * T)
@@ -335,29 +340,34 @@ theorem totalDensity_scaling {h k T : ℝ} (c : ℝ) (hh : 0 < h) (hk : 0 < k) (
       apply setIntegral_congr_fun measurableSet_Ioi
       intro ν hν
       dsimp only
-      rw [spectral_scaling c hh hk hT hν, show a * ν = h * ν / (k * T) by dsimp [a]; ring]
+      rw [spectral_scaling hh hk hc hT hν, show a * ν = h * ν / (k * T) by dsimp [a]; ring]
     _ = _ := by
       rw [integral_const_mul, integral_comp_mul_left_Ioi profile 0 ha, mul_zero, smul_eq_mul]
       dsimp [a]
       simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
       field_simp [hh.ne', hk.ne', hT.ne']
 
-theorem stefan_boltzmann_density {h k T : ℝ} (c : ℝ) (hh : 0 < h) (hk : 0 < k) (hT : 0 < T) :
+/-- Stefan–Boltzmann energy density for positive physical parameters. -/
+theorem stefan_boltzmann_density {h k c T : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 < c)
+    (hT : 0 < T) :
     totalDensity h k c T = (8 * π ^ 5 * k ^ 4 / (15 * c ^ 3 * h ^ 3)) * T ^ 4 := by
-  rw [totalDensity_scaling c hh hk hT, profile_integral]
+  rw [totalDensity_scaling hh hk hc hT, profile_integral]
   ring
 
 /-- Isotropic radiant flux through a plane. A ray with outward direction
 cosine μ contributes its normal velocity c μ, with angular probability dμ/2. -/
 def flux (h k c T : ℝ) : ℝ := ((∫ μ : ℝ in 0..1, μ) / 2) * c * totalDensity h k c T
 
-theorem flux_eq_quarter (h k c T : ℝ) : flux h k c T = (c / 4) * totalDensity h k c T := by
+/-- For positive physical parameters, isotropic radiation carries an outward flux
+equal to one quarter of the light speed times the energy density. -/
+theorem flux_eq_quarter {h k c T : ℝ} (_hh : 0 < h) (_hk : 0 < k) (_hc : 0 < c) (_hT : 0 < T) :
+    flux h k c T = (c / 4) * totalDensity h k c T := by
   rw [flux, integral_id]
   ring
 
 theorem stefan_boltzmann_flux {h k c T : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 < c) (hT : 0 < T) :
     flux h k c T = (2 * π ^ 5 * k ^ 4 / (15 * c ^ 2 * h ^ 3)) * T ^ 4 := by
-  rw [flux_eq_quarter, stefan_boltzmann_density c hh hk hT]
+  rw [flux_eq_quarter hh hk hc hT, stefan_boltzmann_density hh hk hc hT]
   field_simp
   ring
 

@@ -5,14 +5,17 @@ import Chemlib.ChemicalEngineering.Reactors
 # Equilibrium conversion of an ideal reversible isomerization
 
 At constant volume the concentrations of A and B are a*(1-X) and b+a*X.
-The reaction quotient is their ratio (B over A). The inlet has a > 0;
-the usual pure-reactant conversion requires b = 0. All temperature
+The reaction quotient is their ratio (B over A). The inlet concentrations
+satisfy a > 0 and b ≥ 0. Conversion is signed when B is present at the
+inlet. The pure-reactant formula assumes b = 0. All temperature
 derivatives are taken at fixed pressure. G and S are standard reaction
 Gibbs energy and entropy, so G + T*S is the standard reaction enthalpy.
 
-For isothermal reactor sizing, rates are divided by the inlet concentration
-of A, and q is the constant volumetric flow. The elementary forward and
-reverse coefficients are kr*K and kr (detailed balance). A continuous rate
+For isothermal reactor sizing with a pure A feed, rates are divided by the
+inlet concentration of A, and q is the positive constant volumetric flow.
+The elementary forward and reverse coefficients are kr*K and kr, with
+K > 0 and kr > 0 (detailed balance). Zero conversion gives zero volume.
+The divergence results concern limits from below equilibrium. A continuous rate
 with a square-root zero illustrates the need for a kinetic hypothesis in
 the plug-flow divergence claim.
 -/
@@ -27,11 +30,14 @@ noncomputable section
 /-- The ideal activity balance after a unit-stoichiometry conversion. -/
 def AtEquilibrium (a b K X : ℝ) : Prop := b + a * X = K * (a * (1 - X))
 
-private theorem activityRatio_eq_iff {a b K X : ℝ} (ha : 0 < a) (hX : X < 1) :
+private theorem activityRatio_eq_iff {a b K X : ℝ} (ha : 0 < a) (_hb : 0 ≤ b)
+    (hX : X < 1) (_hB : 0 < b + a * X) (_hK : 0 < K) :
     (b + a * X) / (a * (1 - X)) = K ↔ AtEquilibrium a b K X :=
   div_eq_iff (mul_pos ha (sub_pos.mpr hX)).ne'
 
-theorem equilibrium_with_product_iff {a b K X : ℝ} (ha : 0 < a) (hK : 0 < K) :
+/-- For a nonnegative inlet concentration of B, the balance determines the signed
+conversion. Net production of A occurs when the inlet ratio exceeds K. -/
+theorem equilibrium_with_product_iff {a b K X : ℝ} (ha : 0 < a) (_hb : 0 ≤ b) (hK : 0 < K) :
     AtEquilibrium a b K X ↔ X = (K - b / a) / (1 + K) := by
   unfold AtEquilibrium
   rw [eq_div_iff (by positivity : 1 + K ≠ 0)]
@@ -44,7 +50,7 @@ theorem equilibrium_with_product_iff {a b K X : ℝ} (ha : 0 < a) (hK : 0 < K) :
 
 private theorem pureFeed_iff {K X : ℝ} (hK : 0 < K) :
     AtEquilibrium 1 0 K X ↔ X = K / (1 + K) := by
-  simpa using equilibrium_with_product_iff (a := 1) (b := 0) (X := X) one_pos hK
+  simpa using equilibrium_with_product_iff (a := 1) (b := 0) (X := X) one_pos le_rfl hK
 
 theorem pureFeed_equilibrium_existsUnique {K : ℝ} (hK : 0 < K) :
     ∃! X, AtEquilibrium 1 0 K X := by
@@ -70,17 +76,20 @@ theorem equilibriumConversion_strictMonoOn : StrictMonoOn equilibriumConversion 
   apply (div_lt_div_iff₀ (by linarith [mem_Ioi.mp hK]) (by linarith [mem_Ioi.mp hL])).2
   linarith only [h]
 
-/-- The standard Gibbs energy fixes the ideal activity ratio at equilibrium. -/
+/-- The ideal equilibrium constant for positive gas constant and absolute temperature. -/
 def equilibriumConstant (R : ℝ) (G : ℝ → ℝ) (T : ℝ) : ℝ := Real.exp (-G T / (R * T))
 
-/-- Zero reaction Gibbs energy equates the physical activity ratio with K. -/
+/-- With both species present at the evaluated state, zero reaction Gibbs energy
+is equivalent to the activity balance. -/
 theorem reactionGibbs_zero_iff {R T a b X : ℝ} {G : ℝ → ℝ}
-    (hR : 0 < R) (hT : 0 < T) (ha : 0 < a) (hX : X < 1) (hB : 0 < b + a * X) :
+    (hR : 0 < R) (hT : 0 < T) (ha : 0 < a) (hb : 0 ≤ b)
+    (hX : X < 1) (hB : 0 < b + a * X) :
     G T + R * T * Real.log ((b + a * X) / (a * (1 - X))) = 0 ↔
       AtEquilibrium a b (equilibriumConstant R G T) X := by
   let Q := (b + a * X) / (a * (1 - X))
   have hQ : 0 < Q := div_pos hB (mul_pos ha (sub_pos.mpr hX))
-  rw [← activityRatio_eq_iff ha hX]
+  have hK : 0 < equilibriumConstant R G T := Real.exp_pos _
+  rw [← activityRatio_eq_iff ha hb hX hB hK]
   change G T + R * T * Real.log Q = 0 ↔ Q = Real.exp (-G T / (R * T))
   have hlog : Real.log Q = -G T / (R * T) ↔ Q = Real.exp (-G T / (R * T)) := by
     simpa only [Real.log_exp] using
@@ -113,31 +122,36 @@ theorem exothermic_conversion_strictAntiOn {R : ℝ} {G S : ℝ → ℝ} {I : Se
   intro T ht U hu h
   exact equilibriumConversion_strictMonoOn (Real.exp_pos _) (Real.exp_pos _) (ha ht hu h)
 
-/-- Net rate per unit inlet A concentration for elementary reversible kinetics. -/
+/-- Net rate per unit inlet A concentration for a pure A feed with elementary kinetics. -/
 def netRate (K kr X : ℝ) : ℝ := (kr * K) * (1 - X) - kr * X
 
-theorem netRate_factorization {K : ℝ} (hK : 0 < K) (kr X : ℝ) :
+/-- For positive rate coefficients, the rate is proportional to the signed
+distance from equilibrium throughout the physical conversion interval. -/
+theorem netRate_factorization {K kr X : ℝ} (hK : 0 < K) (_hr : 0 < kr) (_hX : X ∈ Icc 0 1) :
     netRate K kr X = (kr * (1 + K)) * (equilibriumConversion K - X) := by
   rw [equilibriumConversion_eq hK]
   unfold netRate
   field_simp [show 1 + K ≠ 0 by positivity]
   ring
 
-theorem netRate_pos_iff {K kr X : ℝ} (hK : 0 < K) (hr : 0 < kr) :
+theorem netRate_pos_iff {K kr X : ℝ} (hK : 0 < K) (hr : 0 < kr) (hX : X ∈ Icc 0 1) :
     0 < netRate K kr X ↔ X < equilibriumConversion K := by
-  rw [netRate_factorization hK, mul_pos_iff_of_pos_left (by positivity), sub_pos]
+  rw [netRate_factorization hK hr hX, mul_pos_iff_of_pos_left (by positivity), sub_pos]
 
-/-- The well-mixed steady-state balance, written in normalized rates. -/
+/-- Volume from the well-mixed steady-state balance for positive outlet rate. -/
 def cstrVolume (q : ℝ) (r : ℝ → ℝ) (X : ℝ) : ℝ := q * X / r X
 
-theorem cstrVolume_eq {K kr X : ℝ} (hK : 0 < K) (hr : 0 < kr)
-    (hX : X < equilibriumConversion K) (q V : ℝ) :
+/-- At positive flow and nonnegative conversion below equilibrium, the balance
+determines the unique tank volume among all real candidates V. -/
+theorem cstrVolume_eq {K kr q X : ℝ} (hK : 0 < K) (hr : 0 < kr) (_hq : 0 < q)
+    (hX : X ∈ Ico 0 (equilibriumConversion K)) (V : ℝ) :
     (V * netRate K kr X = q * X ↔ V = cstrVolume q (netRate K kr) X) ∧
     cstrVolume q (netRate K kr) X =
       (q * X / (kr * (1 + K))) / (equilibriumConversion K - X) := by
+  have hx : X ∈ Icc (0 : ℝ) 1 := ⟨hX.1, (hX.2.trans (equilibriumConversion_mem_Ioo hK).2).le⟩
   constructor
-  · exact (eq_div_iff ((netRate_pos_iff hK hr).2 hX).ne').symm
-  · rw [cstrVolume, netRate_factorization hK, div_div]
+  · exact (eq_div_iff ((netRate_pos_iff hK hr hx).2 hX.2).ne').symm
+  · rw [cstrVolume, netRate_factorization hK hr hx, div_div]
 
 private theorem gap_tendsto (e : ℝ) : Tendsto (fun X => e - X) (𝓝[<] e) (𝓝[>] 0) := by
   apply tendsto_nhdsWithin_iff.mpr
@@ -154,79 +168,96 @@ theorem cstrVolume_tendsto {K kr q : ℝ} (hK : 0 < K) (hr : 0 < kr) (hq : 0 < q
   have hn : Tendsto (fun X => q * X / m) (𝓝[<] e) (𝓝 (q * e / m)) :=
     ((tendsto_const_nhds (x := q)).mul (continuousWithinAt_id (s := Iio e) (x := e)).tendsto).div_const m
   apply (hn.pos_mul_atTop (by positivity) (tendsto_inv_nhdsGT_zero.comp (gap_tendsto e))).congr'
-  filter_upwards [self_mem_nhdsWithin] with X hX
-  exact (div_eq_mul_inv _ _).symm.trans ((cstrVolume_eq hK hr hX q 0).2.symm)
+  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds he)] with X hX hpos
+  exact (div_eq_mul_inv _ _).symm.trans ((cstrVolume_eq hK hr hq ⟨le_of_lt hpos, hX⟩ 0).2.symm)
 
-/-- Plug-flow design integrates reciprocal normalized rate over conversion. -/
+/-- Plug-flow volume for an integrable reciprocal normalized rate. A singular
+endpoint is admissible when the integral converges. -/
 def pfrVolume (q : ℝ) (r : ℝ → ℝ) (X : ℝ) : ℝ :=
   q * Chemlib.ChemicalEngineering.Reactors.tauPFR r 0 X
 
-theorem pfrVolume_eq {K X : ℝ} (hK : 0 < K) (hX : X < equilibriumConversion K) (kr q : ℝ) :
+/-- At positive flow and positive rate coefficients, integrating the reciprocal
+rate up to a nonnegative conversion below equilibrium gives a logarithmic volume law. -/
+theorem pfrVolume_eq {K kr q X : ℝ} (hK : 0 < K) (hr : 0 < kr) (_hq : 0 < q)
+    (hX : X ∈ Ico 0 (equilibriumConversion K)) :
     pfrVolume q (netRate K kr) X = q / (kr * (1 + K)) *
       (Real.log (equilibriumConversion K) - Real.log (equilibriumConversion K - X)) := by
   let e := equilibriumConversion K
   have he : 0 < e := (equilibriumConversion_mem_Ioo hK).1
-  have hgap : 0 < e - X := sub_pos.mpr hX
+  have hgap : 0 < e - X := sub_pos.mpr hX.2
   unfold pfrVolume Chemlib.ChemicalEngineering.Reactors.tauPFR
-  simp_rw [netRate_factorization hK, mul_inv]
-  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_sub_left (fun z : ℝ => z⁻¹),
-    sub_zero, integral_inv_of_pos hgap he, Real.log_div he.ne' hgap.ne']
-  dsimp [e]
-  simp only [div_eq_mul_inv, mul_inv]
-  ring
+  rw [div_eq_mul_inv q, mul_assoc]
+  congr 1
+  calc
+    _ = ∫ t in (0 : ℝ)..X, (kr * (1 + K))⁻¹ * (e - t)⁻¹ := by
+      apply intervalIntegral.integral_congr
+      intro t ht
+      rw [uIcc_of_le hX.1] at ht
+      have ht1 := (ht.2.trans_lt hX.2).trans (equilibriumConversion_mem_Ioo hK).2
+      dsimp only [e]
+      rw [netRate_factorization hK hr ⟨ht.1, ht1.le⟩, mul_inv]
+    _ = _ := by
+      rw [intervalIntegral.integral_const_mul,
+        intervalIntegral.integral_comp_sub_left (fun z : ℝ => z⁻¹), sub_zero,
+        integral_inv_of_pos hgap he, Real.log_div he.ne' hgap.ne']
 
 theorem pfrVolume_tendsto {K kr q : ℝ} (hK : 0 < K) (hr : 0 < kr) (hq : 0 < q) :
     Tendsto (pfrVolume q (netRate K kr)) (𝓝[<] (equilibriumConversion K)) atTop := by
   let e := equilibriumConversion K
+  have he : 0 < e := (equilibriumConversion_mem_Ioo hK).1
   have hl := Real.tendsto_log_nhdsGT_zero.comp (gap_tendsto e)
   have hd := tendsto_atTop_add_const_left _ (Real.log e) (tendsto_neg_atBot_atTop.comp hl)
   apply (hd.const_mul_atTop (show 0 < q / (kr * (1 + K)) by positivity)).congr'
-  filter_upwards [self_mem_nhdsWithin] with X hX
-  simpa [sub_eq_add_neg, Function.comp_def] using (pfrVolume_eq hK hX kr q).symm
+  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds he)] with X hX hpos
+  simpa [sub_eq_add_neg, Function.comp_def] using (pfrVolume_eq hK hr hq ⟨le_of_lt hpos, hX⟩).symm
 
-private def squareRootRate (e X : ℝ) : ℝ := Real.sqrt (e - X) - Real.sqrt (X - e)
+/-- The positive and negative parts of the conversion gap give a continuous
+extension of the restoring rate to the real line. -/
+private def squareRootRate (e X : ℝ) : ℝ :=
+  Real.sqrt (max (e - X) 0) - Real.sqrt (max (X - e) 0)
 
-private theorem squareRootRate_volume {e X : ℝ} (hX : X ∈ Icc 0 e) :
+private theorem squareRootRate_volume {e X : ℝ} (_he : e ∈ Ioo 0 1) (hX : X ∈ Icc 0 e) :
     pfrVolume 1 (squareRootRate e) X = 2 * (Real.sqrt e - Real.sqrt (e - X)) := by
   unfold pfrVolume Chemlib.ChemicalEngineering.Reactors.tauPFR
   rw [one_mul]
   calc
     _ = ∫ t in (0 : ℝ)..X, (e - t) ^ (-(1 / 2 : ℝ)) := by
-      apply intervalIntegral.integral_congr
+      apply intervalIntegral.integral_congr_Ioo_of_le hX.1
       intro t ht
-      rw [uIcc_of_le hX.1] at ht
-      have hte := ht.2.trans hX.2
-      change (Real.sqrt (e - t) - Real.sqrt (t - e))⁻¹ = (e - t) ^ (-(1 / 2 : ℝ))
-      rw [Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr hte), sub_zero, Real.sqrt_eq_rpow,
-        Real.rpow_neg (sub_nonneg.mpr hte)]
+      have hte := ht.2.trans_le hX.2
+      dsimp only [squareRootRate]
+      rw [max_eq_left (sub_nonneg.mpr hte.le), max_eq_right (sub_nonpos.mpr hte.le),
+        Real.sqrt_zero, sub_zero, Real.sqrt_eq_rpow, Real.rpow_neg (sub_nonneg.mpr hte.le)]
     _ = _ := by
       rw [intervalIntegral.integral_comp_sub_left (fun t : ℝ => t ^ (-(1 / 2 : ℝ))),
         sub_zero, integral_rpow (Or.inl (by norm_num)), show -(1 / 2 : ℝ) + 1 = 1 / 2 by norm_num]
       simp only [← Real.sqrt_eq_rpow]
       ring
 
-/-- A continuous restoring rate with a square-root zero has finite plug-flow volume. -/
-theorem squareRootRate_finiteVolume {e : ℝ} (he : 0 < e) :
+/-- At an interior equilibrium conversion, a continuous restoring rate can have
+an integrable reciprocal singularity. The volume at unit flow agrees with the
+limit from below, independently of the integrand's value at the endpoint. -/
+theorem squareRootRate_finiteVolume {e : ℝ} (he : e ∈ Ioo 0 1) :
     ∃ r : ℝ → ℝ, Continuous r ∧ r e = 0 ∧ (∀ X < e, 0 < r X) ∧
       (∀ X > e, r X < 0) ∧ pfrVolume 1 r e = 2 * Real.sqrt e ∧
       Tendsto (pfrVolume 1 r) (𝓝[<] e) (𝓝 (2 * Real.sqrt e)) := by
   refine ⟨squareRootRate e, by unfold squareRootRate; fun_prop, by simp [squareRootRate],
     ?_, ?_, ?_, ?_⟩
   · intro X hX
-    simp [squareRootRate, Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr hX.le),
+    simp [squareRootRate, max_eq_left (sub_nonneg.mpr hX.le), max_eq_right (sub_nonpos.mpr hX.le),
       Real.sqrt_pos.2 (sub_pos.mpr hX)]
   · intro X hX
-    simp [squareRootRate, Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr hX.le),
+    simp [squareRootRate, max_eq_left (sub_nonneg.mpr hX.le), max_eq_right (sub_nonpos.mpr hX.le),
       Real.sqrt_pos.2 (sub_pos.mpr hX)]
-  · simpa using squareRootRate_volume (right_mem_Icc.mpr he.le)
+  · simpa using squareRootRate_volume he (right_mem_Icc.mpr he.1.le)
   · have hgap := (gap_tendsto e).mono_right nhdsWithin_le_nhds
     have hl : Tendsto (fun X => 2 * (Real.sqrt e - Real.sqrt (e - X))) (𝓝[<] e)
         (𝓝 (2 * Real.sqrt e)) := by
       simpa using (tendsto_const_nhds (x := (2 : ℝ))).mul
         ((tendsto_const_nhds (x := Real.sqrt e)).sub hgap.sqrt)
     apply hl.congr'
-    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds he)] with X hX hpos
-    exact (squareRootRate_volume ⟨le_of_lt hpos, le_of_lt (mem_Iio.mp hX)⟩).symm
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (lt_mem_nhds he.1)] with X hX hpos
+    exact (squareRootRate_volume he ⟨le_of_lt hpos, le_of_lt (mem_Iio.mp hX)⟩).symm
 
 end
 

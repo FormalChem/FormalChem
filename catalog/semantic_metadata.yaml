@@ -292,17 +292,14 @@ entries:
       no chemical constitutive assumption in the statements.
     caveats: []
   M4-W10-PhotolysisRate:
-    record_id: SA-M4-W10-PhotolysisRate-v3
+    record_id: SA-M4-W10-PhotolysisRate-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanProduction_eq_peak_iff
     rationale: Derives the barometric density profile from hydrostatic-balance ODE uniqueness, slant optical
       depth from improper overlying-column integration, actinic flux from slant-path Beer-Lambert radiative
       transfer ODE uniqueness, and the Chapman production-rate peak at unit optical depth, alongside spectral
       band integration and first-order photolytic decay.
-    caveats:
-    - slantOpticalDepth and slant attenuation divide by cos theta; slantOpticalDepth_eq_integral and chapmanActinicFlux_unique
-      omit cos theta != 0, so at cos theta = 0 the identities hold only via Lean's division-by-zero totalization
-      (physical slant-ray model requires cos theta > 0).
+    caveats: []
   M4-W10-PhotometricErrorPropagation:
     record_id: SA-M4-W10-PhotometricErrorPropagation-v3
     derivation_depth: L2_reduced_derivation
@@ -356,15 +353,13 @@ entries:
       and the redox equivalence relations.
     caveats: []
   M4-W11-CoulometricAnalysis:
-    record_id: SA-M4-W11-CoulometricAnalysis-v4
+    record_id: SA-M4-W11-CoulometricAnalysis-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_amount_of_depletion_ode
     rationale: Derives exponential potentiostatic current decay, finite-time charge balance, and exhaustive-electrolysis
       charge and amount recovery from a lumped first-order depletion ODE coupled to instantaneous Faradaic
       current, alongside Faraday-law consistency and background/efficiency bias bounds.
-    caveats:
-    - potentiostatic_amount_limit omits 0 < z and 0 < F; at z = 0 or F = 0 both sides vanish only through
-      Lean's division-by-zero totalization in apparentAmount.
+    caveats: []
   M4-W11-EffectivenessNTU:
     record_id: SA-M4-W11-EffectivenessNTU-v2
     derivation_depth: L3_first_principles
@@ -430,16 +425,13 @@ entries:
       variance budget are derived.
     caveats: []
   M4-W11-NucleicAcidMelting:
-    record_id: SA-M4-W11-NucleicAcidMelting-v2
+    record_id: SA-M4-W11-NucleicAcidMelting-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.NucleicAcidMelting.halfHybridised_iff_reciprocal_temperature
     rationale: Two-state mass action combined with the van 't Hoff relation for the association constant
       yields the sigmoid duplex fraction, its strict decrease in temperature, the reciprocal-temperature
       half-hybridisation law and the salt and concentration shifts of the melting temperature.
-    caveats:
-    - meltingTemperature totalizes to 0 at zero denominator, and reciprocalMelting_log_slope lacks H !=
-      0 or a nonvanishing-denominator hypothesis, so at H = 0 or S + R log(C/a) = 0 the identity relies
-      on Lean's 1/0 = 0 convention; the physical domain requires H < 0 and S + R log(C/a) < 0.
+    caveats: []
   M4-W11-PHRateProfile:
     record_id: SA-M4-W11-PHRateProfile-v2
     derivation_depth: L2_reduced_derivation
@@ -536,17 +528,14 @@ entries:
       while preserving compatibility.
     caveats: []
   M4-W12-EquilibriumConversion:
-    record_id: SA-M4-W12-EquilibriumConversion-v2
+    record_id: SA-M4-W12-EquilibriumConversion-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq
     rationale: The reaction quotient at constant volume defines the equilibrium condition, the standard
       Gibbs energy gives the equilibrium constant through its temperature derivative, and detailed balance
       fixes the forward and reverse coefficients, yielding the equilibrium conversion and its exothermic
       temperature decrease.
-    caveats:
-    - pfrVolume_eq omits 0 < kr (and 0 < q); at kr = 0 both sides evaluate to 0 only by Lean's division-by-zero
-      totalization of tauPFR, whereas the physical PFR volume diverges at zero rate (positivity appears
-      in pfrVolume_tendsto and cstrVolume_eq).
+    caveats: []
   M4-W12-GeometryOptimization:
     record_id: SA-M4-W12-GeometryOptimization-v3
     derivation_depth: L0_mathematical_foundation
@@ -586,16 +575,13 @@ entries:
       so orientation-dependent, many-body, cutoff, and charge-aware interactions enter only through the
       supplied channel.
   M4-W12-MetropolisMonteCarlo:
-    record_id: SA-M4-W12-MetropolisMonteCarlo-v2
+    record_id: SA-M4-W12-MetropolisMonteCarlo-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.ComputationalChemistry.MetropolisMonteCarlo.boltzmann_stationary
     rationale: Metropolis transition kernels with symmetric proposals satisfy detailed balance for the
       Boltzmann distribution, are row stochastic and, under primitivity, converge to a unique stationary
       law with the corresponding empirical-mean variance.
-    caveats:
-    - weight divides by T, and acceptance_energy, boltzmann_stationary, detailed_balance, and converge_to_boltzmann
-      omit 0 < T; at T = 0 Lean's totalization makes exp(-E/0) = 1, degenerating Boltzmann weights to
-      uniform and acceptance to 1 (only acceptance_downhill carries 0 < T).
+    caveats: []
   M4-W12-NormalModesThermochemistry:
     record_id: SA-M4-W12-NormalModesThermochemistry-v2
     derivation_depth: L3_first_principles
@@ -2118,17 +2104,12 @@ entries:
     - Conclusions are local or semiconjugacy statements under the stated Lipschitz bounds, not global
       topological conjugacy.
   M5-W21-PlanckRadiation:
-    record_id: SA-M5-W21-PlanckRadiation-v3
+    record_id: SA-M5-W21-PlanckRadiation-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux
     rationale: The geometric mode partition and occupation give the Planck spectral density, whose frequency
       integral yields the Stefan-Boltzmann law and the quarter-flux relation.
-    caveats:
-    - Ideal blackbody cavity thermodynamics with continuum mode density 8*pi*nu^2/c^3, zero photon chemical
-      potential, subtracted ground-state energy, and isotropic flux; finite-size corrections and interactions
-      are excluded.
-    - planck_spectrum, spectral_scaling, and totalDensity_scaling omit c > 0 and hold at c = 0 only via
-      Lean's totalized division; physical scope requires positive h, k, c, T.
+    caveats: []
   M5-W21-RamanScattering:
     record_id: SA-M5-W21-RamanScattering-v2
     derivation_depth: L2_reduced_derivation
@@ -2248,7 +2229,7 @@ entries:
       fine as that quotient.
     - Reaction decorations retain complexes and multiplicities only up to renaming transition indices.
   M5-W22-DepositionVelocity:
-    record_id: SA-M5-W22-DepositionVelocity-v4
+    record_id: SA-M5-W22-DepositionVelocity-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.fluxBalance_of_diffusiveLayers
     rationale: Derives aerodynamic and quasi-laminar layer resistances and the series FluxBalance deposition
@@ -3214,15 +3195,15 @@ entries:
     - When wall capacitance is specialized to Gouy–Chapman, only the diffuse-layer differential capacitance
       of a symmetric binary electrolyte is included, omitting the Stern layer and finite ion-size effects.
   M5-W31-BoseEinsteinCondensation:
-    record_id: SA-M5-W31-BoseEinsteinCondensation-v3
+    record_id: SA-M5-W31-BoseEinsteinCondensation-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
     rationale: The continuum density of states with a separately counted ground state and number conservation
       in the thermodynamic limit fix the saturation condition and the condensate fraction.
     caveats:
     - Uses the thermodynamic-limit continuum density of states for a homogeneous 3D noninteracting spinless
-      Bose gas; wavelength totalizes Real.sqrt(scale/T) to 0 for T <= 0, and condensateFraction becomes
-      negative for T > Tc.
+      Bose gas; wavelength totalizes Real.sqrt(scale/T) to 0 for T <= 0 (with excited_series and saturated_density
+      omitting 0 < T), and condensateFraction becomes negative for T > Tc.
     - Condensation results (condensed_pinning, equilibrium_condensate_fraction) take the finite-volume
       fugacity sequence and its ground-state density limit as hypotheses rather than deriving them.
   M5-W31-ExcitonCoupling:
