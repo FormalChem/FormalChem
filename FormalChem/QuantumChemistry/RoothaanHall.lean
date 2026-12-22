@@ -14,6 +14,13 @@ the trace pairing. These are the integral symmetries used in the variation of
 the electronic energy. Orbital occupations in the SCF relation may select any
 invariant subspace, including a subspace of a degenerate eigenspace.
 
+The two-site counterexample imposes Aufbau filling in an orthonormal basis.
+The on-site repulsion of 2 exceeds the core level spacing of 1. Double occupation
+raises the occupied level above the other level at either site. The undamped
+iteration therefore alternates between two densities with Fock gaps of 1 and 3.
+A positive gap along the orbit alone does not ensure convergence when the
+interaction can reverse the ordering of the levels.
+
 C. C. J. Roothaan, Rev. Mod. Phys. 23 (1951), 69–89.
 -/
 
@@ -694,6 +701,109 @@ theorem two_orbital_fixed_point :
   rw [density_eq]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [occupation, diagonal_apply]
+
+/-! ## A two-site cycle of the undamped Aufbau iteration -/
+
+/-- Only the on-site integrals (ii|ii) are nonzero, with repulsion 2. -/
+def twoSiteIntegrals : Integrals 2 where
+  eri i j k l := if i = j ∧ i = k ∧ i = l then 2 else 0
+  swap _ _ _ _ := by grind
+  pair _ _ _ _ := by grind
+
+/-- Two orthogonal sites with core energies 0 and 1 and no hopping. -/
+def twoSiteModel : Model 2 :=
+  modelOfIntegrals (diagonal ![0, 1]) (diagonal_transpose _) twoSiteIntegrals
+
+/-- Half exchange leaves a level shift equal to the local electron population. -/
+theorem two_site_fock (P : Mat 2) :
+    fock twoSiteModel P = diagonal ![P 0 0, 1 + P 1 1] := by
+  ext i j
+  change diagonal (![0, 1] : Fin 2 → ℝ) i j +
+    (∑ k, ∑ l, kernel twoSiteIntegrals i j k l * P k l) = _
+  fin_cases i <;> fin_cases j <;>
+    norm_num [kernel, twoSiteIntegrals, Fin.sum_univ_two, diagonal_apply]
+
+/-- Spin-summed density of the doubly occupied site `i`. -/
+def twoSiteDensity (i : Fin 2) : Mat 2 := density 1 {i}
+
+/-- Each density is twice a symmetric projector and has trace two. -/
+theorem two_site_density (i : Fin 2) :
+    (twoSiteDensity i)ᵀ = twoSiteDensity i ∧
+    twoSiteDensity i * twoSiteDensity i = (2 : ℝ) • twoSiteDensity i ∧
+    (twoSiteDensity i).trace = 2 := by
+  have h : (1 : Mat 2)ᵀ * 1 * 1 = 1 := by simp
+  unfold twoSiteDensity
+  refine ⟨density_symm _ _, ?_, ?_⟩
+  · simpa only [mul_one] using density_idempotent h {i}
+  · simpa using density_electron_count h {i}
+
+/-- Doubly occupy the lower Fock level, choosing site 0 in case of equality. -/
+def twoSiteStep (P : Mat 2) : Mat 2 :=
+  let F := fock twoSiteModel P
+  twoSiteDensity (if F 0 0 ≤ F 1 1 then 0 else 1)
+
+/-- The site basis diagonalizes the Fock matrix. The selected orbital minimizes
+its eigenvalue, and the update preserves the electron count of any two-electron input. -/
+theorem two_site_aufbau (P : Mat 2) (hP : P.trace = 2) :
+    ScfStep twoSiteModel 1 P (twoSiteStep P) ∧
+    ∃ (i : Fin 2) (eps : Fin 2 → ℝ), fock twoSiteModel P = diagonal eps ∧
+      twoSiteStep P = density 1 {i} ∧ ∀ j, eps i ≤ eps j := by
+  let eps : Fin 2 → ℝ := ![P 0 0, 1 + P 1 1]
+  let i : Fin 2 := if eps 0 ≤ eps 1 then 0 else 1
+  have hf : fock twoSiteModel P = diagonal eps := two_site_fock P
+  have hs : twoSiteStep P = twoSiteDensity i := by simp [twoSiteStep, hf, i]
+  refine ⟨⟨1, {i}, eps, by simp, by simp [hf], hs, ?_⟩, i, eps, hf, hs, ?_⟩
+  · rw [one_mul, one_mul, hs, (two_site_density i).2.2, hP]
+  · intro j
+    by_cases h : eps 0 ≤ eps 1
+    · fin_cases j <;> simp [i, h]
+    · fin_cases j <;> simp [i, h, le_of_not_ge h]
+
+/-- The site energies exchange order at each step. Both minima are strict,
+so the cycle is independent of the tie convention. -/
+theorem two_site_cycle :
+    twoSiteDensity 0 ≠ twoSiteDensity 1 ∧
+    fock twoSiteModel (twoSiteDensity 0) = diagonal ![2, 1] ∧
+    fock twoSiteModel (twoSiteDensity 1) = diagonal ![0, 3] ∧
+    twoSiteStep (twoSiteDensity 0) = twoSiteDensity 1 ∧
+    twoSiteStep (twoSiteDensity 1) = twoSiteDensity 0 ∧
+    ScfStep twoSiteModel 1 (twoSiteDensity 0) (twoSiteDensity 1) ∧
+    ScfStep twoSiteModel 1 (twoSiteDensity 1) (twoSiteDensity 0) := by
+  have h₀ : fock twoSiteModel (twoSiteDensity 0) = diagonal ![2, 1] := by
+    norm_num [two_site_fock, twoSiteDensity, density_eq, occupation]
+  have h₁ : fock twoSiteModel (twoSiteDensity 1) = diagonal ![0, 3] := by
+    norm_num [two_site_fock, twoSiteDensity, density_eq, occupation]
+  have h₀₁ : twoSiteStep (twoSiteDensity 0) = twoSiteDensity 1 := by
+    norm_num [twoSiteStep, h₀]
+  have h₁₀ : twoSiteStep (twoSiteDensity 1) = twoSiteDensity 0 := by
+    norm_num [twoSiteStep, h₁]
+  refine ⟨?_, h₀, h₁, h₀₁, h₁₀, ?_, ?_⟩
+  · intro he
+    rw [he, h₁] at h₀
+    norm_num at h₀
+  · simpa only [h₀₁] using (two_site_aufbau _ (two_site_density 0).2.2).1
+  · simpa only [h₁₀] using (two_site_aufbau _ (two_site_density 1).2.2).1
+
+open Filter Topology
+
+/-- The even and odd iterates have distinct constant values, precluding a limit. -/
+theorem two_site_scf_not_tendsto (L : Mat 2) :
+    ¬ Tendsto (fun k : ℕ => twoSiteStep^[k] (twoSiteDensity 0)) atTop (𝓝 L) := by
+  intro h
+  obtain ⟨hne, _, _, h₀, h₁, _⟩ := two_site_cycle
+  have h₂ : twoSiteStep^[2] (twoSiteDensity 0) = twoSiteDensity 0 :=
+    (congrArg twoSiteStep h₀).trans h₁
+  have he (k : ℕ) : twoSiteStep^[2 * k] (twoSiteDensity 0) = twoSiteDensity 0 := by
+    rw [Function.iterate_mul, Function.iterate_fixed h₂]
+  have ho (k : ℕ) : twoSiteStep^[2 * k + 1] (twoSiteDensity 0) = twoSiteDensity 1 := by
+    rw [Function.iterate_succ_apply', he, h₀]
+  have ht : Tendsto (fun k : ℕ => 2 * k) atTop atTop :=
+    StrictMono.tendsto_atTop (fun _ _ hab => Nat.mul_lt_mul_of_pos_left hab (by decide : 0 < 2))
+  have hEven := h.comp ht
+  have hOdd := h.comp ((tendsto_add_atTop_nat 1).comp ht)
+  simp only [Function.comp_def, he, ho] at hEven hOdd
+  exact hne ((tendsto_nhds_unique tendsto_const_nhds hEven).trans
+    (tendsto_nhds_unique hOdd tendsto_const_nhds))
 
 end
 end FormalChem.QuantumChemistry.RoothaanHall
