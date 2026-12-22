@@ -4035,7 +4035,8 @@ entries:
   status: proved
   axioms: standard_only
   notes: The BET coverage curve is convex on 0 < x < 1 exactly when C <= 2; for C > 2 it has an inflection point, and a C
-    = 4 counterexample shows that convexity fails. The normalized BET ordinate equals 1 exactly when C = 1.
+    = 4 counterexample shows that convexity fails. The normalized BET ordinate equals 1 exactly when C = 1. Truncating
+    adsorption after two layers gives a physical-window counterexample to the infinite-multilayer affine BET plot.
   verified_declarations:
   - module: FormalChem.SurfaceAndCatalysis.BETIsotherm
     declarations:
@@ -4054,7 +4055,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
-    - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_twoLayer_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_supersaturation_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_monolayer_counterexample

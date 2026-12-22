@@ -109,7 +109,9 @@ non-catalog pre-split/transferred legacy records (plus the transferred `SA-INFRA
 commit and inspectable with `git show 588c7f89:docs/SEMANTIC_AUDIT.md`. Earlier changes on this
 line remain as background: the BET saturation-boundary counterexample
 (`SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample`, PR #155, closing
-`TASK-15` / `#116`), batched git blob reads and table-driven replay in
+`TASK-15` / `#116`), replaced in PR #161 by the physical-window two-layer truncation
+counterexample (`SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_twoLayer_counterexample`),
+batched git blob reads and table-driven replay in
 [`scripts/audit.py`](scripts/audit.py) (PR #156), and the retirement of unconsumed
 `ModelAssumptions` boilerplate shells (PR #157).
 The premise ledger covers **110 structures declared in 93 of the 362 modules** (779 fields:
