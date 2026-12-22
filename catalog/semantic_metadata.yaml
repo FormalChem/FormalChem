@@ -2256,15 +2256,17 @@ entries:
       Theorem of Calculus, coupled to the well-mixed column mass-balance ODE for atmospheric removal lifetimes.
     caveats: []
   M5-W22-DonnanEquilibrium:
-    record_id: SA-M5-W22-DonnanEquilibrium-v3
+    record_id: SA-M5-W22-DonnanEquilibrium-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
-    rationale: Equal electrochemical potentials of both mobile ions across the membrane combined with
-      internal electroneutrality give the Donnan product relation, a unique internal composition, the
-      membrane potential and the osmotic excess.
+    rationale: Derives the Donnan membrane potential, valence-power product, ionic-product constraint,
+      osmotic pressure excess, and strong-salt limit from ideal electrochemical potential equality, and
+      packages them over the shared Chemlib ThermalState and FaradayConstant premises.
     caveats:
-    - Explicit results assume ideal-dilute activities for a symmetric monovalent 1:1 salt with equal external
-      concentrations; activity coefficients and multivalent mixtures are not covered.
+    - Explicit composition, membrane potential, and osmotic-excess results assume ideal-dilute activities
+      for a symmetric monovalent 1:1 salt with equal external concentrations; activity coefficients, unequal
+      reservoir concentrations, and explicit multivalent equilibria are not covered (though valence_power_product
+      and donnan_valence_power_product hold for general +a*z and -(b*z) ion pairs).
   M5-W22-DryingKinetics:
     record_id: SA-M5-W22-DryingKinetics-v2
     derivation_depth: L2_reduced_derivation
@@ -3081,20 +3083,23 @@ entries:
       rate.
     caveats: []
   M5-W29-RoothaanHall:
-    record_id: SA-M5-W29-RoothaanHall-v4
+    record_id: SA-M5-W29-RoothaanHall-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical
-    rationale: Varying the closed-shell energy over overlap-orthonormal orbital coefficients shows stationarity
-      is equivalent to a canonical Fock eigenproblem, giving the Roothaan-Hall equations and the SCF fixed-point
-      form.
+    rationale: Derives the closed-shell Roothaan-Hall stationarity equations, Lowdin orthonormalization
+      equivalence, two-site undamped Aufbau SCF oscillation counterexample, and finite-basis Kohn-Sham
+      ensemble minimizer existence and Euler-Lagrange self-consistency commutation.
     caveats:
     - Real closed-shell Roothaan-Hall equations in a finite linearly independent AO basis with linear
       symmetric reciprocal two-electron response; the general SCF relation allows any invariant occupied
-      subspace without Aufbau ordering, and brillouin_stationarity relies on upstream BrillouinTheorem.ModelAssumptions.
-    - The added two-site counterexample is a minimal orthogonal model with only on-site repulsion (no
-      hopping or intersite integrals) demonstrating that undamped Aufbau iteration can enter a period-2
-      cycle despite positive Fock gaps; general SCF convergence or damping is not proved, and helper two_site_aufbau
-      accepts any trace-two matrix while the cycle theorems use physical densities.
+      subspace without Aufbau ordering, brillouin_stationarity relies on upstream BrillouinTheorem.ModelAssumptions,
+      and the two-site counterexample proves cycling of a minimal orthogonal on-site-repulsion Aufbau
+      update without general SCF convergence.
+    - The KohnShamEnsemble submodel assumes a real orthonormal site basis, occupations 0 <= Gamma <= 1
+      with trace N (existence requires N <= n), a symmetric core, and a continuous Hxc functional depending
+      only on site populations (diagonal of Gamma); self-consistency additionally requires a directional-derivative
+      site potential and establishes linearized optimality and commutation F*Gamma = Gamma*F without idempotency,
+      Aufbau ordering, or iterative SCF convergence.
   M5-W29-SilicateWeathering:
     record_id: SA-M5-W29-SilicateWeathering-v2
     derivation_depth: L2_reduced_derivation
@@ -3155,13 +3160,22 @@ entries:
       a countable, measure-zero exceptional set.
     caveats: []
   M5-W30-GlobalAttractor:
-    record_id: SA-M5-W30-GlobalAttractor-v2
+    record_id: SA-M5-W30-GlobalAttractor-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique
-    rationale: A continuous semiflow with a compact absorbing set has a compact, strictly invariant omega-limit
-      set attracting bounded sets, which is the unique global attractor and coincides with the set of
-      complete bounded trajectories.
-    caveats: []
+    rationale: Proves global convergence to positive equilibria from strict Lyapunov dissipation on compact
+      invariant sets, and derives the Angeli-De Leenheer-Sontag siphon persistence criterion (siphon invariance,
+      boundary limit-point siphon characterization, no-critical-siphon persistence) together with global
+      persistence of the reversible pair.
+    caveats:
+    - Persistence results apply to deterministic mass-action ODEs of finite networks with strictly positive
+      rate constants and strictly positive initial concentrations along a bounded global forward orbit
+      (supplied by a strictly positive conservation law in conservative networks), establishing trajectory-dependent
+      eventual positivity rather than uniform permanence across initial conditions.
+    - The siphon criterion requires every nonempty siphon to contain the support of a positive conservation
+      law (NoCriticalSiphons); concrete persistence is proved for the reversible pair A <-> B at all positive
+      rates, while general weakly reversible persistence without critical-siphon exclusion remains outside
+      scope.
   M5-W30-NetworkMorphisms:
     record_id: SA-M5-W30-NetworkMorphisms-v2
     derivation_depth: L0_mathematical_foundation
@@ -3262,13 +3276,23 @@ entries:
     - The work port measures output in excess of environmental displacement work, so an external useful-work
       input can raise availability.
   M5-W31-OnsagerReciprocity:
-    record_id: SA-M5-W31-OnsagerReciprocity-v3
+    record_id: SA-M5-W31-OnsagerReciprocity-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Thermodynamics.OnsagerReciprocity.reciprocal_relations
-    rationale: Microscopic reversibility of equilibrium correlations with definite parity, together with
-      the linear regression law, forces the transport matrix to be symmetric, giving the Onsager reciprocal
-      relations.
-    caveats: []
+    rationale: Derives Onsager-Casimir reciprocal relations and nonnegative entropy production both from
+      abstract fluctuation-regression hypotheses and microscopically from finite-state Markov generators
+      satisfying extended detailed balance, including full matrix-exponential time-correlation reversal,
+      Dirichlet-form dissipation, macroscopic regression bridging, and a driven-cycle counterexample.
+    caveats:
+    - Microscopic reciprocity assumes a finite-state time-homogeneous Markov generator at fixed field
+      B with positive equilibrium weights invariant under state reversal, nonnegative off-diagonal rates,
+      centered observables of definite parity, and extended detailed balance exchanging endpoints and
+      negating B; reciprocity relates response at B to -B with parity factors rather than fixed-field
+      symmetry when B != 0, and a driven 3-state cycle witnesses fixed-field violation when detailed balance
+      fails.
+    - The macroscopic regression bridge assumes static covariance kB * L^{-1} and row-wise linear regression
+      at each field; nonnegative entropy production follows from the Dirichlet form while allowing a nontrivial
+      transport kernel, with no quantitative linear-response window specified.
   M5-W31-OsmoticVirial:
     record_id: SA-M5-W31-OsmoticVirial-v2
     derivation_depth: L3_first_principles
@@ -3582,7 +3606,7 @@ entries:
       and ignition and extinction jumps at strictly positive feeds.
     caveats: []
   M5-W35-JahnTeller:
-    record_id: SA-M5-W35-JahnTeller-v3
+    record_id: SA-M5-W35-JahnTeller-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
     rationale: Character theory of the symmetric square of an orbitally degenerate representation and
@@ -3616,7 +3640,7 @@ entries:
       the normalized control coefficients, their summation and connectivity laws follow.
     caveats: []
   M5-W35-StereoisomerCounting:
-    record_id: SA-M5-W35-StereoisomerCounting-v7
+    record_id: SA-M5-W35-StereoisomerCounting-v8
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.StereoisomerCounting.stereoisomer_counts
     rationale: Orbit counting under the rotation group and its improper coset separates achiral patterns

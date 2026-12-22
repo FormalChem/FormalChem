@@ -6,8 +6,8 @@
 **Generated coverage** — active `proved` entries in [`formalization.yaml`](../formalization.yaml) compared with the latest `catalog_entry` records in this registry:
 
 - Active `proved` entries audited: **362 / 362** (100.0%)
-- Latest active audit records: **362** (`verified_faithful`: **140**, `verified_with_caveats`: **222**, `needs_revision`: **0**)
-- Audited declarations: **7,459 / 7,459** (100.0%)
+- Latest active audit records: **362** (`verified_faithful`: **138**, `verified_with_caveats`: **224**, `needs_revision`: **0**)
+- Audited declarations: **7,518 / 7,518** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 
@@ -20511,6 +20511,497 @@ watched_files:
 - FormalChem/Kinetics/EnzymeInhibition.lean
 - FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
 - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W22-DonnanEquilibrium-v4`
+
+```yaml
+record_id: SA-M5-W22-DonnanEquilibrium-v4
+entry_id: M5-W22-DonnanEquilibrium
+audit_kind: catalog_entry
+module: FormalChem/Electrochemistry/DonnanEquilibrium.lean
+audited_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 3 Chemlib ThermalState/FaradayConstant shared-premise bridge (TASK-11 / #112)'
+derived_status: fresh
+supersedes: SA-M5-W22-DonnanEquilibrium-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Explicit composition, membrane potential, and osmotic-excess results assume ideal-dilute activities for a symmetric monovalent 1:1 salt with equal external concentrations; activity coefficients, unequal reservoir concentrations, and explicit multivalent equilibria are not covered (though valence_power_product and donnan_valence_power_product hold for general +a*z and -(b*z) ion pairs).
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+audited_declarations:
+- FormalChem.Electrochemistry.DonnanEquilibrium.ionEquilibrium_iff_potential
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_from_both_ions
+- FormalChem.Electrochemistry.DonnanEquilibrium.valence_power_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.symmetric_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.equilibrium_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.composition_eq
+- FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_neg
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_hasDerivAt
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_strictAnti
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_of_equilibrium
+- FormalChem.Electrochemistry.DonnanEquilibrium.explicit_ion_equilibria
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_lt_iff_abs_lt
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_pos_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_tendsto_one
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_tendsto_zero
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ion_equilibria
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ionic_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_lt_iff_abs_lt
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_pos_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_strong_salt_limit
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_valence_power_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
+audited_declarations_count: 31
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Electrochemistry/DonnanEquilibrium.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W29-RoothaanHall-v5`
+
+```yaml
+record_id: SA-M5-W29-RoothaanHall-v5
+entry_id: M5-W29-RoothaanHall
+audit_kind: catalog_entry
+module: FormalChem/QuantumChemistry/RoothaanHall.lean
+audited_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 3 Kohn-Sham ensemble minimizer existence and self-consistency commutation (TASK-01 / #102)'
+derived_status: fresh
+supersedes: SA-M5-W29-RoothaanHall-v4
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Real closed-shell Roothaan-Hall equations in a finite linearly independent AO basis with linear symmetric reciprocal two-electron response; the general SCF relation allows any invariant occupied subspace without Aufbau ordering, brillouin_stationarity relies on upstream BrillouinTheorem.ModelAssumptions, and the two-site counterexample proves cycling of a minimal orthogonal on-site-repulsion Aufbau update without general SCF convergence.
+- The KohnShamEnsemble submodel assumes a real orthonormal site basis, occupations 0 <= Gamma <= 1 with trace N (existence requires N <= n), a symmetric core, and a continuous Hxc functional depending only on site populations (diagonal of Gamma); self-consistency additionally requires a directional-derivative site potential and establishes linearized optimality and commutation F*Gamma = Gamma*F without idempotency, Aufbau ordering, or iterative SCF convergence.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+audited_declarations:
+- FormalChem.QuantumChemistry.RoothaanHall.fock_symmetric
+- FormalChem.QuantumChemistry.RoothaanHall.density_idempotent
+- FormalChem.QuantumChemistry.RoothaanHall.density_electron_count
+- FormalChem.QuantumChemistry.RoothaanHall.reducedFock_symmetric
+- FormalChem.QuantumChemistry.RoothaanHall.lowdin_equivalence
+- FormalChem.QuantumChemistry.RoothaanHall.lowdin_commutator
+- FormalChem.QuantumChemistry.RoothaanHall.energy_derivative
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_normalized_paths
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_zeroBlock
+- FormalChem.QuantumChemistry.RoothaanHall.density_rotation
+- FormalChem.QuantumChemistry.RoothaanHall.zeroBlock_iff_canonical
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical
+- FormalChem.QuantumChemistry.RoothaanHall.brillouin_stationarity
+- FormalChem.QuantumChemistry.RoothaanHall.density_representation
+- FormalChem.QuantumChemistry.RoothaanHall.scf_fixed_point_iff
+- FormalChem.QuantumChemistry.RoothaanHall.generalized_eigenbasis
+- FormalChem.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_fock
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_density
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_aufbau
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_cycle
+- FormalChem.QuantumChemistry.RoothaanHall.two_site_scf_not_tendsto
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.density_apply
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_compact
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_convex
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_nonempty
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.exists_minimizer
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_minimizer
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_potential
+- FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.self_consistency
+audited_declarations_count: 30
+watched_files:
+- Chemlib/QuantumChemistry/BrillouinTheorem.lean
+- Chemlib/QuantumChemistry/DeterminantExpansion.lean
+- Chemlib/QuantumChemistry/SlaterDeterminant.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- FormalChem/Foundations/CauchyBinet.lean
+- FormalChem/QuantumChemistry/LowdinOrthogonalization.lean
+- FormalChem/QuantumChemistry/RoothaanHall.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W30-GlobalAttractor-v3`
+
+```yaml
+record_id: SA-M5-W30-GlobalAttractor-v3
+entry_id: M5-W30-GlobalAttractor
+audit_kind: catalog_entry
+module: FormalChem/Dynamics/GlobalAttractor.lean
+audited_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 3 CRNT siphon persistence criteria and reversible-pair persistence (TASK-02 / #103)'
+derived_status: fresh
+supersedes: SA-M5-W30-GlobalAttractor-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Persistence results apply to deterministic mass-action ODEs of finite networks with strictly positive rate constants and strictly positive initial concentrations along a bounded global forward orbit (supplied by a strictly positive conservation law in conservative networks), establishing trajectory-dependent eventual positivity rather than uniform permanence across initial conditions.
+- The siphon criterion requires every nonempty siphon to contain the support of a positive conservation law (NoCriticalSiphons); concrete persistence is proved for the reversible pair A <-> B at all positive rates, while general weakly reversible persistence without critical-siphon exclusion remains outside scope.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+audited_declarations:
+- FormalChem.Dynamics.GlobalAttractor.setOmega_eq
+- FormalChem.Dynamics.GlobalAttractor.attractor_nonempty
+- FormalChem.Dynamics.GlobalAttractor.attractor_compact
+- FormalChem.Dynamics.GlobalAttractor.attractor_attracts
+- FormalChem.Dynamics.GlobalAttractor.attractor_invariant
+- FormalChem.Dynamics.GlobalAttractor.globalAttractor
+- FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique
+- FormalChem.Dynamics.GlobalAttractor.setOmega_absorbing_eq
+- FormalChem.Dynamics.GlobalAttractor.exists_completeTrajectory
+- FormalChem.Dynamics.GlobalAttractor.attractor_eq_completeBounded
+- FormalChem.Dynamics.GlobalAttractor.gradient_trajectory_limits
+- FormalChem.Dynamics.GlobalAttractor.gradient_attractor_eq_unstable
+- FormalChem.Dynamics.GlobalAttractor.laSalle_nonincreasing
+- FormalChem.Dynamics.GlobalAttractor.decay_absorbing
+- FormalChem.Dynamics.GlobalAttractor.decay_equilibria
+- FormalChem.Dynamics.GlobalAttractor.decay_globalAttractor
+- FormalChem.Dynamics.GlobalAttractor.Persistence.IsPSemiflow.total_pos
+- FormalChem.Dynamics.GlobalAttractor.Persistence.bounded_of_positive_conservation
+- FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_excludes_face
+- FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_invariant
+- FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_on_class
+- FormalChem.Dynamics.GlobalAttractor.Persistence.limit_isSiphon
+- FormalChem.Dynamics.GlobalAttractor.Persistence.limit_mem_closedCompatClass
+- FormalChem.Dynamics.GlobalAttractor.Persistence.massAction_pos
+- FormalChem.Dynamics.GlobalAttractor.Persistence.pair_witness
+- FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_const
+- FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_conservative
+- FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_limit_pos
+- FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_noCriticalSiphons
+- FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_tendsto_pos
+- FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_conservation
+- FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_exists
+- FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_noCriticalSiphons
+- FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_persistent
+- FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_exclusion
+- FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_face_invariant
+- FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_face_tangent
+- FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_flux_zero
+- FormalChem.Dynamics.GlobalAttractor.Persistence.supported_conservation_invariant
+- FormalChem.Dynamics.GlobalAttractor.Persistence.trajectory_mem_stoich
+audited_declarations_count: 40
+watched_files:
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LaSalle.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/RelaxationStability.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/Dynamics/GlobalAttractor.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W31-OnsagerReciprocity-v4`
+
+```yaml
+record_id: SA-M5-W31-OnsagerReciprocity-v4
+entry_id: M5-W31-OnsagerReciprocity
+audit_kind: catalog_entry
+module: FormalChem/Thermodynamics/OnsagerReciprocity.lean
+audited_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 3 microscopic Markov generator reciprocity, Dirichlet entropy production, and semigroup correlation reversal (TASK-03 / #104)'
+derived_status: fresh
+supersedes: SA-M5-W31-OnsagerReciprocity-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Microscopic reciprocity assumes a finite-state time-homogeneous Markov generator at fixed field B with positive equilibrium weights invariant under state reversal, nonnegative off-diagonal rates, centered observables of definite parity, and extended detailed balance exchanging endpoints and negating B; reciprocity relates response at B to -B with parity factors rather than fixed-field symmetry when B != 0, and a driven 3-state cycle witnesses fixed-field violation when detailed balance fails.
+- The macroscopic regression bridge assumes static covariance kB * L^{-1} and row-wise linear regression at each field; nonnegative entropy production follows from the Dirichlet form while allowing a nontrivial transport kernel, with no quantitative linear-response window specified.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+audited_declarations:
+- FormalChem.Thermodynamics.OnsagerReciprocity.correlation_reversal
+- FormalChem.Thermodynamics.OnsagerReciprocity.correlation_symmetric
+- FormalChem.Thermodynamics.OnsagerReciprocity.entropy_differential
+- FormalChem.Thermodynamics.OnsagerReciprocity.flux_drift
+- FormalChem.Thermodynamics.OnsagerReciprocity.regression_of_force_law
+- FormalChem.Thermodynamics.OnsagerReciprocity.reciprocal_relations
+- FormalChem.Thermodynamics.OnsagerReciprocity.reciprocal_symmetric
+- FormalChem.Thermodynamics.OnsagerReciprocity.production_upstream
+- FormalChem.Thermodynamics.OnsagerReciprocity.production_symmetric_part
+- FormalChem.Thermodynamics.OnsagerReciprocity.second_law_iff
+- FormalChem.Thermodynamics.OnsagerReciprocity.cross_coupling_bounds
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_explicit
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.static_covariance
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_matrix_exp
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_evolution
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.regression
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.second_law
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.coupled_reciprocity
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_hasDerivAt_zero
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_reversal
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_zero
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.dissipative_posSemidef
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.driven_cycle
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.entropy_production
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.iterated_correlation_reversal
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.production_dirichlet
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.reciprocity
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.reciprocity_matrix
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.response_of_regression
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.second_law
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.stationary
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.threeState_response
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.transport_of_regression
+- FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.twoState_response
+audited_declarations_count: 34
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ClausiusInequality.lean
+- Chemlib/Thermodynamics/EntropyProduction.lean
+- FormalChem/Thermodynamics/OnsagerReciprocity.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W35-JahnTeller-v4`
+
+```yaml
+record_id: SA-M5-W35-JahnTeller-v4
+entry_id: M5-W35-JahnTeller
+audit_kind: catalog_entry
+module: FormalChem/QuantumChemistry/JahnTeller.lean
+audited_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 3 elaboration performance refactor (TASK-24 / #125; zero public signature changes)'
+derived_status: fresh
+supersedes: SA-M5-W35-JahnTeller-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Linear harmonic spin-free vibronic model; jahn_teller_instability assumes an active nonzero Hermitian vibronic derivative because symmetry guarantees only a nonzero allowed coupling space.
+- General free-orbit selection assumes a faithful nonabelian point group, noncollinear geometry, and an absolutely irreducible orbital block (AX4 handled separately); linear-molecule Renner-Teller splitting enters quadratically.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+audited_declarations:
+- FormalChem.QuantumChemistry.JahnTeller.tensor_character_split
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_character
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_dimension
+- FormalChem.QuantumChemistry.JahnTeller.coupling_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetry_allowed_iff
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_conjugation_trace
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_trace_zero
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_displacement_lowers_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.invariant_tensor_iff_scalar
+- FormalChem.QuantumChemistry.JahnTeller.totally_symmetric_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.c3v_symmetric_square
+- FormalChem.QuantumChemistry.JahnTeller.c3v_coupling_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.c3v_planar_coupling
+- FormalChem.QuantumChemistry.JahnTeller.branch_derivative
+- FormalChem.QuantumChemistry.JahnTeller.projected_branches
+- FormalChem.QuantumChemistry.JahnTeller.positive_ray_descent
+- FormalChem.QuantumChemistry.JahnTeller.secular_slope
+- FormalChem.QuantumChemistry.JahnTeller.adapted_row_slope
+- FormalChem.QuantumChemistry.JahnTeller.strict_splitting
+- FormalChem.QuantumChemistry.JahnTeller.harmonic_instability
+- FormalChem.QuantumChemistry.JahnTeller.traceless_dimension
+- FormalChem.QuantumChemistry.JahnTeller.splitting_channel_iff
+- FormalChem.QuantumChemistry.JahnTeller.vibrational_selection
+- FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
+- FormalChem.QuantumChemistry.JahnTeller.orbital_block_properties
+- FormalChem.QuantumChemistry.JahnTeller.real_displacement_ray
+- FormalChem.QuantumChemistry.JahnTeller.doublet_covariance
+- FormalChem.QuantumChemistry.JahnTeller.doublet_eigenvalues
+- FormalChem.QuantumChemistry.JahnTeller.doublet_cone
+- FormalChem.QuantumChemistry.JahnTeller.doublet_trough
+- FormalChem.QuantumChemistry.JahnTeller.linear_bend_parity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.spatial_permutation
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.cartesian_action
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_independent
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_dimension
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.shape_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_iff_orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_actions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.displacement_characters
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_character
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.mode_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_radial
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_fixed
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.doublet_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.active_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.real_internal_iff
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.complexification_action
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.faithful
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
+audited_declarations_count: 99
+watched_files:
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean
+- FormalChem/QuantumChemistry/DegeneratePerturbation.lean
+- FormalChem/QuantumChemistry/JahnTeller.lean
+- FormalChem/Structure/CharacterTables.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W35-StereoisomerCounting-v8`
+
+```yaml
+record_id: SA-M5-W35-StereoisomerCounting-v8
+entry_id: M5-W35-StereoisomerCounting
+audit_kind: catalog_entry
+module: FormalChem/Structure/StereoisomerCounting.lean
+audited_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 3 elaboration performance refactor (TASK-25 / #126; zero public signature changes)'
+derived_status: fresh
+supersedes: SA-M5-W35-StereoisomerCounting-v7
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Ligand sites are rigid vertices of ideal regular tetrahedra or octahedra with interchangeable monodentate ligand types; chelation, geometric distortions, and internal ligand structure are not represented.
+- Rotation-orbit totals count enantiomers separately while full-symmetry totals count each enantiomeric pair once; fluxional rearrangements, energetic stability, and absolute configuration labels are outside the model.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 9bc51486a03f47ee08498394fc2e77e95fb4e28e
+audited_declarations:
+- FormalChem.Structure.StereoisomerCounting.mirror_fibre
+- FormalChem.Structure.StereoisomerCounting.mirror_eq_iff
+- FormalChem.Structure.StereoisomerCounting.mirror_multiplicity
+- FormalChem.Structure.StereoisomerCounting.orbit_decomposition
+- FormalChem.Structure.StereoisomerCounting.stereoisomer_counts
+- FormalChem.Structure.StereoisomerCounting.improper_burnside
+- FormalChem.Structure.StereoisomerCounting.chiral_stereoisomer_count
+- FormalChem.Structure.StereoisomerCounting.spatial_model
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_achiral_iff
+- FormalChem.Structure.StereoisomerCounting.octahedral_determinant
+- FormalChem.Structure.StereoisomerCounting.octahedral_conjugacy
+- FormalChem.Structure.StereoisomerCounting.group_orders
+- FormalChem.Structure.StereoisomerCounting.octRotationGroup_characterization
+- FormalChem.Structure.StereoisomerCounting.octRotationGroup_order
+- FormalChem.Structure.StereoisomerCounting.rotation_indices
+- FormalChem.Structure.StereoisomerCounting.tetra_rotation_index
+- FormalChem.Structure.StereoisomerCounting.tetra_full_index
+- FormalChem.Structure.StereoisomerCounting.oct_rotation_index
+- FormalChem.Structure.StereoisomerCounting.oct_full_index
+- FormalChem.Structure.StereoisomerCounting.tetra_reflection_index
+- FormalChem.Structure.StereoisomerCounting.composition_coefficient
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_compositions
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary
+- FormalChem.Structure.StereoisomerCounting.octahedral_multiligand
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_spatial_fibre
+- FormalChem.Structure.StereoisomerCounting.octahedral_all_cis_pair
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_palette
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary_geometry
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary_total
+audited_declarations_count: 29
+watched_files:
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- Chemlib/Structure/PolyaEnumeration.lean
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/Structure/ChiralityCriterion.lean
+- FormalChem/Structure/Stereochemistry.lean
+- FormalChem/Structure/StereoisomerCounting.lean
 - lake-manifest.json
 - lean-toolchain
 ```

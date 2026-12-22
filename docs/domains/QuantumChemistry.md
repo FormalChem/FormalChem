@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:QuantumChemistry:begin -->
-21 proved entries; 568 kernel-verified theorems in the `QuantumChemistry` namespace.
+21 proved entries; 576 kernel-verified theorems in the `QuantumChemistry` namespace.
 <!-- generated:domain-summary:QuantumChemistry:end -->
 
 <!-- generated:domain-table:QuantumChemistry:begin -->
@@ -21,7 +21,7 @@
 | `M5-W28-HylleraasUndheimMacDonald` | `FormalChem/QuantumChemistry/HylleraasUndheimMacDonald.lean` | 13 | 0 | Hylleraas-Undheim-MacDonald interlacing theorem |
 | `M5-W29-Koopmans` | `FormalChem/QuantumChemistry/Koopmans.lean` | 14 | 0 | Koopmans theorem for ionization potentials |
 | `M5-W29-PulayForces` | `FormalChem/QuantumChemistry/PulayForces.lean` | 11 | 0 | Pulay forces and analytic gradients in finite basis sets |
-| `M5-W29-RoothaanHall` | `FormalChem/QuantumChemistry/RoothaanHall.lean` | 22 | 0 | Roothaan-Hall self-consistent field equations |
+| `M5-W29-RoothaanHall` | `FormalChem/QuantumChemistry/RoothaanHall.lean` | 30 | 0 | Roothaan-Hall self-consistent field equations |
 | `M5-W29-FermiGoldenRule` | `FormalChem/QuantumChemistry/FermiGoldenRule.lean` | 17 | 0 | Fermi golden rule from time-dependent perturbation theory |
 | `M5-W32-SecondQuantization` | `FormalChem/QuantumChemistry/SecondQuantization.lean` | 26 | 0 | Second quantization, anticommutation and Wick theorem |
 | `M5-W32-WignerEckart` | `FormalChem/QuantumChemistry/WignerEckart.lean` | 12 | 0 | Wigner-Eckart theorem for spherical tensor operators |

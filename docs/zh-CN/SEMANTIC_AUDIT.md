@@ -6,8 +6,8 @@
 **自动生成的覆盖统计** —— [`formalization.yaml`](../../formalization.yaml) 中的活跃 `proved` 条目与本登记簿最新 `catalog_entry` 记录的对照：
 
 - 已审活跃 `proved` 条目：**362 / 362**（100.0%）
-- 当前活跃审计记录：**362** 条（`verified_faithful`：**140**，`verified_with_caveats`：**222**，`needs_revision`：**0**）
-- 已审声明：**7,459 / 7,459**（100.0%）
+- 当前活跃审计记录：**362** 条（`verified_faithful`：**138**，`verified_with_caveats`：**224**，`needs_revision`：**0**）
+- 已审声明：**7,518 / 7,518**（100.0%）
 - 压缩基线：`SA-BASELINE-COMPACT-v1`，锚定 `588c7f89163edf6151b4032ed2d89b0ca8a24887`（承接 362 条记录）
 <!-- generated:coverage:end -->
 

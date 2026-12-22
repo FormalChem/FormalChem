@@ -919,7 +919,7 @@ def check_export(env):
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
     expect(ROOT, env, [*command, "--check-only"], "offline corpus",
-           "Corpus: 362 entries / 7459 declarations / v2=224", reject=False)
+           "Corpus: 362 entries / 7518 declarations / v2=224", reject=False)
 
 
 def check_large_type(env):

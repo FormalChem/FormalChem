@@ -6246,6 +6246,17 @@ entries:
     - FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_eq_zero_iff
     - FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_tendsto_one
     - FormalChem.Electrochemistry.DonnanEquilibrium.potential_tendsto_zero
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ion_equilibria
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ionic_product
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_eq_zero_iff
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_lt_iff_abs_lt
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_pos_iff
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential_eq_zero_iff
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_strong_salt_limit
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_valence_power_product
+    - FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
 - id: M5-W22-Brusselator
   title: Brusselator steady-state stability and Hopf onset
   domain: Dynamics
@@ -8937,6 +8948,14 @@ entries:
     - FormalChem.QuantumChemistry.RoothaanHall.two_site_aufbau
     - FormalChem.QuantumChemistry.RoothaanHall.two_site_cycle
     - FormalChem.QuantumChemistry.RoothaanHall.two_site_scf_not_tendsto
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.density_apply
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_compact
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_convex
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_nonempty
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.exists_minimizer
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_minimizer
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_potential
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.self_consistency
 - id: M5-W29-FermiGoldenRule
   title: Fermi golden rule from time-dependent perturbation theory
   domain: QuantumChemistry
@@ -9377,6 +9396,30 @@ entries:
     - FormalChem.Dynamics.GlobalAttractor.decay_absorbing
     - FormalChem.Dynamics.GlobalAttractor.decay_equilibria
     - FormalChem.Dynamics.GlobalAttractor.decay_globalAttractor
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.IsPSemiflow.total_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.bounded_of_positive_conservation
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_excludes_face
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_invariant
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_on_class
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.limit_isSiphon
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.limit_mem_closedCompatClass
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.massAction_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.pair_witness
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_const
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_conservative
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_limit_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_noCriticalSiphons
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_tendsto_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_conservation
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_exists
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_noCriticalSiphons
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_persistent
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_exclusion
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_face_invariant
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_face_tangent
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_flux_zero
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.supported_conservation_invariant
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.trajectory_mem_stoich
 - id: M5-W30-GenericConvergence
   title: Hirsch generic convergence for irreducible cooperative systems
   domain: Dynamics
@@ -9914,6 +9957,22 @@ entries:
     - FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.regression
     - FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.second_law
     - FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.coupled_reciprocity
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_hasDerivAt_zero
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_reversal
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_zero
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.dissipative_posSemidef
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.driven_cycle
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.entropy_production
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.iterated_correlation_reversal
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.production_dirichlet
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.reciprocity
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.reciprocity_matrix
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.response_of_regression
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.second_law
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.stationary
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.threeState_response
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.transport_of_regression
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.twoState_response
 - id: M5-W31-MaximumWork
   title: Maximum work theorem, availability and exergy
   domain: Thermodynamics

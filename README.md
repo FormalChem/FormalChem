@@ -78,13 +78,13 @@ houses, on top of it:
 - **362 core library modules** (`FormalChem.*`): 362 proved catalog entries, one registered
   `core_library` entry per module, so every module is covered by the kernel and witness audits.
 
-That is **362 proved `core_library` entries across 7,459 kernel-verified theorems** registered in
+That is **362 proved `core_library` entries across 7,518 kernel-verified theorems** registered in
 this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
 axiom profile. Combined with `chemlib@v0.20.0` (182 proved entries / 3,542 theorems), the audited
-core stack holds **544 proved entries across 11,001 kernel-verified theorems** (**11,013** audited
+core stack holds **544 proved entries across 11,060 kernel-verified theorems** (**11,072** audited
 declarations including the 12 `Chemlib.Foundations.Premises` declarations). Independent dual-blind
-semantic audits cover all **544 / 544** entries: **258** `verified_faithful` (118 + 140), **286**
-`verified_with_caveats` (64 + 222), **0** `needs_revision`, and **0** `stale`.
+semantic audits cover all **544 / 544** entries: **256** `verified_faithful` (118 + 138), **288**
+`verified_with_caveats` (64 + 224), **0** `needs_revision`, and **0** `stale`.
 
 `chemlib@v0.20.0` brings a travel-light historical archive reset — the pre-v0.20 naming maps,
 legacy replay ledger and replay workflow are archived at commit `52b80830`, while
