@@ -2,6 +2,11 @@ import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.ChemicalEngineering.HenryLaw
+import Chemlib.Thermodynamics.ClapeyronEquation
+import FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
+import FormalChem.Kinetics.EnzymeInhibition
+import FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel
+import FormalChem.SurfaceAndCatalysis.BETIsotherm
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -12,6 +17,11 @@ enlarged by `δ` on both sides. The order of the endpoints depends on the direct
 monotonicity. If the response is continuous and the model assumptions hold throughout
 the interval, every observation in the enlarged envelope can be realized with that error.
 Continuity matters: a monotone step from zero to one misses one half at zero tolerance.
+
+The applications bound Arrhenius rates, Nernst potentials, Langmuir and BET coverages,
+Henry equilibrium pressures, adsorption equilibrium constants, vapour pressures,
+Michaelis–Menten rates and Debye–Hückel log activity coefficients. Each exclusion
+concerns the specified model, parameter interval and measurement tolerance.
 -/
 
 namespace FormalChem.Composition.ExperimentalFalsification
@@ -305,6 +315,268 @@ theorem langmuir_window_witness :
   · exact ⟨3, by norm_num, by norm_num [DeviationBound, coverage]⟩
   · apply langmuir_falsification (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     exact Or.inr (by norm_num [coverage])
+
+/-! ## Van 't Hoff adsorption equilibrium at constant enthalpy and entropy
+
+The equilibrium constant decreases with temperature for exothermic adsorption.
+The nondecreasing case includes the constant response at zero enthalpy.
+-/
+
+section VanTHoff
+
+open FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
+  (equilibriumConstant equilibriumConstant_eq_exp equilibriumConstant_strictAntiOn)
+
+def vanTHoffNonnegWindow (H S R Tlo Thi δ : ℝ)
+    (hH : 0 ≤ H) (hR : 0 < R) (hlo : 0 < Tlo) (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ) :
+    MonotoneWindow where
+  lo := Tlo
+  hi := Thi
+  lo_le_hi := hle
+  f := equilibriumConstant H S R
+  monotone := by
+    intro a ha b hb hab
+    have ha' := hlo.trans_le ha.1
+    rw [equilibriumConstant_eq_exp hR ha', equilibriumConstant_eq_exp hR (hlo.trans_le hb.1),
+      Real.exp_le_exp, neg_div, neg_div]
+    exact add_le_add_left (neg_le_neg (div_le_div_of_nonneg_left hH (mul_pos hR ha')
+      (mul_le_mul_of_nonneg_left hab hR.le))) _
+  delta := δ
+  delta_nonneg := hδ
+  assumptions T := 0 ≤ H ∧ 0 < R ∧ 0 < T
+
+def vanTHoffExothermicWindow (H S R Tlo Thi δ : ℝ)
+    (hH : H < 0) (hR : 0 < R) (hlo : 0 < Tlo) (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ) :
+    AntitoneWindow where
+  lo := Tlo
+  hi := Thi
+  lo_le_hi := hle
+  f := equilibriumConstant H S R
+  antitone := (equilibriumConstant_strictAntiOn hR hH).antitoneOn.mono
+    (fun _ ht => hlo.trans_le ht.1)
+  delta := δ
+  delta_nonneg := hδ
+  assumptions T := H < 0 ∧ 0 < R ∧ 0 < T
+
+variable {H S R Tlo Thi δ y T : ℝ}
+
+theorem vanTHoff_nonneg_forward
+    (hH : 0 ≤ H) (hR : 0 < R) (hlo : 0 < Tlo) (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ)
+    (ht : T ∈ Icc Tlo Thi) (hdev : DeviationBound δ y (equilibriumConstant H S R T)) :
+    equilibriumConstant H S R Tlo - δ ≤ y ∧ y ≤ equilibriumConstant H S R Thi + δ :=
+  (vanTHoffNonnegWindow H S R Tlo Thi δ hH hR hlo hle hδ).forward ht
+    ⟨hH, hR, hlo.trans_le ht.1⟩ hdev
+
+theorem vanTHoff_nonneg_falsification
+    (hH : 0 ≤ H) (hR : 0 < R) (hlo : 0 < Tlo) (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ)
+    (hout : y < equilibriumConstant H S R Tlo - δ ∨ equilibriumConstant H S R Thi + δ < y) :
+    ¬ ∃ T ∈ Icc Tlo Thi, DeviationBound δ y (equilibriumConstant H S R T) := by
+  rintro ⟨T, ht, hd⟩
+  exact (vanTHoffNonnegWindow H S R Tlo Thi δ hH hR hlo hle hδ).falsification hout
+    ⟨T, ht, ⟨hH, hR, hlo.trans_le ht.1⟩, hd⟩
+
+theorem vanTHoff_exothermic_forward
+    (hH : H < 0) (hR : 0 < R) (hlo : 0 < Tlo) (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ)
+    (ht : T ∈ Icc Tlo Thi) (hdev : DeviationBound δ y (equilibriumConstant H S R T)) :
+    equilibriumConstant H S R Thi - δ ≤ y ∧ y ≤ equilibriumConstant H S R Tlo + δ :=
+  (vanTHoffExothermicWindow H S R Tlo Thi δ hH hR hlo hle hδ).forward ht
+    ⟨hH, hR, hlo.trans_le ht.1⟩ hdev
+
+theorem vanTHoff_exothermic_falsification
+    (hH : H < 0) (hR : 0 < R) (hlo : 0 < Tlo) (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ)
+    (hout : y < equilibriumConstant H S R Thi - δ ∨ equilibriumConstant H S R Tlo + δ < y) :
+    ¬ ∃ T ∈ Icc Tlo Thi, DeviationBound δ y (equilibriumConstant H S R T) := by
+  rintro ⟨T, ht, hd⟩
+  exact (vanTHoffExothermicWindow H S R Tlo Thi δ hH hR hlo hle hδ).falsification hout
+    ⟨T, ht, ⟨hH, hR, hlo.trans_le ht.1⟩, hd⟩
+
+end VanTHoff
+
+/-! ## Clausius–Clapeyron vapour pressure
+
+Ideal vapour coexistence supplies positive absolute temperature, pressure and gas
+constant throughout the interval. The molar latent heat may vary with temperature.
+-/
+
+section ClausiusClapeyron
+
+open Chemlib.Thermodynamics.PhaseCoexistence (Phases jump molarEnthalpy)
+open Chemlib.Thermodynamics.ClapeyronEquation (IdealVapourAt vapour_pressure_strictMonoOn)
+
+def clausiusClapeyronWindow (ph : Phases) (p : ℝ → ℝ) (R Tlo Thi δ : ℝ)
+    (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ)
+    (hv : ∀ t ∈ Icc Tlo Thi, IdealVapourAt ph p R t)
+    (hL : ∀ t ∈ Icc Tlo Thi, 0 < jump molarEnthalpy ph (t, p t)) : MonotoneWindow where
+  lo := Tlo
+  hi := Thi
+  lo_le_hi := hle
+  f := p
+  monotone := (vapour_pressure_strictMonoOn (convex_Icc Tlo Thi)
+    (fun t ht => (hv t ht).pressure_diff.continuousAt.continuousWithinAt)
+    (fun t ht => hv t (interior_subset ht)) (fun t ht => hL t (interior_subset ht))).monotoneOn
+  delta := δ
+  delta_nonneg := hδ
+  assumptions t := IdealVapourAt ph p R t ∧ 0 < jump molarEnthalpy ph (t, p t)
+
+variable {ph : Phases} {p : ℝ → ℝ} {R Tlo Thi δ y T : ℝ}
+
+theorem clausiusClapeyron_forward (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ)
+    (hv : ∀ t ∈ Icc Tlo Thi, IdealVapourAt ph p R t)
+    (hL : ∀ t ∈ Icc Tlo Thi, 0 < jump molarEnthalpy ph (t, p t))
+    (ht : T ∈ Icc Tlo Thi) (hdev : DeviationBound δ y (p T)) :
+    p Tlo - δ ≤ y ∧ y ≤ p Thi + δ :=
+  (clausiusClapeyronWindow ph p R Tlo Thi δ hle hδ hv hL).forward ht ⟨hv T ht, hL T ht⟩ hdev
+
+theorem clausiusClapeyron_falsification (hle : Tlo ≤ Thi) (hδ : 0 ≤ δ)
+    (hv : ∀ t ∈ Icc Tlo Thi, IdealVapourAt ph p R t)
+    (hL : ∀ t ∈ Icc Tlo Thi, 0 < jump molarEnthalpy ph (t, p t))
+    (hout : y < p Tlo - δ ∨ p Thi + δ < y) :
+    ¬ ∃ T ∈ Icc Tlo Thi, DeviationBound δ y (p T) := by
+  rintro ⟨T, ht, hd⟩
+  exact (clausiusClapeyronWindow ph p R Tlo Thi δ hle hδ hv hL).falsification hout
+    ⟨T, ht, ⟨hv T ht, hL T ht⟩, hd⟩
+
+end ClausiusClapeyron
+
+/-! ## Michaelis–Menten saturation as a function of free substrate
+
+Setting both inhibitor loads to zero recovers the quasi-steady concentration
+of the active complex. The turnover rate increases with this concentration.
+-/
+
+section MichaelisMenten
+
+open FormalChem.Biochemistry.QSSA (MMParams cQSS cQSS_strictMonoOn)
+open FormalChem.Kinetics.EnzymeInhibition
+  (rate velocity active_complex_eq populations_equilibrium)
+
+private theorem uninhibited_rate_eq (P : MMParams) {s : ℝ} (hs : 0 ≤ s) :
+    rate P s 0 0 = P.k2 * cQSS P s := by
+  unfold rate velocity
+  rw [active_complex_eq P (populations_equilibrium P hs le_rfl le_rfl) hs le_rfl le_rfl]
+  simp [cQSS]
+
+def michaelisMentenWindow (P : MMParams) (slo shi δ : ℝ)
+    (hlo : 0 ≤ slo) (hle : slo ≤ shi) (hδ : 0 ≤ δ) : MonotoneWindow where
+  lo := slo
+  hi := shi
+  lo_le_hi := hle
+  f s := rate P s 0 0
+  monotone := by
+    intro a ha b hb hab
+    have ha' := hlo.trans ha.1
+    have hb' := hlo.trans hb.1
+    change rate P a 0 0 ≤ rate P b 0 0
+    rw [uninhibited_rate_eq P ha', uninhibited_rate_eq P hb']
+    exact mul_le_mul_of_nonneg_left ((cQSS_strictMonoOn P).monotoneOn ha' hb' hab) P.hk2.le
+  delta := δ
+  delta_nonneg := hδ
+  assumptions s := 0 ≤ s
+
+theorem michaelisMenten_forward {P : MMParams} {slo shi δ y s : ℝ}
+    (hlo : 0 ≤ slo) (hle : slo ≤ shi) (hδ : 0 ≤ δ)
+    (hs : s ∈ Icc slo shi) (hdev : DeviationBound δ y (rate P s 0 0)) :
+    rate P slo 0 0 - δ ≤ y ∧ y ≤ rate P shi 0 0 + δ :=
+  (michaelisMentenWindow P slo shi δ hlo hle hδ).forward hs (hlo.trans hs.1) hdev
+
+theorem michaelisMenten_falsification {P : MMParams} {slo shi δ y : ℝ}
+    (hlo : 0 ≤ slo) (hle : slo ≤ shi) (hδ : 0 ≤ δ)
+    (hout : y < rate P slo 0 0 - δ ∨ rate P shi 0 0 + δ < y) :
+    ¬ ∃ s ∈ Icc slo shi, DeviationBound δ y (rate P s 0 0) := by
+  rintro ⟨s, hs, hd⟩
+  exact (michaelisMentenWindow P slo shi δ hlo hle hδ).falsification hout
+    ⟨s, hs, hlo.trans hs.1, hd⟩
+
+end MichaelisMenten
+
+/-! ## Debye–Hückel limiting law for the mean activity coefficient
+
+The decimal logarithm of the mean activity coefficient has slope
+`-A * |zp * zm|` in the square root of ionic strength. The caller specifies
+the upper limit `Imax` of the dilute regime. The window may include zero
+ionic strength, where the limiting law gives a log coefficient of zero.
+-/
+
+section DebyeHuckel
+
+open FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel (limitingLogMean)
+
+def debyeHuckelWindow (A zp zm Ilo Ihi Imax δ : ℝ)
+    (hA : 0 < A) (hp : 0 < zp) (hm : zm < 0)
+    (hlo : 0 ≤ Ilo) (hle : Ilo ≤ Ihi) (hhi : Ihi ≤ Imax) (hδ : 0 ≤ δ) : AntitoneWindow where
+  lo := Ilo
+  hi := Ihi
+  lo_le_hi := hle
+  f := limitingLogMean A zp zm
+  antitone := by
+    suffices h : StrictAntiOn (limitingLogMean A zp zm) (Icc 0 Imax) from
+      h.antitoneOn.mono (Icc_subset_Icc hlo hhi)
+    intro a ha b _ hab
+    have hslope : -A * |zp * zm| < 0 :=
+      mul_neg_of_neg_of_pos (neg_lt_zero.mpr hA) (abs_pos.mpr (mul_ne_zero hp.ne' hm.ne))
+    exact mul_lt_mul_of_neg_left (Real.sqrt_lt_sqrt ha.1 hab) hslope
+  delta := δ
+  delta_nonneg := hδ
+  assumptions I := 0 < A ∧ 0 < zp ∧ zm < 0 ∧ I ∈ Icc 0 Imax
+
+variable {A zp zm Ilo Ihi Imax δ y I : ℝ}
+
+theorem debyeHuckel_forward (hA : 0 < A) (hp : 0 < zp) (hm : zm < 0)
+    (hlo : 0 ≤ Ilo) (hle : Ilo ≤ Ihi) (hhi : Ihi ≤ Imax) (hδ : 0 ≤ δ)
+    (hI : I ∈ Icc Ilo Ihi) (hdev : DeviationBound δ y (limitingLogMean A zp zm I)) :
+    limitingLogMean A zp zm Ihi - δ ≤ y ∧ y ≤ limitingLogMean A zp zm Ilo + δ :=
+  (debyeHuckelWindow A zp zm Ilo Ihi Imax δ hA hp hm hlo hle hhi hδ).forward hI
+    ⟨hA, hp, hm, hlo.trans hI.1, hI.2.trans hhi⟩ hdev
+
+theorem debyeHuckel_falsification (hA : 0 < A) (hp : 0 < zp) (hm : zm < 0)
+    (hlo : 0 ≤ Ilo) (hle : Ilo ≤ Ihi) (hhi : Ihi ≤ Imax) (hδ : 0 ≤ δ)
+    (hout : y < limitingLogMean A zp zm Ihi - δ ∨ limitingLogMean A zp zm Ilo + δ < y) :
+    ¬ ∃ I ∈ Icc Ilo Ihi, DeviationBound δ y (limitingLogMean A zp zm I) := by
+  rintro ⟨I, hI, hd⟩
+  exact (debyeHuckelWindow A zp zm Ilo Ihi Imax δ hA hp hm hlo hle hhi hδ).falsification hout
+    ⟨I, hI, ⟨hA, hp, hm, hlo.trans hI.1, hI.2.trans hhi⟩, hd⟩
+
+end DebyeHuckel
+
+/-! ## BET coverage on a low-pressure interval
+
+The chosen relative pressures lie strictly between zero and saturation.
+Coverage is measured in monolayer units and can exceed one.
+-/
+
+section BET
+
+open FormalChem.SurfaceAndCatalysis
+
+def betPressureWindow (c xlo xhi δ : ℝ)
+    (hc : 0 < c) (hlo : 0 < xlo) (hle : xlo ≤ xhi) (hhi : xhi < 1) (hδ : 0 ≤ δ) :
+    MonotoneWindow where
+  lo := xlo
+  hi := xhi
+  lo_le_hi := hle
+  f := BETIsotherm.coverage c
+  monotone := (BETIsotherm.coverage_strictMonoOn hc).monotoneOn.mono
+    (fun _ hx => ⟨hlo.trans_le hx.1, hx.2.trans_lt hhi⟩)
+  delta := δ
+  delta_nonneg := hδ
+  assumptions x := 0 < c ∧ x ∈ Ioo 0 1
+
+theorem bet_forward {c xlo xhi δ y x : ℝ}
+    (hc : 0 < c) (hlo : 0 < xlo) (hle : xlo ≤ xhi) (hhi : xhi < 1) (hδ : 0 ≤ δ)
+    (hx : x ∈ Icc xlo xhi) (hdev : DeviationBound δ y (BETIsotherm.coverage c x)) :
+    BETIsotherm.coverage c xlo - δ ≤ y ∧ y ≤ BETIsotherm.coverage c xhi + δ :=
+  (betPressureWindow c xlo xhi δ hc hlo hle hhi hδ).forward hx
+    ⟨hc, hlo.trans_le hx.1, hx.2.trans_lt hhi⟩ hdev
+
+theorem bet_falsification {c xlo xhi δ y : ℝ}
+    (hc : 0 < c) (hlo : 0 < xlo) (hle : xlo ≤ xhi) (hhi : xhi < 1) (hδ : 0 ≤ δ)
+    (hout : y < BETIsotherm.coverage c xlo - δ ∨ BETIsotherm.coverage c xhi + δ < y) :
+    ¬ ∃ x ∈ Icc xlo xhi, DeviationBound δ y (BETIsotherm.coverage c x) := by
+  rintro ⟨x, hx, hd⟩
+  exact (betPressureWindow c xlo xhi δ hc hlo hle hhi hδ).falsification hout
+    ⟨x, hx, ⟨hc, hlo.trans_le hx.1, hx.2.trans_lt hhi⟩, hd⟩
+
+end BET
 
 end
 end FormalChem.Composition.ExperimentalFalsification
