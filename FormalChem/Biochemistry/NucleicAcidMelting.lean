@@ -17,9 +17,32 @@ Reference: J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95 (1998), 1460-1465.
 
 - The gas constant `R` is positive. Standard association enthalpy `H` is negative (J·mol⁻¹). Standard association entropy `S` and `R` use J·mol⁻¹·K⁻¹. The positive total strand concentration `C` is relative to `c° = 1 mol·L⁻¹`, and the statistical divisor `a` is 1 or 4.
 - **Physical idealizations**: Models two-state bimolecular hybridization of perfectly matched duplexes and unstructured single strands (`selfComplementary_mass_action` for `a = 1`, `nonSelfComplementary_mass_action` for equimolar complementary strands `a = 4`) with unit activity coefficients, temperature-independent `H` and `S` (`ΔCp = 0` in `association`, `log_association`), and linear Beer–Lambert UV additivity (`absorbance_linear_melted`), excluding hairpins, mismatches, frayed intermediates, non-equimolar mixtures, and heat-capacity changes; monovalent salt dependence enters solely via `saltEntropy`, and sequence thermodynamics is modeled by additive dinucleotide steps (`nearestNeighbourTotal`).
-- **Validity regime**: Governed by the dimensionless equilibrium drive `q = 2 * (C / a) * association H S R T > 0` (`drive`, `duplexFraction`) on the positive-melting-temperature concentration window `{C | 0 < C ∧ S + R * Real.log (C / a) < 0}` (equivalently `C / a < exp (-S / R)` with `H < 0`, ensuring `0 < meltingTemperature` and strict increase with `C` in `meltingTemperature_strictMono_concentration`, and analogously for salt activity `I` in `meltingTemperature_strictMono_salt`); the quartile transition from `f = 3/4` to `f = 1/4` has drive ratio `27` and dimensionless reciprocal-temperature width `(1 / cold - 1 / hot) * (-H / R) = Real.log 27` (`transitionWidth_quartiles`).
-- **Failure modes**: Having `S + R * Real.log (C / a) ≥ 0` makes `meltingTemperature ≤ 0` (collapsing to `0` at zero denominator by division-by-zero totalization), breaking `0 < meltingTemperature` and the half-hybridization midpoint and leaving the domain of `meltingTemperature_strictMono_concentration`; `H ≥ 0` breaks `duplexFraction_strictAnti_temperature`, `meltingTemperature_strictMono_concentration`, `meltingTemperature_strictMono_salt` and `transitionWidth_quartiles` (with `H = 0` also breaking `halfHybridised_iff_reciprocal_temperature`); non-positive `R`, `C`, or `a` removes the positivity hypotheses of `duplexFraction_strictAnti_temperature`, `meltingTemperature_strictMono_concentration` and `transitionWidth_quartiles` (whereas `meltingTemperature_strictMono_salt` requires `H < 0`, `0 < coefficient`, and the activity domain `{I | 0 < I ∧ saltEntropy S coefficient I + R * Real.log (C / a) < 0}` without independent positivity hypotheses on `R`, `C`, or `a`; and `a ∉ {1, 4}` breaks the correspondence with the two mass-action laws); and dropping `f ≤ 1` breaks the `↔` in `mass_action_iff_duplexFraction` via the unphysical root `f > 1`.
-- **Regime-independent results**: `nearestNeighbour_gibbs_additive` holds unconditionally for all `H₀`, `S₀`, `T`, and step tables; `selfComplementary_mass_action`, `nonSelfComplementary_mass_action`, and `absorbance_linear_melted` depend only on `0 < C` and algebraic conservation/additivity equalities; `mass_action_iff_duplexFraction` (for `0 < q`, `f ≤ 1`) and `duplexFraction_sigmoid` (for `0 < q`) are purely algebraic properties of the quadratic equilibrium equation; `log_association` holds for any `R ≠ 0`, `T ≠ 0`, and arbitrary real `H`, `S`; and `reciprocalMelting_log_slope` holds for any `0 < a` and arbitrary real `H`, `S`, `R`, `x`.
+- **Validity regime**: For positive temperature `T`, the dimensionless drive
+  `q = 2 * (C / a) * association H S R T` is positive. For `H < 0`, a finite
+  positive melting temperature requires `S + R * Real.log (C / a) < 0`,
+  equivalently `C / a < Real.exp (-S / R)`. On this branch the melting
+  temperature increases with concentration and, for a positive salt
+  coefficient, with positive salt activity after the entropy correction.
+  With `C = a * Real.exp x`, the branch condition is `S + R * x < 0` and
+  the slope of reciprocal melting temperature with respect to `x` is `R / H`.
+  The quartile transition from `f = 3/4` to `f = 1/4` has drive ratio `27`
+  and reciprocal-temperature width `R * Real.log 27 / (-H)`.
+- **Failure modes**: For exothermic association a zero denominator admits
+  no finite midpoint, and a positive denominator gives a negative formal
+  temperature. Neither case describes melting on the positive Kelvin axis.
+  At `H = 0` the drive is independent of temperature. For `H > 0` the
+  temperature dependence reverses. Non-positive concentrations, activities,
+  statistical divisors and gas constants are outside the physical model.
+  Only `a = 1` and `a = 4` correspond to the two mass-action laws derived here.
+  Dropping `f ≤ 1` admits an additional unphysical quadratic root above one.
+- **Regime-independent results**: `nearestNeighbour_gibbs_additive` is
+  algebraic. The mass-action reductions and the optical mixing law require
+  positive concentration and the stated balance or additivity assumptions.
+  Recovery of the melted fraction also requires positive optical contrast.
+  The quadratic root and sigmoid identities require `q > 0`, with `f ≤ 1`
+  for uniqueness. At positive `R` and `T`, `log_association` allows arbitrary
+  `H` and `S`. The reciprocal-temperature midpoint criterion requires only
+  `H ≠ 0` in addition to positive `R`, `T`, `C` and `a`.
 -/
 
 namespace FormalChem.Biochemistry.NucleicAcidMelting
@@ -38,7 +61,9 @@ def drive (H S R C a T : ℝ) : ℝ := 2 * (C / a) * association H S R T
 def duplexFraction (q : ℝ) : ℝ :=
   (Real.sqrt (1 + 4 * q) - 1) / (Real.sqrt (1 + 4 * q) + 1)
 
-/-- Explicit positive-temperature branch when the denominator has the sign of H. -/
+/-- Melting temperature for exothermic association on the branch
+`H < 0`, `S + R * Real.log (C / a) < 0`, with positive `R`, `C` and `a`.
+The quotient has no physical interpretation at a zero denominator. -/
 def meltingTemperature (H S R C a : ℝ) : ℝ := H / (S + R * Real.log (C / a))
 
 /-- Mass action for two identical free strands and strand conservation. -/
@@ -98,8 +123,8 @@ theorem duplexFraction_sigmoid {q : ℝ} (hq : 0 < q) :
     ring
   exact ⟨he, he ▸ Real.sigmoid_pos _, he ▸ Real.sigmoid_lt_one _⟩
 
-/-- The van 't Hoff relation from the Gibbs energy in the association convention. -/
-theorem log_association {H S R T : ℝ} (hR : R ≠ 0) (hT : T ≠ 0) :
+/-- The van 't Hoff relation for positive gas constant and absolute temperature. -/
+theorem log_association {H S R T : ℝ} (hR : 0 < R) (hT : 0 < T) :
     Real.log (association H S R T) = S / R - (H / R) * (1 / T) := by
   rw [association, Real.log_exp]
   field_simp
@@ -111,7 +136,7 @@ theorem duplexFraction_strictAnti_temperature {H S R C a : ℝ} (hH : H < 0)
     StrictAntiOn (fun T => duplexFraction (drive H S R C a T)) (Set.Ioi 0) := by
   intro x hx y hy hxy
   have hlog : Real.log (association H S R y) < Real.log (association H S R x) := by
-    rw [log_association hR.ne' hy.ne', log_association hR.ne' hx.ne']
+    rw [log_association hR hy, log_association hR hx]
     linarith only [mul_lt_mul_of_neg_left (one_div_lt_one_div_of_lt hx hxy) (div_neg_of_neg_of_pos hH hR)]
   have hk := (Real.log_lt_log_iff (Real.exp_pos _) (Real.exp_pos _)).mp hlog
   have hq := mul_lt_mul_of_pos_left hk (show 0 < 2 * (C / a) by positivity)
@@ -139,7 +164,7 @@ theorem halfHybridised_iff_reciprocal_temperature {H S R C a T : ℝ}
   have hc := div_pos hC ha
   have hq : 0 < drive H S R C a T := by unfold drive association; positivity
   rw [eq_comm (a := duplexFraction _), ← mass_action_iff_duplexFraction hq (by norm_num)]
-  have hlog := log_association (H := H) (S := S) hR.ne' hT.ne'
+  have hlog := log_association (H := H) (S := S) hR hT
   have hprod := Real.log_mul hc.ne' (Real.exp_pos (-(H - T * S) / (R * T))).ne'
   change Real.log (C / a * association H S R T) = _ at hprod
   change _ = Real.log (C / a) + Real.log (association H S R T) at hprod
@@ -160,7 +185,8 @@ theorem halfHybridised_iff_reciprocal_temperature {H S R C a T : ℝ}
     rw [Real.exp_log (show 0 < C / a * association H S R T from mul_pos hc (Real.exp_pos _)), Real.exp_zero] at he
     linarith
 
-/-- Half of the strands are duplexed at this temperature for identical strands. -/
+/-- For identical strands, half hybridisation at positive temperature implies
+the midpoint law with divisor one and forces a nonzero denominator. -/
 theorem selfComplementary_melting {H S R C T u d : ℝ} (hH : H < 0)
     (hR : 0 < R) (hC : 0 < C) (hT : 0 < T) (hm : u + 2*d = C)
     (hf : 2*d = C * (1/2)) (hk : d = association H S R T * u^2) :
@@ -179,7 +205,9 @@ theorem selfComplementary_melting {H S R C T u d : ℝ} (hH : H < 0)
     intro hz; apply hH.ne; linear_combination hi + T * hz)).2
   linear_combination -hi
 
-/-- For equal amounts of distinct strands the logarithm instead contains C/4. -/
+/-- For equimolar complementary strands, half hybridisation at positive
+temperature implies the midpoint law with divisor four and forces a nonzero
+denominator. -/
 theorem nonSelfComplementary_melting {H S R C T u v d : ℝ} (hH : H < 0)
     (hR : 0 < R) (hC : 0 < C) (hT : 0 < T) (hu : u+d = C/2) (hv : v+d = C/2)
     (hf : 2*d = C * (1/2)) (hk : d = association H S R T * u*v) :
@@ -195,15 +223,20 @@ theorem nonSelfComplementary_melting {H S R C T u v d : ℝ} (hH : H < 0)
     intro hz; apply hH.ne; linear_combination hi + T * hz)).2
   linear_combination -hi
 
-/-- The slope of reciprocal melting temperature against log concentration. -/
-theorem reciprocalMelting_log_slope {H S R a : ℝ} (ha : 0 < a) (x : ℝ) :
+/-- At log concentration `x = log (C / a)` on the positive-temperature
+branch, the reciprocal melting temperature has slope `R / H`. -/
+theorem reciprocalMelting_log_slope {H S R a : ℝ} (hH : H < 0)
+    (_hR : 0 < R) (ha : 0 < a) (x : ℝ) (hx : S + R * x < 0) :
     HasDerivAt (fun z => 1 / meltingTemperature H S R (a * Real.exp z) a) (R/H) x := by
-  have he (z : ℝ) : 1 / meltingTemperature H S R (a * Real.exp z) a =
-      S/H + z * (R/H) := by
-    simp [meltingTemperature, mul_div_cancel_left₀ _ ha.ne', Real.log_exp, div_eq_mul_inv,
-      add_mul, mul_assoc, mul_left_comm, mul_comm]
-  simp_rw [he]
-  simpa using ((hasDerivAt_id x).mul_const (R/H)).const_add (S/H)
+  have hd : HasDerivAt (fun z : ℝ => (S + R * z) / H) (R / H) x := by
+    simpa using (((hasDerivAt_id x).const_mul R).const_add S).div_const H
+  apply hd.congr_of_eventuallyEq
+  have hcont : ContinuousAt (fun z : ℝ => S + R * z) x := by fun_prop
+  filter_upwards [hcont.eventually_lt_const hx] with z hz
+  change S + R * z < 0 at hz
+  rw [meltingTemperature, mul_div_cancel_left₀ _ ha.ne', Real.log_exp]
+  apply (div_eq_iff (div_ne_zero hH.ne hz.ne)).mpr
+  field_simp [hH.ne, hz.ne]
 
 /-- Increasing total strand concentration stabilizes either type of duplex. -/
 theorem meltingTemperature_strictMono_concentration {H S R a : ℝ}
@@ -218,12 +251,16 @@ theorem meltingTemperature_strictMono_concentration {H S R a : ℝ}
   exact add_lt_add_right (mul_lt_mul_of_pos_left
     (Real.log_lt_log (div_pos hx.1 ha) (div_lt_div_of_pos_right hxy ha)) hR) _
 
-/-- Logarithmic monovalent counterion correction to the association entropy.
+/-- Logarithmic correction to the association entropy for positive monovalent
+counterion activity.
 The coefficient can include the number of nearest-neighbour steps. -/
 def saltEntropy (S coefficient activity : ℝ) : ℝ := S + coefficient * Real.log activity
 
+/-- With positive gas constant, concentration and statistical divisor, a
+positive salt coefficient raises the melting temperature as salt activity
+increases within the positive-temperature branch. -/
 theorem meltingTemperature_strictMono_salt {H S R C a coefficient : ℝ}
-    (hH : H < 0) (hk : 0 < coefficient) :
+    (hH : H < 0) (_hR : 0 < R) (_hC : 0 < C) (_ha : 0 < a) (hk : 0 < coefficient) :
     StrictMonoOn (fun I => meltingTemperature H (saltEntropy S coefficient I) R C a)
       {I | 0 < I ∧ saltEntropy S coefficient I + R * Real.log (C/a) < 0} := by
   intro x hx y hy hxy
@@ -257,17 +294,17 @@ theorem transitionWidth_quartiles {H S R C a cold hot : ℝ} (hH : H < 0)
     (hhot : duplexFraction (drive H S R C a hot) = 1/4) :
     1/cold - 1/hot = R * Real.log 27 / (-H) ∧
       hot - cold = cold * hot * (R * Real.log 27 / (-H)) := by
-  have hq (t : ℝ) : 0 < drive H S R C a t := by unfold drive association; positivity
-  have h1 := (mass_action_iff_duplexFraction (hq cold) (by norm_num : (3:ℝ)/4 ≤ 1)).mpr hcold.symm
-  have h2 := (mass_action_iff_duplexFraction (hq hot) (by norm_num : (1:ℝ)/4 ≤ 1)).mpr hhot.symm
+  have hq (t : ℝ) (_ht : 0 < t) : 0 < drive H S R C a t := by unfold drive association; positivity
+  have h1 := (mass_action_iff_duplexFraction (hq cold hc) (by norm_num : (3:ℝ)/4 ≤ 1)).mpr hcold.symm
+  have h2 := (mass_action_iff_duplexFraction (hq hot hh) (by norm_num : (1:ℝ)/4 ≤ 1)).mpr hhot.symm
   have he : association H S R cold = 27 * association H S R hot := by
     apply mul_left_cancel₀ (show 2 * (C/a) ≠ 0 by positivity)
     unfold drive at h1 h2
     linear_combination -16 * h1 + 48 * h2
   have hk : 0 < association H S R hot := Real.exp_pos _
   have hl := congrArg Real.log he
-  rw [Real.log_mul (by norm_num) hk.ne', log_association hR.ne' hc.ne',
-    log_association hR.ne' hh.ne'] at hl
+  rw [Real.log_mul (by norm_num) hk.ne', log_association hR hc,
+    log_association hR hh] at hl
   have hw : 1/cold - 1/hot = R * Real.log 27 / (-H) := by
     field_simp [hc.ne', hh.ne', hR.ne', hH.ne] at hl ⊢
     linear_combination -hl
