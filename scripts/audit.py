@@ -109,7 +109,7 @@ def worktree_matches(repo, rev, path):
 
 
 def unchanged(repo, path, start, end, *, worktree=True):
-    if path in changed(repo, start, end) or path not in tree_blobs(repo, end):
+    if path in changed(repo, start, end):
         raise Stale(f"stale watched file: {path}")
     if worktree and not worktree_matches(repo, end, path):
         raise Stale(f"stale watched file: {path}")

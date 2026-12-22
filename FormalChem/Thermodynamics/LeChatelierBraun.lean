@@ -228,7 +228,7 @@ theorem heatCapacity_schur (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x)
     (hT : 0 < x.1) (hV : 0 < x.2) (hκ : 0 < isothermalCompressibility F v x) :
     cp F v x / x.1 - (x.2 * expansion F v x) ^ 2 / (x.2 * isothermalCompressibility F v x) =
       cv F x / x.1 := by
-  have hm := mayer_identity hF c hV.ne'
+  have hm := mayer_identity hF c hV
   field_simp [hT.ne', hV.ne', hκ.ne'] at hm ⊢
   linear_combination hm
 
@@ -250,8 +250,8 @@ theorem compressibility_schur (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v 
     x.2 * isothermalCompressibility F v x - (x.2 * expansion F v x) ^ 2 / (cp F v x / x.1) =
       x.2 * adiabaticCompressibility F v t x := by
   have hCp := hCv.trans_le (cv_le_cp hF c hT hV hκ)
-  have hm := mayer_identity hF c hV.ne'
-  have hr := cp_mul_adiabaticCompressibility hF c ht h₀ hs
+  have hm := mayer_identity hF c hV
+  have hr := cp_mul_adiabaticCompressibility hF c ht h₀ hs hV
   field_simp [hκ.ne'] at hm
   field_simp [hT.ne', hCp.ne']
   linear_combination hm - hr
@@ -262,7 +262,7 @@ theorem compressibility_difference_nonneg (hF : ContDiffAt ℝ 2 F x) (c : Volum
     (hs : (fun p => entropy F (fromTP v (t p, p))) =ᶠ[𝓝 (pressure F x)] fun _ => entropy F x) :
     0 ≤ isothermalCompressibility F v x - adiabaticCompressibility F v t x := by
   have hCp := hCv.trans_le (cv_le_cp hF c hT hV hκ)
-  have hr := cp_mul_adiabaticCompressibility hF c ht h₀ hs
+  have hr := cp_mul_adiabaticCompressibility hF c ht h₀ hs hV
   have hKs := pos_of_mul_pos_right (hr.symm ▸ mul_pos hCv hκ) hCp.le
   have he := compressibility_schur hF c hT hV hCv hκ ht h₀ hs
   have h := two_coordinate_bounds (responseMatrix_posDef_iff.mpr

@@ -6,7 +6,7 @@
 **Generated coverage** — active `proved` entries in [`formalization.yaml`](../formalization.yaml) compared with the latest `catalog_entry` records in this registry:
 
 - Active `proved` entries audited: **362 / 362** (100.0%)
-- Latest active audit records: **362** (`verified_faithful`: **138**, `verified_with_caveats`: **224**, `needs_revision`: **0**)
+- Latest active audit records: **362** (`verified_faithful`: **141**, `verified_with_caveats`: **221**, `needs_revision`: **0**)
 - Audited declarations: **7,328 / 7,328** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
@@ -19089,4 +19089,312 @@ audited_declarations:
 - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
 - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
 - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified
+```
+
+## chemlib v0.20.0 Dependency Migration & Re-Audit Records
+
+### `SA-MIGRATION-DEPS-v1`
+
+```yaml
+record_id: SA-MIGRATION-DEPS-v1
+audit_kind: migration
+migration_type: deps
+source_commit: 95bf6c75b5739d8270a806745f581bcfc73dd063
+migration_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.19.0
+upstream_from_commit: edecf69b5b6e9dc0d804b58326deafbba0a2fb1d
+upstream_to_rev: v0.20.0
+upstream_to_commit: ac0b7dfe4d2999a52b1e61a8a7b8864f07271563
+toolchain_before: leanprover/lean4:v4.36.0
+toolchain_after: leanprover/lean4:v4.36.0
+toolchain_before_sha256: 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a
+toolchain_after_sha256: 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a
+manifest_before_sha256: 1b9d7f06539c45adc5a2ab62cd9727db43625c8635bb7e24b3f6ce5693fafb0a
+manifest_after_sha256: f0dfc0fd04b41d95077bb66c34b1df2531faf6c0a3f50669c222562ca22cb3b5
+catalog_pin_before: v0.19.0
+catalog_pin_after: v0.20.0
+formalization_before_sha256: 5c44394d58975904a411f49d6e7f0e4e1f95145dbf095779f3ea51387d2596c0
+formalization_after_sha256: 3189e48bd9ab8e289d6d7c1d951840ed593f256f057de63d905e2362091cf32b
+statement_fingerprints_before_sha256: 1b449aeb57c57a7671d2a2a6831e4b19bee48dcbda60f28c10552344dbbe682c
+statement_fingerprints_after_sha256: 9de842c304dba2d26eef9456f5eab00497b10bce242e328c309115d8d27cf3ef
+changed_fingerprint_declarations:
+- FormalChem.ComputationalChemistry.ConformationalAveraging.average_bounds
+- FormalChem.ComputationalChemistry.ConformationalAveraging.average_const
+- FormalChem.ComputationalChemistry.ConformationalAveraging.average_shift
+- FormalChem.ComputationalChemistry.ConformationalAveraging.partition_ge_lowest
+- FormalChem.ComputationalChemistry.ConformationalAveraging.partition_pos
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weight_pos
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weight_ratio
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weights_sum_one
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig_forward_reverse
+changed_local_files:
+  FormalChem/ComputationalChemistry/ConformationalAveraging.lean:
+    before_sha256: 87f670f05ca92368a51fdaa778546b45bad87d73480478be949f2ac2b37bcf69
+    after_sha256: 0f89a6109aea8bb09a9975d26dc6ddb0ce085e41481d12612f5e402f516c3bd7
+  FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean:
+    before_sha256: 4ba44732040d2dfde65278151402ea8f9454cb92bb2c5b8d10bf0a04cdb9ef3a
+    after_sha256: 2e5a9c08b1c606f4799a16b6bf08dc9114624f5f276e0d3a25c3bdb177f2b7a2
+  FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean:
+    before_sha256: ad884c2cb778180793ea5bd4045132132610dfa86770f33bf53e0aca16b4b0c7
+    after_sha256: dd775847978bb45a5e836ca5aace4f2d42ba9e71e04db7f796f3e9f052cf9520
+  FormalChem/Thermodynamics/LeChatelierBraun.lean:
+    before_sha256: 515093211a206c2e7d73fa34298383a1dbadf9612578104f644e4ae992a4742c
+    after_sha256: 0950e7f712c02613b2d13a04b2b03933d3aa61777060c3c356ce3381e098c28e
+changed_watched_upstream_files:
+  Chemlib/Electrochemistry/LimitingCurrent.lean:
+    before_sha256: 093f34929d47663723e4f01e3c8bf29e495aae3f5c35abf102e1ffdb7328392d
+    after_sha256: 7ea2f2b71e5ab297e3f069915c6606f7ede244429a9484ee3a1195aad22d1a31
+  Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean:
+    before_sha256: d73f69aba965c6a5309593c942916230e25f492c0fd89cca448da42e4e16f526
+    after_sha256: 2111553bac090ca0ad291504b8879d3d945fcf5d8da566d9f59fc66db5f3a771
+  Chemlib/Foundations/DimensionalLawsExt.lean:
+    before_sha256: null
+    after_sha256: e5ca982ba88c45e49ddf09749452b64013bc881e587c4e83ca380f19da566bad
+  Chemlib/Kinetics/ActivatedRateClass.lean:
+    before_sha256: null
+    after_sha256: b31dfd388d4909434a5cd68863afe425d889cb8e8486d15d929a40526fe70dcc
+  Chemlib/Meta/Automation.lean:
+    before_sha256: dc040a47eff27cee3a896b4720703877dbb3937f29169d8e03fc91b2dfdaf069
+    after_sha256: f47cd25a4e0c4c215c7134345ec71c3836d1ad54f4e926a257bb069910d7df8a
+  Chemlib/Meta/FunProp.lean:
+    before_sha256: null
+    after_sha256: 29b3471af0832f875f0b02b72a641dfab428cb8732254539a750b74257863049
+  Chemlib/Meta/PositivityExt.lean:
+    before_sha256: null
+    after_sha256: 903d0db5cd09a7d23c4756074f33792a3026ec326cd50aadc5a6ac1522df6c2d
+  Chemlib/StatisticalMechanics/CanonicalSystem.lean:
+    before_sha256: null
+    after_sha256: bf3cecec768e7fc8e9dd62154dd563e70e4192c067084af7959f0599e55c71de
+  Chemlib/StatisticalMechanics/FinsetEnsemble.lean:
+    before_sha256: ac0c21235158d5417b6c46e243008a51092e35237a5d3f6eb4c4a89266228712
+    after_sha256: e487fc61445ceb54519ff2db37473831538da29934071bb3927a4a8174041d8a
+  Chemlib/Thermodynamics/HeatCapacityRelations.lean:
+    before_sha256: a2555d37d9792ffa5c70676efc24e473836ece39823cb4f30d059039e79c62fa
+    after_sha256: b698aa6102cb8b9f4102db0e363f1dc59139da6817d6850a64a4ac1fb6eaee8c
+  Chemlib/Thermodynamics/VanDerWaals.lean:
+    before_sha256: fc02fec0aacddf3a2710dd6fb487e21222b6381f7ac006361ea813c7ea706d20
+    after_sha256: 976eac5695223b7f35b514c5184aa0d53687547cc65b88f73a3157adc8a392e4
+upstream_audit_sha256: 83415a0b55db2f706af30c988d3b296b83355f3fe6ed241fa3f36218e32d9ca1
+upstream_catalog_sha256: d687491af37011d66443f102cc406cfd393c50e4487a1f914b28f716a68090e7
+```
+
+### `SA-M4-W2-ConformationalAveraging-v5`
+
+```yaml
+record_id: SA-M4-W2-ConformationalAveraging-v5
+entry_id: M4-W2-ConformationalAveraging
+audit_kind: catalog_entry
+module: FormalChem/ComputationalChemistry/ConformationalAveraging.lean
+audited_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.20.0
+derived_status: fresh
+supersedes: SA-M4-W2-ConformationalAveraging-v4
+auditors:
+  claude_opus_5_5: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+audited_declarations:
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weight_pos
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weight_ratio
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weights_sum_one
+- FormalChem.ComputationalChemistry.ConformationalAveraging.average_bounds
+- FormalChem.ComputationalChemistry.ConformationalAveraging.average_const
+- FormalChem.ComputationalChemistry.ConformationalAveraging.partition_pos
+- FormalChem.ComputationalChemistry.ConformationalAveraging.partition_ge_lowest
+- FormalChem.ComputationalChemistry.ConformationalAveraging.freeEnergy_le_energy
+- FormalChem.ComputationalChemistry.ConformationalAveraging.freeEnergy_ge_min
+- FormalChem.ComputationalChemistry.ConformationalAveraging.freeEnergy_shift
+- FormalChem.ComputationalChemistry.ConformationalAveraging.partition_shift
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weight_le_of_energy_le
+- FormalChem.ComputationalChemistry.ConformationalAveraging.partition_antitone
+- FormalChem.ComputationalChemistry.ConformationalAveraging.gap_decay
+- FormalChem.ComputationalChemistry.ConformationalAveraging.average_highEnergy_contribution
+- FormalChem.ComputationalChemistry.ConformationalAveraging.weight_lt_one_of_pos
+- FormalChem.ComputationalChemistry.ConformationalAveraging.partition_le_card_mul
+- FormalChem.ComputationalChemistry.ConformationalAveraging.average_shift
+audited_declarations_count: 18
+watched_files:
+- Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/ComputationalChemistry/ConformationalAveraging.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W23-FreeEnergyPerturbation-v4`
+
+```yaml
+record_id: SA-M5-W23-FreeEnergyPerturbation-v4
+entry_id: M5-W23-FreeEnergyPerturbation
+audit_kind: catalog_entry
+module: FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean
+audited_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.20.0
+derived_status: fresh
+supersedes: SA-M5-W23-FreeEnergyPerturbation-v3
+auditors:
+  claude_opus_5_5: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+audited_declarations:
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.partition_pos
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.weight_sum
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.weight_on_shell
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig_forward_reverse
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.constant_shift
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zero_shift
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.gibbs_bogoliubov
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.variance_nonneg
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy_path_hasDerivAt
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration_eq_zwanzig
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_second
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.cumulants_at_zero
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_concave
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.linear_thermodynamic_integration
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.second_order_cumulant
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.two_state_truncation_strict
+audited_declarations_count: 19
+watched_files:
+- Chemlib/StatisticalMechanics/FinsetEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W27-LeChatelierBraun-v4`
+
+```yaml
+record_id: SA-M5-W27-LeChatelierBraun-v4
+entry_id: M5-W27-LeChatelierBraun
+audit_kind: catalog_entry
+module: FormalChem/Thermodynamics/LeChatelierBraun.lean
+audited_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.20.0
+derived_status: fresh
+supersedes: SA-M5-W27-LeChatelierBraun-v3
+auditors:
+  claude_opus_5_5: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+audited_declarations:
+- FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_posDef
+- FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_posSemidef
+- FormalChem.Thermodynamics.LeChatelierBraun.semidefinite_response
+- FormalChem.Thermodynamics.LeChatelierBraun.extensive_response
+- FormalChem.Thermodynamics.LeChatelierBraun.potential_response
+- FormalChem.Thermodynamics.LeChatelierBraun.single_force_response
+- FormalChem.Thermodynamics.LeChatelierBraun.response_work_pos
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_force
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds
+- FormalChem.Thermodynamics.LeChatelierBraun.stiffness_drop_pos_iff
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_stiffness_lt
+- FormalChem.Thermodynamics.LeChatelierBraun.stiffness_drop_posDef
+- FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_block
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_susceptibility_bounds
+- FormalChem.Thermodynamics.LeChatelierBraun.responseMatrix_posDef_iff
+- FormalChem.Thermodynamics.LeChatelierBraun.two_coordinate_bounds
+- FormalChem.Thermodynamics.LeChatelierBraun.heatCapacity_schur
+- FormalChem.Thermodynamics.LeChatelierBraun.heatCapacity_difference_nonneg
+- FormalChem.Thermodynamics.LeChatelierBraun.compressibility_schur
+- FormalChem.Thermodynamics.LeChatelierBraun.compressibility_difference_nonneg
+audited_declarations_count: 20
+watched_files:
+- Chemlib/Thermodynamics/HeatCapacityRelations.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Thermodynamics/LeChatelierBraun.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W37-GruneisenExpansion-v4`
+
+```yaml
+record_id: SA-M5-W37-GruneisenExpansion-v4
+entry_id: M5-W37-GruneisenExpansion
+audit_kind: catalog_entry
+module: FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean
+audited_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.20.0
+derived_status: fresh
+supersedes: SA-M5-W37-GruneisenExpansion-v3
+auditors:
+  claude_opus_5_5: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 8ac12b71801916db7afeeeb6b576c15f8db8960f
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.gruneisen_log_derivative
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.internalEnergy_eq
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.mie_gruneisen
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.thermalPressure_hasDerivAt
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.isobar_expansion
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.cyclic_derivative_product
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.isotropic_expansion
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.linear_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.isotropic_linear_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.harmonic_zero
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_ne_zero_iff
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.inverse_volume_example
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_proportional
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_strictMono
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_difference
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_ratio
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_example
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_internalEnergy
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_heatCapacity
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_pressure_derivative
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_isotropic_expansion
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_cubic_law
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_dulongPetit
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_volumetric_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_difference
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_ratio
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.quadratic_helmholtz_example
+audited_declarations_count: 28
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- Chemlib/Thermodynamics/HeatCapacityRelations.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean
+- FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean
+- FormalChem/StatisticalMechanics/DebyeModel.lean
+- FormalChem/StatisticalMechanics/EinsteinSolid.lean
+- lake-manifest.json
+- lean-toolchain
 ```
