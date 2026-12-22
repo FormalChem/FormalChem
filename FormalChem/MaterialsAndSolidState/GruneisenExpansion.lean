@@ -410,9 +410,10 @@ private theorem pressure_differentiable (hF : ContDiffAt ℝ 2 F x) :
   (((ContinuousLinearMap.apply ℝ ℝ (0, 1)).differentiableAt).comp x
     (hF.fderiv_right (m := 1) (by decide)).differentiableAt_one).neg
 
-private theorem total_compressibility (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x) :
+private theorem total_compressibility (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x)
+    (hV : 0 < x.2) :
     Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility F v x = 1 / B := by
-  rw [Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope hF c,
+  rw [Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope hF c hV,
     secondPartial_eq_deriv _ _ (pressure_differentiable hF), bulkModulus]
   ring
 
@@ -483,7 +484,8 @@ theorem helmholtz_capacity_difference (hF : ContDiffAt ℝ 2 F x) (c : VolumeBra
   have ha := helmholtz_volumetric_formula hF c hT hV hB hθ hU hd hg
   rw [ha]
   apply capacity_difference hB hV
-  rw [Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity hF c hV.ne', total_compressibility hF c, ha, div_div_eq_mul_div, div_one]
+  rw [Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity hF c hV,
+    total_compressibility hF c hV, ha, div_div_eq_mul_div, div_one]
   ring
 
 /-- In a stable state the derivative-defined heat capacity ratio is at least one. -/
@@ -496,7 +498,7 @@ theorem helmholtz_capacity_ratio (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F
   · apply (div_eq_iff hC.ne').2
     linarith only [helmholtz_capacity_difference hF c hT hV hB hθ hU hd hg]
   · exact Chemlib.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio hF c hT hV hC
-      (total_compressibility hF c ▸ one_div_pos.mpr hB)
+      (total_compressibility hF c hV ▸ one_div_pos.mpr hB)
 
 end Helmholtz
 

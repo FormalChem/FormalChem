@@ -46,13 +46,13 @@ abbrev freeEnergy (E : ι → ℝ) (kT : ℝ) : ℝ :=
   FinsetEnsemble.fintypeFreeEnergy E kT
 
 omit [Fintype ι] in
-theorem weight_pos (E : ι → ℝ) (kT : ℝ) (i : ι) : 0 < weight E kT i :=
-  FinsetEnsemble.boltzmannWeight_pos E kT i
+theorem weight_pos (E : ι → ℝ) (kT : ℝ) (i : ι) (hkT : 0 < kT) : 0 < weight E kT i :=
+  FinsetEnsemble.boltzmannWeight_pos E kT i hkT
 
 omit [Fintype ι] in
-theorem weight_ratio {E : ι → ℝ} {kT : ℝ} (i j : ι) :
+theorem weight_ratio {E : ι → ℝ} {kT : ℝ} (i j : ι) (hkT : 0 < kT) :
     weight E kT i / weight E kT j = Real.exp (-(E i - E j) / kT) :=
-  FinsetEnsemble.boltzmannWeight_ratio i j
+  FinsetEnsemble.boltzmannWeight_ratio i j hkT
 
 omit [Fintype ι] in
 theorem weight_le_of_energy_le {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) {i j : ι}
@@ -73,13 +73,13 @@ theorem partition_antitone {E E' : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (h : �
     rw [div_le_div_iff_of_pos_right hkT, neg_le_neg_iff]
     exact h i)
 
-theorem partition_pos {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) :
+theorem partition_pos {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) (hkT : 0 < kT) :
     0 < partition E kT :=
-  FinsetEnsemble.fintypePartition_pos hne
+  FinsetEnsemble.fintypePartition_pos hne hkT
 
-theorem partition_ge_lowest {E : ι → ℝ} {kT : ℝ} (i₀ : ι) :
+theorem partition_ge_lowest {E : ι → ℝ} {kT : ℝ} (i₀ : ι) (hkT : 0 < kT) :
     weight E kT i₀ ≤ partition E kT :=
-  FinsetEnsemble.fintypePartition_ge_lowest i₀
+  FinsetEnsemble.fintypePartition_ge_lowest i₀ hkT
 
 theorem freeEnergy_le_energy {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (hne : Nonempty ι)
     (i₀ : ι) : freeEnergy E kT ≤ E i₀ :=
@@ -102,7 +102,7 @@ theorem partition_le_card_mul {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT)
 theorem freeEnergy_ge_min {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (hne : Nonempty ι)
     {i₀ : ι} (hmin : ∀ i, E i₀ ≤ E i) :
     E i₀ - kT * Real.log (Fintype.card ι) ≤ freeEnergy E kT := by
-  have hZ : 0 < partition E kT := partition_pos hne
+  have hZ : 0 < partition E kT := partition_pos hne hkT
   have hcard : 0 < (Fintype.card ι : ℝ) := by
     exact_mod_cast Fintype.card_pos_iff.mpr hne
   have hle := partition_le_card_mul hkT hmin
@@ -121,9 +121,9 @@ theorem freeEnergy_ge_min {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (hne : None
   unfold freeEnergy FinsetEnsemble.fintypeFreeEnergy
   linarith [hmul, heq]
 
-theorem weights_sum_one {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) :
+theorem weights_sum_one {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) (hkT : 0 < kT) :
     (∑ i, weight E kT i / partition E kT) = 1 :=
-  FinsetEnsemble.fintypeWeights_sum_one hne
+  FinsetEnsemble.fintypeWeights_sum_one hne hkT
 
 theorem partition_shift (E : ι → ℝ) (kT c : ℝ) :
     partition (fun i => E i + c) kT = Real.exp (-c / kT) * partition E kT := by
@@ -134,9 +134,9 @@ theorem partition_shift (E : ι → ℝ) (kT c : ℝ) :
   congr 1
   ring
 
-theorem average_shift (O E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) :
+theorem average_shift (O E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) (hkT : 0 < kT) :
     average O (fun i => E i + c) kT = average O E kT := by
-  have hZ : partition E kT ≠ 0 := (partition_pos hne).ne'
+  have hZ : partition E kT ≠ 0 := (partition_pos hne hkT).ne'
   have hnum : (∑ i, O i * weight (fun i => E i + c) kT i) =
       Real.exp (-c / kT) * ∑ i, O i * weight E kT i := by
     rw [Finset.mul_sum]
@@ -156,7 +156,7 @@ theorem average_shift (O E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) :
 
 theorem freeEnergy_shift (E : ι → ℝ) (kT c : ℝ) (hkT : 0 < kT) (hne : Nonempty ι) :
     freeEnergy (fun i => E i + c) kT = freeEnergy E kT + c := by
-  have hZ : 0 < partition E kT := partition_pos hne
+  have hZ : 0 < partition E kT := partition_pos hne hkT
   have he : 0 < Real.exp (-c / kT) := Real.exp_pos _
   unfold freeEnergy FinsetEnsemble.fintypeFreeEnergy
   rw [show FinsetEnsemble.fintypePartition _ _ = _ from partition_shift E kT c,
@@ -164,21 +164,21 @@ theorem freeEnergy_shift (E : ι → ℝ) (kT c : ℝ) (hkT : 0 < kT) (hne : Non
   field_simp
   ring
 
-theorem average_const (E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) :
+theorem average_const (E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) (hkT : 0 < kT) :
     average (fun _ => c) E kT = c :=
-  FinsetEnsemble.fintypeAverage_const E kT c hne
+  FinsetEnsemble.fintypeAverage_const E kT c hne hkT
 
 theorem average_bounds {E O : ι → ℝ} {kT m M : ℝ} (hne : Nonempty ι)
-    (hm : ∀ i, m ≤ O i) (hM : ∀ i, O i ≤ M) :
+    (hm : ∀ i, m ≤ O i) (hM : ∀ i, O i ≤ M) (hkT : 0 < kT) :
     m ≤ average O E kT ∧ average O E kT ≤ M :=
-  FinsetEnsemble.fintypeAverage_bounds hne hm hM
+  FinsetEnsemble.fintypeAverage_bounds hne hm hM hkT
 
 omit [Fintype ι] in
 theorem gap_decay {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (i₀ i : ι) (Δ : ℝ)
     (h : E i - E i₀ ≥ Δ) : weight E kT i ≤ weight E kT i₀ * Real.exp (-Δ / kT) := by
-  have hpos : 0 < weight E kT i₀ := weight_pos E kT i₀
+  have hpos : 0 < weight E kT i₀ := weight_pos E kT i₀ hkT
   have hratio : weight E kT i / weight E kT i₀ = Real.exp (-(E i - E i₀) / kT) :=
-    weight_ratio i i₀
+    weight_ratio i i₀ hkT
   have hle : Real.exp (-(E i - E i₀) / kT) ≤ Real.exp (-Δ / kT) := by
     refine Real.exp_le_exp.mpr ?_
     rw [div_le_div_iff_of_pos_right hkT, neg_le_neg_iff]
@@ -194,18 +194,18 @@ theorem average_highEnergy_contribution {E O : ι → ℝ} {kT M Δ : ℝ} (hkT 
     (S : Finset ι) (hS : ∀ i ∈ S, E i₀ + Δ ≤ E i) :
     |(S.sum (fun i => O i * weight E kT i)) / partition E kT| ≤
       (S.card : ℝ) * M * Real.exp (-Δ / kT) := by
-  have hZ : 0 < partition E kT := partition_pos hne
+  have hZ : 0 < partition E kT := partition_pos hne hkT
   have hbound : ∀ i ∈ S, |O i * weight E kT i| ≤
       M * (partition E kT * Real.exp (-Δ / kT)) := by
     intro i hi
     have hgap : weight E kT i ≤ weight E kT i₀ * Real.exp (-Δ / kT) :=
       gap_decay hkT i₀ i Δ (by linarith [hS i hi])
-    have hwi₀ : weight E kT i₀ ≤ partition E kT := partition_ge_lowest i₀
+    have hwi₀ : weight E kT i₀ ≤ partition E kT := partition_ge_lowest i₀ hkT
     have hexp : 0 < Real.exp (-Δ / kT) := Real.exp_pos _
     have hw : weight E kT i ≤ partition E kT * Real.exp (-Δ / kT) :=
       hgap.trans (mul_le_mul_of_nonneg_right hwi₀ hexp.le)
-    rw [abs_mul, abs_of_pos (weight_pos E kT i)]
-    exact mul_le_mul (hO i) hw (weight_pos E kT i).le (by
+    rw [abs_mul, abs_of_pos (weight_pos E kT i hkT)]
+    exact mul_le_mul (hO i) hw (weight_pos E kT i hkT).le (by
       have := le_abs_self M
       nlinarith [hO i, abs_nonneg (O i)])
   have hnum : |S.sum (fun i => O i * weight E kT i)| ≤

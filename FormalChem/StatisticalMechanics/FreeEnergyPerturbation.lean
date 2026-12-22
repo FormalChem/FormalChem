@@ -65,12 +65,12 @@ private theorem expectation_const (hs : s.Nonempty) (β : ℝ) (H : α → ℝ) 
   FinsetEnsemble.expectation_const hs β H c
 
 /-- Endpoint form of the exact exponential-average identity. -/
-theorem zwanzig (hs : s.Nonempty) (β : ℝ) (H K : α → ℝ) :
+theorem zwanzig (hs : s.Nonempty) (β : ℝ) (H K : α → ℝ) (hβ : 0 < β) :
     freeEnergy s β K - freeEnergy s β H = -(1 / β) *
       Real.log (expectation s β H (fun x => Real.exp (-β * (K x - H x)))) :=
-  FinsetEnsemble.zwanzig hs β H K
+  FinsetEnsemble.zwanzig hs β H K hβ
 
-theorem zwanzig_forward_reverse (hs : s.Nonempty) (β : ℝ) (H D : α → ℝ) :
+theorem zwanzig_forward_reverse (hs : s.Nonempty) (β : ℝ) (H D : α → ℝ) (hβ : 0 < β) :
     let K := fun x => H x + D x
     (freeEnergy s β K - freeEnergy s β H = -(1 / β) *
       Real.log (expectation s β H (fun x => Real.exp (-β * D x)))) ∧
@@ -78,12 +78,12 @@ theorem zwanzig_forward_reverse (hs : s.Nonempty) (β : ℝ) (H D : α → ℝ) 
       Real.log (expectation s β K (fun x => Real.exp (β * D x)))) := by
   dsimp only
   constructor
-  · simpa using zwanzig hs β H (fun x => H x + D x)
-  · simpa using zwanzig hs β (fun x => H x + D x) H
+  · simpa using zwanzig hs β H (fun x => H x + D x) hβ
+  · simpa using zwanzig hs β (fun x => H x + D x) H hβ
 
 theorem constant_shift (hs : s.Nonempty) (hβ : 0 < β) (H : α → ℝ) (c : ℝ) :
     freeEnergy s β (fun x => H x + c) - freeEnergy s β H = c := by
-  rw [(zwanzig_forward_reverse hs β H (fun _ => c)).1, expectation_const hs, Real.log_exp]
+  rw [(zwanzig_forward_reverse hs β H (fun _ => c) hβ).1, expectation_const hs, Real.log_exp]
   field_simp
 
 theorem zero_shift (s : Finset α) (β : ℝ) (H : α → ℝ) :
@@ -125,7 +125,7 @@ theorem thermodynamic_integration_eq_zwanzig (hs : s.Nonempty) (hβ : 0 < β)
     (hi : IntervalIntegrable (fun t => expectation s β (P t) (V t)) volume 0 1) :
     (∫ t in (0 : ℝ)..1, expectation s β (P t) (V t)) = -(1 / β) *
       Real.log (expectation s β (P 0) (fun x => Real.exp (-β * (P 1 x - P 0 x)))) :=
-  (thermodynamic_integration hs hβ h hi).symm.trans (zwanzig hs β _ _)
+  (thermodynamic_integration hs hβ h hi).symm.trans (zwanzig hs β _ _ hβ)
 
 /-- Linear perturbation of a reference Hamiltonian. -/
 def coupling (H D : α → ℝ) (t : ℝ) (x : α) : ℝ := H x + t * D x
