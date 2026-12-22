@@ -7,7 +7,7 @@
 
 - Active `proved` entries audited: **362 / 362** (100.0%)
 - Latest active audit records: **362** (`verified_faithful`: **141**, `verified_with_caveats`: **221**, `needs_revision`: **0**)
-- Audited declarations: **7,328 / 7,328** (100.0%)
+- Audited declarations: **7,328 / 7,391** (99.1%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 

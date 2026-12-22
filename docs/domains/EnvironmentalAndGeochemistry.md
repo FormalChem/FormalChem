@@ -3,13 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:begin -->
-19 proved entries; 398 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
+19 proved entries; 403 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:end -->
 
 <!-- generated:domain-table:EnvironmentalAndGeochemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M3-AquaticAndPourbaix` | `FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean` | 28 | 0 | Pourbaix predominance domains as intersections of affine half-spaces with continuity and overlap structure, water stability window with the shared Nernst slope, carbonate Bjerrum speciation simplex with alkalinity conservation and Revelle buffer factor |
+| `M3-AquaticAndPourbaix` | `FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean` | 33 | 0 | Pourbaix predominance domains as intersections of affine half-spaces with continuity and overlap structure, water stability window with the shared Nernst slope, carbonate Bjerrum speciation simplex with alkalinity conservation and Revelle buffer factor |
 | `M3-AtmosphericAndBoxModels` | `FormalChem/EnvironmentalAndGeochemistry/AtmosphericAndBoxModels.lean` | 23 | 0 | Leighton $\mathrm{NO}_x$–$\mathrm{O}_3$ photostationary state, Chapman ozone balance with exact quadratic and square-root approximation plus a neglect criterion, and open linear Metzler box models with unique steady state and residence-time identity $\tau = \mathbf{1}^\top M^*/F_{\mathrm{in}}$ |
 | `M4-W2-IsotopeMixing` | `FormalChem/EnvironmentalAndGeochemistry/IsotopeMixing.lean` | 16 | 0 | Delta-notation isotope ratios as an affine map, two-endmember mass balance conserving total amount, the exact isotopic composition of a mixture, and recovery of the mixing fraction from a measured delta |
 | `M4-W7-SolubilityProduct` | `FormalChem/EnvironmentalAndGeochemistry/SolubilityProduct.lean` | 16 | 0 | Solubility product and common-ion precipitation |

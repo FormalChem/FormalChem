@@ -7,7 +7,7 @@
 
 - 已审活跃 `proved` 条目：**362 / 362**（100.0%）
 - 当前活跃审计记录：**362** 条（`verified_faithful`：**141**，`verified_with_caveats`：**221**，`needs_revision`：**0**）
-- 已审声明：**7,328 / 7,328**（100.0%）
+- 已审声明：**7,328 / 7,391**（99.1%）
 - 压缩基线：`SA-BASELINE-COMPACT-v1`，锚定 `588c7f89163edf6151b4032ed2d89b0ca8a24887`（承接 362 条记录）
 <!-- generated:coverage:end -->
 
