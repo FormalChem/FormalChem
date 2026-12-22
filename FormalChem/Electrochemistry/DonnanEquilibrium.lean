@@ -1,4 +1,5 @@
 import Chemlib.Electrochemistry.ElectrochemicalPotential
+import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -16,14 +17,36 @@ mobile-ion contribution relative to the reservoir.
 
 Reference: F. G. Donnan, *Theorie der Membrangleichgewichte und Membranpotentiale bei
 Vorhandensein von nicht dialysierenden Elektrolyten*, Z. Elektrochem. 17 (1911), 572–581.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: The absolute temperature `T` (K), molar gas constant `R`
+  (J·mol⁻¹·K⁻¹) and Faraday constant `F` (C·mol⁻¹) are strictly positive.
+- **Physical idealizations**: The membrane passes both mobile ions and retains the fixed charge.
+  Ion binding and nonideal activity corrections are excluded.
+- **Validity window**: The monovalent solution allows any signed `q` and positive reservoir
+  concentration `s`. The high-salt limit holds `q` and the thermal voltage `R * T / F` fixed.
+- **Failure modes**: At `R * T = 0` the equilibrium equations lose their concentration terms.
+  At `F = 0` they no longer determine the potential difference.
+- **Prerequisite structure**: `ModelAssumptions` extends `ThermalState` and `FaradayConstant`
+  with no local fields. Concentrations and equilibrium conditions enter individual theorems.
 -/
 
 namespace FormalChem.Electrochemistry.DonnanEquilibrium
 
 open Chemlib.Electrochemistry.ElectrochemicalPotential Filter
+open Chemlib.Foundations.Premises
 open scoped Topology
 
 noncomputable section
+
+/-- Positive physical scales shared by the two compartments. -/
+structure ModelAssumptions extends ThermalState, FaradayConstant
+
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+  obtain ⟨thermal⟩ := thermalState_nonempty
+  obtain ⟨faraday⟩ := faradayConstant_nonempty
+  exact ⟨⟨thermal, faraday⟩⟩
 
 /-- The same ideal species at equal electrochemical potential inside and outside. -/
 def IonEquilibrium (μ₀ R T z F cIn cOut φIn φOut : ℝ) : Prop :=
@@ -250,6 +273,72 @@ theorem potential_tendsto_zero (R T F q : ℝ) :
   have h := (partitionRatio_tendsto_one q).inv₀ one_ne_zero
   have hl := (Real.continuousAt_log (x := (1 : ℝ)⁻¹) (by norm_num)).tendsto.comp h
   simpa [potential, Function.comp_def] using hl.const_mul (R * T / F)
+
+/-! ## Donnan laws with shared physical scales -/
+
+private theorem thermal_pos (m : ModelAssumptions) : 0 < m.R * m.T :=
+  mul_pos m.R_pos m.T_pos
+
+/-- The concentration product of a neutral combination is invariant across the membrane. -/
+theorem donnan_valence_power_product (m : ModelAssumptions) {a b : ℕ}
+    (hp : 0 < p) (hn : 0 < n) (hpo : 0 < po) (hno : 0 < no)
+    (ep : IonEquilibrium μp m.R m.T (a * z) m.F p po φIn φOut)
+    (en : IonEquilibrium μn m.R m.T (-(b * z)) m.F n no φIn φOut) :
+    p ^ b * n ^ a = po ^ b * no ^ a :=
+  valence_power_product hp hn hpo hno (thermal_pos m).ne' ep en
+
+/-- Opposite ions of equal valence magnitude have equal products on the two sides. -/
+theorem donnan_ionic_product (m : ModelAssumptions)
+    (hp : 0 < p) (hn : 0 < n) (hpo : 0 < po) (hno : 0 < no)
+    (ep : IonEquilibrium μp m.R m.T z m.F p po φIn φOut)
+    (en : IonEquilibrium μn m.R m.T (-z) m.F n no φIn φOut) :
+    p * n = po * no :=
+  symmetric_product hp hn hpo hno (thermal_pos m).ne' ep en
+
+/-- The monovalent Donnan potential is measured relative to the reservoir. -/
+theorem donnan_potential (m : ModelAssumptions) (hs : 0 < s) (hp : 0 < p) (hn : 0 < n)
+    (he : p + q = n)
+    (ep : IonEquilibrium μp m.R m.T 1 m.F p s φIn φOut)
+    (en : IonEquilibrium μn m.R m.T (-1) m.F n s φIn φOut) :
+    φIn - φOut = potential m.R m.T m.F s q :=
+  potential_eq_of_equilibrium hs hp hn (thermal_pos m).ne' m.F_pos.ne' he ep en
+
+/-- The explicit concentrations and potential realize equilibrium at any reservoir potential. -/
+theorem donnan_ion_equilibria (m : ModelAssumptions) (hs : 0 < s) (μp μn q φOut : ℝ) :
+    IonEquilibrium μp m.R m.T 1 m.F (cation s q) s (φOut + potential m.R m.T m.F s q) φOut ∧
+    IonEquilibrium μn m.R m.T (-1) m.F (anion s q) s (φOut + potential m.R m.T m.F s q) φOut :=
+  explicit_ion_equilibria hs m.F_pos.ne' μp μn m.R m.T q φOut
+
+/-- The membrane potential vanishes precisely in the absence of fixed charge. -/
+theorem donnan_potential_eq_zero_iff (m : ModelAssumptions) (hs : 0 < s) (q : ℝ) :
+    potential m.R m.T m.F s q = 0 ↔ q = 0 :=
+  potential_eq_zero_iff hs (thermal_pos m).ne' m.F_pos.ne' q
+
+/-- The mobile-ion contribution to the excess osmotic pressure. -/
+theorem donnan_osmotic_excess (m : ModelAssumptions) (s q : ℝ) :
+    osmoticExcess m.R m.T s q = m.R * m.T * (Real.sqrt (q ^ 2 + 4 * s ^ 2) - 2 * s) :=
+  osmoticExcess_formula m.R m.T s q
+
+/-- At fixed reservoir concentration, the pressure excess increases with charge magnitude. -/
+theorem donnan_osmotic_excess_lt_iff_abs_lt (m : ModelAssumptions) {q₁ q₂ : ℝ} :
+    osmoticExcess m.R m.T s q₁ < osmoticExcess m.R m.T s q₂ ↔ |q₁| < |q₂| :=
+  osmoticExcess_lt_iff_abs_lt (thermal_pos m)
+
+/-- Either sign of nonzero fixed charge produces a positive pressure excess. -/
+theorem donnan_osmotic_excess_pos_iff (m : ModelAssumptions) (hs : 0 < s) :
+    0 < osmoticExcess m.R m.T s q ↔ q ≠ 0 :=
+  osmoticExcess_pos_iff hs (thermal_pos m)
+
+/-- The pressure excess vanishes precisely in the absence of fixed charge. -/
+theorem donnan_osmotic_excess_eq_zero_iff (m : ModelAssumptions) (hs : 0 < s) :
+    osmoticExcess m.R m.T s q = 0 ↔ q = 0 :=
+  osmoticExcess_eq_zero_iff hs (thermal_pos m)
+
+/-- At high salt concentration, the partition ratio approaches unity and the potential vanishes. -/
+theorem donnan_strong_salt_limit (m : ModelAssumptions) (q : ℝ) :
+    Tendsto (fun s => partitionRatio s q) atTop (𝓝 1) ∧
+    Tendsto (fun s => potential m.R m.T m.F s q) atTop (𝓝 0) :=
+  ⟨partitionRatio_tendsto_one q, potential_tendsto_zero m.R m.T m.F q⟩
 
 end
 
