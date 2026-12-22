@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Biochemistry:begin -->
-24 proved entries; 372 kernel-verified theorems in the `Biochemistry` namespace.
+24 proved entries; 379 kernel-verified theorems in the `Biochemistry` namespace.
 <!-- generated:domain-summary:Biochemistry:end -->
 
 <!-- generated:domain-table:Biochemistry:begin -->
@@ -11,7 +11,7 @@
 |---|---|---:|---:|---|
 | `M2-FluxCone` | `FormalChem/Biochemistry/FluxCone.lean` | 10 | 0 | Pointed irreversible steady-state flux cones, support-minimal elementary flux modes, uniqueness up to positive scaling, equivalence with extreme rays, conic-span decomposition, reversible splitting |
 | `M2-FBA` | `FormalChem/Biochemistry/FBA.lean` | 10 | 0 | Bounded steady-state flux polytope compactness, primal attainment, weak and strong LP duality, complementary slackness, conserved metabolite pool invariants and species upper bounds |
-| `M3-QSSA` | `FormalChem/Biochemistry/QSSA.lean` | 24 | 0 | Michaelis–Menten conservation, and Segel–Slemrod non-asymptotic error bounds for the quasi-steady-state approximation: an interval comparison estimate on the deviation from the complex nullcline bounds transient and forced components without taking a singular limit |
+| `M3-QSSA` | `FormalChem/Biochemistry/QSSA.lean` | 31 | 0 | Michaelis–Menten conservation, and Segel–Slemrod non-asymptotic error bounds for the quasi-steady-state approximation: an interval comparison estimate on the deviation from the complex nullcline bounds transient and forced components without taking a singular limit |
 | `M4-W1-HaldaneRelationReversibleKinetics` | `FormalChem/Biochemistry/HaldaneRelationReversibleKinetics.lean` | 22 | 0 | Reversible enzyme kinetics, detailed balance and the Haldane relation |
 | `M4-W3-TwoStateProteinFolding` | `FormalChem/Biochemistry/TwoStateProteinFolding.lean` | 15 | 0 | Two-state folding: the folded fraction from the equilibrium constant, decreasing in folding free energy and denaturant with a midpoint at zero free energy, and a van 't Hoff slope that equals the calorimetric enthalpy |
 | `M4-W6-DegreeOfReductionBalance` | `FormalChem/Biochemistry/DegreeOfReductionBalance.lean` | 15 | 0 | Degree of reduction and theoretical biomass yields |

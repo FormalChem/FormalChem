@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -8,8 +9,17 @@ import Mathlib.Tactic.Ring
 
 /-! # Michaelis–Menten quasi-steady-state approximation
 
-The mass-action equations imply a linear equation for the deviation from the complex
-nullcline. An interval comparison estimate bounds its transient and forced components.
+The mass-action equations imply a linear equation for the deviation of the complex
+from its nullcline at the full substrate concentration. Comparison bounds separate
+the exponentially decaying initial layer from the drift of the nullcline.
+
+For given full and reduced Michaelis–Menten trajectories on `[0, T]`, a Grönwall
+estimate propagates both contributions to the substrate error. The Lipschitz bound
+for the nullcline then controls the difference between the two complex concentrations.
+The estimates allow different initial substrate concentrations. They assume a
+nonnegative full trajectory and a nonnegative initial reduced substrate concentration.
+The Segel–Slemrod estimate also requires a positive substrate floor along the full
+trajectory.
 -/
 
 namespace FormalChem.Biochemistry.QSSA
@@ -372,6 +382,203 @@ theorem segel_slemrod_drift_term_le {α : ℝ} (hα : 0 < α) :
   apply div_le_div_of_nonneg_left P.he0.le hd
   rw [mul_assoc (4 * α ^ 2)]
   exact le_mul_of_one_le_right hd.le (parameter_factor_ge_one P)
+
+/-! ## Comparison with the reduced Michaelis–Menten system -/
+
+/-- The reduced substrate follows the Michaelis–Menten rate law, and the complex
+lies on the nullcline evaluated at that substrate concentration. -/
+structure IsReducedQSSATrajectory (T : ℝ) (s c : ℝ → ℝ) : Prop where
+  substrate : ∀ t ∈ Icc 0 T, HasDerivWithinAt s (-P.k2 * cQSS P (s t)) (Icc 0 T) t
+  complex : ∀ t ∈ Icc 0 T, c t = cQSS P (s t)
+
+variable {sRed cRed : ℝ → ℝ}
+
+/-- At every level strictly between `-K_M` and zero the reduced rate is positive.
+Comparison with these levels preserves nonnegativity from the initial time. -/
+theorem IsReducedQSSATrajectory.substrate_nonneg {P : MMParams}
+    (h : IsReducedQSSATrajectory P T sRed cRed) (h₀ : 0 ≤ sRed 0) (ht : t ∈ Icc 0 T) :
+    0 ≤ sRed t := by
+  have hd (y) (hy : y ∈ Icc 0 T) :
+      HasDerivWithinAt (fun x => -sRed x) (P.k2 * cQSS P (sRed y)) (Icc 0 T) y := by
+    simpa only [neg_mul, neg_neg] using (h.substrate y hy).fun_neg
+  apply neg_nonpos.mp
+  apply le_of_forall_gt_imp_ge_of_dense
+  intro ε hε
+  obtain ⟨a, ha, ha'⟩ := exists_between (lt_min hε P.K_M_pos)
+  obtain ⟨haε, haK⟩ := lt_min_iff.mp ha'
+  refine le_trans ?_ haε.le
+  refine image_le_of_deriv_right_lt_deriv_boundary
+    (f := fun x => -sRed x) (f' := fun x => P.k2 * cQSS P (sRed x))
+    (B := fun _ => a) (B' := fun _ => 0) (fun y hy => (hd y hy).continuousWithinAt)
+    (fun y hy => (hd y (Ico_subset_Icc_self hy)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGE_of_mem hy)) ((neg_nonpos.mpr h₀).trans ha.le)
+    (fun y => hasDerivAt_const y a) ?_ ht
+  intro y _ heq
+  exact mul_neg_of_pos_of_neg P.hk2 (div_neg_of_neg_of_pos
+    (mul_neg_of_pos_of_neg P.he0 (by linarith)) (by linarith))
+
+/-- The nullcline has Lipschitz constant `η = e₀ / K_M` on the nonnegative half-line. -/
+theorem cQSS_lipschitz {y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    |cQSS P x - cQSS P y| ≤ P.eta * |x - y| := by
+  have hb (u) (hu : u ∈ Ici (0 : ℝ)) : ‖cQSSDeriv P u‖ ≤ P.eta := by
+    rw [Real.norm_eq_abs, abs_of_pos (cQSS_deriv_le P hu).1]
+    exact (cQSS_deriv_le P hu).2
+  simpa only [Real.norm_eq_abs] using
+    (convex_Ici (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun u hu => (hasDerivAt_cQSS P hu).hasDerivWithinAt) hb hy hx
+
+/-- Multiplication by the turnover rate gives the reduced field's Lipschitz constant. -/
+theorem reduced_substrate_lipschitz {y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    |-P.k2 * cQSS P x - (-P.k2 * cQSS P y)| ≤ P.k2 * P.eta * |x - y| := by
+  rw [← mul_sub, abs_mul, abs_neg, abs_of_pos P.hk2, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (cQSS_lipschitz P hx hy) P.hk2.le
+
+/-- The full substrate rate differs from the reduced field by a multiple of the
+complex residual, with coefficient `k₁ s + k₋₁`. -/
+theorem hasDerivWithinAt_substrate_with_residual (h : IsMMTrajectory P T e s c)
+    (ht : t ∈ Icc 0 T) (hs : 0 ≤ s t) :
+    HasDerivWithinAt s (-P.k2 * cQSS P (s t) +
+      (P.k1 * s t + P.km1) * (c t - cQSS P (s t))) (Icc 0 T) t := by
+  apply (h.substrate t ht).congr_deriv
+  rw [show e t = P.e0 - c t by linarith [enzyme_conservation h ht]]
+  linear_combination -(cQSS_nullcline P hs)
+
+/-- Grönwall comparison with a constant source and an exponentially decaying source.
+Subtracting a multiple of the decaying exponential from the affine comparison
+solution accounts for the entire initial layer. -/
+private theorem gronwall_with_transient {u du : ℝ → ℝ} {L r A B : ℝ}
+    (hL : 0 < L) (hr : 0 < r)
+    (hd : ∀ x ∈ Icc 0 T, HasDerivWithinAt u (du x) (Icc 0 T) x)
+    (hb : ∀ x ∈ Icc 0 T, |du x| ≤ L * |u x| + (A * Real.exp (-r * x) + B))
+    (ht : t ∈ Icc 0 T) :
+    |u t| ≤ |u 0| * Real.exp (L * t) +
+      A / (L + r) * (Real.exp (L * t) - Real.exp (-r * t)) +
+      B / L * (Real.exp (L * t) - 1) := by
+  let p := A / (L + r)
+  let b (ε x : ℝ) := gronwallBound (|u 0| + p) L ε x - p * Real.exp (-r * x)
+  have hp : p * (L + r) = A := div_mul_cancel₀ A (add_pos hL hr).ne'
+  have db (ε x : ℝ) :
+      HasDerivAt (b ε) (L * b ε x + (A * Real.exp (-r * x) + ε)) x := by
+    apply ((hasDerivAt_gronwallBound (|u 0| + p) L ε x).fun_sub
+      (((hasDerivAt_id x).const_mul (-r)).exp.const_mul p)).congr_deriv
+    dsimp only [b, id_eq]
+    linear_combination Real.exp (-r * x) * hp
+  have hstrict (ε : ℝ) (hε : ε ∈ Ioi B) : ‖u t‖ ≤ b ε t := by
+    refine image_norm_le_of_norm_deriv_right_lt_deriv_boundary
+      (a := 0) (b := T) (f := u) (f' := du) (B := b ε)
+      (B' := fun x => L * b ε x + (A * Real.exp (-r * x) + ε))
+      (fun x hx => (hd x hx).continuousWithinAt)
+      (fun x hx => (hd x (Ico_subset_Icc_self hx)).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsGE_of_mem hx)) ?_ (db ε) ?_ ht
+    · simp [b, gronwallBound_x0, Real.norm_eq_abs]
+    · intro x hx heq
+      rw [← heq, Real.norm_eq_abs, Real.norm_eq_abs]
+      exact (hb x (Ico_subset_Icc_self hx)).trans_lt
+        (add_lt_add_right (add_lt_add_right hε _) _)
+  have hc : Continuous (fun ε => b ε t) :=
+    (gronwallBound_continuous_ε (|u 0| + p) L t).sub continuous_const
+  have h := ContinuousWithinAt.closure_le (s := Ioi B) (x := B)
+    (f := fun _ => ‖u t‖) (g := fun ε => b ε t)
+    (by simp [closure_Ioi]) continuousWithinAt_const hc.continuousWithinAt hstrict
+  rw [Real.norm_eq_abs] at h
+  refine h.trans_eq ?_
+  dsimp only [b, p]
+  rw [gronwallBound_of_K_ne_0 hL.ne']
+  ring
+
+/-- Substrate error for a residual bounded by `|z₀| exp(-r t) + D`. The three terms
+propagate the initial substrate discrepancy, the initial layer, and the persistent
+drift. The coefficient bound `C` uses the initial sum of free and bound substrate. -/
+def substrateErrorBound (s c sRed : ℝ → ℝ) (r D t : ℝ) : ℝ :=
+  let L := P.k2 * P.eta
+  let C := P.k1 * (s 0 + c 0) + P.km1
+  let z₀ := c 0 - cQSS P (s 0)
+  |s 0 - sRed 0| * Real.exp (L * t) +
+    C * |z₀| / (L + r) * (Real.exp (L * t) - Real.exp (-r * t)) +
+    C * D / L * (Real.exp (L * t) - 1)
+
+private theorem trajectory_error_bound_of_residual (h : IsMMTrajectory P T e s c)
+    (hn : IsNonnegTrajectory T e s c) (hred : IsReducedQSSATrajectory P T sRed cRed)
+    (hsRed : 0 ≤ sRed 0) {r D : ℝ} (hr : 0 < r)
+    (hz : ∀ y ∈ Icc 0 T, |c y - cQSS P (s y)| ≤
+      |c 0 - cQSS P (s 0)| * Real.exp (-r * y) + D) (ht : t ∈ Icc 0 T) :
+    let S := substrateErrorBound P s c sRed r D t
+    |s t - sRed t| ≤ S ∧
+      |c t - cRed t| ≤ |c 0 - cQSS P (s 0)| * Real.exp (-r * t) + D + P.eta * S := by
+  let F (x : ℝ) := -P.k2 * cQSS P x
+  let z (y : ℝ) := c y - cQSS P (s y)
+  let k (y : ℝ) := P.k1 * s y + P.km1
+  let C := P.k1 * (s 0 + c 0) + P.km1
+  let du (y : ℝ) := F (s y) + k y * z y - F (sRed y)
+  have hd (y) (hy : y ∈ Icc 0 T) :
+      HasDerivWithinAt (fun x => s x - sRed x) (du y) (Icc 0 T) y :=
+    (hasDerivWithinAt_substrate_with_residual P h hy (hn y hy).2.1).fun_sub (hred.substrate y hy)
+  have hb (y) (hy : y ∈ Icc 0 T) :
+      |du y| ≤ P.k2 * P.eta * |s y - sRed y| +
+        (C * |z 0| * Real.exp (-r * y) + C * D) := by
+    obtain ⟨_, hs, hc⟩ := hn y hy
+    have hk : 0 ≤ k y := add_nonneg (mul_nonneg P.hk1.le hs) P.hkm1
+    have htotal := (le_add_of_nonneg_right hc).trans (substrate_plus_complex_le_initial h hn hy)
+    have hkC : k y ≤ C := add_le_add_left (mul_le_mul_of_nonneg_left htotal P.hk1.le) _
+    dsimp only [du]
+    rw [add_sub_right_comm]
+    refine (abs_add_le _ _).trans
+      (add_le_add (reduced_substrate_lipschitz P hs (hred.substrate_nonneg hsRed hy)) ?_)
+    rw [abs_mul, abs_of_nonneg hk, mul_assoc C, ← mul_add]
+    exact mul_le_mul hkC (hz y hy) (abs_nonneg _) (hk.trans hkC)
+  have hη : 0 < P.eta := div_pos P.he0 P.K_M_pos
+  have hsub : |s t - sRed t| ≤ substrateErrorBound P s c sRed r D t :=
+    gronwall_with_transient (u := fun y => s y - sRed y) (t := t) (A := C * |z 0|) (B := C * D)
+      (mul_pos P.hk2 hη) hr hd hb ht
+  refine ⟨hsub, ?_⟩
+  rw [hred.complex t ht]
+  have hq := cQSS_lipschitz P (hn t ht).2.1 (hred.substrate_nonneg hsRed ht)
+  exact (abs_sub_le _ (cQSS P (s t)) _).trans
+    (add_le_add (hz t ht) (hq.trans (mul_le_mul_of_nonneg_left hsub hη.le)))
+
+/-- Trajectory errors under a nonnegative lower bound on the full substrate.
+Only the residual estimate uses the floor, so the reduced substrate may fall below it. -/
+theorem qssa_trajectory_error_bound_of_substrate_floor (h : IsMMTrajectory P T e s c)
+    (hn : IsNonnegTrajectory T e s c) (hred : IsReducedQSSATrajectory P T sRed cRed)
+    (hsRed : 0 ≤ sRed 0) {a : ℝ} (ha : 0 ≤ a)
+    (hfloor : ∀ y ∈ Icc 0 T, a ≤ s y) (ht : t ∈ Icc 0 T) :
+    let r := P.k1 * (P.K_M + a)
+    let D := driftBound P a
+    let S := substrateErrorBound P s c sRed r D t
+    |s t - sRed t| ≤ S ∧
+      |c t - cRed t| ≤ |c 0 - cQSS P (s 0)| * Real.exp (-r * t) + D + P.eta * S :=
+  trajectory_error_bound_of_residual P h hn hred hsRed
+    (mul_pos P.hk1 (add_pos_of_pos_of_nonneg P.K_M_pos ha))
+    (fun _ hy => (qssa_error_bound_of_substrate_floor P h ha hfloor hy).2.2) ht
+
+/-- Trajectory errors throughout the nonnegative domain, with relaxation rate
+`k₋₁ + k₂` and drift controlled by `η`. -/
+theorem qssa_trajectory_error_bound_global (h : IsMMTrajectory P T e s c)
+    (hn : IsNonnegTrajectory T e s c) (hred : IsReducedQSSATrajectory P T sRed cRed)
+    (hsRed : 0 ≤ sRed 0) (ht : t ∈ Icc 0 T) :
+    let r := P.km1 + P.k2
+    let D := P.e0 / (4 * (1 + P.kappa)) * P.eta
+    let S := substrateErrorBound P s c sRed r D t
+    |s t - sRed t| ≤ S ∧
+      |c t - cRed t| ≤ |c 0 - cQSS P (s 0)| * Real.exp (-r * t) + D + P.eta * S :=
+  trajectory_error_bound_of_residual P h hn hred hsRed
+    (add_pos_of_nonneg_of_pos P.hkm1 P.hk2)
+    (fun _ hy => qssa_error_bound_global P h (fun y hyt => (hn y hyt).2.1) hy) ht
+
+/-- Segel–Slemrod trajectory errors while the full substrate stays above `α s₀`.
+The drift contribution is explicit in the small parameter `epsSS`. -/
+theorem qssa_trajectory_error_bound_segel_slemrod (h : IsMMTrajectory P T e s c)
+    (hn : IsNonnegTrajectory T e s c) (hred : IsReducedQSSATrajectory P T sRed cRed)
+    (hsRed : 0 ≤ sRed 0) {α : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1)
+    (hfloor : ∀ y ∈ Icc 0 T, α * P.s0 ≤ s y) (ht : t ∈ Icc 0 T) :
+    let r := P.k1 * (P.K_M + α * P.s0)
+    let D := P.e0 / (4 * α ^ 2 * (1 + P.kappa) * (1 + P.sigma)) * P.epsSS
+    let S := substrateErrorBound P s c sRed r D t
+    |s t - sRed t| ≤ S ∧
+      |c t - cRed t| ≤ |c 0 - cQSS P (s 0)| * Real.exp (-r * t) + D + P.eta * S :=
+  trajectory_error_bound_of_residual P h hn hred hsRed
+    (mul_pos P.hk1 (add_pos P.K_M_pos (mul_pos hα P.hs0)))
+    (fun _ hy => qssa_error_bound_segel_slemrod P h hα hα₁ hfloor hy) ht
 
 end
 end FormalChem.Biochemistry.QSSA

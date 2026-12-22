@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:MaterialsAndSolidState:begin -->
-19 proved entries; 361 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
+19 proved entries; 389 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
 <!-- generated:domain-summary:MaterialsAndSolidState:end -->
 
 <!-- generated:domain-table:MaterialsAndSolidState:begin -->
@@ -18,7 +18,7 @@
 | `M4-W13-VoigtReussBounds` | `FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean` | 16 | 0 | Voigt and Reuss bounds for elastic composites |
 | `M4-W17-WulffConstruction` | `FormalChem/MaterialsAndSolidState/WulffConstruction.lean` | 15 | 0 | Wulff construction for equilibrium crystal shape |
 | `M4-W17-SommerfeldGas` | `FormalChem/MaterialsAndSolidState/SommerfeldGas.lean` | 15 | 0 | Sommerfeld free electron gas |
-| `M4-W17-BlochTheorem` | `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` | 16 | 0 | Bloch theorem for periodic potentials |
+| `M4-W17-BlochTheorem` | `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` | 44 | 0 | Bloch theorem for periodic potentials |
 | `M5-W20-SolidStateDiffusion` | `FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean` | 18 | 0 | Fick's laws and diffusivity in solids |
 | `M5-W23-PointDefects` | `FormalChem/MaterialsAndSolidState/PointDefects.lean` | 20 | 0 | Point defect equilibria in crystals |
 | `M5-W23-ScheilSolidification` | `FormalChem/MaterialsAndSolidState/ScheilSolidification.lean` | 21 | 0 | Scheil solidification and solute segregation |

@@ -143,17 +143,23 @@ entries:
     - The model omits structure factors, atomic form factors, absorption, superlattices, aperiodic structures
       and space-group chirality.
   M3-HohenbergKohnAndHuckel:
-    record_id: SA-M3-HohenbergKohnAndHuckel-v2
+    record_id: SA-M3-HohenbergKohnAndHuckel-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
     rationale: Variational ground states and the constrained-search formulation give the discrete Hohenberg-Kohn
       density theorems, while the Huckel ring and open chain yield explicit cosine and sine eigenmodes.
     caveats:
-    - Finite lattice with real amplitudes of unit norm, a real symmetric kinetic matrix and a diagonal
-      external potential.
-    - The first density theorem needs variational ground states and a one-dimensional ground eigenspace,
-      and potential recovery a shared full-support eigenstate.
-    - The cosine and sine mode families do not establish degeneracy multiplicity or full spectral completeness.
+    - Finite lattice with real or complex (RCLike) unit-norm amplitudes, a Hermitian kinetic matrix, and
+      a real diagonal external potential; density theorems assume a variational ground state rather than
+      proving existence, and Levy-Lieb assumes representable unit-mass densities.
+    - Equal ground densities yield a common ground eigenstate even under degeneracy; recovering the potential
+      up to an additive constant requires a shared full-support eigenstate, fixing the state up to global
+      phase requires a simple ground eigenvalue, and fixing both requires a reference site with equal
+      potential and amplitude.
+    - For two sites with conjugate complex hopping, the ground density depends on hopping only through
+      its modulus and is strictly decreasing in the site energy difference for nonzero hopping; the Huckel
+      cosine/sine mode families establish eigenactions without degeneracy multiplicity or full spectral
+      completeness.
   M3-MolecularDynamics:
     record_id: SA-M3-MolecularDynamics-v1
     derivation_depth: L3_first_principles
@@ -181,19 +187,20 @@ entries:
     - The coherence model uses a single homogeneous decay time with Doppler and instrumental broadening
       excluded.
   M3-QSSA:
-    record_id: SA-M3-QSSA-v1
+    record_id: SA-M3-QSSA-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.QSSA.qssa_error_bound_global
-    rationale: Starting from the full mass-action enzyme-kinetics ODEs and the quasi-steady-state complex
-      nullcline cQSS(s), the module proves enzyme conservation, an invariant box, an explicit drift bound
-      along the full trajectory, and exponential-plus-drift bounds on |c(t) - cQSS(s(t))| along the same
-      full trajectory (without constructing an independent reduced-ODE trajectory).
+    rationale: Derives Michaelis-Menten nullcline residual bounds and explicit Gronwall trajectory error
+      bounds comparing full mass-action trajectories against reduced QSSA trajectories from the mass-action
+      ODEs.
     caveats:
-    - Mass-action enzyme kinetics with no inhibition, cooperativity or product activation.
-    - The substrate-floor error bound requires a nonnegative substrate floor and the global/Segel–Slemrod
-      forms require their explicit parameter conditions; the drift bound itself is proved from the ODEs.
-    - Controls the nullcline residual |c(t) - cQSS(s(t))| along the full mass-action trajectory on a finite
-      time interval [0, T], not the trajectory error between an independent reduced ODE and the full system.
+    - Mass-action enzyme kinetics with a single substrate and no inhibition, cooperativity, or product
+      activation; substrate-floor, global, and Segel-Slemrod bounds require their stated floor and parameter
+      hypotheses.
+    - Full-versus-reduced trajectory error bounds hold on a finite interval [0, T] for a nonnegative full
+      trajectory and an independently supplied reduced trajectory satisfying IsReducedQSSATrajectory with
+      nonnegative initial substrate; existence of the reduced trajectory is assumed rather than constructed,
+      and error constants depend on initial substrate and complex values.
   M3-SelectionRules:
     record_id: SA-M3-SelectionRules-v1
     derivation_depth: L3_first_principles
@@ -541,17 +548,21 @@ entries:
       totalization of tauPFR, whereas the physical PFR volume diverges at zero rate (positivity appears
       in pfrVolume_tendsto and cstrVolume_eq).
   M4-W12-GeometryOptimization:
-    record_id: SA-M4-W12-GeometryOptimization-v2
+    record_id: SA-M4-W12-GeometryOptimization-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.ComputationalChemistry.GeometryOptimization.minimum_iff_positive_definite_hessian
     rationale: 'Second-order optimality on a potential-energy surface: the Hessian''s positive definiteness
       characterizes a strict local minimum, its eigenvalue signs give the saddle index, and the BFGS update,
       Wolfe line search and Newton convergence rates are analysed separately.'
     caveats:
-    - Eigen-coordinate Hessian criteria assume the quadratic form is already diagonal in an orthonormal
-      eigenbasis with nonzero eigenvalues and apply at nondegenerate stationary points; the nonstationary-limit
-      construction does not enforce the consecutive BFGS update recursion, and no global BFGS convergence
-      theorem is asserted.
+    - Eigen-coordinate Hessian and arbitrary Morse-index k criteria assume the quadratic form is already
+      diagonal in a given orthonormal eigenbasis with nonzero eigenvalues at a stationary point; the local-minimum
+      subspace characterization additionally assumes the energy is differentiable near zero with derivative
+      differentiable and vanishing at zero.
+    - The positive-definite-subspace and local-minimum-subspace criteria give the same least codimension
+      (the Morse index) without necessarily agreeing on every individual subspace; the nonstationary-limit
+      construction enforces symmetric positive-definite secant matrices and Wolfe steps rather than consecutive
+      BFGS update recursion, and no global BFGS convergence theorem is asserted.
   M4-W12-GraphCanonicalization:
     record_id: SA-M4-W12-GraphCanonicalization-v2
     derivation_depth: L0_mathematical_foundation
@@ -1188,18 +1199,20 @@ entries:
     - Thermodynamic integration requires a differentiable coupling path with integrable mean Hamiltonian
       derivative.
   M4-W17-BlochTheorem:
-    record_id: SA-M4-W17-BlochTheorem-v3
+    record_id: SA-M4-W17-BlochTheorem-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.MaterialsAndSolidState.BlochTheorem.spectrum_eq_union
     rationale: Translation-group representation theory, unitary shift unitarity and the spectral decomposition
       of a commuting operator give the Bloch reduction, and the tight-binding chain appears only as an
       explicit realisation.
     caveats:
-    - Finite chain of N cells with Born-von Karman boundary conditions; momenta live in ZMod N and the
-      reciprocal period is 2pi in cell units.
-    - The reduction applies to any linear Hamiltonian commuting with cell translations, including vector-valued
-      intracell amplitudes; the scalar cosine band is realised only for one orbital per cell with real
-      nearest-neighbour hopping.
+    - Finite d-dimensional Bravais torus with per-direction Born-von Karman periods n_i and momenta in
+      the product of ZMod n_i (reciprocal period 2*pi per coordinate); the half-open cell (-pi, pi]^d
+      gives unique representatives, while the geometric first Brillouin zone is a closed Wigner-Seitz
+      cell whose boundary can admit multiple minimizers.
+    - Spectral fiber reduction applies to any linear operator commuting with all lattice translations
+      over a finite-dimensional intracell space; the scalar cosine band is realized only for one orbital
+      per cell with real nearest-neighbour hopping.
   M4-W17-ConfigurationInteraction:
     record_id: SA-M4-W17-ConfigurationInteraction-v2
     derivation_depth: L3_first_principles
@@ -1952,7 +1965,7 @@ entries:
       with its Dulong-Petit saturation and low-temperature exponential suppression.
     caveats: []
   M5-W20-EnzymeInhibition:
-    record_id: SA-M5-W20-EnzymeInhibition-v1
+    record_id: SA-M5-W20-EnzymeInhibition-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Kinetics.EnzymeInhibition.rate_eq
     rationale: The rapid-equilibrium species balance for E, ES, EI and ESI gives the mixed-inhibition
@@ -2927,7 +2940,7 @@ entries:
       eigenspace, and the second-order coefficient is confined to the orthogonal complement.
     caveats: []
   M5-W28-EnzymeInhibitionKinetics:
-    record_id: SA-M5-W28-EnzymeInhibitionKinetics-v1
+    record_id: SA-M5-W28-EnzymeInhibitionKinetics-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.EnzymeInhibitionKinetics.mixed_apparent_parameters
     rationale: The rapid-equilibrium species balance with inhibitor association to E and ES yields the
@@ -2936,9 +2949,9 @@ entries:
     caveats:
     - Inhibitor binding is at rapid equilibrium with association constants independent of the substrate
       dissociation constant.
-    - The scheme resolves E, ES, EI and ESI only; tighter or partial inhibition mechanisms are not represented.
-    - The plotted abscissae are intersections of affine extrapolations, not measured velocities at physical
-      concentrations.
+    - The scheme resolves E, ES, EI, and ESI only; tighter or partial inhibition mechanisms are not represented.
+    - The plotted abscissae are intersections of affine extrapolations rather than measured velocities
+      at physical concentrations.
   M5-W28-HylleraasUndheimMacDonald:
     record_id: SA-M5-W28-HylleraasUndheimMacDonald-v1
     derivation_depth: L3_first_principles
@@ -3731,13 +3744,23 @@ entries:
     - The enclosure needs Arrhenius endpoint bounds on the whole temperature interval, and a rational-parameter
       instance is supplied only as a worked example.
   M5-W38-ExperimentalFalsification:
-    record_id: SA-M5-W38-ExperimentalFalsification-v1
+    record_id: SA-M5-W38-ExperimentalFalsification-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Composition.ExperimentalFalsification.falsification_of_outside_bounds
     rationale: A prediction confined to an endpoint envelope displaced by the observation error forces
       any admissible observation inside the enlarged band, and continuity of the response over the parameter
       interval makes every point of that band realizable.
-    caveats: []
+    caveats:
+    - Each forward-envelope and falsification statement is conditional on the specified model law, parameter
+      interval, and absolute measurement tolerance; falsification rules out that model on that interval
+      rather than the underlying physical phenomenon.
+    - Law-specific restrictions include constant enthalpy and entropy for van 't Hoff adsorption, ideal
+      vapour coexistence with positive molar enthalpy jump across the interval for Clausius-Clapeyron,
+      uninhibited QSSA rate for Michaelis-Menten, the Debye-Huckel limiting law within a caller-supplied
+      dilute cutoff Imax, and relative pressures in (0, 1) with c > 0 for BET.
+    - The five law-specific sections instantiate forward envelopes and falsification directions; realizability
+      of observations inside the enlarged envelope is supplied by the generic window API under continuity
+      of the response on the interval.
   M5-W38-GraphGroupAdditivity:
     record_id: SA-M5-W38-GraphGroupAdditivity-v2
     derivation_depth: L0_mathematical_foundation
