@@ -44,6 +44,10 @@ def meanLayers (a r : ℝ) : ℝ := a / ((1 - r) * (1 - r + a))
 
 def coverage (c x : ℝ) : ℝ := c * x / ((1 - x) * (1 + (c - 1) * x))
 
+/-- Mean coverage when adsorption is truncated after the second layer. -/
+def twoLayerCoverage (c x : ℝ) : ℝ :=
+  c * x * (1 + 2 * x) / (1 + c * x + c * x ^ 2)
+
 def betOrdinate (x amount : ℝ) : ℝ := x / ((1 - x) * amount)
 
 private lemma factor_pos {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
@@ -321,15 +325,19 @@ theorem catalog_counterexample :
   rw [coverage_convexOn_iff (by norm_num : (0 : ℝ) < 4)]
   norm_num [coverage, betOrdinate]
 
-/-- At the saturation boundary `x = 1`, the pressure-window premise is false and the
-BET-plot affine identity fails because both the coverage and ordinate denominators degenerate. -/
-theorem betOrdinate_affine_saturation_counterexample :
-    (1 : ℝ) ∉ Ioo 0 1 ∧
-      betOrdinate 1 ((1 : ℝ) * coverage 4 1) ≠
-        1 / ((1 : ℝ) * 4) + ((4 - 1) / ((1 : ℝ) * 4)) * 1 := by
-  constructor
-  · norm_num
-  · norm_num [coverage, betOrdinate]
+/-- Truncating adsorption after two layers breaks the affine BET plot even strictly inside the
+physical pressure window. At `c = 4`, `m = 1`, and `x = 1/2`, every denominator is positive,
+but the finite-layer ordinate is `1` while the infinite-multilayer affine expression is `5/8`. -/
+theorem betOrdinate_affine_twoLayer_counterexample :
+    (0 : ℝ) < 4 ∧
+      (0 : ℝ) < 1 ∧
+      (1 / 2 : ℝ) ∈ Ioo 0 1 ∧
+      (0 : ℝ) < 1 + 4 * (1 / 2) + 4 * (1 / 2) ^ 2 ∧
+      (0 : ℝ) < (1 - 1 / 2) * twoLayerCoverage 4 (1 / 2) ∧
+      (0 : ℝ) < 1 * 4 ∧
+      betOrdinate (1 / 2) (1 * twoLayerCoverage 4 (1 / 2)) ≠
+        1 / (1 * 4) + ((4 - 1) / (1 * 4)) * (1 / 2) := by
+  norm_num [twoLayerCoverage, betOrdinate]
 
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     HasSum (fun n : ℕ => (n + 1 : ℝ) * M.occupied n) (coverage M.c M.x) ∧
