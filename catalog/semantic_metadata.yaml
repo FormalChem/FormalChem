@@ -1039,7 +1039,7 @@ entries:
       coefficient with its limits.
     caveats: []
   M4-W16-BETIsotherm:
-    record_id: SA-M4-W16-BETIsotherm-v4
+    record_id: SA-M4-W16-BETIsotherm-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
     rationale: Layer-by-layer detailed balance with a first-layer constant and a common later ratio gives
@@ -1048,10 +1048,14 @@ entries:
     - Unrestricted ideal multilayer BET adsorption model on x in (0, 1) with positive C, positive monolayer
       capacity, and uniform later-layer equilibrium ratio; lateral interactions, finite layer caps, capillary
       condensation, surface heterogeneity, and nonideal activities are excluded.
-    - 'The regime-boundary counterexamples characterize failures outside the BET hypotheses rather than
-      inside the physical window: saturation at x = 1 uses totalized division, supersaturation at x =
-      3/2 evaluates the rational continuation outside (0, 1) (yielding negative coverage), and the monolayer
-      counterexample turns off higher-layer adsorption at C = 4 to show non-affinity of the BET ordinate.'
+    - 'The regime-boundary and finite-layer counterexamples characterize departures from the unrestricted
+      infinite-multilayer BET hypotheses rather than failures inside the model: supersaturation at x = 3/2
+      evaluates the rational continuation outside (0, 1) (yielding negative coverage), while the monolayer
+      and two-layer counterexamples retain the first-layer ratio at C = 4 and cap adsorption after one or
+      two layers inside (0, 1) with strictly positive denominators and no totalized division.'
+    - twoLayerCoverage is introduced as a closed-form mean-coverage expression matching the normalized
+      two-layer geometric sum rather than derived in Lean from a separate finite-layer balance structure,
+      and its denominator positivity is certified concretely at the witness point c = 4, x = 1/2.
   M4-W16-BisubstrateKinetics:
     record_id: SA-M4-W16-BisubstrateKinetics-v2
     derivation_depth: L2_reduced_derivation
@@ -3723,7 +3727,7 @@ entries:
     - The enclosure needs Arrhenius endpoint bounds on the whole temperature interval, and a rational-parameter
       instance is supplied only as a worked example.
   M5-W38-ExperimentalFalsification:
-    record_id: SA-M5-W38-ExperimentalFalsification-v2
+    record_id: SA-M5-W38-ExperimentalFalsification-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Composition.ExperimentalFalsification.falsification_of_outside_bounds
     rationale: A prediction confined to an endpoint envelope displaced by the observation error forces

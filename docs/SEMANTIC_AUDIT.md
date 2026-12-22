@@ -21756,3 +21756,155 @@ watched_files:
 - lake-manifest.json
 - lean-toolchain
 ```
+
+### `SA-M4-W16-BETIsotherm-v5`
+
+```yaml
+record_id: SA-M4-W16-BETIsotherm-v5
+entry_id: M4-W16-BETIsotherm
+audit_kind: catalog_entry
+module: FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+audited_commit: 564819f2792364f2c66adc9804cd98586644cdf4
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after PR #161 replaced x = 1 saturation pole artifact with physical-window two-layer truncation counterexample'
+derived_status: fresh
+supersedes: SA-M4-W16-BETIsotherm-v4
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Unrestricted ideal multilayer BET adsorption model on x in (0, 1) with positive C, positive monolayer capacity, and uniform later-layer equilibrium ratio; lateral interactions, finite layer caps, capillary condensation, surface heterogeneity, and nonideal activities are excluded.
+- 'The regime-boundary and finite-layer counterexamples characterize departures from the unrestricted infinite-multilayer BET hypotheses rather than failures inside the model: supersaturation at x = 3/2 evaluates the rational continuation outside (0, 1) (yielding negative coverage), while the monolayer and two-layer counterexamples retain the first-layer ratio at C = 4 and cap adsorption after one or two layers inside (0, 1) with strictly positive denominators and no totalized division.'
+- twoLayerCoverage is introduced as a closed-form mean-coverage expression matching the normalized two-layer geometric sum rather than derived in Lean from a separate finite-layer balance structure, and its denominator positivity is certified concretely at the witness point c = 4, x = 1/2.
+provenance:
+  independent_of_author: true
+  author_kind: human
+  review_commit: 564819f2792364f2c66adc9804cd98586644cdf4
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.parameters_of_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_atTop
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_langmuir_limit
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_eq_one_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.normalized_ordinate_conditions
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_second_derivative
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_twoLayer_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_supersaturation_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_monolayer_counterexample
+audited_declarations_count: 19
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W38-ExperimentalFalsification-v3`
+
+```yaml
+record_id: SA-M5-W38-ExperimentalFalsification-v3
+entry_id: M5-W38-ExperimentalFalsification
+audit_kind: catalog_entry
+module: FormalChem/Composition/ExperimentalFalsification.lean
+audited_commit: 564819f2792364f2c66adc9804cd98586644cdf4
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after upstream BETIsotherm PR #161 counterexample replacement (downstream dependency refresh)'
+derived_status: fresh
+supersedes: SA-M5-W38-ExperimentalFalsification-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Each forward-envelope and falsification statement is conditional on the specified model law, parameter interval, and absolute measurement tolerance; falsification rules out that model on that interval rather than the underlying physical phenomenon.
+- Law-specific restrictions include constant enthalpy and entropy for van 't Hoff adsorption, ideal vapour coexistence with positive molar enthalpy jump across the interval for Clausius-Clapeyron, uninhibited QSSA rate for Michaelis-Menten, the Debye-Huckel limiting law within a caller-supplied dilute cutoff Imax, and relative pressures in (0, 1) with c > 0 for BET.
+- The five law-specific sections instantiate forward envelopes and falsification directions; realizability of observations inside the enlarged envelope is supplied by the generic window API under continuity of the response on the interval.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 564819f2792364f2c66adc9804cd98586644cdf4
+audited_declarations:
+- FormalChem.Composition.ExperimentalFalsification.forward_envelope_of_bounds
+- FormalChem.Composition.ExperimentalFalsification.falsification_of_outside_bounds
+- FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.forward
+- FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.falsification
+- FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.forward
+- FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.falsification
+- FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.realizable_of_continuous
+- FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.realizable_of_continuous
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_energy_forward
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_energy_falsification
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_temp_forward
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_temp_falsification
+- FormalChem.Composition.ExperimentalFalsification.nernst_forward
+- FormalChem.Composition.ExperimentalFalsification.nernst_falsification
+- FormalChem.Composition.ExperimentalFalsification.langmuir_forward
+- FormalChem.Composition.ExperimentalFalsification.langmuir_falsification
+- FormalChem.Composition.ExperimentalFalsification.henryActivityWindow_assumptions_on_Icc
+- FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_forward
+- FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_falsification
+- FormalChem.Composition.ExperimentalFalsification.langmuir_window_witness
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_forward
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_falsification
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_forward
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_falsification
+- FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_forward
+- FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_falsification
+- FormalChem.Composition.ExperimentalFalsification.michaelisMenten_forward
+- FormalChem.Composition.ExperimentalFalsification.michaelisMenten_falsification
+- FormalChem.Composition.ExperimentalFalsification.debyeHuckel_forward
+- FormalChem.Composition.ExperimentalFalsification.debyeHuckel_falsification
+- FormalChem.Composition.ExperimentalFalsification.bet_forward
+- FormalChem.Composition.ExperimentalFalsification.bet_falsification
+audited_declarations_count: 32
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClapeyronEquation.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/GibbsPhaseRule.lean
+- Chemlib/Thermodynamics/LegendreStability.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseCoexistence.lean
+- FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean
+- FormalChem/Biochemistry/QSSA.lean
+- FormalChem/Composition/ExperimentalFalsification.lean
+- FormalChem/Kinetics/EnzymeInhibition.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+- FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+- lake-manifest.json
+- lean-toolchain
+```
