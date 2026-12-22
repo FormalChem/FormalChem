@@ -2026,6 +2026,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
+    - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance_mem
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
@@ -4655,8 +4656,11 @@ entries:
   - module: FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo
     declarations:
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.bornWeight_normalized
+    - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased_support
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased
+    - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_walker_nonzero
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_unbiased
+    - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_support_sum
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_residual
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_tendsto_zero
@@ -9820,6 +9824,11 @@ entries:
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.ground_occupation
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_pinning
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_vanishes_above_critical
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_mem_unitInterval
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_fugacity_existsUnique
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_condensed_limit
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.thermodynamic_limit_condensation
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.equilibrium_condensate_fraction
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_positive
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_state_exists
