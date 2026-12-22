@@ -1546,7 +1546,7 @@ entries:
     - Endpoint existence and overlap assume an externally supplied continuous monotone titration potential-volume
       segment.
   M4-W7-SolubilityProduct:
-    record_id: SA-M4-W7-SolubilityProduct-v2
+    record_id: SA-M4-W7-SolubilityProduct-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility
     rationale: Ideal-dilute activities with unit solid activity give the dissolution product, whose strict
@@ -2619,7 +2619,7 @@ entries:
       property.
     - The hydrogenic example uses atomic units and the kinetic Dirichlet form.
   M5-W28-Bioaccumulation:
-    record_id: SA-M5-W28-Bioaccumulation-v2
+    record_id: SA-M5-W28-Bioaccumulation-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state
     rationale: A one-compartment uptake–elimination balance with constant external concentration gives
@@ -2838,7 +2838,7 @@ entries:
       excluding photosynthesis, sediment demand, and distributed inputs; peak results additionally require
       rising deficit a*z < d*l.
   M5-W29-SurfaceComplexation:
-    record_id: SA-M5-W29-SurfaceComplexation-v2
+    record_id: SA-M5-W29-SurfaceComplexation-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula
     rationale: Mass action for an amphoteric site binding zero, one or two protons gives the site fractions
@@ -3380,7 +3380,7 @@ entries:
       orbits.
     - Carr's estimate holds on a small closed ball where the trial graph has small derivative.
   M5-W36-CoupledCluster:
-    record_id: SA-M5-W36-CoupledCluster-v1
+    record_id: SA-M5-W36-CoupledCluster-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.CoupledCluster.exact_bch
     rationale: The nilpotent cluster operator makes the exponential a finite sum, and the Baker-Campbell-Hausdorff
@@ -3508,7 +3508,7 @@ entries:
       graph, and additivity together with isomorphism invariance is derived from the vertex sum.
     caveats: []
   M5-W38-HammettMicroscopic:
-    record_id: SA-M5-W38-HammettMicroscopic-v2
+    record_id: SA-M5-W38-HammettMicroscopic-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.OrganicAndInorganic.HammettMicroscopic.hammett_of_electrostatic_perturbation
     rationale: The Hammett relation is derived by linearising the electrostatic barrier response of a
@@ -3520,7 +3520,7 @@ entries:
       constant derivatives (affine response) of phi and E_mol on all of R.
     - 'Entropy and solvation changes are not modeled separately: sigma-independent contributions are folded
       into the Arrhenius prefactor A and reference rate; the SI theorem fixes N_A, R, and k_B to exact
-      2019 SI constants via Chemlib.Foundations.UnitsBridge.'
+      2019 SI constants via Chemlib.Foundations.Units.'
   M5-W38-HopfBifurcation:
     record_id: SA-M5-W38-HopfBifurcation-v5
     derivation_depth: L3_first_principles
@@ -3535,7 +3535,7 @@ entries:
     - Normal form computations use Cartesian coordinates with linear part (−ω y, ω x); center-manifold
       and suspension statements inherit the cutoff-flow hypotheses.
   M5-W38-MicroMacroBridges:
-    record_id: SA-M5-W38-MicroMacroBridges-v3
+    record_id: SA-M5-W38-MicroMacroBridges-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Composition.MicroMacroBridges.detailedBalance_of_stoichiometric_energies
     rationale: Boltzmann-weighted single-site occupancy and shared transition states are derived from
@@ -3585,7 +3585,7 @@ entries:
     - Stationary-phase heterogeneity enters only through the path-length variance, not through a resolved
       bed structure.
   M5-W39-DimensionalChains:
-    record_id: SA-M5-W39-DimensionalChains-v4
+    record_id: SA-M5-W39-DimensionalChains-v5
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
     rationale: Wraps five flagship scalar chemical laws (Arrhenius, Nernst, Langmuir, Henry, and Ideal

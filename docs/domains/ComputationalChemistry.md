@@ -3,14 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ComputationalChemistry:begin -->
-23 proved entries; 351 kernel-verified theorems in the `ComputationalChemistry` namespace.
+19 proved entries; 287 kernel-verified theorems in the `ComputationalChemistry` namespace.
 <!-- generated:domain-summary:ComputationalChemistry:end -->
 
 <!-- generated:domain-table:ComputationalChemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-MolecularDynamics` | `FormalChem/ComputationalChemistry/MolecularDynamics.lean` | 14 | 0 | Velocity Verlet kick–drift–kick factorization: exact time reversal, symplecticity $D\Phi^\top J D\Phi = J$, unit Jacobian (Liouville volume preservation), and—for the harmonic oscillator under the step-size condition $h^2 k < 4m$—a conserved shadow energy with an all-time bounded energy error |
-| `M4-W2-ConformationalAveraging` | `FormalChem/ComputationalChemistry/ConformationalAveraging.lean` | 18 | 0 | Boltzmann conformational weights that are positive and normalized, bounds on ensemble averages and the partition function, free-energy bounds and additive behaviour under a uniform energy shift, and decay of high-energy contributions |
 | `M4-W6-MolecularMechanicsForceField` | `FormalChem/ComputationalChemistry/MolecularMechanicsForceField.lean` | 15 | 0 | Molecular-mechanics force fields and bonded topology |
 | `M4-W9-PopulationAnalysis` | `FormalChem/ComputationalChemistry/PopulationAnalysis.lean` | 15 | 0 | Population analysis and charge partitioning |
 | `M4-W12-GeometryOptimization` | `FormalChem/ComputationalChemistry/GeometryOptimization.lean` | 20 | 0 | Potential-energy-surface optimisation and Hessian classification |
@@ -22,15 +21,12 @@
 | `M4-W12-BasisSetSuperpositionError` | `FormalChem/ComputationalChemistry/BasisSetSuperpositionError.lean` | 15 | 0 | Basis-set superposition error and counterpoise correction |
 | `M4-W15-GaussianIntegrals` | `FormalChem/ComputationalChemistry/GaussianIntegrals.lean` | 15 | 0 | Gaussian basis functions and analytic integral evaluation |
 | `M4-W17-HartreeFockSCF` | `FormalChem/ComputationalChemistry/HartreeFockSCF.lean` | 15 | 0 | Hartree-Fock theory and the Roothaan-Hall self-consistent field equations |
-| `M4-W17-ConfigurationInteraction` | `FormalChem/ComputationalChemistry/ConfigurationInteraction.lean` | 14 | 0 | Configuration interaction and the variational determinant expansion |
 | `M4-W17-MollerPlessetPerturbation` | `FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean` | 15 | 0 | Second-order Moller-Plesset perturbation theory |
-| `M4-W17-CoupledClusterExponential` | `FormalChem/ComputationalChemistry/CoupledClusterExponential.lean` | 15 | 0 | Coupled-cluster theory and the exponential ansatz |
 | `M4-W17-KohnShamDensityFunctional` | `FormalChem/ComputationalChemistry/KohnShamDensityFunctional.lean` | 14 | 0 | Kohn-Sham density functional theory and Janak's theorem |
 | `M4-W17-AlchemicalFreeEnergy` | `FormalChem/ComputationalChemistry/AlchemicalFreeEnergy.lean` | 15 | 0 | Alchemical free-energy estimators: perturbation, integration and Jarzynski |
 | `M4-W17-UmbrellaSamplingWHAM` | `FormalChem/ComputationalChemistry/UmbrellaSamplingWHAM.lean` | 15 | 0 | Umbrella sampling, weighted histogram analysis and optimal reweighting |
 | `M4-W17-PeriodicBoundaryEwald` | `FormalChem/ComputationalChemistry/PeriodicBoundaryEwald.lean` | 14 | 0 | Periodic boundary conditions and Ewald summation |
 | `M4-W17-ThermostatsAndBarostats` | `FormalChem/ComputationalChemistry/ThermostatsAndBarostats.lean` | 15 | 0 | Thermostats, barostats and canonical sampling |
-| `M4-W17-VariationalQuantumMonteCarlo` | `FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean` | 17 | 0 | Variational and diffusion quantum Monte Carlo |
 | `M4-W17-TensorNetworkDMRG` | `FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean` | 15 | 0 | Matrix product states and the density matrix renormalisation group |
 <!-- generated:domain-table:ComputationalChemistry:end -->
 

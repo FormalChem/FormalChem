@@ -5,9 +5,9 @@
 <!-- generated:coverage:begin -->
 **自动生成的覆盖统计** —— [`formalization.yaml`](../../formalization.yaml) 中的活跃 `proved` 条目与本登记簿最新 `catalog_entry` 记录的对照：
 
-- 已审活跃 `proved` 条目：**362 / 362**（100.0%）
-- 当前活跃审计记录：**362** 条（`verified_faithful`：**150**，`verified_with_caveats`：**212**，`needs_revision`：**0**）
-- 已审声明：**7,527 / 7,527**（100.0%）
+- 已审活跃 `proved` 条目：**331 / 331**（100.0%）
+- 当前活跃审计记录：**362** 条（`verified_faithful`：**119**，`verified_with_caveats`：**212**，`needs_revision`：**0**）
+- 已审声明：**7,006 / 7,006**（100.0%）
 - 压缩基线：`SA-BASELINE-COMPACT-v1`，锚定 `588c7f89163edf6151b4032ed2d89b0ca8a24887`（承接 362 条记录）
 <!-- generated:coverage:end -->
 
@@ -30,4 +30,4 @@
 | 归档账本 SHA-256 | `02a50d915642b7eb018ae9579630d456f71a4b5e74a5908bd779681943a08d98` |
 | 归档内容 | 完整的 `v0.5.0`–`v0.19.0` 审计账本，包含 174 条非目录的拆分前/迁移历史记录、`SA-INFRA-Premises` 基础设施记录、全部 629 条已被替代的版本与 15 个历史迁移块 |
 
-完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。当前生效的 362 条记录与基线块见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。
+完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。362 条基线承接记录、基线后复审与晋升记录、依赖迁移块及基线块见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。
