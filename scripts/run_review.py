@@ -23,7 +23,6 @@ except ImportError:  # Python 3.10
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / ".lake/packages/chemlib"
-LOCK = "scripts/statement_hashes.json"
 CONFIG = "formalchem.toml"
 IMPORT = re.compile(r"^[ \t]*(?:public\s+|meta\s+)*import\s+(?:all\s+)?([\w.']+)", re.M)
 DIFF = ("diff", "--no-ext-diff", "--no-textconv", "--no-color")
@@ -76,17 +75,14 @@ def matches(path, pattern):
 
 def warnings(base, head, config, changed):
     patterns = set(config["protected_paths"])
-    locked = set(json.loads(blob(head, LOCK)))
     # A change to the policy itself must not hide formerly protected paths.
     if CONFIG in changed and git("ls-tree", base, "--", CONFIG):
         patterns.update(tomllib.loads(blob(base, CONFIG))["protected_paths"])
-    if LOCK in changed and git("ls-tree", base, "--", LOCK):
-        locked.update(json.loads(blob(base, LOCK)))
     result = []
     for path in changed:
         matched = sorted(p for p in patterns if matches(path, p))
-        if matched or path in locked:
-            result.append(dict(path=path, patterns=matched, hash_locked=path in locked))
+        if matched:
+            result.append(dict(path=path, patterns=matched))
     return result
 
 

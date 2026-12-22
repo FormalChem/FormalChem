@@ -73,7 +73,7 @@ For every registered declaration in the target entry (`verified_declarations` in
 
 1. Open an issue or discussion naming the entry ID you are claiming (consistent with the unified contributor workflow above).
 2. Follow the exact record schema in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) and **append** a new section `### SA-<entry_id>-v1` (or `v2` for a refresh/re-audit; records are strictly append-only and existing records are never edited in place). To count toward the `current` passing numerator, an entry requires **two independent blind reviews** (each independent verdict recorded verbatim, with the conservative stricter joint `verdict`), `scope: full_registered_decls`, `watched_files`, `audited_commit`, the full `audited_declarations` list copied verbatim from `formalization.yaml`, your 4 checklist paragraphs, primary references, the reproducible `scripts/verify_axioms.sh` command, and an updated top-of-file coverage summary snapshot. (A single independent reviewer may still open an issue or draft PR for a second independent reviewer to complete.)
-3. Mirror the update in [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md) in the same commit (or note in the PR if you need translation help).
+3. Do not add YAML records to [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md); that Chinese overview contains no YAML blocks and its coverage summary is refreshed by `python3 -B scripts/docs_build.py`.
 4. If you discover a statement or wording defect, open an issue with the concrete mismatch and mark the audit verdict `needs_revision`.
 
 ---

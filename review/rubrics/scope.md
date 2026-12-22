@@ -22,9 +22,9 @@ Verify that a pull request stays strictly within its declared scope, respects Fo
     - `ChemlibAlpha/` may import `Chemlib/` and `ChemlibAlpha/`, and **never** `Papers/`, `Conjectures/`, or `ComparatorChallenges/`.
   - During the `v0.4` transition: `ChemPaperLib/` must **never** import `Papers/`, `Conjectures/`, or `ComparatorChallenges/`.
   - Core library modules must **never** contain bare `import Mathlib`.
-- **`SCP-3` — Respect for Zone 1 protected paths and statement hash locks**
-  - Verify whether the PR touches any path in `protected_paths` from [`../../formalchem.toml`](../../formalchem.toml) (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `ChemPaperLib/Megatheorems/registry.yaml`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, and hash-locked statement files; plus `Chemlib/Megatheorems/registry.yaml` and `catalog/v05_*_map.json` once the `v0.5` core split introduces them).
-  - If a hash-locked statement file (`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`) is edited, confirm the change is explicitly disclosed as a **statement change** (never hidden inside a proof-repair PR) and updates `scripts/statement_hashes.json` in the same commit.
+- **`SCP-3` — Respect for Zone 1 protected paths and statement fingerprint locks**
+  - Verify whether the PR touches any path in `protected_paths` from [`../../formalchem.toml`](../../formalchem.toml) (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `docs/SEMANTIC_AUDIT.md`, `docs/zh-CN/SEMANTIC_AUDIT.md`).
+  - If a registered declaration's kernel type changes (`scripts/statement_fingerprints.json`), confirm the change is explicitly disclosed as a **statement change** (never hidden inside a proof-repair PR) and updates `scripts/statement_fingerprints.json` in the same commit.
 - **`SCP-4` — Separation of known foundations and open problems**
   - Known textbook or published theorems go to the core library (`Chemlib/` / `ChemlibAlpha/` / `ChemPaperLib/`), `Papers/`, or `ComparatorChallenges/` — never mislabeled as open conjectures in `Conjectures/`.
   - Genuinely open problems in `Conjectures/` are never described as "theorems awaiting routine formalization" and never axiomatized.
@@ -46,10 +46,10 @@ Verify that a pull request stays strictly within its declared scope, respects Fo
 
 ### Positive Example (Pass)
 
-A PR claiming `roadmap/Thermodynamics/OnsagerMicroscopicDerivation/` adds one focused module under `ChemlibAlpha/Thermodynamics/`, imports only targeted `Mathlib.*` modules and `Chemlib.Thermodynamics.EntropyProduction`, updates `formalization.yaml` and derived indices cleanly, and leaves `scripts/statement_hashes.json` and `roadmap/` untouched.
+A PR claiming `roadmap/Thermodynamics/OnsagerMicroscopicDerivation/` adds one focused module under `ChemlibAlpha/Thermodynamics/`, imports only targeted `Mathlib.*` modules and `Chemlib.Thermodynamics.EntropyProduction`, updates `formalization.yaml` and derived indices cleanly, and leaves `scripts/statement_fingerprints.json` and `roadmap/` untouched.
 
 ### Negative Examples (Block)
 
 1. **Downward-closure violation**: A module proposed for `Chemlib/Electrochemistry/` adds `import ChemlibAlpha.Thermodynamics.ActivityCoefficients`, pulling an unaudited incubation dependency into the stable core.
-2. **Silent statement mutation during proof repair**: While proving `ComparatorChallenges/OnsagerReciprocity.lean`, a PR edits the locked `Reciprocity` definition in the challenge file to add an extra hypothesis (`Matrix.IsSymm J`) and silently regenerates `scripts/statement_hashes.json` without disclosing or re-auditing the statement change.
+2. **Silent statement mutation during proof repair**: While proving `ComparatorChallenges/OnsagerReciprocity.lean`, a PR edits the registered `Reciprocity` definition in the challenge file to add an extra hypothesis (`Matrix.IsSymm J`) and silently regenerates `scripts/statement_fingerprints.json` without disclosing or re-auditing the statement change.
 3. **Mixing governance edits into a math PR**: A PR adding a kinetics theorem also relaxes a regex rule in `scripts/check_repo.py` to silence a warning.

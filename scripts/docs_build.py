@@ -15,6 +15,11 @@ Prose stays in the Markdown page; only the block body is rewritten. A block's
 language follows the page path: pages under a `zh-CN/` directory get the
 Chinese labels, everything else the English ones.
 
+The semantic-audit pages (`docs/SEMANTIC_AUDIT.md` and
+`docs/zh-CN/SEMANTIC_AUDIT.md`) carry a generated `coverage` block refreshed by
+`coverage_outputs()`, which compares `formalization.yaml` with the latest
+records in the audit registry.
+
 Usage:
     python3 -B scripts/docs_build.py            # rewrite every block in place
     python3 -B scripts/docs_build.py --check    # exit 1 if any block is stale
@@ -66,6 +71,11 @@ PAGES = [
     "docs/STATEMENTS.md",
 ]
 PAGE_GLOB = ["docs/domains/*.md", "docs/zh-CN/domains/*.md"]
+
+SEMANTIC_PAGES = ("docs/SEMANTIC_AUDIT.md", "docs/zh-CN/SEMANTIC_AUDIT.md")
+SEMANTIC_REGISTRY = ROOT / "docs" / "SEMANTIC_AUDIT.md"
+AUDIT_BLOCK_RE = re.compile(r"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+AUDIT_VERDICTS = ("verified_faithful", "verified_with_caveats", "needs_revision")
 
 # The four presentation layers. `catalog/domains/<Domain>.yaml` carries the
 # layer of every catalogued domain; the two infrastructure namespaces have no
@@ -998,6 +1008,145 @@ def pages() -> list[Path]:
     return sorted(found)
 
 
+def audit_coverage() -> dict:
+    """Count active proved entries against the latest audit records."""
+    reg = Registry()
+    active = {entry["id"] for entry in reg.entries
+              if entry.get("status") == "proved"
+              and (entry["path"].startswith("FormalChem/")
+                   or entry.get("proof_path", "").startswith("FormalChem/")
+                   or entry["path"] == "FormalChem.lean")}
+    total_decls = sum(reg.verified(entry) for entry in reg.entries
+                      if entry["id"] in active)
+    rows: dict[str, dict] = {}
+    versions: dict[str, int] = {}
+    baseline = None
+    if SEMANTIC_REGISTRY.is_file():
+        for block in AUDIT_BLOCK_RE.findall(SEMANTIC_REGISTRY.read_text(encoding="utf-8")):
+            row = yaml.safe_load(block)
+            if not isinstance(row, dict):
+                continue
+            if row.get("audit_kind") == "baseline":
+                baseline = row
+                continue
+            if row.get("audit_kind") not in ("catalog_entry", "infrastructure_module"):
+                continue
+            rid = row.get("record_id")
+            match = re.fullmatch(r"(SA-.+)-v([1-9]\d*)", rid) if isinstance(rid, str) else None
+            if not match:
+                continue
+            key = row.get("entry_id") or match[1]
+            version = int(match[2])
+            if key not in versions or version > versions[key]:
+                versions[key] = version
+                rows[key] = row
+    covered = active & rows.keys()
+    verdicts = {verdict: sum(1 for key in covered if rows[key].get("verdict") == verdict)
+                for verdict in AUDIT_VERDICTS}
+    return {
+        "total_entries": len(active),
+        "covered_entries": len(covered),
+        "total_decls": total_decls,
+        "audited_decls": sum(len(rows[key].get("audited_declarations") or []) for key in covered),
+        "verdicts": verdicts,
+        "baseline": baseline,
+        "records": len(rows),
+    }
+
+
+def render_coverage(lang: str) -> str:
+    data = audit_coverage()
+    total, covered = data["total_entries"], data["covered_entries"]
+    decls, audited = data["total_decls"], data["audited_decls"]
+    entry_share = 100.0 * covered / total if total else 0.0
+    decl_share = 100.0 * audited / decls if decls else 0.0
+    verdicts = data["verdicts"]
+    baseline = data["baseline"] or {}
+    anchor = baseline.get("baseline_commit", "")
+    carried = baseline.get("carried_records_count", 0)
+    if lang == "zh":
+        catalog = "../../formalization.yaml"
+        header = (f"**自动生成的覆盖统计** —— [`formalization.yaml`]({catalog}) 中的活跃 "
+                  "`proved` 条目与本登记簿最新 `catalog_entry` 记录的对照：")
+        entry_line = (f"- 已审活跃 `proved` 条目：**{number(covered)} / {number(total)}**"
+                      f"（{entry_share:.1f}%）")
+        verdict_line = (
+            f"- 当前活跃审计记录：**{number(data['records'])}** 条"
+            f"（`verified_faithful`：**{number(verdicts['verified_faithful'])}**，"
+            f"`verified_with_caveats`：**{number(verdicts['verified_with_caveats'])}**，"
+            f"`needs_revision`：**{number(verdicts['needs_revision'])}**）")
+        decl_line = (f"- 已审声明：**{number(audited)} / {number(decls)}**（{decl_share:.1f}%）")
+        baseline_line = (f"- 压缩基线：`{baseline.get('record_id', '')}`，锚定 `{anchor}`"
+                         f"（承接 {number(carried)} 条记录）")
+    else:
+        catalog = "../formalization.yaml"
+        header = ("**Generated coverage** — active `proved` entries in "
+                  f"[`formalization.yaml`]({catalog}) compared with the latest "
+                  "`catalog_entry` records in this registry:")
+        entry_line = (f"- Active `proved` entries audited: **{number(covered)} / {number(total)}** "
+                      f"({entry_share:.1f}%)")
+        verdict_line = (
+            f"- Latest active audit records: **{number(data['records'])}** "
+            f"(`verified_faithful`: **{number(verdicts['verified_faithful'])}**, "
+            f"`verified_with_caveats`: **{number(verdicts['verified_with_caveats'])}**, "
+            f"`needs_revision`: **{number(verdicts['needs_revision'])}**)")
+        decl_line = (f"- Audited declarations: **{number(audited)} / {number(decls)}** "
+                     f"({decl_share:.1f}%)")
+        baseline_line = (f"- Compaction baseline: `{baseline.get('record_id', '')}` at `{anchor}` "
+                         f"({number(carried)} carried records)")
+    return "\n".join((header, "", entry_line, verdict_line, decl_line, baseline_line))
+
+
+def coverage_outputs(check: bool) -> int:
+    """Refresh or verify the generated coverage block on both audit pages."""
+    problems = stale = touched = 0
+    for relative in SEMANTIC_PAGES:
+        page = ROOT / relative
+        if not page.is_file():
+            print(f"[problem] {relative}: required page is missing", flush=True)
+            problems += 1
+            continue
+        text = page.read_text(encoding="utf-8")
+        blocks, page_problems = scan(text)
+        for problem in page_problems:
+            print(f"[problem] {relative}: {problem}", flush=True)
+            problems += 1
+        if page_problems:
+            continue
+        if any(name != "coverage" for name, _body, _s, _e in blocks):
+            print(f"[problem] {relative}: unexpected block on the audit page", flush=True)
+            problems += 1
+            continue
+        matches = [(name, start, end) for name, _body, start, end in blocks if name == "coverage"]
+        if len(matches) != 1:
+            print(f"[problem] {relative}: expected exactly one coverage block", flush=True)
+            problems += 1
+            continue
+        _name, start, end = matches[0]
+        lang = "zh" if "zh-CN" in page.parts else "en"
+        marker = ("<!-- generated:coverage:begin -->\n"
+                  f"{render_coverage(lang)}\n<!-- generated:coverage:end -->")
+        rebuilt = text[:start] + marker + text[end:]
+        if rebuilt == text:
+            continue
+        if check:
+            stale += 1
+            print(f"[stale] {relative}", flush=True)
+        else:
+            page.write_text(rebuilt, encoding="utf-8")
+            touched += 1
+            print(f"[updated] {relative}", flush=True)
+    if check:
+        if stale or problems:
+            print(f"{stale} stale page(s), {problems} coverage problem(s); "
+                  "run python3 -B scripts/docs_build.py.", flush=True)
+            return 1
+        print("Coverage blocks match the registry.", flush=True)
+        return 0
+    print(f"{touched} coverage page(s) updated.", flush=True)
+    return 1 if problems else 0
+
+
 def scan(text: str) -> tuple[list[tuple[str, str, int, int]], list[str]]:
     """Locate generated blocks and report any structural defect.
 
@@ -1123,6 +1272,19 @@ def listing() -> int:
         for problem in page_problems:
             print(f"[problem] {page.relative_to(ROOT).as_posix()}: {problem}")
             problems += 1
+    for relative in SEMANTIC_PAGES:
+        page = ROOT / relative
+        if not page.is_file():
+            print(f"[missing] {relative}")
+            problems += 1
+            continue
+        blocks, page_problems = scan(page.read_text(encoding="utf-8"))
+        names = [name for name, _body, _s, _e in blocks]
+        if names:
+            print(f"{relative}: {', '.join(names)}")
+        for problem in page_problems:
+            print(f"[problem] {relative}: {problem}")
+            problems += 1
     return 1 if problems else 0
 
 
@@ -1135,7 +1297,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.list:
         return listing()
-    return build(args.check)
+    status = build(args.check)
+    if coverage_outputs(args.check):
+        status = 1
+    return status
 
 
 if __name__ == "__main__":

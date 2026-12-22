@@ -51,7 +51,7 @@ body:
     id: suggested_fix
     attributes:
       label: Suggested Fix
-      description: Proposed wording correction, statement revision (note if it touches a hash-locked file in `scripts/statement_hashes.json`), or documentation update.
+      description: Proposed wording correction, statement revision (note if it changes a registered declaration's kernel type pinned in `scripts/statement_fingerprints.json`), or documentation update.
       placeholder: "e.g., Narrow the catalog title/description to match the proved statement, or strengthen the Lean hypothesis and update the non-vacuity witness."
     validations:
       required: false

@@ -35,6 +35,20 @@ def benchmark_index(names):
     return by_name
 
 
+def dependency_lineage():
+    manifest = json.loads((ROOT / audit.MANIFEST).read_bytes())
+    package = audit.upstream_package(json.dumps(manifest).encode())
+    mathlib = [p for p in manifest["packages"] if p["name"] == "mathlib"]
+    require(len(mathlib) == 1 and nonempty(mathlib[0].get("rev")), "invalid mathlib dependency")
+    return {
+        "upstream_repo": "FormalChem/chemlib",
+        "upstream_rev": package["inputRev"],
+        "upstream_commit": package["rev"],
+        "toolchain": (ROOT / "lean-toolchain").read_text().strip(),
+        "mathlib_rev": mathlib[0]["rev"],
+    }
+
+
 def build_corpus():
     entries, _ = check_repo.validate_entries()
     rows = audit.check_audit(ROOT, entries, kernel=False, offline=True)
@@ -80,7 +94,7 @@ def build_corpus():
     return {
         "schema_version": 1,
         "corpus_format": "formalchem_statement_corpus_v1",
-        "lineage": audit.check_lineage(ROOT),
+        "lineage": dependency_lineage(),
         "summary": {
             "total_entries": len(records),
             "total_declarations": len(names),

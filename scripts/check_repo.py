@@ -32,13 +32,11 @@ DOMAINS = [
 ]
 TRACKS = {"paper", "conjecture", "comparator"}
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
-STATEMENT_LOCK = Path("scripts/statement_hashes.json")
 FINGERPRINT_LOCK = Path("scripts/statement_fingerprints.json")
 FINGERPRINT_FORMAT = "lean_expr_ast_v1"
 DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
           "L2_reduced_derivation", "L3_first_principles")
 MIN_TEXT_LEN = 15
-STATEMENT_GLOBS = ("Conjectures/*.lean", "Conjectures/*/Statement.lean", "ComparatorChallenges/*.lean", "Papers/*/Statement.lean")
 
 
 def require(condition, message):
@@ -50,39 +48,6 @@ def unique_entries(pairs):
     entries = dict(pairs)
     require(len(entries) == len(pairs), "duplicate key in lock")
     return entries
-
-
-def check_statement_hashes():
-    try:
-        locked = json.loads((ROOT / STATEMENT_LOCK).read_text(encoding="utf-8"),
-                            object_pairs_hook=unique_entries)
-        require(isinstance(locked, dict), "expected a mapping of paths to SHA-256 digests")
-        for path, digest in locked.items():
-            require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest),
-                    f"invalid SHA-256 digest for {path}")
-    except (OSError, ValueError) as exc:
-        print(f"[statement-hash] {STATEMENT_LOCK}: {exc}")
-        good = False
-    else:
-        good = True
-        sources = {p.relative_to(ROOT).as_posix(): p for glob in STATEMENT_GLOBS
-                   for p in ROOT.glob(glob)}
-        for name in sorted(locked.keys() | sources.keys()):
-            expected = locked.get(name, "<unregistered>")
-            actual = "<missing>"
-            if name in sources:
-                source = sources[name]
-                if source.is_file() and source.resolve().is_relative_to(ROOT):
-                    actual = hashlib.sha256(source.read_bytes()).hexdigest()
-                else:
-                    actual = "<invalid source>"
-            if expected != actual:
-                print(f"[statement-hash] {name}: expected {expected}, actual {actual}")
-                good = False
-    if not good:
-        print(f"Update {STATEMENT_LOCK} explicitly only after independent semantic review "
-              "confirms an intentional statement revision.")
-    return good
 
 
 def load_fingerprint_lock():
@@ -1125,10 +1090,8 @@ def main():
     files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
                                     cwd=ROOT)
     paths = sorted({Path(os.fsdecode(p)) for p in files.split(b"\0") if p})
-    hashes_ok = check_statement_hashes()
-    if not check_hygiene(paths) or not hashes_ok:
+    if not check_hygiene(paths):
         return 1
-    print("Statement hashes passed.", flush=True)
     print("Public hygiene passed.", flush=True)
     good = True
     registered = registry_entries(ROOT / REGISTRY)
