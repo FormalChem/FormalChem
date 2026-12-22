@@ -6,6 +6,10 @@ import Mathlib.Tactic
 /-!
 # Metropolis sampling in a finite configuration space
 
+The thermal energy `T` is measured in the same units as the energy function.
+The definitions are total on the reals, but the Metropolis results assume
+`0 < T`. Substitution of zero does not describe the zero-temperature limit.
+
 Rejected proposals contribute to the probability of staying at the current state.
 Irreducibility means that each ordered pair communicates in some number of steps.
 For convergence of the iterates we use the finite ergodic condition that some
@@ -26,46 +30,54 @@ open scoped Matrix Topology ProbabilityTheory
 
 variable {S : Type*}
 
-/-- Canonical weight at thermal energy T. -/
+/-- Unnormalized Boltzmann weight at thermal energy `T`, intended for `0 < T`. -/
 def weight (E : S → ℝ) (T : ℝ) (i : S) := Real.exp (-E i / T)
+
+private theorem weight_pos (E : S → ℝ) (T : ℝ) (_hT : 0 < T) (i : S) :
+    0 < weight E T i := Real.exp_pos _
 
 /-- Accept a proposed move by clipping the weight ratio to one. -/
 def acceptance (E : S → ℝ) (T : ℝ) (i j : S) := min 1 (weight E T j / weight E T i)
 
-theorem acceptance_energy (E : S → ℝ) (T : ℝ) (i j : S) :
+/-- At positive thermal energy, the acceptance probability depends only on the energy change. -/
+theorem acceptance_energy (E : S → ℝ) (T : ℝ) (hT : 0 < T) (i j : S) :
     acceptance E T i j = min 1 (Real.exp (-(E j - E i) / T)) := by
   unfold acceptance weight
   rw [← Real.exp_sub]
   congr 2
+  field_simp
   ring
 
+/-- A move that does not increase the energy is accepted with probability one. -/
 theorem acceptance_downhill {E : S → ℝ} {T : ℝ} (hT : 0 < T) {i j : S} (h : E j ≤ E i) :
     acceptance E T i j = 1 := by
-  rw [acceptance_energy, min_eq_left]
+  rw [acceptance_energy E T hT, min_eq_left]
   exact Real.one_le_exp_iff.mpr (div_nonneg (by linarith) hT.le)
 
 variable [Fintype S] [DecidableEq S]
 
-/-- Normalized Boltzmann mass. -/
+/-- Boltzmann mass normalized by the partition function on a nonempty state space. -/
 def boltzmann (E : S → ℝ) (T : ℝ) (i : S) := weight E T i / ∑ j, weight E T j
 
 omit [DecidableEq S] in
-theorem boltzmann_probability [Nonempty S] (E : S → ℝ) (T : ℝ) :
+/-- At positive thermal energy the Boltzmann distribution has full support and unit mass. -/
+theorem boltzmann_probability [Nonempty S] (E : S → ℝ) (T : ℝ) (hT : 0 < T) :
     (∀ i, 0 < boltzmann E T i) ∧ ∑ i, boltzmann E T i = 1 := by
-  have hZ := sum_pos (s := (univ : Finset S)) (fun i _ => Real.exp_pos (-E i / T))
-    univ_nonempty
-  exact ⟨fun i => div_pos (Real.exp_pos _) hZ, by simp [boltzmann, ← sum_div, hZ.ne', weight]⟩
+  have hZ : 0 < ∑ i, weight E T i :=
+    sum_pos (fun i _ => weight_pos E T hT i) univ_nonempty
+  exact ⟨fun i => div_pos (weight_pos E T hT i) hZ, by simp [boltzmann, ← sum_div, hZ.ne']⟩
 
 /-- The proposal is followed either by acceptance or by a return to the source. -/
 def transition (E : S → ℝ) (T : ℝ) (Q : Matrix S S ℝ) : Matrix S S ℝ :=
   fun i j => Q i j * acceptance E T i j +
     if i = j then ∑ k, Q i k * (1 - acceptance E T i k) else 0
 
-theorem transition_stochastic (E : S → ℝ) (T : ℝ) {Q : Matrix S S ℝ}
+/-- At positive thermal energy the Metropolis rule preserves row stochasticity. -/
+theorem transition_stochastic (E : S → ℝ) (T : ℝ) (hT : 0 < T) {Q : Matrix S S ℝ}
     (hQ : Q ∈ rowStochastic ℝ S) : transition E T Q ∈ rowStochastic ℝ S := by
   apply mem_rowStochastic_iff_sum.mpr
   have ha (i j : S) : 0 ≤ acceptance E T i j :=
-    le_min zero_le_one (div_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
+    le_min zero_le_one (div_nonneg (weight_pos E T hT j).le (weight_pos E T hT i).le)
   constructor
   · intro i j
     unfold transition
@@ -80,29 +92,31 @@ theorem transition_stochastic (E : S → ℝ) (T : ℝ) {Q : Matrix S S ℝ}
     exact sum_congr rfl fun j _ => by ring
 
 omit [Fintype S] [DecidableEq S] in
-private theorem accepted_weight (E : S → ℝ) (T : ℝ) (i j : S) :
+private theorem accepted_weight (E : S → ℝ) (T : ℝ) (hT : 0 < T) (i j : S) :
     weight E T i * acceptance E T i j = min (weight E T i) (weight E T j) := by
-  have hi : 0 < weight E T i := Real.exp_pos _
+  have hi := weight_pos E T hT i
   rw [acceptance, mul_min_of_nonneg _ _ hi.le, mul_one, mul_div_cancel₀ _ hi.ne']
 
-theorem detailed_balance (E : S → ℝ) (T : ℝ) {Q : Matrix S S ℝ}
-    (hs : ∀ i j, Q i j = Q j i) (i j : S) :
+/-- A symmetric proposal kernel gives equal forward and reverse Boltzmann fluxes. -/
+theorem detailed_balance (E : S → ℝ) (T : ℝ) (hT : 0 < T) {Q : Matrix S S ℝ}
+    (_hQ : Q ∈ rowStochastic ℝ S) (hs : ∀ i j, Q i j = Q j i) (i j : S) :
     boltzmann E T i * transition E T Q i j = boltzmann E T j * transition E T Q j i := by
   rcases eq_or_ne i j with rfl | h
   · rfl
   simp only [transition, ite_eq_right h, ite_eq_right (Ne.symm h), add_zero, boltzmann]
   rw [hs i j]
-  have hab := (accepted_weight E T i j).trans
-    ((min_comm _ _).trans (accepted_weight E T j i).symm)
+  have hab := (accepted_weight E T hT i j).trans
+    ((min_comm _ _).trans (accepted_weight E T hT j i).symm)
   linear_combination Q j i * (∑ k, weight E T k)⁻¹ * hab
 
-theorem boltzmann_stationary (E : S → ℝ) (T : ℝ) {Q : Matrix S S ℝ}
+/-- At positive thermal energy the Boltzmann distribution is stationary for symmetric proposals. -/
+theorem boltzmann_stationary [Nonempty S] (E : S → ℝ) (T : ℝ) (hT : 0 < T) {Q : Matrix S S ℝ}
     (hQ : Q ∈ rowStochastic ℝ S) (hs : ∀ i j, Q i j = Q j i) :
     boltzmann E T ᵥ* transition E T Q = boltzmann E T := by
   funext j
   change ∑ i, _ * _ = _
-  simp_rw [detailed_balance E T hs _ j]
-  rw [← mul_sum, sum_row_of_mem_rowStochastic (transition_stochastic E T hQ), mul_one]
+  simp_rw [detailed_balance E T hT hQ hs _ j]
+  rw [← mul_sum, sum_row_of_mem_rowStochastic (transition_stochastic E T hT hQ), mul_one]
 
 private theorem stationary_power {K : Matrix S S ℝ} {x : S → ℝ} (hx : x ᵥ* K = x) (n : ℕ) :
     x ᵥ* K ^ n = x := by
@@ -110,14 +124,16 @@ private theorem stationary_power {K : Matrix S S ℝ} {x : S → ℝ} (hx : x �
   | zero => simp
   | succ n ih => rwa [pow_succ, ← vecMul_vecMul, ih]
 
-/-- Each pair of states need only communicate at its own lag. -/
-theorem unique_stationary [Nonempty S] (E : S → ℝ) (T : ℝ) {Q : Matrix S S ℝ}
+/-- At positive thermal energy irreducibility gives a unique stationary distribution.
+Each pair of states need only communicate at its own lag. -/
+theorem unique_stationary [Nonempty S] (E : S → ℝ) (T : ℝ) (hT : 0 < T) {Q : Matrix S S ℝ}
     (hQ : Q ∈ rowStochastic ℝ S) (hs : ∀ i j, Q i j = Q j i)
     (hirr : ∀ i j, ∃ n : ℕ, 0 < (transition E T Q ^ n) i j)
-    {p : S → ℝ} (hmass : ∑ i, p i = 1) (hp : p ᵥ* transition E T Q = p) :
+    {p : S → ℝ} (_hnonneg : ∀ i, 0 ≤ p i) (hmass : ∑ i, p i = 1)
+    (hp : p ᵥ* transition E T Q = p) :
     p = boltzmann E T := by
   let b := boltzmann E T
-  obtain ⟨hb, hsum⟩ := boltzmann_probability E T
+  obtain ⟨hb, hsum⟩ := boltzmann_probability E T hT
   obtain ⟨j, _, hj⟩ := univ.exists_min_image (fun i => p i / b i) univ_nonempty
   let c := p j / b j
   have hlow (i : S) : 0 ≤ p i - c * b i :=
@@ -126,12 +142,13 @@ theorem unique_stationary [Nonempty S] (E : S → ℝ) (T : ℝ) {Q : Matrix S S
   have hprop (i : S) : p i = c * b i := by
     obtain ⟨n, hn⟩ := hirr i j
     let A := transition E T Q ^ n
-    have hA : A ∈ rowStochastic ℝ S := (rowStochastic ℝ S).pow_mem (transition_stochastic E T hQ) n
+    have hA : A ∈ rowStochastic ℝ S :=
+      (rowStochastic ℝ S).pow_mem (transition_stochastic E T hT hQ) n
     have hnon (k : S) : 0 ≤ (p k - c * b k) * A k j := mul_nonneg (hlow k) (hA.1 k j)
     have hz : ∑ k, (p k - c * b k) * A k j = 0 := by
       simp_rw [sub_mul, mul_assoc c, sum_sub_distrib, ← mul_sum]
       change (p ᵥ* A) j - c * (b ᵥ* A) j = 0
-      rw [stationary_power hp, stationary_power (boltzmann_stationary E T hQ hs)]
+      rw [stationary_power hp, stationary_power (boltzmann_stationary E T hT hQ hs)]
       exact hzero
     exact sub_eq_zero.mp ((mul_eq_zero.mp
       ((sum_eq_zero_iff_of_nonneg (fun k _ => hnon k)).mp hz i (mem_univ i))).resolve_right hn.ne')
@@ -154,17 +171,18 @@ private theorem bound_vecMul (A : Matrix S S ℝ) (x : S → ℝ) {r : ℝ}
       rw [sum_comm]
       simp_rw [← mul_sum, hr, ← sum_mul, mul_comm r]
 
-/-- Convergence from any initial probability mass for a primitive transition matrix. -/
-theorem converge_to_boltzmann [Nonempty S] (E : S → ℝ) (T : ℝ) {Q : Matrix S S ℝ}
+/-- At positive thermal energy a primitive Metropolis kernel converges from any initial
+probability distribution to the Boltzmann distribution. -/
+theorem converge_to_boltzmann [Nonempty S] (E : S → ℝ) (T : ℝ) (hT : 0 < T) {Q : Matrix S S ℝ}
     (hQ : Q ∈ rowStochastic ℝ S) (hs : ∀ i j, Q i j = Q j i)
     (herg : ∃ m : ℕ, ∀ i j, 0 < (transition E T Q ^ m) i j)
-    {p : S → ℝ} (hp : ∑ i, p i = 1) (j : S) :
+    {p : S → ℝ} (_hnonneg : ∀ i, 0 ≤ p i) (hp : ∑ i, p i = 1) (j : S) :
     Tendsto (fun n : ℕ => (p ᵥ* transition E T Q ^ n) j) atTop (𝓝 (boltzmann E T j)) := by
   let K := transition E T Q
   let b := boltzmann E T
   let x (n : ℕ) := (p - b) ᵥ* K ^ n
   let d (n : ℕ) := ∑ i, |x n i|
-  have hk := transition_stochastic E T hQ
+  have hk := transition_stochastic E T hT hQ
   have evolve (n k : ℕ) : x (n+k) = x n ᵥ* K ^ k := by simp [x, pow_add, vecMul_vecMul]
   have mass (n : ℕ) : ∑ i, x n i = 0 := by
     have hkn := (rowStochastic ℝ S).pow_mem hk n
@@ -172,7 +190,7 @@ theorem converge_to_boltzmann [Nonempty S] (E : S → ℝ) (T : ℝ) {Q : Matrix
       _ = ∑ i, (p i - b i) * ∑ k, (K ^ n) i k := by
         simp only [x, vecMul, dotProduct, Pi.sub_apply, mul_sum]; rw [sum_comm]
       _ = 0 := by simp [sum_row_of_mem_rowStochastic hkn, sum_sub_distrib, hp, b,
-                          (boltzmann_probability E T).2, K]
+                          (boltzmann_probability E T hT).2, K]
   have hmono : Antitone d := antitone_nat_of_succ_le fun n => by
     simpa [d, evolve n 1] using
       bound_vecMul K (x n) hk.1 (sum_row_of_mem_rowStochastic hk)
@@ -210,7 +228,7 @@ theorem converge_to_boltzmann [Nonempty S] (E : S → ℝ) (T : ℝ) {Q : Matrix
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl (fun _ => dist_nonneg)
   intro n
   have hj := single_le_sum (s := univ) (f := fun i => |x n i|) (fun i _ => abs_nonneg _) (mem_univ j)
-  simpa [Real.dist_eq, x, sub_vecMul, stationary_power (boltzmann_stationary E T hQ hs), K, b, d]
+  simpa [Real.dist_eq, x, sub_vecMul, stationary_power (boltzmann_stationary E T hT hQ hs), K, b, d]
     using hj
 
 section Sampling
@@ -321,10 +339,12 @@ def chainCovariance (b : S → ℝ) (K : Matrix S S ℝ) (f : S → ℝ) (n : �
 
 private def flipProposal : Matrix Bool Bool ℝ := fun i j => if i = j then 1/4 else 3/4
 
-private theorem flip_transition :
-    transition (fun _ : Bool => 0) 1 flipProposal = flipProposal := by
+private theorem flip_transition (T : ℝ) (hT : 0 < T) :
+    transition (fun _ : Bool => 0) T flipProposal = flipProposal := by
+  have ha (i j : Bool) : acceptance (fun _ => 0) T i j = 1 :=
+    acceptance_downhill hT le_rfl
   ext i j
-  simp [transition, acceptance, weight]
+  simp [transition, ha]
 
 private theorem flip_stochastic : flipProposal ∈ rowStochastic ℝ Bool := by
   apply mem_rowStochastic_iff_sum.mpr
@@ -334,22 +354,23 @@ private theorem flip_stochastic : flipProposal ∈ rowStochastic ℝ Bool := by
   · intro i
     cases i <;> norm_num [flipProposal, Fintype.sum_bool]
 
-/-- A positive, symmetric two-state Metropolis chain can give three effective
-draws per step asymptotically. The sign observable alternates preferentially. -/
-theorem anticorrelated_two_state :
+/-- At every positive thermal energy a symmetric two-state Metropolis chain with
+equal energies can give three effective draws per step asymptotically.
+The sign observable alternates preferentially. -/
+theorem anticorrelated_two_state (T : ℝ) (hT : 0 < T) :
     ∃ (Q : Matrix Bool Bool ℝ) (f : Bool → ℝ), Q ∈ rowStochastic ℝ Bool ∧
       (∀ i j, Q i j = Q j i) ∧
-      let K := transition (fun _ : Bool => 0) 1 Q
-      let c := chainCovariance (boltzmann (fun _ : Bool => 0) 1) K f
+      let K := transition (fun _ : Bool => 0) T Q
+      let c := chainCovariance (boltzmann (fun _ : Bool => 0) T) K f
       (∀ i j, 0 < K i j) ∧ (∀ n, c n = (-1/2 : ℝ)^n) ∧
       HasSum (fun n => c (n+1)) (-1/3 : ℝ) ∧ (1 + 2*(∑' n, c (n+1))/c 0)⁻¹ = 3 := by
   let f (i : Bool) : ℝ := if i then 1 else -1
   refine ⟨flipProposal, f, flip_stochastic, fun i j => by simp [flipProposal, eq_comm], ?_⟩
   dsimp only
-  rw [flip_transition]
-  have half (i : Bool) : boltzmann (fun _ : Bool => 0) 1 i = 1/2 := by
+  rw [flip_transition T hT]
+  have half (i : Bool) : boltzmann (fun _ : Bool => 0) T i = 1/2 := by
     norm_num [boltzmann, weight, Fintype.sum_bool]
-  have avg : ∑ i, boltzmann (fun _ : Bool => 0) 1 i * f i = 0 := by
+  have avg : ∑ i, boltzmann (fun _ : Bool => 0) T i * f i = 0 := by
     norm_num [half, Fintype.sum_bool, f]
   have heigen : flipProposal *ᵥ f = (-1/2 : ℝ) • f := by
     funext i
@@ -359,7 +380,7 @@ theorem anticorrelated_two_state :
     | zero => simp
     | succ n ih =>
       rw [pow_succ, ← mulVec_mulVec, heigen, mulVec_smul, ih, smul_smul, pow_succ, mul_comm]
-  let c := chainCovariance (boltzmann (fun _ : Bool => 0) 1) flipProposal f
+  let c := chainCovariance (boltzmann (fun _ : Bool => 0) T) flipProposal f
   have hc (n : ℕ) : c n = (-1/2 : ℝ)^n := by
     unfold c chainCovariance
     rw [avg]

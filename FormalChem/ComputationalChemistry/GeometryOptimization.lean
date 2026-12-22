@@ -12,10 +12,18 @@ import Mathlib.Tactic
 /-!
 # Geometry optimization on a potential-energy surface
 
-Coordinates for the spectral tests are displacements from the critical geometry
-in a real orthonormal Hessian eigenbasis. Repeated eigenvalues are indexed with
-multiplicity. A transverse minimum and a descending direction characterize a
-saddle of index one at a nondegenerate point in dimension at least two.
+The spectral tests use displacements from a stationary geometry in a given
+real orthonormal Hessian eigenbasis. The Morse index counts negative eigenvalues
+with multiplicity. For a nonsingular Hessian it is the least codimension of a
+subspace on which the quadratic form is positive definite. It is also the least
+codimension of a subspace on which the energy has a local minimum. The two
+criteria need not agree on each individual subspace.
+
+Differentiability of the energy near the origin and differentiability of its
+derivative at the origin give a uniform second-order estimate. Every sufficiently
+small nonzero displacement in the negative spectral subspace lowers the energy,
+and every such displacement in the positive spectral subspace raises it.
+The index-one saddle tests follow by specializing these results to hyperplanes.
 
 The Hessian BFGS update acts on bilinear forms, with gradient differences in
 the dual space. The convergence results distinguish Wolfe decrease, gradient
@@ -204,6 +212,185 @@ theorem minimum_iff_positive_eigenvalues (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F
     · simp [h]
     · exact (hv h).le
 
+section MorseIndex
+
+open Module (finrank)
+omit [DecidableEq ι]
+
+/-- Number of strictly negative Hessian eigenvalues, counted with multiplicity. -/
+def morseIndex (lam : ι → ℝ) : ℕ := {i | lam i < 0}.ncard
+
+/-- Span of the normal modes with negative curvature. -/
+def negativeSpectralSubspace (lam : ι → ℝ) : Submodule ℝ (ι → ℝ) :=
+  Pi.spanSubset ℝ {i | lam i < 0}
+
+/-- Span of the normal modes with positive curvature. -/
+def positiveSpectralSubspace (lam : ι → ℝ) : Submodule ℝ (ι → ℝ) :=
+  Pi.spanSubset ℝ {i | 0 < lam i}
+
+omit [Nonempty ι] in
+private theorem positive_count (nz : ∀ i, lam i ≠ 0) :
+    {i | 0 < lam i}.ncard = Fintype.card ι - morseIndex lam := by
+  have eq : {i | 0 < lam i} = {i | lam i < 0}ᶜ := by
+    ext i
+    change 0 < lam i ↔ ¬ lam i < 0
+    exact ⟨fun h => not_lt_of_ge h.le, fun h => lt_of_le_of_ne (le_of_not_gt h) (nz i).symm⟩
+  rw [eq, Set.ncard_compl, Nat.card_eq_fintype_card, morseIndex]
+
+private theorem positive_bound (spec : InEigenCoordinates A lam) (nz : ∀ i, lam i ≠ 0) :
+    ∃ m > 0, ∀ v ∈ positiveSpectralSubspace lam, m * ‖v‖ ^ 2 ≤ A v v := by
+  obtain ⟨m, hm, hb⟩ := coercive_on_support spec nz
+  exact ⟨m, hm, fun v hv => hb v fun i hi => Pi.mem_spanSubset_iff.mp hv i hi.not_gt⟩
+
+private theorem negative_bound (spec : InEigenCoordinates A lam) (nz : ∀ i, lam i ≠ 0) :
+    ∃ m > 0, ∀ v ∈ negativeSpectralSubspace lam, m * ‖v‖ ^ 2 ≤ -A v v := by
+  have spec' : InEigenCoordinates (-A) (-lam) := by
+    intro v
+    simp [spec v, Finset.sum_neg_distrib]
+  obtain ⟨m, hm, hb⟩ := coercive_on_support spec' (fun i => neg_ne_zero.mpr (nz i))
+  refine ⟨m, hm, fun v hv => hb v fun i hi => ?_⟩
+  exact Pi.mem_spanSubset_iff.mp hv i (neg_neg_iff_pos.mp hi).not_gt
+
+variable {k : ℕ}
+
+/-- On the negative spectral subspace of dimension `k`, every sufficiently small
+nonzero displacement strictly decreases the energy. -/
+theorem morseIndex_descent (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
+    (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
+    (nz : ∀ i, lam i ≠ 0) (hk : morseIndex lam = k) :
+    finrank ℝ (negativeSpectralSubspace lam) = k ∧
+      ∀ᶠ v in 𝓝 (0 : ι → ℝ), v ∈ negativeSpectralSubspace lam → v ≠ 0 → F v < F 0 := by
+  refine ⟨Pi.dim_spanSubset.trans hk, ?_⟩
+  obtain ⟨m, hm, hb⟩ := negative_bound spec nz
+  filter_upwards [taylor_bound df dg stat (show 0 < m / 4 by positivity)] with v hv hS hne
+  have hp := mul_pos hm (sq_pos_of_pos (norm_pos_iff.mpr hne))
+  linarith [(abs_le.mp hv).2, hb v hS]
+
+/-- On the positive spectral subspace of dimension `n - k`, every sufficiently
+small nonzero displacement strictly increases the energy. -/
+theorem morseIndex_ascent (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
+    (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
+    (nz : ∀ i, lam i ≠ 0) (hk : morseIndex lam = k) :
+    finrank ℝ (positiveSpectralSubspace lam) = Fintype.card ι - k ∧
+      ∀ᶠ v in 𝓝 (0 : ι → ℝ), v ∈ positiveSpectralSubspace lam → v ≠ 0 → F 0 < F v := by
+  refine ⟨by rw [positiveSpectralSubspace, Pi.dim_spanSubset, positive_count nz, hk], ?_⟩
+  obtain ⟨m, hm, hb⟩ := positive_bound spec nz
+  filter_upwards [taylor_bound df dg stat (show 0 < m / 4 by positivity)] with v hv hS hne
+  have hp := mul_pos hm (sq_pos_of_pos (norm_pos_iff.mpr hne))
+  linarith [(abs_le.mp hv).1, hb v hS]
+
+/-- The same dimension argument applies to positive curvature and to a restricted
+minimum. Either property excludes every nonzero negative mode, and both hold on
+all subspaces of the positive spectral subspace. -/
+private theorem morseIndex_eq_iff_subspace (spec : InEigenCoordinates A lam)
+    (nz : ∀ i, lam i ≠ 0) (P : Submodule ℝ (ι → ℝ) → Prop)
+    (sufficient : ∀ S, S ≤ positiveSpectralSubspace lam → P S)
+    (necessary : ∀ S, P S → ∀ v ∈ S, 0 ≤ A v v) :
+    morseIndex lam = k ↔
+      (∃ S, finrank ℝ ((ι → ℝ) ⧸ S) = k ∧ P S) ∧
+      (0 < k → ¬ ∃ S, finrank ℝ ((ι → ℝ) ⧸ S) = k - 1 ∧ P S) := by
+  have lower (S) (hS : P S) : morseIndex lam ≤ finrank ℝ ((ι → ℝ) ⧸ S) := by
+    obtain ⟨m, hm, hb⟩ := negative_bound spec nz
+    have hd : Disjoint (negativeSpectralSubspace lam) S := by
+      refine Submodule.disjoint_def.mpr fun v hv hvS => ?_
+      by_contra hne
+      have hp := mul_pos hm (sq_pos_of_pos (norm_pos_iff.mpr hne))
+      exact (hp.trans_le (hb v hv)).not_ge (neg_nonpos.mpr (necessary S hS v hvS))
+    have h := Submodule.finrank_add_finrank_le_of_disjoint hd
+    rw [negativeSpectralSubspace, Pi.dim_spanSubset, ← S.finrank_quotient_add_finrank] at h
+    exact Nat.le_of_add_le_add_right h
+  have realize {r : ℕ} (lo : morseIndex lam ≤ r) (hi : r ≤ Fintype.card ι) :
+      ∃ S, finrank ℝ ((ι → ℝ) ⧸ S) = r ∧ P S := by
+    obtain ⟨s, hs, hcard⟩ := Set.exists_subset_card_eq
+      (show Fintype.card ι - r ≤ {i | 0 < lam i}.ncard by rw [positive_count nz]; omega)
+    refine ⟨Pi.spanSubset ℝ s, ?_, sufficient _ ?_⟩
+    · rw [Submodule.finrank_quotient, Module.finrank_pi, Pi.dim_spanSubset, hcard]
+      omega
+    · intro v hv
+      exact Pi.mem_spanSubset_iff.mpr fun i hi => Pi.mem_spanSubset_iff.mp hv i (mt (@hs i) hi)
+  constructor
+  · rintro rfl
+    refine ⟨realize le_rfl ?_, fun hp ⟨S, hcodim, hS⟩ => ?_⟩
+    · rw [← Nat.card_eq_fintype_card]
+      exact Set.ncard_le_card _
+    · have := lower S hS
+      omega
+  · rintro ⟨⟨S, hcodim, hS⟩, hprev⟩
+    have lo := lower S hS
+    have hi := S.finrank_quotient_add_finrank
+    rw [Module.finrank_pi] at hi
+    by_contra hne
+    exact hprev (by omega) (realize (by omega) (by omega))
+
+/-- A nonsingular Hessian has Morse index `k` exactly when it is positive definite
+on some subspace of codimension `k` but on none of codimension `k - 1` for `k > 0`. -/
+theorem morseIndex_eq_iff_positive_definite_subspace (spec : InEigenCoordinates A lam)
+    (nz : ∀ i, lam i ≠ 0) :
+    morseIndex lam = k ↔
+      (∃ S : Submodule ℝ (ι → ℝ), finrank ℝ ((ι → ℝ) ⧸ S) = k ∧
+        ∀ v ∈ S, v ≠ 0 → 0 < A v v) ∧
+      (0 < k → ¬ ∃ S : Submodule ℝ (ι → ℝ), finrank ℝ ((ι → ℝ) ⧸ S) = k - 1 ∧
+        ∀ v ∈ S, v ≠ 0 → 0 < A v v) := by
+  refine morseIndex_eq_iff_subspace spec nz (fun S => ∀ v ∈ S, v ≠ 0 → 0 < A v v) ?_ ?_
+  · obtain ⟨m, hm, hb⟩ := positive_bound spec nz
+    intro S hS v hv hne
+    exact (mul_pos hm (sq_pos_of_pos (norm_pos_iff.mpr hne))).trans_le (hb v (hS hv))
+  · intro S hS v hv
+    by_cases h : v = 0
+    · simp [h]
+    · exact (hS v hv h).le
+
+/-- At a nondegenerate stationary point, the least codimension of a subspace
+on which the energy has a local minimum equals the Morse index. -/
+theorem morseIndex_eq_iff_local_minimum (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
+    (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
+    (nz : ∀ i, lam i ≠ 0) :
+    morseIndex lam = k ↔
+      (∃ S : Submodule ℝ (ι → ℝ), finrank ℝ ((ι → ℝ) ⧸ S) = k ∧
+        IsLocalMinOn F (S : Set (ι → ℝ)) 0) ∧
+      (0 < k → ¬ ∃ S : Submodule ℝ (ι → ℝ), finrank ℝ ((ι → ℝ) ⧸ S) = k - 1 ∧
+        IsLocalMinOn F (S : Set (ι → ℝ)) 0) := by
+  refine morseIndex_eq_iff_subspace spec nz (fun S => IsLocalMinOn F (S : Set (ι → ℝ)) 0)
+    ?_ (fun S hS _ hv => curvature_nonnegative_on_minimum df dg stat S hS hv)
+  intro S hS
+  apply eventually_nhdsWithin_iff.mpr
+  filter_upwards [(morseIndex_ascent df dg stat spec nz rfl).2] with v hv hmem
+  by_cases h : v = 0
+  · simp [h]
+  · exact (hv (hS hmem) h).le
+
+private theorem frequently_of_subspace [FiniteDimensional ℝ E] {P : E → Prop}
+    (S : Submodule ℝ E) (hS : 0 < finrank ℝ S)
+    (h : ∀ᶠ v in 𝓝 (0 : E), v ∈ S → v ≠ 0 → P v) : ∃ᶠ v in 𝓝 (0 : E), P v := by
+  obtain ⟨v, hv, hne⟩ := S.ne_bot_iff.mp (Submodule.one_le_finrank_iff.mp hS)
+  have ht : Tendsto (fun t : ℝ => t • v) (𝓝[>] 0) (𝓝 0) := by
+    have hc : Continuous (fun t : ℝ => t • v) := by fun_prop
+    simpa using (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+  have hpos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
+  intro hn
+  obtain ⟨t, ht, hp, hnp⟩ := (hpos.and (ht.eventually (h.and hn))).exists
+  exact hnp (hp (S.smul_mem t hv) (smul_ne_zero ht.ne' hne))
+
+/-- A stationary point of intermediate Morse index has both lower and higher
+energies in every neighborhood. -/
+theorem morseIndex_has_higher_and_lower (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
+    (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
+    (nz : ∀ i, lam i ≠ 0) (hk : morseIndex lam = k) (hlo : 0 < k) (hhi : k < Fintype.card ι) :
+    (∃ᶠ v in 𝓝 (0 : ι → ℝ), F v < F 0) ∧ (∃ᶠ v in 𝓝 (0 : ι → ℝ), F 0 < F v) := by
+  obtain ⟨hdim, hd⟩ := morseIndex_descent df dg stat spec nz hk
+  obtain ⟨adim, ha⟩ := morseIndex_ascent df dg stat spec nz hk
+  exact ⟨frequently_of_subspace _ (hdim.symm ▸ hlo) hd,
+    frequently_of_subspace _ (adim.symm ▸ Nat.sub_pos_of_lt hhi) ha⟩
+
+omit [Fintype ι] [Nonempty ι] in
+/-- The index-one tests retain the decidable equality instance of the coordinate API. -/
+private theorem morseIndex_eq_one_iff_unique_negative [DecidableEq ι] :
+    morseIndex lam = 1 ↔ ∃! i, lam i < 0 := by
+  simp only [morseIndex, Set.ncard_eq_one, Set.eq_singleton_iff_unique_mem,
+    Set.mem_ofPred_eq, ExistsUnique]
+
+end MorseIndex
+
 /-- In dimension at least two, test an index-one saddle by a transverse
 hyperplane minimum and failure of the unrestricted minimum test. -/
 theorem index_one_iff_unique_negative [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
@@ -211,72 +398,36 @@ theorem index_one_iff_unique_negative [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, 
     (nz : ∀ i, lam i ≠ 0) :
     ((∃ L : Module.Dual ℝ (ι → ℝ), L ≠ 0 ∧ IsLocalMinOn F (LinearMap.ker L : Set (ι → ℝ)) 0) ∧
       ¬ IsLocalMin F 0) ↔ ∃! i, lam i < 0 := by
+  rw [← morseIndex_eq_one_iff_unique_negative, morseIndex_eq_iff_local_minimum df dg stat spec nz]
   constructor
-  · rintro ⟨⟨L, _, hS⟩, hn⟩
-    have bad : ¬ ∀ i, 0 < lam i := fun h => hn ((minimum_iff_positive_eigenvalues df dg stat spec nz).2 h)
-    push Not at bad
-    obtain ⟨i, hi⟩ := bad
-    have hi' := lt_of_le_of_ne hi (nz i)
-    refine ⟨i, hi', fun j hj => ?_⟩
-    by_contra hji
-    let e (k : ι) : ι → ℝ := Pi.single k 1
-    have hL : L (e j) ≠ 0 := by
-      intro hz
-      have h := curvature_nonnegative_on_minimum df dg stat (LinearMap.ker L) hS
-        (v := e j) (LinearMap.mem_ker.mpr hz)
-      exact hj.not_ge ((axis_value spec j) ▸ h)
-    let v : ι → ℝ := L (e j) • e i - L (e i) • e j
-    have hv : v ∈ LinearMap.ker L := by simp [v, LinearMap.mem_ker, mul_comm]
-    have hh := curvature_nonnegative_on_minimum df dg stat (LinearMap.ker L) hS hv
-    have heq (k : ι) (hki : k ≠ i) (hkj : k ≠ j) : v k = 0 := by
-      simp [v, e, hki, hkj]
-    have hvi : v i ≠ 0 := by simpa [v, e, Pi.single_apply, hji, Ne.symm hji] using hL
-    have hbad : (∑ k, lam k * v k ^ 2) < 0 := by
-      apply Finset.sum_neg'
-      · intro k _
-        by_cases hki : k = i
-        · subst k; exact mul_nonpos_of_nonpos_of_nonneg hi (sq_nonneg _)
-        by_cases hkj : k = j
-        · subst k; exact mul_nonpos_of_nonpos_of_nonneg hj.le (sq_nonneg _)
-        simp [heq k hki hkj]
-      · exact ⟨i, Finset.mem_univ _, mul_neg_of_neg_of_pos hi' (sq_pos_of_ne_zero hvi)⟩
-    exact hbad.not_ge (spec v ▸ hh)
-  · rintro ⟨i, hi, huniq⟩
-    let L : Module.Dual ℝ (ι → ℝ) := LinearMap.proj i
-    have hL : L ≠ 0 := by
-      intro hz
-      have := LinearMap.congr_fun hz (Pi.single i (1 : ℝ))
-      simp [L] at this
-    refine ⟨⟨L, hL, ?_⟩, fun hm => hi.not_gt ((minimum_iff_positive_eigenvalues
-      df dg stat spec nz).1 hm i)⟩
-    obtain ⟨m, hm, hb⟩ := coercive_on_support spec nz
-    change ∀ᶠ v in 𝓝[(LinearMap.ker L : Set (ι → ℝ))] 0, F 0 ≤ F v
-    apply eventually_nhdsWithin_iff.mpr
-    filter_upwards [taylor_bound df dg stat (show 0 < m / 4 by positivity)] with v hv hker
-    have hh := hb v (fun j hj => huniq j hj ▸ (LinearMap.mem_ker.mp hker : v i = 0))
-    linarith [(abs_le.mp hv).1, mul_nonneg hm.le (sq_nonneg ‖v‖)]
+  · rintro ⟨⟨L, hL, hmin⟩, hn⟩
+    refine ⟨⟨LinearMap.ker L, ?_, hmin⟩, fun _ ⟨S, hS, hlocal⟩ => hn ?_⟩
+    · exact (L.quotKerEquivOfSurjective (LinearMap.surjective hL)).finrank_eq.trans
+        (Module.finrank_self ℝ)
+    · have hdim := S.finrank_quotient_add_finrank
+      have htop : S = ⊤ := Submodule.eq_top_of_finrank_eq (by omega)
+      rw [htop] at hlocal
+      exact isLocalMinOn_univ_iff.mp hlocal
+  · rintro ⟨⟨S, hcodim, hmin⟩, hn⟩
+    have hdim := S.finrank_quotient_add_finrank
+    have hproper : S < ⊤ := by
+      apply lt_top_iff_ne_top.mpr
+      intro htop
+      rw [hcodim, htop, finrank_top] at hdim
+      omega
+    obtain ⟨L, hL, hle⟩ := S.exists_le_ker_of_lt_top hproper
+    have hker := Module.Dual.finrank_ker_add_one_of_ne_zero hL
+    have heq := Submodule.eq_of_le_of_finrank_le hle (by omega)
+    refine ⟨⟨L, hL, heq ▸ hmin⟩, fun hm => hn zero_lt_one ⟨⊤, ?_, hm.isLocalMinOn univ⟩⟩
+    rw [Submodule.finrank_quotient, finrank_top, Nat.sub_self, Nat.sub_self]
 
 /-- An index-one critical point has both higher and lower energies in every neighborhood. -/
 theorem index_one_has_higher_and_lower [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
     (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
     (nz : ∀ i, lam i ≠ 0) (oneNeg : ∃! i, lam i < 0) :
     (∃ᶠ v in 𝓝 (0 : ι → ℝ), F v < F 0) ∧ (∃ᶠ v in 𝓝 (0 : ι → ℝ), F 0 < F v) := by
-  obtain ⟨i, hi, hu⟩ := oneNeg
-  obtain ⟨j, hj⟩ := exists_ne i
-  have hp : 0 < lam j := lt_of_le_of_ne (le_of_not_gt fun h => hj (hu j h)) (nz j).symm
-  constructor
-  · intro h
-    have hm : IsLocalMin F 0 := h.mono fun v hv => le_of_not_gt hv
-    exact hi.not_gt ((minimum_iff_positive_eigenvalues df dg stat spec nz).1 hm i)
-  · by_contra! hh
-    have hmin : IsLocalMin (fun v => -F v) 0 := by
-      filter_upwards [hh] with v hv; linarith
-    have hq := curvature_nonnegative_on_minimum (f := fun v => -F v) (g := -G) (H := -A)
-      (df.mono fun x h => h.neg) dg.neg
-      (by change -G 0 = 0; rw [stat, neg_zero]) (⊤ : Submodule ℝ (ι → ℝ))
-      (hmin.isLocalMinOn Set.univ) (v := Pi.single j 1) (by trivial)
-    simp [axis_value spec j] at hq
-    linarith
+  exact morseIndex_has_higher_and_lower df dg stat spec nz
+    (morseIndex_eq_one_iff_unique_negative.mpr oneNeg) zero_lt_one Fintype.one_lt_card
 
 /-- A strict quartic minimum with zero gradient and zero Hessian. -/
 theorem quartic_degenerate_minimum :

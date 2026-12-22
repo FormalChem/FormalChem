@@ -78,13 +78,13 @@ houses, on top of it:
 - **362 core library modules** (`FormalChem.*`): 362 proved catalog entries, one registered
   `core_library` entry per module, so every module is covered by the kernel and witness audits.
 
-That is **362 proved `core_library` entries across 7,328 kernel-verified theorems** registered in
+That is **362 proved `core_library` entries across 7,527 kernel-verified theorems** registered in
 this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
 axiom profile. Combined with `chemlib@v0.20.0` (182 proved entries / 3,542 theorems), the audited
-core stack holds **544 proved entries across 10,870 kernel-verified theorems** (**10,882** audited
+core stack holds **544 proved entries across 11,069 kernel-verified theorems** (**11,081** audited
 declarations including the 12 `Chemlib.Foundations.Premises` declarations). Independent dual-blind
-semantic audits cover all **544 / 544** entries: **259** `verified_faithful` (118 + 141), **285**
-`verified_with_caveats` (64 + 221), **0** `needs_revision`, and **0** `stale`.
+semantic audits cover all **544 / 544** entries: **268** `verified_faithful` (118 + 150), **276**
+`verified_with_caveats` (64 + 212), **0** `needs_revision`, and **0** `stale`.
 
 `chemlib@v0.20.0` brings a travel-light historical archive reset — the pre-v0.20 naming maps,
 legacy replay ledger and replay workflow are archived at commit `52b80830`, while
@@ -164,11 +164,12 @@ public repository, with explicit coordination and an adversarial, provenance-che
   lease-checked pushes, kernel verification, the machine-readable PR target marker
   (`<!--formalchem-target:v1 ...-->`), scoreboard provenance, and protected paths; `[COOP]`
   conventions cover GitHub Issue task claiming and duplicate-work avoidance.
-- **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)** — **35 1–2 day tasks** (`TASK-01` …
-  `TASK-35`), each with an `issue_number`, target files, an acceptance command, and a suggested PR
-  body; `TASK-15` (issue `#116`, the BET saturation-boundary counterexample) was completed and
-  closed in PR #155. Each task is published as a GitHub Issue (**`#102`–`#126`** and **`#128`–`#137`**) in this
-  repository. They mirror the three active roadmap topics under `roadmap/`, each with a
+- **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)** — **12 open 1–2 day tasks** (`TASK-04`–`TASK-10`,
+  `TASK-12`, `TASK-13`, `TASK-21`–`TASK-23`) remaining from the original 35-task board after 23 tasks were
+  completed and closed, each with an `issue_number`, target files, an acceptance command, and a suggested PR
+  body; the original board's `TASK-15` (issue `#116`, the BET saturation-boundary counterexample) was
+  completed and closed in PR #155. Each open task is published as a GitHub Issue (**`#105`–`#111`**,
+  **`#113`–`#114`**, and **`#122`–`#124`**) in this repository. They mirror the three active roadmap topics under `roadmap/`, each with a
   non-compiled `Suggested.lean` signature sketch and a `metadata.toml`:
   `QuantumChemistry/KohnShamSelfConsistency`,
   `ChemicalReactionNetworks/PersistenceAndGlobalAttractor`, and
@@ -182,10 +183,10 @@ public repository, with explicit coordination and an adversarial, provenance-che
   # or, from a clone: pip install -e tools/worker
   formalchem doctor
   formalchem status
-  formalchem claim acquire TASK-01
+  formalchem claim acquire TASK-04
   formalchem review 123
-  formalchem work --target TASK-01
-  formalchem claim release TASK-01
+  formalchem work --target TASK-04
+  formalchem claim release TASK-04
   ```
 
   `doctor` checks the checkout and the local `git`, `gh`, `python3`, `lake`, and `lean` tools;
@@ -312,7 +313,7 @@ contributor workflow — from picking a target to promoting upstream — is in [
 - [`review/README.md`](review/README.md) — the two-stage short-circuit adversarial review system; [`review/rubrics/_common.md`](review/rubrics/_common.md) defines the shared untrusted-evidence protocol and single-JSON verdict format.
 - [`docs/AI-POLICY.md`](docs/AI-POLICY.md) — the integrity rules for AI-assisted formalization.
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) — concrete, ready-to-claim tasks across six tracks.
-- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) — 35 1–2 day tasks (`TASK-01` … `TASK-35`; `TASK-15` closed in PR #155; `issue_number`, target files, acceptance command).
+- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) — 12 open 1–2 day tasks (`TASK-04`–`TASK-10`, `TASK-12`, `TASK-13`, `TASK-21`–`TASK-23`; 23 of the original 35 closed; `issue_number`, target files, acceptance command).
 - [`roadmap/README.md`](roadmap/README.md) — maintainer-curated research topics (3 active topics with `Suggested.lean` + `metadata.toml`).
 
 ### Reference indices

@@ -3,28 +3,45 @@ import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Cell overpotential in a lumped one-dimensional model
+# Cell overpotential and steady one-dimensional transport
 
-Current is signed positive for the anodic branch. Terminal voltage is measured
-from the metal to a reversible reference on the far side of the electrolyte.
-Pairing two such electrode potentials gives the metal-to-metal cell voltage.
-The interfacial and electrolyte voltage drops telescope in this convention.
-The surface activity is that of an oxidation product, with other activities
-fixed. Geometry, conductivity and kinetic parameters are independent of current.
-
-The low-current comparison uses both Butler-Volmer branches. The high-current
-comparison concerns activation and ohmic losses in the kinetic law, with no
-limiting current imposed. A stationarity condition in current requires current
-to be a free variable in a neighborhood of the operating point.
+Anodic current is positive. The terminal voltage is the metal potential
+relative to a reversible reference at the far side of the electrolyte.
+Subtracting two half-cell potentials gives the metal-to-metal cell voltage.
 
 ## Physical scope
 
-- **Dimensions and positivity**: `Kinetics` specifies the exchange current density `i0` (`A·m⁻²`, `i0_pos : 0 < i0`), anodic transfer coefficient `alpha` (dimensionless, `alpha_pos : 0 < alpha`, `alpha_lt_one : alpha < 1`), and inverse thermal voltage `f = n * F / (R * T)` (`V⁻¹`, `f_pos : 0 < f`). The slab laws take positive thickness `length` (m) and conductivity `conductivity` (S·m⁻¹) as arguments. The Nernst potential scale `scale` is measured in volts.
-- **Model choices**: Lumped one-dimensional electrode/electrolyte slab combining reversible two-branch Butler–Volmer kinetics inverted globally for activation overpotential (`activation`), Nernstian local equilibrium for a single oxidation-product activity with other activities fixed (`equilibrium`, `concentration_drop_eq_log_ratio`), and uniform-conductivity linear Ohm's law (`ohmic_drop_linear`), telescoping into additive half-cell and full-cell overpotential decompositions (`voltage_decomposition`, `driven_cell_voltage_decomposition`). Mass-transport limiting currents, concentration-dependent conductivity, double-layer charging, and current-dependent kinetic parameters are excluded.
-- **Validity window**: Activation inversion (`activation`, `activation_inverse`, `activation_nonneg_iff`) holds for all signed currents `i ∈ ℝ` (dimensionless drive `i / i0` and resistance ratio `R * i0 * f` with `R = length / conductivity`). As `i → 0⁺`, the activation secant resistance `activation K i / i` (while `activation K i → 0`) approaches the linear charge-transfer resistance `(i0 * f)⁻¹` (`low_current_activation_slope`), dominating ohmic loss if `R < (i0 * f)⁻¹` (`low_current_activation_dominates`) and dominated by ohmic loss if `(i0 * f)⁻¹ < R` (`low_current_ohmic_dominates`); as `i → +∞`, activation follows the logarithmic Tafel asymptote (`high_current_tafel_limit`), so any positive ohmic resistance eventually dominates (`high_current_activation_to_ohmic_ratio`, `high_current_ohmic_dominates`).
-- **Failure modes**: Violating `Kinetics` positivity or `0 < alpha < 1` breaks strict monotonicity and surjectivity of the Butler–Volmer law, invalidating `activation` and all asymptotic bounds; violating slab positivity (`length ≤ 0` or `conductivity ≤ 0`) breaks `ohmic_drop_linear` and `voltage_decomposition` (while `high_current_activation_to_ohmic_ratio` and `high_current_ohmic_dominates` take `0 < R` directly without slab thickness or conductivity fields); nonpositive `surface` or `bulk` activity removes the positivity hypotheses of `concentration_drop_eq_log_ratio`, `voltage_decomposition`, and `driven_cell_voltage_decomposition` (where Lean's totalized `Real.log` still returns a finite real value); and operating on a boundary or fixed-current constraint invalidates the interior stationarity balance `interior_min_marginal_balance` (`constrained_min_counterexample`). All `Kinetics`-level theorems (`activation_inverse`, `activation_nonneg_iff`, `low_current_activation_slope`, `low_current_activation_dominates`, `low_current_ohmic_dominates`, `high_current_tafel_limit`, `high_current_activation_to_ohmic_ratio`, `high_current_ohmic_dominates`, `constrained_min_counterexample`) hold for any `K : Kinetics`; `concentration_drop_eq_log_ratio` holds for arbitrary `standard`, `scale` and `0 < surface`, `0 < bulk`; `ohmic_drop_linear` requires only `0 < length`, `0 < conductivity`, and Ohm's law; `driven_losses_nonneg` allows `scale = 0` or `R = 0`; and `interior_min_marginal_balance` holds for any differentiable `a`, `c` and real `R` at an interior local minimum.
+- **Dimensions and positivity**. The exchange current density `i0` (A m⁻²)
+  and inverse thermal voltage `f` (V⁻¹) are positive, and the transfer coefficient
+  lies in (0, 1). The diffusion layer and electrolyte have positive thicknesses
+  `δ` and `L` (m). Each species has a positive diffusivity (m² s⁻¹) and bulk
+  concentration (mol m⁻³). Conductivity (S m⁻¹) is continuous and positive on
+  the closed slab. The potential and the Nernst scale are measured in volts.
+- **Model choices**. A spatially uniform current density drives Ohmic conduction.
+  The conductivity may vary with position, including through the local composition.
+  Integrating the electric field gives the voltage drop without prescribing a
+  conductivity law. Each species obeys steady Fick diffusion. Flux is positive
+  for consumption at the electrode. For one Faradaic reaction, the total current
+  fixes all fluxes through the electron number `n`, Faraday constant `F` (C mol⁻¹)
+  and signed stoichiometric coefficients `ν`. Positive coefficients denote
+  products of oxidation. The same coefficients weight the logarithms of the
+  activities in the equilibrium potential. Concentrations are expressed relative
+  to a fixed unit reference for this ideal-solution law. The prescribed-flux
+  results also apply when the fluxes are specified independently of the current.
+- **Validity window**. The two-branch Butler–Volmer law has a global inverse
+  for fixed kinetic parameters. At small positive currents the activation
+  resistance approaches `(i0 * f)⁻¹`. At large anodic currents the Tafel
+  asymptote implies that any fixed positive Ohmic resistance eventually
+  dominates activation. These comparisons concern a fixed resistance and
+  impose no mass-transport constraint on the current.
+- **Failure modes**. At or above a species' limiting consumption flux its
+  surface concentration is nonpositive and the Nernst interpretation fails.
+  Zero conductivity invalidates the local field law. The Faradaic coupling
+  excludes parallel reactions and double-layer charging. Marginal balance
+  requires an interior minimum with current free to vary in a neighborhood.
 -/
 
 namespace FormalChem.Electrochemistry.OverpotentialDecomposition
@@ -137,6 +154,52 @@ structure OhmicPotentialProfile (i κ L : ℝ) (φ : ℝ → ℝ) : Prop where
   continuous : ContinuousOn φ (Set.Icc 0 L)
   ohm_ode : ∀ x ∈ Set.Ioo 0 L, HasDerivAt φ (-i / κ) x
 
+/-- Local Ohm's law for a continuous positive conductivity on the slab.
+Only the interior derivative of the potential is prescribed. -/
+structure VariableOhmicPotentialProfile (i : ℝ) (κ : ℝ → ℝ) (L : ℝ) (φ : ℝ → ℝ) : Prop where
+  continuous : ContinuousOn φ (Set.Icc 0 L)
+  conductivity_continuous : ContinuousOn κ (Set.Icc 0 L)
+  conductivity_pos : ∀ x ∈ Set.Icc 0 L, 0 < κ x
+  ohm_ode : ∀ x ∈ Set.Ioo 0 L, HasDerivAt φ (-i / κ x) x
+
+/-- A linearly increasing conductivity gives a logarithmic potential at unit current. -/
+theorem variableOhmicPotentialProfile_example :
+    VariableOhmicPotentialProfile 1 (fun x => 1 + x) 1 (fun x => -Real.log (1 + x)) := by
+  have hp : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < 1 + x := fun _ hx => add_pos_of_pos_of_nonneg one_pos hx.1
+  have hc : ContinuousOn (fun x => 1 + x) (Set.Icc (0 : ℝ) 1) := by fun_prop
+  refine ⟨(hc.log fun x hx => (hp x hx).ne').neg, hc, hp, ?_⟩
+  intro x hx
+  rw [neg_div]
+  exact (((hasDerivAt_id' x).const_add 1).log
+    (hp x (Set.Ioo_subset_Icc_self hx)).ne').neg
+
+/-- A uniform slab is a special case of the local conductivity law. -/
+theorem OhmicPotentialProfile.toVariable {i κ L : ℝ} {φ : ℝ → ℝ}
+    (h : OhmicPotentialProfile i κ L φ) (hκ : 0 < κ) :
+    VariableOhmicPotentialProfile i (fun _ => κ) L φ :=
+  ⟨h.continuous, continuousOn_const, fun _ _ => hκ, h.ohm_ode⟩
+
+/-- Integrate the signed field from the electrode to the far boundary. -/
+theorem ohmic_drop_eq_integral {i L : ℝ} {κ φ : ℝ → ℝ}
+    (hL : 0 < L) (h : VariableOhmicPotentialProfile i κ L φ) :
+    φ 0 - φ L = ∫ x in (0 : ℝ)..L, i / κ x := by
+  have hc : ContinuousOn (fun x => -i / κ x) (Set.Icc 0 L) :=
+    continuousOn_const.div h.conductivity_continuous fun x hx => (h.conductivity_pos x hx).ne'
+  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hL.le h.continuous
+    h.ohm_ode (hc.intervalIntegrable_of_Icc hL.le)
+  simp only [neg_div, intervalIntegral.integral_neg] at he
+  rw [← neg_sub, ← he, neg_neg]
+
+private theorem uniform_field_integral (i κ L : ℝ) :
+    (∫ _x in (0 : ℝ)..L, i / κ) = i * (L / κ) := by
+  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+  ring
+
+theorem ohmic_drop_of_potentialProfile {i κ L : ℝ} {φ : ℝ → ℝ}
+    (hκ : 0 < κ) (hL : 0 < L) (h : OhmicPotentialProfile i κ L φ) :
+    φ 0 - φ L = i * (L / κ) :=
+  (ohmic_drop_eq_integral hL (h.toVariable hκ)).trans (uniform_field_integral i κ L)
+
 private theorem endpoint_difference {u : ℝ → ℝ} {L d : ℝ} (hL : 0 < L)
     (hc : ContinuousOn u (Set.Icc 0 L)) (hd : ∀ x ∈ Set.Ioo 0 L, HasDerivAt u d x) :
     u L - u 0 = d * L := by
@@ -144,33 +207,142 @@ private theorem endpoint_difference {u : ℝ → ℝ} {L d : ℝ} (hL : 0 < L)
   rw [sub_zero, eq_div_iff hL.ne'] at he
   exact he.symm
 
+section ProductTransport
+
+variable {ι : Type*} {D bulk flux ν : ι → ℝ} {δ i L metal standard scale : ℝ}
+  {c : ι → ℝ → ℝ} {κ φ : ℝ → ℝ}
+
+/-- Each species has its own diffusivity and limiting flux in a common layer. -/
+theorem diffusionLayers_surface_eq (hD : ∀ j, 0 < D j) (hδ : 0 < δ)
+    (hb : ∀ j, 0 < bulk j) (hd : ∀ j, SteadyDiffusionLayer (D j) δ (bulk j) (flux j) (c j))
+    (j : ι) :
+    c j 0 = bulk j * (1 - flux j / limitingFlux (D j) (bulk j) δ) := by
+  have he := endpoint_difference hδ (hd j).continuous (hd j).fick_ode
+  rw [(hd j).bulk_boundary] at he
+  rw [← sub_sub_cancel (bulk j) (c j 0), he, limitingFlux]
+  field_simp [(hD j).ne', (hb j).ne']
+
+/-- Ideal equilibrium potential with the contributions of fixed activities
+absorbed into `standard`. The coefficients refer to the oxidation direction. -/
+def multiProductEquilibrium [Fintype ι] (standard scale : ℝ) (ν a : ι → ℝ) : ℝ :=
+  standard + scale * ∑ j, ν j * Real.log (a j)
+
+/-- Below each limiting flux, the surface activities are positive and the Nernst
+shift is a stoichiometrically weighted sum of logarithmic concentration ratios. -/
+theorem concentration_overpotential_of_diffusionLayers [Fintype ι] (standard scale : ℝ)
+    (ν : ι → ℝ) (hD : ∀ j, 0 < D j) (hδ : 0 < δ) (hb : ∀ j, 0 < bulk j)
+    (hd : ∀ j, SteadyDiffusionLayer (D j) δ (bulk j) (flux j) (c j))
+    (hf : ∀ j, flux j < limitingFlux (D j) (bulk j) δ) :
+    (∀ j, 0 < c j 0) ∧
+      multiProductEquilibrium standard scale ν (fun j => c j 0) -
+        multiProductEquilibrium standard scale ν bulk =
+      scale * ∑ j, ν j * Real.log (1 - flux j / limitingFlux (D j) (bulk j) δ) := by
+  have hs (j : ι) : 0 < c j 0 := by
+    have hlim : 0 < limitingFlux (D j) (bulk j) δ := div_pos (mul_pos (hD j) (hb j)) hδ
+    rw [diffusionLayers_surface_eq hD hδ hb hd j]
+    exact mul_pos (hb j) (sub_pos.mpr ((div_lt_one hlim).mpr (hf j)))
+  refine ⟨hs, ?_⟩
+  rw [multiProductEquilibrium, multiProductEquilibrium, add_sub_add_left_eq_sub,
+    ← mul_sub, ← Finset.sum_sub_distrib]
+  refine congrArg (scale * ·) (Finset.sum_congr rfl fun j _ => ?_)
+  rw [← mul_sub, ← Real.log_div (hs j).ne' (hb j).ne', diffusionLayers_surface_eq hD hδ hb hd j,
+    mul_div_cancel_left₀ _ (hb j).ne']
+
+/-- Terminal voltage for independently prescribed species fluxes and a
+spatially varying conductivity. The current law uses the surface activities. -/
+theorem voltage_decomposition_of_multiProduct_transport [Fintype ι] (K : Kinetics)
+    (hD : ∀ j, 0 < D j) (hδ : 0 < δ) (hb : ∀ j, 0 < bulk j) (hL : 0 < L)
+    (hd : ∀ j, SteadyDiffusionLayer (D j) δ (bulk j) (flux j) (c j))
+    (hf : ∀ j, flux j < limitingFlux (D j) (bulk j) δ)
+    (ho : VariableOhmicPotentialProfile i κ L φ)
+    (hkin : bvCurrent K.i0 K.alpha K.f
+      (metal - φ 0 - multiProductEquilibrium standard scale ν (fun j => c j 0)) = i) :
+    metal - φ L = multiProductEquilibrium standard scale ν bulk + activation K i +
+      scale * (∑ j, ν j * Real.log (1 - flux j / limitingFlux (D j) (bulk j) δ)) +
+      ∫ x in (0 : ℝ)..L, i / κ x := by
+  have ha := (activation_inverse K i
+    (metal - φ 0 - multiProductEquilibrium standard scale ν (fun j => c j 0))).2
+  rw [hkin] at ha
+  have hc := (concentration_overpotential_of_diffusionLayers standard scale ν hD hδ hb hd hf).2
+  linarith [ohmic_drop_eq_integral hL ho]
+
+/-- A single interfacial reaction drives every species in the layer. The total
+current density `i` corresponds to a reaction rate per area of `i / (n * F)`.
+The inward flux of an oxidation product is negative for anodic current. -/
+structure FaradaicDiffusionLayer (i n F δ : ℝ) (ν D bulk flux : ι → ℝ)
+    (c : ι → ℝ → ℝ) : Prop where
+  electrons_pos : 0 < n
+  faraday_pos : 0 < F
+  thickness_pos : 0 < δ
+  diffusivity_pos : ∀ j, 0 < D j
+  bulk_pos : ∀ j, 0 < bulk j
+  layer : ∀ j, SteadyDiffusionLayer (D j) δ (bulk j) (flux j) (c j)
+  faraday : ∀ j, n * F * flux j = -(ν j * i)
+
+/-- Two products form in a two-to-one ratio at unit reaction rate in normalized units. -/
+theorem faradaicDiffusionLayer_example :
+    FaradaicDiffusionLayer 1 1 1 1 (fun b : Bool => if b then 2 else 1)
+      (fun _ => 1) (fun _ => 1) (fun b => -(if b then 2 else 1))
+      (fun b x => 1 + (if b then 2 else 1) * (1 - x)) := by
+  refine ⟨one_pos, one_pos, one_pos, fun _ => one_pos, fun _ => one_pos, ?_, by simp⟩
+  intro b
+  refine ⟨by fun_prop, by simp, ?_⟩
+  intro x _
+  simpa using ((((hasDerivAt_id' x).const_sub 1).const_mul
+    (if b then (2 : ℝ) else 1)).const_add 1)
+
+variable {n F : ℝ}
+
+/-- Solving the charge balance fixes each signed molar flux. -/
+theorem FaradaicDiffusionLayer.flux_eq (h : FaradaicDiffusionLayer i n F δ ν D bulk flux c)
+    (j : ι) : flux j = -(ν j * i / (n * F)) := by
+  rw [← neg_div, eq_div_iff (mul_pos h.electrons_pos h.faraday_pos).ne', mul_comm, h.faraday]
+
+/-- The common current fixes every surface concentration, including at depletion. -/
+theorem FaradaicDiffusionLayer.surface_eq (h : FaradaicDiffusionLayer i n F δ ν D bulk flux c)
+    (j : ι) :
+    c j 0 = bulk j * (1 + (ν j * i / (n * F)) / limitingFlux (D j) (bulk j) δ) := by
+  rw [diffusionLayers_surface_eq h.diffusivity_pos h.thickness_pos h.bulk_pos h.layer j,
+    h.flux_eq, neg_div, sub_neg_eq_add]
+
+/-- The same stoichiometry determines the surface enrichment and the Nernst
+weights. Each consumption rate must lie below its own diffusion limit. -/
+theorem voltage_decomposition_of_faraday_transport [Fintype ι] (K : Kinetics)
+    (hd : FaradaicDiffusionLayer i n F δ ν D bulk flux c)
+    (hf : ∀ j, -(ν j * i / (n * F)) < limitingFlux (D j) (bulk j) δ)
+    (hL : 0 < L) (ho : VariableOhmicPotentialProfile i κ L φ)
+    (hkin : bvCurrent K.i0 K.alpha K.f
+      (metal - φ 0 - multiProductEquilibrium standard scale ν (fun j => c j 0)) = i) :
+    metal - φ L = multiProductEquilibrium standard scale ν bulk + activation K i +
+      scale * (∑ j, ν j * Real.log (1 + (ν j * i / (n * F)) / limitingFlux (D j) (bulk j) δ)) +
+      ∫ x in (0 : ℝ)..L, i / κ x := by
+  have hlim (j : ι) : flux j < limitingFlux (D j) (bulk j) δ := by
+    rw [hd.flux_eq]
+    exact hf j
+  simpa only [hd.flux_eq, neg_div, sub_neg_eq_add] using
+    voltage_decomposition_of_multiProduct_transport K hd.diffusivity_pos hd.thickness_pos
+      hd.bulk_pos hL hd.layer hlim ho hkin
+
+end ProductTransport
+
 theorem diffusionLayer_surface_eq {D δ bulk flux : ℝ} {c : ℝ → ℝ}
     (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (h : SteadyDiffusionLayer D δ bulk flux c) :
-    c 0 = bulk * (1 - flux / limitingFlux D bulk δ) := by
-  have he := endpoint_difference hδ h.continuous h.fick_ode
-  rw [h.bulk_boundary] at he
-  rw [← sub_sub_cancel bulk (c 0), he, limitingFlux]
-  field_simp
+    c 0 = bulk * (1 - flux / limitingFlux D bulk δ) :=
+  diffusionLayers_surface_eq (D := fun _ : Unit => D) (bulk := fun _ => bulk)
+    (flux := fun _ => flux) (c := fun _ => c) (fun _ => hD) hδ (fun _ => hb) (fun _ => h) ()
 
 theorem concentration_overpotential_of_diffusionLayer (standard scale : ℝ)
     {D δ bulk flux : ℝ} {c : ℝ → ℝ} (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk)
     (h : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ) :
     0 < c 0 ∧ equilibrium standard scale (c 0) - equilibrium standard scale bulk =
       scale * Real.log (1 - flux / limitingFlux D bulk δ) := by
-  have hlim : 0 < limitingFlux D bulk δ := div_pos (mul_pos hD hb) hδ
-  rw [diffusionLayer_surface_eq hD hδ hb h]
-  have hs := mul_pos hb (sub_pos.mpr ((div_lt_one hlim).mpr hf))
-  refine ⟨hs, ?_⟩
-  rw [concentration_drop_eq_log_ratio standard scale hs hb, mul_div_cancel_left₀ _ hb.ne']
+  simpa [multiProductEquilibrium, equilibrium] using
+    concentration_overpotential_of_diffusionLayers (D := fun _ : Unit => D)
+      (bulk := fun _ => bulk) (flux := fun _ => flux) (c := fun _ => c)
+      standard scale (fun _ => 1) (fun _ => hD) hδ (fun _ => hb) (fun _ => h) (fun _ => hf)
 
-theorem ohmic_drop_of_potentialProfile {i κ L : ℝ} {φ : ℝ → ℝ}
-    (hκ : 0 < κ) (hL : 0 < L) (h : OhmicPotentialProfile i κ L φ) :
-    φ 0 - φ L = i * (L / κ) := by
-  rw [← neg_sub, endpoint_difference hL h.continuous h.ohm_ode]
-  field_simp
-
-/-- The two spatial profiles determine the concentration and ohmic terms in the
-terminal voltage. The interfacial current law supplies the activation term. -/
+/-- One product with unit coefficient and uniform conductivity. Here the flux
+and current remain independent inputs. -/
 theorem voltage_decomposition_of_transport (K : Kinetics)
     {D δ bulk flux i κ L metal standard scale : ℝ} {c φ : ℝ → ℝ}
     (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hκ : 0 < κ) (hL : 0 < L)
@@ -180,12 +352,34 @@ theorem voltage_decomposition_of_transport (K : Kinetics)
       (metal - φ 0 - equilibrium standard scale (c 0)) = i) :
     metal - φ L = equilibrium standard scale bulk + activation K i +
       scale * Real.log (1 - flux / limitingFlux D bulk δ) + i * (L / κ) := by
-  have hs := (concentration_overpotential_of_diffusionLayer standard scale hD hδ hb hd hf).1
-  have hflux : i = κ * ((φ 0 - φ L) / L) := by
-    rw [ohmic_drop_of_potentialProfile hκ hL ho]
-    field_simp
-  rw [voltage_decomposition K hs hb hL hκ hkin hflux, diffusionLayer_surface_eq hD hδ hb hd,
-    mul_div_cancel_left₀ _ hb.ne']
+  simpa only [multiProductEquilibrium, equilibrium, Fintype.sum_unique, one_mul,
+    uniform_field_integral] using
+    voltage_decomposition_of_multiProduct_transport (D := fun _ : Unit => D)
+      (bulk := fun _ => bulk) (flux := fun _ => flux) (c := fun _ => c) (ν := fun _ => 1)
+      (standard := standard) (scale := scale) (metal := metal) K (fun _ => hD) hδ
+      (fun _ => hb) hL (fun _ => hd) (fun _ => hf) (ho.toVariable hκ)
+      (by simpa [multiProductEquilibrium, equilibrium] using hkin)
+
+/-- With one product per reaction and constant conductivity, the concentration
+term depends only on the current and the transport parameters. -/
+theorem voltage_decomposition_of_singleProduct_faraday_transport (K : Kinetics)
+    {D δ bulk flux i n F κ L metal standard scale : ℝ} {c φ : ℝ → ℝ}
+    (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hκ : 0 < κ) (hL : 0 < L)
+    (hn : 0 < n) (hF : 0 < F) (hd : SteadyDiffusionLayer D δ bulk flux c)
+    (hfaraday : n * F * flux = -i) (hf : -(i / (n * F)) < limitingFlux D bulk δ)
+    (ho : OhmicPotentialProfile i κ L φ)
+    (hkin : bvCurrent K.i0 K.alpha K.f
+      (metal - φ 0 - equilibrium standard scale (c 0)) = i) :
+    metal - φ L = equilibrium standard scale bulk + activation K i +
+      scale * Real.log (1 + (i / (n * F)) / limitingFlux D bulk δ) + i * (L / κ) := by
+  have layer : FaradaicDiffusionLayer i n F δ (fun _ : Unit => 1)
+      (fun _ => D) (fun _ => bulk) (fun _ => flux) (fun _ => c) :=
+    ⟨hn, hF, hδ, fun _ => hD, fun _ => hb, fun _ => hd, by simp [hfaraday]⟩
+  simpa only [multiProductEquilibrium, equilibrium, Fintype.sum_unique, one_mul,
+    uniform_field_integral] using
+    voltage_decomposition_of_faraday_transport (standard := standard) (scale := scale)
+      (metal := metal) K layer (fun _ => by simpa only [one_mul] using hf) hL (ho.toVariable hκ)
+      (by simpa [multiProductEquilibrium, equilibrium] using hkin)
 
 theorem driven_losses_nonneg (K : Kinetics) {i scale surface bulk R : ℝ}
     (hi : 0 ≤ i) (hb : 0 < bulk) (hs : bulk ≤ surface) (hbScale : 0 ≤ scale) (hR : 0 ≤ R) :

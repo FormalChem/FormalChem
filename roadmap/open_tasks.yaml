@@ -2,89 +2,8 @@ schema_version: 1
 # Machine-readable task board for FormalChem/FormalChem.
 # Each task is scoped for 1-2 days of focused work by a human or AI-assisted contributor.
 # Tasks mirror docs/GETTING_STARTED_TASKS.md and the active roadmap topics under roadmap/.
-# Claim on GitHub Issues #102–#126 or run `formalchem claim acquire TASK-XX`.
 
 tasks:
-- id: TASK-01
-  title: 'Kohn-Sham: ensemble minimizers, damped iteration, and two-site SCF counterexample'
-  category: roadmap_suggested
-  domain: QuantumChemistry
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 102
-  target_files:
-  - roadmap/QuantumChemistry/KohnShamSelfConsistency/Suggested.lean
-  - FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
-  - FormalChem/QuantumChemistry/RoothaanHall.lean
-  acceptance_command: lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - quantum-chemistry
-  - roadmap
-  suggested_body: 'Implement the first bounded step of the Kohn-Sham self-consistency roadmap topic (roadmap/QuantumChemistry/KohnShamSelfConsistency/README.md): formalize the finite-basis ensemble density-matrix domain and Euler-Lagrange minimizer conditions, and (optionally in a follow-up PR) damped-iteration descent and the two-site SCF counterexample. Zero sorry, standard_only axioms, five-point ## ModelAssumptions docstring. Acceptance: `lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py`. Claim on GitHub issue #102 (or via `formalchem claim acquire TASK-01`).'
-- id: TASK-02
-  title: 'CRNT: persistence and global attractor lemmas for weakly reversible networks'
-  category: roadmap_suggested
-  domain: ChemicalReactionNetworks
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 103
-  target_files:
-  - roadmap/ChemicalReactionNetworks/PersistenceAndGlobalAttractor/Suggested.lean
-  - FormalChem/Dynamics/GlobalAttractor.lean
-  acceptance_command: lake build FormalChem.Dynamics.GlobalAttractor && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - kinetics
-  - dynamics
-  - roadmap
-  suggested_body: 'Implement one bounded lemma from the persistence and global attractor roadmap
-
-    topic (roadmap/ChemicalReactionNetworks/PersistenceAndGlobalAttractor/README.md):
-
-    formalize a known persistence criterion (for example critical-siphon exclusion
-
-    or low-dimensional weakly reversible persistence) while keeping open
-
-    conjectures strictly separated and unaxiomatized. Zero sorry, standard_only
-
-    axioms. Acceptance:
-
-    `lake build FormalChem.Dynamics.GlobalAttractor && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #103 (or via `formalchem claim acquire TASK-02`).
-
-    '
-- id: TASK-03
-  title: 'Onsager: microscopic detailed-balance generator and correlation reversal'
-  category: roadmap_suggested
-  domain: Thermodynamics
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 104
-  target_files:
-  - roadmap/Thermodynamics/OnsagerMicroscopicDerivation/Suggested.lean
-  - FormalChem/Thermodynamics/OnsagerReciprocity.lean
-  acceptance_command: lake build FormalChem.Thermodynamics.OnsagerReciprocity && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - thermodynamics
-  - roadmap
-  suggested_body: 'First step of the Onsager-Casimir microscopic derivation topic: formalize the
-
-    finite-state reversible Markov generator with extended detailed balance and
-
-    prove the equilibrium time-correlation reversal identity. Reuse
-
-    Chemlib.Foundations.Premises where k_B or temperature enters. Zero sorry,
-
-    standard_only axioms. Acceptance:
-
-    `lake build FormalChem.Thermodynamics.OnsagerReciprocity && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #104 (or via `formalchem claim acquire TASK-03`).
-
-    '
 - id: TASK-04
   title: 'ModelAssumptions: AnalyticalChemistry batch (ComplexometricAndRedoxTitration)'
   category: model_assumptions
@@ -94,7 +13,8 @@ tasks:
   issue_number: 105
   target_files:
   - FormalChem/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean
-  acceptance_command: lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3 -B scripts/check_repo.py --skip-axioms
+  acceptance_command: lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3
+    -B scripts/check_repo.py --skip-axioms
   labels:
   - claimable
   - good first issue
@@ -110,7 +30,8 @@ tasks:
 
     regime-independent results. Do not change any theorem statement. Acceptance:
 
-    `lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3 -B scripts/check_repo.py --skip-axioms`.
+    `lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3 -B scripts/check_repo.py
+    --skip-axioms`.
 
     Claim on GitHub issue #105 (or via `formalchem claim acquire TASK-04`).
 
@@ -124,7 +45,8 @@ tasks:
   issue_number: 106
   target_files:
   - FormalChem/QuantumChemistry/CoupledCluster.lean
-  acceptance_command: lake build FormalChem.QuantumChemistry.CoupledCluster && python3 -B scripts/check_repo.py --skip-axioms
+  acceptance_command: lake build FormalChem.QuantumChemistry.CoupledCluster && python3 -B scripts/check_repo.py
+    --skip-axioms
   labels:
   - claimable
   - good first issue
@@ -152,7 +74,8 @@ tasks:
   issue_number: 107
   target_files:
   - FormalChem/StatisticalMechanics/NonequilibriumWork.lean
-  acceptance_command: lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py --skip-axioms
+  acceptance_command: lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py
+    --skip-axioms
   labels:
   - claimable
   - good first issue
@@ -166,7 +89,8 @@ tasks:
 
     Acceptance:
 
-    `lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py --skip-axioms`.
+    `lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py
+    --skip-axioms`.
 
     Claim on GitHub issue #107 (or via `formalchem claim acquire TASK-06`).
 
@@ -180,7 +104,8 @@ tasks:
   issue_number: 108
   target_files:
   - FormalChem/PolymerAndSoftMatter/FloryExponent.lean
-  acceptance_command: lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py --skip-axioms
+  acceptance_command: lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py
+    --skip-axioms
   labels:
   - claimable
   - good first issue
@@ -208,7 +133,8 @@ tasks:
   issue_number: 109
   target_files:
   - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
-  acceptance_command: lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py --skip-axioms
+  acceptance_command: lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py
+    --skip-axioms
   labels:
   - claimable
   - good first issue
@@ -236,7 +162,8 @@ tasks:
   issue_number: 110
   target_files:
   - FormalChem/Biochemistry/AllostericMWCModel.lean
-  acceptance_command: lake build FormalChem.Biochemistry.AllostericMWCModel && python3 -B scripts/check_repo.py --skip-axioms
+  acceptance_command: lake build FormalChem.Biochemistry.AllostericMWCModel && python3 -B scripts/check_repo.py
+    --skip-axioms
   labels:
   - claimable
   - good first issue
@@ -282,33 +209,6 @@ tasks:
     `lake build Chemlib.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
 
     Claim on GitHub issue #111 (or via `formalchem claim acquire TASK-10`).
-
-    '
-- id: TASK-11
-  title: 'Shared premises: migrate DonnanEquilibrium onto Chemlib ThermalState'
-  category: premise_migration
-  domain: Electrochemistry
-  difficulty: intermediate
-  estimated_effort: 1-2 days
-  issue_number: 112
-  target_files:
-  - FormalChem/Electrochemistry/DonnanEquilibrium.lean
-  acceptance_command: lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - electrochemistry
-  - premises
-  suggested_body: 'Migrate `FormalChem/Electrochemistry/DonnanEquilibrium.lean` (listed in
-
-    docs/ASSUMPTION_LEDGER.md as the next shared-premise migration candidate) to
-
-    inherit `Chemlib.Foundations.Premises.ThermalState` and the shared constant
-
-    records where applicable, preserving public theorem types. Acceptance:
-
-    `lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #112 (or via `formalchem claim acquire TASK-11`).
 
     '
 - id: TASK-12
@@ -365,208 +265,6 @@ tasks:
     `lake build Chemlib.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
 
     Claim on GitHub issue #114 (or via `formalchem claim acquire TASK-13`).
-
-    '
-- id: TASK-14
-  title: 'Regime boundary: RoothaanHall non-convergence witness for naive SCF'
-  category: regime_boundary
-  domain: QuantumChemistry
-  difficulty: intermediate
-  estimated_effort: 1-2 days
-  issue_number: 115
-  target_files:
-  - FormalChem/QuantumChemistry/RoothaanHall.lean
-  acceptance_command: lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - quantum-chemistry
-  - counterexample
-  suggested_body: 'Formalize an explicit two-site finite counterexample in
-
-    `FormalChem/QuantumChemistry/RoothaanHall.lean` showing that dropping the
-
-    spectral-gap or small-coupling premise allows naive undamped SCF iteration to
-
-    oscillate, documenting the regime boundary in `## ModelAssumptions`.
-
-    Acceptance:
-
-    `lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #115 (or via `formalchem claim acquire TASK-14`).
-
-    '
-- id: TASK-15
-  title: 'Regime boundary: BETIsotherm finite counterexample outside low-pressure window'
-  category: regime_boundary
-  domain: SurfaceAndCatalysis
-  difficulty: starter
-  estimated_effort: 1 day
-  issue_number: 116
-  target_files:
-  - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
-  acceptance_command: lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - good first issue
-  - surface-catalysis
-  - counterexample
-  suggested_body: 'Add a concrete finite counterexample to `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean`
-
-    showing that the BET linearization fails outside its stated pressure window or
-
-    when multilayer assumptions are dropped. Acceptance:
-
-    `lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #116 (or via `formalchem claim acquire TASK-15`).
-
-    '
-- id: TASK-16
-  title: 'ExperimentalFalsification: van ''t Hoff law instantiation'
-  category: experimental_falsification
-  domain: SurfaceAndCatalysis
-  difficulty: intermediate
-  estimated_effort: 1 day
-  issue_number: 117
-  target_files:
-  - FormalChem/Composition/ExperimentalFalsification.lean
-  - FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
-  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - composition
-  - surface-catalysis
-  - falsification
-  suggested_body: 'Add a `MonotoneWindow`/`AntitoneWindow` forward-envelope and falsification
-
-    instantiation for the van ''t Hoff adsorption law in
-
-    `FormalChem/Composition/ExperimentalFalsification.lean`, reusing
-
-    `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` and without hardcoding
-
-    external datasets. Acceptance:
-
-    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #117 (or via `formalchem claim acquire TASK-16`).
-
-    '
-- id: TASK-17
-  title: 'ExperimentalFalsification: Clausius-Clapeyron law instantiation'
-  category: experimental_falsification
-  domain: Thermodynamics
-  difficulty: intermediate
-  estimated_effort: 1 day
-  issue_number: 118
-  target_files:
-  - FormalChem/Composition/ExperimentalFalsification.lean
-  - Chemlib/Thermodynamics/ClausiusInequality.lean
-  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - composition
-  - thermodynamics
-  - falsification
-  suggested_body: 'Add a forward-envelope and falsification instantiation of the
-
-    Clausius-Clapeyron vapor-pressure relation in
-
-    `FormalChem/Composition/ExperimentalFalsification.lean`, using generic
-
-    monotonicity windows and no hardcoded experimental datasets. Acceptance:
-
-    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #118 (or via `formalchem claim acquire TASK-17`).
-
-    '
-- id: TASK-18
-  title: 'ExperimentalFalsification: Michaelis-Menten saturation instantiation'
-  category: experimental_falsification
-  domain: Kinetics
-  difficulty: intermediate
-  estimated_effort: 1 day
-  issue_number: 119
-  target_files:
-  - FormalChem/Composition/ExperimentalFalsification.lean
-  - FormalChem/Kinetics/EnzymeInhibition.lean
-  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - composition
-  - kinetics
-  - falsification
-  suggested_body: 'Instantiate `MonotoneWindow` for Michaelis-Menten substrate saturation in
-
-    `FormalChem/Composition/ExperimentalFalsification.lean`, reusing the kinetics
-
-    definitions in `FormalChem/Kinetics/EnzymeInhibition.lean`, and prove the
-
-    corresponding falsification theorem. Acceptance:
-
-    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #119 (or via `formalchem claim acquire TASK-18`).
-
-    '
-- id: TASK-19
-  title: 'ExperimentalFalsification: Debye-Huckel limiting-slope instantiation'
-  category: experimental_falsification
-  domain: AnalyticalChemistry
-  difficulty: intermediate
-  estimated_effort: 1 day
-  issue_number: 120
-  target_files:
-  - FormalChem/Composition/ExperimentalFalsification.lean
-  - FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean
-  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - composition
-  - analytical-chemistry
-  - falsification
-  suggested_body: 'Add a forward-envelope and falsification instantiation for the Debye-Huckel
-
-    limiting law in `FormalChem/Composition/ExperimentalFalsification.lean`, reusing
-
-    `FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean` and stating
-
-    the ionic-strength validity window explicitly. Acceptance:
-
-    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #120 (or via `formalchem claim acquire TASK-19`).
-
-    '
-- id: TASK-20
-  title: 'ExperimentalFalsification: BET low-pressure window instantiation'
-  category: experimental_falsification
-  domain: SurfaceAndCatalysis
-  difficulty: intermediate
-  estimated_effort: 1 day
-  issue_number: 121
-  target_files:
-  - FormalChem/Composition/ExperimentalFalsification.lean
-  - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
-  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - composition
-  - surface-catalysis
-  - falsification
-  suggested_body: 'Add a BET low-pressure-window falsification instantiation to
-
-    `FormalChem/Composition/ExperimentalFalsification.lean`, using the coverage
-
-    definitions in `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean` and generic
-
-    monotone-window theorems. Acceptance:
-
-    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
-
-    Claim on GitHub issue #121 (or via `formalchem claim acquire TASK-20`).
 
     '
 - id: TASK-21
@@ -650,183 +348,3 @@ tasks:
     Claim on GitHub issue #124 (or via `formalchem claim acquire TASK-23`).
 
     '
-- id: TASK-24
-  title: 'Build performance: reduce elaboration cost of JahnTeller'
-  category: build_performance
-  domain: QuantumChemistry
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 125
-  target_files:
-  - FormalChem/QuantumChemistry/JahnTeller.lean
-  acceptance_command: lake build FormalChem.QuantumChemistry.JahnTeller && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - performance
-  - quantum-chemistry
-  suggested_body: 'Profile and reduce elaboration time in FormalChem/QuantumChemistry/JahnTeller.lean, the slowest module reported in docs/verification.md (decide tactic hotspot), by replacing slow tactics with term proofs while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.QuantumChemistry.JahnTeller && python3 -B scripts/check_repo.py`. Claim on GitHub issue #125 (or via `formalchem claim acquire TASK-24`).'
-- id: TASK-25
-  title: 'Build performance: reduce elaboration cost of StereoisomerCounting'
-  category: build_performance
-  domain: Structure
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 126
-  target_files:
-  - FormalChem/Structure/StereoisomerCounting.lean
-  acceptance_command: lake build FormalChem.Structure.StereoisomerCounting && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - performance
-  - structure
-  suggested_body: 'Profile and reduce elaboration time in FormalChem/Structure/StereoisomerCounting.lean, the second slowest module reported in docs/verification.md (type-checking hotspot), by restructuring proof terms while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.Structure.StereoisomerCounting && python3 -B scripts/check_repo.py`. Claim on GitHub issue #126 (or via `formalchem claim acquire TASK-25`).'
-- id: TASK-26
-  title: 'AquaticAndPourbaix: guard carbonate crossovers and water-window slope, prove oxygen above hydrogen'
-  category: caveat_tightening
-  domain: EnvironmentalAndGeochemistry
-  difficulty: intermediate
-  estimated_effort: 1 day
-  issue_number: 128
-  target_files:
-  - FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean
-  acceptance_command: lake build FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - caveats
-  - environmental-geochemistry
-  suggested_body: 'Close the totalized-division caveats recorded in SA-M3-AquaticAndPourbaix-v2. Add positivity guards on `K1` and `K2` to `alpha_crossovers` (and a guarded variant if the public statement must stay), constrain the Nernst slope `s0` and positive thermal scale in `waterWindow_conv` and `waterWindow_width`, and prove an explicit ordering theorem that places the oxygen boundary `EO2` strictly above the hydrogen boundary `EH2` under a stated oxygen-above-hydrogen standard-potential premise. Keep all existing public declarations usable and update `## ModelAssumptions` to match. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix && python3 -B scripts/check_repo.py`.'
-- id: TASK-27
-  title: 'BeerLambert: nonnegative-concentration inversion bridge and inhomogeneous attenuation integral'
-  category: caveat_tightening
-  domain: AnalyticalChemistry
-  difficulty: intermediate
-  estimated_effort: 1-2 days
-  issue_number: 129
-  target_files:
-  - FormalChem/AnalyticalChemistry/BeerLambert.lean
-  acceptance_command: lake build FormalChem.AnalyticalChemistry.BeerLambert && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - caveats
-  - analytical-chemistry
-  suggested_body: 'Address the caveats recorded in SA-M3-BeerLambert-v2. Tighten or bridge the multicomponent inverse and least-squares theorems (`recoverConc_leftInvOLS`, `recoverConc_leftInvOLS_min_residual`, `error_propagation_bound`) so they cover the nonnegative concentration orthant (e.g. Karush-Kuhn-Tucker constrained least squares or a positivity-preserving bridge), while retaining the unconstrained real-vector results. Replace the homogeneous slab ODE in `RadiativeAttenuation` with an inhomogeneous attenuation integral form `I x = I 0 * exp (-∫ t in 0..x, κ t)` for continuous positive coefficients, and prove the homogeneous case as a corollary. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.AnalyticalChemistry.BeerLambert && python3 -B scripts/check_repo.py`.'
-- id: TASK-28
-  title: 'MultiPointFalsification: bridge observation scaffolds to falsification theorems and prune redundant domains'
-  category: caveat_tightening
-  domain: Composition
-  difficulty: intermediate
-  estimated_effort: 1-2 days
-  issue_number: 130
-  target_files:
-  - FormalChem/Composition/MultiPointFalsification.lean
-  acceptance_command: lake build FormalChem.Composition.MultiPointFalsification && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - caveats
-  - composition
-  suggested_body: 'Address the caveats recorded in SA-M5-W39-MultiPointFalsification-v2. Bridge `TwoPointObservationAssumptions` and `MultiPointRealizable` to the existing falsification theorems (for example prove that a strictly separated observation set implies `¬ MultiPointRealizable` for the corresponding Arrhenius, Nernst, Langmuir and Henry parameter families) so the structures are no longer unbridged scaffolding. Remove domain hypotheses that are proof-irrelevant or redundant with stronger consecutive hypotheses (for example unused positivity on intermediate variables) without weakening any conclusion, and state the reciprocal-coordinate Langmuir theorem in a form tied to the physical pressure domain. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.Composition.MultiPointFalsification && python3 -B scripts/check_repo.py`.'
-- id: TASK-29
-  title: 'RadicalHalogenationSelectivity: close zero-denominator domain gaps and tighten channel positivity'
-  category: caveat_tightening
-  domain: OrganicAndInorganic
-  difficulty: intermediate
-  estimated_effort: 1 day
-  issue_number: 131
-  target_files:
-  - FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
-  acceptance_command: lake build FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - caveats
-  - organic-inorganic
-  suggested_body: 'Address the caveats recorded in SA-M4-W14-RadicalHalogenationSelectivity-v3. Add explicit thermal-scale guards (`R * T ≠ 0` or `0 < R * T`) to the algebraic exponential and logarithmic identities that currently hold only via Lean totalized division (`selectivity_eq_exp`, `product_ratio_eq_weighted_exp`, `hammond_log`, `hammond_log10`, `selectivity_limit_zero`, `selectivity_limit_one`, `bulk_ratio_of_parallel_ode_arrhenius`), add the elapsed-time guard `T ≠ 0` where `T` is exposure time, and tighten product-ratio hypotheses to componentwise positive reference yield and site/rate signs instead of aggregate-yield guards. Preserve all physical monotonicity and bounds theorems. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity && python3 -B scripts/check_repo.py`.'
-- id: TASK-30
-  title: 'HohenbergKohnAndHuckel: lift discrete Hohenberg-Kohn theorems to complex Hermitian Hamiltonians'
-  category: theorem_generalization
-  domain: QuantumChemistry
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 132
-  target_files:
-  - FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
-  acceptance_command: lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - generalization
-  - quantum-chemistry
-  suggested_body: 'Generalize the real symmetric finite-lattice Hohenberg-Kohn results (`hk_first`, `hk_first_const`, `hk_second`, `hk_counterexample`) to complex Hermitian finite-dimensional one-particle Hamiltonians with density `ρ i = ‖ψ i‖^2` on `ι → ℂ`. Retain the real-valued theorems as corollaries and extend the two-site strict monotonicity and injectivity results to the complex setting where meaningful. Update `## ModelAssumptions` to state the complex Hilbert-space scope. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && python3 -B scripts/check_repo.py`.'
-- id: TASK-31
-  title: 'QSSA: explicit Gronwall trajectory error bound for reduced versus full mass-action ODEs'
-  category: theorem_generalization
-  domain: Biochemistry
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 133
-  target_files:
-  - FormalChem/Biochemistry/QSSA.lean
-  acceptance_command: lake build FormalChem.Biochemistry.QSSA && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - generalization
-  - biochemistry
-  suggested_body: 'Extend the existing residual comparison bounds (`qssa_error_bound_of_substrate_floor`, `qssa_error_bound_global`, `qssa_error_bound_segel_slemrod`) in `FormalChem/Biochemistry/QSSA.lean` to an explicit trajectory-error theorem. Define the reduced QSSA system where the complex satisfies `c = cQSS P s` with the induced substrate ODE, assume a solution of the reduced system and an `IsMMTrajectory` of the full mass-action system sharing initial substrate, and prove a Gronwall-type bound on `|s_full t - s_reduced t|` and `|c_full t - c_reduced t|` with explicit constants and exponential factor. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.Biochemistry.QSSA && python3 -B scripts/check_repo.py`.'
-- id: TASK-32
-  title: 'IonSelectiveElectrodeSelectivity: unequal-valence Nikolsky-Eisenman phase boundary derivation'
-  category: theorem_generalization
-  domain: AnalyticalChemistry
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 134
-  target_files:
-  - FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean
-  acceptance_command: lake build FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - generalization
-  - analytical-chemistry
-  suggested_body: 'Generalize `IonExchangeEquilibrium` from binary equal-valence ion exchange (`z_i = z_j = z`) to unequal valence numbers `z_i ≠ 0`, `z_j ≠ 0` with site conservation `m_i + m_j = c_site` and nonzero membrane diffusion potential excluded. Derive the corresponding Nikolsky-Eisenman phase-boundary potential with the exponent `z_i / z_j`, prove the partition/fraction formulas and the equal-valence specialization as corollaries, and update `## ModelAssumptions` and the module caveat that currently leaves unequal-valence exponents empirical. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity && python3 -B scripts/check_repo.py`.'
-- id: TASK-33
-  title: 'GeometryOptimization: spectral characterization of general Morse-index k stationary points'
-  category: theorem_generalization
-  domain: ComputationalChemistry
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 135
-  target_files:
-  - FormalChem/ComputationalChemistry/GeometryOptimization.lean
-  acceptance_command: lake build FormalChem.ComputationalChemistry.GeometryOptimization && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - generalization
-  - computational-chemistry
-  suggested_body: 'Generalize the index-one saddle characterization (`index_one_iff_unique_negative`, `index_one_has_higher_and_lower`) in `FormalChem/ComputationalChemistry/GeometryOptimization.lean` to a stationary point of arbitrary Morse index `k`: prove equivalence between existence of a codimension-`k` local-minimum transverse subspace plus no codimension-`(k - 1)` such subspace and the Hessian having exactly `k` strictly negative eigenvalues, and prove descent/ascent neighborhoods along the negative and positive eigenspaces. Keep the existing index-one theorems as corollaries. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.ComputationalChemistry.GeometryOptimization && python3 -B scripts/check_repo.py`.'
-- id: TASK-34
-  title: 'BlochTheorem: d-dimensional Bravais-lattice Born-von Karman Bloch reduction'
-  category: theorem_generalization
-  domain: MaterialsAndSolidState
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 136
-  target_files:
-  - FormalChem/MaterialsAndSolidState/BlochTheorem.lean
-  acceptance_command: lake build FormalChem.MaterialsAndSolidState.BlochTheorem && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - generalization
-  - materials-solid-state
-  suggested_body: 'Generalize the one-dimensional `ZMod N` Born-von Karman Bloch reduction in `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` to a `d`-dimensional finite Bravais torus `(Fin d → ZMod (N i))` with multi-index momentum. Prove the translation group, quantized Bloch phase, decomposition, periodic-operator fiber reduction, spectral union and first-Brillouin-zone reduction in general dimension, and recover the existing 1D theorems as corollaries. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.MaterialsAndSolidState.BlochTheorem && python3 -B scripts/check_repo.py`.'
-- id: TASK-35
-  title: 'OverpotentialDecomposition: concentration-dependent conductivity and multi-product diffusion coupling'
-  category: theorem_generalization
-  domain: Electrochemistry
-  difficulty: advanced
-  estimated_effort: 1-2 days
-  issue_number: 137
-  target_files:
-  - FormalChem/Electrochemistry/OverpotentialDecomposition.lean
-  acceptance_command: lake build FormalChem.Electrochemistry.OverpotentialDecomposition && python3 -B scripts/check_repo.py
-  labels:
-  - claimable
-  - generalization
-  - electrochemistry
-  suggested_body: 'Generalize the lumped one-dimensional transport results in `FormalChem/Electrochemistry/OverpotentialDecomposition.lean`. Replace the constant-conductivity Ohm slab `OhmicPotentialProfile` with a position- or concentration-dependent conductivity profile whose voltage drop is the explicit integral `∫ x in 0..L, i / κ x`, and extend the single-product Fick layer `SteadyDiffusionLayer` to multiple reaction products coupled through Faraday stoichiometry between flux and interfacial current. Recover `ohmic_drop_of_potentialProfile`, `diffusionLayer_surface_eq`, `voltage_decomposition_of_transport` and the constant-conductivity single-product case as corollaries. Zero sorry, standard_only axioms. Acceptance: `lake build FormalChem.Electrochemistry.OverpotentialDecomposition && python3 -B scripts/check_repo.py`.'

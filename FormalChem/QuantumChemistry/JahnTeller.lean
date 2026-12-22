@@ -869,11 +869,20 @@ private theorem coord_covariant (T : G →* SpatialMatrix) (r : X → Fin 3 → 
   rw [hr]; ext k
   simp [coord, Matrix.mulVec, dotProduct, mat]
 
-private theorem transpose_cross (A : OrbitalMatrix 3) (u v : Vector) :
+private theorem transpose_cross {R : Type} [CommRing R] (A : Matrix (Fin 3) (Fin 3) R)
+    (u v : Fin 3 → R) :
     Aᵀ *ᵥ ((A *ᵥ u) ⨯₃ (A *ᵥ v)) = A.det • (u ⨯₃ v) := by
   ext k
   fin_cases k <;>
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, cross_apply, Matrix.det_fin_three] <;> ring
+
+private theorem cross_orthogonal {R : Type} [CommRing R] (A : Matrix (Fin 3) (Fin 3) R)
+    (h1 : A * Aᵀ = 1) (w v : Fin 3 → R) :
+    (A.det • (A *ᵥ w)) ⨯₃ (A *ᵥ v) = A *ᵥ (w ⨯₃ v) := by
+  have hd : A.det * A.det = 1 := by simpa using congrArg Matrix.det h1
+  have h := congrArg (A.mulVec ·) (transpose_cross A w v)
+  simp only [Matrix.mulVec_mulVec, h1, Matrix.one_mulVec, Matrix.mulVec_smul] at h
+  rw [map_smul, LinearMap.smul_apply, h, smul_smul, hd, one_smul]
 
 omit [Fintype G] in
 private theorem transform_rotation (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g⁻¹)
@@ -882,12 +891,9 @@ private theorem transform_rotation (T : G →* SpatialMatrix) (ht : ∀ g, (T g)
   let A := mat T g
   have htr : Aᵀ = mat T g⁻¹ := congrArg Complex.ofRealHom.mapMatrix (ht g)
   have h1 : A * Aᵀ = 1 := by rw [htr]; exact (map_mul (mat T) g g⁻¹).symm.trans (by simp)
-  have hd : A.det * A.det = 1 := by simpa using congrArg Matrix.det h1
-  have h := congrArg (A.mulVec ·) (transpose_cross A w v)
-  simp only [Matrix.mulVec_mulVec, h1, Matrix.one_mulVec, Matrix.mulVec_smul] at h
   have hdet : ((T g).det : ℂ) = A.det := (Complex.ofRealHom.map_det (T g))
   change (((T g).det : ℂ) • (A *ᵥ w)) ⨯₃ (A *ᵥ v) = A *ᵥ (w ⨯₃ v)
-  rw [hdet, map_smul, LinearMap.smul_apply, h, smul_smul, hd, one_smul]
+  rw [hdet, cross_orthogonal A h1]
 
 /-- The G-equivariant linear map assigns t + w × r to each nucleus.
 For a noncollinear configuration, rigid_inj proves that it is an embedding. -/
@@ -1475,8 +1481,7 @@ theorem rigid_independent (t w : Site → ℝ) :
     ext i
     fin_cases i <;> assumption
   · rintro ⟨rfl,rfl⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [translation, rotation]
+    ext i j; simp [translation, rotation]
 
 def pairing (D B : Displacements ℝ) : ℝ := ∑ i, ∑ j, D i j * B i j
 
@@ -1567,11 +1572,16 @@ theorem rigid_actions (g : C3v) (t w : Site → ℝ) :
   · ext i j
     exact (polar_apply g t j).symm
   · ext i j
-    change rotation w ((sites g).symm i) ((sites g).symm j) =
-      rotation (((spatialInt g).det : ℝ) • polar ℝ g w) i j
-    simp only [rotation, cross_apply, Pi.smul_apply, smul_eq_mul, polar_apply, inverse_labels, orientation]
-    rcases g with ⟨l⟩ | ⟨l⟩ <;> fin_cases l <;> fin_cases i <;> fin_cases j <;>
-      norm_num [inverseLabels, position]
+    let v := position ((sites g).symm i)
+    have act (x : Site → ℝ) := (cartesian_action g x i).1
+    have hv : polar ℝ g v = position i := by
+      simpa using (cartesian_action g w ((sites g).symm i)).2
+    have hd : (c3vSpatial g).val.det = ((spatialInt g).det : ℝ) :=
+      ((Int.castRingHom ℝ).map_det (spatialInt g)).symm
+    have h := FreeOrbit.cross_orthogonal (c3vSpatial g).val
+      ((Matrix.mem_orthogonalGroup_iff _ _).mp (c3vSpatial g).property) w v
+    simp only [act, hv, hd] at h
+    exact (polar_apply g (w ⨯₃ v) j).symm.trans (congrFun h.symm j)
 
 private theorem polar_character (g : C3v) :
     (polar ℂ).character g = (![3,0,1] : Site → ℂ) (c3vColumn g) := by
@@ -1758,15 +1768,8 @@ private theorem orbital_real (g : C3v) (i j : Fin 2) : (orbitals g i j).im = 0 :
     norm_num [planarAction, rootThree, Matrix.one_apply]
 
 private theorem orbital_orthogonal (g : C3v) : (orbitals g)ᵀ = orbitals g⁻¹ := by
-  have ho : (orbitals g)ᵀ * orbitals g = 1 := by
-    change (planarAction rootThree g)ᵀ * planarAction rootThree g = 1
-    ext i j
-    rcases g with ⟨l⟩ | ⟨l⟩ <;> fin_cases l <;> fin_cases i <;> fin_cases j <;>
-      norm_num [planarAction, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;>
-      ring_nf <;> rw [root_sq] <;> norm_num
-  calc
-    _ = (orbitals g)ᵀ * (orbitals g * orbitals g⁻¹) := by simp [← map_mul]
-    _ = _ := by rw [← Matrix.mul_assoc, ho, one_mul]
+  change (planarAction rootThree g)ᵀ = planarAction rootThree g⁻¹
+  rcases g with ⟨l⟩ | ⟨l⟩ <;> fin_cases l <;> ext i j <;> fin_cases i <;> fin_cases j <;> rfl
 
 private theorem modes_character : modes.character = (c3vRep 2).character := by
   funext g
@@ -1848,7 +1851,10 @@ theorem geometry_selection :
 private def normalInclusion : IntertwiningMap modes (polar ℂ) :=
   ⟨frame rootThree, fun g => LinearMap.ext fun q => frame_covariance root_sq g q⟩
 
-private def splittingTensor (q : Fin 2 → ℂ) : OrbitalMatrix 2 := !![q 0,-q 1; -q 1,-q 0]
+private def planarTensor {k : Type} [Field k] (q : Fin 2 → k) : Matrix (Fin 2) (Fin 2) k :=
+  !![q 0,-q 1; -q 1,-q 0]
+
+private def splittingTensor (q : Fin 2 → ℂ) : OrbitalMatrix 2 := planarTensor q
 
 private def tensorMap : (Fin 2 → ℂ) →ₗ[ℂ] symmetricTensors 2 where
   toFun q := ⟨splittingTensor q, by ext i j; fin_cases i <;> fin_cases j <;> rfl⟩
@@ -1856,20 +1862,25 @@ private def tensorMap : (Fin 2 → ℂ) →ₗ[ℂ] symmetricTensors 2 where
     apply Subtype.ext
     change splittingTensor (q+p) = splittingTensor q + splittingTensor p
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [splittingTensor] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [splittingTensor, planarTensor] <;> ring
   map_smul' a q := by
     apply Subtype.ext
     change splittingTensor (a • q) = a • splittingTensor q
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [splittingTensor]
+    fin_cases i <;> fin_cases j <;> simp [splittingTensor, planarTensor]
+
+private theorem planar_tensor {k : Type} [Field k] [CharZero k] {t : k} (ht : t^2 = 3)
+    (g : C3v) (q : Fin 2 → k) :
+    planarTensor (planarAction t g *ᵥ q) = planarAction t g * planarTensor q * (planarAction t g)ᵀ := by
+  ext i j
+  rcases g with ⟨l⟩ | ⟨l⟩ <;> fin_cases l <;> fin_cases i <;> fin_cases j <;>
+    norm_num [planarAction, planarTensor, Matrix.mul_apply, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;> rw [ht] <;> ring
 
 private theorem tensor_covariant (g : C3v) (q : Fin 2 → ℂ) :
     splittingTensor (planarAction rootThree g *ᵥ q) =
-      planarAction rootThree g * splittingTensor q * (planarAction rootThree g)ᵀ := by
-  ext i j
-  rcases g with ⟨l⟩ | ⟨l⟩ <;> fin_cases l <;> fin_cases i <;> fin_cases j <;>
-    norm_num [planarAction, splittingTensor, Matrix.mul_apply, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;> rw [root_sq] <;> ring
+      planarAction rootThree g * splittingTensor q * (planarAction rootThree g)ᵀ :=
+  planar_tensor root_sq g q
 
 /-- Linear E ⊗ e matrix elements in the orthogonal doublet basis. -/
 def unitCoupling : IntertwiningMap modes (symmetricSquare orbitals) :=
@@ -1943,7 +1954,7 @@ noncomputable def molecule (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
     apply Matrix.IsHermitian.ext
     intro i j
     change star ((F : ℂ) * splittingTensor ![1,0] j i) = (F : ℂ) * splittingTensor ![1,0] i j
-    fin_cases i <;> fin_cases j <;> simp [splittingTensor]
+    fin_cases i <;> fin_cases j <;> simp [splittingTensor, planarTensor]
   energy := energy
   stiffness := K
   stiffness_pos := hK
@@ -2297,9 +2308,10 @@ theorem cyclic_real_irreducible : IsIrreducible realPlane where
     have hz : Real.sqrt 3 * (x 0 ^ 2 + x 1 ^ 2) = 0 := by
       linear_combination 2*x 0*h₁ - 2*x 1*h₀
     have hsq := (mul_eq_zero.mp hz).resolve_left (by positivity)
+    obtain ⟨h₀', h₁'⟩ := sq_add_sq_eq_zero.mp hsq
     apply hn
     funext i
-    fin_cases i <;> simp <;> nlinarith [sq_nonneg (x 0), sq_nonneg (x 1)]
+    fin_cases i <;> simp [h₀', h₁']
 
 def eigenlineVector : Fin 2 → ℂ := ![1, Complex.I]
 
@@ -2375,14 +2387,17 @@ theorem cyclic_coupling_covariant (p : ℝ × ℝ) (g : C₃) (q : Fin 2 → ℝ
     operator (matrixElements p (realPlane g q)) =
       planar (Real.sqrt 3) sqrt_three (rotations g) * operator (matrixElements p q) *
         (planar (Real.sqrt 3) sqrt_three (rotations g))ᵀ := by
-  revert g
-  change ∀ j : Fin 3, _
-  intro j
-  change operator (matrixElements p (Triangle.planarAction (Real.sqrt 3) (.r j) *ᵥ q)) =
-    Triangle.planarAction (Real.sqrt 3) (.r j) * _ * (Triangle.planarAction (Real.sqrt 3) (.r j))ᵀ
-  fin_cases j <;> ext i k <;> fin_cases i <;> fin_cases k <;>
-    norm_num [operator, matrixElements, Triangle.planarAction, Matrix.mul_apply, Matrix.mulVec,
-      dotProduct, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;> rw [sqrt_three] <;> ring
+  let v (x : Fin 2 → ℝ) := ![(matrixElements p x).1, -(matrixElements p x).2]
+  have op (x) : operator (matrixElements p x) = Triangle.planarTensor (v x) := by
+    simp [operator, Triangle.planarTensor, v]
+  have hv : v (realPlane g q) = realPlane g (v q) := by
+    change v (Triangle.planarAction (Real.sqrt 3) (.r g.toAdd) *ᵥ q) =
+      Triangle.planarAction (Real.sqrt 3) (.r g.toAdd) *ᵥ v q
+    generalize g.toAdd = j
+    fin_cases j <;> funext i <;> fin_cases i <;> simp [v, matrixElements, Triangle.planarAction,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.one_apply] <;> ring
+  rw [op, op, hv]
+  exact Triangle.planar_tensor sqrt_three (rotations g) (v q)
 
 /-- Real nuclear motion on the equilateral triangle, obtained by adding the two
 conjugate complex normal modes with equal amplitude. -/
@@ -2423,9 +2438,8 @@ def vertex : Fin 4 → Fin 3 → ℤ :=
 private def axes (g : Td) : Matrix (Fin 3) (Fin 3) ℤ := fun i j =>
   if vertex (g 0) i = vertex (g j.succ) i then vertex (g 0) i else 0
 
-set_option maxRecDepth 10000 in
 private theorem axes_vertex : ∀ (g : Td) (v : Fin 4), axes g *ᵥ vertex v = vertex (g v) := by
-  decide
+  decide +kernel
 
 private theorem determined {A B : Matrix (Fin 3) (Fin 3) ℤ}
     (h : ∀ v, A *ᵥ vertex v = B *ᵥ vertex v) : A = B := by
@@ -2443,7 +2457,7 @@ def spatial : Td →* FreeOrbit.SpatialMatrix :=
   (Int.castRingHom ℝ).mapMatrix.toMonoidHom.comp integral
 
 private theorem integral_orthogonal : ∀ g : Td, (axes g)ᵀ = axes g⁻¹ := by
-  decide
+  decide +kernel
 
 theorem orthogonal (g : Td) : (spatial g)ᵀ = spatial g⁻¹ :=
   congrArg (Int.castRingHom ℝ).mapMatrix (integral_orthogonal g)
@@ -2473,18 +2487,17 @@ theorem nonlinear : FreeOrbit.Nonlinear position := by
 def fixedCount (g : Td) : ℤ :=
   (∑ x : Fin 4, if g x = x then 1 else 0) + 1
 
-/-- Forgetting the signs permutes the three pairs of opposite edges. -/
+/-- The images of the first two axes determine the permutation of opposite
+edge pairs. The nonzero entry of each column gives the target axis. -/
 private def labels (g : Td) : C3v :=
-  ([(.r 0 : C3v), .r 1, .r 2, .sr 0, .sr 1, .sr 2].find?
-    (fun c => decide (spatialInt c = (axes g).map abs))).getD 1
+  if axes g 0 0 ≠ 0 then (if axes g 1 1 ≠ 0 then .r 0 else .sr 1)
+  else if axes g 1 0 ≠ 0 then (if axes g 0 1 ≠ 0 then .sr 0 else .r 1)
+  else if axes g 0 1 ≠ 0 then .r 2 else .sr 2
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 def edgeAction : Td →* C3v where
   toFun := labels
-  map_one' := by decide
-  map_mul' := by decide
-
+  map_one' := by decide +kernel
+  map_mul' := by decide +kernel
 
 theorem stabilizer_orders (x : Site) :
     Nat.card (MulAction.stabilizer Td x) = if x.isSome then 6 else 24 := by
@@ -2681,20 +2694,8 @@ private theorem rigid_injective : Function.Injective rigid := by
 
 private theorem rigid_transform (g : Td) (w v : Vector) :
     ((spatial g).det • (spatial g *ᵥ w)) ⨯₃ (spatial g *ᵥ v) = spatial g *ᵥ (w ⨯₃ v) := by
-  let A := spatial g
-  have ht : A * Aᵀ = 1 := by
-    change spatial g * (spatial g)ᵀ = 1
-    rw [orthogonal, ← map_mul, mul_inv_cancel, map_one]
-  have hd : A.det * A.det = 1 := by simpa using congrArg Matrix.det ht
-  have identity (B : FreeOrbit.SpatialMatrix) :
-      Bᵀ *ᵥ ((B *ᵥ w) ⨯₃ (B *ᵥ v)) = B.det • (w ⨯₃ v) := by
-    ext k
-    fin_cases k <;> simp [cross_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
-      Matrix.det_fin_three] <;> ring
-  have h := congrArg (A.mulVec ·) (identity A)
-  simp only [Matrix.mulVec_mulVec, ht, Matrix.one_mulVec, Matrix.mulVec_smul] at h
-  change (A.det • (A *ᵥ w)) ⨯₃ (A *ᵥ v) = A *ᵥ (w ⨯₃ v)
-  rw [map_smul, LinearMap.smul_apply, h, smul_smul, hd, one_smul]
+  apply FreeOrbit.cross_orthogonal
+  rw [orthogonal, ← map_mul, mul_inv_cancel, map_one]
 
 def rigidSubspace : Subrepresentation realCartesian where
   toSubmodule := rigid.range
@@ -2744,7 +2745,7 @@ theorem internalMode_injective : Function.Injective internalMode := by
 
 private theorem axis_coefficients : ∀ (g : Td) (v : Fin 4) (i j : Fin 3),
     integral g i j * vertex v j =
-      if j = (Triangle.sites (edgeAction g)).symm i then vertex (g v) i else 0 := by decide
+      if j = (Triangle.sites (edgeAction g)).symm i then vertex (g v) i else 0 := by decide +kernel
 
 private theorem root_sq_real : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
 
@@ -2780,12 +2781,10 @@ def derivative (F : ℝ) (q : Fin 2 → ℝ) := RealDoublet.operator (F*q 0,-F*q
 
 theorem derivative_covariant (F : ℝ) (g : Td) (q : Fin 2 → ℝ) :
     derivative F (realOrbitals g *ᵥ q) = realOrbitals g * derivative F q * (realOrbitals g)ᵀ := by
-  change derivative F (Triangle.planarAction (Real.sqrt 3) (edgeAction g) *ᵥ q) =
-    Triangle.planarAction (Real.sqrt 3) (edgeAction g) * _ * (Triangle.planarAction _ (edgeAction g))ᵀ
-  generalize edgeAction g = c
-  rcases c with ⟨j⟩ | ⟨j⟩ <;> fin_cases j <;> ext i k <;> fin_cases i <;> fin_cases k <;>
-    norm_num [derivative, RealDoublet.operator, Triangle.planarAction, Matrix.mul_apply, Matrix.mulVec,
-      dotProduct, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;> rw [root_sq_real] <;> ring
+  have h := Triangle.planar_tensor root_sq_real (edgeAction g) (F • q)
+  rw [Matrix.mulVec_smul] at h
+  simp only [derivative, RealDoublet.operator, neg_mul]
+  exact h
 
 theorem internal_splitting (E K F : ℝ) (hK : 0 < K) (hF : F ≠ 0) :
     internalMode ![1,0] ≠ 0 ∧ (∀ t : ℝ, internalMode (t • ![1,0]) = t • internalMode ![1,0] ∧

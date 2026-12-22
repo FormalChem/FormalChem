@@ -11,21 +11,26 @@ import Mathlib.Tactic
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**. Temperatures in K, pressures in a common unit and
-  dimensionless quotients and activities are positive. Potential errors are in V.
-  Rates use one reference unit before taking logs. Log errors are dimensionless.
-- **Model choices**. Each series shares one Arrhenius pair, Nernst standard potential
-  and electron number, single-site Langmuir parameters or Henry standard potentials.
-  Arrhenius activation energies may have either sign.
-- **Validity window**. Error bounds are deterministic and inclusive. Logarithmic and
-  reciprocal transforms of absolute error bands require positive lower endpoints.
-  Coverage inversion also requires an upper endpoint strictly below one.
-- **Failure modes**. Strict separation rules out every shared fit under these assumptions.
-  Touching intervals alone give no contradiction. Changing parameters between observations
-  or exceeding the stated errors can invalidate the inference.
-- **Prerequisite structure**. `TwoPointObservationAssumptions` packages two positive
-  observations with ordered positive inputs. The individual theorems state their own
-  domains explicitly, allowing signed potentials and arbitrary real affine coefficients.
+- **Physical interpretation**. Temperatures are in kelvin, pressures use a common unit,
+  and reaction quotients and activities are dimensionless and positive. Potentials may
+  have either sign and use volts. Rates are expressed relative to a fixed reference
+  before taking logarithms. The formal variables are real numbers without unit types.
+- **Shared parameters**. Each fit uses one Arrhenius prefactor and activation energy,
+  one Nernst standard potential and electron number, one Langmuir affinity (and capacity
+  for uptake), or one pair of Henry standard potentials. Activation energy may be signed.
+- **Error bounds**. The bands are closed and deterministic. A fit itself implies
+  nonnegative radii. Taking logarithms or reciprocals of an entire measurement band
+  requires a positive lower endpoint. The coverage bounds use upper endpoints below one.
+- **Scope**. Disjoint parameter or slope intervals exclude a common fit. Touching
+  endpoints can also suffice when the model imposes a strict inequality, as in the
+  Nernst sign and Langmuir saturation criteria. Varying parameters between observations
+  or exceeding the error bounds can invalidate these conclusions.
+
+The scalar results with explicit physical assumptions specialize algebraic criteria
+with fewer hypotheses. The indexed results exclude a fit to a whole series using
+only the indicated observations. `TwoPointObservationAssumptions` packages the first
+two measurements when both are positive. The benchmarks are
+synthetic and use normalized constants except in the 298.15 K Nernst examples.
 -/
 
 namespace FormalChem.Composition.MultiPointFalsification
@@ -116,15 +121,38 @@ private theorem log_rate {A Ea R T : ℝ} (hA : 0 < A) :
   rw [log_arrhenius hA]
   ring
 
+/-- The measured log rates may be arbitrary real numbers. -/
+theorem arrhenius_two_temp_Ea_bounds_of_log_rates {A Ea R T₁ T₂ z₁ z₂ ε₁ ε₂ : ℝ}
+    (hA : 0 < A) (hR : 0 < R) (hT : 0 < T₁) (ht : T₁ < T₂)
+    (e₁ : |z₁ - log (arrhenius A Ea R T₁)| ≤ ε₁)
+    (e₂ : |z₂ - log (arrhenius A Ea R T₂)| ≤ ε₂) :
+    (z₂ - ε₂ - (z₁ + ε₁)) / (-1 / (R * T₂) - -1 / (R * T₁)) ≤ Ea ∧
+    Ea ≤ (z₂ + ε₂ - (z₁ - ε₁)) / (-1 / (R * T₂) - -1 / (R * T₁)) := by
+  rw [log_rate hA] at e₁ e₂
+  exact affine_two_point_slope_bounds (temp_order hR hT ht) (band e₁) (band e₂)
+
 theorem arrhenius_two_temp_Ea_bounds {A Ea R T₁ T₂ y₁ y₂ ε₁ ε₂ : ℝ}
     (hA : 0 < A) (hR : 0 < R) (hT : 0 < T₁) (ht : T₁ < T₂)
     (_hy₁ : 0 < y₁) (_hy₂ : 0 < y₂) (_hε₁ : 0 ≤ ε₁) (_hε₂ : 0 ≤ ε₂)
     (e₁ : |log y₁ - log (arrhenius A Ea R T₁)| ≤ ε₁)
     (e₂ : |log y₂ - log (arrhenius A Ea R T₂)| ≤ ε₂) :
     (log y₂ - ε₂ - (log y₁ + ε₁)) / (-1 / (R * T₂) - -1 / (R * T₁)) ≤ Ea ∧
-    Ea ≤ (log y₂ + ε₂ - (log y₁ - ε₁)) / (-1 / (R * T₂) - -1 / (R * T₁)) := by
-  rw [log_rate hA] at e₁ e₂
-  exact affine_two_point_slope_bounds (temp_order hR hT ht) (band e₁) (band e₂)
+    Ea ≤ (log y₂ + ε₂ - (log y₁ - ε₁)) / (-1 / (R * T₂) - -1 / (R * T₁)) :=
+  arrhenius_two_temp_Ea_bounds_of_log_rates hA hR hT ht e₁ e₂
+
+/-- Disjoint activation energy intervals exclude a common fit to log rates. -/
+theorem arrhenius_three_temp_log_falsification_of_log_rates {R T₁ T₂ T₃ z₁ z₂ z₃ ε₁ ε₂ ε₃ : ℝ}
+    (hR : 0 < R) (hT : 0 < T₁) (h₁₂ : T₁ < T₂) (h₂₃ : T₂ < T₃)
+    (h : SlopeBandsDisjoint (-1 / (R * T₁)) (-1 / (R * T₂)) (-1 / (R * T₃))
+      (z₁ - ε₁) (z₁ + ε₁) (z₂ - ε₂) (z₂ + ε₂)
+      (z₃ - ε₃) (z₃ + ε₃)) :
+    ¬ ∃ A Ea : ℝ, 0 < A ∧ |z₁ - log (arrhenius A Ea R T₁)| ≤ ε₁ ∧
+      |z₂ - log (arrhenius A Ea R T₂)| ≤ ε₂ ∧
+      |z₃ - log (arrhenius A Ea R T₃)| ≤ ε₃ := by
+  rintro ⟨A, Ea, hA, e₁, e₂, e₃⟩
+  rw [log_rate hA] at e₁ e₂ e₃
+  exact affine_three_point_symmetric_falsification (temp_order hR hT h₁₂)
+    (temp_order hR (hT.trans h₁₂) h₂₃) h ⟨log A, Ea, e₁, e₂, e₃⟩
 
 theorem arrhenius_three_temp_log_falsification {R T₁ T₂ T₃ y₁ y₂ y₃ ε₁ ε₂ ε₃ : ℝ}
     (hR : 0 < R) (hT : 0 < T₁) (h₁₂ : T₁ < T₂) (h₂₃ : T₂ < T₃)
@@ -135,11 +163,8 @@ theorem arrhenius_three_temp_log_falsification {R T₁ T₂ T₃ y₁ y₂ y₃ 
       (log y₃ - ε₃) (log y₃ + ε₃)) :
     ¬ ∃ A Ea : ℝ, 0 < A ∧ |log y₁ - log (arrhenius A Ea R T₁)| ≤ ε₁ ∧
       |log y₂ - log (arrhenius A Ea R T₂)| ≤ ε₂ ∧
-      |log y₃ - log (arrhenius A Ea R T₃)| ≤ ε₃ := by
-  rintro ⟨A, Ea, hA, e₁, e₂, e₃⟩
-  rw [log_rate hA] at e₁ e₂ e₃
-  exact affine_three_point_symmetric_falsification (temp_order hR hT h₁₂)
-    (temp_order hR (hT.trans h₁₂) h₂₃) h ⟨log A, Ea, e₁, e₂, e₃⟩
+      |log y₃ - log (arrhenius A Ea R T₃)| ≤ ε₃ :=
+  arrhenius_three_temp_log_falsification_of_log_rates hR hT h₁₂ h₂₃ h
 
 private theorem log_band {A Ea R T y δ : ℝ} (hA : 0 < A) (hd : δ < y)
     (e : |y - arrhenius A Ea R T| ≤ δ) :
@@ -149,9 +174,9 @@ private theorem log_band {A Ea R T y δ : ℝ} (hA : 0 < A) (hd : δ < y)
   obtain ⟨hl, hu⟩ := band e
   exact ⟨Real.log_le_log (sub_pos.mpr hd) hl, Real.log_le_log ((sub_pos.mpr hd).trans_le hl) hu⟩
 
-theorem arrhenius_three_temp_linear_falsification {R T₁ T₂ T₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
+/-- A positive lower endpoint suffices to take logarithms in any putative fit. -/
+theorem arrhenius_three_temp_linear_falsification_of_pos_lower_bounds {R T₁ T₂ T₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
     (hR : 0 < R) (hT : 0 < T₁) (h₁₂ : T₁ < T₂) (h₂₃ : T₂ < T₃)
-    (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
     (hy₁ : δ₁ < y₁) (hy₂ : δ₂ < y₂) (hy₃ : δ₃ < y₃)
     (h : SlopeBandsDisjoint (-1 / (R * T₁)) (-1 / (R * T₂)) (-1 / (R * T₃))
       (log (y₁ - δ₁)) (log (y₁ + δ₁)) (log (y₂ - δ₂)) (log (y₂ + δ₂))
@@ -165,33 +190,58 @@ theorem arrhenius_three_temp_linear_falsification {R T₁ T₂ T₃ y₁ y₂ y�
     (temp_order hR (hT.trans h₁₂) h₂₃) h
     ⟨log A, Ea, l₁, r₁, l₂, r₂, log_band hA hy₃ e₃⟩
 
+theorem arrhenius_three_temp_linear_falsification {R T₁ T₂ T₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
+    (hR : 0 < R) (hT : 0 < T₁) (h₁₂ : T₁ < T₂) (h₂₃ : T₂ < T₃)
+    (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
+    (hy₁ : δ₁ < y₁) (hy₂ : δ₂ < y₂) (hy₃ : δ₃ < y₃)
+    (h : SlopeBandsDisjoint (-1 / (R * T₁)) (-1 / (R * T₂)) (-1 / (R * T₃))
+      (log (y₁ - δ₁)) (log (y₁ + δ₁)) (log (y₂ - δ₂)) (log (y₂ + δ₂))
+      (log (y₃ - δ₃)) (log (y₃ + δ₃))) :
+    ¬ ∃ A Ea : ℝ, 0 < A ∧ |y₁ - arrhenius A Ea R T₁| ≤ δ₁ ∧
+      |y₂ - arrhenius A Ea R T₂| ≤ δ₂ ∧ |y₃ - arrhenius A Ea R T₃| ≤ δ₃ :=
+  arrhenius_three_temp_linear_falsification_of_pos_lower_bounds hR hT h₁₂ h₂₃ hy₁ hy₂ hy₃ h
+
 /-! ## Nernst potentials -/
 
-theorem nernst_two_quotient_falsification {R T F n Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
-    (_hR : 0 < R) (_hT : 0 < T) (_hF : 0 < F) (_hn : 0 < n)
-    (hQ : 0 < Q₁) (hq : Q₁ < Q₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
+/-- For fixed electron number the difference identity needs only nonzero quotients. -/
+theorem nernst_two_quotient_falsification_of_ne_zero {R T F n Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
+    (hQ₁ : Q₁ ≠ 0) (hQ₂ : Q₂ ≠ 0)
     (h : δ₁ + δ₂ < |(E₂ - E₁) + R * T / (n * F) * log (Q₂ / Q₁)|) :
     ¬ ∃ E0 : ℝ, |E₁ - nernst E0 R T n F Q₁| ≤ δ₁ ∧ |E₂ - nernst E0 R T n F Q₂| ≤ δ₂ := by
   rintro ⟨E0, e₁, e₂⟩
-  rw [Real.log_div (hQ.trans hq).ne' hQ.ne'] at h
+  rw [Real.log_div hQ₂ hQ₁] at h
   apply h.not_ge
   unfold nernst at e₁ e₂
   rw [abs_le] at e₁ e₂ ⊢
   constructor <;> linarith
 
+theorem nernst_two_quotient_falsification {R T F n Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hF : 0 < F) (_hn : 0 < n)
+    (hQ : 0 < Q₁) (hq : Q₁ < Q₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
+    (h : δ₁ + δ₂ < |(E₂ - E₁) + R * T / (n * F) * log (Q₂ / Q₁)|) :
+    ¬ ∃ E0 : ℝ, |E₁ - nernst E0 R T n F Q₁| ≤ δ₁ ∧ |E₂ - nernst E0 R T n F Q₂| ≤ δ₂ :=
+  nernst_two_quotient_falsification_of_ne_zero hQ.ne' (hQ.trans hq).ne' h
+
+/-- Strict decrease excludes even touching bands in the opposite order. -/
+theorem nernst_two_quotient_sign_falsification_of_pos_mul {R T F Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
+    (hRT : 0 < R * T) (hF : 0 < F) (hQ : 0 < Q₁) (hq : Q₁ < Q₂)
+    (h : E₁ + δ₁ ≤ E₂ - δ₂) :
+    ¬ ∃ E0 n : ℝ, 0 < n ∧ |E₁ - nernst E0 R T n F Q₁| ≤ δ₁ ∧
+      |E₂ - nernst E0 R T n F Q₂| ≤ δ₂ := by
+  rintro ⟨E0, n, hn, e₁, e₂⟩
+  exact (nernst_strictAntiOn (E0 := E0) hRT (mul_pos hn hF)
+    hQ (hQ.trans hq) hq).not_ge ((band e₁).2.trans (h.trans (band e₂).1))
+
 theorem nernst_two_quotient_sign_falsification {R T F Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hF : 0 < F) (hQ : 0 < Q₁) (hq : Q₁ < Q₂)
     (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (h : E₁ + δ₁ ≤ E₂ - δ₂) :
     ¬ ∃ E0 n : ℝ, 0 < n ∧ |E₁ - nernst E0 R T n F Q₁| ≤ δ₁ ∧
-      |E₂ - nernst E0 R T n F Q₂| ≤ δ₂ := by
-  rintro ⟨E0, n, hn, e₁, e₂⟩
-  exact (nernst_strictAntiOn (E0 := E0) (mul_pos hR hT) (mul_pos hn hF)
-    hQ (hQ.trans hq) hq).not_ge ((band e₁).2.trans (h.trans (band e₂).1))
+      |E₂ - nernst E0 R T n F Q₂| ≤ δ₂ :=
+  nernst_two_quotient_sign_falsification_of_pos_mul (mul_pos hR hT) hF hQ hq h
 
-theorem nernst_three_quotient_falsification {R T F Q₁ Q₂ Q₃ E₁ E₂ E₃ δ₁ δ₂ δ₃ : ℝ}
-    (_hR : 0 < R) (_hT : 0 < T) (_hF : 0 < F)
+/-- The slope test excludes every affine dependence on the logarithm of the quotient. -/
+theorem nernst_three_quotient_falsification_of_disjoint_slopes {R T F Q₁ Q₂ Q₃ E₁ E₂ E₃ δ₁ δ₂ δ₃ : ℝ}
     (hQ : 0 < Q₁) (h₁₂ : Q₁ < Q₂) (h₂₃ : Q₂ < Q₃)
-    (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
     (h : SlopeBandsDisjoint (log Q₁) (log Q₂) (log Q₃)
       (E₁ - δ₁) (E₁ + δ₁) (E₂ - δ₂) (E₂ + δ₂) (E₃ - δ₃) (E₃ + δ₃)) :
     ¬ ∃ E0 n : ℝ, 0 < n ∧ |E₁ - nernst E0 R T n F Q₁| ≤ δ₁ ∧
@@ -202,13 +252,29 @@ theorem nernst_three_quotient_falsification {R T F Q₁ Q₂ Q₃ E₁ E₂ E₃
   refine ⟨E0, -(R * T / (n * F)), ?_⟩
   simpa only [neg_mul, ← sub_eq_add_neg, nernst] using And.intro e₁ (And.intro e₂ e₃)
 
+theorem nernst_three_quotient_falsification {R T F Q₁ Q₂ Q₃ E₁ E₂ E₃ δ₁ δ₂ δ₃ : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hF : 0 < F)
+    (hQ : 0 < Q₁) (h₁₂ : Q₁ < Q₂) (h₂₃ : Q₂ < Q₃)
+    (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
+    (h : SlopeBandsDisjoint (log Q₁) (log Q₂) (log Q₃)
+      (E₁ - δ₁) (E₁ + δ₁) (E₂ - δ₂) (E₂ + δ₂) (E₃ - δ₃) (E₃ + δ₃)) :
+    ¬ ∃ E0 n : ℝ, 0 < n ∧ |E₁ - nernst E0 R T n F Q₁| ≤ δ₁ ∧
+      |E₂ - nernst E0 R T n F Q₂| ≤ δ₂ ∧ |E₃ - nernst E0 R T n F Q₃| ≤ δ₃ :=
+  nernst_three_quotient_falsification_of_disjoint_slopes hQ h₁₂ h₂₃ h
+
 /-! ## Langmuir coverage and adsorbed amount -/
 
-theorem langmuir_coverage_above_one_falsification {p y δ : ℝ}
-    (hp : 0 < p) (_hδ : 0 ≤ δ) (h : 1 ≤ y - δ) :
+/-- A coverage band with lower endpoint at least one excludes any positive affinity. -/
+theorem langmuir_coverage_above_one_falsification_of_lower_bound {p y δ : ℝ}
+    (hp : 0 < p) (h : 1 ≤ y - δ) :
     ¬ ∃ K : ℝ, 0 < K ∧ |y - coverage K p| ≤ δ := by
   rintro ⟨K, hK, e⟩
   exact (coverage_lt_one hK hp).not_ge (h.trans (band e).1)
+
+theorem langmuir_coverage_above_one_falsification {p y δ : ℝ}
+    (hp : 0 < p) (_hδ : 0 ≤ δ) (h : 1 ≤ y - δ) :
+    ¬ ∃ K : ℝ, 0 < K ∧ |y - coverage K p| ≤ δ :=
+  langmuir_coverage_above_one_falsification_of_lower_bound hp h
 
 private theorem coverage_bounds {K p y δ : ℝ} (hK : 0 < K) (hp : 0 < p)
     (hu : y + δ < 1) (e : |y - coverage K p| ≤ δ) :
@@ -222,16 +288,25 @@ private theorem coverage_bounds {K p y δ : ℝ} (hK : 0 < K) (hp : 0 < p)
   rw [div_le_iff₀ (mul_pos hp (sub_pos.mpr hl)), le_div_iff₀ (mul_pos hp (sub_pos.mpr hu))]
   constructor <;> linarith
 
-theorem langmuir_two_pressure_coverage_falsification {p₁ p₂ y₁ y₂ δ₁ δ₂ : ℝ}
-    (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
-    (_hl₁ : 0 < y₁ - δ₁) (hu₁ : y₁ + δ₁ < 1)
-    (_hl₂ : 0 < y₂ - δ₂) (hu₂ : y₂ + δ₂ < 1)
+/-- The lower endpoints need not be positive to bound the affinity. -/
+theorem langmuir_two_pressure_coverage_falsification_of_upper_bounds {p₁ p₂ y₁ y₂ δ₁ δ₂ : ℝ}
+    (hp₁ : 0 < p₁) (hp₂ : 0 < p₂)
+    (hu₁ : y₁ + δ₁ < 1) (hu₂ : y₂ + δ₂ < 1)
     (h : (y₁ + δ₁) / (p₁ * (1 - (y₁ + δ₁))) < (y₂ - δ₂) / (p₂ * (1 - (y₂ - δ₂))) ∨
          (y₂ + δ₂) / (p₂ * (1 - (y₂ + δ₂))) < (y₁ - δ₁) / (p₁ * (1 - (y₁ - δ₁)))) :
     ¬ ∃ K : ℝ, 0 < K ∧ |y₁ - coverage K p₁| ≤ δ₁ ∧ |y₂ - coverage K p₂| ≤ δ₂ := by
   rintro ⟨K, hK, e₁, e₂⟩
   exact falsification_of_disjoint_param_intervals h
     ⟨K, coverage_bounds hK hp₁ hu₁ e₁, coverage_bounds hK hp₂ hu₂ e₂⟩
+
+theorem langmuir_two_pressure_coverage_falsification {p₁ p₂ y₁ y₂ δ₁ δ₂ : ℝ}
+    (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
+    (_hl₁ : 0 < y₁ - δ₁) (hu₁ : y₁ + δ₁ < 1)
+    (_hl₂ : 0 < y₂ - δ₂) (hu₂ : y₂ + δ₂ < 1)
+    (h : (y₁ + δ₁) / (p₁ * (1 - (y₁ + δ₁))) < (y₂ - δ₂) / (p₂ * (1 - (y₂ - δ₂))) ∨
+         (y₂ + δ₂) / (p₂ * (1 - (y₂ + δ₂))) < (y₁ - δ₁) / (p₁ * (1 - (y₁ - δ₁)))) :
+    ¬ ∃ K : ℝ, 0 < K ∧ |y₁ - coverage K p₁| ≤ δ₁ ∧ |y₂ - coverage K p₂| ≤ δ₂ :=
+  langmuir_two_pressure_coverage_falsification_of_upper_bounds hp₁ hp₂ hu₁ hu₂ h
 
 private theorem reciprocal_band {nMax K p y δ : ℝ} (hn : 0 < nMax) (hK : 0 < K)
     (hp : 0 < p) (hl : 0 < y - δ) (e : |y - adsorbedAmount nMax K p| ≤ δ) :
@@ -241,10 +316,9 @@ private theorem reciprocal_band {nMax K p y δ : ℝ} (hn : 0 < nMax) (hK : 0 < 
   obtain ⟨l, r⟩ := band e
   exact ⟨one_div_le_one_div_of_le (hl.trans_le l) r, one_div_le_one_div_of_le hl l⟩
 
-/-- Reciprocal pressure reverses the order, so the affine data start at pressure 3. -/
-theorem langmuir_three_pressure_adsorbed_falsification {p₁ p₂ p₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
+/-- Reciprocation reverses the pressure order and exchanges the uptake endpoints. -/
+theorem langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds {p₁ p₂ p₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
     (hp : 0 < p₁) (h₁₂ : p₁ < p₂) (h₂₃ : p₂ < p₃)
-    (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
     (hl₁ : 0 < y₁ - δ₁) (hl₂ : 0 < y₂ - δ₂) (hl₃ : 0 < y₃ - δ₃)
     (h : SlopeBandsDisjoint (1 / p₃) (1 / p₂) (1 / p₁)
       (1 / (y₃ + δ₃)) (1 / (y₃ - δ₃)) (1 / (y₂ + δ₂)) (1 / (y₂ - δ₂))
@@ -259,6 +333,59 @@ theorem langmuir_three_pressure_adsorbed_falsification {p₁ p₂ p₃ y₁ y₂
     (one_div_lt_one_div_of_lt hp h₁₂) h
     ⟨1 / nMax, 1 / (nMax * K), l₃, r₃, l₂, r₂, reciprocal_band hn hK hp hl₁ e₁⟩
 
+theorem langmuir_three_pressure_adsorbed_falsification {p₁ p₂ p₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
+    (hp : 0 < p₁) (h₁₂ : p₁ < p₂) (h₂₃ : p₂ < p₃)
+    (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
+    (hl₁ : 0 < y₁ - δ₁) (hl₂ : 0 < y₂ - δ₂) (hl₃ : 0 < y₃ - δ₃)
+    (h : SlopeBandsDisjoint (1 / p₃) (1 / p₂) (1 / p₁)
+      (1 / (y₃ + δ₃)) (1 / (y₃ - δ₃)) (1 / (y₂ + δ₂)) (1 / (y₂ - δ₂))
+      (1 / (y₁ + δ₁)) (1 / (y₁ - δ₁))) :
+    ¬ ∃ nMax K : ℝ, 0 < nMax ∧ 0 < K ∧ |y₁ - adsorbedAmount nMax K p₁| ≤ δ₁ ∧
+      |y₂ - adsorbedAmount nMax K p₂| ≤ δ₂ ∧ |y₃ - adsorbedAmount nMax K p₃| ≤ δ₃ :=
+  langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds hp h₁₂ h₂₃ hl₁ hl₂ hl₃ h
+
+/-- Clearing the positive denominators in the collinearity relation for the three
+reciprocal measurements gives this polynomial in pressures and adsorbed amounts. -/
+noncomputable def langmuirPressureResidual (p₁ p₂ p₃ a b c : ℝ) : ℝ :=
+  p₂ * (p₃ - p₁) * a * c - b * (p₁ * (p₃ - p₂) * c + p₃ * (p₂ - p₁) * a)
+
+private theorem reciprocal_determinant {p₁ p₂ p₃ a b c : ℝ}
+    (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (hp₃ : 0 < p₃)
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    (1 / b - 1 / c) * (1 / p₁ - 1 / p₂) - (1 / a - 1 / b) * (1 / p₂ - 1 / p₃) =
+      langmuirPressureResidual p₁ p₂ p₃ a b c / (p₁ * p₂ * p₃ * a * b * c) := by
+  unfold langmuirPressureResidual
+  field_simp
+  ring
+
+/-- Test three positive pressures directly in the original measurement units.
+The two endpoint choices give the two possible strict separations of reciprocal
+secant slopes. Neither the pressures nor the observations need to be inverted. -/
+theorem langmuir_three_pressure_physical_falsification {p₁ p₂ p₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
+    (hp : 0 < p₁) (h₁₂ : p₁ < p₂) (h₂₃ : p₂ < p₃)
+    (hl₁ : 0 < y₁ - δ₁) (hl₂ : 0 < y₂ - δ₂) (hl₃ : 0 < y₃ - δ₃)
+    (h : langmuirPressureResidual p₁ p₂ p₃ (y₁ + δ₁) (y₂ - δ₂) (y₃ + δ₃) < 0 ∨
+      0 < langmuirPressureResidual p₁ p₂ p₃ (y₁ - δ₁) (y₂ + δ₂) (y₃ - δ₃)) :
+    ¬ ∃ nMax K : ℝ, 0 < nMax ∧ 0 < K ∧ |y₁ - adsorbedAmount nMax K p₁| ≤ δ₁ ∧
+      |y₂ - adsorbedAmount nMax K p₂| ≤ δ₂ ∧ |y₃ - adsorbedAmount nMax K p₃| ≤ δ₃ := by
+  rintro ⟨nMax, K, hn, hK, e₁, e₂, e₃⟩
+  have hp₂ := hp.trans h₁₂
+  have hp₃ := hp₂.trans h₂₃
+  have hu₁ := hl₁.trans_le ((band e₁).1.trans (band e₁).2)
+  have hu₂ := hl₂.trans_le ((band e₂).1.trans (band e₂).2)
+  have hu₃ := hl₃.trans_le ((band e₃).1.trans (band e₃).2)
+  have d₁₂ := sub_pos.mpr (one_div_lt_one_div_of_lt hp h₁₂)
+  have d₂₃ := sub_pos.mpr (one_div_lt_one_div_of_lt hp₂ h₂₃)
+  refine langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds
+    hp h₁₂ h₂₃ hl₁ hl₂ hl₃ ?_ ⟨nMax, K, hn, hK, e₁, e₂, e₃⟩
+  rcases h with h | h
+  · left
+    rw [div_lt_div_iff₀ d₂₃ d₁₂, ← sub_neg, reciprocal_determinant hp hp₂ hp₃ hu₁ hl₂ hu₃]
+    exact div_neg_of_neg_of_pos h (by positivity)
+  · right
+    rw [div_lt_div_iff₀ d₁₂ d₂₃, ← sub_pos, reciprocal_determinant hp hp₂ hp₃ hl₁ hu₂ hl₃]
+    exact div_pos h (by positivity)
+
 /-! ## Henry pressures -/
 
 private theorem henry_bounds {x H y δ : ℝ} (hx : 0 < x) (e : |y - H * x| ≤ δ) :
@@ -266,15 +393,23 @@ private theorem henry_bounds {x H y δ : ℝ} (hx : 0 < x) (e : |y - H * x| ≤ 
   rw [div_le_iff₀ hx, le_div_iff₀ hx]
   exact band e
 
-theorem henry_two_activity_falsification {R T pRef x₁ x₂ y₁ y₂ δ₁ δ₂ : ℝ}
-    (_hR : 0 < R) (_hT : 0 < T) (_hpRef : 0 < pRef)
-    (hx₁ : 0 < x₁) (hx₂ : 0 < x₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
+/-- The common Henry coefficient must lie in both intervals, regardless of its sign. -/
+theorem henry_two_activity_falsification_of_disjoint_intervals {R T pRef x₁ x₂ y₁ y₂ δ₁ δ₂ : ℝ}
+    (hx₁ : 0 < x₁) (hx₂ : 0 < x₂)
     (h : (y₁ + δ₁) / x₁ < (y₂ - δ₂) / x₂ ∨ (y₂ + δ₂) / x₂ < (y₁ - δ₁) / x₁) :
     ¬ ∃ gas liq : ℝ, |y₁ - henryConstant R T pRef gas liq * x₁| ≤ δ₁ ∧
       |y₂ - henryConstant R T pRef gas liq * x₂| ≤ δ₂ := by
   rintro ⟨gas, liq, e₁, e₂⟩
   exact falsification_of_disjoint_param_intervals h
     ⟨henryConstant R T pRef gas liq, henry_bounds hx₁ e₁, henry_bounds hx₂ e₂⟩
+
+theorem henry_two_activity_falsification {R T pRef x₁ x₂ y₁ y₂ δ₁ δ₂ : ℝ}
+    (_hR : 0 < R) (_hT : 0 < T) (_hpRef : 0 < pRef)
+    (hx₁ : 0 < x₁) (hx₂ : 0 < x₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
+    (h : (y₁ + δ₁) / x₁ < (y₂ - δ₂) / x₂ ∨ (y₂ + δ₂) / x₂ < (y₁ - δ₁) / x₁) :
+    ¬ ∃ gas liq : ℝ, |y₁ - henryConstant R T pRef gas liq * x₁| ≤ δ₁ ∧
+      |y₂ - henryConstant R T pRef gas liq * x₂| ≤ δ₂ :=
+  henry_two_activity_falsification_of_disjoint_intervals hx₁ hx₂ h
 
 theorem henry_two_equilibrium_falsification {R T pRef x₁ x₂ y₁ y₂ δ₁ δ₂ : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
@@ -286,6 +421,152 @@ theorem henry_two_equilibrium_falsification {R T pRef x₁ x₂ y₁ y₂ δ₁ 
   rw [pressure_eq_henry_mul_activity hR hT hpRef hp₁ hx₁ he₁] at e₁
   rw [pressure_eq_henry_mul_activity hR hT hpRef hp₂ hx₂ he₂] at e₂
   exact henry_two_activity_falsification hR hT hpRef hx₁ hx₂ hδ₁ hδ₂ h ⟨gas, liq, e₁, e₂⟩
+
+/-- At equilibrium the same interval test applies to the two observed pressures. -/
+theorem henry_two_equilibrium_falsification_of_disjoint_intervals {R T pRef x₁ x₂ y₁ y₂ δ₁ δ₂ : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
+    (hx₁ : 0 < x₁) (hx₂ : 0 < x₂)
+    (h : (y₁ + δ₁) / x₁ < (y₂ - δ₂) / x₂ ∨ (y₂ + δ₂) / x₂ < (y₁ - δ₁) / x₁) :
+    ¬ ∃ gas liq p₁ p₂ : ℝ, 0 < p₁ ∧ 0 < p₂ ∧ Equilibrium R T pRef gas liq p₁ x₁ ∧
+      Equilibrium R T pRef gas liq p₂ x₂ ∧ |y₁ - p₁| ≤ δ₁ ∧ |y₂ - p₂| ≤ δ₂ := by
+  rintro ⟨gas, liq, p₁, p₂, hp₁, hp₂, he₁, he₂, e₁, e₂⟩
+  exact henry_two_equilibrium_falsification hR hT hpRef hx₁ hx₂
+    ((abs_nonneg _).trans e₁) ((abs_nonneg _).trans e₂) h
+    ⟨gas, liq, p₁, p₂, hp₁, hp₂, he₁, he₂, e₁, e₂⟩
+
+/-! ## Incompatible subsets of an indexed series
+
+The index type need not be finite. Any shared fit would satisfy the bounds at
+each selected index with exactly the same parameter values.
+-/
+
+section
+
+variable {ι : Type*} {i j k : ι} {y δ : ι → ℝ}
+
+/-- Three temperature measurements exclude a shared prefactor and activation energy. -/
+theorem arrhenius_not_multiPointRealizable {R : ℝ} {T : ι → ℝ}
+    (hR : 0 < R) (hT : 0 < T i) (hij : T i < T j) (hjk : T j < T k)
+    (hi : δ i < y i) (hj : δ j < y j) (hk : δ k < y k)
+    (h : SlopeBandsDisjoint (-1 / (R * T i)) (-1 / (R * T j)) (-1 / (R * T k))
+      (log (y i - δ i)) (log (y i + δ i)) (log (y j - δ j)) (log (y j + δ j))
+      (log (y k - δ k)) (log (y k + δ k))) :
+    ¬ MultiPointRealizable (fun θ : ℝ × ℝ => 0 < θ.1)
+      (fun θ => arrhenius θ.1 θ.2 R) T y δ := by
+  rintro ⟨⟨A, Ea⟩, hA, e⟩
+  exact arrhenius_three_temp_linear_falsification_of_pos_lower_bounds hR hT hij hjk hi hj hk h
+    ⟨A, Ea, hA, e i, e j, e k⟩
+
+/-- Here the observations and tolerances are already on the logarithmic scale. -/
+theorem arrhenius_log_not_multiPointRealizable {R : ℝ} {T : ι → ℝ}
+    (hR : 0 < R) (hT : 0 < T i) (hij : T i < T j) (hjk : T j < T k)
+    (h : SlopeBandsDisjoint (-1 / (R * T i)) (-1 / (R * T j)) (-1 / (R * T k))
+      (y i - δ i) (y i + δ i) (y j - δ j) (y j + δ j) (y k - δ k) (y k + δ k)) :
+    ¬ MultiPointRealizable (fun θ : ℝ × ℝ => 0 < θ.1)
+      (fun θ t => log (arrhenius θ.1 θ.2 R t)) T y δ := by
+  rintro ⟨⟨A, Ea⟩, hA, e⟩
+  exact arrhenius_three_temp_log_falsification_of_log_rates hR hT hij hjk h
+    ⟨A, Ea, hA, e i, e j, e k⟩
+
+/-- With a fixed electron number, a single incompatible potential difference suffices. -/
+theorem nernst_fixed_n_not_multiPointRealizable {R T n F : ℝ} {Q : ι → ℝ}
+    (hi : Q i ≠ 0) (hj : Q j ≠ 0)
+    (h : δ i + δ j < |(y j - y i) + R * T / (n * F) * log (Q j / Q i)|) :
+    ¬ MultiPointRealizable (fun _ : ℝ => True) (fun E0 => nernst E0 R T n F) Q y δ := by
+  rintro ⟨E0, _, e⟩
+  exact nernst_two_quotient_falsification_of_ne_zero hi hj h ⟨E0, e i, e j⟩
+
+/-- Allow both the standard potential and the positive electron number to vary across fits. -/
+theorem nernst_not_multiPointRealizable {R T F : ℝ} {Q : ι → ℝ}
+    (hi : 0 < Q i) (hij : Q i < Q j) (hjk : Q j < Q k)
+    (h : SlopeBandsDisjoint (log (Q i)) (log (Q j)) (log (Q k))
+      (y i - δ i) (y i + δ i) (y j - δ j) (y j + δ j) (y k - δ k) (y k + δ k)) :
+    ¬ MultiPointRealizable (fun θ : ℝ × ℝ => 0 < θ.2)
+      (fun θ => nernst θ.1 R T θ.2 F) Q y δ := by
+  rintro ⟨⟨E0, n⟩, hn, e⟩
+  exact nernst_three_quotient_falsification_of_disjoint_slopes
+    (R := R) (T := T) (F := F) hi hij hjk h ⟨E0, n, hn, e i, e j, e k⟩
+
+/-- Two incompatible coverage bands exclude a single affinity for the entire series. -/
+theorem langmuir_coverage_not_multiPointRealizable {p : ι → ℝ}
+    (hi : 0 < p i) (hj : 0 < p j) (ui : y i + δ i < 1) (uj : y j + δ j < 1)
+    (h : (y i + δ i) / (p i * (1 - (y i + δ i))) < (y j - δ j) / (p j * (1 - (y j - δ j))) ∨
+         (y j + δ j) / (p j * (1 - (y j + δ j))) < (y i - δ i) / (p i * (1 - (y i - δ i)))) :
+    ¬ MultiPointRealizable (fun K => 0 < K) coverage p y δ := by
+  rintro ⟨K, hK, e⟩
+  exact langmuir_two_pressure_coverage_falsification_of_upper_bounds hi hj ui uj h
+    ⟨K, hK, e i, e j⟩
+
+/-- A pressure triple excludes every common positive capacity and affinity. -/
+theorem langmuir_adsorbed_not_multiPointRealizable {p : ι → ℝ}
+    (hp : 0 < p i) (hij : p i < p j) (hjk : p j < p k)
+    (hi : 0 < y i - δ i) (hj : 0 < y j - δ j) (hk : 0 < y k - δ k)
+    (h : langmuirPressureResidual (p i) (p j) (p k) (y i + δ i) (y j - δ j) (y k + δ k) < 0 ∨
+      0 < langmuirPressureResidual (p i) (p j) (p k) (y i - δ i) (y j + δ j) (y k - δ k)) :
+    ¬ MultiPointRealizable (fun θ : ℝ × ℝ => 0 < θ.1 ∧ 0 < θ.2)
+      (fun θ => adsorbedAmount θ.1 θ.2) p y δ := by
+  rintro ⟨⟨nMax, K⟩, ⟨hn, hK⟩, e⟩
+  exact langmuir_three_pressure_physical_falsification hp hij hjk hi hj hk h
+    ⟨nMax, K, hn, hK, e i, e j, e k⟩
+
+/-- Incompatible Henry coefficient intervals exclude all pairs of standard potentials. -/
+theorem henry_not_multiPointRealizable {R T pRef : ℝ} {x : ι → ℝ}
+    (hi : 0 < x i) (hj : 0 < x j)
+    (h : (y i + δ i) / x i < (y j - δ j) / x j ∨ (y j + δ j) / x j < (y i - δ i) / x i) :
+    ¬ MultiPointRealizable (fun _ : ℝ × ℝ => True)
+      (fun θ a => henryConstant R T pRef θ.1 θ.2 * a) x y δ := by
+  rintro ⟨⟨gas, liq⟩, _, e⟩
+  exact henry_two_activity_falsification_of_disjoint_intervals
+    (R := R) (T := T) (pRef := pRef) hi hj h ⟨gas, liq, e i, e j⟩
+
+end
+
+namespace TwoPointObservationAssumptions
+
+/-- Extend the two rate measurements by a third at a higher temperature. -/
+theorem arrhenius_not_multiPointRealizable (d : TwoPointObservationAssumptions)
+    {R T₃ y₃ δ₃ : ℝ} (hR : 0 < R) (h₂₃ : d.x₂ < T₃)
+    (h₁ : d.δ₁ < d.y₁) (h₂ : d.δ₂ < d.y₂) (h₃ : δ₃ < y₃)
+    (h : SlopeBandsDisjoint (-1 / (R * d.x₁)) (-1 / (R * d.x₂)) (-1 / (R * T₃))
+      (log (d.y₁ - d.δ₁)) (log (d.y₁ + d.δ₁)) (log (d.y₂ - d.δ₂)) (log (d.y₂ + d.δ₂))
+      (log (y₃ - δ₃)) (log (y₃ + δ₃))) :
+    ¬ MultiPointRealizable (fun θ : ℝ × ℝ => 0 < θ.1) (fun θ => arrhenius θ.1 θ.2 R)
+      ![d.x₁, d.x₂, T₃] ![d.y₁, d.y₂, y₃] ![d.δ₁, d.δ₂, δ₃] :=
+  MultiPointFalsification.arrhenius_not_multiPointRealizable (i := 0) (j := 1) (k := 2)
+    hR d.x₁_pos d.ordered h₂₃ h₁ h₂ h₃ h
+
+/-- For positive measured potentials, the recorded ordering gives the Nernst sign test. -/
+theorem nernst_not_multiPointRealizable (d : TwoPointObservationAssumptions)
+    {R T F : ℝ} (hRT : 0 < R * T) (hF : 0 < F) (h : d.y₁ + d.δ₁ ≤ d.y₂ - d.δ₂) :
+    ¬ MultiPointRealizable (fun θ : ℝ × ℝ => 0 < θ.2) (fun θ => nernst θ.1 R T θ.2 F)
+      ![d.x₁, d.x₂] ![d.y₁, d.y₂] ![d.δ₁, d.δ₂] := by
+  rintro ⟨⟨E0, n⟩, hn, e⟩
+  exact nernst_two_quotient_sign_falsification_of_pos_mul hRT hF d.x₁_pos d.ordered h
+    ⟨E0, n, hn, e 0, e 1⟩
+
+/-- Apply the coverage criterion to the two recorded pressures and their error bands. -/
+theorem coverage_not_multiPointRealizable (d : TwoPointObservationAssumptions)
+    (hu₁ : d.y₁ + d.δ₁ < 1) (hu₂ : d.y₂ + d.δ₂ < 1)
+    (h : (d.y₁ + d.δ₁) / (d.x₁ * (1 - (d.y₁ + d.δ₁))) <
+           (d.y₂ - d.δ₂) / (d.x₂ * (1 - (d.y₂ - d.δ₂))) ∨
+         (d.y₂ + d.δ₂) / (d.x₂ * (1 - (d.y₂ + d.δ₂))) <
+           (d.y₁ - d.δ₁) / (d.x₁ * (1 - (d.y₁ - d.δ₁)))) :
+    ¬ MultiPointRealizable (fun K => 0 < K) coverage
+      ![d.x₁, d.x₂] ![d.y₁, d.y₂] ![d.δ₁, d.δ₂] :=
+  langmuir_coverage_not_multiPointRealizable (i := 0) (j := 1)
+    d.x₁_pos d.x₂_pos hu₁ hu₂ h
+
+/-- Interpret the two inputs as activities and the observations as pressures. -/
+theorem henry_not_multiPointRealizable (d : TwoPointObservationAssumptions) {R T pRef : ℝ}
+    (h : (d.y₁ + d.δ₁) / d.x₁ < (d.y₂ - d.δ₂) / d.x₂ ∨
+         (d.y₂ + d.δ₂) / d.x₂ < (d.y₁ - d.δ₁) / d.x₁) :
+    ¬ MultiPointRealizable (fun _ : ℝ × ℝ => True)
+      (fun θ a => henryConstant R T pRef θ.1 θ.2 * a)
+      ![d.x₁, d.x₂] ![d.y₁, d.y₂] ![d.δ₁, d.δ₂] :=
+  MultiPointFalsification.henry_not_multiPointRealizable (i := 0) (j := 1)
+    d.x₁_pos d.x₂_pos h
+
+end TwoPointObservationAssumptions
 
 /-! ## Synthetic observations with shared witnesses and incompatible alternatives -/
 

@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:StatisticalMechanics:begin -->
-21 proved entries; 535 kernel-verified theorems in the `StatisticalMechanics` namespace.
+21 proved entries; 540 kernel-verified theorems in the `StatisticalMechanics` namespace.
 <!-- generated:domain-summary:StatisticalMechanics:end -->
 
 <!-- generated:domain-table:StatisticalMechanics:begin -->
@@ -24,7 +24,7 @@
 | `M5-W27-TransferMatrix` | `FormalChem/StatisticalMechanics/TransferMatrix.lean` | 21 | 0 | Transfer matrix method and the Perron-Frobenius free energy density |
 | `M5-W28-KuboLinearResponse` | `FormalChem/StatisticalMechanics/KuboLinearResponse.lean` | 33 | 0 | Kubo linear response and equilibrium correlation functions |
 | `M5-W30-FokkerPlanck` | `FormalChem/StatisticalMechanics/FokkerPlanck.lean` | 29 | 0 | Fokker-Planck equation, Kramers-Moyal truncation and stationary solutions |
-| `M5-W31-BoseEinsteinCondensation` | `FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean` | 34 | 0 | Bose-Einstein condensation of the ideal Bose gas |
+| `M5-W31-BoseEinsteinCondensation` | `FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean` | 39 | 0 | Bose-Einstein condensation of the ideal Bose gas |
 | `M5-W31-HardSphereFluid` | `FormalChem/StatisticalMechanics/HardSphereFluid.lean` | 22 | 0 | Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation |
 | `M5-W33-BlockSpinRG` | `FormalChem/StatisticalMechanics/BlockSpinRG.lean` | 26 | 0 | Block-spin renormalization, fixed points and scaling exponents |
 | `M5-W33-LandauTheory` | `FormalChem/StatisticalMechanics/LandauTheory.lean` | 28 | 0 | Landau free energy expansion and second-order phase transitions |

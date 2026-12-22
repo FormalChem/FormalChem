@@ -1,20 +1,45 @@
 import FormalChem.QuantumChemistry.LowdinOrthogonalization
 import Chemlib.QuantumChemistry.BrillouinTheorem
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
-# Closed-shell Roothaan–Hall equations
+# Closed-shell Roothaan–Hall equations and finite-basis Kohn–Sham ensembles
 
 ## ModelAssumptions
 
-Real finite, linearly independent atomic-orbital bases, with two electrons per occupied spatial orbital.
+The Roothaan–Hall model uses a finite basis of linearly independent real
+atomic orbitals, with two electrons per occupied spatial orbital.
 The two-electron response is linear, symmetry preserving and reciprocal under
 the trace pairing. These are the integral symmetries used in the variation of
 the electronic energy. Orbital occupations in the SCF relation may select any
 invariant subspace, including a subspace of a degenerate eigenspace.
 
+The two-site counterexample imposes Aufbau filling in an orthonormal basis.
+The on-site repulsion of 2 exceeds the core level spacing of 1. Double occupation
+raises the occupied level above the other level at either site. The undamped
+iteration therefore alternates between two densities with Fock gaps of 1 and 3.
+A positive gap along the orbit alone does not ensure convergence when the
+interaction can reverse the ordering of the levels.
+
+The Kohn–Sham ensemble model uses the following conventions.
+
+1. In a real orthonormal site basis, occupations lie in [0, 1] and sum to the
+   prescribed particle count. The diagonal of the density matrix gives the site populations.
+2. The one-electron core Hamiltonian is real symmetric.
+3. Continuity of the Hartree, exchange and correlation energy suffices for
+   existence. For self-consistency, a site potential must also represent its
+   directional derivatives along straight lines.
+4. Energies are expressed in atomic units (ℏ = mₑ = e = 4πε₀ = 1).
+5. The finite-dimensional conclusions are linearized variational optimality
+   and commutation with the effective Hamiltonian. Neither idempotency nor
+   convergence of an iterative scheme is assumed or inferred for these ensembles.
+
 C. C. J. Roothaan, Rev. Mod. Phys. 23 (1951), 69–89.
+W. Kohn and L. J. Sham, Phys. Rev. 140 (1965), A1133–A1138.
 -/
 
 namespace FormalChem.QuantumChemistry.RoothaanHall
@@ -694,6 +719,295 @@ theorem two_orbital_fixed_point :
   rw [density_eq]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [occupation, diagonal_apply]
+
+/-! ## A two-site cycle of the undamped Aufbau iteration -/
+
+/-- Only the on-site integrals (ii|ii) are nonzero, with repulsion 2. -/
+def twoSiteIntegrals : Integrals 2 where
+  eri i j k l := if i = j ∧ i = k ∧ i = l then 2 else 0
+  swap _ _ _ _ := by grind
+  pair _ _ _ _ := by grind
+
+/-- Two orthogonal sites with core energies 0 and 1 and no hopping. -/
+def twoSiteModel : Model 2 :=
+  modelOfIntegrals (diagonal ![0, 1]) (diagonal_transpose _) twoSiteIntegrals
+
+/-- Half exchange leaves a level shift equal to the local electron population. -/
+theorem two_site_fock (P : Mat 2) :
+    fock twoSiteModel P = diagonal ![P 0 0, 1 + P 1 1] := by
+  ext i j
+  change diagonal (![0, 1] : Fin 2 → ℝ) i j +
+    (∑ k, ∑ l, kernel twoSiteIntegrals i j k l * P k l) = _
+  fin_cases i <;> fin_cases j <;>
+    norm_num [kernel, twoSiteIntegrals, Fin.sum_univ_two, diagonal_apply]
+
+/-- Spin-summed density of the doubly occupied site `i`. -/
+def twoSiteDensity (i : Fin 2) : Mat 2 := density 1 {i}
+
+/-- Each density is twice a symmetric projector and has trace two. -/
+theorem two_site_density (i : Fin 2) :
+    (twoSiteDensity i)ᵀ = twoSiteDensity i ∧
+    twoSiteDensity i * twoSiteDensity i = (2 : ℝ) • twoSiteDensity i ∧
+    (twoSiteDensity i).trace = 2 := by
+  have h : (1 : Mat 2)ᵀ * 1 * 1 = 1 := by simp
+  unfold twoSiteDensity
+  refine ⟨density_symm _ _, ?_, ?_⟩
+  · simpa only [mul_one] using density_idempotent h {i}
+  · simpa using density_electron_count h {i}
+
+/-- Doubly occupy the lower Fock level, choosing site 0 in case of equality. -/
+def twoSiteStep (P : Mat 2) : Mat 2 :=
+  let F := fock twoSiteModel P
+  twoSiteDensity (if F 0 0 ≤ F 1 1 then 0 else 1)
+
+/-- The site basis diagonalizes the Fock matrix. The selected orbital minimizes
+its eigenvalue, and the update preserves the electron count of any two-electron input. -/
+theorem two_site_aufbau (P : Mat 2) (hP : P.trace = 2) :
+    ScfStep twoSiteModel 1 P (twoSiteStep P) ∧
+    ∃ (i : Fin 2) (eps : Fin 2 → ℝ), fock twoSiteModel P = diagonal eps ∧
+      twoSiteStep P = density 1 {i} ∧ ∀ j, eps i ≤ eps j := by
+  let eps : Fin 2 → ℝ := ![P 0 0, 1 + P 1 1]
+  let i : Fin 2 := if eps 0 ≤ eps 1 then 0 else 1
+  have hf : fock twoSiteModel P = diagonal eps := two_site_fock P
+  have hs : twoSiteStep P = twoSiteDensity i := by simp [twoSiteStep, hf, i]
+  refine ⟨⟨1, {i}, eps, by simp, by simp [hf], hs, ?_⟩, i, eps, hf, hs, ?_⟩
+  · rw [one_mul, one_mul, hs, (two_site_density i).2.2, hP]
+  · intro j
+    by_cases h : eps 0 ≤ eps 1
+    · fin_cases j <;> simp [i, h]
+    · fin_cases j <;> simp [i, h, le_of_not_ge h]
+
+/-- The site energies exchange order at each step. Both minima are strict,
+so the cycle is independent of the tie convention. -/
+theorem two_site_cycle :
+    twoSiteDensity 0 ≠ twoSiteDensity 1 ∧
+    fock twoSiteModel (twoSiteDensity 0) = diagonal ![2, 1] ∧
+    fock twoSiteModel (twoSiteDensity 1) = diagonal ![0, 3] ∧
+    twoSiteStep (twoSiteDensity 0) = twoSiteDensity 1 ∧
+    twoSiteStep (twoSiteDensity 1) = twoSiteDensity 0 ∧
+    ScfStep twoSiteModel 1 (twoSiteDensity 0) (twoSiteDensity 1) ∧
+    ScfStep twoSiteModel 1 (twoSiteDensity 1) (twoSiteDensity 0) := by
+  have h₀ : fock twoSiteModel (twoSiteDensity 0) = diagonal ![2, 1] := by
+    norm_num [two_site_fock, twoSiteDensity, density_eq, occupation]
+  have h₁ : fock twoSiteModel (twoSiteDensity 1) = diagonal ![0, 3] := by
+    norm_num [two_site_fock, twoSiteDensity, density_eq, occupation]
+  have h₀₁ : twoSiteStep (twoSiteDensity 0) = twoSiteDensity 1 := by
+    norm_num [twoSiteStep, h₀]
+  have h₁₀ : twoSiteStep (twoSiteDensity 1) = twoSiteDensity 0 := by
+    norm_num [twoSiteStep, h₁]
+  refine ⟨?_, h₀, h₁, h₀₁, h₁₀, ?_, ?_⟩
+  · intro he
+    rw [he, h₁] at h₀
+    norm_num at h₀
+  · simpa only [h₀₁] using (two_site_aufbau _ (two_site_density 0).2.2).1
+  · simpa only [h₁₀] using (two_site_aufbau _ (two_site_density 1).2.2).1
+
+open Filter Topology
+
+/-- The even and odd iterates have distinct constant values, precluding a limit. -/
+theorem two_site_scf_not_tendsto (L : Mat 2) :
+    ¬ Tendsto (fun k : ℕ => twoSiteStep^[k] (twoSiteDensity 0)) atTop (𝓝 L) := by
+  intro h
+  obtain ⟨hne, _, _, h₀, h₁, _⟩ := two_site_cycle
+  have h₂ : twoSiteStep^[2] (twoSiteDensity 0) = twoSiteDensity 0 :=
+    (congrArg twoSiteStep h₀).trans h₁
+  have he (k : ℕ) : twoSiteStep^[2 * k] (twoSiteDensity 0) = twoSiteDensity 0 := by
+    rw [Function.iterate_mul, Function.iterate_fixed h₂]
+  have ho (k : ℕ) : twoSiteStep^[2 * k + 1] (twoSiteDensity 0) = twoSiteDensity 1 := by
+    rw [Function.iterate_succ_apply', he, h₀]
+  have ht : Tendsto (fun k : ℕ => 2 * k) atTop atTop :=
+    StrictMono.tendsto_atTop (fun _ _ hab => Nat.mul_lt_mul_of_pos_left hab (by decide : 0 < 2))
+  have hEven := h.comp ht
+  have hOdd := h.comp ((tendsto_add_atTop_nat 1).comp ht)
+  simp only [Function.comp_def, he, ho] at hEven hOdd
+  exact hne ((tendsto_nhds_unique tendsto_const_nhds hEven).trans
+    (tendsto_nhds_unique hOdd tendsto_const_nhds))
+
+/-! ## Kohn–Sham ensembles in an orthonormal site basis -/
+
+namespace KohnShamEnsemble
+
+/-- Fractional occupations are allowed, with unit capacity per orbital. -/
+def ensemble (N : ℕ) (Γ : Mat n) : Prop :=
+  Γᵀ = Γ ∧ Γ.PosSemidef ∧ (1 - Γ).PosSemidef ∧ Γ.trace = (N : ℝ)
+
+/-- Site populations in the fixed orthonormal basis. -/
+def density (Γ : Mat n) : Fin n → ℝ := Γ.diag
+
+theorem density_apply (Γ : Mat n) (i : Fin n) : density Γ i = Γ i i := rfl
+
+/-- The core and the Hartree, exchange and correlation functional in atomic units. -/
+structure KSModel (n : ℕ) where
+  core : Mat n
+  symmetric : coreᵀ = core
+  hxc : (Fin n → ℝ) → ℝ
+  continuous : Continuous hxc
+
+def ksEnergy (M : KSModel n) (Γ : Mat n) : ℝ :=
+  (M.core * Γ).trace + M.hxc (density Γ)
+
+def minimizes (M : KSModel n) (N : ℕ) (Γ : Mat n) : Prop :=
+  ensemble N Γ ∧ ∀ D, ensemble N D → ksEnergy M Γ ≤ ksEnergy M D
+
+/-- The site potential represents every directional derivative of the Hxc term. -/
+def potential (M : KSModel n) (v : (Fin n → ℝ) → Fin n → ℝ) : Prop :=
+  ∀ ρ d : Fin n → ℝ, HasDerivAt (fun t : ℝ => M.hxc (ρ + t • d)) (v ρ ⬝ᵥ d) 0
+
+/-- Filling any `N` sites gives an admissible projector, including at both endpoints. -/
+theorem ensemble_nonempty (N : ℕ) (hn : N ≤ n) : {Γ : Mat n | ensemble N Γ}.Nonempty := by
+  obtain ⟨s, _, hs⟩ := Finset.exists_subset_card_eq
+    (show N ≤ (Finset.univ : Finset (Fin n)).card by simpa using hn)
+  refine ⟨occupation s, occ_symm s, ?_, ?_, ?_⟩
+  · exact PosSemidef.diagonal fun i => by by_cases hi : i ∈ s <;> simp [hi]
+  · rw [occupation, ← diagonal_one, diagonal_sub]
+    exact PosSemidef.diagonal fun i => by by_cases hi : i ∈ s <;> simp [hi]
+  · simp [occupation, trace_diagonal, hs]
+
+open scoped MatrixOrder in
+private theorem norm_le_sqrt_trace {N : ℕ} {Γ : Mat n} (hΓ : ensemble N Γ) :
+    ‖Γ‖ ≤ Real.sqrt N := by
+  -- The commuting positive factors give Tr(Γ²) ≤ Tr(Γ).
+  have hc : Commute Γ (1 - Γ) := (Commute.one_right Γ).sub_right (Commute.refl Γ)
+  have h := (hc.mul_nonneg hΓ.2.1.nonneg hΓ.2.2.1.nonneg).posSemidef.trace_nonneg
+  rw [mul_sub, mul_one, trace_sub, hΓ.2.2.2, sub_nonneg] at h
+  rw [frobenius_norm_def, ← Real.sqrt_eq_rpow]
+  apply Real.sqrt_le_sqrt
+  simpa only [trace, diag_apply, Matrix.mul_apply, transpose_apply, Real.norm_eq_abs,
+    Real.rpow_two, sq_abs, ← sq]
+    using (show (Γ * Γᵀ).trace ≤ (N : ℝ) by rwa [hΓ.1])
+
+/-- The semidefinite constraints and the trace constraint are closed, and the
+Frobenius norm is bounded by the square root of the particle count. -/
+theorem ensemble_compact (N : ℕ) : IsCompact {Γ : Mat n | ensemble N Γ} := by
+  have hp : IsClosed {Γ : Mat n | Γ.PosSemidef} := isClosed_setOfPred_posSemidef
+  have hc : IsClosed {Γ : Mat n | ensemble N Γ} :=
+    (isClosed_eq continuous_id.matrix_transpose continuous_id).inter
+      (hp.inter ((hp.preimage (continuous_const.sub continuous_id)).inter
+        (isClosed_eq continuous_id.matrix_trace continuous_const)))
+  apply (isCompact_closedBall (0 : Mat n) (Real.sqrt N)).of_isClosed_subset hc
+  intro Γ hΓ
+  simpa only [Metric.mem_closedBall, dist_zero_right] using norm_le_sqrt_trace hΓ
+
+/-- Mixing two ensembles preserves both occupation bounds and the particle count. -/
+theorem ensemble_convex (N : ℕ) : Convex ℝ {Γ : Mat n | ensemble N Γ} := by
+  rintro Γ ⟨hs, hp, hq, ht⟩ D ⟨ds, dp, dq, dt⟩ a b ha hb hab
+  refine ⟨?_, (hp.smul ha).add (dp.smul hb), ?_, ?_⟩
+  · rw [transpose_add, transpose_smul, transpose_smul, hs, ds]
+  · simpa only [smul_sub, sub_add_sub_comm, Convex.combo_self hab] using
+      (hq.smul ha).add (dq.smul hb)
+  · rw [trace_add, trace_smul, trace_smul, ht, dt, Convex.combo_self hab]
+
+/-- Every admissible particle count has a global minimizer for continuous Hxc energy. -/
+theorem exists_minimizer (M : KSModel n) (N : ℕ) (hn : N ≤ n) :
+    ∃ Γ, minimizes M N Γ := by
+  have hc : Continuous (ksEnergy M) :=
+    (continuous_const.mul continuous_id).matrix_trace.add (M.continuous.comp continuous_matrix_diag)
+  obtain ⟨Γ, hΓ, hmin⟩ :=
+    (ensemble_compact N).exists_isMinOn (ensemble_nonempty N hn) hc.continuousOn
+  exact ⟨Γ, hΓ, isMinOn_iff.mp hmin⟩
+
+private theorem line_derivative {M : KSModel n} {v : (Fin n → ℝ) → Fin n → ℝ}
+    (hv : potential M v) (Γ H : Mat n) :
+    HasDerivAt (fun t : ℝ => ksEnergy M (Γ + t • H))
+      ((M.core + diagonal (v (density Γ))) * H).trace 0 := by
+  have hcore := linear_deriv (traceLinearMap (Fin n) ℝ ℝ)
+    ((affine_derivative Γ H).const_mul M.core)
+  have hdiag (w : Fin n → ℝ) : (diagonal w * H).trace = w ⬝ᵥ density H := by
+    simp only [trace, diag_apply, diagonal_mul, dotProduct, density_apply]
+  rw [add_mul, trace_add, hdiag]
+  exact hcore.add (hv (density Γ) (density H))
+
+/-- A feasible line segment gives a nonnegative right derivative even when
+the minimizer lies on the boundary of the ensemble. -/
+private theorem linear_optimality {M : KSModel n} {v : (Fin n → ℝ) → Fin n → ℝ}
+    {N : ℕ} {Γ : Mat n} (hv : potential M v) (hΓ : minimizes M N Γ) :
+    let F := M.core + diagonal (v (density Γ))
+    ∀ D, ensemble N D → (F * Γ).trace ≤ (F * D).trace := by
+  intro F D hD
+  have hd : 0 ≤ (F * (D - Γ)).trace := by
+    apply ge_of_tendsto (line_derivative hv Γ (D - Γ)).tendsto_slope_zero_right
+    filter_upwards [Ioc_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht
+    simp only [zero_add, zero_smul, add_zero, smul_eq_mul]
+    exact mul_nonneg (inv_nonneg.mpr ht.1.le) (sub_nonneg.mpr (hΓ.2 _
+      ((ensemble_convex N).add_smul_sub_mem hΓ.1 hD ⟨ht.1.le, ht.2⟩)))
+  rwa [mul_sub, trace_sub, sub_nonneg] at hd
+
+private theorem ensemble_conjugate {N : ℕ} {Γ U : Mat n} (hΓ : ensemble N Γ)
+    (hu : U * Uᵀ = 1) : ensemble N (U * Γ * Uᵀ) := by
+  have hpos {D : Mat n} (hd : D.PosSemidef) : (U * D * Uᵀ).PosSemidef := by
+    simpa only [conjTranspose_eq_transpose_of_trivial] using hd.mul_mul_conjTranspose_same U
+  refine ⟨?_, hpos hΓ.2.1, ?_, ?_⟩
+  · rw [transpose_mul, transpose_mul, transpose_transpose, hΓ.1, mul_assoc]
+  · simpa only [mul_sub, mul_one, sub_mul, hu] using hpos hΓ.2.2.1
+  · rw [trace_mul_cycle, mul_eq_one_comm.mp hu, one_mul, hΓ.2.2.2]
+
+/-- Vary the linearized energy along the orthogonal orbit of the minimizer.
+Only this linear functional is differentiated along curved paths. -/
+private theorem commutes_of_linear_min {N : ℕ} {Γ F : Mat n} (hΓ : ensemble N Γ)
+    (hF : Fᵀ = F) (hmin : ∀ D, ensemble N D → (F * Γ).trace ≤ (F * D).trace) :
+    F * Γ = Γ * F := by
+  have hs : (Γ * F - F * Γ)ᵀ = Γ * F - F * Γ := by
+    apply (skew_trace_iff _).mp
+    intro A hA
+    let Q (t : ℝ) := NormedSpace.exp (t • A) * Γ * NormedSpace.exp (t • (-A))
+    have hzero : Q 0 = Γ := by simp [Q]
+    have hQ (t : ℝ) : ensemble N (Q t) := by
+      have ht : (NormedSpace.exp (t • A))ᵀ = NormedSpace.exp (t • (-A)) := by
+        rw [← Matrix.exp_transpose, transpose_smul, hA]
+      unfold Q
+      rw [← ht]
+      apply ensemble_conjugate hΓ
+      rw [ht, smul_neg, ← Matrix.exp_add_of_commute _ _ (Commute.refl (t • A)).neg_right]
+      simp
+    have hm : IsLocalMin (fun t => (F * Q t).trace) 0 := by
+      refine Eventually.of_forall fun t => ?_
+      change (F * Q 0).trace ≤ (F * Q t).trace
+      rw [hzero]
+      exact hmin _ (hQ t)
+    have de (B : Mat n) : HasDerivAt (fun t : ℝ => NormedSpace.exp (t • B)) B 0 := by
+      simpa using! hasDerivAt_exp_smul_const B (0 : ℝ)
+    have dQ : HasDerivAt Q (A * Γ - Γ * A) 0 := by
+      simpa [Q, sub_eq_add_neg] using! ((de A).mul_const Γ).mul (de (-A))
+    have hz := hm.hasDerivAt_eq_zero
+      (linear_deriv (traceLinearMap (Fin n) ℝ ℝ) (dQ.const_mul F))
+    change (F * (A * Γ - Γ * A)).trace = 0 at hz
+    rw [mul_sub, trace_sub, ← mul_assoc, trace_mul_cycle F A Γ, ← mul_assoc] at hz
+    rwa [sub_mul, trace_sub]
+  rw [transpose_sub, transpose_mul, transpose_mul, hΓ.1, hF, sub_eq_sub_iff_add_eq_add,
+    ← two_smul ℝ, ← two_smul ℝ, smul_right_inj (by norm_num : (2 : ℝ) ≠ 0)] at hs
+  exact hs
+
+/-- A global minimizer commutes with its effective Kohn–Sham Hamiltonian and
+minimizes the corresponding linear energy over the entire ensemble. -/
+theorem self_consistency (M : KSModel n) (N : ℕ)
+    (v : (Fin n → ℝ) → Fin n → ℝ) (hv : potential M v)
+    (Γ : Mat n) (hΓ : minimizes M N Γ) :
+    let F := M.core + diagonal (v (density Γ))
+    F * Γ = Γ * F ∧ ∀ D, ensemble N D → (F * Γ).trace ≤ (F * D).trace := by
+  have hmin := linear_optimality hv hΓ
+  refine ⟨commutes_of_linear_min hΓ.1 ?_ hmin, hmin⟩
+  rw [transpose_add, M.symmetric, diagonal_transpose]
+
+/-- Two degenerate sites with vanishing core and Hxc energy. -/
+def freeModel : KSModel 2 := ⟨0, transpose_zero, fun _ => 0, continuous_const⟩
+
+theorem free_potential : potential freeModel (fun _ => 0) := by
+  intro ρ d
+  simpa [freeModel] using (hasDerivAt_const (0 : ℝ) (0 : ℝ))
+
+/-- Equal half occupations minimize the free two-site energy at particle count one. -/
+theorem free_minimizer : minimizes freeModel 1 ((1 / 2 : ℝ) • 1) := by
+  have hp : ((1 / 2 : ℝ) • (1 : Mat 2)).PosSemidef := PosSemidef.one.smul (by norm_num)
+  refine ⟨⟨by simp, hp, ?_, ?_⟩, ?_⟩
+  · have he : (1 : Mat 2) - (1 / 2 : ℝ) • 1 = (1 / 2 : ℝ) • 1 := by
+      rw [sub_eq_iff_eq_add, ← add_smul]
+      norm_num
+    rwa [he]
+  · norm_num [trace_smul, trace_one]
+  · intro D _
+    simp [ksEnergy, freeModel]
+
+end KohnShamEnsemble
 
 end
 end FormalChem.QuantumChemistry.RoothaanHall

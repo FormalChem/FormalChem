@@ -9,10 +9,12 @@ import Mathlib.Tactic
 Steady single-pass balances use reactant-equivalent molar flows. The three
 pools are unreacted feed, desired product and all other products. Only the
 first pool is fed. Extents are rates of reaction progress. Selectivity is the
-fraction of consumed feed recovered as desired product. At zero consumption
-the totalized ratio has value zero. The plug-flow weight is the local rate
-of disappearance per unit reactor volume. There is no recycle, intermediate
-removal, accumulation or catalyst deactivation.
+fraction of consumed feed recovered as desired product. Conversion and yield
+require `0 < feed`, overall selectivity requires `0 < spent`, and local
+selectivity requires `0 < consume`. The plug-flow weight is the local rate
+of disappearance per unit reactor volume. The reactor models assume steady,
+ideal single-pass kinetics with no recycle, intermediate removal, accumulation
+or catalyst deactivation.
 
 Reference: H. S. Fogler, Elements of Chemical Reaction Engineering, 5th ed.,
 Ch. 8, Multiple Reactions (2016).
@@ -56,26 +58,18 @@ theorem consumption_eq_product_sum (feed : ℝ) (nu : StoichMatrix (Fin 3) R) (x
   linarith
 
 theorem yield_eq_conversion_mul_selectivity {feed spent made : ℝ}
-    (hm : 0 ≤ made) (hb : made ≤ spent) :
+    (hf : 0 < feed) (hs : 0 < spent) (_hm : 0 ≤ made) (_hb : made ≤ spent) :
     productYield feed made = conversion feed spent * selectivity spent made := by
-  by_cases hz : spent = 0
-  · have hzero : made = 0 := le_antisymm (hb.trans_eq hz) hm
-    simp [productYield, conversion, selectivity, hz, hzero]
-  · unfold productYield conversion selectivity
-    by_cases hf : feed = 0
-    · simp [hf]
-    · field_simp
+  unfold productYield conversion selectivity
+  field_simp
 
-theorem fractions_mem_unitInterval {feed spent made : ℝ} (hf : 0 < feed) (hm : 0 ≤ made)
-    (hb : made ≤ spent) (hs : spent ≤ feed) :
+theorem fractions_mem_unitInterval {feed spent made : ℝ} (hf : 0 < feed) (hs_pos : 0 < spent)
+    (hm : 0 ≤ made) (hb : made ≤ spent) (hs : spent ≤ feed) :
     conversion feed spent ∈ Icc 0 1 ∧ productYield feed made ∈ Icc 0 1 ∧
       selectivity spent made ∈ Icc 0 1 := by
-  have hsp := hm.trans hb
-  refine ⟨⟨div_nonneg hsp hf.le, (div_le_one hf).mpr hs⟩,
-    ⟨div_nonneg hm hf.le, (div_le_one hf).mpr (hb.trans hs)⟩, div_nonneg hm hsp, ?_⟩
-  rcases hsp.eq_or_lt with hz | hp
-  · simp [selectivity, ← hz]
-  · exact (div_le_one hp).mpr hb
+  exact ⟨⟨div_nonneg hs_pos.le hf.le, (div_le_one hf).mpr hs⟩,
+    ⟨div_nonneg hm hf.le, (div_le_one hf).mpr (hb.trans hs)⟩,
+    ⟨div_nonneg hm hs_pos.le, (div_le_one hs_pos).mpr hb⟩⟩
 
 theorem yield_le_conversion {feed spent made : ℝ} (hf : 0 < feed) (hb : made ≤ spent) :
     productYield feed made ≤ conversion feed spent ∧
@@ -84,10 +78,11 @@ theorem yield_le_conversion {feed spent made : ℝ} (hf : 0 < feed) (hb : made �
 
 /-- Both steady tank balances use the same volume and rates at the mixed exit. -/
 theorem cstr_selectivity_eq_exit {spent made vol consume form : ℝ} (hv : 0 < vol)
-    (ha : spent = vol * consume) (hp : made = vol * form) :
+    (hc : 0 < consume) (ha : spent = vol * consume) (hp : made = vol * form) :
     selectivity spent made = selectivity consume form := by
   rw [ha, hp]
-  exact mul_div_mul_left _ _ hv.ne'
+  unfold selectivity
+  field_simp
 
 /-- Differential molar-flow balances in the cumulative reactor-volume coordinate. -/
 structure PlugFlowBalance (v : ℝ) (a p consume form : ℝ → ℝ) : Prop where
@@ -200,7 +195,7 @@ theorem series_outlet_from_extents (feed first second : ℝ) :
     Fin.sum_univ_succ] <;> ring
 
 theorem series_yield_bound {feed first second : ℝ} (hf : 0 < feed) (hs : 0 ≤ second)
-    (ho : second ≤ first) :
+    (ho : second ≤ first) (_hfirst : first ≤ feed) :
     productYield feed (outlet feed seriesStoich ![first, second] 1) ∈
       Icc 0 (conversion feed first) ∧
     (productYield feed (outlet feed seriesStoich ![first, second] 1) = conversion feed first ↔

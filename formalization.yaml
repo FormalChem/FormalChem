@@ -168,6 +168,14 @@ entries:
     - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_unique
     - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_absorbance
     - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_recoverConc
+    - FormalChem.AnalyticalChemistry.BeerLambert.InhomogeneousRadiativeAttenuation.integral
+    - FormalChem.AnalyticalChemistry.BeerLambert.InhomogeneousRadiativeAttenuation.intensity_bounds
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_nonneg
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_min_residual
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_min_residual_eq_iff
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_eq_leftInvOLS_iff
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_absorbance
+    - FormalChem.AnalyticalChemistry.BeerLambert.recoverConcNNLS_error_propagation_bound
 - id: M3-StepGrowth
   title: Carothers equation, Schulz–Flory dispersity and Flory–Stockmayer gelation threshold
   domain: PolymerAndSoftMatter
@@ -243,6 +251,13 @@ entries:
     - FormalChem.Biochemistry.QSSA.qssa_error_bound_global
     - FormalChem.Biochemistry.QSSA.qssa_error_bound_segel_slemrod
     - FormalChem.Biochemistry.QSSA.segel_slemrod_drift_term_le
+    - FormalChem.Biochemistry.QSSA.IsReducedQSSATrajectory.substrate_nonneg
+    - FormalChem.Biochemistry.QSSA.cQSS_lipschitz
+    - FormalChem.Biochemistry.QSSA.reduced_substrate_lipschitz
+    - FormalChem.Biochemistry.QSSA.hasDerivWithinAt_substrate_with_residual
+    - FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_of_substrate_floor
+    - FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_global
+    - FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_segel_slemrod
 - id: M3-Separations
   title: Distillation, absorption and material efficiency
   domain: ChemicalEngineering
@@ -383,6 +398,11 @@ entries:
     - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominance_boundary_of_equal_gibbs
     - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.bjerrum_of_dissociation_equilibria
     - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.dissociation_of_chemicalPotential_eq
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.nernstScale_pos
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.EH2_lt_EO2
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_conv_of_pos
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_width_of_pos
+    - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_crossovers_of_pos
 - id: M3-AtmosphericAndBoxModels
   title: Atmospheric photostationary states and open box models
   domain: EnvironmentalAndGeochemistry
@@ -472,6 +492,22 @@ entries:
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hamiltonian_isHermitian
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.energy_split
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_shared
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_const
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_potential
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_normalized
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_second
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_counterexample
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_degenerate
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteKinetic_isHermitian
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_strictAnti
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_density_injective
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_degenerate
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_ground_density
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_eq_of_ground
 - id: M3-Crystallography
   title: Reciprocal lattice biorthogonality, Laue condition and Bragg diffraction
   domain: MaterialsAndSolidState
@@ -1990,6 +2026,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
+    - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance_mem
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
     - FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
@@ -2660,6 +2697,15 @@ entries:
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_phaseBoundaryPotential
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_reciprocity
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchangeEquilibrium_nonempty
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.binaryIonExchangeEquilibrium_nonempty
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.partition_ratio
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.membrane_fractions
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.phaseBoundaryPotential
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.ideal_occupancy_iff
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.ideal_phaseBoundaryPotential
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.nikolskyEisenman_iff
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.BinaryIonExchangeEquilibrium.nikolskyEisenman_fractions
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonExchangeEquilibrium.toBinary
 - id: M4-W11-IsotopeDilutionMassSpectrometry
   title: Isotope dilution mass spectrometry and optimum blend isotope ratio
   domain: AnalyticalChemistry
@@ -3046,6 +3092,11 @@ entries:
     - FormalChem.ComputationalChemistry.GeometryOptimization.full_newton_quadratic_bound
     - FormalChem.ComputationalChemistry.GeometryOptimization.wolfe_secant_nonstationary_limit
     - FormalChem.ComputationalChemistry.GeometryOptimization.damped_newton_wolfe_not_quadratic
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_descent
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_ascent
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_positive_definite_subspace
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_local_minimum
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_has_higher_and_lower
 - id: M4-W12-NormalModesThermochemistry
   title: Normal modes, zero-point energy and harmonic thermochemistry
   domain: ComputationalChemistry
@@ -3225,6 +3276,17 @@ entries:
     - FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
     - FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
     - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.variableOhmicPotentialProfile_example
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.OhmicPotentialProfile.toVariable
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_eq_integral
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayers_surface_eq
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayers
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_multiProduct_transport
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.faradaicDiffusionLayer_example
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.FaradaicDiffusionLayer.flux_eq
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.FaradaicDiffusionLayer.surface_eq
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_faraday_transport
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_singleProduct_faraday_transport
 - id: M4-W12-CorrosionMixedPotential
   title: Mixed-potential theory of corrosion
   domain: Electrochemistry
@@ -3995,6 +4057,8 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_twoLayer_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_supersaturation_counterexample
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_monolayer_counterexample
 - id: M4-W16-BisubstrateKinetics
   title: Bisubstrate kinetics and mechanism discrimination
   domain: Biochemistry
@@ -4587,14 +4651,17 @@ entries:
   notes: Electronic Hamiltonians with real trial wavefunctions. Establishes unbiasedness of the Born-weighted local-energy
     average, zero variance exactly for an eigenstate under explicit nodal compatibility, imaginary-time norm convergence to
     the ground-state space, and the fixed-node Dirichlet variational upper bound with equality characterized exactly. Sample-mean
-    unbiasedness requires only matching single-walker Born marginals (no independent-walker sample-mean variance or standard-error
-    theorem is proved).
+    unbiasedness requires a nonzero state, nonnegative joint weights with matching single-walker Born marginals, and a positive
+    walker count (no independent-walker sample-mean variance or standard-error theorem is proved).
   verified_declarations:
   - module: FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo
     declarations:
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.bornWeight_normalized
+    - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased_support
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased
+    - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_walker_nonzero
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_unbiased
+    - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_support_sum
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_residual
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
     - FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_tendsto_zero
@@ -4728,6 +4795,34 @@ entries:
     - FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy
     - FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
     - FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_group
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_unitary
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_character
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_single
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_injective
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.quantized_phase
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.shift_lift
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.mem_blochSpace
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_eq_range
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.bloch_decomposition
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_orthogonal
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fourier_apply
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.synthesis
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_directSum
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.hamiltonian_bloch_fiber
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fourier_action
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_eigencharacter
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_eq_union
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.reciprocal_equivalence
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.first_brillouin_reduction
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.wigner_seitz_reduction
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_reciprocal_cell
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_first_brillouin
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.shift_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochLift_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.periodic_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fiber_one
 - id: M4-W17-FrontierOrbitalPerturbation
   title: 'Frontier-orbital perturbation theory: gap, charge and electron-transfer control'
   domain: OrganicAndInorganic
@@ -6156,6 +6251,17 @@ entries:
     - FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_eq_zero_iff
     - FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_tendsto_one
     - FormalChem.Electrochemistry.DonnanEquilibrium.potential_tendsto_zero
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ion_equilibria
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ionic_product
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_eq_zero_iff
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_lt_iff_abs_lt
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_pos_iff
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential_eq_zero_iff
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_strong_salt_limit
+    - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_valence_power_product
+    - FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
 - id: M5-W22-Brusselator
   title: Brusselator steady-state stability and Hopf onset
   domain: Dynamics
@@ -8842,6 +8948,19 @@ entries:
     - FormalChem.QuantumChemistry.RoothaanHall.scf_fixed_point_iff
     - FormalChem.QuantumChemistry.RoothaanHall.generalized_eigenbasis
     - FormalChem.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_fock
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_density
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_aufbau
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_cycle
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_scf_not_tendsto
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.density_apply
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_compact
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_convex
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_nonempty
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.exists_minimizer
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_minimizer
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_potential
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.self_consistency
 - id: M5-W29-FermiGoldenRule
   title: Fermi golden rule from time-dependent perturbation theory
   domain: QuantumChemistry
@@ -9282,6 +9401,30 @@ entries:
     - FormalChem.Dynamics.GlobalAttractor.decay_absorbing
     - FormalChem.Dynamics.GlobalAttractor.decay_equilibria
     - FormalChem.Dynamics.GlobalAttractor.decay_globalAttractor
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.IsPSemiflow.total_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.bounded_of_positive_conservation
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_excludes_face
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_invariant
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_on_class
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.limit_isSiphon
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.limit_mem_closedCompatClass
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.massAction_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.pair_witness
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_const
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_conservative
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_limit_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_noCriticalSiphons
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.persistent_of_tendsto_pos
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_conservation
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_exists
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_noCriticalSiphons
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.reversiblePair_persistent
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_exclusion
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_face_invariant
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_face_tangent
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_flux_zero
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.supported_conservation_invariant
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.trajectory_mem_stoich
 - id: M5-W30-GenericConvergence
   title: Hirsch generic convergence for irreducible cooperative systems
   domain: Dynamics
@@ -9682,6 +9825,11 @@ entries:
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.ground_occupation
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_pinning
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_vanishes_above_critical
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_mem_unitInterval
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_fugacity_existsUnique
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_condensed_limit
+    - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.thermodynamic_limit_condensation
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.equilibrium_condensate_fraction
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_positive
     - FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_state_exists
@@ -9819,6 +9967,22 @@ entries:
     - FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.regression
     - FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.second_law
     - FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.coupled_reciprocity
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_hasDerivAt_zero
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_reversal
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.correlation_zero
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.dissipative_posSemidef
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.driven_cycle
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.entropy_production
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.iterated_correlation_reversal
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.production_dirichlet
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.reciprocity
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.reciprocity_matrix
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.response_of_regression
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.second_law
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.stationary
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.threeState_response
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.transport_of_regression
+    - FormalChem.Thermodynamics.OnsagerReciprocity.Microscopic.twoState_response
 - id: M5-W31-MaximumWork
   title: Maximum work theorem, availability and exergy
   domain: Thermodynamics
@@ -11782,6 +11946,18 @@ entries:
     - FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_forward
     - FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_falsification
     - FormalChem.Composition.ExperimentalFalsification.langmuir_window_witness
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_forward
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_falsification
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_forward
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_falsification
+    - FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_forward
+    - FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_falsification
+    - FormalChem.Composition.ExperimentalFalsification.michaelisMenten_forward
+    - FormalChem.Composition.ExperimentalFalsification.michaelisMenten_falsification
+    - FormalChem.Composition.ExperimentalFalsification.debyeHuckel_forward
+    - FormalChem.Composition.ExperimentalFalsification.debyeHuckel_falsification
+    - FormalChem.Composition.ExperimentalFalsification.bet_forward
+    - FormalChem.Composition.ExperimentalFalsification.bet_falsification
 - id: M5-W38-MicroMacroBridges
   title: Microscopic-to-macroscopic adsorption, detailed balance, and lattice-osmotic bridges
   domain: Composition
@@ -11926,3 +12102,26 @@ entries:
     - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
     - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
     - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_two_temp_Ea_bounds_of_log_rates
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_log_falsification_of_log_rates
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_linear_falsification_of_pos_lower_bounds
+    - FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_falsification_of_ne_zero
+    - FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_sign_falsification_of_pos_mul
+    - FormalChem.Composition.MultiPointFalsification.nernst_three_quotient_falsification_of_disjoint_slopes
+    - FormalChem.Composition.MultiPointFalsification.langmuir_coverage_above_one_falsification_of_lower_bound
+    - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_coverage_falsification_of_upper_bounds
+    - FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds
+    - FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_physical_falsification
+    - FormalChem.Composition.MultiPointFalsification.henry_two_activity_falsification_of_disjoint_intervals
+    - FormalChem.Composition.MultiPointFalsification.henry_two_equilibrium_falsification_of_disjoint_intervals
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.arrhenius_log_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.nernst_fixed_n_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.nernst_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.langmuir_coverage_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.langmuir_adsorbed_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.henry_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.arrhenius_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.nernst_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.coverage_not_multiPointRealizable
+    - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.henry_not_multiPointRealizable

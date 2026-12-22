@@ -7,31 +7,32 @@ import Mathlib.Tactic
 /-!
 # Coulometric analysis and Faraday's law
 
-Currents and charges use the sign of the analyte reaction. For exhaustive
-electrolysis, Faraday's law relates the analyte charge to the initial amount.
-The ideal measurement neglects charging and side-reaction currents. An added
-current in the same direction can give positive bias.
+The analyte reaction defines the positive direction for current and charge.
+For exhaustive electrolysis, Faraday's law relates the analyte charge to the
+initial amount. An additional positive net charge raises the apparent amount.
 
 Reference: Bard and Faulkner, Electrochemical Methods: Fundamentals and
 Applications, 2nd ed. (2001), Ch. 1.
 
 ## Physical scope
 
-- **Dimensions and positivity**: The electron count `z` is dimensionless. The ideal run
-  assumes positive `z`, Faraday constant `F` (C·mol⁻¹) and initial amount `n` (mol).
-  Integrating current (A) over time (s) gives charge (C).
-- **Model choices**: Both currents are interval integrable. The ideal run assumes
-  exhaustive analyte charge and zero net background charge. The separate kinetic
-  model takes the remaining amount to satisfy `n′ = -k n` and sets `I = -z F n′`.
-- **Validity window**: Physical elapsed times are nonnegative. The finite-time balance
-  holds for any real endpoint and constant rate coefficient `k` (s⁻¹). For positive
-  `k` and positive initial amount, first-order depletion reaches completion only
-  in the limit as time tends to infinity.
-- **Failure modes**: Residual analyte reduces the charge by `z F n(T)`. A positive
-  net background charge raises the inferred amount by that charge divided by `z F`.
-  A zero rate leaves the initial amount unchanged.
-- The kinetic results use `FirstOrderRateLaws.IsSolution` and the current balance.
-  The reaction extent formula uses `FaradayLaws.ModelAssumptions`.
+- **Dimensions and positivity**: Integrating current (A) over time (s) gives charge (C).
+  The conversion from charge to amount (mol) requires a positive electron count
+  `z` and a positive Faraday constant `F` (C·mol⁻¹). Apparent amounts are signed.
+  Inferring an electron number requires a positive independently known amount.
+- **Efficiency**: The ratio of analyte charge to positive total charge is a
+  fraction in the unit interval when the analyte charge lies between zero and
+  the total. Opposing currents can produce ratios outside this interval.
+- **Model choices**: The kinetic model couples `FirstOrderRateLaws.IsSolution`
+  (`n′ = -k n`) to the analyte current `I = -z F n′`. The separate reaction
+  extent formula uses `FaradayLaws.ModelAssumptions`. The bias identity assumes
+  integrable currents, analyte charge `z F n` and arbitrary signed background charge.
+- **Validity window**: The current formula and finite-time balance are identities
+  for any real rate coefficient `k` (s⁻¹) and oriented interval. Physical elapsed
+  times are nonnegative. The exhaustive limits assume positive `z`, `F`, `n 0` and `k`.
+- **Failure modes**: Residual analyte reduces the ideal charge by `z F n(T)`.
+  A zero rate leaves the initial amount unchanged. A positive net background
+  charge increases the apparent amount by that charge divided by `z F`.
 -/
 
 namespace FormalChem.AnalyticalChemistry.CoulometricAnalysis
@@ -41,21 +42,22 @@ noncomputable section
 open Filter MeasureTheory
 open scoped Topology
 
-/-- Charge passed from the start of electrolysis to time T. -/
+/-- Signed charge obtained by integrating current over the oriented interval from zero to `T`. -/
 def charge (current : ℝ → ℝ) (T : ℝ) : ℝ := ∫ t in 0..T, current t
 
-/-- Charge in coulombs for n moles undergoing a z-electron reaction. -/
+/-- Net charge in coulombs for a signed reaction extent of `n` moles. -/
 def faradayCharge (z : ℕ) (F n : ℝ) : ℝ := (z : ℝ) * F * n
 
-/-- Amount inferred by attributing all measured charge to the analyte. -/
+/-- Signed amount inferred from the measured charge for positive `z` and `F`. -/
 def apparentAmount (z : ℕ) (F Q : ℝ) : ℝ := Q / ((z : ℝ) * F)
 
-/-- Electron number inferred when the amount is independently known. -/
+/-- Electron number inferred for a positive Faraday constant and known positive amount. -/
 def apparentElectronNumber (F n Q : ℝ) : ℝ := Q / (F * n)
 
-/-- Fraction of the total charge consumed by the analyte. -/
+/-- Ratio of signed analyte charge to positive total charge. -/
 def currentEfficiency (analyteCharge totalCharge : ℝ) : ℝ := analyteCharge / totalCharge
 
+/-- Exponential current profile with signed initial current and rate coefficient `rate`. -/
 def potentiostaticCurrent (initial rate t : ℝ) : ℝ := initial * Real.exp (-rate * t)
 
 variable {z : ℕ} {F n Q I T initial rate : ℝ}
@@ -68,7 +70,9 @@ theorem faraday_amount_iff (hz : 0 < z) (hF : 0 < F) :
 theorem charge_constant (I T : ℝ) : charge (fun _ => I) T = I * T := by
   simp [charge, mul_comm]
 
-theorem constantCurrent_completion_iff (hI : 0 < I) :
+/-- At positive constant current the charge required for a positive amount is reached
+exactly at the theoretical completion time. -/
+theorem constantCurrent_completion_iff (_hz : 0 < z) (_hF : 0 < F) (_hn : 0 < n) (hI : 0 < I) :
     charge (fun _ => I) T = faradayCharge z F n ↔ T = faradayCharge z F n / I := by
   rw [charge_constant, eq_div_iff hI.ne', mul_comm I]
 
@@ -97,11 +101,16 @@ theorem potentiostatic_charge_limit (initial : ℝ) (hp : 0 < rate) :
   simpa using (tendsto_const_nhds (x := initial / rate)).mul
     ((tendsto_const_nhds (x := (1 : ℝ))).sub decay)
 
-theorem potentiostatic_amount_limit (z : ℕ) (F initial : ℝ) (hp : 0 < rate) :
+/-- For positive `z`, `F` and decay rate, the apparent amount tends to the limiting
+charge `initial / rate` divided by `z F`. -/
+theorem potentiostatic_amount_limit (z : ℕ) (F initial : ℝ)
+    (hz : 0 < z) (hF : 0 < F) (hp : 0 < rate) :
     Tendsto (fun t => apparentAmount z F (charge (potentiostaticCurrent initial rate) t))
       atTop (𝓝 ((initial / rate) / ((z : ℝ) * F))) :=
-  (potentiostatic_charge_limit initial hp).div_const _
+  (potentiostatic_charge_limit initial hp).div
+    (tendsto_const_nhds (x := (z : ℝ) * F)) (by positivity)
 
+/-- The first-order balance gives an exponential current profile for every real time. -/
 theorem potentiostaticCurrent_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : ℝ}
     (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
     (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) (t : ℝ) :
@@ -110,6 +119,7 @@ theorem potentiostaticCurrent_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k 
     potentiostaticCurrent]
   ring
 
+/-- The signed charge equals `z F` times the net decrease in amount from zero to `T`. -/
 theorem finiteTime_charge_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k T : ℝ}
     (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
     (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) :
@@ -122,7 +132,9 @@ theorem finiteTime_charge_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k T : 
     intervalIntegral.integral_deriv_eq_sub (fun t _ => (hode t).differentiableAt)
       (hd.intervalIntegrable 0 T), neg_sub, faradayCharge]
 
+/-- At positive rate the accumulated charge tends to the charge for the initial amount. -/
 theorem exhaustive_charge_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : ℝ}
+    (_hz : 0 < z) (_hF : 0 < F) (_hn : 0 < n 0)
     (hk : 0 < k) (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
     (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) :
     Tendsto (charge I) atTop (𝓝 (faradayCharge z F (n 0))) := by
@@ -132,12 +144,13 @@ theorem exhaustive_charge_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : �
   simpa only [faradayCharge, sub_zero] using
     ((tendsto_const_nhds (x := n 0)).sub decay).const_mul ((z : ℝ) * F)
 
+/-- The apparent amount tends to the positive initial amount under first-order depletion. -/
 theorem exhaustive_amount_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : ℝ}
-    (hz : 0 < z) (hF : 0 < F) (hk : 0 < k)
+    (hz : 0 < z) (hF : 0 < F) (hn : 0 < n 0) (hk : 0 < k)
     (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
     (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) :
     Tendsto (fun T => apparentAmount z F (charge I T)) atTop (𝓝 (n 0)) := by
-  have h := (exhaustive_charge_of_depletion_ode hk hode I hcur).div_const ((z : ℝ) * F)
+  have h := (exhaustive_charge_of_depletion_ode hz hF hn hk hode I hcur).div_const ((z : ℝ) * F)
   rwa [show faradayCharge z F (n 0) / ((z : ℝ) * F) = n 0 from
     (faraday_amount_iff hz hF).2 rfl] at h
 
@@ -162,24 +175,32 @@ theorem absolute_amount_iff_unitEfficiency (hz : 0 < z) (hF : 0 < F) (hQ : 0 < Q
     apparentAmount z F Q = n ↔ currentEfficiency (faradayCharge z F n) Q = 1 := by
   rw [faraday_amount_iff hz hF, currentEfficiency_eq_one_iff hQ, eq_comm]
 
-theorem apparentElectronNumber_eq_div_efficiency (hz : 0 < z) (hF : 0 < F) (hn : 0 < n) :
+/-- With positive total and analyte charges, the apparent electron number is
+the stoichiometric electron count divided by the current efficiency. -/
+theorem apparentElectronNumber_eq_div_efficiency (hz : 0 < z) (hF : 0 < F) (hn : 0 < n)
+    (hQ : 0 < Q) :
     apparentElectronNumber F n Q = (z : ℝ) / currentEfficiency (faradayCharge z F n) Q := by
   unfold apparentElectronNumber currentEfficiency faradayCharge
-  rw [div_div_eq_mul_div]
-  field_simp [(Nat.cast_pos.mpr hz : 0 < (z : ℝ)).ne', hF.ne', hn.ne']
+  have he : 0 < (z : ℝ) * F * n / Q := div_pos (by positivity) hQ
+  rw [eq_div_iff he.ne']
+  field_simp
 
-theorem apparentElectronNumber_gt_of_efficiency_lt_one (hF : 0 < F) (hn : 0 < n)
+/-- Efficiency below unity leads to an overestimate of the positive electron count. -/
+theorem apparentElectronNumber_gt_of_efficiency_lt_one (hz : 0 < z) (hF : 0 < F) (hn : 0 < n)
     (hQ : 0 < Q) (he : currentEfficiency (faradayCharge z F n) Q < 1) :
     (z : ℝ) < apparentElectronNumber F n Q := by
-  have h := (div_lt_one hQ).mp he
-  apply (lt_div_iff₀ (mul_pos hF hn)).2
-  simpa [faradayCharge, mul_assoc] using h
+  rw [apparentElectronNumber_eq_div_efficiency hz hF hn hQ]
+  have hpos : 0 < currentEfficiency (faradayCharge z F n) Q :=
+    div_pos (by unfold faradayCharge; positivity) hQ
+  simpa using div_lt_div_of_pos_left (Nat.cast_pos.mpr hz : 0 < (z : ℝ)) hpos he
 
-theorem apparentAmount_gt_of_efficiency_lt_one (hz : 0 < z) (hF : 0 < F)
+/-- Efficiency below unity leads to an overestimate of the positive analyte amount. -/
+theorem apparentAmount_gt_of_efficiency_lt_one (hz : 0 < z) (hF : 0 < F) (hn : 0 < n)
     (hQ : 0 < Q) (he : currentEfficiency (faradayCharge z F n) Q < 1) :
     n < apparentAmount z F Q := by
   apply (lt_div_iff₀ (show 0 < (z : ℝ) * F by positivity)).2
-  simpa [faradayCharge, mul_comm n] using (div_lt_one hQ).mp he
+  have h := apparentElectronNumber_gt_of_efficiency_lt_one hz hF hn hQ he
+  simpa [mul_assoc, mul_comm n] using (lt_div_iff₀ (mul_pos hF hn)).mp h
 
 theorem amount_bias_eq_background (hz : 0 < z) (hF : 0 < F)
     (ha : IntervalIntegrable analyte volume 0 T) (hb : IntervalIntegrable background volume 0 T)

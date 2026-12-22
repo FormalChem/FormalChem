@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-16 proved entries; 340 kernel-verified theorems in the `Thermodynamics` namespace.
+16 proved entries; 356 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
@@ -22,7 +22,7 @@
 | `M5-W27-LeChatelierBraun` | `FormalChem/Thermodynamics/LeChatelierBraun.lean` | 20 | 0 | Le Chatelier-Braun response of stable equilibria |
 | `M5-W29-ThirdLawNernst` | `FormalChem/Thermodynamics/ThirdLawNernst.lean` | 19 | 0 | Nernst heat theorem, third law and unattainability of absolute zero |
 | `M5-W31-OsmoticVirial` | `FormalChem/Thermodynamics/OsmoticVirial.lean` | 16 | 0 | Osmotic virial expansion and the McMillan-Mayer second coefficient |
-| `M5-W31-OnsagerReciprocity` | `FormalChem/Thermodynamics/OnsagerReciprocity.lean` | 18 | 0 | Onsager reciprocal relations from microscopic reversibility |
+| `M5-W31-OnsagerReciprocity` | `FormalChem/Thermodynamics/OnsagerReciprocity.lean` | 34 | 0 | Onsager reciprocal relations from microscopic reversibility |
 | `M5-W31-MaximumWork` | `FormalChem/Thermodynamics/MaximumWork.lean` | 21 | 0 | Maximum work theorem, availability and exergy |
 | `M5-W34-DeDonderAffinity` | `FormalChem/Thermodynamics/DeDonderAffinity.lean` | 16 | 0 | De Donder affinity and entropy production of chemical reactions |
 <!-- generated:domain-table:Thermodynamics:end -->

@@ -18,6 +18,13 @@ is one interior inflection, with negative curvature on its left.
 Unit coverage occurs at x = 1/(1+sqrt(C)), where the normalized BET
 ordinate is 1/sqrt(C). The ordinate equals one inside the interval
 exactly when C = 1, in which case it equals one throughout the interval.
+
+The pressure window and the layer balance impose distinct restrictions.
+At x = 1 the coverage formula is singular. At x = 3/2 and C = 4 its
+rational continuation gives negative coverage even though the normalized
+ordinate still lies on the BET line. Within the window, capping adsorption
+at one layer while retaining the first ratio 4*x gives noncollinear BET
+ordinates at x = 1/4, 1/2 and 3/4.
 -/
 
 namespace FormalChem.SurfaceAndCatalysis.BETIsotherm
@@ -338,6 +345,23 @@ theorem betOrdinate_affine_twoLayer_counterexample :
       betOrdinate (1 / 2) (1 * twoLayerCoverage 4 (1 / 2)) ≠
         1 / (1 * 4) + ((4 - 1) / (1 * 4)) * (1 / 2) := by
   norm_num [twoLayerCoverage, betOrdinate]
+
+/-- Above saturation, agreement with the BET line can coexist with negative coverage. -/
+theorem coverage_supersaturation_counterexample :
+    coverage 4 (3 / 2) = -(24 / 11) ∧
+      betOrdinate (3 / 2) (coverage 4 (3 / 2)) = 1 / 4 + (3 / 4) * (3 / 2) := by
+  norm_num [coverage, betOrdinate]
+
+/-- With subsequent occupancy ratios set to zero, no affine function fits even
+these three interior pressures at unit capacity and C = 4. -/
+theorem betOrdinate_monolayer_counterexample :
+    ¬ ∃ b s : ℝ,
+      betOrdinate (1 / 4) (meanLayers (4 * (1 / 4)) 0) = b + s * (1 / 4) ∧
+      betOrdinate (1 / 2) (meanLayers (4 * (1 / 2)) 0) = b + s * (1 / 2) ∧
+      betOrdinate (3 / 4) (meanLayers (4 * (3 / 4)) 0) = b + s * (3 / 4) := by
+  rintro ⟨b, s, h₁, h₂, h₃⟩
+  norm_num [betOrdinate, meanLayers] at h₁ h₂ h₃
+  linarith
 
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     HasSum (fun n : ℕ => (n + 1 : ℝ) * M.occupied n) (coverage M.c M.x) ∧
