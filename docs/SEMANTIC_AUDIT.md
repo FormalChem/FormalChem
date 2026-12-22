@@ -6,8 +6,8 @@
 **Generated coverage** — active `proved` entries in [`formalization.yaml`](../formalization.yaml) compared with the latest `catalog_entry` records in this registry:
 
 - Active `proved` entries audited: **362 / 362** (100.0%)
-- Latest active audit records: **362** (`verified_faithful`: **141**, `verified_with_caveats`: **221**, `needs_revision`: **0**)
-- Audited declarations: **7,391 / 7,459** (99.1%)
+- Latest active audit records: **362** (`verified_faithful`: **140**, `verified_with_caveats`: **222**, `needs_revision`: **0**)
+- Audited declarations: **7,459 / 7,459** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 
@@ -20052,6 +20052,465 @@ watched_files:
 - Chemlib/Thermodynamics/MaxwellRelations.lean
 - Chemlib/Thermodynamics/OpenThermodynamics.lean
 - FormalChem/Composition/MultiPointFalsification.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M3-HohenbergKohnAndHuckel-v3`
+
+```yaml
+record_id: SA-M3-HohenbergKohnAndHuckel-v3
+entry_id: M3-HohenbergKohnAndHuckel
+audit_kind: catalog_entry
+module: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+audited_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 2 RCLike complex Hermitian Hohenberg-Kohn generalization (TASK-30 / #132)'
+derived_status: fresh
+supersedes: SA-M3-HohenbergKohnAndHuckel-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Finite lattice with real or complex (RCLike) unit-norm amplitudes, a Hermitian kinetic matrix, and a real diagonal external potential; density theorems assume a variational ground state rather than proving existence, and Levy-Lieb assumes representable unit-mass densities.
+- Equal ground densities yield a common ground eigenstate even under degeneracy; recovering the potential up to an additive constant requires a shared full-support eigenstate, fixing the state up to global phase requires a simple ground eigenvalue, and fixing both requires a reference site with equal potential and amplitude.
+- For two sites with conjugate complex hopping, the ground density depends on hopping only through its modulus and is strictly decreasing in the site energy difference for nonzero hopping; the Huckel cosine/sine mode families establish eigenactions without degeneracy multiplicity or full spectral completeness.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+audited_declarations:
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelCoeff_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_pairing
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_cos_sum_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_trace
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hamiltonian_isHermitian
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.energy_split
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_shared
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_potential
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_normalized
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_second
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_counterexample
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteKinetic_isHermitian
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_strictAnti
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_density_injective
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_ground_density
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_eq_of_ground
+audited_declarations_count: 32
+watched_files:
+- FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M3-QSSA-v2`
+
+```yaml
+record_id: SA-M3-QSSA-v2
+entry_id: M3-QSSA
+audit_kind: catalog_entry
+module: FormalChem/Biochemistry/QSSA.lean
+audited_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 2 explicit Gronwall trajectory error bounds (TASK-31 / #133)'
+derived_status: fresh
+supersedes: SA-M3-QSSA-v1
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Mass-action enzyme kinetics with a single substrate and no inhibition, cooperativity, or product activation; substrate-floor, global, and Segel-Slemrod bounds require their stated floor and parameter hypotheses.
+- Full-versus-reduced trajectory error bounds hold on a finite interval [0, T] for a nonnegative full trajectory and an independently supplied reduced trajectory satisfying IsReducedQSSATrajectory with nonnegative initial substrate; existence of the reduced trajectory is assumed rather than constructed, and error constants depend on initial substrate and complex values.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+audited_declarations:
+- FormalChem.Biochemistry.QSSA.MMParams.K_M_pos
+- FormalChem.Biochemistry.QSSA.epsSS_eq_eta_div
+- FormalChem.Biochemistry.QSSA.tC_div_tS_eq
+- FormalChem.Biochemistry.QSSA.tC_div_tS_le_epsSS
+- FormalChem.Biochemistry.QSSA.enzyme_conservation
+- FormalChem.Biochemistry.QSSA.substrate_plus_complex_antitone
+- FormalChem.Biochemistry.QSSA.substrate_plus_complex_le_initial
+- FormalChem.Biochemistry.QSSA.invariant_box_bounds
+- FormalChem.Biochemistry.QSSA.cQSS_nonneg
+- FormalChem.Biochemistry.QSSA.cQSS_lt_e0
+- FormalChem.Biochemistry.QSSA.cQSS_strictMonoOn
+- FormalChem.Biochemistry.QSSA.hasDerivAt_cQSS
+- FormalChem.Biochemistry.QSSA.cQSS_deriv_le
+- FormalChem.Biochemistry.QSSA.cQSS_nullcline
+- FormalChem.Biochemistry.QSSA.relaxation_rate_le_mu
+- FormalChem.Biochemistry.QSSA.drift_nonneg
+- FormalChem.Biochemistry.QSSA.hasDerivWithinAt_qssaResidual
+- FormalChem.Biochemistry.QSSA.exp_decay_of_deriv_le_neg_mul
+- FormalChem.Biochemistry.QSSA.driftBound_eq
+- FormalChem.Biochemistry.QSSA.drift_domination
+- FormalChem.Biochemistry.QSSA.qssa_error_bound_of_substrate_floor
+- FormalChem.Biochemistry.QSSA.qssa_error_bound_global
+- FormalChem.Biochemistry.QSSA.qssa_error_bound_segel_slemrod
+- FormalChem.Biochemistry.QSSA.segel_slemrod_drift_term_le
+- FormalChem.Biochemistry.QSSA.IsReducedQSSATrajectory.substrate_nonneg
+- FormalChem.Biochemistry.QSSA.cQSS_lipschitz
+- FormalChem.Biochemistry.QSSA.reduced_substrate_lipschitz
+- FormalChem.Biochemistry.QSSA.hasDerivWithinAt_substrate_with_residual
+- FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_of_substrate_floor
+- FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_global
+- FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_segel_slemrod
+audited_declarations_count: 31
+watched_files:
+- FormalChem/Biochemistry/QSSA.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W12-GeometryOptimization-v3`
+
+```yaml
+record_id: SA-M4-W12-GeometryOptimization-v3
+entry_id: M4-W12-GeometryOptimization
+audit_kind: catalog_entry
+module: FormalChem/ComputationalChemistry/GeometryOptimization.lean
+audited_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 2 general Morse-index k characterization (TASK-33 / #135)'
+derived_status: fresh
+supersedes: SA-M4-W12-GeometryOptimization-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Eigen-coordinate Hessian and arbitrary Morse-index k criteria assume the quadratic form is already diagonal in a given orthonormal eigenbasis with nonzero eigenvalues at a stationary point; the local-minimum subspace characterization additionally assumes the energy is differentiable near zero with derivative differentiable and vanishing at zero.
+- The positive-definite-subspace and local-minimum-subspace criteria give the same least codimension (the Morse index) without necessarily agreeing on every individual subspace; the nonstationary-limit construction enforces symmetric positive-definite secant matrices and Wolfe steps rather than consecutive BFGS update recursion, and no global BFGS convergence theorem is asserted.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+audited_declarations:
+- FormalChem.ComputationalChemistry.GeometryOptimization.curvature_nonnegative_on_minimum
+- FormalChem.ComputationalChemistry.GeometryOptimization.minimum_iff_positive_definite_hessian
+- FormalChem.ComputationalChemistry.GeometryOptimization.minimum_iff_positive_eigenvalues
+- FormalChem.ComputationalChemistry.GeometryOptimization.index_one_iff_unique_negative
+- FormalChem.ComputationalChemistry.GeometryOptimization.index_one_has_higher_and_lower
+- FormalChem.ComputationalChemistry.GeometryOptimization.quartic_degenerate_minimum
+- FormalChem.ComputationalChemistry.GeometryOptimization.bfgs_secant
+- FormalChem.ComputationalChemistry.GeometryOptimization.bfgs_symmetric
+- FormalChem.ComputationalChemistry.GeometryOptimization.bfgs_positive_definite
+- FormalChem.ComputationalChemistry.GeometryOptimization.wolfe_positive_curvature
+- FormalChem.ComputationalChemistry.GeometryOptimization.wolfe_gradient_tends_to_zero
+- FormalChem.ComputationalChemistry.GeometryOptimization.cluster_point_stationary
+- FormalChem.ComputationalChemistry.GeometryOptimization.full_newton_quadratic_bound
+- FormalChem.ComputationalChemistry.GeometryOptimization.wolfe_secant_nonstationary_limit
+- FormalChem.ComputationalChemistry.GeometryOptimization.damped_newton_wolfe_not_quadratic
+- FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_descent
+- FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_ascent
+- FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_positive_definite_subspace
+- FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_local_minimum
+- FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_has_higher_and_lower
+audited_declarations_count: 20
+watched_files:
+- FormalChem/ComputationalChemistry/GeometryOptimization.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M4-W17-BlochTheorem-v4`
+
+```yaml
+record_id: SA-M4-W17-BlochTheorem-v4
+entry_id: M4-W17-BlochTheorem
+audit_kind: catalog_entry
+module: FormalChem/MaterialsAndSolidState/BlochTheorem.lean
+audited_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 2 d-dimensional Bravais torus and Wigner-Seitz Brillouin-zone reduction (TASK-34 / #136)'
+derived_status: fresh
+supersedes: SA-M4-W17-BlochTheorem-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Finite d-dimensional Bravais torus with per-direction Born-von Karman periods n_i and momenta in the product of ZMod n_i (reciprocal period 2*pi per coordinate); the half-open cell (-pi, pi]^d gives unique representatives, while the geometric first Brillouin zone is a closed Wigner-Seitz cell whose boundary can admit multiple minimizers.
+- Spectral fiber reduction applies to any linear operator commuting with all lattice translations over a finite-dimensional intracell space; the scalar cosine band is realized only for one orbital per cell with real nearest-neighbour hopping.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_group
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_unitary
+- FormalChem.MaterialsAndSolidState.BlochTheorem.phase_character
+- FormalChem.MaterialsAndSolidState.BlochTheorem.quantized_phase
+- FormalChem.MaterialsAndSolidState.BlochTheorem.bloch_decomposition
+- FormalChem.MaterialsAndSolidState.BlochTheorem.periodic_hamiltonian_commutes
+- FormalChem.MaterialsAndSolidState.BlochTheorem.hamiltonian_bloch_fiber
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_eigencharacter
+- FormalChem.MaterialsAndSolidState.BlochTheorem.spectrum_eq_union
+- FormalChem.MaterialsAndSolidState.BlochTheorem.reciprocal_equivalence
+- FormalChem.MaterialsAndSolidState.BlochTheorem.first_brillouin_reduction
+- FormalChem.MaterialsAndSolidState.BlochTheorem.tight_binding_dispersion
+- FormalChem.MaterialsAndSolidState.BlochTheorem.band_reciprocal_period
+- FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy
+- FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
+- FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_group
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_unitary
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_character
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_single
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_injective
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.quantized_phase
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.shift_lift
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.mem_blochSpace
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_eq_range
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.bloch_decomposition
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_orthogonal
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fourier_apply
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.synthesis
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_directSum
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.hamiltonian_bloch_fiber
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fourier_action
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_eigencharacter
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_eq_union
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.reciprocal_equivalence
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.first_brillouin_reduction
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.wigner_seitz_reduction
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_reciprocal_cell
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_first_brillouin
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.shift_one
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_one
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochLift_one
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.periodic_one
+- FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fiber_one
+audited_declarations_count: 44
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/MaterialsAndSolidState/BandTheory.lean
+- FormalChem/MaterialsAndSolidState/BlochTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W20-EnzymeInhibition-v2`
+
+```yaml
+record_id: SA-M5-W20-EnzymeInhibition-v2
+entry_id: M5-W20-EnzymeInhibition
+audit_kind: catalog_entry
+module: FormalChem/Kinetics/EnzymeInhibition.lean
+audited_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+verdict: verified_faithful
+scope: independent dual-blind semantic re-audit after upstream QSSA Gronwall trajectory extension (downstream dependency refresh)
+derived_status: fresh
+supersedes: SA-M5-W20-EnzymeInhibition-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+audited_declarations:
+- FormalChem.Kinetics.EnzymeInhibition.single_turnover_flux
+- FormalChem.Kinetics.EnzymeInhibition.mixed_mass_action_iff
+- FormalChem.Kinetics.EnzymeInhibition.active_complex_eq
+- FormalChem.Kinetics.EnzymeInhibition.populations_equilibrium
+- FormalChem.Kinetics.EnzymeInhibition.rate_eq
+- FormalChem.Kinetics.EnzymeInhibition.mixed_rate
+- FormalChem.Kinetics.EnzymeInhibition.competitive_conservation
+- FormalChem.Kinetics.EnzymeInhibition.competitive_rate
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_rate
+- FormalChem.Kinetics.EnzymeInhibition.uncompetitive_rate
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_half_saturation_iff
+- FormalChem.Kinetics.EnzymeInhibition.competitive_saturation
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_saturation
+- FormalChem.Kinetics.EnzymeInhibition.competitive_strictAntiOn
+- FormalChem.Kinetics.EnzymeInhibition.competitive_lineweaver_burk
+- FormalChem.Kinetics.EnzymeInhibition.competitive_slope_and_intercept
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_lineweaver_burk
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_x_intercept
+- FormalChem.Kinetics.EnzymeInhibition.ic50_spec
+- FormalChem.Kinetics.EnzymeInhibition.mixed_ic50
+- FormalChem.Kinetics.EnzymeInhibition.competitive_ic50
+- FormalChem.Kinetics.EnzymeInhibition.competitive_ic50_gt_ki
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_ic50
+audited_declarations_count: 23
+watched_files:
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/Biochemistry/QSSA.lean
+- FormalChem/Kinetics/EnzymeInhibition.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W28-EnzymeInhibitionKinetics-v2`
+
+```yaml
+record_id: SA-M5-W28-EnzymeInhibitionKinetics-v2
+entry_id: M5-W28-EnzymeInhibitionKinetics
+audit_kind: catalog_entry
+module: FormalChem/Biochemistry/EnzymeInhibitionKinetics.lean
+audited_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+verdict: verified_with_caveats
+scope: independent dual-blind semantic re-audit after upstream QSSA Gronwall trajectory extension (downstream dependency refresh)
+derived_status: fresh
+supersedes: SA-M5-W28-EnzymeInhibitionKinetics-v1
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+caveats:
+- Inhibitor binding is at rapid equilibrium with association constants independent of the substrate dissociation constant.
+- The scheme resolves E, ES, EI, and ESI only; tighter or partial inhibition mechanisms are not represented.
+- The plotted abscissae are intersections of affine extrapolations rather than measured velocities at physical concentrations.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+audited_declarations:
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.velocity_of_species_balance
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.mixedVelocity_eq_rate
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.mixed_apparent_parameters
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_parameters
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.competitive_reduction
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.noncompetitive_reduction
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_reduction
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.mixedVelocity_continuousAt
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.competitive_limit
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_limit
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_lineweaver_burk
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_intercept_strictMono
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.plot_coordinates
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.plot_affine_forms
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.dixon_parallel_iff
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.cornishBowden_parallel_iff
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.dixon_intersection
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.cornishBowden_intersection
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.dixon_ordinate_signs
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.observed_abscissae
+- FormalChem.Biochemistry.EnzymeInhibitionKinetics.classification_and_recovery
+audited_declarations_count: 21
+watched_files:
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/Biochemistry/EnzymeInhibitionKinetics.lean
+- FormalChem/Biochemistry/QSSA.lean
+- FormalChem/Kinetics/EnzymeInhibition.lean
+- lake-manifest.json
+- lean-toolchain
+```
+
+### `SA-M5-W38-ExperimentalFalsification-v2`
+
+```yaml
+record_id: SA-M5-W38-ExperimentalFalsification-v2
+entry_id: M5-W38-ExperimentalFalsification
+audit_kind: catalog_entry
+module: FormalChem/Composition/ExperimentalFalsification.lean
+audited_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+verdict: verified_with_caveats
+scope: 'independent dual-blind semantic re-audit after Wave 2 five-law experimental falsification instantiations (TASK-16..20 / #117-#121)'
+derived_status: fresh
+supersedes: SA-M5-W38-ExperimentalFalsification-v1
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_faithful
+caveats:
+- Each forward-envelope and falsification statement is conditional on the specified model law, parameter interval, and absolute measurement tolerance; falsification rules out that model on that interval rather than the underlying physical phenomenon.
+- Law-specific restrictions include constant enthalpy and entropy for van 't Hoff adsorption, ideal vapour coexistence with positive molar enthalpy jump across the interval for Clausius-Clapeyron, uninhibited QSSA rate for Michaelis-Menten, the Debye-Huckel limiting law within a caller-supplied dilute cutoff Imax, and relative pressures in (0, 1) with c > 0 for BET.
+- The five law-specific sections instantiate forward envelopes and falsification directions; realizability of observations inside the enlarged envelope is supplied by the generic window API under continuity of the response on the interval.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 25ad47ce5dab40480a641d9e5802e2d06fb25a95
+audited_declarations:
+- FormalChem.Composition.ExperimentalFalsification.forward_envelope_of_bounds
+- FormalChem.Composition.ExperimentalFalsification.falsification_of_outside_bounds
+- FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.forward
+- FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.falsification
+- FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.forward
+- FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.falsification
+- FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.realizable_of_continuous
+- FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.realizable_of_continuous
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_energy_forward
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_energy_falsification
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_temp_forward
+- FormalChem.Composition.ExperimentalFalsification.arrhenius_temp_falsification
+- FormalChem.Composition.ExperimentalFalsification.nernst_forward
+- FormalChem.Composition.ExperimentalFalsification.nernst_falsification
+- FormalChem.Composition.ExperimentalFalsification.langmuir_forward
+- FormalChem.Composition.ExperimentalFalsification.langmuir_falsification
+- FormalChem.Composition.ExperimentalFalsification.henryActivityWindow_assumptions_on_Icc
+- FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_forward
+- FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_falsification
+- FormalChem.Composition.ExperimentalFalsification.langmuir_window_witness
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_forward
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_falsification
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_forward
+- FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_falsification
+- FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_forward
+- FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_falsification
+- FormalChem.Composition.ExperimentalFalsification.michaelisMenten_forward
+- FormalChem.Composition.ExperimentalFalsification.michaelisMenten_falsification
+- FormalChem.Composition.ExperimentalFalsification.debyeHuckel_forward
+- FormalChem.Composition.ExperimentalFalsification.debyeHuckel_falsification
+- FormalChem.Composition.ExperimentalFalsification.bet_forward
+- FormalChem.Composition.ExperimentalFalsification.bet_falsification
+audited_declarations_count: 32
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClapeyronEquation.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/GibbsPhaseRule.lean
+- Chemlib/Thermodynamics/LegendreStability.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseCoexistence.lean
+- FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean
+- FormalChem/Biochemistry/QSSA.lean
+- FormalChem/Composition/ExperimentalFalsification.lean
+- FormalChem/Kinetics/EnzymeInhibition.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+- FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
 - lake-manifest.json
 - lean-toolchain
 ```

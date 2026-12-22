@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/GETTING_STARTED_TASKS.md`](../GETTING_STARTED_TASKS.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **362 个已证 `core_library` 条目**（**7,391** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **362** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间））。全部 **362 / 362（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**141** 条 `verified_faithful`、**221** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
+FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **362 个已证 `core_library` 条目**（**7,459** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **362** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间））。全部 **362 / 362（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**140** 条 `verified_faithful`、**222** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
 
 机器可读任务板 [`roadmap/open_tasks.yaml`](../../roadmap/open_tasks.yaml) 现列出 **35 条 1–2 天任务**（`TASK-01` … `TASK-35`，对应 GitHub Issue `#102`–`#126` 与 `#128`–`#137`）；其中 `TASK-15`（issue `#116`，BET 饱和边界反例）已在 PR #155 完成并关闭。
 
@@ -41,7 +41,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 ### 待审目标
 
-- **全核心库语义审计覆盖（362 / 362 = 100.0% 条目；7,391 / 7,391 = 100.0% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中本核心仓全部 **362 / 362（100.0%）** 条 `proved` 条目均持有当前有效的独立双模型盲审通过记录：**141** 条 `verified_faithful`、**221** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`。自 PR #159 起，活动台账压缩为 `SA-BASELINE-COMPACT-v1` 下的 362 条当前记录（锚定提交 `588c7f89`）；完整的 `v0.5.0`–`v0.19.0` 历史——174 条非目录的拆分前/迁出遗留记录（含迁入 `chemlib` 与 `FormalChem-Research` 的条目）另加迁出的 `SA-INFRA-Premises` 记录、629 个被取代版本与 15 个历史迁移块——归档于该提交（`git show 588c7f89:docs/SEMANTIC_AUDIT.md`）。
+- **全核心库语义审计覆盖（362 / 362 = 100.0% 条目；7,459 / 7,459 = 100.0% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中本核心仓全部 **362 / 362（100.0%）** 条 `proved` 条目均持有当前有效的独立双模型盲审通过记录：**140** 条 `verified_faithful`、**222** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`。自 PR #159 起，活动台账压缩为 `SA-BASELINE-COMPACT-v1` 下的 362 条当前记录（锚定提交 `588c7f89`）；完整的 `v0.5.0`–`v0.19.0` 历史——174 条非目录的拆分前/迁出遗留记录（含迁入 `chemlib` 与 `FormalChem-Research` 的条目）另加迁出的 `SA-INFRA-Premises` 记录、629 个被取代版本与 15 个历史迁移块——归档于该提交（`git show 588c7f89:docs/SEMANTIC_AUDIT.md`）。
 - **下一阶段开放审计目标（0 项 `needs_revision`、0 条待审）。** 后续语义审计 PR 可优先聚焦：
   1. 查看 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) —— 当前待修订队列为 **0**；若后续出现新项，按同样流程解决并追加双盲复审记录；
   2. 面向 [`domains/README.md`](domains/README.md) 中 `FormalChem/` 的 **221 条 `verified_with_caveats` 核心条目**补强假设边界、文档或证明并复审升级至 `verified_faithful`；
