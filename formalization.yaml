@@ -251,6 +251,13 @@ entries:
     - FormalChem.Biochemistry.QSSA.qssa_error_bound_global
     - FormalChem.Biochemistry.QSSA.qssa_error_bound_segel_slemrod
     - FormalChem.Biochemistry.QSSA.segel_slemrod_drift_term_le
+    - FormalChem.Biochemistry.QSSA.IsReducedQSSATrajectory.substrate_nonneg
+    - FormalChem.Biochemistry.QSSA.cQSS_lipschitz
+    - FormalChem.Biochemistry.QSSA.reduced_substrate_lipschitz
+    - FormalChem.Biochemistry.QSSA.hasDerivWithinAt_substrate_with_residual
+    - FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_of_substrate_floor
+    - FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_global
+    - FormalChem.Biochemistry.QSSA.qssa_trajectory_error_bound_segel_slemrod
 - id: M3-Separations
   title: Distillation, absorption and material efficiency
   domain: ChemicalEngineering
@@ -485,6 +492,22 @@ entries:
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hamiltonian_isHermitian
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.energy_split
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_shared
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_const
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_potential
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_normalized
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_second
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_counterexample
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_degenerate
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteKinetic_isHermitian
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_strictAnti
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_density_injective
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_degenerate
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_ground_density
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_eq_of_ground
 - id: M3-Crystallography
   title: Reciprocal lattice biorthogonality, Laue condition and Bragg diffraction
   domain: MaterialsAndSolidState
@@ -3068,6 +3091,11 @@ entries:
     - FormalChem.ComputationalChemistry.GeometryOptimization.full_newton_quadratic_bound
     - FormalChem.ComputationalChemistry.GeometryOptimization.wolfe_secant_nonstationary_limit
     - FormalChem.ComputationalChemistry.GeometryOptimization.damped_newton_wolfe_not_quadratic
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_descent
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_ascent
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_positive_definite_subspace
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_local_minimum
+    - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_has_higher_and_lower
 - id: M4-W12-NormalModesThermochemistry
   title: Normal modes, zero-point energy and harmonic thermochemistry
   domain: ComputationalChemistry
@@ -4762,6 +4790,34 @@ entries:
     - FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy
     - FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
     - FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_group
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_unitary
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_character
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_single
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_injective
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.quantized_phase
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.shift_lift
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.mem_blochSpace
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_eq_range
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.bloch_decomposition
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_orthogonal
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fourier_apply
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.synthesis
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochSpace_directSum
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.hamiltonian_bloch_fiber
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fourier_action
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_eigencharacter
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_eq_union
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.reciprocal_equivalence
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.first_brillouin_reduction
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.wigner_seitz_reduction
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_reciprocal_cell
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.spectrum_first_brillouin
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.shift_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.blochLift_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.periodic_one
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.fiber_one
 - id: M4-W17-FrontierOrbitalPerturbation
   title: 'Frontier-orbital perturbation theory: gap, charge and electron-transfer control'
   domain: OrganicAndInorganic
@@ -11821,6 +11877,18 @@ entries:
     - FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_forward
     - FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_falsification
     - FormalChem.Composition.ExperimentalFalsification.langmuir_window_witness
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_forward
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_nonneg_falsification
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_forward
+    - FormalChem.Composition.ExperimentalFalsification.vanTHoff_exothermic_falsification
+    - FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_forward
+    - FormalChem.Composition.ExperimentalFalsification.clausiusClapeyron_falsification
+    - FormalChem.Composition.ExperimentalFalsification.michaelisMenten_forward
+    - FormalChem.Composition.ExperimentalFalsification.michaelisMenten_falsification
+    - FormalChem.Composition.ExperimentalFalsification.debyeHuckel_forward
+    - FormalChem.Composition.ExperimentalFalsification.debyeHuckel_falsification
+    - FormalChem.Composition.ExperimentalFalsification.bet_forward
+    - FormalChem.Composition.ExperimentalFalsification.bet_falsification
 - id: M5-W38-MicroMacroBridges
   title: Microscopic-to-macroscopic adsorption, detailed balance, and lattice-osmotic bridges
   domain: Composition
