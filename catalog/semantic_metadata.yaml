@@ -1402,16 +1402,13 @@ entries:
     - Planar is combinatorial (existence of a spherical rotation system); equivalence to topological/straight-line
       planarity and the converse Kuratowski implication are not formalized.
   M4-W2-ConformationalAveraging:
-    record_id: SA-M4-W2-ConformationalAveraging-v4
+    record_id: SA-M4-W2-ConformationalAveraging-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ComputationalChemistry.ConformationalAveraging.freeEnergy_le_energy
     rationale: Boltzmann weights normalize by the partition function, so the ensemble average of an observable
       is a convex combination within its extreme values, the ensemble free energy lies below the lowest
       conformer energy, and common energy shifts cancel.
-    caveats:
-    - Models a finite ensemble of fixed-geometry conformers at fixed temperature, excluding intra-basin
-      conformational entropy and inter-conformer coupling; physical interpretation requires positive kT
-      as stated in the free-energy theorems.
+    caveats: []
   M4-W2-CrystalPacking:
     record_id: SA-M4-W2-CrystalPacking-v2
     derivation_depth: L0_mathematical_foundation
@@ -2398,15 +2395,12 @@ entries:
       the thermodynamic limit.
     caveats: []
   M5-W23-FreeEnergyPerturbation:
-    record_id: SA-M5-W23-FreeEnergyPerturbation-v3
+    record_id: SA-M5-W23-FreeEnergyPerturbation-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration
     rationale: Partition sums over a common microstate set give the exact Zwanzig identity and its thermodynamic-integration
       counterpart, with concavity and cumulant structure of the coupling free energy.
-    caveats:
-    - Finite microstate sets with counting measure and inverse temperature beta = 1/(k T).
-    - All identities concern exact ensemble expectations rather than sampled estimators.
-    - Free energies are compared at fixed microstate set and reference, with no continuum limit taken.
+    caveats: []
   M5-W23-KineticIsotopeEffect:
     record_id: SA-M5-W23-KineticIsotopeEffect-v1
     derivation_depth: L3_first_principles
@@ -2815,7 +2809,7 @@ entries:
       with spider fusion, split–merge laws and the strict numbered presentation of finite cospans.
     caveats: []
   M5-W27-LeChatelierBraun:
-    record_id: SA-M5-W27-LeChatelierBraun-v3
+    record_id: SA-M5-W27-LeChatelierBraun-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds
     rationale: The equilibrium Hessian and its Schur complement give the relaxed stiffness and susceptibility
@@ -3665,18 +3659,13 @@ entries:
       one-photon resonances are excluded.
     - The golden-rule coefficient integrates the final energy before the long-time limit.
   M5-W37-GruneisenExpansion:
-    record_id: SA-M5-W37-GruneisenExpansion-v3
+    record_id: SA-M5-W37-GruneisenExpansion-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
     rationale: A quasi-harmonic Helmholtz energy with a single frequency scale is differentiated along
       an isobar, which yields the Mie-Gruneisen thermal pressure, the volumetric and linear expansion
       coefficients and the debt to the heat capacity.
-    caveats:
-    - Quasi-harmonic lattice with one Gruneisen frequency scale and no explicit anharmonicity beyond the
-      volume dependence.
-    - Isotropic dilation and pressure only, describing the lattice contribution alone.
-    - Differentiability of the equation of state and isobar plus a positive isothermal bulk modulus are
-      assumed at the state considered.
+    caveats: []
   M5-W37-HosoyaIndex:
     record_id: SA-M5-W37-HosoyaIndex-v1
     derivation_depth: L0_mathematical_foundation

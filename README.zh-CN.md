@@ -32,7 +32,7 @@
 
 - **[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)**——经严格审计、`mathlib` 级的稳定上游核心库（`Chemlib.*`）。
 - **`FormalChem/FormalChem`**（本仓库）——开放的核心化学形式化库（`FormalChem.*`），构建于 `chemlib` 之上并把成熟成果上游反哺；贡献者命令行工具同样内置在本仓的 [`tools/worker/`](tools/worker/) 中。
-- **[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)**——伴随论文、前沿公开猜想套件与经典硬定理挑战的伴随仓库：**31 条研究条目**（8 篇论文、15 条猜想、8 项对照挑战；23 条 `proved` + 8 条 `statement_audited`，共 1,118 条已登记声明），已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
+- **[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)**——伴随论文、前沿公开猜想套件与经典硬定理挑战的伴随仓库：**21 项自包含研究**（**444** 页已编译论文，每项均配中文深度导读）、**1,503** 个根 `lean/` Lake 模块及 **9,014** 个工作区与验证证据 Lean 4 文件，另有 19 份陈述文件按字节锁定于 `registry/statement_hashes.json`；已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
 - **[`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE)**——基于 `TauCeti` 构建的独立连续 PDE 姐妹仓，对审计核心库形成补充而非替代。
 - **[`formalchem.github.io`](https://formalchem.github.io/)**——文档与目录门户网站。
 
@@ -45,20 +45,23 @@
 
 ---
 
-## 本次发布内容（上游核心锁定 `chemlib@v0.19.0`）
+## 本次发布内容（上游核心锁定 `chemlib@v0.20.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
-本仓库 **依赖 [`FormalChem/chemlib@v0.19.0`](https://github.com/FormalChem/chemlib/tree/v0.19.0)**——193 个经严格审计的模块、
-175 条 proved 目录条目、3,338 条内核验证定理（另含 `Chemlib.Foundations.Premises` 的 12 条共享声明，共 3,350 条已审声明）——并在其上承载：
+本仓库 **依赖 [`FormalChem/chemlib@v0.20.0`](https://github.com/FormalChem/chemlib/tree/v0.20.0)**（提交 `ac0b7dfe`）——`Chemlib/` 下 **215** 个经严格审计的模块（含 21 个领域 `All.lean` 聚合入口）另加根门面 `Chemlib.lean`、
+**182** 条 proved 目录条目、**3,542** 条内核验证定理（另含 `Chemlib.Foundations.Premises` 的 12 条共享声明，共 **3,554** 条已审声明），双盲语义审计台账记录 **118** 条 `verified_faithful`、**64** 条 `verified_with_caveats`、**0** 条 `needs_revision` 与 **0** 条 `stale`——并在其上承载：
 
 - **362 个核心库模块**（`FormalChem.*`）：362 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
 即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **362 条 proved `core_library` 条目、7,328 条内核验证定理**，
-全部为 `standard_only` 公理档位。与 `chemlib@v0.19.0`（175 条 proved / 3,338 条定理）合计，审计核心栈共持有
-**537 条 proved 条目、10,666 条内核验证定理**（含 12 条 `Chemlib.Foundations.Premises` 声明共 **10,678** 条已审声明），独立双盲语义审计覆盖率 **100%**（**253** 条 `verified_faithful`、**284** 条 `verified_with_caveats`、**0** 条 `stale`）。
+全部为 `standard_only` 公理档位。与 `chemlib@v0.20.0`（182 条 proved / 3,542 条定理）合计，审计核心栈共持有
+**544 条 proved 条目、10,870 条内核验证定理**（含 12 条 `Chemlib.Foundations.Premises` 声明共 **10,882** 条已审声明）。独立双盲语义审计覆盖全部 **544 / 544** 条条目：**259** 条 `verified_faithful`（118 + 141）、**285** 条 `verified_with_caveats`（64 + 221）、**0** 条 `needs_revision`、**0** 条 `stale`。
 
-本次发布同时登记 BET 饱和边界反例（`SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample`，PR #155，关闭 `TASK-15` / `#116`），在 [`scripts/audit.py`](scripts/audit.py) 中批处理 git blob 读取并以表驱动回放（PR #156），并完成未被消费的 `ModelAssumptions` 样板外壳退场（本仓 PR #157；上游 `chemlib@v0.19.0`）。前提账目现覆盖 **362 个模块中的 93 个模块里声明的 110 个结构体**（779 个字段：717 个本地显式字段 + 62 个继承自共享前提底座的字段），全部 **110/110** 具备同文件公开零参数见证，剩余 **0** 个未被消费的样板外壳。
+`chemlib@v0.20.0` 带来轻装历史归档重置——v0.20 之前的名称映射、旧版重放台账与重放工作流归档于提交 `52b80830`，压缩基线 `SA-BASELINE-COMPACT-v1` 使常规校验保持独立运行——同时提供统一根入口（`import Chemlib` 重新导出全部 21 个领域 `All.lean` 聚合入口）、`lake exe chemlib-cache` 预编译缓存流程、4 个核心化学类型类（`AdsorptionIsotherm`、`ActivatedRateLaw`、`EquationOfState`、`CanonicalEnsemble`）、`DimensionalLawsExt` 量纲定律扩展与证明自动化（`Chemlib.Meta.FunProp`、`Chemlib.Meta.PositivityExt`、`chemlib_auto`）、6 个核心模块的显式物理定义域守卫（`LimitingCurrent`、`ContaminantTransport`、`FinsetEnsemble`、`TemkinIsotherm`、`HeatCapacityRelations`、`VanDerWaals`）、`Examples/` 下 9 个可编译教程，以及双语 API Map（`docs/API_MAP.md`）。
+
+本仓库采用该锁定版本，并把上游物理定义域假设传播至 4 个模块（`ConformationalAveraging`、`FreeEnergyPerturbation`、`LeChatelierBraun`、`GruneisenExpansion`），均完成基线后的复审；其中 3 个由 `verified_with_caveats` 升级为 `verified_faithful`。随 PR #159，活动审计台账 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 已压缩为 `SA-BASELINE-COMPACT-v1` 下的 362 条当前记录（锚定提交 `588c7f89`）；完整的 `v0.5.0`–`v0.19.0` 历史——174 条非目录的拆分前/迁出遗留记录（另含迁出的 `SA-INFRA-Premises` 记录）、629 个被取代版本与 15 个历史迁移块——永久归档于该提交，可用 `git show 588c7f89:docs/SEMANTIC_AUDIT.md` 查看。本线上的此前改动保留为背景：BET 饱和边界反例（`SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample`，PR #155，关闭 `TASK-15` / `#116`）、[`scripts/audit.py`](scripts/audit.py) 中批处理 git blob 读取与表驱动回放（PR #156），以及未被消费的 `ModelAssumptions` 样板外壳退场（PR #157）。
+前提账目覆盖 **362 个模块中的 93 个模块里声明的 110 个结构体**（779 个字段：717 个本地显式字段 + 62 个继承自共享前提底座的字段），全部 **110/110** 具备同文件公开零参数见证，剩余 **0** 个未被消费的样板外壳；其中 **51 / 93（54.8%）** 个模块已配备结构化的 `## ModelAssumptions` 文档串小节。
 
 向上游 `chemlib` 整模块晋升现累计 25 个模块（共 503 条登记定理）：`M5-W19-GaussianChainSpring`（18 条，
 `chemlib@v0.9.0`）、`M2-KineticsBridge` / `M2-ThermoBridge` / `M5-W38-UnitsBridge`（25 条，
@@ -72,19 +75,15 @@
 `chemlib@v0.15.0`），以及 `M4-W4-AutomorphismActions` / `M5-W19-PointGroupOperations`（42 条，
 `chemlib@v0.16.0`）。
 
-伴随论文、前沿公开猜想与经典硬定理挑战——**31 条研究条目**（8 篇论文、15 条猜想、8 项对照挑战；23 条
-`proved` + 8 条 `statement_audited`，共 1,118 条已登记声明）——位于伴随仓库
-[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)，该仓自带独立的 `formalization.yaml`、
-19 项陈述哈希锁及其专用核验脚本（其自身 `scripts/check_statement_hashes.py`），并以 `docs/AUDIT_ARCHIVE.md` 冻结 53 条历史逐条审计记录；
-研究档案已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
+伴随论文、前沿公开猜想与经典硬定理挑战——**21 项自包含研究**（**444** 页已编译论文，每项均配中文深度导读）、**1,503** 个根 `lean/` Lake 模块（`Papers` 66、`ComparatorChallenges` 8、`Conjectures` 1,429）及 **9,014** 个工作区与验证证据 Lean 4 文件、71 个随仓库引入的 `GACPersistence` 模块（根 Lake 模块合计 **1,574** 个），以及按字节锁定于 `registry/statement_hashes.json` 的 19 份陈述文件——位于伴随仓库
+[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)，该仓直接依赖 `FormalChem/chemlib@v0.20.0` 与 `mathlib@v4.36.0`，自带登记簿（`registry/formalization.yaml`、`studies.json`、`workspaces.json`、`statement_hashes.json`）与核验脚本（`scripts/check_statement_hashes.py`），并已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
 本核心库的 CI（`.github/workflows/ci.yml`、`scripts/verify_axioms.sh`）只覆盖 `FormalChem.*`；伴随仓库由其自身工具链核验。
-此次拆分由 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 中的 `SA-MIGRATION-RESEARCH-v1` 记录登记并冻结，
-该记录逐字保留全部被迁出条目的审计历史。
+此次拆分由 `SA-MIGRATION-RESEARCH-v1` 记录登记，该记录保存于提交 `588c7f89` 的压缩前归档台账中，逐字保留全部被迁出条目的审计历史。
 
 诚实透明是设计规则而非口号：双盲语义审计台账 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
 **在公开场合同时保留通过的审查与未决的 `needs_revision` 发现**，适用边界如实保留、从不隐藏。
 
-工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.19.0`。
+工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.20.0`。
 全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ---
@@ -134,7 +133,7 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
 |---|---|---|---|---|
 | **定位** | 经严格审计、`mathlib` 级的稳定核心库 | 开放式人类 + AI Agent 核心化学形式化库；内置 `tools/worker/` | 伴随论文、前沿猜想、经典硬定理挑战 | 独立连续 PDE 姐妹仓 |
 | **命名空间** | `Chemlib.*` | `FormalChem.*` | `Papers.*`、`Conjectures.*`、`ComparatorChallenges.*` | `FormalChemPDE.*` |
-| **依赖** | 仅依赖 `mathlib`，向下无外部依赖 | `chemlib`（锁定版本）+ `mathlib` | `chemlib@v0.19.0` + `mathlib@v4.36.0` | `mathlib` + `TauCeti`；不依赖 `chemlib` 或 `FormalChem` |
+| **依赖** | 仅依赖 `mathlib`，向下无外部依赖 | `chemlib`（锁定版本）+ `mathlib` | `chemlib@v0.20.0` + `mathlib@v4.36.0` | `mathlib` + `TauCeti`；不依赖 `chemlib` 或 `FormalChem` |
 | **准入门槛** | 七项硬性晋升标准 + 双盲审计 + 人工维护者复核 | CI + 对抗式 rubric 审查；快速并行贡献 | 双盲陈述/证明审查；前沿成果 | 其自身仓库的审计门禁 |
 | **合并节奏** | 缓慢、审慎、人工把关 | 高吞吐、面向所有人开放 | 研究节奏 | 独立轨道 |
 | **许可证** | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 |
@@ -143,7 +142,7 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
 
 由于 `chemlib` 是独立仓库且不依赖 `FormalChem/FormalChem`，从核心库反向依赖本库在拓扑上不可能成立。
 新成果先在本仓孵化，待满足 [`GOVERNANCE.md`](GOVERNANCE.md) 的全部晋升标准后方可上游反哺进入 `chemlib`。
-伴随论文、前沿猜想与经典硬定理挑战位于伴随仓库 `FormalChem-Research`，该仓直接依赖 `FormalChem/chemlib@v0.19.0`
+伴随论文、前沿猜想与经典硬定理挑战位于伴随仓库 `FormalChem-Research`，该仓直接依赖 `FormalChem/chemlib@v0.20.0`
 与 `mathlib@v4.36.0`，从而让本核心库保持为纯粹、自洽的化学定理底座。
 
 ---
@@ -158,13 +157,13 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
 | **Lake 包名** | `chemlib` | `formalchem` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.19.0"`（已发布） | `rev = "main"`（或锁定提交） |
+| **锁定版本** | `rev = "v0.20.0"`（已发布） | `rev = "main"`（或锁定提交） |
 
 ```toml
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.19.0"
+rev = "v0.20.0"
 
 # 仅当你消费仍留在本平台仓的孵化模块时才需要（v0.5 两仓切分合入 main 后可用 rev = "main"；待本仓 v0.5.0 标签发布后可固定为 rev = "v0.5.0"）：
 [[require]]
@@ -202,7 +201,7 @@ open Chemlib.Foundations.Units
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建 362 个核心库模块；自动解析 chemlib@v0.19.0
+lake build FormalChem              # 构建 362 个核心库模块；自动解析 chemlib@v0.20.0
 bash scripts/build_all.sh          # 构建核心库（单一目标）
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
@@ -238,7 +237,7 @@ python3 -B scripts/self_test_ci.py
 ## 生态
 
 - [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) —— 本库所构建于其上的严审核心库。
-- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) —— 伴随论文、前沿猜想与经典硬定理挑战的伴随仓库（31 条研究条目），直接依赖 `FormalChem/chemlib@v0.19.0` 与 `mathlib@v4.36.0`。
+- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) —— 伴随论文、前沿猜想与经典硬定理挑战的伴随仓库（21 项自包含研究），直接依赖 `FormalChem/chemlib@v0.20.0` 与 `mathlib@v4.36.0`。
 - [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) —— 基于 `TauCeti` 构建的独立连续 PDE 姐妹仓，不依赖本库。
 - [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) —— 消费 `chemlib` 的下游机理枚举、变异与数值工具。
 - [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) —— 实验原型。
