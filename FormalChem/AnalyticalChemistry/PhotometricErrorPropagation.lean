@@ -7,8 +7,15 @@ import Mathlib.Tactic
 
 /-! # Photometric error propagation
 
-Ideal single-wavelength Beer-Lambert measurements, excluding stray light,
-source drift and spectral overlap. The uncertainty is propagated to first order.
+## Physical scope
+
+An ideal single-wavelength Beer-Lambert slab has a constant attenuation coefficient.
+The physical domain requires absorptivity `0 < ε`, path length `0 < b`, and
+transmittance `0 < T < 1`. We propagate deterministic transmittance perturbations
+to first order, with amplitudes `σ` (additive), `σ * √T` (shot noise), and
+`σ * T` (multiplicative). The model excludes stray light, source drift, spectral
+overlap, nonlinear detector response, and statistical noise models.
+
 Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
 -/
 
@@ -42,18 +49,22 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 (1 / 2)) := b
 
 variable {ε b T p x : ℝ}
 
-theorem absorbance_hasDerivAt (h : 0 < T) :
+theorem absorbance_hasDerivAt (ht : 0 < T) (_h1 : T < 1) :
     HasDerivAt absorbance (-T⁻¹ / log 10) T :=
-  ((hasDerivAt_log h.ne').neg).div_const _
+  ((hasDerivAt_log ht.ne').neg).div_const _
 
-theorem beer_lambert (hε : 0 < ε) (hb : 0 < b) :
+theorem beer_lambert (hε : 0 < ε) (hb : 0 < b) (_ht : 0 < T) (_h1 : T < 1) :
     ε * b * concentration ε b T = absorbance T := by
   unfold concentration
   field_simp
 
-theorem concentration_hasDerivAt (h : 0 < T) :
-    HasDerivAt (concentration ε b) (-T⁻¹ / log 10 / (ε * b)) T :=
-  (absorbance_hasDerivAt h).div_const _
+theorem concentration_hasDerivAt (hε : 0 < ε) (hb : 0 < b) (ht : 0 < T) (h1 : T < 1) :
+    HasDerivAt (concentration ε b) (-T⁻¹ / log 10 / (ε * b)) T := by
+  have hden := (mul_pos hε hb).ne'
+  convert (absorbance_hasDerivAt ht h1).div (hasDerivAt_const T (ε * b)) hden using 1
+  · rfl
+  · field_simp
+    ring
 
 /-- The decadic coefficient ε contributes `log 10 * ε * c` to the attenuation rate
 in natural optical depth. The transmitted fraction determines the concentration. -/
@@ -79,30 +90,29 @@ theorem differential_relative_error (h : ModelAssumptions ε b T) (dT : ℝ) :
   obtain ⟨hε, hb, ht, h1⟩ := h
   have hl := log_neg ht h1
   have hten : 0 < log 10 := log_pos (by norm_num)
-  rw [(concentration_hasDerivAt ht).deriv, concentration, absorbance, relativeError,
+  rw [(concentration_hasDerivAt hε hb ht h1).deriv, concentration, absorbance, relativeError,
     abs_div, abs_mul, abs_div, abs_div, abs_neg, abs_inv, abs_of_pos ht,
     abs_div, abs_div, abs_neg, abs_of_neg hl, abs_of_pos hten, abs_of_pos (mul_pos hε hb)]
   field_simp
 
-theorem additive_error (h : 0 < T) (σ : ℝ) :
+theorem additive_error (ht : 0 < T) (_h1 : T < 1) (σ : ℝ) :
     relativeError σ T = σ * errorCurve 1 T := by
-  simp [relativeError, errorCurve, depthCurve, exp_neg, exp_log h, div_eq_mul_inv, mul_comm]
+  simp [relativeError, errorCurve, depthCurve, exp_neg, exp_log ht, div_eq_mul_inv, mul_comm]
 
-theorem shot_noise_error (h : 0 < T) (σ : ℝ) :
+theorem shot_noise_error (ht : 0 < T) (h1 : T < 1) (σ : ℝ) :
     relativeError (σ * √T) T = σ * errorCurve (1 / 2) T := by
   have he : exp (1 / 2 * -log T) = (√T)⁻¹ := by
-    rw [show 1 / 2 * -log T = -(log T / 2) by ring, exp_neg, exp_half, exp_log h]
+    rw [show 1 / 2 * -log T = -(log T / 2) by ring, exp_neg, exp_half, exp_log ht]
   unfold relativeError errorCurve depthCurve
   rw [he]
-  by_cases hl : log T = 0
-  · simp [hl]
-  have hs := Real.sqrt_pos.2 h
+  have hl : log T ≠ 0 := (log_neg ht h1).ne
+  have hs := Real.sqrt_pos.2 ht
   field_simp
-  nlinarith [Real.sq_sqrt h.le, congrArg (fun y : ℝ => σ * y) (Real.sq_sqrt h.le)]
+  nlinarith [Real.sq_sqrt ht.le, congrArg (fun y : ℝ => σ * y) (Real.sq_sqrt ht.le)]
 
-theorem depthCurve_hasDerivAt (hx : x ≠ 0) (p : ℝ) :
+theorem depthCurve_hasDerivAt (hx : 0 < x) (p : ℝ) :
     HasDerivAt (depthCurve p) (exp (p*x) * (p*x-1) / x^2) x := by
-  convert (((hasDerivAt_id x).const_mul p).exp.div (hasDerivAt_id x) hx) using 1
+  convert (((hasDerivAt_id x).const_mul p).exp.div (hasDerivAt_id x) hx.ne') using 1
   · rfl
   · simp [id]
     ring
@@ -110,7 +120,7 @@ theorem depthCurve_hasDerivAt (hx : x ≠ 0) (p : ℝ) :
 theorem errorCurve_hasDerivAt (ht : 0 < T) (h1 : T < 1) (p : ℝ) :
     HasDerivAt (errorCurve p)
       ((exp (p * -log T) * (p * -log T - 1) / (-log T)^2) * -T⁻¹) T :=
-  (depthCurve_hasDerivAt (neg_pos.mpr (log_neg ht h1)).ne' p).comp T
+  (depthCurve_hasDerivAt (neg_pos.mpr (log_neg ht h1)) p).comp T
     (hasDerivAt_log ht.ne').neg
 
 private theorem depth_min (hp : 0 < p) (hx : 0 < x) (hne : x ≠ p⁻¹) :
@@ -118,21 +128,21 @@ private theorem depth_min (hp : 0 < p) (hx : 0 < x) (hne : x ≠ p⁻¹) :
   have hi := inv_pos.mpr hp
   rcases lt_or_gt_of_ne hne with h | h
   · apply strictAntiOn_of_deriv_neg (convex_Ioc 0 p⁻¹) _ _ ⟨hx, h.le⟩ ⟨hi, le_rfl⟩ h
-    · exact fun y hy => (depthCurve_hasDerivAt hy.1.ne' p).continuousAt.continuousWithinAt
+    · exact fun y hy => (depthCurve_hasDerivAt hy.1 p).continuousAt.continuousWithinAt
     · intro y hy
       rw [interior_Ioc] at hy
-      rw [(depthCurve_hasDerivAt hy.1.ne' p).deriv]
+      rw [(depthCurve_hasDerivAt hy.1 p).deriv]
       have hh := mul_lt_mul_of_pos_left hy.2 hp
       rw [mul_inv_cancel₀ hp.ne'] at hh
       exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (exp_pos _) (sub_neg.mpr hh))
         (sq_pos_of_pos hy.1)
   · apply strictMonoOn_of_deriv_pos (f := depthCurve p) (convex_Ici p⁻¹) _ _ (show p⁻¹ ≤ p⁻¹ from le_rfl) (show x ∈ Ici p⁻¹ from h.le) h
-    · exact fun y hy => (depthCurve_hasDerivAt (hi.trans_le hy).ne' p).continuousAt.continuousWithinAt
+    · exact fun y hy => (depthCurve_hasDerivAt (hi.trans_le hy) p).continuousAt.continuousWithinAt
     · intro y hy
       rw [interior_Ici] at hy
       have hh := mul_lt_mul_of_pos_left (show p⁻¹ < y from hy) hp
       rw [mul_inv_cancel₀ hp.ne'] at hh
-      rw [(depthCurve_hasDerivAt (hi.trans hy).ne' p).deriv]
+      rw [(depthCurve_hasDerivAt (hi.trans hy) p).deriv]
       exact div_pos (mul_pos (exp_pos _) (sub_pos.mpr hh)) (sq_pos_of_pos (hi.trans hy))
 
 private theorem curve_min (hp : 0 < p) (ht : 0 < T) (h1 : T < 1)
@@ -199,10 +209,14 @@ theorem errorCurve_at_one (p : ℝ) : Tendsto (errorCurve p) (𝓝[<] 1) atTop :
       exact neg_pos.mpr (log_neg hpos ht)
   have hn : Tendsto (fun t : ℝ => exp (p * -log t)) (𝓝[<] 1) (𝓝 1) := by
     simpa [Function.comp_def] using Real.continuous_exp.continuousAt.tendsto.comp ((tendsto_nhdsWithin_iff.mp hd).1.const_mul p)
-  exact hn.pos_mul_atTop zero_lt_one (tendsto_inv_nhdsGT_zero.comp hd) |>.congr
-    (fun t => by simp [errorCurve, depthCurve, div_eq_mul_inv])
+  apply (hn.pos_mul_atTop zero_lt_one (tendsto_inv_nhdsGT_zero.comp hd)).congr'
+  filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+    (lt_mem_nhds zero_lt_one : Ioi (0 : ℝ) ∈ 𝓝 1)] with t h1 ht
+  change exp (p * -log t) * (-log t)⁻¹ = exp (p * -log t) / -log t
+  rw [eq_div_iff (neg_pos.mpr (log_neg ht h1)).ne', mul_assoc,
+    inv_mul_cancel₀ (neg_pos.mpr (log_neg ht h1)).ne', mul_one]
 
-theorem multiplicative_error (ht : 0 < T) (σ : ℝ) :
+theorem multiplicative_error (ht : 0 < T) (_h1 : T < 1) (σ : ℝ) :
     relativeError (σ*T) T = σ / -log T := by
   unfold relativeError
   rw [mul_comm T, mul_div_mul_right _ _ ht.ne']
@@ -212,7 +226,7 @@ theorem multiplicative_strictMono (hσ : 0 < x) :
     StrictMonoOn (fun t => relativeError (x*t) t) (Ioo 0 1) := by
   intro a ha b hb hab
   dsimp only
-  rw [multiplicative_error ha.1, multiplicative_error hb.1]
+  rw [multiplicative_error ha.1 ha.2, multiplicative_error hb.1 hb.2]
   exact div_lt_div_of_pos_left hσ (neg_pos.mpr (log_neg hb.1 hb.2))
     (neg_lt_neg (log_lt_log ha.1 hab))
 
@@ -220,8 +234,8 @@ theorem modelAssumptions_bridge (h : ModelAssumptions ε b T) (dT : ℝ) :
     ε * b * concentration ε b T = absorbance T ∧
       |deriv (concentration ε b) T * dT / concentration ε b T| =
         |dT| * errorCurve 1 T :=
-  ⟨beer_lambert h.absorptivity_pos h.path_pos,
-    (differential_relative_error h dT).trans (additive_error h.trans_pos _)⟩
+  ⟨beer_lambert h.absorptivity_pos h.path_pos h.trans_pos h.trans_lt_one,
+    (differential_relative_error h dT).trans (additive_error h.trans_pos h.trans_lt_one _)⟩
 
 end
 
