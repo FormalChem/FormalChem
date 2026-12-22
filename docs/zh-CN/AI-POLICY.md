@@ -14,7 +14,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 1. **零 `sorry`。** 任何列在 [`PROOFS.md`](../PROOFS.md) 或 `formalization.yaml` 中标记 `status: proved` 的条目，必须无 `sorry`、无 `admit` 地编译。源码扫描与内核审计各自独立检查这一点。
 2. **公理依赖落在声明档位内。** 对 `proved` 条目，其传递公理依赖必须落在 `axioms` 档位允许的集合内——`standard_only` 只允许 `propext`、`Classical.choice`、`Quot.sound`，`megatheorems` 另允许注册表中的活跃条目。`sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler` 在任何档位下都被拒绝。
 3. **自有定义。** `verified_declarations` 中的每个声明必须作为 `theorem` 存在、定义于目录具名的模块，并位于条目自身的 `path` 内（陈述与证明分开时位于 `proof_path` 内）。引用上游定理不构成贡献。
-4. **陈述不可被悄悄改动。** 陈述在两层上加锁：文件层与类型层。文件层上，冻结的论文、猜想与 comparator 套件位于伴随研究仓 `FormalChem/FormalChem-Research`，该仓用自己的 `statement_hashes.json` 以整文件 SHA-256 固定每个陈述文件，并由 `python3 -B scripts/check_statement_hashes.py` 逐个重算摘要；本核心仓中的 `scripts/statement_hashes.json` 因此为空，`scripts/check_repo.py` 仍会在被锁文件缺失、或匹配的文件未登记时报错。类型层上，`scripts/statement_fingerprints.json` 以对内核 `Expr` 类型规范序列化的 SHA-256 固定每一个已登记声明——保留每个构造子、宇宙层级与 binder-info 区分，剥离声明元数据，拒绝元变量与自由变量——`scripts/check_repo.py` 要求它与内核报告的实类型双向完全相等：改动任何系数、符号或 binder 而文件摘要不变，仍然失败；binder 的 alpha 改名则不会。`catalog/semantic_metadata.yaml` 逐条记录该条目证明的 `derivation_depth`（按文件头部定义的 `L0`–`L3` 四档判据）以及其被审陈述成立所依赖的 `caveats`。自动化证明修复只能改证明体。改动被锁陈述是允许的，但必须在同一提交内更新两把锁，并作为“陈述变更”而非“证明变更”接受审查。
+4. **陈述不可被悄悄改动。** 陈述在类型层加锁。冻结的论文、猜想与 comparator 套件位于伴随研究仓 `FormalChem/FormalChem-Research`，该仓用自己的 `statement_hashes.json` 以整文件 SHA-256 固定每个陈述文件，并由 `python3 -B scripts/check_statement_hashes.py` 逐个重算摘要。本核心仓的 `scripts/statement_fingerprints.json` 以对内核 `Expr` 类型规范序列化的 SHA-256 固定每一个已登记声明——保留每个构造子、宇宙层级与 binder-info 区分，剥离声明元数据，拒绝元变量与自由变量——`scripts/check_repo.py` 要求它与内核报告的实类型双向完全相等：改动任何系数、符号或 binder 而文件摘要不变，仍然失败；binder 的 alpha 改名则不会。`catalog/semantic_metadata.yaml` 逐条记录该条目证明的 `derivation_depth`（按文件头部定义的 `L0`–`L3` 四档判据）以及其被审陈述成立所依赖的 `caveats`。自动化证明修复只能改证明体。改动已登记陈述是允许的，但必须在同一提交内更新类型锁，并作为“陈述变更”而非“证明变更”接受审查。
 5. **显式假设。** 经验与范围内容属于作为假设传入的类型化结构，不得进入定义，也不得作为未声明前提。
 6. **语义忠实。** 陈述必须表达化学想说的事。这是内核无法检查的要求。
 
@@ -24,7 +24,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 
 因此，每个陈述、每个符合约定的假设结构、每次与文献的对照，都必须在条目到达 `statement_audited` 之前、以及在任何条目被描述为已证之前，通过独立语义审查。审查由未参与生成该陈述的人完成。
 
-对 `statement_audited` 条目，目录用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求该字段。对 `proved` 条目，审查记录保存在公开登记册 [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 与其中文镜像 [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md) 中，每条条目一份只增不改、带版本号的记录：审查锚定的提交（含 `docs/SEMANTIC_AUDIT.md` 规则 4 披露的历史 cherry-pick 例外，即两路独立审查在逐字节一致的 pre-cherry-pick 提交上执行）、两份独立结论逐字保留、联合结论取两者中更严格者、被审声明快照与 watched files。`scripts/audit.py` 经 `scripts/check_repo.py` 在每次 CI 运行中机器校验该登记册——冻结历史逐字节一致且保持不变，每条记录的声明集与当前提交的 `formalization.yaml` 一致，watched files 或传递 Lean 依赖已漂移的记录被判为 `stale` 而非留作 `current`。对于已迁移至 `FormalChem/chemlib`（`SA-MIGRATION-v05`）或 `FormalChem/FormalChem-Research`（`SA-MIGRATION-RESEARCH-v1`）的条目，本仓的所有权与监控回放止于固定的迁移快照，后续升级由目标仓库各自的登记册负责审查。
+对 `statement_audited` 条目，目录用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求该字段。对 `proved` 条目，审查记录保存在公开登记册 [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 与其中文说明 [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md) 中。登记册以压缩基线 `SA-BASELINE-COMPACT-v1`（提交 `588c7f89163edf6151b4032ed2d89b0ca8a24887`）为锚点：基线为每个活跃已证条目保留一条记录，并逐字段与归档的压缩前账本交叉核对；完整历史账本永久归档于该提交。基线之后追加的记录为只增不改、带版本号的记录，必须包含显式作者溯源、来自两个互异的非作者模型家族的独立结论、取较严者的联合结论、与该结论一致的 `caveats`、被审声明快照与 watched files。`scripts/audit.py` 经 `scripts/check_repo.py` 在每次 CI 运行中机器校验该登记册——基线锚点与承接记录对照归档账本核验，每条记录的声明集与当前提交的 `formalization.yaml` 一致，watched files 覆盖本地与上游传递 Lean 依赖，watched files 或声明集已漂移的记录被判为失效并拒绝。依赖升级通过前向 `SA-MIGRATION-DEPS-v{n}` 块记录，绑定工具链、manifest、目录版本 pin、陈述指纹与变更的已监听上游文件，并要求任何被改动的本地模块附上新的迁移后审计记录。
 
 对 AI 辅助工作，这有一条直接后果：**生成证明的模型不是该证明陈述的审查者。** 生成与审查必须分离，且不能因为证明编译通过或结果看起来合理就免除审查。
 
@@ -60,4 +60,4 @@ agent 不得：
 
 ## 审查记录
 
-检查器要求每条 `statement_audited` 条目提供非空的 `semantic_audit_record`。`proved` 条目的记录保存在 [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)，并在同一提交内镜像到 `docs/zh-CN/SEMANTIC_AUDIT.md`。每条记录写明审查范围与结论，标注两次独立审查所用的模型及审查锚定的提交（历史 cherry-pick 例外按 `docs/SEMANTIC_AUDIT.md` 规则 4 标注逐字节一致的 pre-cherry-pick 审查提交），并携带联合结论；重新审查追加新版本，先前版本保持原样。`scripts/check_repo.py` 在每次运行中校验该登记册的历史、逐条声明集，以及不存在 `stale` 的 `current` 记录。
+检查器要求每条 `statement_audited` 条目提供非空的 `semantic_audit_record`。`proved` 条目的记录只追加到 [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)；中文说明页 [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md) 不含 YAML 记录，其覆盖率摘要由 `scripts/docs_build.py` 刷新。每条记录写明审查范围与结论，标注两次独立审查所用的模型及审查锚定的提交（历史 cherry-pick 例外按 `docs/SEMANTIC_AUDIT.md` 规则 4 标注逐字节一致的 pre-cherry-pick 审查提交），并携带联合结论；重新审查追加新版本，先前版本保持原样。`scripts/check_repo.py` 在每次运行中校验该登记册的历史、逐条声明集，以及不存在 `stale` 的 `current` 记录。

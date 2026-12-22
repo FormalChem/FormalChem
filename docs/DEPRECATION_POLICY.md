@@ -20,17 +20,17 @@ This document defines stability guarantees, breaking-change rules, and deprecati
    - `scripts/statement_fingerprints.json` remains unchanged (`~0 changed`); standard code review applies.
 2. **Conservative extension (non-breaking)**:
    - Adds new modules, `Quantity d` outer wrappers, or new public theorems without modifying any existing registered theorem signature or `ModelAssumptions` field.
-   - Updates `formalization.yaml`, `docs/PROOFS.md`, `catalog/semantic_metadata.yaml`, `scripts/statement_fingerprints.json` (`+N added, ~0 changed, -0 removed`), and appends fresh Schema v2 dual-blind records to `docs/SEMANTIC_AUDIT.md` and `docs/zh-CN/SEMANTIC_AUDIT.md`.
+   - Updates `formalization.yaml`, `docs/PROOFS.md`, `catalog/semantic_metadata.yaml`, `scripts/statement_fingerprints.json` (`+N added, ~0 changed, -0 removed`), and appends fresh Schema v2 dual-blind records to `docs/SEMANTIC_AUDIT.md` only. The Chinese overview `docs/zh-CN/SEMANTIC_AUDIT.md` carries no YAML records; its coverage summary is refreshed by `python3 -B scripts/docs_build.py`.
 3. **Breaking statement change (rename, signature change, or removal)**:
    - Any change that alters a registered declaration's canonical `Expr` AST fingerprint (coefficient, sign, hypothesis, conclusion, universe level, or binder-info distinction) or removes/renames a registered FQN.
    - Permitted **only** when:
      1. The change is explicitly disclosed as a statement revision (never disguised as proof repair);
-     2. A machine-readable FQN/module migration map (following the `catalog/v05_fqn_map.json` / `catalog/v05_module_map.json` convention) is provided for bulk relocations or renames;
+     2. A machine-readable FQN/module migration map is provided for bulk relocations or renames;
      3. `scripts/statement_fingerprints.json` is updated explicitly outside CI (`--update-fingerprints`);
-     4. A fresh Schema v2 independent dual-blind semantic audit record (`v<n+1>`, with `supersedes`, `caveats`, and `provenance`) is appended to both English and Chinese `SEMANTIC_AUDIT.md`.
+     4. A fresh Schema v2 independent dual-blind semantic audit record (`v<n+1>`, with `supersedes`, `caveats`, and `provenance`) is appended to `docs/SEMANTIC_AUDIT.md` only; `docs/zh-CN/SEMANTIC_AUDIT.md` contains no YAML blocks and its coverage summary is refreshed by `python3 -B scripts/docs_build.py`.
 
 ## 3. Deprecation window and audit immutability
 
 - **Deprecation notice**: In `FormalChem/chemlib` and `FormalChem/FormalChem`, replacing a public declaration in favor of a stronger or dimensionally typed form should keep the original declaration (marked with `@[deprecated new_name (since := "YYYY-MM-DD")]` when appropriate) for at least **one minor release** before removal, unless the original statement contained a confirmed mathematical or physical error (`needs_revision`).
-- **Audit ledger immutability**: Published YAML records in `docs/SEMANTIC_AUDIT.md` and `docs/zh-CN/SEMANTIC_AUDIT.md` are append-only and never edited in place or deleted. Removing or relocating a module is recorded via a new versioned record or pinned migration block reflected in `catalog/lineage.yaml`.
+- **Audit ledger immutability**: Published YAML records in `docs/SEMANTIC_AUDIT.md` are append-only and never edited in place or deleted. Removing or relocating a module is recorded via a new versioned record or a pinned forward `SA-MIGRATION-DEPS-v{n}` block; the pre-compaction ledger remains archived at commit `588c7f89163edf6151b4032ed2d89b0ca8a24887`.
 - **Documentation parity**: This policy is checked by `scripts/check_repo.py` (`check_policy`) alongside `docs/AI-POLICY.md` and `docs/zh-CN/AI-POLICY.md`; both language pages are maintained in the same commit (and are intentionally outside `scripts/docs_build.py`'s auto-generated table pages).

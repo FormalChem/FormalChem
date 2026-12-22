@@ -9,7 +9,7 @@ Lean, check it in the kernel, run the clean-room self-review, open a pull reques
 a result is stable — promote it upstream into the audited core library.
 
 If you only want to *use* the library, read the [`README.md`](README.md) and
-[`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) instead. This page is for contributors.
+[`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) instead. This page is for contributors.
 
 ---
 
@@ -144,7 +144,7 @@ These apply to every contribution, with no exceptions and no privileged shortcut
   linter enforces on promotion into `chemlib`.
 - **Do not touch the protected zone.** The `CODEOWNERS`-governed paths — governance documents,
   `scripts/`, `review/`, `roadmap/`, `lakefile.toml`/`lake-manifest.json`/`lean-toolchain`, and
-  `scripts/statement_hashes.json` — require a human maintainer. (Statement-hash-locked paper,
+  `scripts/statement_fingerprints.json` — require a human maintainer. (The statement-frozen paper,
   conjecture and comparator files now live in the companion repository `FormalChem/FormalChem-Research`.)
 
 ---

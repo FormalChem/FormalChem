@@ -52,7 +52,7 @@ Includes:
 Includes:
 - Amending `GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `AI-POLICY.md`, or `CONTRIBUTING.md`.
 - Modifying `review/rubrics/*.md`, `review/schema.yaml`, `.github/CODEOWNERS`, `.github/workflows/*.yml`, or verification logic in `scripts/check_repo.py` and `scripts/verify_axioms.sh`.
-- Modifying any hash-locked statement file covered by `scripts/statement_hashes.json` (`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`). Statement edits must be reviewed as statement changes with independent semantic re-audit, never bundled silently into proof-repair passes.
+- Modifying any registered declaration so that its kernel type changes the entry in `scripts/statement_fingerprints.json` (`verified_declarations` of a `proved` entry). Statement edits must be reviewed as statement changes with independent semantic re-audit, never bundled silently into proof-repair passes.
 - Registering a new axiom in `Megatheorems/registry.yaml`.
 - Upgrading the pinned Lean/Mathlib toolchain (`lean-toolchain`, `lake-manifest.json`), changing repository structure or root namespaces, appointing/removing Maintainers, or cutting major releases (such as `v0.5.0`).
 
@@ -86,9 +86,9 @@ All Tier 2 and Tier 3 scientific/structural changes—and all additions or promo
 
 FormalChem welcomes automated and AI-assisted pull requests, reviews, and tooling checks, subject to strict human merge boundaries:
 
-- **No automated self-merge on protected zones.** No bot, CI job, or automated contributor may merge pull requests modifying Zone 1 protected paths (`formalchem.toml` `protected_paths`), `.github/` workflows or `CODEOWNERS`, `scripts/statement_hashes.json`, `GOVERNANCE.md`, `DECISION_MAKING.md`, `review/`, or `roadmap/`.
+- **No automated self-merge on protected zones.** No bot, CI job, or automated contributor may merge pull requests modifying Zone 1 protected paths (`formalchem.toml` `protected_paths`), `.github/` workflows or `CODEOWNERS`, `GOVERNANCE.md`, `DECISION_MAKING.md`, `review/`, or `roadmap/`.
 - **Human merge required for Tier 2 and Tier 3.** All `Chemlib` promotions, cross-module breaking API changes, toolchain upgrades, megatheorem registrations, and releases require explicit merge action by a human Maintainer.
-- **No CI or branch-protection bypass.** Maintainers do not bypass failing Lean builds, kernel axiom checks, statement-hash checks, or public-hygiene scans.
+- **No CI or branch-protection bypass.** Maintainers do not bypass failing Lean builds, kernel axiom checks, statement-fingerprint checks, or public-hygiene scans.
 - **History preservation for audited anchors.** Pull requests that append commit-anchored semantic audit records to [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) must preserve the referenced commit SHA in the repository's main history (using standard merge commits rather than hash-rewriting squash merges whenever an audit record cites an earlier commit in the same PR).
 
 ---
@@ -97,4 +97,4 @@ FormalChem welcomes automated and AI-assisted pull requests, reviews, and toolin
 
 - **Working Group escalation**: If a review stalls or two reviewers disagree on a scientific or API judgment, either party may request Maintainer adjudication by summarizing the concrete point of disagreement and candidate options on the PR.
 - **Consensus rule for Maintainers**: When explicit Maintainer consensus is required (Tier 3 or escalated Tier 2), approval requires agreement from at least two human Maintainers with zero unresolved Maintainer vetoes. While the active Maintainer roster has fewer than two members, Tier 3 decisions require explicit sign-off from the active Maintainer plus the full 7-day public comment window and independent dual-blind review.
-- **Emergency security or integrity revert**: If a merged commit accidentally introduces a credential/hygiene leak, an unsound axiom escape hatch, a broken CI guard, or an unauthorized statement-hash mutation, any human Maintainer may revert the commit immediately without waiting for a lazy-consensus window, then open a public post-mortem issue explaining the root cause and fix.
+- **Emergency security or integrity revert**: If a merged commit accidentally introduces a credential/hygiene leak, an unsound axiom escape hatch, a broken CI guard, or an unauthorized statement-fingerprint mutation, any human Maintainer may revert the commit immediately without waiting for a lazy-consensus window, then open a public post-mortem issue explaining the root cause and fix.

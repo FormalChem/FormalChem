@@ -37,9 +37,9 @@ python3 -B scripts/check_repo.py
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 
-**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把被哈希锁定的陈述文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。本核心库中该锁已随研究内容迁空（`{}`）：原 19 项陈述锁由伴随仓库 `FormalChem/FormalChem-Research` 承接，由 `python3 -B scripts/check_statement_hashes.py` 校验（而非根 `lake build`，因该仓 `defaultTargets = []`），并由 [`SEMANTIC_AUDIT.md`](../../docs/SEMANTIC_AUDIT.md) 中的 `SA-MIGRATION-RESEARCH-v1` 记录绑定拆仓前的 SHA-256。`scripts/verify_axioms.sh` 与 `.github/workflows/ci.yml` 在此仅覆盖 `FormalChem.*`。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错；因此若将来新增被锁陈述，该机制仍然有效。
+**7. 陈述指纹锁。** `scripts/statement_fingerprints.json` 以对内核 `Expr` 类型规范序列化的 SHA-256 固定每一个已登记声明——保留每个构造子、宇宙层级与 binder-info 区分，剥离声明元数据，拒绝元变量与自由变量。内核审计根据 Lean 报告的实类型逐个重算摘要，并要求双向完全相等：改动任何系数、符号或 binder 而文件摘要不变，仍然失败；binder 的 alpha 改名则不会。论文、猜想与 comparator 套件的整文件陈述哈希位于伴随仓库 `FormalChem/FormalChem-Research`，该仓自带 19 项陈述锁 `statement_hashes.json`，由 `python3 -B scripts/check_statement_hashes.py` 校验（而非根 `lake build`，因该仓 `defaultTargets = []`，无托管 CI），并保留只读的 `docs/AUDIT_ARCHIVE.md`（53 条历史逐条审计记录）。
 
-锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答每个已登记的陈述文件是否与登记时逐字节一致。
+指纹锁覆盖已登记声明的内核类型；不改变这些类型的证明体或辅助定义不在锁内，因此“只改证明体”仍是一条由审查执行的贡献规则。
 
 **8. 内核审计。** `scripts/check_repo.py` 对全仓执行一次批量内核审计；`scripts/verify_axioms.sh` 继续作为单模块命令行入口保留，用于单个声明组。
 
@@ -81,7 +81,7 @@ python3 -B scripts/check_repo.py
 | `[sorry]`、`[axiom]`、`[import all]`、`[csimp]`、`[extern]` | 源码策略违规，带文件名与行号 |
 | `[sync] PROOFS.md: theorem set mismatch` | 索引列出的定理与目录不同；按 `verified_declarations` 重新生成该行 |
 | `[sync] expected one table with the ... header` | 出现了第二张表，或表头不再匹配。两个文件除单表外应保持无竖线 |
-| `[statement-hash] <file>: expected ..., actual ...` | 被锁定的陈述被改动；还原它，或在同一受审提交内更新 `scripts/statement_hashes.json` |
+| `[statement-fingerprint] mismatch: <name>` | 已登记声明的内核类型被改动；还原它，或在同一受审提交内用 `--update-fingerprints` 更新 `scripts/statement_fingerprints.json` 并重新审计陈述 |
 | `verify_axioms.sh` 中的 `lake build` 失败 | 模块无法编译，或未被任何已构建目标导入 |
 
 检查失败即报错，因此"目录改一半、索引改一半"会以错误形式暴露，而不会静默通过。这是刻意设计：先改事实来源，再改视图。

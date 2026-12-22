@@ -380,10 +380,10 @@ storage_separation:
           semantic audit, recorded in `semantic_audit_record`;
           `audited_declarations` names the audited statements. Conventionally
           uses `axioms: pending_proof` while unproved (the validator also
-          accepts `standard_only` or `megatheorems`). Byte-hash locking in
-          `scripts/statement_hashes.json` applies whenever the file matches one
-          of the locked path patterns described in `statement_lock`, rather than
-          automatically for every `statement_audited` path.
+          accepts `standard_only` or `megatheorems`). Kernel types of
+          registered declarations are pinned in
+          `scripts/statement_fingerprints.json` and verified by
+          `scripts/check_repo.py` once an entry is `proved`.
       - value: in_progress
         description: >
           Scoped and registered, with Lean 4 drafting and semantic review still
@@ -396,15 +396,14 @@ storage_separation:
           not required. By repository policy, large unclaimed foundation
           roadmaps belong in `catalog/domains/*.yaml` rather than as `planned`
           rows in `formalization.yaml`.
-    statement_lock: >
-      `scripts/statement_hashes.json` pins statement files by path, not by
-      status: every file matching `Conjectures/*.lean`,
-      `ComparatorChallenges/*.lean` or `Papers/*/Statement.lean` must have a
-      SHA-256 entry, and every entry must match the file's current bytes. The
-      lock is therefore enforced for files that exist, whatever their registry
-      status; it does not follow `status` automatically, and a hash is updated
-      only after an independent semantic review confirms an intentional
-      statement revision.
+    statement_fingerprint_lock: >
+      `scripts/statement_fingerprints.json` pins every registered declaration
+      by a SHA-256 over a canonical serialization of its kernel `Expr` type,
+      and `scripts/check_repo.py` requires exact bidirectional equality with
+      the types reported by the kernel. A fingerprint is updated only after an
+      independent semantic review confirms an intentional statement revision.
+      Whole-file statement hashes for the companion paper, conjecture and
+      comparator suites live in `FormalChem/FormalChem-Research`.
     policy_excludes:
       - Large unclaimed foundation catalog roadmaps (stored in `catalog/domains/*.yaml` instead).
       - Unformalized conjecture backlog items labelled `candidate` in `Conjectures/README.md`.
@@ -423,8 +422,8 @@ storage_separation:
       a statement that is still `planned`, `in_progress` or `statement_audited`,
       or one that has since been `proved`; the current registry status of each
       file is whatever `formalization.yaml` records for its entry, while
-      `scripts/statement_hashes.json` pins the bytes of files matching the
-      patterns recorded under `statement_lock`. Unformalized
+      registered declaration kernel types are pinned in
+      `scripts/statement_fingerprints.json`. Unformalized
       open-problem ideas are tracked as backlog items in `Conjectures/README.md`
       under the backlog-only label `candidate`, which is not a
       `formalization.yaml` status. The directory is managed independently of
@@ -508,4 +507,4 @@ coverage_targets:
         proved declaration per conjecture.
       location: "Conjectures/"
       registry: "formalization.yaml"
-      statement_lock: "scripts/statement_hashes.json"
+      statement_fingerprint_lock: "scripts/statement_fingerprints.json"

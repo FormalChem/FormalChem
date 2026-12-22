@@ -171,7 +171,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 **已完成。** Lean 4.36.0 / Mathlib `v4.36.0` 收敛，此前全部结果在新版本线上重新验证。CI 执行编译器信任防线、megatheorem 自动化属性防火墙、核心层导入边界，以及 [`docs/zh-CN/verification.md`](verification.md) 所述的目录与索引精确同步。
 
-- **陈述哈希锁（`scripts/statement_hashes.json`）。** 陈述文件——论文 `Statement.lean`、`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`、顶层猜想文件、已证的 comparator 挑战，以及 `statement_audited` 挑战——以 SHA-256 固定，每次运行都校验。锁按四条路径模式界定（`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`），且不递归，因此不含顶层 `Statement.lean` 的套件（如 `Conjectures/Mohar/`）不在其内。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此“只改证明体”仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
+- **陈述指纹锁（`scripts/statement_fingerprints.json`）。** 每个已登记声明的内核 `Expr` 类型以规范序列化的 SHA-256 固定，每次运行都校验；改动任何系数、符号或 binder 而文件摘要不变，仍然失败；binder 的 alpha 改名则不会。论文、猜想与 comparator 套件的整文件陈述哈希位于伴随仓库 `FormalChem/FormalChem-Research`（其自带的 19 项 `statement_hashes.json`，按四条路径模式 `Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean` 界定）。
 - **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使“检查器能拦住什么”是被演示出来的，而不是假设出来的。
 
 **计划中。**

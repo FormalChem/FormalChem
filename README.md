@@ -248,8 +248,9 @@ open Chemlib.Foundations.Units
 
 `hess_sum` is declared under `namespace FormalChem.Thermodynamics.Thermochemistry` and imports
 `Chemlib.Foundations.Stoichiometry` from the core — a concrete example of the one-directional
-`FormalChem → chemlib` dependency. See [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) for the
-full name map between the two repositories.
+`FormalChem → chemlib` dependency. The historical `v0.5.0` two-repository migration guide and
+name map remain archived at commit `588c7f89163edf6151b4032ed2d89b0ca8a24887`; see the
+Historical Archive section of [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md).
 
 ---
 
@@ -289,7 +290,6 @@ contributor workflow — from picking a target to promoting upstream — is in [
 - [`docs/PROOFS.md`](docs/PROOFS.md) and [`docs/STATEMENTS.md`](docs/STATEMENTS.md) — proof and statement indices, checked against the registry.
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses.
 - [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — the dual-blind audit ledger (passing reviews and unresolved findings alike).
-- [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) — the two-repository `v0.5.0` migration guide.
 
 ---
 

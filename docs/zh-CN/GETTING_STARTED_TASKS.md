@@ -61,7 +61,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 1. 先开 issue 或 discussion 说明准备审计的条目 ID（与上方统一贡献流程一致）。
 2. 严格按照 [`docs/SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md) 的记录格式在末尾**追加**新节 `### SA-<entry_id>-v1`（复核/复审则追加 `v2`；审计日志严格只追加，禁止原地修改已有记录）。要计入 `current` 通过分子，必须具备**两份独立盲审评阅**（原样记录双方独立结论，并按较严者取联合 `verdict`）、`scope: full_registered_decls`、`watched_files`、`audited_commit`、与 `formalization.yaml` 完全一致的 `audited_declarations` 列表、四项检查段落、一手参考文献、可复现的 `scripts/verify_axioms.sh` 命令，并在同一次 PR 中同步更新页首覆盖率摘要快照。（单人独立审稿人也可先开 issue 或草稿 PR，由第二位独立审稿人接力补全。）
-3. 在同一次提交中同步更新 [`docs/zh-CN/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（若需翻译协助可在 PR 中注明）。
+3. 不要在 [`docs/zh-CN/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中写入 YAML 记录；该中文说明页不含 YAML 块，其覆盖率摘要由 `python3 -B scripts/docs_build.py` 刷新。
 4. 若发现陈述或摘要不准确，请开 issue 附上具体偏差，并在审计记录中将结论标为 `needs_revision`。
 
 ---

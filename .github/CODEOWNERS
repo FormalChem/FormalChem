@@ -34,13 +34,9 @@
 /roadmap/                               @hukq16
 /review/                                @hukq16
 /scripts/                               @hukq16
-/scripts/statement_hashes.json          @hukq16
 /lakefile.toml                          @hukq16
 /lake-manifest.json                     @hukq16
 /lean-toolchain                         @hukq16
-/catalog/lineage.yaml                   @hukq16
-/catalog/v05_module_map.json            @hukq16
-/catalog/v05_fqn_map.json               @hukq16
 /docs/SEMANTIC_AUDIT.md                 @hukq16
 /docs/zh-CN/SEMANTIC_AUDIT.md           @hukq16
 

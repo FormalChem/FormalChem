@@ -52,7 +52,7 @@ FormalChem governs all research, incubation, and stable library code within a si
 
 ### Zone 1 — Maintainer-Governed Specifications, Governance, and Infrastructure
 
-- **Paths**: `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/`, `review/`, `.github/`, `scripts/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `scripts/statement_hashes.json`, and the namespace migration maps (`catalog/v05_*_map.json`). The megatheorem registry lives upstream in `FormalChem/chemlib` (`Chemlib/Megatheorems/registry.yaml`).
+- **Paths**: `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/`, `review/`, `.github/`, `scripts/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `docs/SEMANTIC_AUDIT.md`, and `docs/zh-CN/SEMANTIC_AUDIT.md`. The megatheorem registry lives upstream in `FormalChem/chemlib` (`Chemlib/Megatheorems/registry.yaml`).
 - **Write and merge authority**: Changes require explicit human Maintainer review and merge. Automated contributors may propose changes via pull requests, never self-merge them.
 - **Rationale**: Separating specification, rubric, and verification-harness ownership from proof generation prevents circular self-approval and protects the trusted computing base of the repository.
 
@@ -67,7 +67,7 @@ FormalChem governs all research, incubation, and stable library code within a si
 
 - **Paths**: the open core library modules (`FormalChem.*`). The accompanying papers, conjectures and comparator challenges now live in the companion repository `FormalChem/FormalChem-Research`.
 - **Role**: Enables rapid formalization of new chemical domains in the core library without bottlenecking on core-API stabilization.
-- **Write and merge authority**: Open to frequent human and AI-assisted contributions, gated by automated CI (`scripts/check_repo.py`, kernel axiom auditing, public hygiene, statement hash locks) and adversarial rubric review ([`review/README.md`](review/README.md)).
+- **Write and merge authority**: Open to frequent human and AI-assisted contributions, gated by automated CI (`scripts/check_repo.py`, kernel axiom auditing, public hygiene, statement fingerprint locks) and adversarial rubric review ([`review/README.md`](review/README.md)).
 - **Import invariant**: core library modules may import `Chemlib/` and other core library modules, but **must never** import the companion research tracks (`Papers/`, `Conjectures/`, `ComparatorChallenges/`), keeping the core library self-contained.
 
 ---

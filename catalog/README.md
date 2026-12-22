@@ -20,7 +20,7 @@ mixed:
 | Layer | Location | What it holds |
 |---|---|---|
 | **Foundation Catalog** | `catalog/domains/<Domain>.yaml` | Classic textbook and research-level chemistry theorems that have no Lean 4 formalization yet. Intent, not evidence. |
-| **Verified Registry** | `formalization.yaml` | Authoritative repository registry. The validator accepts four statuses -- `planned`, `in_progress`, `statement_audited` (existing Lean statement with `semantic_audit_record` and `audited_declarations`; typically `axioms: pending_proof`, with byte-hash locks enforced by path pattern in `scripts/statement_hashes.json`), or `proved` (compiled and kernel-checked with `verified_declarations` and a listed axiom profile) -- and four kinds (`core_library`, `paper`, `conjecture`, `comparator`). |
+| **Verified Registry** | `formalization.yaml` | Authoritative repository registry. The validator accepts four statuses -- `planned`, `in_progress`, `statement_audited` (existing Lean statement with `semantic_audit_record` and `audited_declarations`; typically `axioms: pending_proof`), or `proved` (compiled and kernel-checked with `verified_declarations`, a listed axiom profile, and a kernel-type fingerprint in `scripts/statement_fingerprints.json`) -- and four kinds (`core_library`, `paper`, `conjecture`, `comparator`). |
 | **Conjecture Track** | `FormalChem-Research` | The conjecture track (Lean 4 statements across the `planned` → `in_progress` → `statement_audited` → `proved` lifecycle, plus `candidate` backlog ideas) now lives in the companion repository `FormalChem/FormalChem-Research`, managed independently of this core-library catalog. |
 
 While `scripts/check_repo.py` accepts `planned` and `in_progress` records in
@@ -174,7 +174,7 @@ Two theorem counts are quoted per tier, and they measure different things:
    conjecture and comparator tracks; it checks that everything compiles.
    `python3 -B scripts/check_repo.py` is the metadata and policy check: registry
    sync for `formalization.yaml` against `PROOFS.md` and `STATEMENTS.md`,
-   statement-hash verification, public-hygiene scanning, a Lean source scan for
+   statement-fingerprint verification, public-hygiene scanning, a Lean source scan for
    `sorry`, custom axioms and forbidden imports, and a call to
    `scripts/verify_axioms.sh` for each declaration group in `proved` and `statement_audited` entries. It also needs
    `pyyaml` installed (`python3 -m pip install pyyaml`, as in CI). Run it as

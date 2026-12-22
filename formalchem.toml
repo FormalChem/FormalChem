@@ -29,13 +29,11 @@ protected_paths = [
   "scripts/**",
   "tools/**",
   "start.md",
-  "scripts/statement_hashes.json",
-  "catalog/lineage.yaml",
-  "catalog/v05_module_map.json",
-  "catalog/v05_fqn_map.json",
   "lakefile.toml",
   "lake-manifest.json",
   "lean-toolchain",
+  "docs/SEMANTIC_AUDIT.md",
+  "docs/zh-CN/SEMANTIC_AUDIT.md",
 ]
 # Papers/Conjectures/ComparatorChallenges statement freezing is governed in the
 # FormalChem-Research companion repository; this core library protects only its

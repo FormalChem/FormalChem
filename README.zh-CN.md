@@ -193,7 +193,7 @@ open Chemlib.Foundations.Units
 
 `hess_sum` 声明于 `namespace FormalChem.Thermodynamics.Thermochemistry`，并导入核心库的
 `Chemlib.Foundations.Stoichiometry`——这正是 `FormalChem → chemlib` 单向依赖的一个具体实例。
-两仓之间的完整名称映射见 [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md)。
+历史上的 `v0.5.0` 两仓迁移指南与名称映射永久归档于提交 `588c7f89163edf6151b4032ed2d89b0ca8a24887`，见 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 的“历史归档”一节。
 
 ---
 
@@ -232,7 +232,6 @@ python3 -B scripts/self_test_ci.py
 - [`docs/PROOFS.md`](docs/PROOFS.md) 与 [`docs/STATEMENTS.md`](docs/STATEMENTS.md) —— 证明与陈述索引，按登记簿核对。
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) —— 含非空见证的物理前提台账。
 - [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)（英文 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)）—— 双盲审计台账（通过的审查与未决发现一并保留）。
-- [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) —— 两仓 `v0.5.0` 迁移指南。
 
 ---
 
