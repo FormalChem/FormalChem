@@ -9,17 +9,35 @@ import Chemlib.Electrochemistry.ElectrochemicalPotential
 
 Skoog, Holler and Crouch, Principles of Instrumental Analysis, 6th ed. (2007),
 Ch. 23. Activities are dimensionless. A fixed internal activity and reference
-potential are absorbed into the intercept. The empirical Nikolsky-Eisenman
-mixing rule supplies an effective activity to the Nernst membrane balance.
+potential are absorbed into the intercept. The Nikolsky–Eisenman mixing rule
+supplies an effective activity to the Nernst membrane balance.
 The background detection limit is the intersection of extrapolated calibration
 branches (IUPAC Recommendations 1994, term 4); it is distinct from a chosen
 error tolerance. Drift and response time are outside this steady-state model.
 
-For two ions sharing a nonzero charge number z, ideal electrochemical
-equilibrium across the aqueous–membrane boundary and conservation of occupied
-sites give the mixing rule for either sign of z. Membrane activities are
-proportional to site populations in common standard units. The unequal-valence
-exponents for z_i ≠ z_j remain empirical.
+## ModelAssumptions
+
+The binary model treats a single aqueous–membrane boundary at a common
+temperature. Both counterions have positive activities and nonzero charge
+numbers of the same sign. The gas constant, absolute temperature and Faraday
+constant are positive. The response excludes membrane diffusion potentials,
+liquid-junction potentials and ion pairing.
+
+The populations `m_i` and `m_j` measure occupancy in dimensionless charge
+equivalents. Each ion of species k occupies `|z_k|` unit-charge sites, so
+complete occupancy gives `m_i + m_j = c_site`. Constant conversion factors
+are absorbed into the membrane standard chemical potentials. The primary
+membrane activity is `m_i`. The interferent has membrane activity `b_j`.
+
+Eliminating the common potential step gives the exponent `r = z_i / z_j`.
+Site conservation then weights `a_j ^ r` by the transfer constant times
+`m_j / b_j ^ r`. The Nikolsky–Eisenman expression with the transfer constant
+alone holds exactly under the site activity law `b_j = m_j ^ (1 / r)`.
+For ideal ion activities (`b_j = m_j`), the correction is `m_j ^ (1 - r)`.
+It cancels for equal valences. For unequal valences the ideal response is
+implicit in the site population, as in the phase-boundary treatment of
+E. Bakker, J. Electroanal. Chem. 639 (2010), 1–7. The multi-ion mixing rule
+in `nikolskyEisenman` remains an empirical input.
 -/
 
 namespace FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity
@@ -49,7 +67,7 @@ section IonExchange
 open Chemlib.Electrochemistry.ElectrochemicalPotential
 open Chemlib.Thermodynamics.ChemicalPotential
 
-/-- Both ions equilibrate across the same potential step and fill all membrane sites. -/
+/-- Equal-valence ions equilibrate across the same potential step and fill all membrane sites. -/
 structure IonExchangeEquilibrium (R T F : ℝ) (z : ℤ)
     (μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem φ_aq φ_mem c_site a_i a_j m_i m_j : ℝ) : Prop where
   gasConstant_pos : 0 < R
@@ -75,25 +93,190 @@ def exchangeConstant (R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem : ℝ) : ℝ :=
 def phaseBoundaryIntercept (R T F : ℝ) (z : ℤ) (μ0_i_aq μ0_i_mem c_site : ℝ) : ℝ :=
   (μ0_i_aq - μ0_i_mem - R * T * Real.log c_site) / ((z : ℝ) * F)
 
+/-- Two counterions fill the fixed charge capacity and equilibrate across one potential
+step. The activity `b_j` is distinguished from the charge-equivalent population `m_j`. -/
+structure BinaryIonExchangeEquilibrium (R T F : ℝ) (z_i z_j : ℤ)
+    (μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem φ_aq φ_mem c_site a_i a_j m_i m_j b_j : ℝ) : Prop where
+  gasConstant_pos : 0 < R
+  temperature_pos : 0 < T
+  faraday_pos : 0 < F
+  sameSign : 0 < (z_i : ℝ) / z_j
+  sites_pos : 0 < c_site
+  aq_i_pos : 0 < a_i
+  aq_j_pos : 0 < a_j
+  mem_i_pos : 0 < m_i
+  mem_j_pos : 0 < m_j
+  activity_j_pos : 0 < b_j
+  site_balance : m_i + m_j = c_site
+  balance_i : idealElectrochem μ0_i_aq R T a_i z_i F φ_aq =
+    idealElectrochem μ0_i_mem R T m_i z_i F φ_mem
+  balance_j : idealElectrochem μ0_j_aq R T a_j z_j F φ_aq =
+    idealElectrochem μ0_j_mem R T b_j z_j F φ_mem
+
+/-- A monovalent and a divalent ion with ideal activities at a nonzero potential step. -/
+theorem binaryIonExchangeEquilibrium_nonempty :
+    Nonempty (BinaryIonExchangeEquilibrium 1 1 1 1 2 0 0 0 0 0 (Real.log 2)
+      (3/2) 2 2 1 (1/2) (1/2)) := by
+  refine ⟨?_⟩
+  constructor <;> norm_num [idealElectrochem, electrochem, chemicalPotential]
+  rw [one_div, Real.log_inv]
+  ring
+
+/-- Transfer constant for exchanging one primary ion against `z_i / z_j` interferent ions. -/
+def valenceExchangeConstant (R T : ℝ) (z_i z_j : ℤ)
+    (μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem : ℝ) : ℝ :=
+  Real.exp (((μ0_i_mem - μ0_i_aq) - (z_i : ℝ) / z_j * (μ0_j_mem - μ0_j_aq)) / (R * T))
+
+namespace BinaryIonExchangeEquilibrium
+
+variable {R T F : ℝ} {z_i z_j : ℤ}
+  {μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem φ_aq φ_mem c_site a_i a_j m_i m_j b_j : ℝ}
+  (h : BinaryIonExchangeEquilibrium R T F z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    φ_aq φ_mem c_site a_i a_j m_i m_j b_j)
+
+include h
+
+/-- Scaling the second balance by the charge ratio cancels the electrical work. -/
+theorem partition_ratio :
+    let r := (z_i : ℝ) / z_j
+    b_j ^ r / m_i =
+      valenceExchangeConstant R T z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem * (a_j ^ r / a_i) := by
+  intro r
+  have hi := h.balance_i
+  have hj := h.balance_j
+  unfold idealElectrochem electrochem chemicalPotential at hi hj
+  have hz : r * (z_j : ℝ) = z_i := div_mul_cancel₀ _ (div_ne_zero_iff.mp h.sameSign.ne').2
+  have hb := Real.rpow_pos_of_pos h.activity_j_pos r
+  have ha := Real.rpow_pos_of_pos h.aq_j_pos r
+  rw [← Real.exp_log (div_pos hb h.mem_i_pos), valenceExchangeConstant,
+    ← Real.exp_log (div_pos ha h.aq_i_pos), ← Real.exp_add]
+  apply congrArg Real.exp
+  rw [Real.log_div hb.ne' h.mem_i_pos.ne', Real.log_div ha.ne' h.aq_i_pos.ne',
+    Real.log_rpow h.activity_j_pos, Real.log_rpow h.aq_j_pos, ← sub_eq_iff_eq_add,
+    eq_div_iff (mul_pos h.gasConstant_pos h.temperature_pos).ne']
+  linear_combination hi - r * hj + F * (φ_aq - φ_mem) * hz
+
+/-- The activity ratio determines both charge-equivalent populations after normalization
+by the fixed site capacity. -/
+theorem membrane_fractions :
+    let r := (z_i : ℝ) / z_j
+    let K := valenceExchangeConstant R T z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    let B := m_j / b_j ^ r * (K * a_j ^ r)
+    m_i = c_site * a_i / (a_i + B) ∧ m_j = c_site * B / (a_i + B) := by
+  intro r K B
+  have hb := Real.rpow_pos_of_pos h.activity_j_pos r
+  have hB : 0 < B := mul_pos (div_pos h.mem_j_pos hb)
+    (mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos h.aq_j_pos r))
+  have hd := (add_pos h.aq_i_pos hB).ne'
+  have hr : m_j / m_i = B / a_i := by
+    dsimp only [B, K, r]
+    rw [mul_div_assoc, mul_div_assoc, ← h.partition_ratio,
+      div_mul_div_cancel₀ hb.ne']
+  rw [div_eq_div_iff h.mem_i_pos.ne' h.aq_i_pos.ne'] at hr
+  rw [← h.site_balance, eq_div_iff hd, eq_div_iff hd]
+  constructor
+  · linear_combination -hr
+  · linear_combination hr
+
+/-- The exact potential step includes the conversion from membrane activity to occupancy. -/
+theorem phaseBoundaryPotential :
+    let r := (z_i : ℝ) / z_j
+    let K := valenceExchangeConstant R T z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    φ_mem - φ_aq = phaseBoundaryIntercept R T F z_i μ0_i_aq μ0_i_mem c_site +
+      nernstFactor R T F z_i * Real.log (a_i + m_j / b_j ^ r * (K * a_j ^ r)) := by
+  intro r K
+  have hi := h.balance_i
+  unfold idealElectrochem electrochem chemicalPotential at hi
+  have hB : 0 < m_j / b_j ^ r * (K * a_j ^ r) :=
+    mul_pos (div_pos h.mem_j_pos (Real.rpow_pos_of_pos h.activity_j_pos r))
+      (mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos h.aq_j_pos r))
+  rw [h.membrane_fractions.1, Real.log_div (mul_pos h.sites_pos h.aq_i_pos).ne'
+      (add_pos h.aq_i_pos hB).ne', Real.log_mul h.sites_pos.ne' h.aq_i_pos.ne'] at hi
+  have hz := (div_ne_zero_iff.mp h.sameSign.ne').1
+  rw [phaseBoundaryIntercept, nernstFactor, div_mul_eq_mul_div, ← add_div,
+    eq_div_iff (mul_ne_zero hz h.faraday_pos.ne')]
+  linear_combination -hi
+
+/-- For ideal ion activities, the population of j is the unique nonnegative solution of
+the site balance after eliminating the potential and the population of i. -/
+theorem ideal_occupancy_iff (hideal : b_j = m_j) {x : ℝ} (hx : 0 ≤ x) :
+    let r := (z_i : ℝ) / z_j
+    let K := valenceExchangeConstant R T z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    a_i * x ^ r = K * a_j ^ r * (c_site - x) ↔ x = m_j := by
+  intro r K
+  have hB : 0 < K * a_j ^ r := mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos h.aq_j_pos r)
+  have he : a_i * m_j ^ r = K * a_j ^ r * (c_site - m_j) := by
+    have hp : b_j ^ r / m_i = K * (a_j ^ r / a_i) := h.partition_ratio
+    rw [hideal, ← mul_div_assoc, div_eq_div_iff h.mem_i_pos.ne' h.aq_i_pos.ne'] at hp
+    rw [← h.site_balance, add_sub_cancel_right, mul_comm a_i]
+    exact hp
+  have hm : StrictMonoOn (fun y => a_i * y ^ r - K * a_j ^ r * (c_site - y)) (Set.Ici 0) := by
+    intro y hy w _ hyw
+    exact sub_lt_sub (mul_lt_mul_of_pos_left (Real.rpow_lt_rpow hy hyw h.sameSign) h.aq_i_pos)
+      (mul_lt_mul_of_pos_left (sub_lt_sub_left hyw c_site) hB)
+  rw [← hm.injOn.eq_iff (Set.mem_Ici.mpr hx) (Set.mem_Ici.mpr h.mem_j_pos.le)]
+  simp only [he, sub_self, sub_eq_zero]
+
+/-- The ideal binary response retains an occupancy factor for unequal charge numbers. -/
+theorem ideal_phaseBoundaryPotential (hideal : b_j = m_j) :
+    let r := (z_i : ℝ) / z_j
+    let K := valenceExchangeConstant R T z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    φ_mem - φ_aq = phaseBoundaryIntercept R T F z_i μ0_i_aq μ0_i_mem c_site +
+      nernstFactor R T F z_i * Real.log (a_i + m_j ^ (1 - r) * (K * a_j ^ r)) := by
+  simpa only [hideal, Real.rpow_sub h.mem_j_pos, Real.rpow_one] using h.phaseBoundaryPotential
+
+/-- The transfer constant alone gives the Nikolsky–Eisenman voltage exactly when the
+interferent activity follows the indicated power of its site population. -/
+theorem nikolskyEisenman_iff :
+    let r := (z_i : ℝ) / z_j
+    let K := valenceExchangeConstant R T z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    φ_mem - φ_aq = phaseBoundaryIntercept R T F z_i μ0_i_aq μ0_i_mem c_site +
+      nernstFactor R T F z_i * Real.log (a_i + K * a_j ^ r) ↔ b_j = m_j ^ r⁻¹ := by
+  intro r K
+  have hB : 0 < K * a_j ^ r := mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos h.aq_j_pos r)
+  have hb := Real.rpow_pos_of_pos h.activity_j_pos r
+  have hN : nernstFactor R T F z_i ≠ 0 := div_ne_zero
+    (mul_pos h.gasConstant_pos h.temperature_pos).ne'
+    (mul_ne_zero (div_ne_zero_iff.mp h.sameSign.ne').1 h.faraday_pos.ne')
+  have hp := add_pos h.aq_i_pos (mul_pos (div_pos h.mem_j_pos hb) hB)
+  rw [h.phaseBoundaryPotential, add_right_inj, mul_right_inj' hN,
+    Real.log_injOn_pos.eq_iff (Set.mem_Ioi.mpr hp) (Set.mem_Ioi.mpr (add_pos h.aq_i_pos hB)),
+    add_right_inj, mul_eq_right₀ hB.ne', div_eq_one_iff_eq hb.ne',
+    Real.eq_rpow_inv h.activity_j_pos.le h.mem_j_pos.le h.sameSign.ne', eq_comm]
+
+/-- Under the site activity law, the two populations have explicit normalized weights. -/
+theorem nikolskyEisenman_fractions (hsite : b_j = m_j ^ ((z_i : ℝ) / z_j)⁻¹) :
+    let r := (z_i : ℝ) / z_j
+    let K := valenceExchangeConstant R T z_i z_j μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    m_i = c_site * a_i / (a_i + K * a_j ^ r) ∧
+    m_j = c_site * (K * a_j ^ r) / (a_i + K * a_j ^ r) := by
+  have hb := (Real.eq_rpow_inv h.activity_j_pos.le h.mem_j_pos.le h.sameSign.ne').mp hsite
+  simpa only [hb, div_self h.mem_j_pos.ne', one_mul] using h.membrane_fractions
+
+end BinaryIonExchangeEquilibrium
+
 variable {R T F : ℝ} {z : ℤ}
   {μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem φ_aq φ_mem c_site a_i a_j m_i m_j : ℝ}
   (h : IonExchangeEquilibrium R T F z μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
     φ_aq φ_mem c_site a_i a_j m_i m_j)
 
 include h in
+/-- The equal-valence model is the ideal binary model with a common charge number. -/
+theorem IonExchangeEquilibrium.toBinary :
+    BinaryIonExchangeEquilibrium R T F z z μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+      φ_aq φ_mem c_site a_i a_j m_i m_j m_j := by
+  have hz : (z : ℝ) ≠ 0 := by exact_mod_cast h.charge_ne
+  exact ⟨h.gasConstant_pos, h.temperature_pos, h.faraday_pos, by rw [div_self hz]; exact one_pos,
+    h.sites_pos, h.aq_i_pos, h.aq_j_pos, h.mem_i_pos, h.mem_j_pos, h.mem_j_pos,
+    h.site_balance, h.balance_i, h.balance_j⟩
+
+include h in
 /-- Equal charge numbers cancel the electrical work in the difference of balances. -/
 theorem ionExchange_partition_ratio :
     m_j / m_i = exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem * (a_j / a_i) := by
-  have hi := h.balance_i
-  have hj := h.balance_j
-  unfold idealElectrochem electrochem chemicalPotential at hi hj
-  rw [← Real.exp_log (div_pos h.mem_j_pos h.mem_i_pos), exchangeConstant,
-    ← Real.exp_log (div_pos h.aq_j_pos h.aq_i_pos), ← Real.exp_add]
-  apply congrArg Real.exp
-  rw [Real.log_div h.mem_j_pos.ne' h.mem_i_pos.ne',
-    Real.log_div h.aq_j_pos.ne' h.aq_i_pos.ne', ← sub_eq_iff_eq_add,
-    eq_div_iff (mul_pos h.gasConstant_pos h.temperature_pos).ne']
-  linear_combination hi - hj
+  have hz : (z : ℝ) ≠ 0 := by exact_mod_cast h.charge_ne
+  simpa only [valenceExchangeConstant, div_self hz, Real.rpow_one, one_mul, exchangeConstant]
+    using h.toBinary.partition_ratio
 
 include h in
 /-- Site conservation normalizes the two weighted activities. -/
@@ -101,15 +284,9 @@ theorem ionExchange_membrane_fractions :
     let K_ex := exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
     m_i = c_site * a_i / (a_i + K_ex * a_j) ∧
     m_j = c_site * (K_ex * a_j) / (a_i + K_ex * a_j) := by
-  intro K_ex
-  have hk : 0 < K_ex := Real.exp_pos _
-  have hd := (add_pos h.aq_i_pos (mul_pos hk h.aq_j_pos)).ne'
-  have hr := ionExchange_partition_ratio h
-  rw [← mul_div_assoc, div_eq_div_iff h.mem_i_pos.ne' h.aq_i_pos.ne'] at hr
-  rw [← h.site_balance, eq_div_iff hd, eq_div_iff hd]
-  constructor
-  · linear_combination -hr
-  · linear_combination hr
+  have hz : (z : ℝ) ≠ 0 := by exact_mod_cast h.charge_ne
+  simpa only [valenceExchangeConstant, div_self hz, Real.rpow_one, one_mul, exchangeConstant,
+    div_self h.mem_j_pos.ne'] using h.toBinary.membrane_fractions
 
 include h in
 /-- The binary phase boundary obeys the signed Nernst law for either charge sign. -/
@@ -117,17 +294,9 @@ theorem ionExchange_phaseBoundaryPotential :
     φ_mem - φ_aq = phaseBoundaryIntercept R T F z μ0_i_aq μ0_i_mem c_site +
       nernstFactor R T F z * Real.log
         (a_i + exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem * a_j) := by
-  have hi := h.balance_i
-  unfold idealElectrochem electrochem chemicalPotential at hi
-  have hk : 0 < exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem := Real.exp_pos _
-  rw [(ionExchange_membrane_fractions h).1,
-    Real.log_div (mul_pos h.sites_pos h.aq_i_pos).ne'
-      (add_pos h.aq_i_pos (mul_pos hk h.aq_j_pos)).ne',
-    Real.log_mul h.sites_pos.ne' h.aq_i_pos.ne'] at hi
   have hz : (z : ℝ) ≠ 0 := by exact_mod_cast h.charge_ne
-  rw [phaseBoundaryIntercept, nernstFactor, div_mul_eq_mul_div, ← add_div,
-    eq_div_iff (mul_ne_zero hz h.faraday_pos.ne')]
-  linear_combination -hi
+  simpa only [valenceExchangeConstant, div_self hz, Real.rpow_one, one_mul, exchangeConstant,
+    div_self h.mem_j_pos.ne'] using h.toBinary.phaseBoundaryPotential
 
 /-- Reversing the exchange reverses the sign of the transfer free energy. -/
 theorem ionExchange_reciprocity (R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem : ℝ) :
