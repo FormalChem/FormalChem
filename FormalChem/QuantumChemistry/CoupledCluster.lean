@@ -1,6 +1,6 @@
 import FormalChem.QuantumChemistry.SecondQuantization
 import FormalChem.QuantumChemistry.MollerPlesset
-import FormalChem.ComputationalChemistry.CoupledClusterExponential
+import Chemlib.ComputationalChemistry.CoupledClusterExponential
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.RingTheory.PowerSeries.Basic
 
@@ -25,7 +25,7 @@ noncomputable section
 open Matrix NormedSpace
 open scoped Kronecker
 open SecondQuantization (Fock Operator ket create annihilate)
-open FormalChem.ComputationalChemistry.CoupledClusterExponential
+open Chemlib.ComputationalChemistry.CoupledClusterExponential
 
 abbrev Occupation (n : ℕ) := Finset (Fin n)
 
@@ -103,7 +103,7 @@ structure ModelAssumptions (n : ℕ) where
 variable (M : ModelAssumptions n)
 
 private def matrixModel :
-    FormalChem.ComputationalChemistry.CoupledClusterExponential.ModelAssumptions (Occupation n) where
+    Chemlib.ComputationalChemistry.CoupledClusterExponential.ModelAssumptions (Occupation n) where
   ref := M.ref
   H := M.H
   T := coords M.T
@@ -894,7 +894,7 @@ theorem perturbationModelAssumptions_nonempty : Nonempty (PerturbationModelAssum
   refine ⟨⟨M, gap, 1, 1, map_one _, map_one _, one_mul _, ?_, ?_⟩⟩ <;>
     simp [PowerSeries.coeff_one]
 
-open FormalChem.ComputationalChemistry.CoupledClusterExponential in
+open Chemlib.ComputationalChemistry.CoupledClusterExponential in
 theorem fragmentSolutionAssumptions_nonempty :
     ∃ M : ModelAssumptions 2, FragmentSolutionAssumptions M 1 := by
   refine ⟨⟨{0}, 0, 0, Matrix.isHermitian_zero, Cluster.zero⟩, ?_, ?_⟩

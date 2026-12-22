@@ -1,4 +1,4 @@
-import FormalChem.AnalyticalChemistry.SolubilityProductPrecipitation
+import Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation
 import Chemlib.Kinetics.MassAction
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
@@ -21,7 +21,7 @@ namespace FormalChem.EnvironmentalAndGeochemistry.SolubilityProduct
 noncomputable section
 
 open scoped NNReal
-open FormalChem.AnalyticalChemistry.SolubilityProductPrecipitation (molarSolubility)
+open Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation (molarSolubility)
 
 structure ModelAssumptions (m n : ℕ) (Ksp : ℝ) : Prop where
   m_pos : 0 < m
@@ -69,10 +69,10 @@ theorem dissolutionProduct_strictMonoOn (hm : 0 < m) (hn : 0 < n) {c : ℝ} (hc 
 theorem existsUnique_solubility (M : ModelAssumptions m n Ksp) {c : ℝ} (hc : 0 ≤ c) :
     ∃! s : ℝ, 0 < s ∧ dissolutionProduct m n c s = Ksp := by
   let u := molarSolubility Ksp m n
-  have hu : 0 < u := AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_pos
+  have hu : 0 < u := Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_pos
     M.ksp_pos M.m_pos M.n_pos
-  have hwater := AnalyticalChemistry.SolubilityProductPrecipitation.ionProduct_eq M.m_pos M.n_pos
-    (AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_rpow M.ksp_pos M.m_pos M.n_pos)
+  have hwater := Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.ionProduct_eq M.m_pos M.n_pos
+    (Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_rpow M.ksp_pos M.m_pos M.n_pos)
   have upper : Ksp ≤ dissolutionProduct m n c u := by
     rw [← hwater, dissolutionProduct, ionProduct_eq]
     apply mul_le_mul_of_nonneg_left _ (pow_nonneg (mul_nonneg (Nat.cast_nonneg m) hu.le) _)
@@ -105,7 +105,7 @@ theorem pureWater_solubility (M : ModelAssumptions m n Ksp) :
   obtain ⟨hpos, heq⟩ := solubility_spec M 0
   change dissolutionProduct m n 0 _ = Ksp at heq
   rw [pureWater_product, mul_comm] at heq
-  apply AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique
+  apply Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique
     M.ksp_pos M.m_pos M.n_pos hpos
   exact (eq_div_iff (mul_pos (pow_pos (Nat.cast_pos.mpr M.m_pos) m)
     (pow_pos (Nat.cast_pos.mpr M.n_pos) n)).ne').2 heq
@@ -114,7 +114,7 @@ theorem solubility_strictAnti (M : ModelAssumptions m n Ksp) : StrictAnti (solub
   intro c d hcd
   obtain ⟨hs, heq⟩ := solubility_spec M c
   obtain ⟨ht, hteq⟩ := solubility_spec M d
-  exact AnalyticalChemistry.SolubilityProductPrecipitation.commonIon_strictAnti_general
+  exact Chemlib.AnalyticalChemistry.SolubilityProductPrecipitation.commonIon_strictAnti_general
     (Ksp := Ksp) (c₀₁ := (c : ℝ)) (c₀₂ := (d : ℝ)) M.m_pos M.n_pos c.property hcd hs ht
     (by simpa only [dissolutionProduct, ionProduct_eq] using heq)
     (by simpa only [dissolutionProduct, ionProduct_eq] using hteq)

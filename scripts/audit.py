@@ -288,7 +288,12 @@ def check_evidence(record):
     caveats = record["caveats"]
     require(isinstance(caveats, list) and all(substantive(c) for c in caveats),
             f"missing or invalid caveats: {rid}")
-    if record["verdict"] == "verified_with_caveats":
+    if record.get("audit_kind") == "promoted_entry":
+        require(record.get("verdict") == "promoted" and caveats == [],
+                f"invalid promoted verdict or caveats: {rid}")
+        require(nonempty(record.get("promoted_to_upstream")),
+                f"missing promoted_to_upstream: {rid}")
+    elif record["verdict"] == "verified_with_caveats":
         require(bool(caveats), f"missing or invalid caveats: {rid}")
     elif record["verdict"] == "verified_faithful":
         require(caveats == [], f"unexpected caveats: {rid}")
@@ -356,7 +361,8 @@ def deps_side(root, rev, row, side, rev_pin, commit_pin):
     return json.loads(fingerprints, object_pairs_hook=unique_entries)["fingerprints"]
 
 
-def validate_deps_migrations(root, upstream, head, entries, active, rows, row_index, graph, blocks):
+def validate_deps_migrations(root, upstream, head, entries, active, rows, row_index, graph, blocks,
+                             *, promoted_by_commit=None):
     watched_upstream = {p for key in active for p in required_files(entries[key], graph)
                         if p.startswith("Chemlib/")}
     for row in rows.values():
@@ -386,9 +392,12 @@ def validate_deps_migrations(root, upstream, head, entries, active, rows, row_in
         require(is_ancestor(upstream, from_commit, to_commit), "invalid upstream migration range")
         before = deps_side(root, source, row, "before", row.get("upstream_from_rev"), from_commit)
         after = deps_side(root, migration, row, "after", row.get("upstream_to_rev"), to_commit)
-        require(before.keys() == after.keys(), "added or removed statement fingerprints")
+        expected_removed = (promoted_by_commit or {}).get(migration, set())
+        require(after.keys() - before.keys() == set()
+                and before.keys() - after.keys() == expected_removed,
+                "added or removed statement fingerprints")
         require(row.get("changed_fingerprint_declarations")
-                == sorted(n for n in before if before[n] != after[n]),
+                == sorted(n for n in after if n in before and before[n] != after[n]),
                 "invalid changed_fingerprint_declarations")
         delta = {p for p in changed(root, source, migration) if p.startswith("FormalChem/")}
         bound_local = row.get("changed_local_files")
@@ -507,7 +516,6 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
     base_entries = inventory(blob(root, COMPACT_BASELINE, "formalization.yaml"))
     base_active = active_local(base_entries)
     base_graph = graph_at(root, upstream, COMPACT_BASELINE)
-    require(base_active <= active, "active entry removed since compaction baseline")
     carried, carried_index, post, migrations, seen_post = {}, {}, {}, [], False
     for index, row in enumerate(parsed[1:], start=1):
         kind, rid = row.get("audit_kind"), row.get("record_id")
@@ -523,7 +531,7 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
         if kind == "migration":
             migrations.append({"index": index, "row": row})
             continue
-        require(kind == "catalog_entry", f"unexpected audit record kind: {rid}")
+        require(kind in ("catalog_entry", "promoted_entry"), f"unexpected audit record kind: {rid}")
         require("baseline_commit" not in row, f"unexpected baseline_commit: {rid}")
         key = row.get("entry_id")
         require(isinstance(key, str) and key, f"invalid audit record: {rid}")
@@ -546,18 +554,22 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
                 f"incomplete watch set: {key}: {sorted(required - set(row['watched_files']))}")
         rows[key] = row
     row_index = dict(carried_index)
+    upstream_catalog = inventory(blob(upstream, current, "formalization.yaml"))
+    promoted, promoted_by_commit = {}, {}
     for key, items in post.items():
-        require(key in active, f"audit record for unknown entry: {key}")
         previous = carried.get(key)
         version = int(previous["record_id"].rsplit("-v", 1)[1]) if previous else 0
         previous_id = previous["record_id"] if previous else None
         previous_commit = previous["audited_commit"] if previous else None
-        for item in items:
+        is_promoted = items[-1]["row"].get("audit_kind") == "promoted_entry"
+        if not is_promoted and not (pre_audit and key in base_active - active):
+            require(key in active, f"audit record for unknown entry: {key}")
+        for idx, item in enumerate(items):
             row = item["row"]
+            kind = row.get("audit_kind")
             version += 1
             require(row.get("record_id") == f"SA-{key}-v{version}", f"version gap: {key}")
             require(row.get("supersedes") == previous_id, f"invalid supersedes: {key}")
-            require(row.get("audit_kind") == "catalog_entry", f"invalid audit kind: {key}")
             check_authors(row, required=True)
             check_evidence(row)
             rev = row.get("audited_commit")
@@ -569,19 +581,68 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
             if previous_commit is not None:
                 require(is_ancestor(root, previous_commit, rev),
                         f"non-monotonic audit ancestry: {key}")
-            names = check_record(row)
-            historical = inventory(blob(root, rev, "formalization.yaml"))[key]
-            check_entry(historical, row["module"], names)
-            require(required_files(historical, graph_at(root, upstream, rev))
-                    <= set(row["watched_files"]), f"incomplete watch set: {key}")
-            previous, previous_id, previous_commit = row, row["record_id"], rev
-        rows[key] = previous
-        row_index[key] = items[-1]["index"]
-    require(set(rows) <= active, f"audit record for unknown entry: {sorted(set(rows) - active)}")
+            if kind == "promoted_entry":
+                require(idx == len(items) - 1 and previous is not None,
+                        f"invalid promoted_entry position: {key}")
+                require(key not in active, f"promoted entry still active: {key}")
+                auditors = row.get("auditors")
+                require(isinstance(auditors, dict) and set(auditors.values()) == {"promoted"},
+                        f"invalid joint verdict: {key}")
+                require(row.get("audited_declarations") == []
+                        and row.get("audited_declarations_count") == 0,
+                        f"invalid promoted declarations: {key}")
+                require(row.get("watched_files") == [], f"invalid watch set: {key}")
+                module = row.get("module")
+                require(isinstance(module, str) and module == previous.get("module")
+                        and canonical_path(module) and module.startswith("FormalChem/"),
+                        f"promoted module mismatch: {key}")
+                require(not (root / module).exists()
+                        and module not in tree_blobs(root, head)
+                        and module not in tree_blobs(root, rev),
+                        f"promoted module still exists: {key}")
+                target = row["promoted_to_upstream"]
+                require(target in upstream_catalog,
+                        f"missing upstream promoted entry: {key} -> {target}")
+                target_entry = upstream_catalog[target]
+                expected_up_path = "Chemlib/" + module.removeprefix("FormalChem/")
+                require(target_entry.get("status") == "proved"
+                        and target_entry.get("path") == expected_up_path,
+                        f"mismatched upstream promoted target: {key} -> {target}")
+                target_decls = {n for g in target_entry["verified_declarations"]
+                                for n in g["declarations"]}
+                prev_decls = set(previous["audited_declarations"])
+                for old_decl in prev_decls:
+                    require(old_decl.startswith("FormalChem."),
+                            f"invalid promoted declaration prefix: {key}: {old_decl}")
+                    mapped = "Chemlib." + old_decl.removeprefix("FormalChem.")
+                    require(mapped in target_decls,
+                            f"promoted declaration missing upstream: {key}: {old_decl} -> {mapped}")
+                promoted[key] = row
+                promoted_by_commit.setdefault(rev, set()).update(prev_decls)
+                rows.pop(key, None)
+                row_index.pop(key, None)
+            else:
+                require(kind == "catalog_entry", f"invalid audit kind: {key}")
+                names = check_record(row)
+                historical = inventory(blob(root, rev, "formalization.yaml"))[key]
+                check_entry(historical, row["module"], names)
+                require(required_files(historical, graph_at(root, upstream, rev))
+                        <= set(row["watched_files"]), f"incomplete watch set: {key}")
+                previous, previous_id, previous_commit = row, row["record_id"], rev
+                rows[key] = previous
+                row_index[key] = item["index"]
+    missing_base = base_active - (active | set(promoted))
+    if not pre_audit:
+        require(not missing_base, "active entry removed since compaction baseline")
+        require(set(rows) <= active, f"audit record for unknown entry: {sorted(set(rows) - active)}")
+    else:
+        for key in missing_base:
+            rows.pop(key, None)
+            row_index.pop(key, None)
     deps = validate_deps_migrations(root, upstream, head, entries, active, rows, row_index,
-                                    graph, migrations)
+                                    graph, migrations, promoted_by_commit=promoted_by_commit)
     post_count = sum(len(items) for items in post.values())
-    pending = set(active - rows.keys())
+    pending = set(active - rows.keys()) | set(missing_base)
     for key, row in rows.items():
         start = COMPACT_BASELINE if row.get("baseline_commit") == COMPACT_BASELINE \
             else row["audited_commit"]
@@ -607,5 +668,6 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
         return local_rows
     require(not pending, f"missing audit record: {sorted(pending)}")
     check_metadata(root, entries, local_rows)
-    print(f"Audit: {len(carried)} carried, {post_count} post-baseline, 0 stale")
+    suffix = f", {len(promoted)} promoted" if promoted else ""
+    print(f"Audit: {len(carried)} carried, {post_count} post-baseline{suffix}, 0 stale")
     return local_rows

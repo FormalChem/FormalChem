@@ -914,6 +914,192 @@ def check_deps_migrations():
                                        audit.COMPACT_BASELINE, from_commit, [migration_step])
 
 
+    # Promoted declaration removal in SA-MIGRATION-DEPS-v1 must match promoted_by_commit exactly.
+    fp_before = json.dumps({"schema_version": 1, "format": "lean_expr_ast_v1",
+                            "fingerprints": {"exampleProof": "f" * 64,
+                                             "FormalChem.Example.Old.thm": "a" * 64}}).encode()
+    fp_after = json.dumps({"schema_version": 1, "format": "lean_expr_ast_v1",
+                           "fingerprints": {"exampleProof": "e" * 64}}).encode()
+    promo_trees = {
+        (root, source, "scripts/statement_fingerprints.json"): fp_before,
+        (root, migration, "scripts/statement_fingerprints.json"): fp_after,
+    }
+    promo_row = make_row(
+        statement_fingerprints_before_sha256=sha(fp_before),
+        statement_fingerprints_after_sha256=sha(fp_after),
+    )
+    replay(promo_row, trees_override=promo_trees,
+           expect="added or removed statement fingerprints")
+    with patch.object(audit, "git", lambda r, *a: f"{migration}\n{source}\n".encode()), \
+            patch.object(audit, "blob", lambda r, rev, p, missing_ok=False:
+                         {**trees, **promo_trees}[(r, rev, p)]), \
+            patch.object(audit, "changed", lambda r, s, e:
+                         {"FormalChem/Example/Probe.lean"} if r == root else {"Chemlib/Core.lean"}), \
+            patch.object(audit, "is_ancestor", lambda r, o, n: True):
+        audit.validate_deps_migrations(
+            root, upstream, head, entries, active, rows, row_index, graph,
+            [{"index": 1, "row": promo_row}],
+            promoted_by_commit={migration: {"FormalChem.Example.Old.thm"}})
+    print("PASS SA-MIGRATION-DEPS-v1 promoted fingerprint removal", flush=True)
+
+
+def check_promoted_entries(env):
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory).resolve()
+        upstream = root / ".lake/packages/chemlib"
+        upstream.mkdir(parents=True)
+        _git(upstream, env, "init", "-q")
+        (upstream / "lakefile.toml").write_text('name = "chemlib"\nversion = "0.21.0"\n')
+        (upstream / "Chemlib/Example").mkdir(parents=True)
+        (upstream / "Chemlib/Example/Promoted.lean").write_text("import Init\n")
+        (upstream / "formalization.yaml").write_text(yaml.safe_dump({
+            "schema_version": 1,
+            "entries": [{
+                "id": "promoted-id",
+                "path": "Chemlib/Example/Promoted.lean",
+                "status": "proved",
+                "verified_declarations": [{
+                    "module": "Chemlib.Example.Promoted",
+                    "declarations": ["Chemlib.Example.Promoted.thm"],
+                }],
+            }],
+        }, sort_keys=False))
+        _git(upstream, env, "add", "lakefile.toml", "Chemlib", "formalization.yaml")
+        _git(upstream, env, "commit", "-q", "-m", "upstream v0.21.0")
+        _git(upstream, env, "tag", "-a", "v0.21.0", "-m", "v0.21.0")
+        up_rev = _git(upstream, env, "rev-parse", "HEAD")
+
+        _git(root, env, "init", "-q")
+        (root / "FormalChem/Example").mkdir(parents=True)
+        (root / "docs/zh-CN").mkdir(parents=True)
+        (root / "catalog").mkdir()
+        (root / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n")
+        (root / "lakefile.toml").write_text(
+            f'name = "formalchem"\n[[require]]\nname = "chemlib"\ngit = "{audit.URL}"\nrev = "v0.21.0"\n')
+        (root / audit.MANIFEST).write_text(json.dumps({
+            "packagesDir": ".lake/packages",
+            "packages": [{
+                "url": audit.URL, "type": "git", "subDir": None, "scope": "",
+                "rev": up_rev, "name": "chemlib", "manifestFile": audit.MANIFEST,
+                "inputRev": "v0.21.0", "inherited": False, "configFile": "lakefile.toml",
+            }],
+        }))
+        (root / "FormalChem/Example").mkdir(parents=True, exist_ok=True)
+        (root / "FormalChem/Example/Promoted.lean").write_text("import Init\n")
+        _git(root, env, "add", "FormalChem", "lean-toolchain", "lakefile.toml", audit.MANIFEST)
+        _git(root, env, "commit", "-q", "-m", "pre-baseline")
+        pre = _git(root, env, "rev-parse", "HEAD")
+
+        entry = {
+            "id": "promoted-id", "path": "FormalChem/Example/Promoted.lean", "status": "proved",
+            "verified_declarations": [{
+                "module": "FormalChem.Example.Promoted",
+                "declarations": ["FormalChem.Example.Promoted.thm"],
+            }],
+        }
+        (root / "formalization.yaml").write_text(yaml.safe_dump(
+            {"schema_version": 1, "upstream_rev": "v0.21.0", "entries": [entry]}, sort_keys=False))
+        (root / "docs/zh-CN/SEMANTIC_AUDIT.md").write_text(
+            "# 语义审计登记簿\n\n见 [英文版](../SEMANTIC_AUDIT.md)。\n")
+        watched = ["FormalChem/Example/Promoted.lean", audit.MANIFEST, "lean-toolchain"]
+        carried = {
+            "record_id": "SA-promoted-id-v1", "audit_kind": "catalog_entry",
+            "entry_id": "promoted-id", "module": "FormalChem/Example/Promoted.lean",
+            "watched_files": watched, "audited_commit": pre,
+            "scope": "full_registered_decls", "derived_status": "current",
+            "supersedes": None,
+            "auditors": {"claude_opus_5_5": "verified_faithful",
+                         "deepseek_v4_1_flash": "verified_faithful"},
+            "verdict": "verified_faithful", "caveats": [],
+            "audited_declarations_count": 1,
+            "audited_declarations": ["FormalChem.Example.Promoted.thm"],
+        }
+
+        def block(row):
+            return "```yaml\n" + yaml.safe_dump(row, sort_keys=False).rstrip("\n") + "\n```\n"
+
+        archived = block(carried).encode()
+        (root / audit.REGISTRY).write_text(block(carried))
+        (root / METADATA).write_text(yaml.safe_dump(
+            {"schema_version": 1, "entries": {"promoted-id": {"record_id": "SA-promoted-id-v1"}}},
+            sort_keys=False))
+        _git(root, env, "add", "formalization.yaml", "docs", "catalog")
+        _git(root, env, "commit", "-q", "-m", "compaction baseline")
+        baseline = _git(root, env, "rev-parse", "HEAD")
+        baseline_block = {
+            "record_id": "SA-BASELINE-COMPACT-v1", "audit_kind": "baseline",
+            "baseline_commit": baseline,
+            "archived_ledger_sha256": hashlib.sha256(archived).hexdigest(),
+            "carried_records_count": 1,
+        }
+        _git(root, env, "rm", "-q", "FormalChem/Example/Promoted.lean")
+        (root / "formalization.yaml").write_text(yaml.safe_dump(
+            {"schema_version": 1, "upstream_rev": "v0.21.0", "entries": []}, sort_keys=False))
+        (root / METADATA).write_text(yaml.safe_dump({"schema_version": 1, "entries": {}}, sort_keys=False))
+        _git(root, env, "add", "formalization.yaml", METADATA)
+        _git(root, env, "commit", "-q", "-m", "promote to chemlib")
+        promo_rev = _git(root, env, "rev-parse", "HEAD")
+
+        def make_promo(**overrides):
+            row = {
+                "record_id": "SA-promoted-id-v2", "audit_kind": "promoted_entry",
+                "entry_id": "promoted-id", "promoted_to_upstream": "promoted-id",
+                "module": "FormalChem/Example/Promoted.lean", "watched_files": [],
+                "audited_commit": promo_rev, "scope": "promoted to chemlib v0.21.0",
+                "derived_status": "current", "supersedes": "SA-promoted-id-v1",
+                "auditors": {"claude_opus_5_6": "promoted", "deepseek_v4_1_flash": "promoted"},
+                "verdict": "promoted", "caveats": [],
+                "provenance": {"independent_of_author": True, "review_commit": promo_rev,
+                               "generating_model_family": "openai"},
+                "audited_declarations_count": 0, "audited_declarations": [],
+            }
+            row.update(overrides)
+            return row
+
+        def run_check(promo_row, *, expect_err=None):
+            text = (block(baseline_block) + block(dict(carried, baseline_commit=baseline))
+                    + block(promo_row))
+            (root / audit.REGISTRY).write_text(text)
+            entries = audit.inventory((root / "formalization.yaml").read_bytes())
+            audit.tree_blobs.cache_clear()
+            audit.blob.cache_clear()
+            with patch.object(audit, "COMPACT_BASELINE", baseline), \
+                    patch.object(audit, "ARCHIVED_LEDGER_SHA256",
+                                 hashlib.sha256(archived).hexdigest()):
+                if expect_err is not None:
+                    with rejected(expect_err):
+                        audit.check_audit(root, entries, kernel=False, offline=True)
+                else:
+                    audit.check_audit(root, entries, kernel=False, offline=True)
+
+        run_check(make_promo())
+        print("PASS promoted_entry lifecycle verification", flush=True)
+        run_check(make_promo(module="FormalChem/Example/Fake.lean"),
+                  expect_err="promoted module mismatch: promoted-id")
+        run_check(make_promo(promoted_to_upstream="missing-id"),
+                  expect_err="missing upstream promoted entry: promoted-id -> missing-id")
+        run_check(make_promo(auditors={"claude_opus_5_6": "promoted",
+                                       "deepseek_v4_1_flash": "verified_faithful"}),
+                  expect_err="invalid joint verdict: promoted-id")
+        run_check(make_promo(watched_files=["FormalChem/Example/Promoted.lean"]),
+                  expect_err="invalid watch set: promoted-id")
+        run_check(make_promo(audited_declarations=["x"], audited_declarations_count=1),
+                  expect_err="invalid promoted declarations: promoted-id")
+        run_check(make_promo(caveats=["Substantive leftover caveat on promoted module."]),
+                  expect_err="invalid promoted verdict or caveats: SA-promoted-id-v2")
+        run_check(make_promo(audited_commit=baseline,
+                             provenance={"independent_of_author": True, "review_commit": baseline,
+                                         "generating_model_family": "openai"}),
+                  expect_err="promoted module still exists: promoted-id")
+        (root / "FormalChem/Example").mkdir(parents=True, exist_ok=True)
+        (root / "FormalChem/Example/Promoted.lean").write_text("import Init\n")
+        try:
+            run_check(make_promo(), expect_err="promoted module still exists: promoted-id")
+        finally:
+            (root / "FormalChem/Example/Promoted.lean").unlink()
+        print("PASS promoted_entry fault injections", flush=True)
+
+
 def check_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
@@ -1018,6 +1204,7 @@ def main():
         check_post_baseline()
         check_post_baseline_commits(env)
         check_deps_migrations()
+        check_promoted_entries(env)
         check_export(env)
         prepare(root, env)
         check_static(root, env)
