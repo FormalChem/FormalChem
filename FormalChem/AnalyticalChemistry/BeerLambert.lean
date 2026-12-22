@@ -5,13 +5,20 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.TFAE
 
 /-! # Multicomponent Beer–Lambert inversion
 
-Each monochromatic channel measures the sum of the component absorbances in a dilute
-solution, with strictly positive path length and no interaction, fluorescence or
-scattering terms. Concentrations in the inverse problem range over all real vectors.
+The optical depth along a ray is the integral of the local attenuation coefficient.
+For a homogeneous dilute solution, each monochromatic channel measures the sum of
+the component absorbances. The model excludes interactions between components,
+fluorescence, scattering and nonlinear saturation.
+
+For a positive path length and a full column rank absorptivity matrix, we study
+both ordinary least squares over real vectors and least squares over nonnegative
+concentrations. The latter projects the measured optical depths onto the convex
+cone of attainable absorbances.
 -/
 
 namespace FormalChem.AnalyticalChemistry.BeerLambert
@@ -20,21 +27,32 @@ open Matrix
 open scoped Matrix
 noncomputable section
 
-/-- Constant attenuation in a homogeneous medium. Only continuity is required at the faces. -/
-structure RadiativeAttenuation (κ : ℝ) (I : ℝ → ℝ) (l : ℝ) : Prop where
+/-- Local attenuation along a slab. The intensity need only be continuous at the faces. -/
+structure InhomogeneousRadiativeAttenuation (κ I : ℝ → ℝ) (l : ℝ) : Prop where
+  coeff_continuous : ContinuousOn κ (Set.Icc 0 l)
   continuous : ContinuousOn I (Set.Icc 0 l)
-  ode : ∀ x ∈ Set.Ioo 0 l, HasDerivAt I (-κ * I x) x
+  ode : ∀ x ∈ Set.Ioo 0 l, HasDerivAt I (-κ x * I x) x
 
-/-- The integrating factor makes the intensity constant after rescaling. -/
-theorem radiativeAttenuation_unique {κ l : ℝ} {I : ℝ → ℝ} (hl : 0 ≤ l)
-    (h : RadiativeAttenuation κ I l) :
-    ∀ x ∈ Set.Icc 0 l, I x = I 0 * Real.exp (-κ * x) := by
-  let f := fun x => Real.exp (κ * x) * I x
-  have hc : ContinuousOn f (Set.Icc 0 l) :=
-    (continuous_const.mul continuous_id).rexp.continuousOn.mul h.continuous
+/-- The integrating factor is the exponential of the accumulated optical depth.
+The identity holds for continuous coefficients of either sign. -/
+theorem InhomogeneousRadiativeAttenuation.integral {κ I : ℝ → ℝ} {l : ℝ}
+    (h : InhomogeneousRadiativeAttenuation κ I l) (hl : 0 ≤ l) :
+    ∀ x ∈ Set.Icc 0 l, I x = I 0 * Real.exp (-(∫ t in (0 : ℝ)..x, κ t)) := by
+  let τ := fun x => ∫ t in (0 : ℝ)..x, κ t
+  have hτ : ContinuousOn τ (Set.Icc 0 l) := by
+    simpa only [Set.uIcc_of_le hl] using intervalIntegral.continuousOn_primitive_interval'
+      (h.coeff_continuous.intervalIntegrable_of_Icc hl (μ := MeasureTheory.volume))
+      Set.left_mem_uIcc
+  let f := fun x => Real.exp (τ x) * I x
+  have hc : ContinuousOn f (Set.Icc 0 l) := hτ.rexp.mul h.continuous
   have hd (y : ℝ) (hy : y ∈ Set.Ioo 0 l) : HasDerivAt f 0 y := by
-    apply ((((hasDerivAt_id y).const_mul κ).exp).mul (h.ode y hy)).congr_deriv
-    simp only [id_eq]
+    have hk := h.coeff_continuous.mono Set.Ioo_subset_Icc_self
+    have hτ' : HasDerivAt τ (κ y) y :=
+      intervalIntegral.integral_hasDerivAt_right
+        ((h.coeff_continuous.mono (Set.Icc_subset_Icc_right hy.2.le)).intervalIntegrable_of_Icc
+          hy.1.le)
+        (hk.stronglyMeasurableAtFilter isOpen_Ioo y hy) (hk.continuousAt (isOpen_Ioo.mem_nhds hy))
+    apply (hτ'.exp.mul (h.ode y hy)).congr_deriv
     ring
   intro x hx
   rcases hx.1.eq_or_lt with he | hpos
@@ -43,9 +61,38 @@ theorem radiativeAttenuation_unique {κ l : ℝ} {I : ℝ → ℝ} (hl : 0 ≤ l
     (hc.mono (Set.ordConnected_Icc.out (Set.left_mem_Icc.mpr hl) hx))
     (fun y hy => hd y ⟨hy.1, hy.2.trans_le hx.2⟩)
   have he := (eq_div_iff (sub_ne_zero.mpr hpos.ne')).mp hs
-  have hf : Real.exp (κ * x) * I x = I 0 := by
-    simpa [f] using sub_eq_zero.mp (show f x - f 0 = 0 by rw [← he, zero_mul])
-  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne', mul_comm, hf]
+  have hf : Real.exp (τ x) * I x = I 0 := by
+    simpa [f, τ] using sub_eq_zero.mp (show f x - f 0 = 0 by rw [← he, zero_mul])
+  rw [Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne', mul_comm]
+  exact hf
+
+/-- A strictly positive local coefficient attenuates a positive incident intensity
+at every positive depth, including the exit face. -/
+theorem InhomogeneousRadiativeAttenuation.intensity_bounds {κ I : ℝ → ℝ} {l x : ℝ}
+    (h : InhomogeneousRadiativeAttenuation κ I l) (hκ : ∀ t ∈ Set.Icc 0 l, 0 < κ t)
+    (h₀ : 0 < I 0) (hx : x ∈ Set.Ioc 0 l) : 0 < I x ∧ I x < I 0 := by
+  have hs : Set.Icc 0 x ⊆ Set.Icc 0 l := Set.Icc_subset_Icc_right hx.2
+  have ht : 0 < ∫ t in (0 : ℝ)..x, κ t :=
+    intervalIntegral.integral_pos hx.1 (h.coeff_continuous.mono hs)
+      (fun t ht => (hκ t (hs (Set.Ioc_subset_Icc_self ht))).le)
+      ⟨x, ⟨hx.1.le, le_rfl⟩, hκ x (Set.Ioc_subset_Icc_self hx)⟩
+  rw [h.integral (hx.1.le.trans hx.2) x (Set.Ioc_subset_Icc_self hx)]
+  exact ⟨mul_pos h₀ (Real.exp_pos _),
+    mul_lt_of_lt_one_right h₀ (Real.exp_lt_one_iff.mpr (neg_neg_of_pos ht))⟩
+
+/-- Constant attenuation in a homogeneous medium. Only continuity is required at the faces. -/
+structure RadiativeAttenuation (κ : ℝ) (I : ℝ → ℝ) (l : ℝ) : Prop where
+  continuous : ContinuousOn I (Set.Icc 0 l)
+  ode : ∀ x ∈ Set.Ioo 0 l, HasDerivAt I (-κ * I x) x
+
+/-- A constant coefficient gives the homogeneous exponential law. -/
+theorem radiativeAttenuation_unique {κ l : ℝ} {I : ℝ → ℝ} (hl : 0 ≤ l)
+    (h : RadiativeAttenuation κ I l) :
+    ∀ x ∈ Set.Icc 0 l, I x = I 0 * Real.exp (-κ * x) := by
+  have h' : InhomogeneousRadiativeAttenuation (fun _ => κ) I l :=
+    ⟨continuousOn_const, h.continuous, h.ode⟩
+  simpa only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm κ,
+    neg_mul] using h'.integral hl
 
 variable {W S : Type*} [Fintype W] [Fintype S]
 
@@ -268,6 +315,126 @@ theorem recoverConc_leftInvOLS_min_residual_eq_iff {l : ℝ} (hl : 0 < l) (E : M
     simpa only [absorbance, mulVec_zero] using hd
   · rintro rfl
     rfl
+
+/-! ### Nonnegative least squares -/
+
+omit [DecidableEq S] in
+private theorem exists_nonneg_projection {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (A : W → ℝ) :
+    ∃ cStar : S → ℝ, 0 ≤ cStar ∧ ∀ c : S → ℝ, 0 ≤ c →
+      ‖WithLp.toLp 2 (absorbance l E cStar - A)‖ ^ 2 +
+        ‖WithLp.toLp 2 (absorbance l E c - absorbance l E cStar)‖ ^ 2 ≤
+        ‖WithLp.toLp 2 (absorbance l E c - A)‖ ^ 2 := by
+  let B : (S → ℝ) →ₗ[ℝ] EuclideanSpace ℝ W :=
+    (WithLp.linearEquiv 2 ℝ (W → ℝ)).symm.toLinearMap.comp (l • E).mulVecLin
+  let K := B '' Set.Ici 0
+  have hinj : Function.Injective B :=
+    (WithLp.toLp_injective 2).comp (absorbance_injective hl E hE)
+  have hclosed : IsClosed K :=
+    (LinearMap.isClosedEmbedding_of_injective (LinearMap.ker_eq_bot.mpr hinj)).isClosedMap
+      _ isClosed_Ici
+  have hconv : Convex ℝ K := (convex_Ici (𝕜 := ℝ) 0).linear_image B
+  have hne : K.Nonempty := ⟨B 0, 0, Set.self_mem_Ici, rfl⟩
+  let u := WithLp.toLp 2 A
+  obtain ⟨v, hv, hmin⟩ := exists_norm_eq_iInf_of_complete_convex hne hclosed.isComplete hconv u
+  have hproj := (norm_eq_iInf_iff_real_inner_le_zero hconv hv).mp hmin
+  obtain ⟨cStar, hcStar, rfl⟩ := hv
+  refine ⟨cStar, hcStar, fun c hc => ?_⟩
+  have hip := hproj (B c) ⟨c, hc, rfl⟩
+  rw [WithLp.toLp_sub, WithLp.toLp_sub, WithLp.toLp_sub]
+  change ‖B cStar - u‖ ^ 2 + ‖B c - B cStar‖ ^ 2 ≤ ‖B c - u‖ ^ 2
+  rw [norm_sub_rev (B cStar), norm_sub_rev (B c) u,
+    ← sub_sub_sub_cancel_right u (B c) (B cStar), norm_sub_sq_real (u - B cStar) (B c - B cStar)]
+  exact add_le_add_left (le_sub_iff_add_le.mpr (add_le_of_nonpos_right
+    (mul_nonpos_of_nonneg_of_nonpos (by norm_num : (0 : ℝ) ≤ 2) hip))) _
+
+/-- The nonnegative least-squares estimate for measured optical depths `A`.
+The inequality on concentrations is pointwise, so absent components are allowed. -/
+def recoverConcNNLS {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (A : W → ℝ) : S → ℝ :=
+  (exists_nonneg_projection hl E hE A).choose
+
+omit [DecidableEq S] in
+theorem recoverConcNNLS_nonneg {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (A : W → ℝ) :
+    0 ≤ recoverConcNNLS hl E hE A :=
+  (exists_nonneg_projection hl E hE A).choose_spec.1
+
+omit [DecidableEq S] in
+/-- The excess squared residual bounds the squared distance between fitted spectra.
+At the boundary of the orthant the inequality can be strict. -/
+theorem recoverConcNNLS_min_residual {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (A : W → ℝ) (c : S → ℝ) (hc : 0 ≤ c) :
+    let cStar := recoverConcNNLS hl E hE A
+    ‖WithLp.toLp 2 (absorbance l E cStar - A)‖ ^ 2 +
+      ‖WithLp.toLp 2 (absorbance l E c - absorbance l E cStar)‖ ^ 2 ≤
+      ‖WithLp.toLp 2 (absorbance l E c - A)‖ ^ 2 :=
+  (exists_nonneg_projection hl E hE A).choose_spec.2 c hc
+
+omit [DecidableEq S] in
+/-- A feasible concentration attains the minimum residual only at the NNLS estimate. -/
+theorem recoverConcNNLS_min_residual_eq_iff {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (A : W → ℝ) (c : S → ℝ) (hc : 0 ≤ c) :
+    let cStar := recoverConcNNLS hl E hE A
+    ‖WithLp.toLp 2 (absorbance l E c - A)‖ =
+      ‖WithLp.toLp 2 (absorbance l E cStar - A)‖ ↔ c = cStar := by
+  constructor
+  · intro heq
+    have h := recoverConcNNLS_min_residual hl E hE A c hc
+    rw [heq, add_le_iff_nonpos_right] at h
+    have hz := sq_eq_zero_iff.mp (le_antisymm h (sq_nonneg _))
+    exact absorbance_injective hl E hE (sub_eq_zero.mp ((WithLp.toLp_eq_zero 2).mp
+      (norm_eq_zero.mp hz)))
+  · rintro rfl
+    rfl
+
+/-- The constrained and ordinary estimates coincide exactly when the ordinary
+least-squares estimate is componentwise nonnegative. -/
+theorem recoverConcNNLS_eq_leftInvOLS_iff {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (A : W → ℝ) :
+    recoverConcNNLS hl E hE A = recoverConc l (leftInvOLS E) A ↔
+      0 ≤ recoverConc l (leftInvOLS E) A := by
+  constructor
+  · intro heq
+    rw [← heq]
+    exact recoverConcNNLS_nonneg hl E hE A
+  intro hc
+  apply (recoverConc_leftInvOLS_min_residual_eq_iff hl E hE A _).mp
+  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  apply le_antisymm
+  · exact (le_add_of_nonneg_right (sq_nonneg _)).trans
+      (recoverConcNNLS_min_residual hl E hE A _ hc)
+  · rw [recoverConc_leftInvOLS_min_residual hl E hE A (recoverConcNNLS hl E hE A)]
+    exact le_add_of_nonneg_right (sq_nonneg _)
+
+/-- Exact data recover every nonnegative concentration, including boundary points. -/
+theorem recoverConcNNLS_absorbance {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (c : S → ℝ) (hc : 0 ≤ c) :
+    recoverConcNNLS hl E hE (absorbance l E c) = c := by
+  have heq := recoverConc_leftInvOLS hl E hE c
+  exact ((recoverConcNNLS_eq_leftInvOLS_iff hl E hE _).mpr (heq.symm ▸ hc)).trans heq
+
+/-- Projection bounds the spectral error by the measurement error, so the linear
+inverse bound applies even when the noisy ordinary estimate has negative entries. -/
+theorem recoverConcNNLS_error_propagation_bound [DecidableEq W] {l : ℝ} (hl : 0 < l)
+    (E : Matrix W S ℝ) (hE : Function.Injective E.mulVec) (c : S → ℝ) (hc : 0 ≤ c)
+    (δA : W → ℝ) :
+    let cStar := recoverConcNNLS hl E hE (absorbance l E c + δA)
+    ‖WithLp.toLp 2 (cStar - c)‖ ≤
+      l⁻¹ * ‖toEuclideanCLM (leftInvOLS E)‖ * ‖WithLp.toLp 2 δA‖ := by
+  let cStar := recoverConcNNLS hl E hE (absorbance l E c + δA)
+  have hfit : ‖WithLp.toLp 2 (absorbance l E cStar - absorbance l E c)‖ ≤
+      ‖WithLp.toLp 2 δA‖ := by
+    have h := recoverConcNNLS_min_residual hl E hE (absorbance l E c + δA) c hc
+    rw [sub_add_cancel_left, WithLp.toLp_neg, norm_neg] at h
+    rw [WithLp.toLp_sub, norm_sub_rev, ← WithLp.toLp_sub]
+    exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+      ((le_add_of_nonneg_left (sq_nonneg _)).trans h)
+  have herr := error_propagation_bound hl (leftInvOLS_mul_self E hE) c
+    (absorbance l E cStar - absorbance l E c)
+  rw [add_sub_cancel, recoverConc_leftInvOLS hl E hE] at herr
+  exact herr.trans (mul_le_mul_of_nonneg_left hfit (mul_nonneg (inv_nonneg.mpr hl.le)
+    (norm_nonneg _)))
 
 end
 end FormalChem.AnalyticalChemistry.BeerLambert
