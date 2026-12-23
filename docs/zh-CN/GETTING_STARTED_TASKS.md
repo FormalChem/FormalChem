@@ -3,9 +3,9 @@
 > 中文译本，对应英文 [`docs/GETTING_STARTED_TASKS.md`](../GETTING_STARTED_TASKS.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **331 个已证 `core_library` 条目**（**7,006** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **331** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间）；31 个模块（521 条登记定理）已晋升至 `chemlib@v0.21.0` 并在本地退役）。全部 **331 / 331（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**119** 条 `verified_faithful`、**212** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
+FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **301 个已证 `core_library` 条目**（**6,387** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **301** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间）；61 个模块（1,140 条登记定理）已晋升至 `chemlib` 并在本地退役，其中 31 个在 `v0.21.0`、30 个在 `v0.24.0`）。全部 **301 / 301（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**89** 条 `verified_faithful`、**212** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
 
-机器可读任务板 [`roadmap/open_tasks.yaml`](../../roadmap/open_tasks.yaml) 现列出 **12 条开放的 1–2 天任务**（`TASK-04`–`TASK-10`、`TASK-12`、`TASK-13`、`TASK-21`–`TASK-23`；对应 GitHub Issue `#105`–`#111`、`#113`–`#114` 与 `#122`–`#124`），为原始 35 条任务板中其余 23 条完成并关闭后剩余的任务；原始任务中的 `TASK-15`（issue `#116`，BET 饱和边界反例）已在 PR #155 完成并关闭。
+机器可读任务板 [`roadmap/open_tasks.yaml`](../../roadmap/open_tasks.yaml) 现列出 **11 条开放的 1–2 天任务**（`TASK-04`–`TASK-06`、`TASK-08`–`TASK-10`、`TASK-12`、`TASK-13`、`TASK-21`–`TASK-23`；对应 GitHub Issue `#105`–`#107`、`#109`–`#111`、`#113`–`#114` 与 `#122`–`#124`），为原始 35 条任务板中其余 24 条完成并关闭后剩余的任务；原始任务中的 `TASK-15`（issue `#116`，BET 饱和边界反例）已在 PR #155 完成并关闭。
 
 本指南按背景与 Lean 熟练度将当前可立即认领的工作分为 **6 条清晰赛道**，方便化学研究者、Lean 用户与工具维护者在 5 分钟内选定一项具体任务并开始贡献。
 
@@ -41,7 +41,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 ### 待审目标
 
-- **全核心库语义审计覆盖（331 / 331 = 100.0% 条目；7,006 / 7,006 = 100.0% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中本核心仓全部 **331 / 331（100.0%）** 条 `proved` 条目均持有当前有效的独立双模型盲审通过记录：**119** 条 `verified_faithful`、**212** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`。自 PR #159 起，活动台账在 `SA-BASELINE-COMPACT-v1` 下承接 362 条基线记录（锚定提交 `588c7f89`），并追加基线后复审、晋升与依赖迁移记录；完整的 `v0.5.0`–`v0.19.0` 历史——174 条非目录的拆分前/迁出遗留记录（含迁入 `chemlib` 与 `FormalChem-Research` 的条目）另加迁出的 `SA-INFRA-Premises` 记录、629 个被取代版本与 15 个历史迁移块——归档于该提交（`git show 588c7f89:docs/SEMANTIC_AUDIT.md`）。
+- **全核心库语义审计覆盖（301 / 301 = 100.0% 条目；6,387 / 6,387 = 100.0% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中本核心仓全部 **301 / 301（100.0%）** 条 `proved` 条目均持有当前有效的独立双模型盲审通过记录：**89** 条 `verified_faithful`、**212** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`。自 PR #159 起，活动台账在 `SA-BASELINE-COMPACT-v1` 下承接 362 条基线记录（锚定提交 `588c7f89`），并追加基线后复审、晋升与依赖迁移记录；完整的 `v0.5.0`–`v0.19.0` 历史——174 条非目录的拆分前/迁出遗留记录（含迁入 `chemlib` 与 `FormalChem-Research` 的条目）另加迁出的 `SA-INFRA-Premises` 记录、629 个被取代版本与 15 个历史迁移块——归档于该提交（`git show 588c7f89:docs/SEMANTIC_AUDIT.md`）。
 - **下一阶段开放审计目标（0 项 `needs_revision`、0 条待审）。** 后续语义审计 PR 可优先聚焦：
   1. 查看 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) —— 当前待修订队列为 **0**；若后续出现新项，按同样流程解决并追加双盲复审记录；
   2. 面向 [`domains/README.md`](domains/README.md) 中 `FormalChem/` 的 **212 条 `verified_with_caveats` 核心条目**补强假设边界、文档或证明并复审升级至 `verified_faithful`；
@@ -72,7 +72,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 ### 补齐剩余的 `## ModelAssumptions` 文档小节（剩余 34 个模块）
 
-核心库 `FormalChem/` 内共有 **84 个含前提模块**，声明 **101 个本地前提结构**；另有 6 个共享前提结构——`PositiveTemperature`、`GasConstant`、`BoltzmannConstant`、`FaradayConstant`、`PlanckConstant` 以及复合结构 `ThermalState`——位于上游 `Chemlib/Foundations/Premises.lean`。目前 **101 / 101（100%）** 本地结构均已具备同文件公开零参数可满足性见证，其中 **50 / 84（59.5%）** 已配备结构化的 `## ModelAssumptions` 文档串小节，仍有 **34 个含前提模块**等待补齐。
+核心库 `FormalChem/` 内共有 **75 个含前提模块**，声明 **92 个本地前提结构**；另有 6 个共享前提结构——`PositiveTemperature`、`GasConstant`、`BoltzmannConstant`、`FaradayConstant`、`PlanckConstant` 以及复合结构 `ThermalState`——位于上游 `Chemlib/Foundations/Premises.lean`。目前 **92 / 92（100%）** 本地结构均已具备同文件公开零参数可满足性见证，其中 **44 / 75（58.7%）** 已配备结构化的 `## ModelAssumptions` 文档串小节，仍有 **31 个含前提模块**等待补齐。
 
 从 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 任选一个域，核对模块中的前提结构体与已登记定理，在模块顶部 `/-! ... -/` 文档串中添加 `## ModelAssumptions` 小节，覆盖全部**五点要求**（见 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md#约定)）：
 
@@ -152,7 +152,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 **Lean 要求：中等至进阶。**
 
-以下三条轨道现均位于独立伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)（直接依赖 `FormalChem/chemlib@v0.21.0` 与 `mathlib@v4.36.0`）：该仓现包含 **21 项自包含研究**（**444** 页已编译论文，每项均配中文深度导读）、**1,503** 个根 `lean/` Lake 模块（`Papers` 66、`ComparatorChallenges` 8、`Conjectures` 1,429）及 **9,014** 个工作区与验证证据 Lean 4 文件、71 个随仓库引入的 `GACPersistence` 模块，以及按字节锁定于 `registry/statement_hashes.json` 的 19 份陈述文件，并已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
+以下三条轨道现均位于独立伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)（直接依赖 `FormalChem/chemlib@v0.24.0` 与 `mathlib@v4.36.0`）：该仓现包含 **21 项自包含研究**（**444** 页已编译论文，每项均配中文深度导读）、**1,503** 个根 `lean/` Lake 模块（`Papers` 66、`ComparatorChallenges` 8、`Conjectures` 1,429）及 **9,014** 个工作区与验证证据 Lean 4 文件、71 个随仓库引入的 `GACPersistence` 模块，以及按字节锁定于 `registry/statement_hashes.json` 的 19 份陈述文件，并已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
 
 1. **论文或标准模型套件（`Papers/<Slug>/`）。** 提交单篇已发表论文或单个标准化学模型的自包含零 `sorry` 形式化，提供哈希锁定的 `Statement.lean` 与 `README.md`，逐条映射来源定理与 Lean 声明并直说**未**形式化的部分。
 2. **前沿猜想（`Conjectures/`）。** 提交文献中确实未解决的开放问题（`status: statement_audited`，附一手文献与独立语义审查记录），或证明/反驳已有开放目标。

@@ -5,9 +5,9 @@
 <!-- generated:coverage:begin -->
 **Generated coverage** — active `proved` entries in [`formalization.yaml`](../formalization.yaml) compared with the latest `catalog_entry` records in this registry:
 
-- Active `proved` entries audited: **331 / 331** (100.0%)
-- Latest active audit records: **362** (`verified_faithful`: **119**, `verified_with_caveats`: **212**, `needs_revision`: **0**)
-- Audited declarations: **7,006 / 7,006** (100.0%)
+- Active `proved` entries audited: **301 / 301** (100.0%)
+- Latest active audit records: **362** (`verified_faithful`: **89**, `verified_with_caveats`: **212**, `needs_revision`: **0**)
+- Audited declarations: **6,387 / 6,387** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 
@@ -19173,9 +19173,6 @@ changed_watched_upstream_files:
   Chemlib/Thermodynamics/EquationOfStateClass.lean:
     before_sha256: null
     after_sha256: e80369cdf4da5791ce8fb149867f93e83e085509a67be3b32eaa7f89a473d01b
-  Chemlib/Thermodynamics/HeatCapacityRelations.lean:
-    before_sha256: a2555d37d9792ffa5c70676efc24e473836ece39823cb4f30d059039e79c62fa
-    after_sha256: b698aa6102cb8b9f4102db0e363f1dc59139da6817d6850a64a4ac1fb6eaee8c
   Chemlib/Thermodynamics/VanDerWaals.lean:
     before_sha256: fc02fec0aacddf3a2710dd6fb487e21222b6381f7ac006361ea813c7ea706d20
     after_sha256: 976eac5695223b7f35b514c5184aa0d53687547cc65b88f73a3157adc8a392e4
@@ -22083,9 +22080,6 @@ changed_local_files:
     before_sha256: 1555b6f50dc5e3e1b35000fda6cecb95fb17f841c1b189c4b8f3a4deaab758bb
     after_sha256: f674e3e4e021742fea7171eb24a0ecd2943fe724a67d4d8f60b490757ea02469
 changed_watched_upstream_files:
-  Chemlib/AnalyticalChemistry/SolubilityProductPrecipitation.lean:
-    after_sha256: 280c15f2c8a948bf8ea7afd5333f968f86f7a1cbedc29eb6d991e2662a04020b
-    before_sha256: null
   Chemlib/ChemicalEngineering/HagenPoiseuille.lean:
     after_sha256: b587b7661d5f9c8d8f3eb07d392f6a94ce909d270b95afa94ec00d9777a3ec73
     before_sha256: 6a3fdc32445472ae44f696b3d095d723066ab3404b27eab127749b96d7b465ed
@@ -22143,12 +22137,6 @@ changed_watched_upstream_files:
   Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean:
     after_sha256: ca6667a3f8157242422b41934dc9721bbc0448e4b087d7ffe3ad0f79769a2ace
     before_sha256: 1c7eee1a28837e0721cbe692661f55ce73b14ebca3dd68079e0ebc9c5b68046e
-  Chemlib/EnvironmentalAndGeochemistry/FugacityModel.lean:
-    after_sha256: 8ef529871ec72ae75c0916067e37ed29629de9fe407a84d6065140d844ecc0e5
-    before_sha256: null
-  Chemlib/EnvironmentalAndGeochemistry/MetalSpeciation.lean:
-    after_sha256: 78c27ae474bd989296444837d827ae4b6240338956fef4d6c7a7473e487d6994
-    before_sha256: null
   Chemlib/Foundations/DimensionalLaws.lean:
     after_sha256: 73e433701c7bd8c65ff0112dde052ea38eb16a49968a11e04906c8ea48bdeeae
     before_sha256: cbbe11e40177ef0b36201c9d067c2156d9f6619b87c0429cce6bd049ad9910f9
@@ -22260,9 +22248,6 @@ changed_watched_upstream_files:
   Chemlib/Thermodynamics/EquationOfStateClass.lean:
     after_sha256: 384dbd412f6cd613b55f690b51816ee81620e77d45506f9f3d6bda8be3eddc92
     before_sha256: e80369cdf4da5791ce8fb149867f93e83e085509a67be3b32eaa7f89a473d01b
-  Chemlib/Thermodynamics/HeatCapacityRelations.lean:
-    after_sha256: f40208ae3d4f5c00476547d19b523831b7893d0c90ec90af78d3ed8b80fc2029
-    before_sha256: b698aa6102cb8b9f4102db0e363f1dc59139da6817d6850a64a4ac1fb6eaee8c
   Chemlib/Thermodynamics/IdealSolutionMixing.lean:
     after_sha256: 63b1e04756490a39ab5dec08b8b4bb7e93241221413d67c83d22233d7db65252
     before_sha256: f8dfc5ab6ce5737f05b502630b90b42b56473bf42dc09e763b1993865a3e3792
@@ -24589,9 +24574,6 @@ changed_watched_upstream_files:
   Chemlib/AnalyticalChemistry/Chromatography.lean:
     before_sha256: 2312454ab52b0dbbefa04a494735e8e274bd91b9d1f696e09ada883b6cdcf24f
     after_sha256: 3d236244ce23aee452ca52d2003bd67e7b1742652d430c23c48c89afaa47c7b5
-  Chemlib/AnalyticalChemistry/SolubilityProductPrecipitation.lean:
-    before_sha256: 280c15f2c8a948bf8ea7afd5333f968f86f7a1cbedc29eb6d991e2662a04020b
-    after_sha256: bebf237e96d1f9e6dc0cb3b4121886406b7e37be083f936e83935e493877b4e3
   Chemlib/ChemicalEngineering/BubbleDewPoint.lean:
     before_sha256: df873c1a9a30b5943a352f2752dff3383a8cddd528fdb959410f74d8c4054037
     after_sha256: ba57a5de2183b7bc7bdeca7332ebd60efa3539674c6d67f149dfaa9aeb6df368
@@ -24661,9 +24643,6 @@ changed_watched_upstream_files:
   Chemlib/EnvironmentalAndGeochemistry/DimensionalEnvironmental.lean:
     before_sha256: null
     after_sha256: f96722167ee5d5900b1809f52acd40bd1b9ec2580c5a0e62312d060981a9b92d
-  Chemlib/EnvironmentalAndGeochemistry/FugacityModel.lean:
-    before_sha256: 8ef529871ec72ae75c0916067e37ed29629de9fe407a84d6065140d844ecc0e5
-    after_sha256: dea5e0dcc3f3a28b9e7cefb62c502113ac5da68bfbb5fe4fcc78492e3643e5c5
   Chemlib/EnvironmentalAndGeochemistry/RadiativeForcing.lean:
     before_sha256: 6d184d38a07cc5a608510e334ef97e316e56770fc53d5a2f35b088ad9ab5c31d
     after_sha256: 55c7a97851da7741ddae1bf5b7ea0a49884058f8b6309fa91c480790063fcb32
@@ -24688,9 +24667,6 @@ changed_watched_upstream_files:
   Chemlib/Kinetics/DiffusionControlled.lean:
     before_sha256: 3ae440b015c4082caea329c5e6808310cdf5b5958cd0beb6aa691980e0c85dcf
     after_sha256: ea5c2756f9b1d18df49b6b1ef1b69c232e9c466684574e328c98e76f7bf3297a
-  Chemlib/Kinetics/EquilibriumFromKinetics.lean:
-    before_sha256: 2227017bc61ddc5376392b5f1ec63ecccc20b563bc454cc1b7017895635c92f6
-    after_sha256: 1d9700c9d07622b438c0c75397022ae53328d4a8b10a37281241dee26ebfc61a
   Chemlib/Kinetics/FirstOrderRateLaws.lean:
     before_sha256: 5ca0b3bace270d6139c1a117e75a76e7463e5fc0b4a96f599b43c2e979f9614d
     after_sha256: c0da3b6e460b60da7849b94f7551a8523c7fa7660170e6f9f1b92925e8649735
@@ -24877,9 +24853,6 @@ changed_watched_upstream_files:
   Chemlib/Thermodynamics/GibbsHelmholtz.lean:
     before_sha256: cc703184c1802b11f99785bd5a009821a2e817f86f5481df33c565742909a6d7
     after_sha256: 4beadda583e102d844cbdc356897e393c798ee256cc2647a53025d635642b228
-  Chemlib/Thermodynamics/HeatCapacityRelations.lean:
-    before_sha256: f40208ae3d4f5c00476547d19b523831b7893d0c90ec90af78d3ed8b80fc2029
-    after_sha256: 5cc8c4b2d9303ddd68d94ef4d856dcfab182d9c24194f6dc5343d82125732488
   Chemlib/Thermodynamics/IdealSolutionMixing.lean:
     before_sha256: 63b1e04756490a39ab5dec08b8b4bb7e93241221413d67c83d22233d7db65252
     after_sha256: bb9399ffde3f99180b26f4b0fed4c195b65d48f6c19b82e240c3c0744a12e7aa
@@ -26445,4 +26418,1473 @@ audited_declarations:
 - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.nernst_not_multiPointRealizable
 - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.coverage_not_multiPointRealizable
 - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.henry_not_multiPointRealizable
+```
+
+## chemlib v0.24.0 Dependency Migration, Promotions & Re-Audit Records
+
+### `SA-MIGRATION-DEPS-v4`
+
+```yaml
+record_id: SA-MIGRATION-DEPS-v4
+audit_kind: migration
+migration_type: deps
+source_commit: 905068ba2bf755113e419ac8e070a1e366e327a4
+migration_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.23.0
+upstream_from_commit: be7e56ebac7b400523bdd1346b8f5f6cfb8620de
+upstream_to_rev: v0.24.0
+upstream_to_commit: 653eb4e812d4d2d8f0feea82f2da00c3111429d9
+toolchain_before: leanprover/lean4:v4.36.0
+toolchain_after: leanprover/lean4:v4.36.0
+toolchain_before_sha256: 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a
+toolchain_after_sha256: 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a
+manifest_before_sha256: 0137b195a43c337be85a63551272f328dbe4045c5050526caf50651ab0d263eb
+manifest_after_sha256: b9773643ca6cea23e8dcdb9976ad55a5da8eb3272b76435c61b2e0c0acc369c7
+catalog_pin_before: v0.23.0
+catalog_pin_after: v0.24.0
+formalization_before_sha256: 1866cdb2bdb3ba8e9a444af8ef1bbfd59774107cb95c617309bfcae21ffb2f06
+formalization_after_sha256: 6932ea5948d1af8349a94ab02f87e0fc2f468b9bd94029f78e700143de5961d7
+statement_fingerprints_before_sha256: b91bf7c9e3fbb5ab3f00f4edd8583325f17c7e8dc3bc0eec8aa21972292aa191
+statement_fingerprints_after_sha256: ba8c0fadc431f1d781e91a2f297648d3f384be62ab30e056a7d65206b7fd2fe9
+changed_fingerprint_declarations:
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.gaussian_theta_viscosity
+- FormalChem.QuantumChemistry.JahnTeller.adapted_row_slope
+- FormalChem.QuantumChemistry.JahnTeller.secular_slope
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.condon_transition_strength
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_population_sinc
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_survival_loss_isBigO
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_weak_coupling_limit
+changed_local_files:
+  FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean:
+    before_sha256: 3f3a88f76626b3a0a58ac45010d81cf6947300adb1821b1a236799ec6474bdf2
+    after_sha256: null
+  FormalChem/ChemicalEngineering/EffectivenessNTU.lean:
+    before_sha256: d8a3fc031c94a64524cb6e53d3b11cb2ecc7546534680e9c0a2efeacd661b8ef
+    after_sha256: null
+  FormalChem/ChemicalEngineering/EquilibriumConversion.lean:
+    before_sha256: 882215864dd1e1762a3f7e43bdd08aea791bd36c55b2ccb7868bef28fb57e1ec
+    after_sha256: null
+  FormalChem/Electrochemistry/LiquidJunction.lean:
+    before_sha256: 76de6526e1a036e0dea79ef564bf6500654c73d759108924b129a3efc2f66569
+    after_sha256: null
+  FormalChem/EnvironmentalAndGeochemistry/Bioaccumulation.lean:
+    before_sha256: 5a3e1ee6b5556236508de983d1d1a18d5730c6cc45f183bb76b355ec037cdeaa
+    after_sha256: null
+  FormalChem/EnvironmentalAndGeochemistry/SolubilityProduct.lean:
+    before_sha256: 9cff2e444ec606e474149f45b1676219c94e33d9ba365f1f7524387649de4fb6
+    after_sha256: null
+  FormalChem/EnvironmentalAndGeochemistry/SurfaceComplexation.lean:
+    before_sha256: a03c88d6d340d38720d0fd448d4fd88e8caa8327fbc835c4883c68993523b893
+    after_sha256: null
+  FormalChem/Kinetics/RRKMRate.lean:
+    before_sha256: 4eca6b915d1b9ee027af95067cece68c58512d54639bac2b688dca2737502749
+    after_sha256: null
+  FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean:
+    before_sha256: d52a2259d87f378857a7e87d2b34ef731ea872df81ad4cc54c26f1f589c762cd
+    after_sha256: null
+  FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean:
+    before_sha256: 2e5a9c08b1c606f4799a16b6bf08dc9114624f5f276e0d3a25c3bdb177f2b7a2
+    after_sha256: null
+  FormalChem/OrganicAndInorganic/LigandSubstitutionMechanisms.lean:
+    before_sha256: 35b4631cba1a0db8ab0b4f379c500d1340f9e388ab553255d18aa4289860b701
+    after_sha256: null
+  FormalChem/PolymerAndSoftMatter/DLVOColloids.lean:
+    before_sha256: 9168f89f5a7982d0ee988a2b2507e0790341bfae248e4ab4a6fdb6bf01fcd85a
+    after_sha256: a8794004868fe438acd5a11084f0a813f39fa85ba22d4f6d13671ef7b5b6666d
+  FormalChem/PolymerAndSoftMatter/FloryExponent.lean:
+    before_sha256: ddb324d8d91b3281bda710ce5b021f337dd65cb365f27b184f039bc19c84bcf6
+    after_sha256: null
+  FormalChem/PolymerAndSoftMatter/MarkHouwink.lean:
+    before_sha256: 4e173ebaf8f426ee89235ecdd0c5ccebabab28d93fde6d1b86d96965af020ac8
+    after_sha256: dcc8457bbe3bf4618e7a0ff854efe095b03a3571534634aeca4e39eee5f336ab
+  FormalChem/PolymerAndSoftMatter/RadiusOfGyration.lean:
+    before_sha256: 224345946df3a41df473995deafb1f9b367773731bc5a4c624854aa8b717c8dc
+    after_sha256: null
+  FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean:
+    before_sha256: a6b05fc798ce7df5cf575903260c9d4234b543649c863a17a15c365490ff5c86
+    after_sha256: null
+  FormalChem/PolymerAndSoftMatter/StepGrowth.lean:
+    before_sha256: e71bb668977557040befe2bc9876064f5661122cef0ad7234053ba2b62f48b67
+    after_sha256: null
+  FormalChem/QuantumChemistry/DegeneratePerturbation.lean:
+    before_sha256: 85a481a7539228b40b3e8a804f4592d104d810af09242e8c56664e86e521b22f
+    after_sha256: null
+  FormalChem/QuantumChemistry/HylleraasUndheimMacDonald.lean:
+    before_sha256: 684805636d097193e5db09801b0891078b82b7eac8dbab078ee0d58f05325cbf
+    after_sha256: null
+  FormalChem/QuantumChemistry/JahnTeller.lean:
+    before_sha256: 04f403f3ab747473f74111903323fad91645608bbd93233c98c8b555e40ac252
+    after_sha256: e74be3f315e46fb7ad91b66debb01496d8551495c6d0a47271eca752e9504846
+  FormalChem/QuantumChemistry/KramersDegeneracy.lean:
+    before_sha256: 0c00906b2606c5a61201b560cdde8a08acff2617016211ad4e1f9b6a33c1f4ca
+    after_sha256: null
+  FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean:
+    before_sha256: b6a912ce831953ccee32f319c3e83552fc92e5727dbe95c11c89020f440ab0c5
+    after_sha256: 922e6f5bff5d5fb78a936b63b01f993e86c8f548046375625306f27ee434dd31
+  FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean:
+    before_sha256: 56b11284ac9f29d1556df2f2df10920aebdae08ff4cceb5e15e68c1567d6384f
+    after_sha256: af1b93f43d96c28d0a9004fbe5c0abbbe4563d2f750259966f92ff0a3867a61b
+  FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean:
+    before_sha256: 01c5e66dbcd410856877345ee9c6d510d4c8a030212b1907684a3b0661d6dec5
+    after_sha256: null
+  FormalChem/SpectroscopyAndPhotochemistry/SelectionRules.lean:
+    before_sha256: e31b052a31818a915fe16a1a7d87c1fdeeb8f3f5bbee832589bffb08bc2734ba
+    after_sha256: null
+  FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean:
+    before_sha256: 708446dbc3f4316423bfc7e951f2de649ea16916ba75b8e5913badd870f0545a
+    after_sha256: null
+  FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean:
+    before_sha256: cb37df6866e5d4cdd3ea31571d1be9df1fee44dcdf2ca12025cfb811f5970ccb
+    after_sha256: null
+  FormalChem/StatisticalMechanics/DebyeModel.lean:
+    before_sha256: b1004e1684831da56c7e00c0974f997d38be3035725b3216d6d307bdb70ab7c2
+    after_sha256: null
+  FormalChem/StatisticalMechanics/EinsteinSolid.lean:
+    before_sha256: 40325fba681c4e8b5b57577f5d7ad8d191c3e515acd7220b154f457fbee729cc
+    after_sha256: null
+  FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean:
+    before_sha256: dd775847978bb45a5e836ca5aace4f2d42ba9e71e04db7f796f3e9f052cf9520
+    after_sha256: null
+  FormalChem/StatisticalMechanics/PlanckRadiation.lean:
+    before_sha256: f5b2926a08229978a6626918fa3d066c03a1f7d535b48e6e1cab0b1304c39337
+    after_sha256: null
+  FormalChem/StatisticalMechanics/TwoLevelSystem.lean:
+    before_sha256: 73e49cc7c0da1669980dee23804ae1128daa4b7ce17ea734c0b2f268181686b6
+    after_sha256: null
+  FormalChem/Thermodynamics/DeDonderAffinity.lean:
+    before_sha256: 02a92836885c2e315a52a57c4b1e47355656765edef45be7b749f0114c56f2c9
+    after_sha256: null
+  FormalChem/Thermodynamics/LeChatelierBraun.lean:
+    before_sha256: 0950e7f712c02613b2d13a04b2b03933d3aa61777060c3c356ce3381e098c28e
+    after_sha256: null
+  FormalChem/Thermodynamics/ThirdLawNernst.lean:
+    before_sha256: d5b190b884da4218043f91c6b34b7071238e6a2bdc5c88cca68b6afd4ebb1c85
+    after_sha256: null
+changed_watched_upstream_files:
+  Chemlib/AnalyticalChemistry/Chromatography.lean:
+    before_sha256: 3d236244ce23aee452ca52d2003bd67e7b1742652d430c23c48c89afaa47c7b5
+    after_sha256: dbc86a1e2f5bb3f424a458f11da30a062e30d6c71cf8766fef0bc6475148816b
+  Chemlib/Electrochemistry/InterfaceKinetics.lean:
+    before_sha256: 7fdfc53be807072825200767f274048a1945b98a86026f948592fa911c97589e
+    after_sha256: 1004dbbd887368ef6784bfa20da99a41f2bf502cda8b03f6b709a7da4acd1dbb
+  Chemlib/Electrochemistry/LimitingCurrent.lean:
+    before_sha256: e6ccc56904c90817cd4367b114a78128c09cc1dce9110bce221681325f060885
+    after_sha256: 6fabccc38822cd677e05a448b82e0290be500dff407d17c9fbc562a3c70068b6
+  Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean:
+    before_sha256: 564e67023822d2c264d7bc63d32893d69b2ccb755e114981366e640fd8334c44
+    after_sha256: 29fcac779e77a3a0d9f4c536fb161fe6701f21a51438a892e01c6a2e0ae62241
+  Chemlib/Kinetics/FirstOrderRateLaws.lean:
+    before_sha256: c0da3b6e460b60da7849b94f7551a8523c7fa7660170e6f9f1b92925e8649735
+    after_sha256: 3c9940d6723dc932af8323803f5ff758e3a8a89da4e00e936d394b50f4dc667b
+  Chemlib/Kinetics/MassAction.lean:
+    before_sha256: 9c2435330fd9157c88005f83f42dfb2d1b35a8b6af2ad6482521fd48be252b4f
+    after_sha256: e10ec5700c440ffc64c6393dec3f02f3af703b5a1635599fede3036bc2ab7f10
+  Chemlib/MaterialsAndSolidState/DulongPetit.lean:
+    before_sha256: 9de30a4a2ec1e35096249cb4f904bb9ed27136c452c59acdd1098453167b57cd
+    after_sha256: 074e5b7e99a12262b72399c854b4ef7fb5e639b34a6c73754c94601ff2840c75
+  Chemlib/MaterialsAndSolidState/DulongPetitCore.lean:
+    before_sha256: dfd9937a6cbbe27ff629422559ce0cc0a305f92b6e60edd589499ed45a50bd00
+    after_sha256: 4535dbe7842798a6b9c7e6769f838f6c9a4281fb1cd0c07aa3ddab5538c227c6
+  Chemlib/OrganicAndInorganic/HammettEquation.lean:
+    before_sha256: 39f438f34ba34ff9978033757f52e6d66f405cf19791bf0022d8ecb300c0b1ef
+    after_sha256: 585d8848c03c2e9f2e73c7ed47a4733d008600eb4b87d623926bef6963531d01
+  Chemlib/PolymerAndSoftMatter/FloryHuggins.lean:
+    before_sha256: 1a27df110ae0ac93dc183c435e1354cf9cf8d388ff4fd84aa427a0a44a526c17
+    after_sha256: 7ca7455c2f882eeb4caca4d7d42dadc0a12d80c02559bcf16527082ca22b9ac5
+  Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean:
+    before_sha256: a64481485beb48d9ce34567d9165248f0c02b5adc4e0b3ac1a7c6a6d558af57c
+    after_sha256: 44241cc044c34eb66c83c6e861899faf993e833a3eed859d513b0f368ee19535
+  Chemlib/PolymerAndSoftMatter/RadiusOfGyration.lean:
+    before_sha256: null
+    after_sha256: 056f89765eef364a7673646b18b34f567c87a1da1c3a37bf4a66fa7c143f6e8f
+  Chemlib/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean:
+    before_sha256: null
+    after_sha256: 1d6705656a04c2613cf78f1b185f23ff0a74fc7795a9066e75372c84e4e792cf
+  Chemlib/PolymerAndSoftMatter/WettingCapillarity.lean:
+    before_sha256: 4dfb4dce2b920fb50914bafdc7392dda5c5a3b99d8746cee50129817869fcadd
+    after_sha256: c37c892137be2d5c33418bc48a613df995f89888e458bcc8d12bece59ecf8033
+  Chemlib/QuantumChemistry/DegeneratePerturbation.lean:
+    before_sha256: null
+    after_sha256: d5f52165aaa153a03fd1749d509a4c28afe64fea49da7588c6ac8304e685b87d
+  Chemlib/SpectroscopyAndPhotochemistry/FranckCondon.lean:
+    before_sha256: null
+    after_sha256: cf64a905693c76da8d514497f0101f541c0d860a0ecf3b98bfef041bfcd965e5
+  Chemlib/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean:
+    before_sha256: null
+    after_sha256: 5c3554fbd9eec53172c63d309ed7810e91d96ad0bf3293067d165bd5217d90c7
+  Chemlib/Structure/PointGroupOperations.lean:
+    before_sha256: 081fa2cdc8bf3e0fbc6873ad968dee97819a3b315ea9a7748fc6fec9381eb9da
+    after_sha256: e8dbc65377d0bfb98883e1d6f811c400112488669799291e38387e76ea078ea1
+  Chemlib/Thermodynamics/ChemicalEquilibrium.lean:
+    before_sha256: 739660d44e8e5b730289ef19ed623edafc11a775453f5b8dbef25397cbd200cb
+    after_sha256: faa33194c32ddb5fe7da2eaf484789e7d950dca0e07edc096c276de543b7b166
+  Chemlib/Thermodynamics/ChemicalPotential.lean:
+    before_sha256: 961764e360a41ea86d92f2315fa1aa079d5ae2fde0a4a8644ddc7a46ffd4a217
+    after_sha256: f5815a47687c80a96f4edc5a3de18dc7b0a654bf891f7d29926c6e874c9d04a3
+  Chemlib/Thermodynamics/ClapeyronEquation.lean:
+    before_sha256: 7556f8b10885d131130838d7ded27357470f48a6e25964839880070c4e9b4fd0
+    after_sha256: 9856f940ef87f4ca6621d7831b8e1fc5206c3be7a0f4c4cda322f4f3027127e9
+  Chemlib/Thermodynamics/MaxwellRelations.lean:
+    before_sha256: 4290091f2b5f967fbcc998850a8439d9c6b21ae6291347877066fc88e0d13560
+    after_sha256: 722365775be6e4ff7833a6fda609c91cabc4de832489722e0ede1a111bb477f8
+  Chemlib/Thermodynamics/PhaseCoexistence.lean:
+    before_sha256: b3b652e94901dd8ecba026b5aa706e8e2144285ee91495792cda6fb8f3f386b5
+    after_sha256: 36c352176353ff285f11a7f34dcdb805dc3343628739231b962ccb2afed652c8
+  Chemlib/Thermodynamics/VanDerWaals.lean:
+    before_sha256: b43596adcdb861d6d0d3a71ec325c7c3d40d8317171c26fbdb0d3a4b4e24b8ba
+    after_sha256: e68991c5c8a8aceb8cf04a6c898402f412c09371cd080b56b2706939cb6b27c3
+upstream_audit_sha256: 8356c8c413c996b115675c6e44e3e530bbd02c4dad28cb9a53b41dac59494616
+upstream_catalog_sha256: 6feb9bd05f7f86a763cf24cb705d37556679b7c84fb33198ea3bc6da4e68acd0
+```
+
+### `SA-M3-SelectionRules-v2`
+
+```yaml
+record_id: SA-M3-SelectionRules-v2
+entry_id: M3-SelectionRules
+audit_kind: promoted_entry
+promoted_to_upstream: M3-SelectionRules
+module: FormalChem/SpectroscopyAndPhotochemistry/SelectionRules.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M3-SelectionRules-v1
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M3-StepGrowth-v2`
+
+```yaml
+record_id: SA-M3-StepGrowth-v2
+entry_id: M3-StepGrowth
+audit_kind: promoted_entry
+promoted_to_upstream: M3-StepGrowth
+module: FormalChem/PolymerAndSoftMatter/StepGrowth.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M3-StepGrowth-v1
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M4-W10-SmoluchowskiCoagulation-v4`
+
+```yaml
+record_id: SA-M4-W10-SmoluchowskiCoagulation-v4
+entry_id: M4-W10-SmoluchowskiCoagulation
+audit_kind: promoted_entry
+promoted_to_upstream: M4-W10-SmoluchowskiCoagulation
+module: FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M4-W10-SmoluchowskiCoagulation-v3
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M4-W11-EffectivenessNTU-v3`
+
+```yaml
+record_id: SA-M4-W11-EffectivenessNTU-v3
+entry_id: M4-W11-EffectivenessNTU
+audit_kind: promoted_entry
+promoted_to_upstream: M4-W11-EffectivenessNTU
+module: FormalChem/ChemicalEngineering/EffectivenessNTU.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M4-W11-EffectivenessNTU-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M4-W12-EquilibriumConversion-v4`
+
+```yaml
+record_id: SA-M4-W12-EquilibriumConversion-v4
+entry_id: M4-W12-EquilibriumConversion
+audit_kind: promoted_entry
+promoted_to_upstream: M4-W12-EquilibriumConversion
+module: FormalChem/ChemicalEngineering/EquilibriumConversion.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M4-W12-EquilibriumConversion-v3
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M4-W14-LigandSubstitutionMechanisms-v3`
+
+```yaml
+record_id: SA-M4-W14-LigandSubstitutionMechanisms-v3
+entry_id: M4-W14-LigandSubstitutionMechanisms
+audit_kind: promoted_entry
+promoted_to_upstream: M4-W14-LigandSubstitutionMechanisms
+module: FormalChem/OrganicAndInorganic/LigandSubstitutionMechanisms.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M4-W14-LigandSubstitutionMechanisms-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M4-W16-KramersDegeneracy-v3`
+
+```yaml
+record_id: SA-M4-W16-KramersDegeneracy-v3
+entry_id: M4-W16-KramersDegeneracy
+audit_kind: promoted_entry
+promoted_to_upstream: M4-W16-KramersDegeneracy
+module: FormalChem/QuantumChemistry/KramersDegeneracy.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M4-W16-KramersDegeneracy-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M4-W16-PathwayThermodynamicFeasibility-v5`
+
+```yaml
+record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v5
+entry_id: M4-W16-PathwayThermodynamicFeasibility
+audit_kind: promoted_entry
+promoted_to_upstream: M4-W16-PathwayThermodynamicFeasibility
+module: FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M4-W16-PathwayThermodynamicFeasibility-v4
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M4-W7-SolubilityProduct-v4`
+
+```yaml
+record_id: SA-M4-W7-SolubilityProduct-v4
+entry_id: M4-W7-SolubilityProduct
+audit_kind: promoted_entry
+promoted_to_upstream: M4-W7-SolubilityProduct
+module: FormalChem/EnvironmentalAndGeochemistry/SolubilityProduct.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M4-W7-SolubilityProduct-v3
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W20-EinsteinSolid-v3`
+
+```yaml
+record_id: SA-M5-W20-EinsteinSolid-v3
+entry_id: M5-W20-EinsteinSolid
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W20-EinsteinSolid
+module: FormalChem/StatisticalMechanics/EinsteinSolid.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W20-EinsteinSolid-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W20-RadiusOfGyration-v3`
+
+```yaml
+record_id: SA-M5-W20-RadiusOfGyration-v3
+entry_id: M5-W20-RadiusOfGyration
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W20-RadiusOfGyration
+module: FormalChem/PolymerAndSoftMatter/RadiusOfGyration.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W20-RadiusOfGyration-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W21-FranckCondon-v3`
+
+```yaml
+record_id: SA-M5-W21-FranckCondon-v3
+entry_id: M5-W21-FranckCondon
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W21-FranckCondon
+module: FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W21-FranckCondon-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W21-PlanckRadiation-v5`
+
+```yaml
+record_id: SA-M5-W21-PlanckRadiation-v5
+entry_id: M5-W21-PlanckRadiation
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W21-PlanckRadiation
+module: FormalChem/StatisticalMechanics/PlanckRadiation.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W21-PlanckRadiation-v4
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W21-TwoLevelRabi-v3`
+
+```yaml
+record_id: SA-M5-W21-TwoLevelRabi-v3
+entry_id: M5-W21-TwoLevelRabi
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W21-TwoLevelRabi
+module: FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W21-TwoLevelRabi-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W23-FreeEnergyPerturbation-v5`
+
+```yaml
+record_id: SA-M5-W23-FreeEnergyPerturbation-v5
+entry_id: M5-W23-FreeEnergyPerturbation
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W23-FreeEnergyPerturbation
+module: FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W23-FreeEnergyPerturbation-v4
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W23-TwoLevelSystem-v2`
+
+```yaml
+record_id: SA-M5-W23-TwoLevelSystem-v2
+entry_id: M5-W23-TwoLevelSystem
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W23-TwoLevelSystem
+module: FormalChem/StatisticalMechanics/TwoLevelSystem.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W23-TwoLevelSystem-v1
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W27-DebyeModel-v3`
+
+```yaml
+record_id: SA-M5-W27-DebyeModel-v3
+entry_id: M5-W27-DebyeModel
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W27-DebyeModel
+module: FormalChem/StatisticalMechanics/DebyeModel.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W27-DebyeModel-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W27-LeChatelierBraun-v5`
+
+```yaml
+record_id: SA-M5-W27-LeChatelierBraun-v5
+entry_id: M5-W27-LeChatelierBraun
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W27-LeChatelierBraun
+module: FormalChem/Thermodynamics/LeChatelierBraun.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W27-LeChatelierBraun-v4
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W28-Bioaccumulation-v4`
+
+```yaml
+record_id: SA-M5-W28-Bioaccumulation-v4
+entry_id: M5-W28-Bioaccumulation
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W28-Bioaccumulation
+module: FormalChem/EnvironmentalAndGeochemistry/Bioaccumulation.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W28-Bioaccumulation-v3
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W28-DegeneratePerturbation-v4`
+
+```yaml
+record_id: SA-M5-W28-DegeneratePerturbation-v4
+entry_id: M5-W28-DegeneratePerturbation
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W28-DegeneratePerturbation
+module: FormalChem/QuantumChemistry/DegeneratePerturbation.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W28-DegeneratePerturbation-v3
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W28-HylleraasUndheimMacDonald-v2`
+
+```yaml
+record_id: SA-M5-W28-HylleraasUndheimMacDonald-v2
+entry_id: M5-W28-HylleraasUndheimMacDonald
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W28-HylleraasUndheimMacDonald
+module: FormalChem/QuantumChemistry/HylleraasUndheimMacDonald.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W28-HylleraasUndheimMacDonald-v1
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W28-LiquidJunction-v3`
+
+```yaml
+record_id: SA-M5-W28-LiquidJunction-v3
+entry_id: M5-W28-LiquidJunction
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W28-LiquidJunction
+module: FormalChem/Electrochemistry/LiquidJunction.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W28-LiquidJunction-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W29-FloryExponent-v3`
+
+```yaml
+record_id: SA-M5-W29-FloryExponent-v3
+entry_id: M5-W29-FloryExponent
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W29-FloryExponent
+module: FormalChem/PolymerAndSoftMatter/FloryExponent.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W29-FloryExponent-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W29-RRKMRate-v3`
+
+```yaml
+record_id: SA-M5-W29-RRKMRate-v3
+entry_id: M5-W29-RRKMRate
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W29-RRKMRate
+module: FormalChem/Kinetics/RRKMRate.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W29-RRKMRate-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W29-SurfaceComplexation-v4`
+
+```yaml
+record_id: SA-M5-W29-SurfaceComplexation-v4
+entry_id: M5-W29-SurfaceComplexation
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W29-SurfaceComplexation
+module: FormalChem/EnvironmentalAndGeochemistry/SurfaceComplexation.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W29-SurfaceComplexation-v3
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W29-ThirdLawNernst-v3`
+
+```yaml
+record_id: SA-M5-W29-ThirdLawNernst-v3
+entry_id: M5-W29-ThirdLawNernst
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W29-ThirdLawNernst
+module: FormalChem/Thermodynamics/ThirdLawNernst.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W29-ThirdLawNernst-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W31-BoseEinsteinCondensation-v7`
+
+```yaml
+record_id: SA-M5-W31-BoseEinsteinCondensation-v7
+entry_id: M5-W31-BoseEinsteinCondensation
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W31-BoseEinsteinCondensation
+module: FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W31-BoseEinsteinCondensation-v6
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W33-DebyeHeatCapacity-v3`
+
+```yaml
+record_id: SA-M5-W33-DebyeHeatCapacity-v3
+entry_id: M5-W33-DebyeHeatCapacity
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W33-DebyeHeatCapacity
+module: FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W33-DebyeHeatCapacity-v2
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W34-DeDonderAffinity-v5`
+
+```yaml
+record_id: SA-M5-W34-DeDonderAffinity-v5
+entry_id: M5-W34-DeDonderAffinity
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W34-DeDonderAffinity
+module: FormalChem/Thermodynamics/DeDonderAffinity.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W34-DeDonderAffinity-v4
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W37-GruneisenExpansion-v5`
+
+```yaml
+record_id: SA-M5-W37-GruneisenExpansion-v5
+entry_id: M5-W37-GruneisenExpansion
+audit_kind: promoted_entry
+promoted_to_upstream: M5-W37-GruneisenExpansion
+module: FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean
+watched_files: []
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+scope: Promoted to FormalChem/chemlib@v0.24.0 with 100% declaration preservation
+derived_status: current
+supersedes: SA-M5-W37-GruneisenExpansion-v4
+auditors:
+  claude_opus_5_6: promoted
+  deepseek_v4_1_flash: promoted
+verdict: promoted
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+audited_declarations: []
+audited_declarations_count: 0
+```
+
+### `SA-M5-W25-DLVOColloids-v6`
+
+```yaml
+record_id: SA-M5-W25-DLVOColloids-v6
+audit_kind: catalog_entry
+entry_id: M5-W25-DLVOColloids
+module: FormalChem/PolymerAndSoftMatter/DLVOColloids.lean
+watched_files:
+- Chemlib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean
+- Chemlib/PolymerAndSoftMatter/StokesEinstein.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/RandomWalkDiffusion.lean
+- FormalChem/PolymerAndSoftMatter/DLVOColloids.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+review_date: '2026-12-23'
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.24.0
+derived_status: fresh
+supersedes: SA-M5-W25-DLVOColloids-v5
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Pair potential uses Derjaguin sphere-sphere 1/h dispersion and constant-surface-potential screened Coulomb repulsion, excluding hydration, steric, and charge-regulation forces and planar 1/h^2 geometry.
+- Sticking probability is postulated as exp(-Vmax/kT) rather than derived from the barrier, and Schulze-Hardy/CCC results assume a symmetric z:z electrolyte with constant high-potential gamma0.
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+notes: 'chemlib v0.24.0 review: redirected the SmoluchowskiCoagulation import and qualified references to the upstream promoted module; statements and declarations unchanged.'
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.vdw_sphere_inv_first_power
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.vdw_planar_inv_second_power
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_deriv
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_deriv_eq_signSlope
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_continuous
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_continuousOn
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_le_bound
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_neg_of_lt_critical
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.critical_tangency
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_tendsto_atBot
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_tendsto_zero_atTop
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_eventually_neg_atTop
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_deriv
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.exists_primary_barrier_secondary_min
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.debyeLength_sq_symmetric
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.tanh_tendsto_one_atTop
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.gamma0_tendsto_one
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_proportional
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_inv_sixth_power
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_valence_ratio
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_satisfies_tangency
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.stickingProbability_mem_Icc
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.coagulation_bridge
+```
+
+### `SA-M5-W28-MarkHouwink-v3`
+
+```yaml
+record_id: SA-M5-W28-MarkHouwink-v3
+audit_kind: catalog_entry
+entry_id: M5-W28-MarkHouwink
+module: FormalChem/PolymerAndSoftMatter/MarkHouwink.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean
+- Chemlib/PolymerAndSoftMatter/RadiusOfGyration.lean
+- FormalChem/PolymerAndSoftMatter/MarkHouwink.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+review_date: '2026-12-23'
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.24.0
+derived_status: fresh
+supersedes: SA-M5-W28-MarkHouwink-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- 'Fixed solvent and molecular-weight window with the coil-size exponent supplied by the size law (theta: 1/2, good solvent: 3/5).'
+- Mass-weighted averages over a polydisperse sample give the viscosity average, which lies strictly between number and weight averages.
+- Negative and unit exponents describe mathematical means of the moment family, not physical solutions.
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+notes: 'chemlib v0.24.0 review: redirected the RadiusOfGyration import and qualified references to the upstream promoted module; statements and declarations unchanged.'
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.floryFox_scaling
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.theta_exponent
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.gaussian_theta_viscosity
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.good_solvent_exponent
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.exponent_range_iff
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.exponent_strictMono
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.viscosity_strictMonoOn
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.log_viscosity
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.sum_weight
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.mixture_eq_iff
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.moment_from_counts
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.average_one
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.average_neg_one
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.average_zero
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.tendsto_average_zero
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.average_of_monodisperse
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.strictMono_average
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.monotone_average
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.average_eq_iff_monodisperse
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.average_hierarchy
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.Sample.endpoint_equalities
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.binary_counterexample
+- FormalChem.PolymerAndSoftMatter.MarkHouwink.binary_right_limit
+```
+
+### `SA-M5-W35-JahnTeller-v5`
+
+```yaml
+record_id: SA-M5-W35-JahnTeller-v5
+audit_kind: catalog_entry
+entry_id: M5-W35-JahnTeller
+module: FormalChem/QuantumChemistry/JahnTeller.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/DegeneratePerturbation.lean
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean
+- FormalChem/QuantumChemistry/JahnTeller.lean
+- FormalChem/Structure/CharacterTables.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+review_date: '2026-12-23'
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.24.0
+derived_status: fresh
+supersedes: SA-M5-W35-JahnTeller-v4
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Linear harmonic spin-free vibronic model; jahn_teller_instability assumes an active nonzero Hermitian vibronic derivative because symmetry guarantees only a nonzero allowed coupling space.
+- General free-orbit selection assumes a faithful nonabelian point group, noncollinear geometry, and an absolutely irreducible orbital block (AX4 handled separately); linear-molecule Renner-Teller splitting enters quadratically.
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+notes: 'chemlib v0.24.0 review: redirected the DegeneratePerturbation import and namespace opening to the upstream promoted module; statements and declarations unchanged.'
+audited_declarations_count: 99
+audited_declarations:
+- FormalChem.QuantumChemistry.JahnTeller.tensor_character_split
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_character
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_dimension
+- FormalChem.QuantumChemistry.JahnTeller.coupling_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetry_allowed_iff
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_conjugation_trace
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_trace_zero
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_displacement_lowers_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.invariant_tensor_iff_scalar
+- FormalChem.QuantumChemistry.JahnTeller.totally_symmetric_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.c3v_symmetric_square
+- FormalChem.QuantumChemistry.JahnTeller.c3v_coupling_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.c3v_planar_coupling
+- FormalChem.QuantumChemistry.JahnTeller.branch_derivative
+- FormalChem.QuantumChemistry.JahnTeller.projected_branches
+- FormalChem.QuantumChemistry.JahnTeller.positive_ray_descent
+- FormalChem.QuantumChemistry.JahnTeller.secular_slope
+- FormalChem.QuantumChemistry.JahnTeller.adapted_row_slope
+- FormalChem.QuantumChemistry.JahnTeller.strict_splitting
+- FormalChem.QuantumChemistry.JahnTeller.harmonic_instability
+- FormalChem.QuantumChemistry.JahnTeller.traceless_dimension
+- FormalChem.QuantumChemistry.JahnTeller.splitting_channel_iff
+- FormalChem.QuantumChemistry.JahnTeller.vibrational_selection
+- FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
+- FormalChem.QuantumChemistry.JahnTeller.orbital_block_properties
+- FormalChem.QuantumChemistry.JahnTeller.real_displacement_ray
+- FormalChem.QuantumChemistry.JahnTeller.doublet_covariance
+- FormalChem.QuantumChemistry.JahnTeller.doublet_eigenvalues
+- FormalChem.QuantumChemistry.JahnTeller.doublet_cone
+- FormalChem.QuantumChemistry.JahnTeller.doublet_trough
+- FormalChem.QuantumChemistry.JahnTeller.linear_bend_parity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.spatial_permutation
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.cartesian_action
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_independent
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_dimension
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.shape_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_iff_orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_actions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.displacement_characters
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_character
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.mode_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_radial
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_fixed
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.doublet_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.active_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.real_internal_iff
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.complexification_action
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.faithful
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
+```
+
+### `SA-M5-W31-ExcitonCoupling-v3`
+
+```yaml
+record_id: SA-M5-W31-ExcitonCoupling-v3
+audit_kind: catalog_entry
+entry_id: M5-W31-ExcitonCoupling
+module: FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/SpectroscopyAndPhotochemistry/FranckCondon.lean
+- Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+- FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+review_date: '2026-12-23'
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.24.0
+derived_status: fresh
+supersedes: SA-M5-W31-ExcitonCoupling-v2
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+notes: 'chemlib v0.24.0 review: redirected the FranckCondon import and opened the upstream namespace; statements and declarations unchanged.'
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.homodimer_eigenstates
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.exciton_orthonormal
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_spectrum
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.transition_dipoles
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strengths
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strength_sum
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.parallel_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_coupling
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_cos_sq
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_degrees
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.zero_coupling_iff
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.h_aggregate
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.j_aggregate
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection_sine
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_intensity_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.condon_transition_strength
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.vibronic_strength_sum
+```
+
+### `SA-M5-W31-FermiGoldenRule-v3`
+
+```yaml
+record_id: SA-M5-W31-FermiGoldenRule-v3
+audit_kind: catalog_entry
+entry_id: M5-W31-FermiGoldenRule
+module: FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- Chemlib/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+review_date: '2026-12-23'
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.24.0
+derived_status: fresh
+supersedes: SA-M5-W31-FermiGoldenRule-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- First-order perturbation theory in a weak field with a finite-time line profile.
+- The rate requires a spectral weight continuous at the initial energy.
+- Constant fractional depletion is an additional kinetic assumption valid only on the interval of exponential decay.
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+notes: 'chemlib v0.24.0 review: redirected the TwoLevelRabi import and namespace opening to the upstream promoted module; statements and declarations unchanged.'
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_population_sinc
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_weak_coupling_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.first_order_short_time_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_survival_loss_isBigO
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.integrable_sinc_sq
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.integral_sinc_sq
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_eq_integral
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_short_time_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_depletion_solution
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_survival_on
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_loss_linear
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.lorentzian_witness
+```
+
+### `SA-M5-W36-TwoPhotonAbsorption-v3`
+
+```yaml
+record_id: SA-M5-W36-TwoPhotonAbsorption-v3
+audit_kind: catalog_entry
+entry_id: M5-W36-TwoPhotonAbsorption
+module: FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- Chemlib/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean
+- FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+review_date: '2026-12-23'
+scope: independent dual-blind semantic re-audit after adopting chemlib v0.24.0
+derived_status: fresh
+supersedes: SA-M5-W36-TwoPhotonAbsorption-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Positive-frequency branch of a weak classical field with a finite intermediate manifold and nonresonant virtual states.
+- Across the observation band the projected dipoles are constant, the density may vary, and the outer one-photon resonances are excluded.
+- The golden-rule coefficient integrates the final energy before the long-time limit.
+provenance:
+  generating_model_families:
+  - google
+  - openai
+  independent_of_author: true
+  review_commit: 99a47faecf11ab479641959bb47568cbb81d5d34
+notes: 'chemlib v0.24.0 review: watched FermiGoldenRule dependency redirected its TwoLevelRabi import upstream; statements and declarations unchanged.'
+audited_declarations_count: 36
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_off_resonance
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_resonance
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ordered_integral
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.dyson_eq
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_bound
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.dyson_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_dyson
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.identical_color_reduction
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.field_rate
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.quadratic_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_positive
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_strictMono
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_eq_flux_squared
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.one_photon_field_rate
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.linear_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.ratio_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.monochromatic_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_eigenvector
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_involution
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_selfadjoint
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_unitary
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.one_photon_forbidden
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.path_selection
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.two_photon_forbidden
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.allowed_transition
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.three_level_witness
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.modelAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.bandAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.secondColorAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.twoColorBandAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.beamAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parityAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.nontrivial_bandAssumptions_witness
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.nontrivial_twoColorBandAssumptions_witness
 ```

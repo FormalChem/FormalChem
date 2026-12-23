@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:MaterialsAndSolidState:begin -->
-15 proved entries; 310 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
+13 proved entries; 263 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
 <!-- generated:domain-summary:MaterialsAndSolidState:end -->
 
 <!-- generated:domain-table:MaterialsAndSolidState:begin -->
@@ -22,8 +22,6 @@
 | `M5-W23-ScheilSolidification` | `FormalChem/MaterialsAndSolidState/ScheilSolidification.lean` | 21 | 0 | Scheil solidification and solute segregation |
 | `M5-W27-DrudeConductivity` | `FormalChem/MaterialsAndSolidState/DrudeConductivity.lean` | 29 | 0 | Drude model and metallic conduction |
 | `M5-W33-SemiconductorCarriers` | `FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean` | 25 | 0 | Carrier statistics and the mass-action law in semiconductors |
-| `M5-W33-DebyeHeatCapacity` | `FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean` | 19 | 0 | Debye temperature scaling, monotonicity and sound-velocity bounds in solids |
-| `M5-W37-GruneisenExpansion` | `FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean` | 28 | 0 | Gruneisen relation between thermal expansion and heat capacity |
 <!-- generated:domain-table:MaterialsAndSolidState:end -->
 
 *Assumptions.* The rows of a real matrix are the three primitive basis vectors of a periodic lattice in Cartesian coordinates; a physical cell has nonzero determinant and its volume is oriented; the reciprocal basis uses the physicists' convention with a factor of $2\pi$; Miller indices and direct lattice coordinates are integers; plane spacing uses the Euclidean norm on $\mathbb{R}^3$. The Bragg relation describes geometric diffraction with positive wavelength, plane spacing and diffraction order, and omits structure factors, atomic form factors, absorption, superlattices, aperiodic structures and space-group chirality. The chain has one orbital per site, real nearest-neighbour hopping and no interactions or spin–orbit coupling; in the monatomic chain the lattice constant and the hopping are positive, and group velocity and effective mass are read as $E'/\hbar$ and $\hbar^2/E''$ wherever the curvature is nonzero. The SSH chain has two sites per unit cell with alternating real hoppings and a dimerization prescribed independently of lattice energetics; its direct gap compares the two branch energies at the same wave vector.

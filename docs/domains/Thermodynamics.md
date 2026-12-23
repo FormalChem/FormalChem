@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-16 proved entries; 356 kernel-verified theorems in the `Thermodynamics` namespace.
+13 proved entries; 301 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
@@ -19,12 +19,9 @@
 | `M5-W24-JouleThomson` | `FormalChem/Thermodynamics/JouleThomson.lean` | 20 | 0 | Joule-Thomson expansion and the inversion curve |
 | `M5-W25-CaratheodoryIntegrability` | `FormalChem/Thermodynamics/CaratheodoryIntegrability.lean` | 47 | 0 | Caratheodory integrability: 3D Frobenius necessary condition, special-form integrating factors, and composite-system obstruction/uniqueness |
 | `M5-W25-GibbsAdsorption` | `FormalChem/Thermodynamics/GibbsAdsorption.lean` | 18 | 0 | Gibbs adsorption isotherm and surface excess |
-| `M5-W27-LeChatelierBraun` | `FormalChem/Thermodynamics/LeChatelierBraun.lean` | 20 | 0 | Le Chatelier-Braun response of stable equilibria |
-| `M5-W29-ThirdLawNernst` | `FormalChem/Thermodynamics/ThirdLawNernst.lean` | 19 | 0 | Nernst heat theorem, third law and unattainability of absolute zero |
 | `M5-W31-OsmoticVirial` | `FormalChem/Thermodynamics/OsmoticVirial.lean` | 16 | 0 | Osmotic virial expansion and the McMillan-Mayer second coefficient |
 | `M5-W31-OnsagerReciprocity` | `FormalChem/Thermodynamics/OnsagerReciprocity.lean` | 34 | 0 | Onsager reciprocal relations from microscopic reversibility |
 | `M5-W31-MaximumWork` | `FormalChem/Thermodynamics/MaximumWork.lean` | 21 | 0 | Maximum work theorem, availability and exergy |
-| `M5-W34-DeDonderAffinity` | `FormalChem/Thermodynamics/DeDonderAffinity.lean` | 16 | 0 | De Donder affinity and entropy production of chemical reactions |
 <!-- generated:domain-table:Thermodynamics:end -->
 
 *Assumptions.* The Lieb–Yngvason development is axiomatic: comparability and scaling are hypotheses, not consequences of a manifold model. `LegendreStability` needs convexity and lower semicontinuity for biconjugate recovery and smoothness for classical second-order statements. `GibbsPhaseRule` assumes a strictly differentiable residual whose joint derivative is surjective, which is what makes the implicit-function parametrization—and therefore the phase rule—local rather than global. `M1-A3` assumes a finite reaction network with positive rates and an entropy-production functional.

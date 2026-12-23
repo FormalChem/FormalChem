@@ -95,35 +95,6 @@ tasks:
     Claim on GitHub issue #107 (or via `formalchem claim acquire TASK-06`).
 
     '
-- id: TASK-07
-  title: 'ModelAssumptions: PolymerAndSoftMatter batch (FloryExponent)'
-  category: model_assumptions
-  domain: PolymerAndSoftMatter
-  difficulty: starter
-  estimated_effort: 1 day
-  issue_number: 108
-  target_files:
-  - FormalChem/PolymerAndSoftMatter/FloryExponent.lean
-  acceptance_command: lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py
-    --skip-axioms
-  labels:
-  - claimable
-  - good first issue
-  - polymer-soft-matter
-  - documentation
-  suggested_body: 'Add the five-point `## ModelAssumptions` section to the module docstring of
-
-    `FormalChem/PolymerAndSoftMatter/FloryExponent.lean`, documenting the
-
-    self-avoiding walk and excluded-volume idealizations and the regime where the
-
-    Flory exponent applies. Acceptance:
-
-    `lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py --skip-axioms`.
-
-    Claim on GitHub issue #108 (or via `formalchem claim acquire TASK-07`).
-
-    '
 - id: TASK-08
   title: 'ModelAssumptions: SurfaceAndCatalysis batch (BETIsotherm)'
   category: model_assumptions

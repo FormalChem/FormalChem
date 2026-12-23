@@ -3,22 +3,19 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:QuantumChemistry:begin -->
-21 proved entries; 576 kernel-verified theorems in the `QuantumChemistry` namespace.
+18 proved entries; 535 kernel-verified theorems in the `QuantumChemistry` namespace.
 <!-- generated:domain-summary:QuantumChemistry:end -->
 
 <!-- generated:domain-table:QuantumChemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-HohenbergKohnAndHuckel` | `FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean` | 32 | 0 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
-| `M4-W16-KramersDegeneracy` | `FormalChem/QuantumChemistry/KramersDegeneracy.lean` | 14 | 0 | Kramers degeneracy from time-reversal symmetry |
 | `M5-W20-LowdinOrthogonalization` | `FormalChem/QuantumChemistry/LowdinOrthogonalization.lean` | 22 | 0 | Lowdin symmetric orthogonalization of nonorthogonal orbitals |
 | `M5-W21-SlaterCondonRules` | `FormalChem/QuantumChemistry/SlaterCondonRules.lean` | 17 | 0 | Slater-Condon rules for matrix elements between determinants |
 | `M5-W22-ClebschGordan` | `FormalChem/QuantumChemistry/ClebschGordan.lean` | 28 | 0 | Clebsch-Gordan series and addition of angular momenta |
 | `M5-W23-AdditionTheorem` | `FormalChem/QuantumChemistry/AdditionTheorem.lean` | 20 | 0 | Spherical harmonic addition theorem and Unsold theorem |
 | `M5-W27-VirialTheorem` | `FormalChem/QuantumChemistry/VirialTheorem.lean` | 23 | 0 | Virial theorem for Coulombic eigenstates |
 | `M5-W27-MollerPlesset` | `FormalChem/QuantumChemistry/MollerPlesset.lean` | 25 | 0 | Moller-Plesset second-order correlation energy |
-| `M5-W28-DegeneratePerturbation` | `FormalChem/QuantumChemistry/DegeneratePerturbation.lean` | 14 | 0 | Degenerate perturbation theory and secular equations |
-| `M5-W28-HylleraasUndheimMacDonald` | `FormalChem/QuantumChemistry/HylleraasUndheimMacDonald.lean` | 13 | 0 | Hylleraas-Undheim-MacDonald interlacing theorem |
 | `M5-W29-Koopmans` | `FormalChem/QuantumChemistry/Koopmans.lean` | 14 | 0 | Koopmans theorem for ionization potentials |
 | `M5-W29-PulayForces` | `FormalChem/QuantumChemistry/PulayForces.lean` | 11 | 0 | Pulay forces and analytic gradients in finite basis sets |
 | `M5-W29-RoothaanHall` | `FormalChem/QuantumChemistry/RoothaanHall.lean` | 30 | 0 | Roothaan-Hall self-consistent field equations |

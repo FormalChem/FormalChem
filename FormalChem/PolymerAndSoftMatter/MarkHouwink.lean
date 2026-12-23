@@ -1,4 +1,4 @@
-import FormalChem.PolymerAndSoftMatter.RadiusOfGyration
+import Chemlib.PolymerAndSoftMatter.RadiusOfGyration
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -46,11 +46,11 @@ theorem theta_exponent : viscosityExponent (1 / 2) = 1 / 2 := by norm_num [visco
 /-- In the Gaussian contour model the size prefactor is the bond length divided by √6. -/
 theorem gaussian_theta_viscosity {mass refMass b : ℝ} (hm : 0 < mass)
     (hr : 0 < refMass) (hb : 0 ≤ b) (phi : ℝ) :
-    floryFox phi (RadiusOfGyration.gaussianRadius (mass / refMass) b) mass =
+    floryFox phi (Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius (mass / refMass) b) mass =
       viscosity (phi * (b / √6) ^ 3 / refMass ^ (3 * (1 / 2 : ℝ))) (1 / 2) mass := by
   have hN := div_pos hm hr
   have size := (div_eq_iff (Real.sqrt_pos.2 hN).ne').mp
-    (RadiusOfGyration.gaussianRadius_div_sqrt hN hb)
+    (Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_div_sqrt hN hb)
   rw [size, Real.sqrt_eq_rpow (mass / refMass), floryFox_scaling hm hr, theta_exponent]
 
 theorem good_solvent_exponent : viscosityExponent (3 / 5) = 4 / 5 := by

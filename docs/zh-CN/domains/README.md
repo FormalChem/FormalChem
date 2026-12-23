@@ -9,18 +9,18 @@
 ## 状态摘要
 
 <!-- generated:stats:begin -->
-- **7,006** 条内核验证定理
-- **331** 个已证条目，共 **331** 条登记
+- **6,387** 条内核验证定理
+- **301** 个已证条目，共 **301** 条登记
 - **0** 个已审陈述条目 (**0** 条哈希锁定的已审声明)
 - **22** 个登记命名空间（其中 20 个非基础设施域）
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
-按条目类型（已验证定理）： `core_library` **7,006** (331 条已证).
+按条目类型（已验证定理）： `core_library` **6,387** (301 条已证).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-按层： 第 1 层 —— 44 条已证条目 / 969 条定理；第 2 层 —— 112 条已证条目 / 2,760 条定理；第 3 层 —— 88 条已证条目 / 1,396 条定理；第 4 层 —— 87 条已证条目 / 1,881 条定理.
+按层： 第 1 层 —— 44 条已证条目 / 969 条定理；第 2 层 —— 96 条已证条目 / 2,414 条定理；第 3 层 —— 86 条已证条目 / 1,367 条定理；第 4 层 —— 75 条已证条目 / 1,637 条定理.
 <!-- generated:bylayer:end -->
 
 两点数字之外的事实。第一，第一版地基目录已关闭：范围内模块均已并入 `ChemPaperLib/`，未并入的少数模块标为超出范围，目录中不再有待做目标。第二，`Megatheorems` 未登记任何公理，因此全部已证条目都处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`）。
@@ -36,23 +36,23 @@
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
 | `Meta` | 1 | 0 | 0 | 0 | 0 |
 | `Structure` | 2 | 19 | 0 | 392 | 0 |
-| `QuantumChemistry` | 2 | 21 | 0 | 576 | 0 |
-| `Thermodynamics` | 2 | 16 | 0 | 356 | 0 |
-| `StatisticalMechanics` | 2 | 21 | 0 | 540 | 0 |
-| `Kinetics` | 2 | 16 | 0 | 395 | 0 |
-| `SpectroscopyAndPhotochemistry` | 2 | 19 | 0 | 501 | 0 |
-| `OrganicAndInorganic` | 3 | 19 | 0 | 280 | 0 |
-| `Biochemistry` | 3 | 18 | 0 | 278 | 0 |
+| `QuantumChemistry` | 2 | 18 | 0 | 535 | 0 |
+| `Thermodynamics` | 2 | 13 | 0 | 301 | 0 |
+| `StatisticalMechanics` | 2 | 15 | 0 | 384 | 0 |
+| `Kinetics` | 2 | 15 | 0 | 375 | 0 |
+| `SpectroscopyAndPhotochemistry` | 2 | 16 | 0 | 427 | 0 |
+| `OrganicAndInorganic` | 3 | 18 | 0 | 265 | 0 |
+| `Biochemistry` | 3 | 17 | 0 | 264 | 0 |
 | `AnalyticalChemistry` | 3 | 18 | 0 | 325 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 14 | 0 | 226 | 0 |
 | `ComputationalChemistry` | 3 | 19 | 0 | 287 | 0 |
 | `SurfaceAndCatalysis` | 4 | 11 | 0 | 183 | 0 |
-| `Electrochemistry` | 4 | 13 | 0 | 306 | 0 |
-| `MaterialsAndSolidState` | 4 | 15 | 0 | 310 | 0 |
-| `PolymerAndSoftMatter` | 4 | 16 | 0 | 396 | 0 |
-| `ChemicalEngineering` | 4 | 16 | 0 | 332 | 0 |
-| `EnvironmentalAndGeochemistry` | 4 | 16 | 0 | 354 | 0 |
-| **合计** | | **331** | **0** | **7,006** | **0** |
+| `Electrochemistry` | 4 | 12 | 0 | 278 | 0 |
+| `MaterialsAndSolidState` | 4 | 13 | 0 | 263 | 0 |
+| `PolymerAndSoftMatter` | 4 | 12 | 0 | 320 | 0 |
+| `ChemicalEngineering` | 4 | 14 | 0 | 302 | 0 |
+| `EnvironmentalAndGeochemistry` | 4 | 13 | 0 | 291 | 0 |
+| **合计** | | **301** | **0** | **6,387** | **0** |
 <!-- generated:matrix:end -->
 
 ## 逐域页面（英文）

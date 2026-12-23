@@ -1,5 +1,5 @@
 import Chemlib.QuantumChemistry.PerturbationSeries
-import FormalChem.QuantumChemistry.DegeneratePerturbation
+import Chemlib.QuantumChemistry.DegeneratePerturbation
 import FormalChem.Structure.CharacterTables
 import FormalChem.OrganicAndInorganic.JahnTellerTheorem
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -352,7 +352,7 @@ theorem positive_ray_descent (E K s ε : ℝ) (hK : 0 < K) (hs : s < 0) (hε : 0
   nlinarith [mul_le_mul_of_nonneg_right hk hq.le, mul_neg_of_neg_of_pos hs hq]
 
 section Perturbation
-open DegeneratePerturbation Filter
+open Chemlib.QuantumChemistry.DegeneratePerturbation Filter
 open scoped Topology InnerProductSpace
 variable {X : Type} [NormedAddCommGroup X] [InnerProductSpace ℂ X] [FiniteDimensional ℂ X]
 

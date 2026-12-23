@@ -1,4 +1,4 @@
-import FormalChem.SpectroscopyAndPhotochemistry.FranckCondon
+import Chemlib.SpectroscopyAndPhotochemistry.FranckCondon
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
@@ -19,7 +19,7 @@ for Molecular Aggregates*, Radiation Research 20 (1963), 55–70.
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling
 
-open Matrix Real InnerProductGeometry MeasureTheory
+open Matrix Real InnerProductGeometry MeasureTheory Chemlib.SpectroscopyAndPhotochemistry
 open scoped Matrix InnerProductSpace ComplexConjugate
 
 noncomputable section

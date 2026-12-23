@@ -1,4 +1,4 @@
-import FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi
+import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -20,7 +20,7 @@ namespace FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule
 
 noncomputable section
 
-open Real MeasureTheory Set Filter FourierTransform TwoLevelRabi
+open Real MeasureTheory Set Filter FourierTransform Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 open scoped Topology Convolution Asymptotics
 
 private lemma mul_sinc (x : ℝ) : x * sinc x = sin x := by
