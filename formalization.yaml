@@ -978,6 +978,12 @@ entries:
     - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.potential_smoothAt
     - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.localMin_force_and_curvature
     - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.localMin_of_minimizing_sequence
+    - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.harmonic_hasDerivAt
+    - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.harmonic_curvature
+    - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.harmonic_restoring_force
+    - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.lennardJones_gap
+    - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.lennardJones_hasDerivAt
+    - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.lennardJones_unique_well
 - id: M4-W6-CellEfficiency
   title: Voltage, faradaic and energy efficiency of electrochemical cells
   domain: Electrochemistry
@@ -1140,6 +1146,10 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.primaryRate_le_shieldedRate
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.exposureDose_constant
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.time_distance_shielding
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.modelAssumptions_nonempty
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_bounds
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_le_total
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.exposure_from_reference
 - id: M4-W7-RadiochemicalYield
   title: Radiochemical yield, carrier and specific activity
   domain: NuclearAndRadiochemistry
@@ -1165,6 +1175,10 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.mass_lt_of_specificActivity_gt
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.aliquot_specificActivity
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.isotopeDilution_unknownMass
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.modelAssumptions_nonempty
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.corrected_yield
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.uncorrected_yield
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.max_iff_carrier_free
 - id: M4-W7-AlkaneConformationalAnalysis
   title: Torsional potentials and Boltzmann populations of alkane rotamers
   domain: OrganicAndInorganic
@@ -1391,6 +1405,9 @@ entries:
     - FormalChem.OrganicAndInorganic.BensonGroupAdditivity.homologous_exchange
     - FormalChem.OrganicAndInorganic.BensonGroupAdditivity.entropy_of_permuted_groups
     - FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_uncertainty
+    - FormalChem.OrganicAndInorganic.BensonGroupAdditivity.spectator_invariance
+    - FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_table_shift
+    - FormalChem.OrganicAndInorganic.BensonGroupAdditivity.sharp_group_uncertainty
 - id: M4-W8-VSEPRGeometryPrediction
   title: 'Valence-shell electron-pair repulsion: steric-number classification and lone-pair ordering'
   domain: OrganicAndInorganic
@@ -2400,6 +2417,10 @@ entries:
     - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_localMax_iff
     - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_rate
     - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_time
+    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.modelAssumptions_nonempty
+    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.unique_optimum_iff
+    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.arrhenius_peak
+    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.linear_peak
 - id: M4-W11-PhotosyntheticQuantumRequirement
   title: Z-scheme stoichiometry and the thermodynamic photon requirement of photosynthesis
   domain: Biochemistry
@@ -2425,6 +2446,12 @@ entries:
     - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_antitone
     - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_le_stoichiometricCap
     - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.conversionEfficiency_le_jointCap
+    - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.photonEnergy_feasible_iff
+    - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.eightPhoton_redLimit
+    - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.efficiency_of_quantumYield
+    - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.efficiency_strictMono_wavelength
+    - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.efficiency_strictAnti_absorption
+    - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.optimal_efficiency_at_wavelength
 - id: M4-W11-PHRateProfile
   title: pH-rate profiles and active-site ionisation
   domain: Biochemistry
@@ -2975,6 +3002,12 @@ entries:
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.matched_power_scatter
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.proportional_second_coordinate_fit
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.collinear_series_counterexample
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.eyring_rate_ratio
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.barrierShift_of_rates
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.eyring_two_parameter_iff
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.eyring_single_parameter_iff
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.selectivity_increases_iff
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.recover_two_couplings
 - id: M4-W14-BellEvansPolanyiRelation
   title: Bell-Evans-Polanyi local linear free-energy relation
   domain: OrganicAndInorganic
@@ -3379,6 +3412,10 @@ entries:
     - FormalChem.Biochemistry.KineticProofreading.cascade_fuel_lower_bound
     - FormalChem.Biochemistry.KineticProofreading.linear_cost_counterexample
     - FormalChem.Biochemistry.KineticProofreading.successful_path_work
+    - FormalChem.Biochemistry.KineticProofreading.modelAssumptions_nonempty
+    - FormalChem.Biochemistry.KineticProofreading.ModelAssumptions.strict_floor
+    - FormalChem.Biochemistry.KineticProofreading.ModelAssumptions.speed_bound
+    - FormalChem.Biochemistry.KineticProofreading.ModelAssumptions.work_bound
 - id: M4-W16-BETIsotherm
   title: BET multilayer adsorption and monolayer capacity
   domain: SurfaceAndCatalysis
