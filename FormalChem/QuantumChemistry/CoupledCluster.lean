@@ -25,9 +25,11 @@ Reference: J. Čížek, J. Chem. Phys. **45** (1966), 4256–4266.
    substitutions. Zero is allowed.
 2. The finite orbital basis and single reference define the excitation ranks.
    `PerturbationModelAssumptions` uses canonical Møller–Plesset orbitals, one- and two-body
-   reference couplings and a positive occupied–virtual gap. The left and right formal series
-   start at the identity and multiply in that order to the identity. The right reference
-   entry has zero linear and quadratic coefficients.
+   reference couplings and a positive occupied–virtual gap, with left and right formal
+   series starting at the identity and zero linear/quadratic right reference entries.
+   `FragmentSolutionAssumptions` fixes noninteracting fragment `clusterDegrees` and
+   `amplitudes`; `PairModelAssumptions` fixes a minimal two-level `gap`, coupling `v`,
+   `positive` gap, and `coupled` nonzero `v`.
 3. Hamiltonian entries and orbital energies share one energy unit. Cluster amplitudes and
    the formal perturbation parameter are dimensionless. No convergence radius is assumed.
 4. A closed gap can give zero excitation denominators. De-excitations can undo a rank
