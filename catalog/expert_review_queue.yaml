@@ -2,8 +2,8 @@
 #
 # Tracks independent human domain-expert review progress for 30 high-impact
 # flagship derivations, physical-verifiability chains, and foundational bridges
-# across FormalChem (20 local entries) and pinned FormalChem/chemlib@v0.8.0
-# (10 upstream entries). Machine-checked by scripts/check_repo.py.
+# across FormalChem (19 local entries) and pinned FormalChem/chemlib@v0.24.0
+# (11 upstream entries). Machine-checked by scripts/check_repo.py.
 #
 # Dual-model semantic audits in docs/SEMANTIC_AUDIT.md are tracked separately;
 # entries remain `queued` until reviewed and signed off by a human domain expert.
@@ -64,16 +64,6 @@ formalchem_targets:
     domain: SurfaceAndCatalysis
     priority_tier: P0_flagship
     selection_rationale: "Multilayer BET adsorption isotherm derived from layer-balance equations; widely cited catalysis benchmark."
-    status: queued
-    reviewer: null
-    reviewed_commit: null
-    verdict: null
-    notes: ""
-  - id: M5-W29-RRKMRate
-    repo: FormalChem/FormalChem
-    domain: Kinetics
-    priority_tier: P0_flagship
-    selection_rationale: "Microcanonical unimolecular RRKM rate theory connecting density of states to macroscopic rate constants."
     status: queued
     reviewer: null
     reviewed_commit: null
@@ -306,6 +296,16 @@ upstream_chemlib_targets:
     domain: Thermodynamics
     priority_tier: P1_hub
     selection_rationale: "Strict convexity of Gibbs energy and existence-uniqueness of ideal chemical reaction equilibrium."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W29-RRKMRate
+    repo: FormalChem/chemlib
+    domain: Kinetics
+    priority_tier: P0_flagship
+    selection_rationale: "Microcanonical unimolecular RRKM rate theory connecting density of states to macroscopic rate constants."
     status: queued
     reviewer: null
     reviewed_commit: null

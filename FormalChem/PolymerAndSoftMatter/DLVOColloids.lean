@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Chemlib.Electrochemistry.DebyeHuckelActivity
-import FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation
+import Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
 
 /-!
 # Derjaguin-Landau-Verwey-Overbeek colloid stability
@@ -19,7 +19,7 @@ inverse Debye length of the double layer, reused from
 `Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength`. The
 barrier height relative to the thermal energy sets the sticking probability
 that enters the constant-kernel Smoluchowski rate of
-`FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation`.
+`Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation`.
 
 The dispersion term is pairwise additive and the double layer enters at
 constant surface potential; hydration, steric and charge-regulation forces are
@@ -528,7 +528,7 @@ theorem coagulation_bridge {Vmax thermal K : ℝ} (hV : 0 ≤ Vmax) (ht : 0 < th
       stickingProbability Vmax thermal * K ≤ K ∧
       (stickingProbability Vmax thermal * K = K ↔ Vmax = 0) := by
   obtain ⟨h0, h1, h2⟩ :=
-    FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation.stickingRate_bound hK
+    Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation.stickingRate_bound hK
       (stickingProbability_mem_Icc hV ht)
   refine ⟨h0, h1, ?_⟩
   rw [h2, stickingProbability, Real.exp_eq_one_iff, div_eq_zero_iff]
