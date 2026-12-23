@@ -78,7 +78,8 @@ theorem potential_eq_log_ratio {r : ℝ} (hr : 0 < r) :
     potential M n r = M.formalPotential + (M.R * M.T / ((n : ℕ) * M.F)) * Real.log r := by
   simpa [potential, one_div] using
     (nernst_eq_standard_add_log_inv (E0 := M.formalPotential) (R := M.R) (T := M.T)
-      (n := ((n : ℕ) : ℝ)) (F := M.F) (inv_pos.mpr hr))
+    (n := ((n : ℕ) : ℝ)) (F := M.F) M.R_pos M.T_pos (electron_pos n) M.F_pos
+      (inv_pos.mpr hr))
 
 open Chemlib.Thermodynamics Chemlib.Electrochemistry in
 /-- Reduction consumes one Ox and produces one Red, giving quotient `aRed / aOx`. -/
@@ -102,9 +103,10 @@ theorem potential_of_electrochem_balance {M : ModelAssumptions} {n : ℕ+}
       ((n : ℕ) : ℝ) * (ElectrochemicalPotential.electrochem muE (-1) M.F phiAlpha -
         ElectrochemicalPotential.electrochem muE (-1) M.F phiBeta) = 0 := by
     simpa [reactionGibbs, stoichPotential, Fin.sum_univ_two, ν, mu0, a, sub_eq_add_neg] using hbal
-  simpa [potential, hE0, standardReactionGibbs, stoichPotential, ChemicalPotential.reactionQuotientInt,
-    Fin.sum_univ_two, Fin.prod_univ_two, ν, mu0, a, sub_eq_add_neg, div_eq_mul_inv, mul_comm] using
-    (nernst_of_ideal_electrochem_balance ha (mul_pos (electron_pos n) M.F_pos).ne' hb)
+  simpa [potential, hE0, standardReactionGibbs, stoichPotential,
+    ChemicalPotential.reactionQuotientInt, Fin.sum_univ_two, Fin.prod_univ_two,
+    ν, mu0, a, sub_eq_add_neg, div_eq_mul_inv, mul_comm] using
+    (nernst_of_ideal_electrochem_balance M.R_pos M.T_pos (electron_pos n) M.F_pos ha hb)
 
 /-- Higher oxidised-to-reduced ratios give strictly higher potentials. -/
 theorem potential_strictMonoOn : StrictMonoOn (potential M n) (Ioi 0) := by
@@ -114,7 +116,7 @@ theorem potential_strictMonoOn : StrictMonoOn (potential M n) (Ioi 0) := by
     (nernst_slope_pos M.R_pos M.T_pos (electron_pos n) M.F_pos)) _
 
 theorem potential_at_equal_activities : potential M n 1 = M.formalPotential := by
-  simp [potential, nernst_at_unit_quotient]
+  simp [potential, nernst]
 
 theorem lower_threshold_potential :
     potential M n (1 / 10) = M.formalPotential - decadeShift M n := by

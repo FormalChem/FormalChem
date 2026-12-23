@@ -178,8 +178,9 @@ theorem nernst_linearization (m : ModelAssumptions) (E₀ u v : ℝ) :
   have hq : HasDerivAt q ((v * m.C - m.Cred * u) / m.C ^ 2) 0 := by
     simpa [q] using ((hd m.Cred v).fun_div (hd m.C u) (by simpa using hC.ne'))
   have hq0 : q 0 = m.Cred / m.C := by simp [q]
-  have hn := Chemlib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log (E0 := E₀) (R := m.R) (T := m.T)
-    (n := m.n) (F := m.F) (div_pos hR hC)
+  have hn := Chemlib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log
+    (E0 := E₀) (R := m.R) (T := m.T) (n := m.n) (F := m.F)
+    m.R_pos m.T_pos m.n_pos m.F_pos (div_pos hR hC)
   rw [← hq0] at hn
   exact (hn.comp 0 hq).congr_deriv (by
     rw [hq0]

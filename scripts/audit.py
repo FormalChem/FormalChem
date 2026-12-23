@@ -608,8 +608,14 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
                 require(target_entry.get("status") == "proved"
                         and target_entry.get("path") == expected_up_path,
                         f"mismatched upstream promoted target: {key} -> {target}")
-                target_decls = {n for g in target_entry["verified_declarations"]
-                                for n in g["declarations"]}
+                target_paths = closure(expected_up_path, graph)
+                target_decls = {
+                    n
+                    for up_entry in upstream_catalog.values()
+                    if up_entry.get("status") == "proved" and up_entry.get("path") in target_paths
+                    for g in up_entry["verified_declarations"]
+                    for n in g["declarations"]
+                }
                 prev_decls = set(previous["audited_declarations"])
                 for old_decl in prev_decls:
                     require(old_decl.startswith("FormalChem."),

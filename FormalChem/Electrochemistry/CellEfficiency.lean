@@ -15,9 +15,38 @@ Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 
 
 ## Physical scope
 
-- **Dimensions and positivity**: Reversible cell voltage magnitude `reversible` (`V`, `0 < reversible`), target and side reaction current densities `target` and `side` (`A·m⁻²`, `0 ≤ target`, `0 ≤ side`), positive total current density `current` (`A·m⁻²`, `0 < current`, `current = target + side`), and nonnegative activation, ohmic, and concentration overpotential magnitudes `activation`, `ohmic`, `concentration` (`V`, `0 ≤ activation`, `0 ≤ ohmic`, `0 ≤ concentration`). Ohmic discharge requires nonnegative current and positive area-specific resistance `resistance` (`Ω·m²`). The transport model uses positive diffusivity D, layer thickness δ, bulk activity, conductivity κ and slab length L, with area-specific resistance L / κ.
-- **Model choices**: Steady-state lumped electrochemical cell at fixed temperature and pressure with voltages oriented as positive magnitudes in the operating direction: driven electrolysis adds losses (`drivenVoltage = reversible + loss`) while discharge subtracts losses (`dischargeVoltage = reversible - loss`), total current splits exclusively into target and parallel side currents (`current = target + side`), and peak-power discharge uses a constant area-specific ohmic resistance (`ohmicPower`). Crossover, ageing, thermal integration, and auxiliary loads are excluded. The transport derivation couples Butler–Volmer kinetics to a steady one-dimensional Fick layer and an ohmic slab.
-- **Validity window**: Driven electrolysis efficiencies lie in `[0, 1]` for all dimensionless loss ratios `loss / reversible ≥ 0` and target fractions `target / current ∈ [0, 1]` (`faradaicEfficiency_mem_unitInterval`, `driven_voltageEfficiency_mem_unitInterval`, `driven_energyEfficiency_mem_unitInterval`), attaining unit efficiency if and only if `loss = 0 ∧ side = 0` (`driven_energyEfficiency_eq_one_iff`). Discharge voltage efficiency requires `0 ≤ loss ≤ reversible` (`discharge_voltageEfficiency_mem_unitInterval`), and ohmic discharge reaches its unique maximum power `reversible ^ 2 / (4 * resistance)` at `current = reversible / (2 * resistance)` (`ohmicPower_eq_peak_iff`). For positive bulk equilibrium voltage, nonnegative scale and nonpositive flux, surface activity is at least the bulk activity and positive current incurs a strictly positive ohmic loss, hence energy efficiency below one.
+- **Dimensions and positivity**: Reversible cell voltage magnitude `reversible`
+  (`V`, `0 < reversible`), target and side reaction current densities `target` and `side`
+  (`A·m⁻²`, `0 ≤ target`, `0 ≤ side`), positive total current density `current`
+  (`A·m⁻²`, `0 < current`, `current = target + side`), and
+  nonnegative activation, ohmic, and concentration overpotential magnitudes `activation`, `ohmic`,
+  `concentration` (`V`, `0 ≤ activation`, `0 ≤ ohmic`, `0 ≤ concentration`). Ohmic discharge
+  requires nonnegative current and positive area-specific resistance `resistance` (`Ω·m²`). The
+  transport model uses positive diffusivity D, layer thickness δ, bulk activity,
+  conductivity κ and
+  slab length L, with area-specific resistance L / κ.
+- **Model choices**: Steady-state lumped electrochemical cell at fixed temperature and pressure with
+  voltages oriented as positive magnitudes in the operating direction: driven electrolysis adds
+  losses (`drivenVoltage = reversible + loss`) while discharge subtracts losses
+  (`dischargeVoltage = reversible - loss`), total current splits exclusively into target
+  and parallel
+  side currents (`current = target + side`), and peak-power discharge uses a constant area-specific
+  ohmic resistance (`ohmicPower`). Crossover, ageing, thermal integration, and auxiliary loads are
+  excluded. The transport derivation couples Butler–Volmer kinetics to a steady
+  one-dimensional Fick
+  layer and an ohmic slab.
+- **Validity window**: Driven electrolysis efficiencies lie in `[0, 1]` for all dimensionless loss
+  ratios `loss / reversible ≥ 0` and target fractions `target / current ∈ [0, 1]`
+  (`faradaicEfficiency_mem_unitInterval`, `driven_voltageEfficiency_mem_unitInterval`,
+  `driven_energyEfficiency_mem_unitInterval`), attaining unit efficiency iff `loss = 0 ∧ side = 0`
+  (`driven_energyEfficiency_eq_one_iff`). Discharge voltage efficiency requires
+  `0 ≤ loss ≤ reversible` (`discharge_voltageEfficiency_mem_unitInterval`), and ohmic discharge
+  reaches its unique maximum power `reversible ^ 2 / (4 * resistance)` at
+  `current = reversible / (2 * resistance)` (`ohmicPower_eq_peak_iff`). For positive
+  bulk equilibrium
+  voltage, nonnegative scale and nonpositive flux, surface activity is at least the
+  bulk activity and
+  positive current incurs a strictly positive ohmic loss, hence energy efficiency below one.
 - **Operating conditions**: The Nernst–Gibbs identity assumes positive `R`, `T`, `n`, `F` and `Q`
   and nonnegative loss. Energy factorization requires positive reversible and terminal voltages,
   positive total current and nonnegative target current. Polarization power balance requires
@@ -34,7 +63,8 @@ Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 
   voltage, even though the peak-power bound still covers every nonnegative discharge current.
   At or above limiting flux, surface activity ceases to be positive. Positive sub-limiting flux
   can give a negative concentration term.
-- **Prerequisite structure**: The transport theorems use Kinetics, SteadyDiffusionLayer and OhmicPotentialProfile from OverpotentialDecomposition.
+- **Prerequisite structure**: The transport theorems use Kinetics, SteadyDiffusionLayer and
+  OhmicPotentialProfile from OverpotentialDecomposition.
 -/
 
 namespace FormalChem.Electrochemistry.CellEfficiency
@@ -72,9 +102,12 @@ def ohmicPower (reversible resistance current : ℝ) : ℝ :=
 theorem drivenVoltage_nernst_eq_gibbs_add_loss {dG0 R T n F Q loss : ℝ}
     (_hR : 0 < R) (_hT : 0 < T) (_hn : 0 < n) (_hF : 0 < F) (_hQ : 0 < Q)
     (_hl : 0 ≤ loss) :
-    drivenVoltage (Chemlib.Electrochemistry.NernstEquation.nernst (-(dG0 / (n * F))) R T n F Q) loss =
-      Chemlib.Electrochemistry.NernstEquation.cellPotentialOfGibbs (dG0 + R * T * Real.log Q) n F + loss := by
-  rw [drivenVoltage, Chemlib.Electrochemistry.NernstEquation.nernst_eq_gibbs]
+    drivenVoltage
+        (Chemlib.Electrochemistry.NernstEquation.nernst (-(dG0 / (n * F))) R T n F Q) loss =
+      Chemlib.Electrochemistry.NernstEquation.cellPotentialOfGibbs
+        (dG0 + R * T * Real.log Q) n F + loss := by
+  rw [drivenVoltage, Chemlib.Electrochemistry.NernstEquation.nernst_eq_gibbs
+    _hR _hT _hn _hF _hQ]
 
 theorem faradaicEfficiency_mem_unitInterval {target side current : ℝ}
     (ht : 0 ≤ target) (hs : 0 ≤ side) (hi : 0 < current) (hb : current = target + side) :
@@ -109,7 +142,9 @@ theorem driven_energyEfficiency_mem_unitInterval {reversible loss target side cu
     (add_pos_of_pos_of_nonneg he hl) ht hi]
   have hv := driven_voltageEfficiency_mem_unitInterval he hl
   have hf := faradaicEfficiency_mem_unitInterval ht hs hi hb
-  exact ⟨mul_nonneg hv.1 hf.1, (mul_le_mul_of_nonneg_right hv.2 hf.1).trans (by simpa only [one_mul] using hf.2)⟩
+  exact ⟨mul_nonneg hv.1 hf.1,
+    (mul_le_mul_of_nonneg_right hv.2 hf.1).trans
+      (by simpa only [one_mul] using hf.2)⟩
 
 /-- Polarization dissipation compares the terminal and reversible powers at the same current. -/
 theorem polarization_power_balance (reversible activation ohmic concentration current : ℝ)
@@ -166,8 +201,10 @@ theorem energyEfficiency_strictMonoOn_reversibleVoltage {loss target current : �
   change 0 < a at ha
   change 0 < b at hb
   dsimp only
-  rw [energyEfficiency_eq_voltage_mul_faradaic a (drivenVoltage a loss) _ _ ha (add_pos ha hl) ht.le hi,
-    energyEfficiency_eq_voltage_mul_faradaic b (drivenVoltage b loss) _ _ hb (add_pos hb hl) ht.le hi]
+  rw [energyEfficiency_eq_voltage_mul_faradaic a (drivenVoltage a loss) _ _ ha
+      (add_pos ha hl) ht.le hi,
+    energyEfficiency_eq_voltage_mul_faradaic b (drivenVoltage b loss) _ _ hb
+      (add_pos hb hl) ht.le hi]
   unfold voltageEfficiency drivenVoltage
   apply mul_lt_mul_of_pos_right _ (div_pos ht hi)
   apply (div_lt_div_iff₀ (add_pos ha hl) (add_pos hb hl)).2

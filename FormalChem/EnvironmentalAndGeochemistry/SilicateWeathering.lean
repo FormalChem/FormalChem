@@ -353,6 +353,18 @@ theorem feedback_jacobian {b k F a : ℝ} (hk : 0 < k) (ha : Steady M b k F a) :
   exact ⟨rfl, neg_lt_zero.mpr hv⟩
 
 /-- Every signed perturbation of the linearized equation decays exponentially. -/
+private theorem first_order_trajectory {q : ℝ} {c : ℝ → ℝ}
+    (hc : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution q c) (t : ℝ) :
+    c t = c 0 * Real.exp (-q * t) := by
+  have h (s : ℝ) : HasDerivAt (fun x => c x * Real.exp (q * x)) 0 s := by
+    apply ((hc s).fun_mul (((hasDerivAt_id s).const_mul q).exp)).congr_deriv
+    ring
+  have he := is_const_of_deriv_eq_zero (fun x => (h x).differentiableAt) (fun x => (h x).deriv) t 0
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  simpa using he
+
+/-- Every signed perturbation of the linearized equation decays exponentially. --/
+
 theorem linearized_decay {b k F a : ℝ} (hk : 0 < k) (ha : Steady M b k F a)
     {u : ℝ → ℝ} (hu : ∀ t, HasDerivAt u (deriv (balance M b k F) a * u t) t) :
     (∀ t, u t = u 0 * Real.exp (deriv (balance M b k F) a * t)) ∧ Tendsto u atTop (𝓝 0) := by
@@ -360,9 +372,14 @@ theorem linearized_decay {b k F a : ℝ} (hk : 0 < k) (ha : Steady M b k F a)
   have hs : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution (-J) u := by
     intro t; simpa only [neg_neg] using hu t
   exact ⟨fun t => by simpa only [neg_neg] using
-    Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law hs t,
-    Chemlib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero hs
-      (neg_pos.mpr (feedback_jacobian M hk ha).2)⟩
+    first_order_trajectory hs t,
+    by
+      have hdecay := Real.tendsto_exp_atBot.comp
+        (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr
+          (neg_pos.mpr (feedback_jacobian M hk ha).2)))
+      rw [show u = fun t => u 0 * Real.exp (deriv (balance M b k F) a * t) from
+        funext fun t => by simpa only [neg_neg] using first_order_trajectory hs t]
+      simpa using (tendsto_const_nhds (x := u 0)).mul hdecay⟩
 
 /-- Strict Lyapunov descent at every physical state other than equilibrium. -/
 theorem lyapunov_descent {b k F a p : ℝ} (hk : 0 < k) (ha : Steady M b k F a)

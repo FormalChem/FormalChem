@@ -42,6 +42,16 @@ def selectivity (P : ι → ℝ → ℝ) (i : ι) (t : ℝ) : ℝ := P i t / ∑
 
 variable {k : ι → ℝ} {A₀ : ℝ} {A : ℝ → ℝ} {P : ι → ℝ → ℝ}
 
+private theorem first_order_trajectory {q : ℝ} {c : ℝ → ℝ}
+    (hc : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution q c) (t : ℝ) :
+    c t = c 0 * Real.exp (-q * t) := by
+  have h (s : ℝ) : HasDerivAt (fun x => c x * Real.exp (q * x)) 0 s := by
+    apply ((hc s).fun_mul (((hasDerivAt_id s).const_mul q).exp)).congr_deriv
+    ring
+  have he := is_const_of_deriv_eq_zero (fun x => (h x).differentiableAt) (fun x => (h x).deriv) t 0
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  simpa using he
+
 /-- An antiderivative of the channel flux, expressed in terms of reactant loss. -/
 private theorem channel_primitive (hA : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution (totalRate k) A)
     (hk : 0 < totalRate k) (i : ι) (t : ℝ) :
@@ -64,7 +74,7 @@ theorem mass_conservation (t : ℝ) : A t + ∑ i, P i t = A₀ := by
     is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) (fun s => (hd s).deriv) t 0
 
 theorem reactant_trajectory (t : ℝ) : A t = A₀ * Real.exp (-totalRate k * t) := by
-  rw [Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law h.reactant_balance, h.reactant_initial]
+  rw [first_order_trajectory h.reactant_balance t, h.reactant_initial]
 
 theorem remainingFraction_eq_exp (t : ℝ) :
     remainingFraction A₀ A t = Real.exp (-totalRate k * t) := by
@@ -79,7 +89,8 @@ theorem consumedFraction_eq_one_sub_exp (t : ℝ) :
 variable [Nonempty ι]
 
 theorem reactant_tendsto_zero : Tendsto A atTop (𝓝 0) :=
-  Chemlib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero h.reactant_balance (totalRate_pos h.rate_pos)
+  Chemlib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero h.reactant_balance
+    (totalRate_pos h.rate_pos) (h.reactant_initial ▸ h.initial_pos)
 
 theorem product_eq_share_consumed (i : ι) (t : ℝ) :
     P i t = (k i / totalRate k) * (A₀ - A t) := by
@@ -99,7 +110,8 @@ omit h in
 /-- Fixed rate constants and initial concentration determine the full batch trajectory. -/
 theorem solution_existsUnique (k : ι → ℝ) (hk : ∀ i, 0 < k i) (A₀ : ℝ) (h₀ : 0 < A₀) :
     ∃! x : (ℝ → ℝ) × (ι → ℝ → ℝ), IsSolution k A₀ x.1 x.2 := by
-  obtain ⟨a, ⟨ha, ha₀⟩, unique⟩ := Chemlib.Kinetics.FirstOrderRateLaws.solution_existsUnique (totalRate k) A₀
+  obtain ⟨a, ⟨ha, ha₀⟩, unique⟩ :=
+    Chemlib.Kinetics.FirstOrderRateLaws.solution_existsUnique (totalRate k) A₀ (totalRate_pos hk) h₀
   refine ⟨(a, fun i t => (k i / totalRate k) * (A₀ - a t)),
     ⟨hk, h₀, ha, channel_primitive ha (totalRate_pos hk), ha₀, by simp [ha₀]⟩, ?_⟩
   rintro ⟨b, p⟩ hb
@@ -111,7 +123,8 @@ theorem solution_existsUnique (k : ι → ℝ) (hk : ∀ i, 0 < k i) (A₀ : ℝ
 private theorem consumed_amount_pos {t : ℝ} (ht : 0 < t) : 0 < A₀ - A t := by
   have hdec := Chemlib.Kinetics.FirstOrderRateLaws.concentration_strictAnti h.reactant_balance
     (totalRate_pos h.rate_pos) (h.reactant_initial.symm ▸ h.initial_pos)
-  exact sub_pos.mpr (h.reactant_initial ▸ hdec ht)
+  exact sub_pos.mpr (h.reactant_initial ▸ hdec (show (0 : ℝ) ∈ Set.Ici 0 by norm_num)
+    (show t ∈ Set.Ici 0 from le_of_lt ht) ht)
 
 /-- The branching ratio is independent of both positive sampling time and initial concentration. -/
 theorem branching_ratio (i j : ι) {t : ℝ} (ht : 0 < t) :

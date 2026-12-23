@@ -4,7 +4,11 @@ import Chemlib.Electrochemistry.NernstEquation
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Chemlib.ChemicalEngineering.HenryLaw
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Falsifying shared parameters with bounded observations
@@ -175,7 +179,8 @@ private theorem log_band {A Ea R T y δ : ℝ} (hA : 0 < A) (hd : δ < y)
   exact ⟨Real.log_le_log (sub_pos.mpr hd) hl, Real.log_le_log ((sub_pos.mpr hd).trans_le hl) hu⟩
 
 /-- A positive lower endpoint suffices to take logarithms in any putative fit. -/
-theorem arrhenius_three_temp_linear_falsification_of_pos_lower_bounds {R T₁ T₂ T₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
+theorem arrhenius_three_temp_linear_falsification_of_pos_lower_bounds
+    {R T₁ T₂ T₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
     (hR : 0 < R) (hT : 0 < T₁) (h₁₂ : T₁ < T₂) (h₂₃ : T₂ < T₃)
     (hy₁ : δ₁ < y₁) (hy₂ : δ₂ < y₂) (hy₃ : δ₃ < y₃)
     (h : SlopeBandsDisjoint (-1 / (R * T₁)) (-1 / (R * T₂)) (-1 / (R * T₃))
@@ -229,8 +234,15 @@ theorem nernst_two_quotient_sign_falsification_of_pos_mul {R T F Q₁ Q₂ E₁ 
     ¬ ∃ E0 n : ℝ, 0 < n ∧ |E₁ - nernst E0 R T n F Q₁| ≤ δ₁ ∧
       |E₂ - nernst E0 R T n F Q₂| ≤ δ₂ := by
   rintro ⟨E0, n, hn, e₁, e₂⟩
-  exact (nernst_strictAntiOn (E0 := E0) hRT (mul_pos hn hF)
-    hQ (hQ.trans hq) hq).not_ge ((band e₁).2.trans (h.trans (band e₂).1))
+  have hstrict := nernst_strictAntiOn (E0 := E0) (R := R * T) (T := 1)
+    hRT one_pos hn hF hQ (hQ.trans hq) hq
+  change nernst E0 (R * T) 1 n F Q₂ < nernst E0 (R * T) 1 n F Q₁ at hstrict
+  have hbad : nernst E0 R T n F Q₁ ≤ nernst E0 R T n F Q₂ :=
+    (band e₁).2.trans (h.trans (band e₂).1)
+  have heq (Q : ℝ) : nernst E0 R T n F Q = nernst E0 (R * T) 1 n F Q := by
+    simp [nernst]
+  rw [heq Q₁, heq Q₂] at hbad
+  linarith
 
 theorem nernst_two_quotient_sign_falsification {R T F Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hF : 0 < F) (hQ : 0 < Q₁) (hq : Q₁ < Q₂)
@@ -240,7 +252,8 @@ theorem nernst_two_quotient_sign_falsification {R T F Q₁ Q₂ E₁ E₂ δ₁ 
   nernst_two_quotient_sign_falsification_of_pos_mul (mul_pos hR hT) hF hQ hq h
 
 /-- The slope test excludes every affine dependence on the logarithm of the quotient. -/
-theorem nernst_three_quotient_falsification_of_disjoint_slopes {R T F Q₁ Q₂ Q₃ E₁ E₂ E₃ δ₁ δ₂ δ₃ : ℝ}
+theorem nernst_three_quotient_falsification_of_disjoint_slopes
+    {R T F Q₁ Q₂ Q₃ E₁ E₂ E₃ δ₁ δ₂ δ₃ : ℝ}
     (hQ : 0 < Q₁) (h₁₂ : Q₁ < Q₂) (h₂₃ : Q₂ < Q₃)
     (h : SlopeBandsDisjoint (log Q₁) (log Q₂) (log Q₃)
       (E₁ - δ₁) (E₁ + δ₁) (E₂ - δ₂) (E₂ + δ₂) (E₃ - δ₃) (E₃ + δ₃)) :
@@ -317,7 +330,8 @@ private theorem reciprocal_band {nMax K p y δ : ℝ} (hn : 0 < nMax) (hK : 0 < 
   exact ⟨one_div_le_one_div_of_le (hl.trans_le l) r, one_div_le_one_div_of_le hl l⟩
 
 /-- Reciprocation reverses the pressure order and exchanges the uptake endpoints. -/
-theorem langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds {p₁ p₂ p₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
+theorem langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds
+    {p₁ p₂ p₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
     (hp : 0 < p₁) (h₁₂ : p₁ < p₂) (h₂₃ : p₂ < p₃)
     (hl₁ : 0 < y₁ - δ₁) (hl₂ : 0 < y₂ - δ₂) (hl₃ : 0 < y₃ - δ₃)
     (h : SlopeBandsDisjoint (1 / p₃) (1 / p₂) (1 / p₁)

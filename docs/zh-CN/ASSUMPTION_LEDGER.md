@@ -204,7 +204,7 @@
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
 | 1 | `FormalChem.Composition.MarkovComposition.ModelAssumptions` | `prop` | 36 | — | 3 · `generator`, `positive`, `balance` | ✓ | Tier 2 | 生成元为真正的连续时间生成元，平稳权重严格为正，且满足细致平衡 | `FormalChem.Composition.MarkovComposition.diagonal_rate`, `FormalChem.Composition.MarkovComposition.transport_entry`, `FormalChem.Composition.MarkovComposition.identify` (+28 more) | 若某权重为零，链非遍历，组合系数在该状态上无定义；缺少细致平衡则组合代数不交换 | 良混合的 Markov 组合：模块间转移无记忆 |
-| 2 | `FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions` | `data` | 47 | — | 13 · `x₁`, `x₂`, `y₁` | ✓ | Tier 2 | 两组严格有序的正输入、正观测值与非负确定性误差界 | `FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty`, `FormalChem.Composition.MultiPointFalsification.falsification_of_disjoint_param_intervals`, `FormalChem.Composition.MultiPointFalsification.affine_two_point_slope_bounds` (+44 more) | 若观测超出声明误差或物理参数在观测间漂移，不相交斜率/参数区间不能证伪底层物理定律 | 确定性闭区间误差带；对数与倒数变换要求下界严格为正 |
+| 2 | `FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions` | `data` | 51 | — | 13 · `x₁`, `x₂`, `y₁` | ✓ | Tier 2 | 两组严格有序的正输入、正观测值与非负确定性误差界 | `FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty`, `FormalChem.Composition.MultiPointFalsification.falsification_of_disjoint_param_intervals`, `FormalChem.Composition.MultiPointFalsification.affine_two_point_slope_bounds` (+44 more) | 若观测超出声明误差或物理参数在观测间漂移，不相交斜率/参数区间不能证伪底层物理定律 | 确定性闭区间误差带；对数与倒数变换要求下界严格为正 |
 <!-- generated:ledger-table:Composition:end -->
 
 ### 4.5 ComputationalChemistry — 计算化学

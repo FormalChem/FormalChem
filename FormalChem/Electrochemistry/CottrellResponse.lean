@@ -280,17 +280,19 @@ def effectiveThickness (D t : ℝ) : ℝ := √(π * D * t)
 theorem current_eq_faraday_flux (n F A cb D t k : ℝ) :
     current n F A cb D t = A * (-(n * F) * NernstPlanck.flux D k (concentration cb D 0 t)
       (deriv (fun y => concentration cb D y t) 0) 0 0) := by
-  rw [LimitingCurrent.migration_vanishes]
+  unfold NernstPlanck.flux
   unfold current surfaceFlux
   ring
 
 /-- The upstream limiting current is a density; multiplication by area gives total current. -/
 theorem current_eq_limitingCurrent (n F A cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
-    current n F A cb D t = A * LimitingCurrent.limitingCurrent n F D (effectiveThickness D t) cb := by
-  rw [current_split n F A cb hD, LimitingCurrent.limitingCurrent_eq, effectiveThickness,
+    current n F A cb D t =
+      A * LimitingCurrent.limitingCurrent n F D (effectiveThickness D t) cb := by
+  rw [current_split n F A cb hD, effectiveThickness,
     Real.sqrt_mul (mul_nonneg pi_pos.le hD.le), Real.sqrt_mul pi_pos.le]
-  unfold cottrellCoefficient
-  field_simp [(Real.sqrt_pos.mpr hD).ne', (Real.sqrt_pos.mpr pi_pos).ne', (Real.sqrt_pos.mpr ht).ne']
+  unfold cottrellCoefficient LimitingCurrent.limitingCurrent LimitingCurrent.massTransfer
+  field_simp [(Real.sqrt_pos.mpr hD).ne', (Real.sqrt_pos.mpr pi_pos).ne',
+    (Real.sqrt_pos.mpr ht).ne']
   ring_nf
   rw [Real.sq_sqrt hD.le]
 

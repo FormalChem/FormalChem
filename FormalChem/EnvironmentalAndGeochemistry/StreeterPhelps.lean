@@ -28,7 +28,9 @@ noncomputable section
 def travelTime (x u : ℝ) : ℝ := ContaminantTransport.arrivalTime x u 1 0 0
 
 theorem travelTime_eq (x u : ℝ) : travelTime x u = x / u := by
-  simp [travelTime, ContaminantTransport.arrivalTime_eq, ContaminantTransport.retardation]
+  unfold travelTime ContaminantTransport.arrivalTime ContaminantTransport.frontVelocity
+    ContaminantTransport.retardation
+  norm_num
 
 /-- The exponential divided difference, continuously extended at the origin. -/
 def expRatio : ℝ → ℝ := dslope exp 0
@@ -274,7 +276,8 @@ theorem stationary_iff_criticalTime {d a l z t : ℝ} (hd : 0 < d) (ha : 0 < a) 
     deriv (deficit d a l z) t = 0 ↔ t = criticalTime d a l z := by
   have hc : deriv (deficit d a l z) (criticalTime d a l z) = 0 :=
     (deficit_hasDerivAt ..).deriv.trans (critical_stationary hd ha hz hr)
-  refine ⟨fun ht => (scaledSlope_anti a z hd (load_pos hd ha hz hr)).injective ?_, fun h => h ▸ hc⟩
+  refine ⟨fun ht => (scaledSlope_anti a z hd (load_pos hd ha hz hr)).injective ?_,
+    fun h => h ▸ hc⟩
   simp only [scaledSlope_eq, ht, hc, mul_zero]
 
 /-- The interior stationary point strictly dominates every other travel time. -/
@@ -288,12 +291,14 @@ theorem critical_strict_max {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 �
       mul_zero]
   have hm := scaledSlope_anti a z hd (load_pos hd ha hz hr)
   rcases lt_or_gt_of_ne hne with h | h
-  · apply strictMonoOn_of_deriv_pos (convex_Iic c) (deficit_cont .. |>.continuousOn) _ h.le (by simp [c]) h
+  · apply strictMonoOn_of_deriv_pos (convex_Iic c) (deficit_cont .. |>.continuousOn) _ h.le
+      (by simp [c]) h
     intro s hs
     have hp := hm (show s < c by simpa using hs)
     rw [hc, scaledSlope_eq] at hp
     exact pos_of_mul_pos_right hp (exp_pos _).le
-  · apply strictAntiOn_of_deriv_neg (convex_Ici c) (deficit_cont .. |>.continuousOn) _ (by simp [c]) h.le h
+  · apply strictAntiOn_of_deriv_neg (convex_Ici c) (deficit_cont .. |>.continuousOn) _
+      (by simp [c]) h.le h
     intro s hs
     have hp := hm (show c < s by simpa using hs)
     rw [hc, scaledSlope_eq] at hp
@@ -309,10 +314,12 @@ theorem deficit_strictAnti_of_nonrising {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a
   · subst l
     have hz' : 0 < z := hn.resolve_left (lt_irrefl _)
     rw [(deficit_hasDerivAt ..).deriv]
-    simp [bod, deficit]
-    positivity
+    simp only [bod, deficit, sub_neg, gt_iff_lt]
+    have hp := mul_pos (mul_pos ha hz') (exp_pos (-a * t))
+    nlinarith
   · have hh := scaledSlope_anti a z hd h ht'
-    have h0 : scaledSlope d a l z 0 ≤ 0 := by simpa [scaledSlope, bod, deficit] using sub_nonpos.mpr hr
+    have h0 : scaledSlope d a l z 0 ≤ 0 := by
+      simpa [scaledSlope, bod, deficit] using sub_nonpos.mpr hr
     rw [scaledSlope_eq] at hh
     exact neg_of_mul_neg_right (hh.trans_le h0) (exp_pos _).le
 
@@ -394,7 +401,9 @@ private theorem time_differentiable {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (h
       (fun p : ℝ × ℝ => criticalTime d p.1 p.2 z) (a, l) := by
   have hl := load_pos hd ha hz hr
   let B := fun p : ℝ × ℝ => timeFactor d p.1 p.2 z
-  have hb : DifferentiableAt ℝ B (a, l) := by dsimp [B, timeFactor]; fun_prop (disch := positivity)
+  have hb : DifferentiableAt ℝ B (a, l) := by
+    dsimp [B, timeFactor]
+    fun_prop (disch := positivity)
   have he : 1 + (a - d) * B (a,l) = a / d * (1 - z * (a - d) / (d * l)) := by
     dsimp [B, timeFactor]; field_simp; ring
   have hp : 0 < 1 + (a - d) * B (a,l) := he ▸ logArg_pos hd ha hz hr
@@ -476,10 +485,12 @@ theorem criticalDeficit_sensitivity_signs {d a l z : ℝ} (hd : 0 < d) (ha : 0 <
       deriv (fun q => criticalDeficit d q l z) a < 0 := by
   have hl := load_pos hd ha hz hr
   have ht := criticalTime_pos hd ha hz hr
-  rw [(criticalDeficit_load_deriv hd ha hz hr).deriv, (criticalDeficit_rate_deriv hd ha hz hr).deriv]
+  rw [(criticalDeficit_load_deriv hd ha hz hr).deriv,
+    (criticalDeficit_rate_deriv hd ha hz hr).deriv]
   exact ⟨mul_pos (mul_pos (mul_pos hd (exp_pos _)) ht) (ratio_pos _),
     neg_neg_of_pos (add_pos_of_pos_of_nonneg
-      (mul_pos (mul_pos (mul_pos (mul_pos hd hl) (exp_pos _)) (sq_pos_of_pos ht)) (ratio_deriv_pos _))
+      (mul_pos (mul_pos (mul_pos (mul_pos hd hl) (exp_pos _)) (sq_pos_of_pos ht))
+        (ratio_deriv_pos _))
       (mul_nonneg (mul_nonneg hz ht.le) (exp_pos _).le))⟩
 
 theorem criticalDeficit_load_strictMono {d a z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤ z) :
@@ -501,7 +512,8 @@ theorem criticalDeficit_rate_strictAnti {d l z : ℝ} (hd : 0 < d) (hz : 0 ≤ z
   have hr (s : ℝ) (hs : s ∈ Icc x y) : s * z < d * l :=
     lt_of_le_of_lt (mul_le_mul_of_nonneg_right hs.2 hz) hy.2
   apply strictAntiOn_of_deriv_neg (convex_Icc x y)
-    (fun s hs => (criticalDeficit_rate_deriv hd (ha s hs) hz (hr s hs)).continuousAt.continuousWithinAt)
+    (fun s hs =>
+      (criticalDeficit_rate_deriv hd (ha s hs) hz (hr s hs)).continuousAt.continuousWithinAt)
     _ (left_mem_Icc.mpr hxy.le) (right_mem_Icc.mpr hxy.le) hxy
   intro s hs
   have hs' := interior_subset hs
