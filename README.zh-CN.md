@@ -29,7 +29,7 @@
 [`chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib.*`）之上。每条活跃条目都是登记在
 [`formalization.yaml`](formalization.yaml) 中的 `proved` `core_library` 模块，经过内核验证，并由独立双盲语义审计覆盖。
 
-本库依赖 [`FormalChem/chemlib@v0.25.0`](https://github.com/FormalChem/chemlib/tree/v0.25.0)，
+本库依赖 [`FormalChem/chemlib@v0.26.0`](https://github.com/FormalChem/chemlib/tree/v0.26.0)，
 使用 Lean `v4.36.0` 与 `mathlib` `v4.36.0`；全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ### 三层结构
@@ -42,7 +42,7 @@
 
 伴随仓库 [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) 是基于 `mathlib`
 与 `TauCeti` 构建的独立连续 PDE 库，不依赖 `chemlib` 或 `FormalChem`。文档与目录门户位于
-[`formalchem.github.io`](https://formalchem.github.io/)。
+[`formalchem.github.io`](https://formalchem.github.io/)，并提供 [chemlib Blueprint 门户](https://formalchem.github.io/chemlib/blueprint/)。
 
 由于 `chemlib` 不依赖任何下游仓库，从核心库反向依赖本库在拓扑上不可能成立。满足 [`GOVERNANCE.md`](GOVERNANCE.md) 全部标准的成熟模块会晋升上游；目前已有 **91** 个 `FormalChem` 模块晋升至 `chemlib`（`v0.21.0` **31** 个、`v0.24.0` **30** 个、`v0.25.0` **30** 个）。
 
@@ -50,16 +50,17 @@
 
 ## 一览
 
-| 指标 | `FormalChem` | `chemlib`（`v0.25.0`） | 核心栈合计 |
+| 指标 | `FormalChem` | `chemlib`（`v0.26.0`） | 核心栈合计 |
 |---|---:|---:|---:|
-| 活跃目录条目 | **271**（另 **91** 个已晋升） | **294**（另 5 条退役） | **565** |
-| 登记定理 | **5,825** | **5,929** | **11,754** |
-| 已审声明 | **5,825** | **5,941**（含 12 条 `Foundations.Premises`） | **11,766** |
-| `verified_faithful` | **61** | **226** | **287** |
-| `verified_with_caveats` | **210** | **68** | **278** |
+| 活跃目录条目 | **271**（另 **91** 个已晋升） | **312**（另 5 条退役） | **583** |
+| 登记定理 | **5,825** | **6,107** | **11,932** |
+| 已审声明 | **5,825** | **6,119** | **11,944** |
+| `verified_faithful` | **61** | **230** | **291** |
+| `verified_with_caveats` | **210** | **82** | **292** |
 | `stale` | **0** | **0** | **0** |
 | 有见证的前提结构体 | **74** 个模块中 **91** 个（**91/91**） | **130** | — |
-| Lean 模块 | **271** 个，覆盖 20 个活跃领域（22 个登记命名空间） | **327**（306 个非聚合模块 + 21 个 `All.lean` 聚合入口） | — |
+| 核心接口组 | — | **7**（**140** 条泛型定理） | — |
+| Lean 模块 | **271** 个，覆盖 20 个活跃领域（22 个登记命名空间） | **346**（324 个非聚合模块 + 22 个聚合入口） | — |
 
 每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位；
 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) 中另有 **4** 条开放社区任务。
@@ -71,7 +72,7 @@
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.25.0
+lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.26.0
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/export_corpus.py --check-only
