@@ -2,6 +2,7 @@ import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Chemlib.Dynamics.FirstIntegrals
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
 # The two-species Lotka–Volterra system

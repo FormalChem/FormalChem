@@ -1,5 +1,6 @@
 import FormalChem.Electrochemistry.CottrellResponse
 import Mathlib.Analysis.Calculus.LHopital
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Sand transition time for constant-current chronopotentiometry

@@ -2,6 +2,7 @@ import FormalChem.StatisticalMechanics.PlanckRadiation
 import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Bose–Einstein condensation in the three-dimensional ideal gas

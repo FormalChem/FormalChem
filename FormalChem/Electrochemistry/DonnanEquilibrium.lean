@@ -1,6 +1,7 @@
 import Chemlib.Electrochemistry.ElectrochemicalPotential
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Donnan membrane equilibrium
