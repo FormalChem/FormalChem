@@ -25,6 +25,22 @@ rational continuation gives negative coverage even though the normalized
 ordinate still lies on the BET line. Within the window, capping adsorption
 at one layer while retaining the first ratio 4*x gives noncollinear BET
 ordinates at x = 1/4, 1/2 and 3/4.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` fixes positive BET constant `c` and monolayer capacity, relative pressure
+   `x`, a vacant fraction and fractions `occupied n` for exactly `n + 1` molecules. These
+   occupied fractions sum to one minus the vacant fraction.
+2. Each site supports an unlimited column. The first molecule has occupancy ratio `c * x`
+   relative to vacancy. Each further molecule has the same ratio `x` to the preceding height.
+3. The series requires dimensionless `0 < x = p / p₀ < 1` for adsorption below saturation.
+   For a low-pressure fit, use the range where the layer ratios describe the sample.
+   The model specifies no universal fitting interval. Uptake and capacity share units.
+4. At saturation the geometric tail no longer decays. A one-layer cap can spoil linearity
+   even below saturation, as the monolayer counterexample shows.
+5. The affine BET ordinate follows algebraically from the coverage formula in the stated
+   domain. The line alone cannot establish multilayer equilibrium, as the continuation
+   to negative coverage above saturation illustrates.
 -/
 
 namespace FormalChem.SurfaceAndCatalysis.BETIsotherm

@@ -13,6 +13,22 @@ ends of the inverse flow. Work is positive for energy supplied to the system.
 
 References: C. Jarzynski, Phys. Rev. Lett. 78 (1997), 2690–2693;
 G. E. Crooks, Phys. Rev. E 60 (1999), 2721–2726.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` gives both endpoints measurable energies and positive partition
+   integrals at the same positive inverse temperature β. Flow and reversal are measurable
+   equivalences preserving the same volume. Reversal is involutive and preserves both energies.
+2. The isolated protocol assigns the entire energy change to work. In
+   `FiniteProtocol.ModelAssumptions`, endpoint energies and positive β accompany a nonnegative
+   transition matrix with every row and column summing to one. The reverse kernel is its transpose.
+3. The identities impose no smallness bound on dimensionless β times work. The mean-work
+   inequality requires integrable work. The translating trap example allows any shift with
+   positive β, mass and stiffness.
+4. Without volume preservation, changing variables can alter the final Boltzmann integral.
+   In the finite sum, nonunit column sums likewise reweight the final states.
+5. Work antisymmetry follows from inversion, involution and endpoint symmetry alone.
+   It needs neither a slow protocol nor a Gaussian work distribution.
 -/
 
 noncomputable section
