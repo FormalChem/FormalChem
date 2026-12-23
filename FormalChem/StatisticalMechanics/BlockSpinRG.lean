@@ -1,4 +1,4 @@
-import FormalChem.StatisticalMechanics.TransferMatrix
+import Chemlib.StatisticalMechanics.TransferMatrix
 import Mathlib.Analysis.SpecialFunctions.Artanh
 
 /-!
@@ -20,7 +20,7 @@ noncomputable section
 
 open Real Matrix Filter
 open scoped Topology
-open TransferMatrix
+open Chemlib.StatisticalMechanics.TransferMatrix
 
 /-- The zero-field transfer matrix in dimensionless units. -/
 abbrev transfer (K : ℝ) := Chemlib.StatisticalMechanics.IsingChain.transfer 1 K 0

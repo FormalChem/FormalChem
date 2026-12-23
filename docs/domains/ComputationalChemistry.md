@@ -3,21 +3,18 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ComputationalChemistry:begin -->
-19 proved entries; 287 kernel-verified theorems in the `ComputationalChemistry` namespace.
+16 proved entries; 248 kernel-verified theorems in the `ComputationalChemistry` namespace.
 <!-- generated:domain-summary:ComputationalChemistry:end -->
 
 <!-- generated:domain-table:ComputationalChemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-MolecularDynamics` | `FormalChem/ComputationalChemistry/MolecularDynamics.lean` | 14 | 0 | Velocity Verlet kick–drift–kick factorization: exact time reversal, symplecticity $D\Phi^\top J D\Phi = J$, unit Jacobian (Liouville volume preservation), and—for the harmonic oscillator under the step-size condition $h^2 k < 4m$—a conserved shadow energy with an all-time bounded energy error |
-| `M4-W6-MolecularMechanicsForceField` | `FormalChem/ComputationalChemistry/MolecularMechanicsForceField.lean` | 15 | 0 | Molecular-mechanics force fields and bonded topology |
+| `M4-W6-MolecularMechanicsForceField` | `FormalChem/ComputationalChemistry/MolecularMechanicsForceField.lean` | 21 | 0 | Molecular-mechanics force fields and bonded topology |
 | `M4-W9-PopulationAnalysis` | `FormalChem/ComputationalChemistry/PopulationAnalysis.lean` | 15 | 0 | Population analysis and charge partitioning |
 | `M4-W12-GeometryOptimization` | `FormalChem/ComputationalChemistry/GeometryOptimization.lean` | 20 | 0 | Potential-energy-surface optimisation and Hessian classification |
 | `M4-W12-NormalModesThermochemistry` | `FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean` | 15 | 0 | Normal modes, zero-point energy and harmonic thermochemistry |
-| `M4-W12-MetropolisMonteCarlo` | `FormalChem/ComputationalChemistry/MetropolisMonteCarlo.lean` | 15 | 0 | Metropolis Monte Carlo sampling and detailed balance |
 | `M4-W12-KernelMachineLearningPotentials` | `FormalChem/ComputationalChemistry/KernelMachineLearningPotentials.lean` | 15 | 0 | Kernel regression and machine-learned potential-energy surfaces |
-| `M4-W12-GraphCanonicalization` | `FormalChem/ComputationalChemistry/GraphCanonicalization.lean` | 15 | 0 | Molecular graph canonicalisation and colour refinement |
-| `M4-W12-DistanceGeometryEmbedding` | `FormalChem/ComputationalChemistry/DistanceGeometryEmbedding.lean` | 15 | 0 | Distance geometry and bound smoothing for conformer generation |
 | `M4-W12-BasisSetSuperpositionError` | `FormalChem/ComputationalChemistry/BasisSetSuperpositionError.lean` | 15 | 0 | Basis-set superposition error and counterpoise correction |
 | `M4-W15-GaussianIntegrals` | `FormalChem/ComputationalChemistry/GaussianIntegrals.lean` | 15 | 0 | Gaussian basis functions and analytic integral evaluation |
 | `M4-W17-HartreeFockSCF` | `FormalChem/ComputationalChemistry/HartreeFockSCF.lean` | 15 | 0 | Hartree-Fock theory and the Roothaan-Hall self-consistent field equations |

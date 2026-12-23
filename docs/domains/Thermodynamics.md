@@ -3,21 +3,17 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-13 proved entries; 301 kernel-verified theorems in the `Thermodynamics` namespace.
+9 proved entries; 204 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M2-LiebYngvason` | `FormalChem/Thermodynamics/LiebYngvason.lean` | 18 | 0 | Manifold-free Lieb–Yngvason adiabatic order and scaling for one system and its finite positively scaled products; existence, additivity, extensivity and affine uniqueness of entropy (Lieb–Yngvason §II, Theorem 2.2) |
-| `M4-W6-FirstLawCycle` | `FormalChem/Thermodynamics/FirstLawCycle.lean` | 16 | 0 | First law, cyclic processes and path independence of internal energy |
-| `M4-W8-Thermochemistry` | `FormalChem/Thermodynamics/Thermochemistry.lean` | 16 | 0 | Hess's law and Kirchhoff's law for reaction enthalpies |
 | `M5-W21-CarnotTheorems` | `FormalChem/Thermodynamics/CarnotTheorems.lean` | 23 | 0 | Carnot bound for cyclic heat engines with arbitrary working substance |
 | `M5-W21-ColligativeProperties` | `FormalChem/Thermodynamics/ColligativeProperties.lean` | 25 | 0 | Colligative properties from equality of solvent chemical potential |
 | `M5-W24-MaxwellConstruction` | `FormalChem/Thermodynamics/MaxwellConstruction.lean` | 23 | 0 | Maxwell equal-area construction and coexistence of liquid and vapour |
 | `M5-W24-VirialExpansion` | `FormalChem/Thermodynamics/VirialExpansion.lean` | 24 | 0 | Virial equation of state and the second virial coefficient |
 | `M5-W24-JouleThomson` | `FormalChem/Thermodynamics/JouleThomson.lean` | 20 | 0 | Joule-Thomson expansion and the inversion curve |
-| `M5-W25-CaratheodoryIntegrability` | `FormalChem/Thermodynamics/CaratheodoryIntegrability.lean` | 47 | 0 | Caratheodory integrability: 3D Frobenius necessary condition, special-form integrating factors, and composite-system obstruction/uniqueness |
 | `M5-W25-GibbsAdsorption` | `FormalChem/Thermodynamics/GibbsAdsorption.lean` | 18 | 0 | Gibbs adsorption isotherm and surface excess |
 | `M5-W31-OsmoticVirial` | `FormalChem/Thermodynamics/OsmoticVirial.lean` | 16 | 0 | Osmotic virial expansion and the McMillan-Mayer second coefficient |
 | `M5-W31-OnsagerReciprocity` | `FormalChem/Thermodynamics/OnsagerReciprocity.lean` | 34 | 0 | Onsager reciprocal relations from microscopic reversibility |

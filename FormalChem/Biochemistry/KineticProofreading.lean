@@ -23,6 +23,19 @@ Linear fuel stoichiometry applies to an individual successful path. Per correct 
 the steady supply must also pay for discarded and wrong molecules. Chemical work below
 uses an externally specified positive free energy per fuel. Exact irreversibility is a
 coarse-graining and implies no finite microscopic log forward/backward rate ratio.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` fixes the binding gap, thermal energy, commitment
+  rate and fuel work. The correct-to-wrong off-rate ratio is `boltzmann gap thermal`.
+- **Physical idealizations**: Equilibrated inputs feed identical irreversible trials with unit
+  wrong off-rate.
+- **Validity regime**: Positive gap and thermal energy give a ratio strictly between zero and
+  one. Commitment and fuel work are positive.
+- **Failure modes**: Zero gap removes discrimination. Zero commitment prevents correct output
+  after a trial and makes work per product undefined physically.
+- **Regime-independent results**: `successful_path_work` counts fuel on a successful path for any
+  real work per entry.
 -/
 
 namespace FormalChem.Biochemistry.KineticProofreading
@@ -181,6 +194,52 @@ theorem linear_cost_counterexample :
 /-- Additive work for the entries along one successful trajectory. -/
 theorem successful_path_work (drive : ℝ) (n : ℕ) :
     (∑ _i : Fin n, drive) = (n : ℝ) * drive := by simp
+
+/-- Positive energy and rate scales of the driven cascade. -/
+structure ModelAssumptions where
+  /-- Binding free-energy advantage of the correct ligand. -/
+  gap : ℝ
+  /-- Thermal energy in the same units as the gap. -/
+  thermal : ℝ
+  /-- Forward rate relative to the wrong off-rate. -/
+  k : ℝ
+  /-- Free energy spent per trial entry. -/
+  drive : ℝ
+  /-- Binding favors the correct ligand. -/
+  gap_pos : 0 < gap
+  /-- Temperature is strictly positive. -/
+  thermal_pos : 0 < thermal
+  /-- Forward commitment competes with discard. -/
+  k_pos : 0 < k
+  /-- Each entry costs positive work. -/
+  drive_pos : 0 < drive
+
+/-- One thermal unit of discrimination with unit commitment and wrong off-rates. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨⟨1, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num⟩⟩
+
+private theorem factor_range (m : ModelAssumptions) :
+    0 < boltzmann m.gap m.thermal ∧ boltzmann m.gap m.thermal < 1 :=
+  ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos (div_pos m.gap_pos m.thermal_pos))⟩
+
+/-- Any nonempty cascade at finite positive rate misses the ideal power-law floor. -/
+theorem ModelAssumptions.strict_floor (m : ModelAssumptions) (n : ℕ) :
+    boltzmann m.gap m.thermal ^ (n + 2) < odds (boltzmann m.gap m.thermal) m.k (n + 1) :=
+  cascade_strict_floor (factor_range m).1 (factor_range m).2 m.k_pos n
+
+/-- The correct current gives a lower bound on excess odds in one trial. -/
+theorem ModelAssumptions.speed_bound (m : ModelAssumptions) :
+    let f := boltzmann m.gap m.thermal
+    f ^ 2 * (1 - f) * current 1 m.k f 1 < odds f m.k 1 - f ^ 2 :=
+  speed_error_bound (factor_range m).1 (factor_range m).2 m.k_pos
+
+/-- Work per correct product times excess odds has a positive lower bound. -/
+theorem ModelAssumptions.work_bound (m : ModelAssumptions) :
+    let f := boltzmann m.gap m.thermal
+    m.drive * (1 + f) * (f ^ 2 * (1 - f)) <
+      ((power 1 m.k f m.drive 1 + power f m.k 1 m.drive 1) / current 1 m.k f 1) *
+        (odds f m.k 1 - f ^ 2) :=
+  work_error_bound (factor_range m).1 (factor_range m).2 m.k_pos m.drive_pos
 
 end
 end FormalChem.Biochemistry.KineticProofreading

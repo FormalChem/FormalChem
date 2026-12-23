@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:AnalyticalChemistry:begin -->
-18 proved entries; 325 kernel-verified theorems in the `AnalyticalChemistry` namespace.
+15 proved entries; 278 kernel-verified theorems in the `AnalyticalChemistry` namespace.
 <!-- generated:domain-summary:AnalyticalChemistry:end -->
 
 <!-- generated:domain-table:AnalyticalChemistry:begin -->
@@ -12,12 +12,9 @@
 | `M3-BeerLambert` | `FormalChem/AnalyticalChemistry/BeerLambert.lean` | 23 | 0 | Multi-component absorbance additivity, full-rank identifiability of concentration inversion, operator-norm perturbation bounds, Gauss–Markov optimality of least-squares calibration |
 | `M4-W3-UncertaintyPropagation` | `FormalChem/AnalyticalChemistry/UncertaintyPropagation.lean` | 15 | 0 | First-order uncertainty propagation: the derived variance as a sum of squared partial-derivative terms, monotone in the input uncertainties, with product and quotient relative-error forms |
 | `M4-W6-ConductometricTitration` | `FormalChem/AnalyticalChemistry/ConductometricTitration.lean` | 16 | 0 | Conductometric titration and breakpoint identification |
-| `M4-W7-QualityControlCharts` | `FormalChem/AnalyticalChemistry/QualityControlCharts.lean` | 16 | 0 | Statistical quality control charts for analytical measurement |
 | `M4-W7-RedoxIndicatorTransition` | `FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean` | 22 | 0 | Redox indicator transition ranges and end-point detection |
-| `M4-W10-MethodValidationStatistics` | `FormalChem/AnalyticalChemistry/MethodValidationStatistics.lean` | 15 | 0 | Statistical comparison of analytical methods: bias, precision and outliers |
 | `M4-W10-PhotometricErrorPropagation` | `FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean` | 18 | 0 | Photometric error propagation and the optimum transmittance |
 | `M4-W10-StandardAdditionAndInternalStandard` | `FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean` | 22 | 0 | Standard addition and internal standardization |
-| `M4-W10-WeightedCalibrationRegression` | `FormalChem/AnalyticalChemistry/WeightedCalibrationRegression.lean` | 16 | 0 | Weighted least squares for heteroscedastic calibration |
 | `M4-W11-IonSelectiveElectrodeSelectivity` | `FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean` | 31 | 0 | Ion-selective electrode response and Nikolsky-Eisenman selectivity |
 | `M4-W11-IsotopeDilutionMassSpectrometry` | `FormalChem/AnalyticalChemistry/IsotopeDilutionMassSpectrometry.lean` | 15 | 0 | Isotope dilution mass spectrometry and optimum blend isotope ratio |
 | `M4-W11-SignalAveragingAndFiltering` | `FormalChem/AnalyticalChemistry/SignalAveragingAndFiltering.lean` | 16 | 0 | Signal averaging, filtering and the matched filter |

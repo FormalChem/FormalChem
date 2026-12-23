@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:begin -->
-16 proved entries; 427 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
+14 proved entries; 368 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:end -->
 
 <!-- generated:domain-table:SpectroscopyAndPhotochemistry:begin -->
@@ -20,8 +20,6 @@
 | `M5-W25-LineShapeTheory` | `FormalChem/SpectroscopyAndPhotochemistry/LineShapeTheory.lean` | 24 | 0 | Kubo lineshape theory, correlation functions and motional narrowing |
 | `M5-W31-FermiGoldenRule` | `FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean` | 15 | 0 | Fermi golden rule and the regime of exponential decay |
 | `M5-W31-ZeemanEffect` | `FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean` | 26 | 0 | Zeeman effect, Lande g-factor and magnetic sublevel splitting |
-| `M5-W31-ResonanceEnergyTransfer` | `FormalChem/SpectroscopyAndPhotochemistry/ResonanceEnergyTransfer.lean` | 38 | 0 | Foerster resonance energy transfer and the sixth-power distance law |
-| `M5-W31-ExcitonCoupling` | `FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean` | 21 | 0 | Kasha exciton coupling, Davydov splitting and dimer selection rules |
 | `M5-W31-RamanDepolarization` | `FormalChem/SpectroscopyAndPhotochemistry/RamanDepolarization.lean` | 35 | 0 | Raman depolarization ratios and vibrational symmetry classification |
 | `M5-W36-HyperfineStructure` | `FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean` | 27 | 0 | Hyperfine structure from nuclear spin coupling |
 | `M5-W36-TwoPhotonAbsorption` | `FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` | 36 | 0 | Two-photon absorption and its quadratic intensity dependence |

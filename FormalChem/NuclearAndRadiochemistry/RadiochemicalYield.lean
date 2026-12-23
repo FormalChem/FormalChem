@@ -11,6 +11,19 @@ does not discriminate between isotopes. All specific activities are per unit mas
 
 Reference: Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry,
 3rd ed. (1981), Ch. 9.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` specifies radioactive and carrier masses, molar mass,
+  Avogadro constant, decay rate, assay delay, recovery and detector efficiency.
+- **Physical idealizations**: The initial activity comes from the radioactive mass alone. The
+  detector responds linearly to recovered activity after single-parent decay.
+- **Validity regime**: Positive radioactive mass and efficiency give a nonzero calibration.
+  Recovery may vanish and the carrier mass may be zero.
+- **Failure modes**: Zero efficiency loses the recovery signal. Daughter activity or
+  isotope-selective recovery invalidates the count model.
+- **Regime-independent results**: `specificActivity_eq_massFraction` is an algebraic identity for
+  arbitrary real inputs.
 -/
 
 noncomputable section
@@ -177,5 +190,71 @@ theorem isotopeDilution_unknownMass {spikeMass unknownMass spikeSpecific measure
   have balance := (div_eq_iff (by positivity : spikeMass + unknownMass ≠ 0)).mp assay
   field_simp
   linarith
+
+/-- Reference mixture and calibrated assay of a single radionuclide. -/
+structure ModelAssumptions where
+  /-- Parent decay constant in inverse time. -/
+  rate : ℝ
+  /-- Number of atoms per mole. -/
+  avogadro : ℝ
+  /-- Mass per mole of parent atoms. -/
+  molarMass : ℝ
+  /-- Reference mass of radioactive parent. -/
+  mass : ℝ
+  /-- Inactive carrier mass at the reference time. -/
+  carrier : ℝ
+  /-- Delay from reference to counting. -/
+  elapsed : ℝ
+  /-- Fraction of radioactive material recovered. -/
+  recovery : ℝ
+  /-- Probability of detecting a decay. -/
+  efficiency : ℝ
+  /-- The parent decays. -/
+  rate_pos : 0 < rate
+  /-- The atom count per mole is positive. -/
+  avogadro_pos : 0 < avogadro
+  /-- Conversion from mass to moles is positive. -/
+  molarMass_pos : 0 < molarMass
+  /-- The reference contains radioactive material. -/
+  mass_pos : 0 < mass
+  /-- Carrier-free material is allowed. -/
+  carrier_nonneg : 0 ≤ carrier
+  /-- Counting starts at or after the reference time. -/
+  elapsed_nonneg : 0 ≤ elapsed
+  /-- Recovery ranges from total loss to complete recovery. -/
+  recovery_mem : recovery ∈ Set.Icc (0 : ℝ) 1
+  /-- The detector has nonzero efficiency at most one. -/
+  efficiency_mem : efficiency ∈ Set.Ioc (0 : ℝ) 1
+
+/-- A mixed sample with partial recovery and imperfect detection in scaled units. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨⟨1, 1, 1, 1, 1, 1, 1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num [Set.mem_Icc],
+    by norm_num [Set.mem_Ioc]⟩⟩
+
+private theorem initial_pos (m : ModelAssumptions) :
+    0 < massActivity m.rate m.avogadro m.molarMass m.mass :=
+  mul_pos m.rate_pos (mul_pos (div_pos m.mass_pos m.molarMass_pos) m.avogadro_pos)
+
+/-- Calibration at assay time recovers the chemical fraction even after decay. -/
+theorem ModelAssumptions.corrected_yield (m : ModelAssumptions) :
+    let a := massActivity m.rate m.avogadro m.molarMass m.mass
+    yieldRatio (countRate a m.rate m.elapsed m.recovery m.efficiency) m.efficiency
+      (activity a m.rate m.elapsed) = m.recovery :=
+  decayCorrectedYield_eq (initial_pos m) m.efficiency_mem.1
+
+/-- Using the original reference retains the parent survival factor. -/
+theorem ModelAssumptions.uncorrected_yield (m : ModelAssumptions) :
+    let a := massActivity m.rate m.avogadro m.molarMass m.mass
+    yieldRatio (countRate a m.rate m.elapsed m.recovery m.efficiency) m.efficiency a =
+      m.recovery * Real.exp (-(m.rate * m.elapsed)) :=
+  uncorrectedYield_eq (initial_pos m) m.efficiency_mem.1
+
+/-- The mixture attains the pure parent specific activity exactly without carrier. -/
+theorem ModelAssumptions.max_iff_carrier_free (m : ModelAssumptions) :
+    specificActivity (massActivity m.rate m.avogadro m.molarMass m.mass) m.mass m.carrier =
+      m.avogadro * m.rate / m.molarMass ↔ m.carrier = 0 :=
+  specificActivity_eq_max_iff m.rate_pos m.avogadro_pos m.molarMass_pos m.mass_pos
+    m.carrier_nonneg
 
 end FormalChem.NuclearAndRadiochemistry.RadiochemicalYield

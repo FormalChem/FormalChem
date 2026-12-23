@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Biochemistry:begin -->
-17 proved entries; 264 kernel-verified theorems in the `Biochemistry` namespace.
+14 proved entries; 234 kernel-verified theorems in the `Biochemistry` namespace.
 <!-- generated:domain-summary:Biochemistry:end -->
 
 <!-- generated:domain-table:Biochemistry:begin -->
@@ -15,15 +15,12 @@
 | `M4-W6-DegreeOfReductionBalance` | `FormalChem/Biochemistry/DegreeOfReductionBalance.lean` | 15 | 0 | Degree of reduction and theoretical biomass yields |
 | `M4-W6-OsmoticVirial` | `FormalChem/Biochemistry/OsmoticVirial.lean` | 16 | 0 | Osmotic virial expansion for protein solutions |
 | `M4-W6-ScatchardAnalysis` | `FormalChem/Biochemistry/ScatchardAnalysis.lean` | 15 | 0 | Scatchard transformation and its statistical limitations |
-| `M4-W11-EnergyChargeCoupling` | `FormalChem/Biochemistry/EnergyChargeCoupling.lean` | 15 | 0 | Adenylate energy charge and thermodynamic coupling |
 | `M4-W11-SequenceAlignmentOptimality` | `FormalChem/Biochemistry/SequenceAlignmentOptimality.lean` | 15 | 0 | Optimality of dynamic programming for sequence alignment |
-| `M4-W11-EnzymeTemperatureOptimum` | `FormalChem/Biochemistry/EnzymeTemperatureOptimum.lean` | 15 | 0 | Enzyme temperature optima from Arrhenius activation and thermal inactivation |
-| `M4-W11-PhotosyntheticQuantumRequirement` | `FormalChem/Biochemistry/PhotosyntheticQuantumRequirement.lean` | 15 | 0 | Z-scheme stoichiometry and the thermodynamic photon requirement of photosynthesis |
-| `M4-W11-PHRateProfile` | `FormalChem/Biochemistry/PHRateProfile.lean` | 15 | 0 | pH-rate profiles and active-site ionisation |
+| `M4-W11-EnzymeTemperatureOptimum` | `FormalChem/Biochemistry/EnzymeTemperatureOptimum.lean` | 19 | 0 | Enzyme temperature optima from Arrhenius activation and thermal inactivation |
+| `M4-W11-PhotosyntheticQuantumRequirement` | `FormalChem/Biochemistry/PhotosyntheticQuantumRequirement.lean` | 21 | 0 | Z-scheme stoichiometry and the thermodynamic photon requirement of photosynthesis |
 | `M4-W15-MetabolicControlAnalysis` | `FormalChem/Biochemistry/MetabolicControlAnalysis.lean` | 15 | 0 | Metabolic control analysis: summation and connectivity theorems |
 | `M4-W15-MembranePotentialGHK` | `FormalChem/Biochemistry/MembranePotentialGHK.lean` | 14 | 0 | Electrochemical potentials and the Goldman-Hodgkin-Katz equation |
-| `M4-W15-ZeroOrderUltrasensitivity` | `FormalChem/Biochemistry/ZeroOrderUltrasensitivity.lean` | 14 | 0 | Zero-order ultrasensitivity in covalent modification cycles |
-| `M4-W15-KineticProofreading` | `FormalChem/Biochemistry/KineticProofreading.lean` | 14 | 0 | Kinetic proofreading and the energetic cost of fidelity |
+| `M4-W15-KineticProofreading` | `FormalChem/Biochemistry/KineticProofreading.lean` | 18 | 0 | Kinetic proofreading and the energetic cost of fidelity |
 | `M4-W16-BisubstrateKinetics` | `FormalChem/Biochemistry/BisubstrateKinetics.lean` | 14 | 0 | Bisubstrate kinetics and mechanism discrimination |
 | `M5-W28-EnzymeInhibitionKinetics` | `FormalChem/Biochemistry/EnzymeInhibitionKinetics.lean` | 21 | 0 | Uncompetitive, mixed enzyme inhibition and Dixon-plot diagnostics |
 <!-- generated:domain-table:Biochemistry:end -->

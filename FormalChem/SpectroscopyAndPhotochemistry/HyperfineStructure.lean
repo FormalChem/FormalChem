@@ -1,5 +1,5 @@
 import FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect
-import FormalChem.QuantumChemistry.WignerEckart
+import Chemlib.QuantumChemistry.WignerEckart
 
 /-!
 # Hyperfine structure of a single nucleus
@@ -24,7 +24,7 @@ namespace FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure
 noncomputable section
 
 open Finset Matrix
-open Chemlib.QuantumChemistry FormalChem.QuantumChemistry ClebschGordan
+open Chemlib.QuantumChemistry ClebschGordan
 open scoped Kronecker ComplexConjugate
 
 /-- Parameters of one weak-field first-order hyperfine multiplet. -/

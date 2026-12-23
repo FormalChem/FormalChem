@@ -219,6 +219,63 @@ theorem reaction_uncertainty (nu : I → ℤ) (observed fitted radius : I → �
       rw [abs_mul]
       exact mul_le_mul_of_nonneg_left (bound i) (abs_nonneg _)
 
+section SharedIncrements
+
+variable [Fintype G] [DecidableEq G]
+
+/-- Spectator fragments may differ among species. Their total contribution vanishes
+whenever the reaction conserves the added inventory of each group. -/
+theorem spectator_invariance (nu : I → ℤ) (xs spectators : I → List G)
+    (balanced : ∀ g, groupChange nu spectators g = 0) (w : G → ℝ) (c : I → ℝ) :
+    reaction nu (fun i => estimate w (c i) (xs i ++ spectators i)) =
+      reaction nu (fun i => estimate w (c i) (xs i)) := by
+  have h (i : I) : estimate w (c i) (xs i ++ spectators i) =
+      estimate w (c i) (xs i) + estimate w 0 (spectators i) := by
+    simp [estimate, add_assoc]
+  simp_rw [h]
+  rw [reaction_add, group_balanced_cancellation nu spectators balanced]
+  simp [reaction]
+
+/-- A shared table perturbation is weighted by net group changes, so errors in
+conserved groups cancel even if their individual increments are poorly known. -/
+theorem reaction_table_shift (nu : I → ℤ) (xs : I → List G) (w δ : G → ℝ) (c : I → ℝ) :
+    reaction nu (fun i => estimate (fun g => w g + δ g) (c i) (xs i)) -
+      reaction nu (fun i => estimate w (c i) (xs i)) =
+      ∑ g, groupChange nu xs g * δ g := by
+  rw [reaction_enthalpy, reaction_enthalpy]
+  simp only [mul_add, Finset.sum_add_distrib]
+  ring
+
+/-- The worst absolute enthalpy shift over independent group intervals is attained
+by aligning each table error with the sign of its net stoichiometric count. -/
+theorem sharp_group_uncertainty (nu : I → ℤ) (xs : I → List G) (w radius : G → ℝ)
+    (c : I → ℝ) (hr : ∀ g, 0 ≤ radius g) :
+    IsGreatest {z : ℝ | ∃ δ : G → ℝ, (∀ g, |δ g| ≤ radius g) ∧
+      z = |reaction nu (fun i => estimate (fun g => w g + δ g) (c i) (xs i)) -
+        reaction nu (fun i => estimate w (c i) (xs i))|}
+      (∑ g, |groupChange nu xs g| * radius g) := by
+  constructor
+  · let δ := fun g => if 0 ≤ groupChange nu xs g then radius g else -radius g
+    refine ⟨δ, fun g => ?_, ?_⟩
+    · unfold δ
+      split <;> simp [abs_of_nonneg (hr g)]
+    · have h (g : G) : groupChange nu xs g * δ g = |groupChange nu xs g| * radius g := by
+        unfold δ
+        split
+        · next h => rw [abs_of_nonneg h]
+        · next h => rw [abs_of_neg (lt_of_not_ge h), neg_mul, mul_neg]
+      rw [reaction_table_shift]
+      simp_rw [h]
+      exact (abs_of_nonneg (Finset.sum_nonneg fun g _ =>
+        mul_nonneg (abs_nonneg _) (hr g))).symm
+  · rintro z ⟨δ, hd, rfl⟩
+    rw [reaction_table_shift]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun g _ => ?_)
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left (hd g) (abs_nonneg _)
+
+end SharedIncrements
+
 end
 
 end FormalChem.OrganicAndInorganic.BensonGroupAdditivity

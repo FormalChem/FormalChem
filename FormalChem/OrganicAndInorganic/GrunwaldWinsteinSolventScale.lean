@@ -236,6 +236,68 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) (r : Reaction) (o s : Sol
   rw [ionisingPower_of_reference, div_eq_zero_iff, mul_eq_zero, sub_eq_zero]
   simp [M.reference_charge_ne, scale_ne M]
 
+/-- Solvent-induced change of the transition barrier relative to the standard. -/
+def Reaction.barrierShift (r : Reaction) (o s : Solvent) : ℝ :=
+  (r.transition.energy s - r.reactant.energy s) -
+    (r.transition.energy o - r.reactant.energy o)
+
+/-- A common Eyring prefactor cancels before taking logarithms. -/
+theorem eyring_rate_ratio (r : Reaction) (rt : ℝ) (o s : Solvent) :
+    r.rate rt s / r.rate rt o = Real.exp (-r.barrierShift o s / rt) := by
+  unfold Reaction.rate Reaction.barrierShift
+  rw [mul_div_mul_left _ _ r.prefactor_pos.ne', ← Real.exp_sub, ← sub_div, neg_sub_neg,
+    neg_sub]
+
+/-- Inverting the measured decimal log ratio recovers the barrier change in energy units. -/
+theorem barrierShift_of_rates (r : Reaction) {rt : ℝ} (ht : 0 < rt) (o s : Solvent) :
+    r.barrierShift o s = -(rt * Real.log 10) * r.logRateRatio rt o s := by
+  rw [Reaction.logRateRatio, Real.logb, eyring_rate_ratio, Real.log_exp]
+  field_simp [ht.ne', (Real.log_pos (show (1 : ℝ) < 10 by norm_num)).ne']
+
+/-- A linear perturbation of the activation barrier is necessary and sufficient
+for the extended correlation in any prescribed solvent coordinates Y and N. -/
+theorem eyring_two_parameter_iff (r : Reaction) {rt : ℝ} (ht : 0 < rt)
+    (o s : Solvent) (m l Y N : ℝ) :
+    r.logRateRatio rt o s = m * Y + l * N ↔
+      r.barrierShift o s = -(rt * Real.log 10) * (m * Y + l * N) := by
+  rw [barrierShift_of_rates r ht]
+  exact (mul_right_inj' (neg_ne_zero.mpr
+    (mul_pos ht (Real.log_pos (show (1 : ℝ) < 10 by norm_num))).ne')).symm
+
+/-- With zero second coupling the original relation fixes the entire barrier shift. -/
+theorem eyring_single_parameter_iff (r : Reaction) {rt : ℝ} (ht : 0 < rt)
+    (o s : Solvent) (m Y : ℝ) :
+    r.logRateRatio rt o s = m * Y ↔
+      r.barrierShift o s = -(rt * Real.log 10) * (m * Y) := by
+  simpa using eyring_two_parameter_iff r ht o s m 0 Y (s.specific - o.specific)
+
+/-- A double ratio removes both substrate prefactors. The solvent favours the
+substrate with the smaller change in activation free energy. -/
+theorem selectivity_increases_iff (a b : Reaction) {rt : ℝ} (ht : 0 < rt)
+    (o s : Solvent) :
+    a.rate rt o / b.rate rt o < a.rate rt s / b.rate rt s ↔
+      a.barrierShift o s < b.barrierShift o s := by
+  have h : a.rate rt o / b.rate rt o < a.rate rt s / b.rate rt s ↔
+      b.rate rt s / b.rate rt o < a.rate rt s / a.rate rt o := by
+    rw [div_lt_div_iff₀ (rate_pos b rt o) (rate_pos b rt s),
+      div_lt_div_iff₀ (rate_pos b rt o) (rate_pos a rt o), mul_comm (b.rate rt s)]
+  rw [h, eyring_rate_ratio, eyring_rate_ratio, Real.exp_lt_exp,
+    div_lt_div_iff_of_pos_right ht, neg_lt_neg_iff]
+
+/-- Two noncollinear solvent shifts separate the two couplings of a substrate. -/
+theorem recover_two_couplings (M : ModelAssumptions) (r : Reaction) (o a b : Solvent)
+    (D : ℝ) (hd : D = ionisingPower M o a * (b.specific - o.specific) -
+      ionisingPower M o b * (a.specific - o.specific)) (hne : D ≠ 0) :
+    let A := r.logRateRatio M.thermalEnergy o a
+    let B := r.logRateRatio M.thermalEnergy o b
+    (A * (b.specific - o.specific) - B * (a.specific - o.specific)) / D =
+      sensitivity M r ∧
+    (ionisingPower M o a * B - ionisingPower M o b * A) / D =
+      r.specificResponse / (M.thermalEnergy * Real.log 10) := by
+  dsimp only
+  rw [two_parameter_relation, two_parameter_relation, div_eq_iff hne, div_eq_iff hne, hd]
+  constructor <;> ring
+
 end
 
 end FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale

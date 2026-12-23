@@ -27,6 +27,19 @@ The Arrhenius model assumes positive absolute temperature, gas constant,
 prefactors and activation energies, with nonnegative exposure time.
 The linear loss model requires a positive loss slope and exposure time
 for a finite optimum.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` fixes both Arrhenius prefactors and energies, the gas
+  constant, exposure time and linear loss slope.
+- **Physical idealizations**: Catalysis acts on surviving enzyme. The two loss laws describe
+  separate experiments.
+- **Validity regime**: Compare positive temperatures after nonnegative exposure. Linear loss
+  needs positive exposure for a peak.
+- **Failure modes**: At zero exposure there is no peak. Arrhenius loss also fails to give a peak
+  when `t * Ad * Ed ≤ Ea` at positive exposure.
+- **Regime-independent results**: `survival_initial_and_hasDerivAt` holds for all real rates and
+  times.
 -/
 
 namespace FormalChem.Biochemistry.EnzymeTemperatureOptimum
@@ -275,6 +288,59 @@ theorem linearOptimum_strictAnti_time (hEa : 0 < Ea) (hR : 0 < R) (hk : 0 < k) :
   have hden := mul_pos hR (mul_pos hs hk)
   exact (Real.sqrt_lt_sqrt_iff_of_pos (div_pos hEa hden)).2
     (div_lt_div_of_pos_left hEa hden (mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right hsu hk) hR))
+
+/-- Parameters for comparing two isothermal loss laws. -/
+structure ModelAssumptions where
+  /-- Catalytic prefactor in inverse time. -/
+  Ac : ℝ
+  /-- Catalytic energy barrier per mole. -/
+  Ea : ℝ
+  /-- Inactivation prefactor in inverse time. -/
+  Ad : ℝ
+  /-- Inactivation energy barrier per mole. -/
+  Ed : ℝ
+  /-- Gas constant in molar energy units per kelvin. -/
+  R : ℝ
+  /-- Exposure duration. -/
+  t : ℝ
+  /-- Linear loss slope in inverse time per kelvin. -/
+  k : ℝ
+  /-- Catalysis has a positive rate scale. -/
+  Ac_pos : 0 < Ac
+  /-- Catalysis has a positive barrier. -/
+  Ea_pos : 0 < Ea
+  /-- Loss has a positive rate scale. -/
+  Ad_pos : 0 < Ad
+  /-- Loss has a positive barrier. -/
+  Ed_pos : 0 < Ed
+  /-- Thermal energy increases with temperature. -/
+  R_pos : 0 < R
+  /-- The initial assay is included. -/
+  t_nonneg : 0 ≤ t
+  /-- Linear loss increases with temperature. -/
+  k_pos : 0 < k
+
+/-- An exposure above the peak threshold in scaled units. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨⟨1, 1, 2, 1, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num⟩⟩
+
+/-- Exact exposure criterion for a unique optimum over positive temperatures. -/
+theorem ModelAssumptions.unique_optimum_iff (m : ModelAssumptions) :
+    (∃! T, IsStrictOptimum (irreversibleActivity m.Ac m.Ea m.Ad m.Ed m.R m.t) T) ↔
+      m.Ea < m.t * m.Ad * m.Ed :=
+  irreversibleActivity_unique_optimum_iff m.Ac_pos m.Ea_pos m.Ad_pos m.Ed_pos m.R_pos m.t_nonneg
+
+/-- Above threshold, the balance temperature separates the two monotone branches. -/
+theorem ModelAssumptions.arrhenius_peak (m : ModelAssumptions) (h : m.Ea < m.t * m.Ad * m.Ed) :
+    BellShapedAt (irreversibleActivity m.Ac m.Ea m.Ad m.Ed m.R m.t)
+      (irreversibleOptimum m.Ea m.Ad m.Ed m.R m.t) :=
+  irreversibleActivity_bellShaped m.Ac_pos m.Ea_pos m.Ad_pos m.Ed_pos m.R_pos h
+
+/-- Linear loss gives a peak for every strictly positive exposure. -/
+theorem ModelAssumptions.linear_peak (m : ModelAssumptions) (ht : 0 < m.t) :
+    BellShapedAt (linearActivity m.Ac m.Ea m.R m.k m.t) (linearOptimum m.Ea m.R m.k m.t) :=
+  linearActivity_bellShaped m.Ac_pos m.Ea_pos m.R_pos m.k_pos ht
 
 end
 

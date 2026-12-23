@@ -1,3 +1,6 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Chemlib.ComputationalChemistry.Equivariance
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -307,6 +310,80 @@ theorem localMin_of_minimizing_sequence (r : Config (Fin n)) (s : ℕ → Config
     IsLocalMin (potential P) r := by
   have heq := tendsto_nhds_unique (hc.tendsto.comp hs) he
   exact Filter.mem_of_superset hU fun x hx => heq ▸ csInf_le hb ⟨x, hx, rfl⟩
+
+/-- The gradient in a bond length or bend angle is linear in its displacement. -/
+theorem harmonic_hasDerivAt (k q₀ q : ℝ) :
+    HasDerivAt (harmonic k q₀) (k * (q - q₀)) q := by
+  have h := (((hasDerivAt_id' q).sub_const q₀).pow 2).const_mul (k / 2)
+  convert h using 1
+  · rfl
+  norm_num
+  ring
+
+/-- The second derivative recovers the stretch or bend constant at every coordinate. -/
+theorem harmonic_curvature (k q₀ q : ℝ) : deriv (deriv (harmonic k q₀)) q = k := by
+  rw [show deriv (harmonic k q₀) = fun x => k * (x - q₀) from
+    funext fun x => (harmonic_hasDerivAt k q₀ x).deriv]
+  simp
+
+/-- Away from rest the generalized force acts strictly against displacement. -/
+theorem harmonic_restoring_force {k q₀ q : ℝ} (hk : 0 < k) (hq : q ≠ q₀) :
+    -deriv (harmonic k q₀) q * (q - q₀) < 0 := by
+  rw [(harmonic_hasDerivAt k q₀ q).deriv, neg_mul, mul_assoc, ← sq]
+  exact neg_neg_of_pos (mul_pos hk (sq_pos_of_ne_zero (sub_ne_zero.mpr hq)))
+
+/-- A 12-6 radial profile for the van der Waals term, used at positive separations. -/
+def lennardJones (ε σ r : ℝ) : ℝ :=
+  4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)
+
+/-- Completing the square separates the well depth from the radial energy penalty. -/
+theorem lennardJones_gap (ε σ r : ℝ) :
+    lennardJones ε σ r + ε = ε * (2 * (σ / r) ^ 6 - 1) ^ 2 := by
+  unfold lennardJones
+  ring
+
+/-- At positive distance the radial gradient factors into a scale and a balance
+between the attractive and repulsive terms. -/
+theorem lennardJones_hasDerivAt (ε σ : ℝ) {r : ℝ} (hr : 0 < r) :
+    HasDerivAt (lennardJones ε σ)
+      (24 * ε / r * (σ / r) ^ 6 * (1 - 2 * (σ / r) ^ 6)) r := by
+  have h := (hasDerivAt_const r σ).div (hasDerivAt_id' r) hr.ne'
+  have hd := ((h.pow 12).sub (h.pow 6)).const_mul (4 * ε)
+  convert hd using 1
+  · rfl
+  norm_num
+  ring
+
+/-- The positive sixth root gives the stationary separation and its exact well
+depth. Every other positive separation has strictly greater energy. -/
+theorem lennardJones_unique_well {ε σ : ℝ} (he : 0 < ε) (hs : 0 < σ) :
+    let d := (2 : ℝ) ^ ((6 : ℝ)⁻¹) * σ
+    0 < d ∧ HasDerivAt (lennardJones ε σ) 0 d ∧ lennardJones ε σ d = -ε ∧
+      ∀ r : ℝ, 0 < r → r ≠ d → -ε < lennardJones ε σ r := by
+  intro d
+  have hd : 0 < d := mul_pos (Real.rpow_pos_of_pos (by norm_num) _) hs
+  have hpow : d ^ 6 = 2 * σ ^ 6 := by
+    unfold d
+    rw [mul_pow]
+    congr 1
+    simpa using Real.rpow_inv_natCast_pow (show (0 : ℝ) ≤ 2 by norm_num)
+      (show (6 : ℕ) ≠ 0 by decide)
+  have hb : 2 * (σ / d) ^ 6 = 1 := by
+    rw [div_pow, ← mul_div_assoc, ← hpow, div_self (pow_ne_zero _ hd.ne')]
+  refine ⟨hd, ?_, ?_, ?_⟩
+  · simpa [hb] using lennardJones_hasDerivAt ε σ hd
+  · apply eq_neg_iff_add_eq_zero.mpr
+    rw [lennardJones_gap, hb]
+    ring
+  · intro r hr hne
+    have hn : 2 * (σ / r) ^ 6 - 1 ≠ 0 := by
+      intro hz
+      have h := sub_eq_zero.mp hz
+      rw [div_pow, ← mul_div_assoc, div_eq_iff (pow_ne_zero _ hr.ne'), one_mul, ← hpow] at h
+      exact hne (le_antisymm
+        (le_of_pow_le_pow_left₀ (by decide : (6 : ℕ) ≠ 0) hd.le h.ge)
+        (le_of_pow_le_pow_left₀ (by decide : (6 : ℕ) ≠ 0) hr.le h.le))
+    linarith only [lennardJones_gap ε σ r, mul_pos he (sq_pos_of_ne_zero hn)]
 
 end
 

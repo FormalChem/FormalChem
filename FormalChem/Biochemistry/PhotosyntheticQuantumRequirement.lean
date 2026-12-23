@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Ring
 import Mathlib.Basic.Real.Basic
 import Mathlib.Order.Bounds.Basic
 import Mathlib.Tactic.Linarith
@@ -140,6 +141,74 @@ theorem conversionEfficiency_le_jointCap {w p e extra q g energy : ℝ}
     linarith only [waterOxidation_electrons hw, serialPhotonBudget_iff.mp hb, hx]
   exact le_min (conversionEfficiency_le_one hq he henergy)
     (conversionEfficiency_le_stoichiometricCap hw hb hx hg he)
+
+/-- At fixed absorption the energy balance sets an exact long-wavelength limit. -/
+theorem photonEnergy_feasible_iff {a h c q demand wavelength : ℝ}
+    (hd : 0 < demand) (hw : 0 < wavelength) :
+    demand ≤ q * molarPhotonEnergy a h c wavelength ↔
+      wavelength ≤ q * (a * h * c) / demand := by
+  rw [molarPhotonEnergy, ← mul_div_assoc, le_div_iff₀ hw, le_div_iff₀ hd, mul_comm demand]
+
+/-- With two excitations per electron and no losses the red limit is attained.
+Here g is the free energy required per mole of electron pairs. -/
+theorem eightPhoton_redLimit {w p e a h c g : ℝ} (ho : WaterOxidation 1 w p e)
+    (ha : 0 < a) (hh : 0 < h) (hc : 0 < c) (hg : 0 < g) :
+    IsGreatest {l : ℝ | 0 < l ∧ PhotonBudget e 0 8 ∧
+      2 * g ≤ 8 * molarPhotonEnergy a h c l} (4 * (a * h * c) / g) := by
+  have hp := div_pos (mul_pos (show (0 : ℝ) < 4 by norm_num)
+    (mul_pos (mul_pos ha hh) hc)) hg
+  refine ⟨⟨hp, (eightPhotons_feasible_iff ho).2 ?_⟩, ?_⟩
+  · exact (photonEnergy_feasible_iff hg hp).2 le_rfl
+  · rintro l ⟨hl, hb⟩
+    exact (photonEnergy_feasible_iff hg hl).1 ((eightPhotons_feasible_iff ho).1 hb)
+
+/-- Oxygen quantum yield times the free energy per oxygen divided by photon energy. -/
+theorem efficiency_of_quantumYield (a h c l oxygen q g : ℝ) :
+    conversionEfficiency (oxygen * (2 * g)) q (molarPhotonEnergy a h c l) =
+      (oxygen / q) * (2 * g) * l / (a * h * c) := by
+  unfold conversionEfficiency molarPhotonEnergy
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+  ring
+
+/-- For fixed output and photon count, longer wavelengths increase the energy fraction. -/
+theorem efficiency_strictMono_wavelength {a h c q stored l r : ℝ}
+    (ha : 0 < a) (hh : 0 < h) (hc : 0 < c) (hq : 0 < q) (hs : 0 < stored)
+    (hl : 0 < l) (hlr : l < r) :
+    conversionEfficiency stored q (molarPhotonEnergy a h c l) <
+      conversionEfficiency stored q (molarPhotonEnergy a h c r) :=
+  div_lt_div_of_pos_left hs (mul_pos hq (molarPhotonEnergy_pos ha hh hc (hl.trans hlr)))
+    (mul_lt_mul_of_pos_left (div_lt_div_of_pos_left (mul_pos (mul_pos ha hh) hc) hl hlr) hq)
+
+/-- Any excess absorption strictly reduces the efficiency at fixed positive output. -/
+theorem efficiency_strictAnti_absorption {stored energy q r : ℝ}
+    (hs : 0 < stored) (he : 0 < energy) (hq : 0 < q) (hqr : q < r) :
+    conversionEfficiency stored r energy < conversionEfficiency stored q energy :=
+  div_lt_div_of_pos_left hs (mul_pos hq he) (mul_lt_mul_of_pos_right hqr he)
+
+/-- At each wavelength the joint minimum absorption attains the best efficiency.
+The real-valued photon budget allows fractional molar uptake. -/
+theorem optimal_efficiency_at_wavelength {w p e a h c l g extra : ℝ}
+    (ho : WaterOxidation 1 w p e) (ha : 0 < a) (hh : 0 < h) (hc : 0 < c)
+    (hl : 0 < l) (hg : 0 < g) (hx : 0 ≤ extra) :
+    let E := molarPhotonEnergy a h c l
+    IsGreatest {η : ℝ | ∃ q, PhotonBudget e extra q ∧ 2 * g ≤ q * E ∧
+      η = conversionEfficiency (2 * g) q E}
+      (min 1 (2 * g / ((8 + extra) * E))) := by
+  intro E
+  have he : 0 < E := molarPhotonEnergy_pos ha hh hc hl
+  have hm := (jointPhotonMinimum (g := g) (extra := extra) ho he).1
+  constructor
+  · refine ⟨_, hm.1, hm.2, le_antisymm ?_
+      (conversionEfficiency_le_jointCap ho hm.1 hx hg.le he hm.2)⟩
+    unfold conversionEfficiency
+    rcases le_total (2 * g / E) (8 + extra) with hq | hq
+    · rw [max_eq_left hq]
+      exact min_le_right _ _
+    · rw [max_eq_right hq, div_mul_cancel₀ _ he.ne',
+        div_self (mul_pos (by norm_num) hg).ne']
+      exact min_le_left _ _
+  · rintro η ⟨q, hb, hd, rfl⟩
+    exact conversionEfficiency_le_jointCap ho hb hx hg.le he hd
 
 end
 
