@@ -1,4 +1,15 @@
-# Changelog
+## [Unreleased]
+
+All notable changes to `FormalChem` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.26.0] - 2026-12-24
+
+Synchronized the pinned core dependency with [`FormalChem/chemlib@v0.26.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.26.0). This release is additive for the watched APIs: **0** fingerprint declarations changed and no local modules require re-audit. Recorded as `SA-MIGRATION-DEPS-v6`.
+
+- Updated the dependency pin and refreshed bilingual documentation with the current upstream and combined-core counts, including the Blueprint portal.
+
 
 All notable changes to `FormalChem` are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to

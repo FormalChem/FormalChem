@@ -30,7 +30,7 @@ audited core library [`chemlib`](https://github.com/FormalChem/chemlib) (`Chemli
 entry is a `proved` `core_library` module registered in [`formalization.yaml`](formalization.yaml),
 kernel-checked, and covered by an independent dual-blind semantic audit.
 
-The library depends on [`FormalChem/chemlib@v0.25.0`](https://github.com/FormalChem/chemlib/tree/v0.25.0)
+The library depends on [`FormalChem/chemlib@v0.26.0`](https://github.com/FormalChem/chemlib/tree/v0.26.0)
 with Lean `v4.36.0` and `mathlib` `v4.36.0`; all dependency revisions are locked in
 [`lake-manifest.json`](lake-manifest.json).
 
@@ -45,7 +45,7 @@ with Lean `v4.36.0` and `mathlib` `v4.36.0`; all dependency revisions are locked
 The companion repository [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE)
 is an independent continuum PDE library built on `mathlib` and `TauCeti`; it does not depend on
 `chemlib` or `FormalChem`. The documentation and catalog portal lives at
-[`formalchem.github.io`](https://formalchem.github.io/).
+[`formalchem.github.io`](https://formalchem.github.io/), including the [chemlib Blueprint portal](https://formalchem.github.io/chemlib/blueprint/).
 
 Because `chemlib` depends on no downstream repository, reverse dependencies into the core are impossible by construction. Matured modules are promoted upstream once they meet every criterion in [`GOVERNANCE.md`](GOVERNANCE.md); **91** `FormalChem` modules have been promoted to `chemlib` so far (**31** in `v0.21.0`, **30** in `v0.24.0`, **30** in `v0.25.0`).
 
@@ -53,16 +53,17 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 
 ## At a glance
 
-| Metric | `FormalChem` | `chemlib` (`v0.25.0`) | Combined core stack |
+| Metric | `FormalChem` | `chemlib` (`v0.26.0`) | Combined core stack |
 |---|---:|---:|---:|
-| Active catalog entries | **271** (+ **91** promoted) | **294** (+ 5 retired) | **565** |
-| Registered theorems | **5,825** | **5,929** | **11,754** |
-| Audited declarations | **5,825** | **5,941** (incl. 12 `Foundations.Premises`) | **11,766** |
-| `verified_faithful` | **61** | **226** | **287** |
-| `verified_with_caveats` | **210** | **68** | **278** |
+| Active catalog entries | **271** (+ **91** promoted) | **312** (+ 5 retired) | **583** |
+| Registered theorems | **5,825** | **6,107** | **11,932** |
+| Audited declarations | **5,825** | **6,119** | **11,944** |
+| `verified_faithful` | **61** | **230** | **291** |
+| `verified_with_caveats` | **210** | **82** | **292** |
 | `stale` | **0** | **0** | **0** |
 | Witnessed premise structures | **91** across 74 modules (**91/91**) | **130** | — |
-| Lean modules | **271** across 20 active domains (22 registered namespaces) | **327** (306 non-barrel + 21 `All.lean` barrels) | — |
+| Core interface groups | — | **7** (**140** generic theorems) | — |
+| Lean modules | **271** across 20 active domains (22 registered namespaces) | **346** (324 non-barrel + 22 barrels) | — |
 
 Every active entry is covered by an independent dual-blind semantic audit, every registered theorem
 uses the `standard_only` axiom profile, and there are **4** open community tasks in
@@ -75,7 +76,7 @@ uses the `standard_only` axiom profile, and there are **4** open community tasks
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the core library; resolves chemlib@v0.25.0
+lake build FormalChem              # build the core library; resolves chemlib@v0.26.0
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/export_corpus.py --check-only

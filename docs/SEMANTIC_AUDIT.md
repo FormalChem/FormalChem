@@ -29991,3 +29991,35 @@ audited_declarations:
 - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.estimate_eq_of_iso
 - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.composition_eq_of_iso
 ```
+
+### `SA-MIGRATION-DEPS-v6`
+
+```yaml
+record_id: SA-MIGRATION-DEPS-v6
+audit_kind: migration
+migration_type: deps
+source_commit: 44fac0c45fc6725bb8459fbda7200cf8eebb200f
+migration_commit: 3339a68b592dbd2b4646e7d7092cdebe0593038e
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.25.0
+upstream_from_commit: 22bd78e6631428be516544c029a94bf2dbec4d3a
+upstream_to_rev: v0.26.0
+upstream_to_commit: 9172bae04be707ac1cf1865133b31713f3cf5efd
+toolchain_before: leanprover/lean4:v4.36.0
+toolchain_after: leanprover/lean4:v4.36.0
+toolchain_before_sha256: 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a
+toolchain_after_sha256: 582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a
+manifest_before_sha256: 2df0d16c5c4ab193245df867df0b2daec059a7da52edbdf9d6070991dadad1a8
+manifest_after_sha256: 27555eeff55b1a6264e4628674e2c3cca7ed494ebb00d3240f59b4c3c6b1ab4a
+catalog_pin_before: v0.25.0
+catalog_pin_after: v0.26.0
+formalization_before_sha256: cbe3cfcbdba27d648e5a0e736173c17dfac0e91396a38b9a24cec0535644049f
+formalization_after_sha256: 77f9603792ccf381b9224587bcf756a36509b7816cdee57d773911256af0bcf3
+statement_fingerprints_before_sha256: 75153c31117c65977883f9d537465e459eb7c44fc6deab6560ee3e3d3d07044f
+statement_fingerprints_after_sha256: 75153c31117c65977883f9d537465e459eb7c44fc6deab6560ee3e3d3d07044f
+changed_fingerprint_declarations: []
+changed_local_files: {}
+changed_watched_upstream_files: {}
+upstream_audit_sha256: 78139e2bdd99c0a252499377ae4cac97021bc580deac021557c08d673a50dac6
+upstream_catalog_sha256: 9b18dd0901da9ea4a68819cf4875b81414688183ffd300c1ff89566651e38ff5
+```
