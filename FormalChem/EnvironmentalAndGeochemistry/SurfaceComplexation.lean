@@ -1,5 +1,5 @@
 import Chemlib.Electrochemistry.GouyChapman
-import FormalChem.EnvironmentalAndGeochemistry.MetalSpeciation
+import Chemlib.EnvironmentalAndGeochemistry.MetalSpeciation
 
 /-!
 # Amphoteric surface sites and diffuse-layer charge
@@ -22,7 +22,7 @@ Oxide* (1990), chapter 3.
 
 namespace FormalChem.EnvironmentalAndGeochemistry.SurfaceComplexation
 
-open Chemlib.Electrochemistry Chemlib.AnalyticalChemistry
+open Chemlib.Electrochemistry Chemlib.AnalyticalChemistry Chemlib.EnvironmentalAndGeochemistry
 open Set
 
 noncomputable section

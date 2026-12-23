@@ -1,4 +1,4 @@
-import FormalChem.EnvironmentalAndGeochemistry.FugacityModel
+import Chemlib.EnvironmentalAndGeochemistry.FugacityModel
 
 /-!
 # Bioaccumulation and biomagnification factors
@@ -16,7 +16,7 @@ Reference: Schwarzenbach, Gschwend and Imboden, *Environmental Organic Chemistry
 namespace FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation
 
 open Filter Topology Set
-open FormalChem.EnvironmentalAndGeochemistry.FugacityModel
+open Chemlib.EnvironmentalAndGeochemistry.FugacityModel
 
 /-- The first-order uptake and elimination balance on the physical time domain. -/
 def IsSolution (ku ke source : ℝ) (c : ℝ → ℝ) : Prop :=

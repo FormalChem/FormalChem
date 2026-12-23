@@ -1,4 +1,4 @@
-import Chemlib.Foundations.UnitsBridge
+import Chemlib.Foundations.Units
 import Chemlib.OrganicAndInorganic.HammettEquation
 import Chemlib.Kinetics.ArrheniusLaw
 import Mathlib.Analysis.Calculus.MeanValue
@@ -88,8 +88,8 @@ constant in the SI reaction constant. -/
 theorem hammett_of_electrostatic_perturbation_SI {A T q α σ : ℝ} {E_mol φ : ℝ → ℝ}
     (hA : 0 < A) (hT : 0 < T)
     (hφ : ∀ s, HasDerivAt φ α s) (hE : ∀ u, HasDerivAt E_mol (-q) u) :
-    let th := UnitsBridge.thermalStateOf T hT
-    let kB := UnitsBridge.boltzmannConstantOfUnits.kB
+    let th := Units.thermalStateOf T hT
+    let kB := Units.boltzmannConstantOfUnits.kB
     let ρ := (q * α) / (kB * T * Real.log 10)
     let kx := microscopicSeriesRate A Units.avogadroConstant.value th.R T E_mol φ σ
     let kh := microscopicSeriesRate A Units.avogadroConstant.value th.R T E_mol φ 0
@@ -98,7 +98,7 @@ theorem hammett_of_electrostatic_perturbation_SI {A T q α σ : ℝ} {E_mol φ :
     freeEnergyDifference th.R T kx kh = deltaG th.R T ρ σ := by
   intro th kB ρ kx kh
   have hslope : (Units.avogadroConstant.value * q * α) / (th.R * T * Real.log 10) = ρ := by
-    rw [UnitsBridge.molarEnergy_eq_avogadro_mul_molecularEnergy T hT]
+    rw [Units.molarEnergy_eq_avogadro_mul_molecularEnergy T hT]
     dsimp only [ρ, kB]
     rw [mul_assoc Units.avogadroConstant.value q,
       mul_assoc Units.avogadroConstant.value, mul_div_mul_left _ _ Units.avogadroConstant_pos.ne']

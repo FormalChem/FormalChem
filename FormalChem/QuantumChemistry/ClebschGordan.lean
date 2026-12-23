@@ -5,6 +5,7 @@ import Mathlib.Analysis.InnerProductSpace.TensorProduct
 import Mathlib.LinearAlgebra.TensorProduct.Matrix
 import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Clebsch–Gordan series and addition of angular momenta

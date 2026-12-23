@@ -1,6 +1,7 @@
 import Chemlib.PolymerAndSoftMatter.RouseDynamics
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Reptation in a fixed tube

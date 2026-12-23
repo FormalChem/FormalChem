@@ -3,6 +3,7 @@ import Chemlib.Dynamics.LaSalle
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.Complex.Circle
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Poincaré–Bendixson for planar flows

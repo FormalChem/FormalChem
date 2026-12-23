@@ -1,6 +1,7 @@
 import Chemlib.Structure.PolyaEnumeration
 import Mathlib.GroupTheory.Perm.Cycle.Factors
 import Mathlib.Algebra.Polynomial.Expand
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Counting alkane constitutional isomers by cycle index

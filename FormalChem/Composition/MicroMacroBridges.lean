@@ -1,5 +1,5 @@
 import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.Foundations.UnitsBridge
+import Chemlib.Foundations.Units
 import Chemlib.Kinetics.ArrheniusLaw
 import Chemlib.Kinetics.MassAction
 import Chemlib.PolymerAndSoftMatter.OsmoticVirial
@@ -42,7 +42,7 @@ def langmuirModelOfArrhenius (ν Ea Ed R T nMax p p₀ : ℝ)
 def langmuirModelOfArrheniusSI (ν Ea Ed T nMax p p₀ : ℝ)
     (hν : 0 < ν) (hT : 0 < T) (hn : 0 < nMax) (hp : 0 < p) (hp₀ : 0 < p₀) :
     ModelAssumptions :=
-  let state := Chemlib.Foundations.UnitsBridge.thermalStateOf T hT
+  let state := Chemlib.Foundations.Units.thermalStateOf T hT
   langmuirModelOfArrhenius ν Ea Ed state.R state.T nMax p p₀ hν hn hp hp₀
 
 theorem langmuir_kinetic_eq_singleSite_boltzmann

@@ -1,4 +1,5 @@
 import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
 # Weak-field Zeeman effect in LS coupling

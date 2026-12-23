@@ -1,6 +1,7 @@
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Dissociative Langmuir adsorption
