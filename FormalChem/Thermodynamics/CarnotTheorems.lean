@@ -1,4 +1,4 @@
-import FormalChem.Thermodynamics.FirstLawCycle
+import Chemlib.Thermodynamics.FirstLawCycle
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Topology.Algebra.Order.Field
@@ -20,7 +20,7 @@ Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics
 
 namespace FormalChem.Thermodynamics.CarnotTheorems
 
-open FirstLawCycle Filter
+open Chemlib.Thermodynamics.FirstLawCycle Filter
 open scoped Topology
 noncomputable section
 

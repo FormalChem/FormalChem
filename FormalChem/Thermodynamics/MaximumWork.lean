@@ -23,6 +23,8 @@ Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics
 
 namespace FormalChem.Thermodynamics.MaximumWork
 
+open Chemlib.Thermodynamics
+
 noncomputable section
 
 structure State where
