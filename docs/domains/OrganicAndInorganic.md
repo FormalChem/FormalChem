@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:OrganicAndInorganic:begin -->
-19 proved entries; 280 kernel-verified theorems in the `OrganicAndInorganic` namespace.
+18 proved entries; 265 kernel-verified theorems in the `OrganicAndInorganic` namespace.
 <!-- generated:domain-summary:OrganicAndInorganic:end -->
 
 <!-- generated:domain-table:OrganicAndInorganic:begin -->
@@ -21,7 +21,6 @@
 | `M4-W14-BellEvansPolanyiRelation` | `FormalChem/OrganicAndInorganic/BellEvansPolanyiRelation.lean` | 15 | 0 | Bell-Evans-Polanyi local linear free-energy relation |
 | `M4-W14-RadicalHalogenationSelectivity` | `FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean` | 20 | 0 | Radical halogenation selectivity and the Hammond postulate |
 | `M4-W14-ChelateEffect` | `FormalChem/OrganicAndInorganic/ChelateEffect.lean` | 15 | 0 | Chelate and macrocyclic effects as translational-entropy effects |
-| `M4-W14-LigandSubstitutionMechanisms` | `FormalChem/OrganicAndInorganic/LigandSubstitutionMechanisms.lean` | 15 | 0 | Ligand substitution mechanisms and the trans effect in square-planar platinum(II) |
 | `M4-W15-HundsRulesTermSymbols` | `FormalChem/OrganicAndInorganic/HundsRulesTermSymbols.lean` | 16 | 0 | Hund's rules and term symbols from microstate counting |
 | `M4-W16-IrvingWilliamsSeries` | `FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean` | 15 | 0 | Irving-Williams series: the double-humped 3d stability trend |
 | `M4-W17-JahnTellerTheorem` | `FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean` | 14 | 0 | Jahn-Teller theorem: spontaneous symmetry breaking of orbitally degenerate states |

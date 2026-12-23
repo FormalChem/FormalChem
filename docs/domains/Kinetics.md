@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Kinetics:begin -->
-16 proved entries; 395 kernel-verified theorems in the `Kinetics` namespace.
+15 proved entries; 375 kernel-verified theorems in the `Kinetics` namespace.
 <!-- generated:domain-summary:Kinetics:end -->
 
 <!-- generated:domain-table:Kinetics:begin -->
@@ -19,7 +19,6 @@
 | `M5-W23-KineticIsotopeEffect` | `FormalChem/Kinetics/KineticIsotopeEffect.lean` | 19 | 0 | Bigeleisen kinetic isotope effect theory from transition-state partition functions |
 | `M5-W23-ActivationVolume` | `FormalChem/Kinetics/ActivationVolume.lean` | 12 | 0 | Activation volume and the pressure dependence of rate constants |
 | `M5-W24-KramersEscape` | `FormalChem/Kinetics/KramersEscape.lean` | 27 | 0 | Kramers escape rate and the friction turnover |
-| `M5-W29-RRKMRate` | `FormalChem/Kinetics/RRKMRate.lean` | 20 | 0 | RRKM microcanonical rate and its thermal average |
 | `M5-W29-ChainBranching` | `FormalChem/Kinetics/ChainBranching.lean` | 27 | 0 | Chain branching, degenerate branching and explosion limits |
 | `M5-W32-MeanFieldLimit` | `FormalChem/Kinetics/MeanFieldLimit.lean` | 38 | 0 | Mean-field limit and the law of large numbers for mass-action kinetics |
 | `M5-W35-Autocatalysis` | `FormalChem/Kinetics/Autocatalysis.lean` | 38 | 0 | Autocatalysis, bistability and ignition-extinction hysteresis |

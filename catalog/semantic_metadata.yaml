@@ -2274,7 +2274,7 @@ entries:
       as counterexample.
     caveats: []
   M5-W25-DLVOColloids:
-    record_id: SA-M5-W25-DLVOColloids-v5
+    record_id: SA-M5-W25-DLVOColloids-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.DLVOColloids.exists_primary_barrier_secondary_min
     rationale: The Derjaguin pair potential, a dispersion attraction plus a screened-Coulomb repulsion
@@ -2544,7 +2544,7 @@ entries:
       distributions and to induce an aggregate generator.
     caveats: []
   M5-W28-MarkHouwink:
-    record_id: SA-M5-W28-MarkHouwink-v2
+    record_id: SA-M5-W28-MarkHouwink-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.MarkHouwink.gaussian_theta_viscosity
     rationale: The Flory-Fox relation converts a supplied coil-size law into an intrinsic-viscosity power
@@ -2735,7 +2735,7 @@ entries:
     - When wall capacitance is specialized to Gouy–Chapman, only the diffuse-layer differential capacitance
       of a symmetric binary electrolyte is included, omitting the Stern layer and finite ion-size effects.
   M5-W31-ExcitonCoupling:
-    record_id: SA-M5-W31-ExcitonCoupling-v2
+    record_id: SA-M5-W31-ExcitonCoupling-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting
     rationale: Diagonalising the one-excitation dimer Hamiltonian gives the symmetric and antisymmetric
@@ -2743,7 +2743,7 @@ entries:
       zero.
     caveats: []
   M5-W31-FermiGoldenRule:
-    record_id: SA-M5-W31-FermiGoldenRule-v2
+    record_id: SA-M5-W31-FermiGoldenRule-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_limit
     rationale: The weak-coupling limit of the exact Rabi population provides the finite-time kernel, and
@@ -3101,7 +3101,7 @@ entries:
       and ignition and extinction jumps at strictly positive feeds.
     caveats: []
   M5-W35-JahnTeller:
-    record_id: SA-M5-W35-JahnTeller-v4
+    record_id: SA-M5-W35-JahnTeller-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
     rationale: Character theory of the symmetric square of an orbitally degenerate representation and
@@ -3191,7 +3191,7 @@ entries:
     - Centroid rooting chooses among one or two centroids, and the graph representation serves only as
       specification.
   M5-W36-TwoPhotonAbsorption:
-    record_id: SA-M5-W36-TwoPhotonAbsorption-v2
+    record_id: SA-M5-W36-TwoPhotonAbsorption-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.quadratic_scaling
     rationale: Time-ordered second-order perturbation theory over a finite intermediate manifold gives

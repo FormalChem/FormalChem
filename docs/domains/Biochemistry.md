@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Biochemistry:begin -->
-18 proved entries; 278 kernel-verified theorems in the `Biochemistry` namespace.
+17 proved entries; 264 kernel-verified theorems in the `Biochemistry` namespace.
 <!-- generated:domain-summary:Biochemistry:end -->
 
 <!-- generated:domain-table:Biochemistry:begin -->
@@ -25,7 +25,6 @@
 | `M4-W15-ZeroOrderUltrasensitivity` | `FormalChem/Biochemistry/ZeroOrderUltrasensitivity.lean` | 14 | 0 | Zero-order ultrasensitivity in covalent modification cycles |
 | `M4-W15-KineticProofreading` | `FormalChem/Biochemistry/KineticProofreading.lean` | 14 | 0 | Kinetic proofreading and the energetic cost of fidelity |
 | `M4-W16-BisubstrateKinetics` | `FormalChem/Biochemistry/BisubstrateKinetics.lean` | 14 | 0 | Bisubstrate kinetics and mechanism discrimination |
-| `M4-W16-PathwayThermodynamicFeasibility` | `FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean` | 14 | 0 | Thermodynamic feasibility of steady-state pathway fluxes |
 | `M5-W28-EnzymeInhibitionKinetics` | `FormalChem/Biochemistry/EnzymeInhibitionKinetics.lean` | 21 | 0 | Uncompetitive, mixed enzyme inhibition and Dixon-plot diagnostics |
 <!-- generated:domain-table:Biochemistry:end -->
 

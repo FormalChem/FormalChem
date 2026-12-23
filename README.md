@@ -62,41 +62,49 @@ If you want to contribute, read **[`start.md`](start.md)** — a zero-credential
 
 ---
 
-## What is in this release (`v0.23.0` upstream core pin)
+## What is in this release (`v0.24.0` upstream core pin)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-This repository **depends on [`FormalChem/chemlib@v0.23.0`](https://github.com/FormalChem/chemlib/tree/v0.23.0)**
-(commit `be7e56eb`) — **266** strictly audited modules under `Chemlib/` across **21** domains
-(including 21 domain `All.lean` barrels) plus the root facade `Chemlib.lean`, **233** active
-proved catalog entries, **4,599** kernel-verified theorems (plus 12 shared declarations in
-`Chemlib.Foundations.Premises`, **4,611** audited declarations in total), and a dual-blind
-semantic audit ledger recording **171** `verified_faithful`, **62** `verified_with_caveats`, **0**
-`needs_revision` and **0** `stale` — and houses, on top of it:
+This repository **depends on [`FormalChem/chemlib@v0.24.0`](https://github.com/FormalChem/chemlib/tree/v0.24.0)**
+(commit `653eb4e8`) — **296** strictly audited modules under `Chemlib/` across **21** domains
+(275 non-barrel modules plus 21 domain `All.lean` barrels) plus the root facade `Chemlib.lean`,
+**263** active proved catalog entries (**5** retired), **5,300** kernel-verified theorems (plus 12
+shared declarations in `Chemlib.Foundations.Premises`, **5,312** audited declarations in total),
+and a dual-blind semantic audit ledger recording **195** `verified_faithful`, **68**
+`verified_with_caveats`, **0** `needs_revision` and **0** `stale` — and houses, on top of it:
 
-- **331 core library modules** (`FormalChem.*`) across **20 active domains**: 331 proved catalog
+- **301 core library modules** (`FormalChem.*`) across **20 active domains**: 301 proved catalog
   entries, one registered `core_library` entry per module, so every module is covered by the
-  kernel and witness audits; 31 modules (521 registered theorems) were promoted upstream in the
-  `v0.21.0` release and retired locally.
+  kernel and witness audits; 61 modules (1,140 registered theorems) were promoted upstream and
+  retired locally, 31 in the `v0.21.0` release (521 theorems) and 30 in the `v0.24.0` release
+  (619 theorems).
 
-That is **331 proved `core_library` entries across 7,006 kernel-verified theorems** registered in
+That is **301 proved `core_library` entries across 6,387 kernel-verified theorems** registered in
 this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
-axiom profile. Combined with `chemlib@v0.23.0` (233 proved entries / 4,599 theorems), the audited
-core stack holds **564 proved entries across 11,605 kernel-verified theorems** (**11,617** audited
+axiom profile. Combined with `chemlib@v0.24.0` (263 proved entries / 5,300 theorems), the audited
+core stack holds **564 proved entries across 11,687 kernel-verified theorems** (**11,699** audited
 declarations including the 12 `Chemlib.Foundations.Premises` declarations). Independent dual-blind
-semantic audits cover all **564 / 564** entries: **290** `verified_faithful` (171 + 119), **274**
-`verified_with_caveats` (62 + 212), **0** `needs_revision`, and **0** `stale`.
+semantic audits cover all **564 / 564** entries: **284** `verified_faithful` (195 + 89), **280**
+`verified_with_caveats` (68 + 212), **0** `needs_revision`, and **0** `stale`.
 
-`chemlib@v0.23.0` completes the core architecture decomposition: the six monolithic modules are
-split behind thin facades with exact fully qualified name preservation, the four core chemistry
-typeclasses move into pure `*Interface` modules adopted across 55 modules (86 generic theorems),
-`Chemlib.Foundations.Premises` gains seven positive-state structures adopted in 110 modules, and
-twelve domains add `Quantity`-typed dimensional modules (27 domain `Quantity` modules across 12
-domains); positivity guards are tightened across 11 modules, `Chemlib.Meta.FunProp` is split into
-continuity and differentiability modules behind a facade, and the library now has 266 Lean 4
-modules across 21 domains, 233 active proved catalog entries (4,599 theorems), 116 premise
-structures, and 4,611 audited declarations. The v0.20.0 travel-light historical archive reset
+`chemlib@v0.24.0` promotes 30 verified modules into the core (each with an independent dual-blind
+`verified_faithful` review), deepens five existing modules (`MassAction`, `Chromatography`,
+`MetalDispersion`, and `HammettEquation` move to `L2_reduced_derivation`; `PointGroupOperations`
+moves to `L0_mathematical_foundation`), spreads the `EquationOfState` interface across ten further
+modules, and adopts the shared `Premises` structures in twelve more modules; six `EquationOfState`
+carriers record physical-regime caveats from the reviews. The library now has 296 Lean 4 modules
+under `Chemlib/` (275 non-barrel modules plus 21 `All.lean` barrels), 263 active proved catalog
+entries (5,300 theorems), 125 premise structures, and 5,312 audited declarations in total; the
+derivation-depth breakdown is 55 `L0`, 20 `L1`, 63 `L2`, and 125 `L3`. The `v0.23.0` architecture
+completion remains in place — the six monolithic modules split behind thin facades with exact fully
+qualified name preservation, the four core chemistry typeclasses in pure `*Interface` modules
+adopted across 55 modules (86 generic theorems), `Chemlib.Foundations.Premises` extended with
+seven positive-state structures adopted in 110 signature-level modules, twelve domains with
+`Quantity`-typed dimensional modules (27 domain `Quantity` modules across 12 domains), positivity
+guards tightened across 11 modules, and `Chemlib.Meta.FunProp` split into continuity and
+differentiability modules behind a facade. The v0.20.0 travel-light historical archive reset
 remains in place — the pre-v0.20 naming maps, legacy replay ledger and replay workflow are
 archived at commit `52b80830`, while the compacted baseline `SA-BASELINE-COMPACT-v1` keeps
 routine validation standalone — together with a unified root facade (`import Chemlib` re-exports
@@ -108,28 +116,29 @@ chemistry typeclasses (`AdsorptionIsotherm`, `ActivatedRateLaw`, `EquationOfStat
 `VanDerWaals`), ten compiled tutorials under `Examples/`, and a bilingual API map
 (`docs/API_MAP.md`).
 
-This repository adopts that pin: 16 local modules adapt to the tightened upstream positivity
-guards and API signatures (with statement-guard changes in `AquaticAndPourbaix` and
-`DimensionalChains`), and the 19 affected active entries are re-audited post-migration. Following PR #159, the
-active audit ledger [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) carries the 362 baseline
-records under `SA-BASELINE-COMPACT-v1` anchored at commit `588c7f89` plus post-baseline
-re-audits, promotions, and dependency-migration blocks; the full `v0.5.0`–`v0.19.0` history — 174
-non-catalog pre-split/transferred legacy records (plus the transferred `SA-INFRA-Premises` record),
-629 superseded versions, and 15 historical migration blocks — is permanently archived at that
-commit and inspectable with `git show 588c7f89:docs/SEMANTIC_AUDIT.md`. Earlier changes on this
-line remain as background: the BET saturation-boundary counterexample
+This repository adopts that pin: 30 promoted modules (619 registered theorems) are retired locally,
+five remaining active modules redirect their imports to upstream promoted modules (`DLVOColloids`,
+`MarkHouwink`, `JahnTeller`, `ExcitonCoupling`, `FermiGoldenRule`), and the six affected active
+entries (including `TwoPhotonAbsorption` through its `FermiGoldenRule` dependency) are re-audited
+post-migration. Following PR #159, the active audit ledger
+[`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) carries the 362 baseline records under
+`SA-BASELINE-COMPACT-v1` anchored at commit `588c7f89` plus post-baseline re-audits, promotions,
+and dependency-migration blocks; the full `v0.5.0`–`v0.19.0` history — 174 non-catalog
+pre-split/transferred legacy records (plus the transferred `SA-INFRA-Premises` record), 629
+superseded versions, and 15 historical migration blocks — is permanently archived at that commit
+and inspectable with `git show 588c7f89:docs/SEMANTIC_AUDIT.md`. Earlier changes on this line
+remain as background: the BET saturation-boundary counterexample
 (`SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_saturation_counterexample`, PR #155, closing
-`TASK-15` / `#116`), replaced in PR #161 by the physical-window two-layer truncation
-counterexample (`SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_twoLayer_counterexample`),
-batched git blob reads and table-driven replay in
-[`scripts/audit.py`](scripts/audit.py) (PR #156), and the retirement of unconsumed
-`ModelAssumptions` boilerplate shells (PR #157).
-The premise ledger covers **101 structures declared in 84 of the 331 modules** (707 fields:
-641 local explicit plus 66 inherited from the shared premise base), all **101/101** with same-file
-public zero-binder witnesses and **0** unconsumed boilerplate shells; **50 / 84 (59.5%)** of those
+`TASK-15` / `#116`), replaced in PR #161 by the physical-window two-layer truncation counterexample
+(`SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_twoLayer_counterexample`), batched git blob
+reads and table-driven replay in [`scripts/audit.py`](scripts/audit.py) (PR #156), and the
+retirement of unconsumed `ModelAssumptions` boilerplate shells (PR #157).
+The premise ledger covers **92 structures declared in 75 of the 301 modules** (640 fields:
+590 local explicit plus 50 inherited from the shared premise base), all **92/92** with same-file
+public zero-binder witnesses and **0** unconsumed boilerplate shells; **44 / 75 (58.7%)** of those
 modules carry a structured `## ModelAssumptions` docstring section.
 
-Upstream full-module promotions now total fifty-six modules (1,024 registered theorems):
+Upstream full-module promotions now total eighty-six modules (1,643 registered theorems):
 `M5-W19-GaussianChainSpring` (18 theorems, `chemlib@v0.9.0`), `M2-KineticsBridge`,
 `M2-ThermoBridge`, and `M5-W38-UnitsBridge` (25 theorems, `chemlib@v0.11.0`), `M5-W20-LaSalle`,
 `M5-W19-HeatCapacityRelations`, and `M4-W9-VanDerWaals` (57 theorems, `chemlib@v0.12.0`),
@@ -140,7 +149,8 @@ Upstream full-module promotions now total fifty-six modules (1,024 registered th
 `chemlib@v0.14.0`), `M5-W20-SignalFlowGraphs`, `M5-W26-MeanFieldMagnetization`,
 `M5-W26-RouseDynamics`, `M4-W5-DarcyFlow`, and `M5-W20-ContaminantTransport` (142 theorems,
 `chemlib@v0.15.0`), `M4-W4-AutomorphismActions` and `M5-W19-PointGroupOperations` (42
-theorems, `chemlib@v0.16.0`), plus 31 modules promoted in the `v0.21.0` release (521 theorems).
+theorems, `chemlib@v0.16.0`), plus 31 modules promoted in the `v0.21.0` release (521 theorems) and
+30 modules promoted in the `v0.24.0` release (619 theorems).
 
 The accompanying papers, frontier open conjectures and comparator challenges — **21 self-contained
 studies** (**444** compiled paper pages, each study with a Chinese deep-dive guide), **1,503** root
@@ -149,7 +159,7 @@ Lean 4 files in bundled study workspaces and evidence, 71 vendored `GACPersisten
 root Lake modules in total), and 19 statement files byte-locked in `registry/statement_hashes.json`
 — live in the companion repository
 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), which
-depends directly on `FormalChem/chemlib@v0.23.0` and `mathlib@v4.36.0`, carries its own registry
+depends directly on `FormalChem/chemlib@v0.24.0` and `mathlib@v4.36.0`, carries its own registry
 (`registry/formalization.yaml`, `studies.json`, `workspaces.json`, `statement_hashes.json`) and
 checking script (`scripts/check_statement_hashes.py`), and is integrated into the portal at
 [`https://formalchem.github.io/`](https://formalchem.github.io/). This core library's CI
@@ -162,7 +172,7 @@ Honest transparency is a design rule, not a slogan: the dual-blind semantic audi
 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) preserves **both passing reviews and
 unresolved `needs_revision` findings in public**, with caveats kept rather than hidden.
 
-Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`, `chemlib` pinned at tag `v0.23.0`.
+Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`, `chemlib` pinned at tag `v0.24.0`.
 All dependency revisions are locked in [`lake-manifest.json`](lake-manifest.json).
 
 ---
@@ -176,12 +186,12 @@ public repository, with explicit coordination and an adversarial, provenance-che
   lease-checked pushes, kernel verification, the machine-readable PR target marker
   (`<!--formalchem-target:v1 ...-->`), scoreboard provenance, and protected paths; `[COOP]`
   conventions cover GitHub Issue task claiming and duplicate-work avoidance.
-- **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)** — **12 open 1–2 day tasks** (`TASK-04`–`TASK-10`,
-  `TASK-12`, `TASK-13`, `TASK-21`–`TASK-23`) remaining from the original 35-task board after 23 tasks were
+- **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)** — **11 open 1–2 day tasks** (`TASK-04`–`TASK-06`,
+  `TASK-08`–`TASK-10`, `TASK-12`, `TASK-13`, `TASK-21`–`TASK-23`) remaining from the original 35-task board after 24 tasks were
   completed and closed, each with an `issue_number`, target files, an acceptance command, and a suggested PR
   body; the original board's `TASK-15` (issue `#116`, the BET saturation-boundary counterexample) was
-  completed and closed in PR #155. Each open task is published as a GitHub Issue (**`#105`–`#111`**,
-  **`#113`–`#114`**, and **`#122`–`#124`**) in this repository. They mirror the three active roadmap topics under `roadmap/`, each with a
+  completed and closed in PR #155. Each open task is published as a GitHub Issue (**`#105`–`#107`**,
+  **`#109`–`#111`**, **`#113`–`#114`**, and **`#122`–`#124`**) in this repository. They mirror the three active roadmap topics under `roadmap/`, each with a
   non-compiled `Suggested.lean` signature sketch and a `metadata.toml`:
   `QuantumChemistry/KohnShamSelfConsistency`,
   `ChemicalReactionNetworks/PersistenceAndGlobalAttractor`, and
@@ -228,7 +238,7 @@ public repository, with explicit coordination and an adversarial, provenance-che
 |---|---|---|---|---|
 | **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent core chemistry formalization library; houses `tools/worker/` | Accompanying papers, frontier conjectures, comparator challenges | Independent continuum PDE sister repository |
 | **Namespace** | `Chemlib.*` | `FormalChem.*` | `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*` | `FormalChemPDE.*` |
-| **Dependencies** | `mathlib` only; no downward external dependency | `chemlib` (pinned) + `mathlib` | `chemlib@v0.23.0` + `mathlib@v4.36.0` | `mathlib` + `TauCeti`; does not depend on `chemlib` or `FormalChem` |
+| **Dependencies** | `mathlib` only; no downward external dependency | `chemlib` (pinned) + `mathlib` | `chemlib@v0.24.0` + `mathlib@v4.36.0` | `mathlib` + `TauCeti`; does not depend on `chemlib` or `FormalChem` |
 | **Admission bar** | Seven hard promotion criteria + dual-blind audit + human maintainer review | CI + adversarial rubric review; fast parallel contribution | Dual-blind statement/proof review; frontier results | Its own repository audit gates |
 | **Merge cadence** | Slow, deliberate, human-gated | High-throughput, open to everyone | Research-paced | Independent track |
 | **License** | Apache-2.0 | Apache-2.0 | Apache-2.0 | Apache-2.0 |
@@ -240,7 +250,7 @@ reverse dependency from the core into this library is topologically impossible. 
 incubated here and promoted upstream into `chemlib` only after they meet every criterion in
 [`GOVERNANCE.md`](GOVERNANCE.md). The accompanying papers, frontier conjectures and comparator
 challenges live in the companion repository `FormalChem-Research`, which depends directly on
-`FormalChem/chemlib@v0.23.0` and `mathlib@v4.36.0`; this leaves this core library a pure,
+`FormalChem/chemlib@v0.24.0` and `mathlib@v4.36.0`; this leaves this core library a pure,
 self-contained chemistry theorem base.
 
 ---
@@ -255,13 +265,13 @@ Add whichever you import. Until Reservoir indexes the packages, pin them by Git 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
 | **Lake package name** | `chemlib` | `formalchem` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.23.0"` (published) | `rev = "main"` (or pinned commit) |
+| **Pinned revision** | `rev = "v0.24.0"` (published) | `rev = "main"` (or pinned commit) |
 
 ```toml
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.23.0"
+rev = "v0.24.0"
 
 # Only if you consume incubation modules that still live in this platform repository
 # (available on rev = "main" once the v0.5 split merges to main; pin rev = "v0.5.0" once tagged):
@@ -302,7 +312,7 @@ Historical Archive section of [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the 331 core library modules; resolves chemlib@v0.23.0
+lake build FormalChem              # build the 301 core library modules; resolves chemlib@v0.24.0
 bash scripts/build_all.sh          # build the core library (single target)
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check
@@ -325,7 +335,7 @@ contributor workflow — from picking a target to promoting upstream — is in [
 - [`review/README.md`](review/README.md) — the two-stage short-circuit adversarial review system; [`review/rubrics/_common.md`](review/rubrics/_common.md) defines the shared untrusted-evidence protocol and single-JSON verdict format.
 - [`docs/AI-POLICY.md`](docs/AI-POLICY.md) — the integrity rules for AI-assisted formalization.
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) — concrete, ready-to-claim tasks across six tracks.
-- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) — 12 open 1–2 day tasks (`TASK-04`–`TASK-10`, `TASK-12`, `TASK-13`, `TASK-21`–`TASK-23`; 23 of the original 35 closed; `issue_number`, target files, acceptance command).
+- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) — 11 open 1–2 day tasks (`TASK-04`–`TASK-06`, `TASK-08`–`TASK-10`, `TASK-12`, `TASK-13`, `TASK-21`–`TASK-23`; 24 of the original 35 closed; `issue_number`, target files, acceptance command).
 - [`roadmap/README.md`](roadmap/README.md) — maintainer-curated research topics (3 active topics with `Suggested.lean` + `metadata.toml`).
 
 ### Reference indices
@@ -339,7 +349,7 @@ contributor workflow — from picking a target to promoting upstream — is in [
 ## Ecosystem
 
 - [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) — the strictly audited core library this library builds on.
-- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) — the companion repository of accompanying papers, frontier conjectures and comparator challenges (21 self-contained studies); it depends on `FormalChem/chemlib@v0.23.0` and `mathlib@v4.36.0`.
+- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) — the companion repository of accompanying papers, frontier conjectures and comparator challenges (21 self-contained studies); it depends on `FormalChem/chemlib@v0.24.0` and `mathlib@v4.36.0`.
 - [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) — the independent continuum PDE sister repository built on `TauCeti`, not on this library.
 - [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) — downstream mechanism enumeration, mutation, and numerical tooling that consumes `chemlib`.
 - [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) — an experimental prototype.
