@@ -3,15 +3,15 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:NuclearAndRadiochemistry:begin -->
-14 proved entries; 226 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
+14 proved entries; 234 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
 <!-- generated:domain-summary:NuclearAndRadiochemistry:end -->
 
 <!-- generated:domain-table:NuclearAndRadiochemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M4-W7-PositronAnnihilationPairProduction` | `FormalChem/NuclearAndRadiochemistry/PositronAnnihilationPairProduction.lean` | 15 | 0 | Positron annihilation and pair production thresholds |
-| `M4-W7-RadiationDoseShielding` | `FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean` | 15 | 0 | Radiation dose quantities and shielding estimators |
-| `M4-W7-RadiochemicalYield` | `FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean` | 15 | 0 | Radiochemical yield, carrier and specific activity |
+| `M4-W7-RadiationDoseShielding` | `FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean` | 19 | 0 | Radiation dose quantities and shielding estimators |
+| `M4-W7-RadiochemicalYield` | `FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean` | 19 | 0 | Radiochemical yield, carrier and specific activity |
 | `M4-W13-BetaDecayEnergetics` | `FormalChem/NuclearAndRadiochemistry/BetaDecayEnergetics.lean` | 15 | 0 | Beta-decay energetics and the competition with electron capture |
 | `M4-W13-NuclearFissionEnergetics` | `FormalChem/NuclearAndRadiochemistry/NuclearFissionEnergetics.lean` | 15 | 0 | Fission energetics and the fissility parameter |
 | `M4-W13-RadioactiveCountingStatistics` | `FormalChem/NuclearAndRadiochemistry/RadioactiveCountingStatistics.lean` | 15 | 0 | Counting statistics and dead-time models in radioactivity measurement |

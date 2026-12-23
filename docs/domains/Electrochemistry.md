@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Electrochemistry:begin -->
-12 proved entries; 278 kernel-verified theorems in the `Electrochemistry` namespace.
+11 proved entries; 255 kernel-verified theorems in the `Electrochemistry` namespace.
 <!-- generated:domain-summary:Electrochemistry:end -->
 
 <!-- generated:domain-table:Electrochemistry:begin -->
@@ -19,7 +19,6 @@
 | `M5-W24-WarburgImpedance` | `FormalChem/Electrochemistry/WarburgImpedance.lean` | 21 | 0 | Warburg impedance of semi-infinite diffusion |
 | `M5-W30-PorousElectrodeImpedance` | `FormalChem/Electrochemistry/PorousElectrodeImpedance.lean` | 29 | 0 | de Levie transmission-line impedance of porous electrodes |
 | `M5-W33-CottrellResponse` | `FormalChem/Electrochemistry/CottrellResponse.lean` | 23 | 0 | Cottrell current for a potential step |
-| `M5-W33-RotatingDisk` | `FormalChem/Electrochemistry/RotatingDisk.lean` | 23 | 0 | Rotating disk electrode and the Levich equation |
 | `M5-W37-SandEquation` | `FormalChem/Electrochemistry/SandEquation.lean` | 22 | 0 | Sand equation for chronopotentiometry |
 <!-- generated:domain-table:Electrochemistry:end -->
 

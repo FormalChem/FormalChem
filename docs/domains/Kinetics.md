@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Kinetics:begin -->
-15 proved entries; 375 kernel-verified theorems in the `Kinetics` namespace.
+14 proved entries; 363 kernel-verified theorems in the `Kinetics` namespace.
 <!-- generated:domain-summary:Kinetics:end -->
 
 <!-- generated:domain-table:Kinetics:begin -->
@@ -17,7 +17,6 @@
 | `M5-W22-SecondOrderRateLaws` | `FormalChem/Kinetics/SecondOrderRateLaws.lean` | 23 | 0 | Second-order rate laws and inverse-concentration linearity |
 | `M5-W23-SurfaceCatalysis` | `FormalChem/Kinetics/SurfaceCatalysis.lean` | 17 | 0 | Campbell degree of rate control and microkinetic sensitivity summation |
 | `M5-W23-KineticIsotopeEffect` | `FormalChem/Kinetics/KineticIsotopeEffect.lean` | 19 | 0 | Bigeleisen kinetic isotope effect theory from transition-state partition functions |
-| `M5-W23-ActivationVolume` | `FormalChem/Kinetics/ActivationVolume.lean` | 12 | 0 | Activation volume and the pressure dependence of rate constants |
 | `M5-W24-KramersEscape` | `FormalChem/Kinetics/KramersEscape.lean` | 27 | 0 | Kramers escape rate and the friction turnover |
 | `M5-W29-ChainBranching` | `FormalChem/Kinetics/ChainBranching.lean` | 27 | 0 | Chain branching, degenerate branching and explosion limits |
 | `M5-W32-MeanFieldLimit` | `FormalChem/Kinetics/MeanFieldLimit.lean` | 38 | 0 | Mean-field limit and the law of large numbers for mass-action kinetics |

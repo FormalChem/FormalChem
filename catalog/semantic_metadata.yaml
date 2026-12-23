@@ -284,16 +284,13 @@ entries:
       current, alongside Faraday-law consistency and background/efficiency bias bounds.
     caveats: []
   M4-W11-EnzymeTemperatureOptimum:
-    record_id: SA-M4-W11-EnzymeTemperatureOptimum-v3
+    record_id: SA-M4-W11-EnzymeTemperatureOptimum-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_balance
     rationale: Catalysis and irreversible first-order loss each follow one Arrhenius rate, the loss law
       is solved as a differential equation for the surviving fraction, and the activity derivative yields
       the exact existence criterion, the unique optimum and its shift with time and rate constants.
-    caveats:
-    - Physical positivity hypotheses (activation parameters, gas constant, time, and temperature) are
-      carried directly in each theorem signature rather than in a shared parameter record; derivative
-      theorems require only the subset needed for the stated identity.
+    caveats: []
   M4-W11-ErgunPackedBed:
     record_id: SA-M4-W11-ErgunPackedBed-v4
     derivation_depth: L2_reduced_derivation
@@ -332,7 +329,7 @@ entries:
       variance budget are derived.
     caveats: []
   M4-W11-PhotosyntheticQuantumRequirement:
-    record_id: SA-M4-W11-PhotosyntheticQuantumRequirement-v2
+    record_id: SA-M4-W11-PhotosyntheticQuantumRequirement-v3
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.oxygenPhotonMinimum
     rationale: Water-oxidation stoichiometry, the four-electron carbon balance and a per-photosystem photon
@@ -660,7 +657,7 @@ entries:
     - Decay calculation is a finite serial isobaric chain without feedback branches; prompt-neutron convention
       must match the event mass balance.
   M4-W14-GrunwaldWinsteinSolventScale:
-    record_id: SA-M4-W14-GrunwaldWinsteinSolventScale-v2
+    record_id: SA-M4-W14-GrunwaldWinsteinSolventScale-v3
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.grunwaldWinstein_relation
     rationale: The reactant and transition-state free energies are postulated to respond linearly to an
@@ -797,15 +794,13 @@ entries:
       isotope mass defects and multi-element bin structure are outside scope, and the exponential light-peak
       bound assumes a nonnegative background envelope.
   M4-W15-KineticProofreading:
-    record_id: SA-M4-W15-KineticProofreading-v3
+    record_id: SA-M4-W15-KineticProofreading-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.KineticProofreading.sharp_floor_limit
     rationale: In the reduced Hopfield–Ninio cascade the stationary exit currents, the wrong-to-right
       odds, the strict floors of the odds at finite commitment rate and its sharp limit as that rate vanishes
       are derived from the trial balance.
-    caveats:
-    - Models a multi-step irreversible proofreading cascade parameterized by the abstract discrimination
-      factor f and forward/off rates; positivity and rate hypotheses are carried directly on each theorem.
+    caveats: []
   M4-W15-MembranePotentialGHK:
     record_id: SA-M4-W15-MembranePotentialGHK-v3
     derivation_depth: L3_first_principles
@@ -842,7 +837,7 @@ entries:
     - Titration monotonicity presupposes the constant-volume charge-balance model rather than a calibrated
       activity scale.
   M4-W16-BETIsotherm:
-    record_id: SA-M4-W16-BETIsotherm-v5
+    record_id: SA-M4-W16-BETIsotherm-v6
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
     rationale: Layer-by-layer detailed balance with a first-layer constant and a common later ratio gives
@@ -1261,7 +1256,7 @@ entries:
     - The dimensional bridge verifies coherent SI base dimensions for M*Q/(z*F) = mass and adds no unit
       conversions or positivity beyond ModelAssumptions.
   M4-W6-MolecularMechanicsForceField:
-    record_id: SA-M4-W6-MolecularMechanicsForceField-v4
+    record_id: SA-M4-W6-MolecularMechanicsForceField-v5
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.ComputationalChemistry.MolecularMechanicsForceField.harmonic_equilibrium_global_min
     rationale: The fixed-topology force field supplies stretch, bend, torsion and nonbonded profiles as
@@ -1330,24 +1325,27 @@ entries:
     - The 511 keV rest energy is rounded, and pair thresholds are purely kinematic (independent of cross
       section) for a target initially at rest.
   M4-W7-RadiationDoseShielding:
-    record_id: SA-M4-W7-RadiationDoseShielding-v3
+    record_id: SA-M4-W7-RadiationDoseShielding-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.transmission_of_removal
     rationale: Dose quantities are defined by weighted absorbed energy, while fluence, decay and shielding
       follow from a steady isotropic point source, exponential removal and an empirical buildup factor.
     caveats:
-    - Absorbed, equivalent, and effective dose, inverse-square fluence, exponential transmission, buildup,
-      and time-distance-shielding equalities and bounds carry explicit nonnegativity and positivity hypotheses
-      on each individual theorem.
+    - 'ModelAssumptions bundles the steady point source, sphere balance, homogeneous removal, scattering and
+      exposure-rate chain with a public witness; only the absorbed, equivalent and effective dose
+      radiation-weighting and tissue-weighting layer (effectiveDose_bounds) remains parametrized by
+      standalone hypotheses outside ModelAssumptions.'
   M4-W7-RadiochemicalYield:
-    record_id: SA-M4-W7-RadiochemicalYield-v2
+    record_id: SA-M4-W7-RadiochemicalYield-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.decayCorrectedYield_eq
     rationale: Decay-corrected radiochemical yields and specific activities are derived from single-parent
       exponential decay together with carrier mass balance and isotope-dilution bookkeeping.
     caveats:
-    - Decay correction, mass-activity conversion, carrier-free bounds, and isotope dilution require positive
-      activity/mass parameters, recovery in (0, 1], and nonnegative elapsed time supplied per theorem.
+    - 'ModelAssumptions bundles the decay-corrected yield, carrier-recovery bounds (recovery in [0, 1]) and
+      activity decay with a public witness; isotope-dilution, aliquot-fraction and half-life/true-activity
+      theorems remain parametrized by standalone hypotheses outside ModelAssumptions, and ModelAssumptions
+      allows recovery = 0 rather than requiring strictly positive recovery.'
   M4-W7-RedoxIndicatorTransition:
     record_id: SA-M4-W7-RedoxIndicatorTransition-v3
     derivation_depth: L3_first_principles
@@ -1386,7 +1384,7 @@ entries:
     - Lean's totalized division gives equilibriumConstant = 1 at R = 0 or T = 0; physical reading requires
       R, T > 0 and 0 < theta < 1 for isostere results.
   M4-W8-BensonGroupAdditivity:
-    record_id: SA-M4-W8-BensonGroupAdditivity-v3
+    record_id: SA-M4-W8-BensonGroupAdditivity-v4
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_count_formula
     rationale: Tabulated first-shell group increments plus a species offset are postulated as the thermochemical
@@ -1595,7 +1593,7 @@ entries:
     - Stabilisation concerns equality of the induced partitions, reached within the graph order.
     - The triangle-plus-square example shows a stable class can contain two distinct orbits.
   M5-W21-CarnotTheorems:
-    record_id: SA-M5-W21-CarnotTheorems-v1
+    record_id: SA-M5-W21-CarnotTheorems-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Thermodynamics.CarnotTheorems.efficiency_le_carnot
     rationale: The first law identifies cycle work with the net heat, and the Clausius inequality for
@@ -2571,7 +2569,7 @@ entries:
       the contact value, Ornstein-Zernike integral and Carnahan-Starling interpolation follow analytically.
     caveats: []
   M5-W31-MaximumWork:
-    record_id: SA-M5-W31-MaximumWork-v1
+    record_id: SA-M5-W31-MaximumWork-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Thermodynamics.MaximumWork.maximum_useful_work
     rationale: Energy balance with the single-bath Clausius inequality bounds the useful work by the decrease
@@ -2691,7 +2689,7 @@ entries:
     - Center directions are admitted only when normal orbits stay bounded; the conclusion is a local graph,
       not a global manifold.
   M5-W33-BlockSpinRG:
-    record_id: SA-M5-W33-BlockSpinRG-v1
+    record_id: SA-M5-W33-BlockSpinRG-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.BlockSpinRG.xi_blockCoupling
     rationale: Exact block decimation of the one-dimensional Ising chain gives the block coupling flow
@@ -2882,7 +2880,7 @@ entries:
       an absolutely irreducible orbital block (AX4 handled separately); linear-molecule Renner-Teller
       splitting enters quadratically.
   M5-W35-NonequilibriumWork:
-    record_id: SA-M5-W35-NonequilibriumWork-v4
+    record_id: SA-M5-W35-NonequilibriumWork-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.NonequilibriumWork.jarzynski
     rationale: A measure-preserving Liouville map between endpoint phase spaces with momentum reversal
@@ -2928,7 +2926,7 @@ entries:
       orbits.
     - Carr's estimate holds on a small closed ball where the trial graph has small derivative.
   M5-W36-CoupledCluster:
-    record_id: SA-M5-W36-CoupledCluster-v2
+    record_id: SA-M5-W36-CoupledCluster-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.CoupledCluster.exact_bch
     rationale: The nilpotent cluster operator makes the exponential a finite sum, and the Baker-Campbell-Hausdorff
@@ -2940,7 +2938,7 @@ entries:
     - The commutator expansion is finite only because the cluster is nilpotent on the reference.
     - Size extensivity is established for fragment-separable Hamiltonians, not for general truncated models.
   M5-W36-HyperfineStructure:
-    record_id: SA-M5-W36-HyperfineStructure-v2
+    record_id: SA-M5-W36-HyperfineStructure-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_hamiltonian_eigenvalue
     rationale: Coupling the electronic and nuclear angular momenta gives the total F channels, and the
@@ -3023,7 +3021,7 @@ entries:
     - The enclosure needs Arrhenius endpoint bounds on the whole temperature interval, and a rational-parameter
       instance is supplied only as a worked example.
   M5-W38-ExperimentalFalsification:
-    record_id: SA-M5-W38-ExperimentalFalsification-v4
+    record_id: SA-M5-W38-ExperimentalFalsification-v5
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Composition.ExperimentalFalsification.falsification_of_outside_bounds
     rationale: A prediction confined to an endpoint envelope displaced by the observation error forces
@@ -3041,7 +3039,7 @@ entries:
       of observations inside the enlarged envelope is supplied by the generic window API under continuity
       of the response on the interval.
   M5-W38-GraphGroupAdditivity:
-    record_id: SA-M5-W38-GraphGroupAdditivity-v2
+    record_id: SA-M5-W38-GraphGroupAdditivity-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.OrganicAndInorganic.GraphGroupAdditivity.estimate_eq_of_iso
     rationale: Benson group occurrences are read off labelled first coordination shells of a molecular

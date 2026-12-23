@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-19 proved entries; 392 kernel-verified theorems in the `Structure` namespace.
+18 proved entries; 356 kernel-verified theorems in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
@@ -24,7 +24,6 @@
 | `M5-W32-DegreeBoundedTrees` | `FormalChem/Structure/DegreeBoundedTrees.lean` | 15 | 0 | Unlabelled trees with maximum degree four |
 | `M5-W32-ColourRefinement` | `FormalChem/Structure/ColourRefinement.lean` | 15 | 0 | Colour refinement and one-dimensional Weisfeiler-Leman stability |
 | `M5-W34-MatchingPolynomial` | `FormalChem/Structure/MatchingPolynomial.lean` | 20 | 0 | Matching and acyclic polynomials of molecular graphs |
-| `M5-W34-CoulsonFormula` | `FormalChem/Structure/CoulsonFormula.lean` | 36 | 0 | Coulson integral formula for total pi-electron energy |
 | `M5-W35-StereoisomerCounting` | `FormalChem/Structure/StereoisomerCounting.lean` | 29 | 0 | Enumeration of tetrahedral and octahedral stereoisomers |
 | `M5-W36-TreeIsomorphism` | `FormalChem/Structure/TreeIsomorphism.lean` | 30 | 0 | Linear-time tree isomorphism and canonical forms |
 | `M5-W37-HosoyaIndex` | `FormalChem/Structure/HosoyaIndex.lean` | 21 | 0 | Hosoya index and matching counts of paths |

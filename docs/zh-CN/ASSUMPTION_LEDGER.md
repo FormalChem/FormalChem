@@ -3,7 +3,7 @@
 *本页为英文页的中文镜像，条目一一对应；英文页为准。*
 
 
-本页记录 `FormalChem` 中每一个承载前提的结构体：它假设了什么、其所属模块登记了哪些声明、该假设在多大范围内成立、以及被违反时哪些结论失效。覆盖 20 个域、`FormalChem` **301 个模块中 75 个声明了前提结构体的模块里的 92 个结构体**（640 个字段：590 个本地显式字段 + 50 个继承自上游 `Chemlib/Foundations/Premises.lean` 共享前提底座的字段），全部 **92/92（100.0%）** 具备同文件公开零参数可满足性见证，**44/75（58.7%）** 个含前提模块带有结构化的 `## ModelAssumptions` 文档串小节。
+本页记录 `FormalChem` 中每一个承载前提的结构体：它假设了什么、其所属模块登记了哪些声明、该假设在多大范围内成立、以及被违反时哪些结论失效。覆盖 20 个域、`FormalChem` **271 个模块中 74 个声明了前提结构体的模块里的 91 个结构体**（671 个字段：621 个本地显式字段 + 50 个继承自上游 `Chemlib/Foundations/Premises.lean` 共享前提底座的字段），全部 **91/91（100.0%）** 具备同文件公开零参数可满足性见证，**48/74（64.9%）** 个含前提模块带有结构化的 `## ModelAssumptions` 文档串小节。
 
 域目录回答"每个域证了什么"；本页回答"这些结论在什么前提下成立、这些前提有多强"。两页互相链接，不互相复制。
 
@@ -37,11 +37,11 @@
 | 量纲常数 | `Foundations/Units.lean`（既有） | `Dimension`、`Quantity d`、`gasConstant`、`boltzmannConstant`、`faradayConstant`、`planckConstant`，以及它们的取值恒等式与正性定理 | 定义量纲、数值与常数之间的恒等式 |
 | 单位–前提桥接 | `Chemlib/Foundations/Units.lean`（上游，已启用） | `gasConstantOfUnits`、`boltzmannConstantOfUnits`、`faradayConstantOfUnits`、`planckConstantOfUnits`、`thermalStateOf`、`thermalStateOfQuantity` 及 SI 恒等式与量纲定理 | 在不改动既有定理签名的前提下，以 2019 SI 精确值实例化符号前提记录 |
 
-共享底座刻意**不**使用 `Quantity`：把继承字段计入后，640 个字段（590 个本地显式字段 + 50 个共享前提底座继承字段）中有 150 个的类型就是 `ℝ`（125 个本地字段 + 25 个经共享底座继承的字段），改动它们会改变每一条提及该字段的定理陈述。两种记录之间的一致性已由 `Chemlib/Foundations/Units.lean` 与 `FormalChem/Foundations/DimensionalChains.lean` 在代码中机械桥接，并在账目（§4 域表的 `继承` 列、§6 迁移登记表的 `底座` 列）中记录。
+共享底座刻意**不**使用 `Quantity`：把继承字段计入后，671 个字段（621 个本地显式字段 + 50 个共享前提底座继承字段）中有 174 个的类型就是 `ℝ`（149 个本地字段 + 25 个经共享底座继承的字段），改动它们会改变每一条提及该字段的定理陈述。两种记录之间的一致性已由 `Chemlib/Foundations/Units.lean` 与 `FormalChem/Foundations/DimensionalChains.lean` 在代码中机械桥接，并在账目（§4 域表的 `继承` 列、§6 迁移登记表的 `底座` 列）中记录。
 
 ### 1.3 互操作参考：`leanprover-community/physlib`
 
-`physlib` 只作为**互操作参考，不作为构建依赖**。`Chemlib/Foundations/Units.lean` 自足；引入外部库会让 301 个模块耦合到外部发布节奏与实例解析行为上。命名对应关系（量纲名、常数名、正性引理名）记录在适用条件文字中，使未来的对齐只是机械改名，而不是重新推导。
+`physlib` 只作为**互操作参考，不作为构建依赖**。`Chemlib/Foundations/Units.lean` 自足；引入外部库会让 271 个模块耦合到外部发布节奏与实例解析行为上。命名对应关系（量纲名、常数名、正性引理名）记录在适用条件文字中，使未来的对齐只是机械改名，而不是重新推导。
 
 ### 1.4 实验证伪接口
 
@@ -62,7 +62,7 @@
 3. 显式字段是块内最小缩进处、其顶层 `:` 把名称（可带绑定组）与类型分开的行；经 `extends` 继承的字段不计；
 4. 追踪命名空间，使嵌套结构体获得完整限定名。
 
-该协议复现 **75 个模块中的 92 个结构体、640 个字段（590 个本地显式字段 + 50 个共享前提底座继承字段）**，各域合计见 §2。另做两项一致性校验。第一，对 12 个继承共享前提底座的结构体，其本地字段数与继承字段数之和与该结构体记录的字段数逐一相等，全库合计核对为 590 个本地字段 + 50 个继承字段 = 640。第二，20 个 `extends` 声明（12 个继承自 `Chemlib/Foundations/Premises.lean`，8 个继承自本地或上游库内记录）是唯一在子结构体处计数的情形；其余 72 个非继承结构体完全按其自身 `where` 块计数。640 个字段中（含 `Chemlib/Foundations/Premises.lean` 的 50 个继承字段），**157（24.5%）为形如 `0 < x` 的正性字段**（132 个本地字段加上 25 个继承正性字段），4 个为求和归一化字段（`∑ xᵢ = 1` 或其加权形式），29 个为正则性或正定性字段（`Continuous`、`ContDiff`、`Differentiable`、`Measurable`、`Integrable`、`Lipschitz`、凸性、`PosDef`、`IsHermitian`、`Orthonormal`、`LinearIndependent` 等），**150（23.4%）的类型为 `ℝ`**（125 个本地字段 + 25 个共享前提底座继承字段）。上述分类按字段类型的首个谓词计，各分类之间不互斥。
+该协议复现 **74 个模块中的 91 个结构体、671 个字段（621 个本地显式字段 + 50 个共享前提底座继承字段）**，各域合计见 §2。另做两项一致性校验。第一，对 12 个继承共享前提底座的结构体，其本地字段数与继承字段数之和与该结构体记录的字段数逐一相等，全库合计核对为 621 个本地字段 + 50 个继承字段 = 671。第二，20 个 `extends` 声明（12 个继承自 `Chemlib/Foundations/Premises.lean`，8 个继承自本地或上游库内记录）是唯一在子结构体处计数的情形；其余 71 个非继承结构体完全按其自身 `where` 块计数。671 个字段中（含 `Chemlib/Foundations/Premises.lean` 的 50 个继承字段），**172（25.6%）为形如 `0 < x` 的正性字段**（147 个本地字段加上 25 个继承正性字段），4 个为求和归一化字段（`∑ xᵢ = 1` 或其加权形式），26 个为正则性或正定性字段（`Continuous`、`ContDiff`、`Differentiable`、`Measurable`、`Integrable`、`Lipschitz`、凸性、`PosDef`、`IsHermitian`、`Orthonormal`、`LinearIndependent` 等），**174（25.9%）的类型为 `ℝ`**（149 个本地字段 + 25 个共享前提底座继承字段）。上述分类按字段类型的首个谓词计，各分类之间不互斥。
 
 ## 2. 全仓汇总
 
@@ -70,8 +70,8 @@
 <!-- generated:ledger-summary:begin -->
 | 域 | 结构体 | 模块 | 本地字段 | 继承字段 | data | prop | 共享底座迁移 | 有见证的结构体 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `AnalyticalChemistry` | 8 | 8 | 39 | 6 | 3 | 5 | 1 | 8/8 |
-| `Biochemistry` | 2 | 2 | 26 | 2 | 1 | 1 | 1 | 2/2 |
+| `AnalyticalChemistry` | 6 | 6 | 26 | 6 | 2 | 4 | 1 | 6/6 |
+| `Biochemistry` | 4 | 4 | 48 | 2 | 3 | 1 | 1 | 4/4 |
 | `ChemicalEngineering` | 2 | 2 | 24 | 0 | 2 | 0 | 0 | 2/2 |
 | `Composition` | 2 | 2 | 16 | 0 | 1 | 1 | 0 | 2/2 |
 | `ComputationalChemistry` | 9 | 9 | 49 | 0 | 6 | 3 | 0 | 9/9 |
@@ -81,21 +81,21 @@
 | `Foundations` | 1 | 1 | 3 | 0 | 0 | 1 | 0 | 1/1 |
 | `Kinetics` | 2 | 2 | 20 | 0 | 2 | 0 | 0 | 2/2 |
 | `MaterialsAndSolidState` | 2 | 2 | 8 | 0 | 0 | 2 | 0 | 2/2 |
-| `NuclearAndRadiochemistry` | 3 | 3 | 16 | 0 | 1 | 2 | 0 | 3/3 |
+| `NuclearAndRadiochemistry` | 5 | 5 | 52 | 0 | 3 | 2 | 0 | 5/5 |
 | `OrganicAndInorganic` | 5 | 5 | 20 | 0 | 1 | 4 | 0 | 5/5 |
 | `PolymerAndSoftMatter` | 6 | 4 | 40 | 2 | 6 | 0 | 1 | 6/6 |
 | `QuantumChemistry` | 6 | 3 | 48 | 0 | 5 | 1 | 0 | 6/6 |
 | `SpectroscopyAndPhotochemistry` | 9 | 3 | 51 | 2 | 9 | 0 | 1 | 9/9 |
 | `StatisticalMechanics` | 5 | 3 | 49 | 4 | 4 | 1 | 1 | 5/5 |
-| `Structure` | 5 | 4 | 12 | 0 | 2 | 3 | 0 | 5/5 |
+| `Structure` | 4 | 3 | 6 | 0 | 1 | 3 | 0 | 4/4 |
 | `SurfaceAndCatalysis` | 4 | 4 | 31 | 8 | 3 | 1 | 2 | 4/4 |
-| `Thermodynamics` | 3 | 3 | 13 | 0 | 0 | 3 | 0 | 3/3 |
-| **合计** | **92** | **75** | **590** | **50** | **58** | **34** | **12** | **92/92** |
+| `Thermodynamics` | 1 | 1 | 5 | 0 | 0 | 1 | 0 | 1/1 |
+| **合计** | **91** | **74** | **621** | **50** | **60** | **31** | **12** | **91/91** |
 <!-- generated:ledger-summary:end -->
 
-合计：**92 个结构体 / 75 个模块 / 640 个字段（590 个本地显式字段 + 50 个共享前提底座继承字段）**，其中数据型（`Type`）58 个、命题型（`: Prop`）34 个；20 个结构体使用 `extends`，其中 **12 个**继承共享前提底座 `Chemlib/Foundations/Premises.lean`（其余 8 个仅继承本地或上游库内记录）。本地字段共 **590** 个，另有 **50** 个字段经共享前提底座继承；`本地 + 继承 = 640`。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——各自附带无条件的 `*_nonempty` 非空见证，并由 `Chemlib/Foundations/Units.lean` 以 2019 SI 精确值实例化。
+合计：**91 个结构体 / 74 个模块 / 671 个字段（621 个本地显式字段 + 50 个共享前提底座继承字段）**，其中数据型（`Type`）60 个、命题型（`: Prop`）31 个；20 个结构体使用 `extends`，其中 **12 个**继承共享前提底座 `Chemlib/Foundations/Premises.lean`（其余 8 个仅继承本地或上游库内记录）。本地字段共 **621** 个，另有 **50** 个字段经共享前提底座继承；`本地 + 继承 = 671`。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——各自附带无条件的 `*_nonempty` 非空见证，并由 `Chemlib/Foundations/Units.lean` 以 2019 SI 精确值实例化。
 
-“有见证的结构体”统计同文件内零前置参数的公开声明中构造、定义、实例化或断言存在该前提结构体居民的数目：**92 个中全部 92 个（100.0%）**，覆盖全部 **75 个含前提模块（100.0%）**（细目见 §5.2）。该总数由 **75** 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 **17** 个直接零参数见证组成，全库剩余缺证结构体数为 **0**。
+“有见证的结构体”统计同文件内零前置参数的公开声明中构造、定义、实例化或断言存在该前提结构体居民的数目：**91 个中全部 91 个（100.0%）**，覆盖全部 **74 个含前提模块（100.0%）**（细目见 §5.2）。该总数由 **74** 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 **17** 个直接零参数见证组成，全库剩余缺证结构体数为 **0**。
 
 ## 3. 三档分层
 
@@ -108,7 +108,7 @@
 - 数学正则性：`Continuous`、`ContDiff`、`DifferentiableAt`、`Measurable`、`Integrable`、凸性与凹性、`Lipschitz`；
 - 正定、对称与正交归一（`PosDef`、`PosSemidef`、`IsHermitian`、`Orthonormal`、`LinearIndependent`）。
 
-规模：正性字段 157 处（132 个本地字段加上 25 个共享前提底座继承正性字段），求和归一化字段 4 处，正则性或正定性字段 29 处。
+规模：正性字段 172 处（147 个本地字段加上 25 个共享前提底座继承正性字段），求和归一化字段 4 处，正则性或正定性字段 26 处。
 
 ### 3.2 第 2 层：有界区间的近似与本构模型
 
@@ -150,7 +150,7 @@
 - `行`——当前源码中的声明行号。
 - `继承`——父结构体；继承字段在父结构体处计数，此处不重复。
 - `字段`——本地显式字段数，后接前三个模型特有的字段名；若有继承字段，另以括号注明继承数。
-- `见证`——`✓` 表示存在同文件公开零参数可满足性见证（全部 92/92 个结构体均已见证）。
+- `见证`——`✓` 表示存在同文件公开零参数可满足性见证（全部 91/91 个结构体均已见证）。
 - `层级`——§3 的分类；结构体取其前提中的最高层级。
 - `适用条件`——前提成立的条件，包括 `x ∈ (0,1)` 一类的区间条件。
 - `同模块登记声明`——`formalization.yaml` 中该结构体所属模块登记的声明，并给出该模块的声明总数。其中的模型级定理在自己的类型签名中承载该前提——或作为显式的前提结构体参数，或像 `HenryLaw.pressure_eq_henry_mul_activity` 那样把正性与平衡假设逐条列出——因而前提进入其结论类型；同模块的辅助恒等式与基础定义可以不依赖该结构体。
@@ -171,10 +171,8 @@
 | 2 | `FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ModelAssumptions` | `prop` | 51 | — | 5 · `gasConstant_pos`, `temperature_pos`, `faraday_pos` | ✓ | Tier 2 | `R`、`T`、`F` 为正，离子电荷 `z` 非零，且对每个正活度 `x` 满足 Nernst 平衡 `z·F·(E − E0) = R·T·log x` | `FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.nernstPotentialDifference`, `FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.nikolskyEisenman`, `FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.apparentActivity_eq` (+28 more) | 若电极响应非 Nernst 型（斜率偏低），选择性系数只是条件常数而非热力学量；对数要求 `x > 0` | 活度系数取 1 的热力学活度区间；理想 Nernst 区间 |
 | 3 | `FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.ModelAssumptions` | `prop` | 41 | — | 4 · `absorptivity_pos`, `path_pos`, `trans_pos` | ✓ | Tier 2 | 摩尔吸光系数与光程为正，透射率严格介于 0 与 1 之间 | `FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.absorbance_hasDerivAt`, `FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.beer_lambert`, `FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.concentration_hasDerivAt` (+15 more) | 当 `T → 0`，吸光度的相对误差发散；`T ≥ 1` 对应无吸收或增益，超出 Beer–Lambert 区间 | Beer–Lambert 线性区间：吸光度 ≲ 1；T ∈ (0,1)，最佳点约在 T = e⁻¹ |
 | 4 | `FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.ModelAssumptions` | `prop` | 32 | — | 4 · `protic`, `constants_pos`, `acid_pos` | ✓ | Tier 2 | 质子数为正，各级酸常数为正，分析酸浓度为正，且水的自偶电离常数 `Kw` 为正 | `FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.alpha_pos`, `FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.sum_alpha`, `FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.equilibrium_iff` (+13 more) | 若某常数取零，对应去质子化步骤变为完全反应，形态分布多项式丢失一项；忽略 `Kw` 则滴定曲线失去水分支 | 活度系数取 1 的稀水溶液，且各级 pKa 相互分离 |
-| 5 | `FormalChem.AnalyticalChemistry.QualityControlCharts.ModelAssumptions` | `data` | 33 | — | 7 · `target`, `v`, `size_pos` | ✓ | Tier 2 | 子组容量与方差为正，子组读数服从以目标值为均值的正态分布，且各子组相互独立 | `FormalChem.AnalyticalChemistry.QualityControlCharts.subgroupMean_expectation`, `FormalChem.AnalyticalChemistry.QualityControlCharts.subgroupMean_variance`, `FormalChem.AnalyticalChemistry.QualityControlCharts.subgroupMean_gaussian` (+13 more) | 若读数自相关，控制限过紧、虚警频发；非正态则 3σ 解释失效 | 独立同分布正态子组；3σ 窗口即 Shewhart 控制限 |
-| 6 | `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.ModelAssumptions` | `data` | 52 | `ThermalState`, `FaradayConstant` | 1 · `formalPotential` | ✓ | Tier 2 | `R`、`T`、`F` 为正，指示剂电对具有形式电位 | `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_eq_log_ratio`, `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_strictMonoOn`, `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_at_equal_activities` (+19 more) | 若 `T ≤ 0` 或 `F ≤ 0`，Nernst 斜率失去符号；形式电位取零虽允许，但把变色点限定在中性电对 | 活度系数取 1 的可逆单电子 Nernst 电对 |
-| 7 | `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.ModelAssumptions` | `prop` | 36 | — | 6 · `count_pos`, `sigma_pos`, `square_integrable` | ✓ | Tier 2 | 样本数与噪声标准差为正，误差平方可积、均值为零，且两两独立并具有共同方差 | `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.filtered_expectation`, `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.filtered_variance`, `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.normalized_filter_preserves_dc` (+13 more) | 若噪声跨样本相关，平均值的方差下降慢于 `1/n`，√n 增益高估改进幅度 | 平稳独立白噪声；方差降为单样本方差的 n 分之一 |
-| 8 | `FormalChem.AnalyticalChemistry.WeightedCalibrationRegression.ModelAssumptions` | `prop` | 225 | — | 6 · `design`, `scale_pos`, `square_integrable` | ✓ | Tier 2 | 加权设计正则，尺度为正，各响应平方可积、相互独立，均值为 `a + b·x i`、方差为 `s²/w i` | `FormalChem.AnalyticalChemistry.WeightedCalibrationRegression.normalEquations`, `FormalChem.AnalyticalChemistry.WeightedCalibrationRegression.residualSumSquares_decomposition`, `FormalChem.AnalyticalChemistry.WeightedCalibrationRegression.unique_global_minimizer` (+13 more) | 若方差模型有误，加权最小二乘估计不再是最小方差估计；响应相关则标准误失效 | 已知权重的异方差 Gaussian 误差；线性校准函数 |
+| 5 | `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.ModelAssumptions` | `data` | 52 | `ThermalState`, `FaradayConstant` | 1 · `formalPotential` | ✓ | Tier 2 | `R`、`T`、`F` 为正，指示剂电对具有形式电位 | `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_eq_log_ratio`, `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_strictMonoOn`, `FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_at_equal_activities` (+19 more) | 若 `T ≤ 0` 或 `F ≤ 0`，Nernst 斜率失去符号；形式电位取零虽允许，但把变色点限定在中性电对 | 活度系数取 1 的可逆单电子 Nernst 电对 |
+| 6 | `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.ModelAssumptions` | `prop` | 36 | — | 6 · `count_pos`, `sigma_pos`, `square_integrable` | ✓ | Tier 2 | 样本数与噪声标准差为正，误差平方可积、均值为零，且两两独立并具有共同方差 | `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.filtered_expectation`, `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.filtered_variance`, `FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.normalized_filter_preserves_dc` (+13 more) | 若噪声跨样本相关，平均值的方差下降慢于 `1/n`，√n 增益高估改进幅度 | 平稳独立白噪声；方差降为单样本方差的 n 分之一 |
 <!-- generated:ledger-table:AnalyticalChemistry:end -->
 
 ### 4.2 Biochemistry — 生物化学
@@ -183,8 +181,10 @@
 <!-- generated:ledger-table:Biochemistry:begin -->
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
-| 1 | `FormalChem.Biochemistry.MetabolicControlAnalysis.ModelAssumptions` | `prop` | 56 | — | 6 · `state_one`, `kinetics_one`, `state_diff` | ✓ | Tier 2 | 参考点处状态量与动力学量归一化为 1，在该点可微、邻域内稳态，且弹性映射单射 | `FormalChem.Biochemistry.MetabolicControlAnalysis.massAction_balance`, `FormalChem.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance`, `FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous` (+12 more) | 若弹性映射非单射，控制系数不唯一；不可微则缩放弹性系数不存在 | 稳定稳态附近的无穷小扰动 |
-| 2 | `FormalChem.Biochemistry.OsmoticVirial.ModelAssumptions` | `data` | 140 | `Chemlib.Foundations.Premises.PositiveTemperature` | 20 · `M`, `v`, `mass_pos` | ✓ | Tier 2 | 摩尔质量、温度与比容为正，壳层亏损权重可积，且在浓度趋于零时活度／压力／尾项具有渐近展开 | `FormalChem.Biochemistry.OsmoticVirial.secondVirial_of_meanForce`, `FormalChem.Biochemistry.OsmoticVirial.secondVirial_split`, `FormalChem.Biochemistry.OsmoticVirial.secondVirial_pos_iff` (+13 more) | 若集团尾项在 `c → 0` 不消失，维里展开不是幂级数，第二维里系数不等于给定集团积分 | 稀溶液极限 c → 0；维里系数即集团展开的首项 |
+| 1 | `FormalChem.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions` | `data` | 293 | — | 14 · `Ac`, `Ea`, `Ad` | ✓ | Tier 2 | 催化与失活指前因子和能垒、气体常数均为正，暴露时间非负，线性失活斜率严格为正 | `FormalChem.Biochemistry.EnzymeTemperatureOptimum.survival_initial_and_hasDerivAt`, `FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_hasDerivAt`, `FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_balance` (+16 more) | 暴露时间为零时不存在峰值；正暴露下 `t * Ad * Ed ≤ Ea` 时 Arrhenius 失活也不给出峰值 | 等温 Arrhenius 催化配合一级不可逆或线性热失活；两种失活规律描述相互独立的实验 |
+| 2 | `FormalChem.Biochemistry.KineticProofreading.ModelAssumptions` | `data` | 199 | — | 8 · `gap`, `thermal`, `k` | ✓ | Tier 2 | 结合能差、热能、承诺速率与每步燃料功均为正，正确与错误配体的解离速率比等于 `boltzmann gap thermal` | `FormalChem.Biochemistry.KineticProofreading.detailedBalance_odds`, `FormalChem.Biochemistry.KineticProofreading.stationary_exit_currents`, `FormalChem.Biochemistry.KineticProofreading.cascade_odds` (+15 more) | 能差为零则丧失区分；承诺速率为零则一次试验后无法产生正确产物，且每产物功在物理上无定义 | 平衡进料进入相同的不可逆试验，错误解离速率归一为 1，燃料功由外部给定为正 |
+| 3 | `FormalChem.Biochemistry.MetabolicControlAnalysis.ModelAssumptions` | `prop` | 56 | — | 6 · `state_one`, `kinetics_one`, `state_diff` | ✓ | Tier 2 | 参考点处状态量与动力学量归一化为 1，在该点可微、邻域内稳态，且弹性映射单射 | `FormalChem.Biochemistry.MetabolicControlAnalysis.massAction_balance`, `FormalChem.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance`, `FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous` (+12 more) | 若弹性映射非单射，控制系数不唯一；不可微则缩放弹性系数不存在 | 稳定稳态附近的无穷小扰动 |
+| 4 | `FormalChem.Biochemistry.OsmoticVirial.ModelAssumptions` | `data` | 140 | `Chemlib.Foundations.Premises.PositiveTemperature` | 20 · `M`, `v`, `mass_pos` | ✓ | Tier 2 | 摩尔质量、温度与比容为正，壳层亏损权重可积，且在浓度趋于零时活度／压力／尾项具有渐近展开 | `FormalChem.Biochemistry.OsmoticVirial.secondVirial_of_meanForce`, `FormalChem.Biochemistry.OsmoticVirial.secondVirial_split`, `FormalChem.Biochemistry.OsmoticVirial.secondVirial_pos_iff` (+13 more) | 若集团尾项在 `c → 0` 不消失，维里展开不是幂级数，第二维里系数不等于给定集团积分 | 稀溶液极限 c → 0；维里系数即集团展开的首项 |
 <!-- generated:ledger-table:Biochemistry:end -->
 
 ### 4.3 ChemicalEngineering — 化学工程
@@ -304,6 +304,8 @@
 | 1 | `FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.ModelAssumptions` | `prop` | 43 | — | 5 · `volume_pos`, `surface_pos`, `coulomb_pos` | ✓ | Tier 2 | 体积、表面、Coulomb、不对称与配对系数均为正 | `FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_satisfiable`, `FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.massDefect_five_terms`, `FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.smoothBinding_strictConcave` (+23 more) | 若系数偏离经验符号，质量曲面曲率错误，滴线位置移动；公式本身是液滴模型拟合 | 液滴模型与标准系数符号；适用于中重核 |
 | 2 | `FormalChem.NuclearAndRadiochemistry.DecayHeat.ModelAssumptions` | `prop` | 40 | — | 5 · `depletion`, `rate_pos`, `energy_nonneg` | ✓ | Tier 2 | 衰变体系各速率率为正，能量非负，初始存量非负，且至少有一种核素活跃 | `FormalChem.NuclearAndRadiochemistry.DecayHeat.inventory_after_shutdown`, `FormalChem.NuclearAndRadiochemistry.DecayHeat.heatPower_exponential_sum`, `FormalChem.NuclearAndRadiochemistry.DecayHeat.finite_inventory_scaled_limit` (+13 more) | 若能量或存量全部为零，热源为空；衰变率为零则该核素稳定，不贡献衰变热 | 常衰变率的 Bateman 衰变链，热量瞬时释放 |
 | 3 | `FormalChem.NuclearAndRadiochemistry.NuclearShellModel.ModelAssumptions` | `data` | 192 | — | 6 · `scale`, `origin`, `resolution` | ✓ | Tier 2 | 壳层尺度为正，能级间距分辨率落在 `24·scale` 与 `28·scale` 之间 | `FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillator_degeneracy`, `FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillator_closures`, `FormalChem.NuclearAndRadiochemistry.NuclearShellModel.subshell_capacity` (+19 more) | 若分辨率越出该窗口，幻数能隙无法分辨，壳闭合无法识别 | 壳模型能级方案，分辨率窗口覆盖自旋–轨道能隙 |
+| 4 | `FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions` | `data` | 171 | — | 20 · `source`, `flux`, `conversion` | ✓ | Tier 2 | 源强、剂量转换因子与两个半径均为正；移除系数、屏蔽路径长度、散射份额与暴露时间非负，并满足球面平衡与均匀移除 | `FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.absorbedDose_of_energy_derivative`, `FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.absorbedDose_uniform`, `FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.equivalentDose_single` (+16 more) | 在源点处平方反比律奇异；空间变化的衰减或时变输出需要不同的暴露积分 | 均匀平板屏蔽下的稳态各向同性点源，几何固定，散射相对于透射初级束给定 |
+| 5 | `FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions` | `data` | 195 | — | 16 · `rate`, `avogadro`, `molarMass` | ✓ | Tier 2 | 衰变率、Avogadro 常数、摩尔质量与放射性质量均为正；载体质量与经历时间非负；回收率落在 `[0, 1]`；探测器效率落在 `(0, 1]` | `FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.trueActivity_of_measured`, `FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.uncorrectedYield_eq`, `FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.decayCorrectedYield_eq` (+16 more) | 效率为零则失去回收信号；子体活度或同位素选择性回收使计数模型失效 | 单母体指数衰变，化学回收与同位素无关且为均匀混合，探测器线性响应 |
 <!-- generated:ledger-table:NuclearAndRadiochemistry:end -->
 
 ### 4.13 OrganicAndInorganic — 有机与无机化学
@@ -312,7 +314,7 @@
 <!-- generated:ledger-table:OrganicAndInorganic:begin -->
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
-| 1 | `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ModelAssumptions` | `data` | 54 | — | 5 · `thermalEnergy`, `thermalEnergy_pos`, `reference` | ✓ | Tier 2 | 热能为正，参考反应电荷分离非零，且其特异（非静电）响应为零 | `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.rate_pos`, `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.logRateRatio_of_state_energies`, `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ionisingPower_at_standard` (+12 more) | 若参考反应无电荷分离，溶剂标度不度量任何量；特异响应不为零会污染静电标度 | 线性溶剂化能关系，采用静电型参考反应 |
+| 1 | `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ModelAssumptions` | `data` | 54 | — | 5 · `thermalEnergy`, `thermalEnergy_pos`, `reference` | ✓ | Tier 2 | 热能为正，参考反应电荷分离非零，且其特异（非静电）响应为零 | `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.rate_pos`, `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.logRateRatio_of_state_energies`, `FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ionisingPower_at_standard` (+18 more) | 若参考反应无电荷分离，溶剂标度不度量任何量；特异响应不为零会污染静电标度 | 线性溶剂化能关系，采用静电型参考反应 |
 | 2 | `FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.ModelAssumptions` | `prop` | 235 | — | 3 · `below`, `above`, `spectrum` | ✓ | Tier 2 | 占据数相对 `2l+1` 的填充条件，以及允许的 `J` 谱 | `FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.microstate_count`, `FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.shell_generating_function`, `FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.term_dimension` (+13 more) | 若壳层恰好半充满，两个不等式均不严格，基项须由其余规则判定 | Russell–Saunders 耦合，`L`、`S` 良定义且自旋–轨道混合可忽略 |
 | 3 | `FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.ModelAssumptions` | `prop` | 51 | — | 8 · `positiveRadius`, `contraction`, `attractive` | ✓ | Tier 2 | 3d 系列离子半径递减，电荷因子为吸引型，水合场与配体场强度中配体高于水，畸变项为正，并满足镍／锌边界条件 | `FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.lfse_double_hump`, `FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.corrected_residual`, `FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.endpoint_residuals` (+12 more) | 若半径不收缩，双峰稳定性序列变平；边界条件正是使 Ni 与 Zn 成为极值的原因 | 3d 过渡系，配体场稳定化加单调半径收缩 |
 | 4 | `FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ModelAssumptions` | `prop` | 143 | — | 2 · `parentMirror`, `resolved` | ✓ | Tier 1 | 母体结构与其镜像可叠合，两个面的标记为单射 | `FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.marked_match_iff`, `FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.homotopic_iff_proper`, `FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.mirror_superposition_iff_improper` (+12 more) | 若母体手性，两面不是对映异位的，标记不再刻画前手性 | 无；对称性与单射条件 |
@@ -339,10 +341,10 @@
 <!-- generated:ledger-table:QuantumChemistry:begin -->
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
-| 1 | `FormalChem.QuantumChemistry.CoupledCluster.ModelAssumptions` | `data` | 96 | — | 5 · `ref`, `H`, `T` | ✓ | Tier 2 | 占据空间上的 Hamiltonian 为 Hermitian，簇算符由参考占据的纯激发构成 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若簇算符含参考态的去激发，指数参数化不再是标准 CC 拟设，大小广延性丢失 | 指数参数化簇算符，按激发阶数截断 |
-| 2 | `FormalChem.QuantumChemistry.CoupledCluster.PerturbationModelAssumptions` | `data` | 434 | — | 9 · `model`, `gap`, `leftSeries` | ✓ | Tier 2 | MP 参考态的轨道能隙为正，幂级数可逆且常数项为 1，参考对角项的一阶与二阶系数为零 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若能隙非正，微扰级数出现小分母而发散；若级数乘积不是单位元，逆预解式错误 | 非简并 Møller–Plesset 参考态，HOMO–LUMO 能隙非零 |
-| 3 | `FormalChem.QuantumChemistry.CoupledCluster.FragmentSolutionAssumptions` | `prop` | 545 | — | 2 · `clusterDegrees`, `amplitudes` | ✓ | Tier 2 | 片段秩上的截断簇展开，振幅满足片段方程 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若截断过于激进，片段能量不是完整簇解的限制，组装结果继承该误差 | 基于片段的 CC，截断秩固定；定域性是关键前提 |
-| 4 | `FormalChem.QuantumChemistry.CoupledCluster.PairModelAssumptions` | `data` | 569 | — | 4 · `gap`, `v`, `positive` | ✓ | Tier 2 | 对能隙为正，耦合非零 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若耦合为零，对解耦、相关能为零；能隙非正则对振幅发散 | 非零能隙的两能级对模型 |
+| 1 | `FormalChem.QuantumChemistry.CoupledCluster.ModelAssumptions` | `data` | 115 | — | 5 · `ref`, `H`, `T` | ✓ | Tier 2 | 占据空间上的 Hamiltonian 为 Hermitian，簇算符由参考占据的纯激发构成 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若簇算符含参考态的去激发，指数参数化不再是标准 CC 拟设，大小广延性丢失 | 指数参数化簇算符，按激发阶数截断 |
+| 2 | `FormalChem.QuantumChemistry.CoupledCluster.PerturbationModelAssumptions` | `data` | 453 | — | 9 · `model`, `gap`, `leftSeries` | ✓ | Tier 2 | MP 参考态的轨道能隙为正，幂级数可逆且常数项为 1，参考对角项的一阶与二阶系数为零 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若能隙非正，微扰级数出现小分母而发散；若级数乘积不是单位元，逆预解式错误 | 非简并 Møller–Plesset 参考态，HOMO–LUMO 能隙非零 |
+| 3 | `FormalChem.QuantumChemistry.CoupledCluster.FragmentSolutionAssumptions` | `prop` | 564 | — | 2 · `clusterDegrees`, `amplitudes` | ✓ | Tier 2 | 片段秩上的截断簇展开，振幅满足片段方程 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若截断过于激进，片段能量不是完整簇解的限制，组装结果继承该误差 | 基于片段的 CC，截断秩固定；定域性是关键前提 |
+| 4 | `FormalChem.QuantumChemistry.CoupledCluster.PairModelAssumptions` | `data` | 588 | — | 4 · `gap`, `v`, `positive` | ✓ | Tier 2 | 对能隙为正，耦合非零 | `FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster`, `FormalChem.QuantumChemistry.CoupledCluster.finite_exponential`, `FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse` (+32 more) | 若耦合为零，对解耦、相关能为零；能隙非正则对振幅发散 | 非零能隙的两能级对模型 |
 | 5 | `FormalChem.QuantumChemistry.JahnTeller.ModelAssumptions` | `data` | 543 | — | 22 · `degenerate`, `orbital`, `real_orbitals` | ✓ | Tier 2 | 电子简并度至少为 2，实正交轨道矩阵构成不可约表示，振动模式非全对称，到对称平方的包含映射单射，共轭等变，活动方向为实，耦合 Hermitian 且刚度为正 | `FormalChem.QuantumChemistry.JahnTeller.tensor_character_split`, `FormalChem.QuantumChemistry.JahnTeller.symmetric_square_character`, `FormalChem.QuantumChemistry.JahnTeller.symmetric_square_dimension` (+96 more) | 若电子态非简并，无需畸变；全对称模式不能降低对称性（`nontotal` 字段已排除） | 真实简并电子态中的线性振动电子耦合，活动模式非全对称 |
 | 6 | `FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions` | `data` | 170 | `Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions` | 6 · `ε`, `canonical`, `one` | ✓ | Tier 2 | 在轨道基下 Fock 矩阵为对角（正则），给定单、双电子积分数组并满足局域行与对项恒等式 | `FormalChem.QuantumChemistry.MollerPlesset.determinant_normalized`, `FormalChem.QuantumChemistry.MollerPlesset.reference_single_orthogonal`, `FormalChem.QuantumChemistry.MollerPlesset.fock_additive` (+22 more) | 若 Fock 矩阵非对角，MP 分母混入非对角元，二阶能量错误；非正则参考态破坏 Brillouin 条件 | 正则 Hartree–Fock 参考态，能隙非零 |
 <!-- generated:ledger-table:QuantumChemistry:end -->
@@ -371,9 +373,9 @@
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
 | 1 | `FormalChem.StatisticalMechanics.LatticeGas.ModelAssumptions` | `prop` | 260 | — | 5 · `coordination_pos`, `attraction_pos`, `boltzmann_pos` | ✓ | Tier 2 | 配位数、吸引相互作用、Boltzmann 常数、温度与参考压力为正 | `FormalChem.StatisticalMechanics.LatticeGas.spin_eq`, `FormalChem.StatisticalMechanics.LatticeGas.hamiltonian_correspondence`, `FormalChem.StatisticalMechanics.LatticeGas.regular_hamiltonian` (+24 more) | 若吸引为零，格点气为理想气，共存穹顶消失；平均场处理忽略涨落 | 平均场格点气，配位数 `z`，均匀相互作用 `ε` |
-| 2 | `FormalChem.StatisticalMechanics.NonequilibriumWork.ModelAssumptions` | `data` | 76 | — | 12 · `volume`, `beta`, `beta_pos` | ✓ | Tier 2 | 逆温度为正，初末系综为规范系综，流保持测度，时间反演为对合且保测度、保持两个能量函数 | `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral` (+44 more) | `liouville` 字段要求流保持**相空间体积测度 `volume`**，而 Jarzynski 期望所用的正则初始概率测度 `initial.law` 是在同一 `volume` 上按 Boltzmann 密度加权得到的；若流不保持相空间体积 `volume`，源码证明中依赖 `liouville` 的保测度换元步骤即失去依据；缺少反演下的偶性则逆过程识别失效 | 具良定时间反演与规范端点的 Hamilton／恒温驱动过程 |
-| 3 | `FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.ModelAssumptions` | `data` | 324 | — | 8 · `beta`, `beta_pos`, `initial` | ✓ | Tier 2 | 逆温度为正，初末能量定义在有限状态空间上，转移核双随机 | `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral` (+44 more) | 若转移核非双随机，逆核不归一，涨落定理出现边界项 | 有限状态随机驱动，转移核双随机（保测度） |
-| 4 | `FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.ModelAssumptions` | `data` | 446 | — | 7 · `beta`, `mass`, `stiffness` | ✓ | Tier 2 | 逆温度、质量与刚度为正，谐振驱动体系，控制参数存在平移 | `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral` (+44 more) | 若刚度为零，势能平坦，功统计退化；谐振形式正是功分布为 Gaussian 的原因 | 控制参数随时间变化的驱动谐振子 |
+| 2 | `FormalChem.StatisticalMechanics.NonequilibriumWork.ModelAssumptions` | `data` | 92 | — | 12 · `volume`, `beta`, `beta_pos` | ✓ | Tier 2 | 逆温度为正，初末系综为规范系综，流保持测度，时间反演为对合且保测度、保持两个能量函数 | `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral` (+44 more) | `liouville` 字段要求流保持**相空间体积测度 `volume`**，而 Jarzynski 期望所用的正则初始概率测度 `initial.law` 是在同一 `volume` 上按 Boltzmann 密度加权得到的；若流不保持相空间体积 `volume`，源码证明中依赖 `liouville` 的保测度换元步骤即失去依据；缺少反演下的偶性则逆过程识别失效 | 具良定时间反演与规范端点的 Hamilton／恒温驱动过程 |
+| 3 | `FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.ModelAssumptions` | `data` | 340 | — | 8 · `beta`, `beta_pos`, `initial` | ✓ | Tier 2 | 逆温度为正，初末能量定义在有限状态空间上，转移核双随机 | `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral` (+44 more) | 若转移核非双随机，逆核不归一，涨落定理出现边界项 | 有限状态随机驱动，转移核双随机（保测度） |
+| 4 | `FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.ModelAssumptions` | `data` | 462 | — | 7 · `beta`, `mass`, `stiffness` | ✓ | Tier 2 | 逆温度、质量与刚度为正，谐振驱动体系，控制参数存在平移 | `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos`, `FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral` (+44 more) | 若刚度为零，势能平坦，功统计退化；谐振形式正是功分布为 Gaussian 的原因 | 控制参数随时间变化的驱动谐振子 |
 | 5 | `FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions` | `data` | 306 | `PositiveTemperature`, `BoltzmannConstant` | 17 · `Z`, `β`, `μ` | ✓ | Tier 2 | 巨正则定义域内 `μ < upper`，逆温度关系 `kB·T·β = 1`，密度与体积为正，总相关函数可积，并满足均值、Gibbs–Duhem 与对计数恒等式 | `FormalChem.StatisticalMechanics.StructureFactor.structureFactor_eq_integral`, `FormalChem.StatisticalMechanics.StructureFactor.structureFactor_fourier`, `FormalChem.StatisticalMechanics.StructureFactor.structureFactor_even` (+25 more) | 若 `kB·T·β ≠ 1`，热力学温度与统计温度标度不一致，涨落恒等式标度错误；相关函数不可积则结构因子无定义 | 巨正则系综中的均匀流体，相关函数可积 |
 <!-- generated:ledger-table:StatisticalMechanics:end -->
 
@@ -383,11 +385,10 @@
 <!-- generated:ledger-table:Structure:begin -->
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
-| 1 | `FormalChem.Structure.CoulsonFormula.ModelAssumptions` | `data` | 171 | — | 6 · `siteEnergy`, `hopping`, `hopping_neg` | ✓ | Tier 2 | Hückel 型模型：给定站点能、负的跳跃积分、能级由图特征值确定，且谱关于零点对称（粒子–空穴对称） | `FormalChem.Structure.CoulsonFormula.scalar_coulson`, `FormalChem.Structure.CoulsonFormula.det_eq_prod`, `FormalChem.Structure.CoulsonFormula.one_le_det` (+33 more) | 若跳跃积分为正，能级次序反转；若谱不对称，Coulson 占据数公式不再封闭，轨道能失去配对结构 | Hückel 紧束缚：仅最近邻耦合且重叠积分取 1；适用范围为离域 π 体系 |
-| 2 | `FormalChem.Structure.StereoisomerCounting.ModelAssumptions` | `prop` | 27 | — | 1 · `index_two` | ✓ | Tier 1 | 子群指数恰为 2，用以区分非手性（保向）部分 | `FormalChem.Structure.StereoisomerCounting.mirror_fibre`, `FormalChem.Structure.StereoisomerCounting.mirror_eq_iff`, `FormalChem.Structure.StereoisomerCounting.mirror_multiplicity` (+26 more) | 若子群指数不为 2，手性／非手性划分不对应二层陪集空间，立体异构体计数重复 | 无；指数为 2 的对称结构 |
-| 3 | `FormalChem.Structure.TreeIsomorphism.ModelAssumptions` | `data` | 188 | — | 3 · `graph`, `tree`, `label` | ✓ | Tier 1 | 图为树且顶点标记有限 | `FormalChem.Structure.TreeIsomorphism.parse_canonString`, `FormalChem.Structure.TreeIsomorphism.canonString_prefix_free`, `FormalChem.Structure.TreeIsomorphism.rootedIso_iff_canonString` (+27 more) | 若图含环，树同构算法不构成规范形式，不同树可能共享同一编码 | 无；树结构 |
-| 4 | `FormalChem.Structure.ValenceConstraints.ModelAssumptions` | `prop` | 29 | — | 1 · `degree_le` | ✓ | Tier 2 | 每个顶点的图度数不超过给定价数 | `FormalChem.Structure.ValenceConstraints.handshaking`, `FormalChem.Structure.ValenceConstraints.carbon_maxDegree_le_four`, `FormalChem.Structure.ValenceConstraints.valence_balance` (+20 more) | 若某顶点超过价数，分子在化学上不可实现，可接受结构计数将高估 | 价键规则区间：配位数 1–4 |
-| 5 | `FormalChem.Structure.ValenceConstraints.OrganicModelAssumptions` | `prop` | 150 | — | 1 · `bondOrder_le` | ✓ | Tier 2 | 每个顶点的度数加相邻键级超出量不超过原子价数 | `FormalChem.Structure.ValenceConstraints.handshaking`, `FormalChem.Structure.ValenceConstraints.carbon_maxDegree_le_four`, `FormalChem.Structure.ValenceConstraints.valence_balance` (+20 more) | 若忽略键级超出量，不饱和原子会被当作饱和处理，枚举计数不再满足价键约束 | 分子图上键级取 1–3（单键／双键／三键） |
+| 1 | `FormalChem.Structure.StereoisomerCounting.ModelAssumptions` | `prop` | 27 | — | 1 · `index_two` | ✓ | Tier 1 | 子群指数恰为 2，用以区分非手性（保向）部分 | `FormalChem.Structure.StereoisomerCounting.mirror_fibre`, `FormalChem.Structure.StereoisomerCounting.mirror_eq_iff`, `FormalChem.Structure.StereoisomerCounting.mirror_multiplicity` (+26 more) | 若子群指数不为 2，手性／非手性划分不对应二层陪集空间，立体异构体计数重复 | 无；指数为 2 的对称结构 |
+| 2 | `FormalChem.Structure.TreeIsomorphism.ModelAssumptions` | `data` | 188 | — | 3 · `graph`, `tree`, `label` | ✓ | Tier 1 | 图为树且顶点标记有限 | `FormalChem.Structure.TreeIsomorphism.parse_canonString`, `FormalChem.Structure.TreeIsomorphism.canonString_prefix_free`, `FormalChem.Structure.TreeIsomorphism.rootedIso_iff_canonString` (+27 more) | 若图含环，树同构算法不构成规范形式，不同树可能共享同一编码 | 无；树结构 |
+| 3 | `FormalChem.Structure.ValenceConstraints.ModelAssumptions` | `prop` | 29 | — | 1 · `degree_le` | ✓ | Tier 2 | 每个顶点的图度数不超过给定价数 | `FormalChem.Structure.ValenceConstraints.handshaking`, `FormalChem.Structure.ValenceConstraints.carbon_maxDegree_le_four`, `FormalChem.Structure.ValenceConstraints.valence_balance` (+20 more) | 若某顶点超过价数，分子在化学上不可实现，可接受结构计数将高估 | 价键规则区间：配位数 1–4 |
+| 4 | `FormalChem.Structure.ValenceConstraints.OrganicModelAssumptions` | `prop` | 150 | — | 1 · `bondOrder_le` | ✓ | Tier 2 | 每个顶点的度数加相邻键级超出量不超过原子价数 | `FormalChem.Structure.ValenceConstraints.handshaking`, `FormalChem.Structure.ValenceConstraints.carbon_maxDegree_le_four`, `FormalChem.Structure.ValenceConstraints.valence_balance` (+20 more) | 若忽略键级超出量，不饱和原子会被当作饱和处理，枚举计数不再满足价键约束 | 分子图上键级取 1–3（单键／双键／三键） |
 <!-- generated:ledger-table:Structure:end -->
 
 ### 4.19 SurfaceAndCatalysis — 表面与催化
@@ -396,7 +397,7 @@
 <!-- generated:ledger-table:SurfaceAndCatalysis:begin -->
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
-| 1 | `FormalChem.SurfaceAndCatalysis.BETIsotherm.ModelAssumptions` | `data` | 36 | — | 11 · `c`, `x`, `capacity` | ✓ | Tier 2 | BET 常数 `c` 为正，单层容量为正，压力比 `x ∈ (0,1)`，层平衡为 `occupied 0 = c·x·vacant`、`occupied (n+1) = x·occupied n`，且归一化 `∑ occupied = 1 − vacant` | `FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty`, `FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance`, `FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance` (+16 more) | 当 `x ≥ 1` 时几何级数发散，不存在有限多层覆盖；`c` 非正会反转首层偏好 | 多层 BET 吸附，各层凝结比 `x` 相同，无毛细凝聚 |
+| 1 | `FormalChem.SurfaceAndCatalysis.BETIsotherm.ModelAssumptions` | `data` | 52 | — | 11 · `c`, `x`, `capacity` | ✓ | Tier 2 | BET 常数 `c` 为正，单层容量为正，压力比 `x ∈ (0,1)`，层平衡为 `occupied 0 = c·x·vacant`、`occupied (n+1) = x·occupied n`，且归一化 `∑ occupied = 1 − vacant` | `FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty`, `FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance`, `FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance` (+16 more) | 当 `x ≥ 1` 时几何级数发散，不存在有限多层覆盖；`c` 非正会反转首层偏好 | 多层 BET 吸附，各层凝结比 `x` 相同，无毛细凝聚 |
 | 2 | `FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.ModelAssumptions` | `data` | 62 | `ThermalState` | 6 · `ΔS`, `Af`, `Ar` | ✓ | Tier 2 | `R`、`T` 与正逆指前因子为正，且指前因子比由熵变固定 | `FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_eq`, `FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_pos_iff`, `FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_under_reversal` (+20 more) | 若指前因子比不等于 `ΔS/R` 的指数，B–E–P 关系失去热力学自洽性，势垒偏移 | 线性 B–E–P 关系，指前因子比与熵自洽 |
 | 3 | `FormalChem.SurfaceAndCatalysis.Deactivation.ModelAssumptions` | `prop` | 27 | — | 2 · `fresh`, `loss` | ✓ | Tier 2 | 初始活性为 1，活性按一级规律衰减 | `FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_exp_solution`, `FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_unique`, `FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_forwardSolution` (+14 more) | 若衰减非一级，活性衰减不是指数型；速率常数为零则不失活 | 一级催化剂失活（积炭或烧结），单一衰减常数 |
 | 4 | `FormalChem.SurfaceAndCatalysis.SabatierOptimum.ModelAssumptions` | `data` | 38 | `ThermalState` | 12 · `a`, `b`, `A₁` | ✓ | Tier 2 | 标度参数 `a`、`b` 与指前因子 `A₁`、`A₂` 为正，`R`、`T` 为正 | `FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_series`, `FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_inv_wait`, `FormalChem.SurfaceAndCatalysis.SabatierOptimum.balance_iff_optimum` (+19 more) | 若标度参数为零，火山曲线变平，不存在最优；线性标度关系本身即模型假设 | Sabatier 火山曲线：关键中间体吸附能之间的线性标度关系 |
@@ -408,9 +409,7 @@
 <!-- generated:ledger-table:Thermodynamics:begin -->
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
-| 1 | `FormalChem.Thermodynamics.FirstLawCycle.ModelAssumptions` | `prop` | 38 | — | 4 · `accessible`, `heat_append`, `workBy_append` | ✓ | Tier 1 | 任意两状态间存在路径，热量与功在路径拼接下可加，且任一闭合循环中的热量等于功 | `FormalChem.Thermodynamics.FirstLawCycle.balance_append`, `FormalChem.Thermodynamics.FirstLawCycle.cycle_heat_add_workOn`, `FormalChem.Thermodynamics.FirstLawCycle.balance_return` (+13 more) | 若可加性不成立，循环记账依赖路径，第一定律作为恰当微分形式失去内容；无可达性则路径空间不连通 | 无；能量守恒的公设 |
-| 2 | `FormalChem.Thermodynamics.JouleThomson.ModelAssumptions` | `prop` | 151 | — | 5 · `continuous`, `enthalpy_eq`, `smooth` | ✓ | Tier 2 | 等焓曲线 `θ` 在 `[lo,hi]` 上连续，内部点处 Gibbs 焓光滑、`θ` 可微，且内部热容非零 | `FormalChem.Thermodynamics.JouleThomson.entropy_pressure_partial`, `FormalChem.Thermodynamics.JouleThomson.enthalpy_pressure_partial`, `FormalChem.Thermodynamics.JouleThomson.gibbsChart_enthalpy_response` (+17 more) | 若热容为零，Joule–Thomson 系数 `(T ∂V/∂T − V)/Cp` 发散，符号改变（转化曲线）失去意义 | 近理想气体极限：转化温度即偏离理想性变号之处 |
-| 3 | `FormalChem.Thermodynamics.Thermochemistry.ModelAssumptions` | `prop` | 115 | — | 4 · `ordered`, `enthalpyContinuous`, `molarDerivative` | ✓ | Tier 1 | 温度区间有序 `a ≤ b`，各焓分量在 `[a,b]` 上连续、内部导数等于 `Cp`，且 `Cp` 在区间上可积 | `FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_state_difference`, `FormalChem.Thermodynamics.Thermochemistry.formationEnthalpy_reference`, `FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_formation_difference` (+13 more) | 若导数不等于 `Cp`，Kirchhoff 积分不再重现焓增量；失去可积性则积分表述无意义 | 无；正则性加热容定义 |
+| 1 | `FormalChem.Thermodynamics.JouleThomson.ModelAssumptions` | `prop` | 151 | — | 5 · `continuous`, `enthalpy_eq`, `smooth` | ✓ | Tier 2 | 等焓曲线 `θ` 在 `[lo,hi]` 上连续，内部点处 Gibbs 焓光滑、`θ` 可微，且内部热容非零 | `FormalChem.Thermodynamics.JouleThomson.entropy_pressure_partial`, `FormalChem.Thermodynamics.JouleThomson.enthalpy_pressure_partial`, `FormalChem.Thermodynamics.JouleThomson.gibbsChart_enthalpy_response` (+17 more) | 若热容为零，Joule–Thomson 系数 `(T ∂V/∂T − V)/Cp` 发散，符号改变（转化曲线）失去意义 | 近理想气体极限：转化温度即偏离理想性变号之处 |
 <!-- generated:ledger-table:Thermodynamics:end -->
 
 ## 5. 保真度审查
@@ -419,7 +418,7 @@
 
 ### 5.1 前提是否显式
 
-75 个前提模块中，**44 个带有结构化的 `## ModelAssumptions` 文档串小节（58.7%，精确值 58.67%）**；全仓 **301** 个 `FormalChem` 模块中共有 **84** 处这样的小节，其余 40 处属于不含前提结构体的模块。其余模块的前提集合在字段名与类型中可见，并在本账目 §4 中以文字汇总；无需改动源码即可使前提显式，因为它们已经被类型化。
+74 个前提模块中，**48 个带有结构化的 `## ModelAssumptions` 文档串小节（64.9%，精确值 64.86%）**；全仓 **271** 个 `FormalChem` 模块中共有 **86** 处这样的小节，其余 38 处属于不含前提结构体的模块。其余模块的前提集合在字段名与类型中可见，并在本账目 §4 中以文字汇总；无需改动源码即可使前提显式，因为它们已经被类型化。
 
 ### 5.2 前提集合是否可满足
 
@@ -427,12 +426,12 @@
 
 可满足性由同文件内零前置参数的公开声明作见证：该声明的陈述构造、定义或断言存在前提结构体的居民。按三种口径分别报告，三项均已达到 **100.0%**。
 
-**（1）`ModelAssumptions` 结构体口径。** 75 个含前提模块中共有 75 个名为 `ModelAssumptions` 的结构体，分布于 73 个模块（`StatisticalMechanics/NonequilibriumWork` 一个模块即声明 3 个 `ModelAssumptions` 结构体——`ModelAssumptions`、`FiniteProtocol.ModelAssumptions` 与 `TranslatingTrap.ModelAssumptions`——且 `Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形），另有 2 个模块（`Composition/MultiPointFalsification`、`ComputationalChemistry/MolecularDynamics`）仅声明其他具名前提结构体。**全部 75 个（100.0%）具备同文件公开见证，无一缺证。**
+**（1）`ModelAssumptions` 结构体口径。** 74 个含前提模块中共有 74 个名为 `ModelAssumptions` 的结构体，分布于 72 个模块（`StatisticalMechanics/NonequilibriumWork` 一个模块即声明 3 个 `ModelAssumptions` 结构体——`ModelAssumptions`、`FiniteProtocol.ModelAssumptions` 与 `TranslatingTrap.ModelAssumptions`——且 `Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形），另有 2 个模块（`Composition/MultiPointFalsification`、`ComputationalChemistry/MolecularDynamics`）仅声明其他具名前提结构体。**全部 74 个（100.0%）具备同文件公开见证，无一缺证。**
 
-- 全部 75 个均由零前置参数声明的直接构造给出：`Nonempty` 定理、存在见证定理（`∃ ..., ModelAssumptions ...`）、结论本身为 `ModelAssumptions` 项的定理，或具体模型 `def`。代表性实例包括 `def exampleModel : ModelAssumptions`（`Kinetics/Autocatalysis:651`）；`def unitChain : ModelAssumptions`（`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`）；`theorem modelAssumptions_nonempty : ModelAssumptions ...`（`MaterialsAndSolidState/SolidStateDiffusion:282`）；`theorem modelAssumptions_satisfiable`（`OrganicAndInorganic/IrvingWilliamsSeries:170`）；以及结论包含 `ModelAssumptions` 项的合取式定理（`AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`）。`ComputationalChemistry/KernelMachineLearningPotentials` 则在零前置参数的 `theorem covariance_only_counterexample`（`:398`）中给出该结构体的见证。
+- 全部 74 个均由零前置参数声明的直接构造给出：`Nonempty` 定理、存在见证定理（`∃ ..., ModelAssumptions ...`）、结论本身为 `ModelAssumptions` 项的定理，或具体模型 `def`。代表性实例包括 `def exampleModel : ModelAssumptions`（`Kinetics/Autocatalysis:651`）；`def unitChain : ModelAssumptions`（`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`）；`theorem modelAssumptions_nonempty : ModelAssumptions ...`（`MaterialsAndSolidState/SolidStateDiffusion:282`）；`theorem modelAssumptions_satisfiable`（`OrganicAndInorganic/IrvingWilliamsSeries:170`）；以及结论包含 `ModelAssumptions` 项的合取式定理（`AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`）。`ComputationalChemistry/KernelMachineLearningPotentials` 则在零前置参数的 `theorem covariance_only_counterexample`（`:398`）中给出该结构体的见证。
 - `Dynamics/HopfBifurcation.ModelAssumptions` 由零前置参数的公开定理 `modelAssumptions_nonempty : ∃ F, Nonempty (ModelAssumptions F)`（`:2009`）直接见证；公开构造子 `def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) : ModelAssumptions (radialFamily d a b w c)`（`:1986`）为具体数据构造居民，零前置参数的公开定理 `supercritical_quintic`（`:2012`）、`subcritical_quintic`（`:2016`）与 `spatial_suspension_attracting`（`:3364`）以显式实参实例化该构造子。
 
-**（2）全部前提结构体口径。** **92** 个前提结构体中，**全部 92 个（100.0%）具备同文件公开见证**（含 75 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 17 个直接零参数见证）。除 75 个 `ModelAssumptions` 结构体与此前已有见证的 3 个其他命名结构体（`Dynamics/CenterManifold.ODEAssumptions`、`Dynamics/CenterManifold.RateAssumptions`、`SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`）外，其余 **14** 个非 `ModelAssumptions` 结构体均已补充零参数公开见证定理并在 `formalization.yaml` 中登记：
+**（2）全部前提结构体口径。** **91** 个前提结构体中，**全部 91 个（100.0%）具备同文件公开见证**（含 74 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 17 个直接零参数见证）。除 74 个 `ModelAssumptions` 结构体与此前已有见证的 3 个其他命名结构体（`Dynamics/CenterManifold.ODEAssumptions`、`Dynamics/CenterManifold.RateAssumptions`、`SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`）外，其余 **14** 个非 `ModelAssumptions` 结构体均已补充零参数公开见证定理并在 `formalization.yaml` 中登记：
 
 - `Composition/MultiPointFalsification.TwoPointObservationAssumptions` —— `twoPointObservationAssumptions_nonempty`；
 - `ComputationalChemistry/MolecularDynamics.MassAssumptions` —— `massAssumptions_nonempty`；
@@ -444,7 +443,7 @@
 
 全库剩余缺少同文件公开零参数见证的前提结构体数为 **0**。
 
-**（3）模块口径。** **全部 75 个含前提模块（100.0%）** 中的每一个前提结构体均具备同文件公开零参数见证。
+**（3）模块口径。** **全部 74 个含前提模块（100.0%）** 中的每一个前提结构体均具备同文件公开零参数见证。
 
 ### 5.3 结论强度是否与前提匹配
 
@@ -454,7 +453,7 @@
 
 ## 6. 共享前提迁移登记
 
-本表列出当前 `FormalChem` 中直接或传递继承上游共享底座 `Chemlib/Foundations/Premises.lean` 的 12 个活跃结构体（共继承 50 个底座字段，与 §2 汇总表一致）。此前上移至上游的共享底座模块（`v0.5.0`、`v0.9.0`、`v0.13.0`）现由 `FormalChem/chemlib` 维护，另有 5 个仅做标量正性包装的孤立样板壳（`EnzymeTemperatureOptimum`、`CyclohexaneConformersAndAValues`、`RadicalHalogenationSelectivity`、`KineticTheory`、`RigidRotor`）已退场并改由定理签名直接承载前提。PR #157 退场了其余未被消费的 `ModelAssumptions` 样板外壳，其中包括 5 个继承共享底座的结构体（`Biochemistry/NucleicAcidMelting`、`NuclearAndRadiochemistry/MossbauerRecoilFreeFraction`、`PolymerAndSoftMatter/SmoluchowskiCoagulation`、`StatisticalMechanics/PlanckRadiation`、`SurfaceAndCatalysis/AdsorptionVanHoff`），因此本地追踪的结构体数为 12 条，序号重新连续编为 1–12。
+本表列出当前 `FormalChem` 中直接或传递继承上游共享底座 `Chemlib/Foundations/Premises.lean` 的 12 个活跃结构体（共继承 50 个底座字段，与 §2 汇总表一致）。此前上移至上游的共享底座模块（`v0.5.0`、`v0.9.0`、`v0.13.0`）现由 `FormalChem/chemlib` 维护，另有 5 个仅做标量正性包装的孤立样板壳（`EnzymeTemperatureOptimum`、`CyclohexaneConformersAndAValues`、`RadicalHalogenationSelectivity`、`KineticTheory`、`RigidRotor`）已退场并改由定理签名直接承载前提；其中 `EnzymeTemperatureOptimum` 后续采用了捆绑且带见证的 `ModelAssumptions` 结构体。PR #157 退场了其余未被消费的 `ModelAssumptions` 样板外壳，其中包括 5 个继承共享底座的结构体（`Biochemistry/NucleicAcidMelting`、`NuclearAndRadiochemistry/MossbauerRecoilFreeFraction`、`PolymerAndSoftMatter/SmoluchowskiCoagulation`、`StatisticalMechanics/PlanckRadiation`、`SurfaceAndCatalysis/AdsorptionVanHoff`），因此本地追踪的结构体数为 12 条，序号重新连续编为 1–12。
 
 | # | 域／模块 | 结构体 | 继承方式 | 保留本地字段 | 继承底座字段 | 父结构体 | 字段对账 | 状态 |
 |---:|---|---|---|---:|---:|---|---|---|
