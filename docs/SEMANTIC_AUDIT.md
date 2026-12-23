@@ -23520,3 +23520,951 @@ watched_files:
 - lake-manifest.json
 - lean-toolchain
 ```
+
+### `SA-M4-W15-DissociativeAdsorption-v4`
+
+```yaml
+record_id: SA-M4-W15-DissociativeAdsorption-v4
+audit_kind: catalog_entry
+entry_id: M4-W15-DissociativeAdsorption
+module: FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M4-W15-DissociativeAdsorption-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Ideal Langmuir model with independent equivalent sites and no lateral interactions; pressure enters through activity K*p, and Sieverts' law is stated as a ratio limit in activity units.
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 14
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_balance_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_one
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_molecular_comparison
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.molecular_lt_coverage
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_lt_molecular
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_eq_molecular_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.quarter_activity_counterexample
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.sieverts_low_pressure
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_eq
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_half
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_zero
+```
+
+### `SA-M5-W21-AlkaneIsomers-v4`
+
+```yaml
+record_id: SA-M5-W21-AlkaneIsomers-v4
+audit_kind: catalog_entry
+entry_id: M5-W21-AlkaneIsomers
+module: FormalChem/Structure/AlkaneIsomers.lean
+watched_files:
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/PolyaEnumeration.lean
+- FormalChem/Structure/AlkaneIsomers.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W21-AlkaneIsomers-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The enumeration counts unlabelled topological carbon skeletons of maximum degree four with implicit hydrogens; stereoisomers, conformers, isotopes, heteroatom substitution, and three-dimensional geometry are not modelled.
+- The recursive species and Pólya–Otter recurrence are formal combinatorial constructions; a bijection with isomorphism classes of unrooted simple-graph carbon trees is outside the proved declarations of this module.
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_two
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_three
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_four
+- FormalChem.Structure.AlkaneIsomers.graded_burnside
+- FormalChem.Structure.AlkaneIsomers.cycleCoeff_eq_coeff
+- FormalChem.Structure.AlkaneIsomers.radical_zero
+- FormalChem.Structure.AlkaneIsomers.radical_recurrence
+- FormalChem.Structure.AlkaneIsomers.radical_divisibility
+- FormalChem.Structure.AlkaneIsomers.radical_initial
+- FormalChem.Structure.AlkaneIsomers.card_planted
+- FormalChem.Structure.AlkaneIsomers.vertex_recurrence
+- FormalChem.Structure.AlkaneIsomers.edge_recurrence
+- FormalChem.Structure.AlkaneIsomers.symmetry_recurrence
+- FormalChem.Structure.AlkaneIsomers.alkane_initial
+- FormalChem.Structure.AlkaneIsomers.center_dissimilarity
+- FormalChem.Structure.AlkaneIsomers.height_stabilizes
+- FormalChem.Structure.AlkaneIsomers.alkane_eq_center_coeff
+- FormalChem.Structure.AlkaneIsomers.alkane_nonneg
+```
+
+### `SA-M5-W22-ClebschGordan-v2`
+
+```yaml
+record_id: SA-M5-W22-ClebschGordan-v2
+audit_kind: catalog_entry
+entry_id: M5-W22-ClebschGordan
+module: FormalChem/QuantumChemistry/ClebschGordan.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- FormalChem/QuantumChemistry/ClebschGordan.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W22-ClebschGordan-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.QuantumChemistry.ClebschGordan.admissible_spin
+- FormalChem.QuantumChemistry.ClebschGordan.dimension_identity
+- FormalChem.QuantumChemistry.ClebschGordan.character_series
+- FormalChem.QuantumChemistry.ClebschGordan.spin_cartesian
+- FormalChem.QuantumChemistry.ClebschGordan.total_cartesian
+- FormalChem.QuantumChemistry.ClebschGordan.tensor_sum_matrix
+- FormalChem.QuantumChemistry.ClebschGordan.total_raising
+- FormalChem.QuantumChemistry.ClebschGordan.total_lowering
+- FormalChem.QuantumChemistry.ClebschGordan.total_projection
+- FormalChem.QuantumChemistry.ClebschGordan.projection_casimir_commute
+- FormalChem.QuantumChemistry.ClebschGordan.highest_spec
+- FormalChem.QuantumChemistry.ClebschGordan.coupled_projection
+- FormalChem.QuantumChemistry.ClebschGordan.coupled_casimir
+- FormalChem.QuantumChemistry.ClebschGordan.cg_overlap
+- FormalChem.QuantumChemistry.ClebschGordan.cg_from_ladder
+- FormalChem.QuantumChemistry.ClebschGordan.cg_unitary
+- FormalChem.QuantumChemistry.ClebschGordan.magnetic_selection
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_casimir
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_dimension
+- FormalChem.QuantumChemistry.ClebschGordan.multiplets_orthogonal
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_direct_sum
+- FormalChem.QuantumChemistry.ClebschGordan.tensor_product_decomposition
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_invariant
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_projection_spectrum
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_irreducible
+- FormalChem.QuantumChemistry.ClebschGordan.column_orthogonality
+- FormalChem.QuantumChemistry.ClebschGordan.row_orthogonality
+- FormalChem.QuantumChemistry.ClebschGordan.two_spin_half_coefficients
+```
+
+### `SA-M5-W22-DonnanEquilibrium-v5`
+
+```yaml
+record_id: SA-M5-W22-DonnanEquilibrium-v5
+audit_kind: catalog_entry
+entry_id: M5-W22-DonnanEquilibrium
+module: FormalChem/Electrochemistry/DonnanEquilibrium.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Electrochemistry/DonnanEquilibrium.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W22-DonnanEquilibrium-v4
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Explicit composition, membrane potential, and osmotic-excess results assume ideal-dilute activities for a symmetric monovalent 1:1 salt with equal external concentrations; activity coefficients, unequal reservoir concentrations, and explicit multivalent equilibria are not covered (though valence_power_product and donnan_valence_power_product hold for general +a*z and -(b*z) ion pairs).
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 31
+audited_declarations:
+- FormalChem.Electrochemistry.DonnanEquilibrium.ionEquilibrium_iff_potential
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_from_both_ions
+- FormalChem.Electrochemistry.DonnanEquilibrium.valence_power_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.symmetric_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.equilibrium_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.composition_eq
+- FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_neg
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_hasDerivAt
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_strictAnti
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_of_equilibrium
+- FormalChem.Electrochemistry.DonnanEquilibrium.explicit_ion_equilibria
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_lt_iff_abs_lt
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_pos_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_tendsto_one
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_tendsto_zero
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ion_equilibria
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_ionic_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_lt_iff_abs_lt
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_osmotic_excess_pos_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_strong_salt_limit
+- FormalChem.Electrochemistry.DonnanEquilibrium.donnan_valence_power_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
+```
+
+### `SA-M5-W22-LotkaVolterra-v2`
+
+```yaml
+record_id: SA-M5-W22-LotkaVolterra-v2
+audit_kind: catalog_entry
+entry_id: M5-W22-LotkaVolterra
+module: FormalChem/Dynamics/LotkaVolterra.lean
+watched_files:
+- Chemlib/Dynamics/FirstIntegrals.lean
+- FormalChem/Dynamics/LotkaVolterra.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W22-LotkaVolterra-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.Dynamics.LotkaVolterra.equilibrium_mem
+- FormalChem.Dynamics.LotkaVolterra.field_equilibrium
+- FormalChem.Dynamics.LotkaVolterra.field_eq_zero_iff
+- FormalChem.Dynamics.LotkaVolterra.lieDerivative_zero
+- FormalChem.Dynamics.LotkaVolterra.energy_hasDerivAt
+- FormalChem.Dynamics.LotkaVolterra.energy_conserved
+- FormalChem.Dynamics.LotkaVolterra.energy_strictConvexOn
+- FormalChem.Dynamics.LotkaVolterra.strict_minimum
+- FormalChem.Dynamics.LotkaVolterra.sublevel_bounds
+- FormalChem.Dynamics.LotkaVolterra.compact_sublevel
+- FormalChem.Dynamics.LotkaVolterra.sublevel_invariant
+- FormalChem.Dynamics.LotkaVolterra.compact_level
+- FormalChem.Dynamics.LotkaVolterra.stable
+- FormalChem.Dynamics.LotkaVolterra.no_convergence
+- FormalChem.Dynamics.LotkaVolterra.time_averages
+- FormalChem.Dynamics.LotkaVolterra.harvesting_shift
+- FormalChem.Dynamics.LotkaVolterra.jacobian_eq
+- FormalChem.Dynamics.LotkaVolterra.jacobian_invariants
+- FormalChem.Dynamics.LotkaVolterra.jacobian_spectrum
+- FormalChem.Dynamics.LotkaVolterra.level_is_periodic_orbit
+- FormalChem.Dynamics.LotkaVolterra.trajectory_periodic
+```
+
+### `SA-M5-W30-PoincareBendixson-v4`
+
+```yaml
+record_id: SA-M5-W30-PoincareBendixson-v4
+audit_kind: catalog_entry
+entry_id: M5-W30-PoincareBendixson
+module: FormalChem/Dynamics/PoincareBendixson.lean
+watched_files:
+- Chemlib/Dynamics/BendixsonDulac.lean
+- Chemlib/Dynamics/FirstIntegrals.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LaSalle.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- FormalChem/Dynamics/PoincareBendixson.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W30-PoincareBendixson-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Planar flows with joint C¹ dependence on time and initial state and forward precompact orbits.
+- Transversal geometry enters through the explicit planar Jordan separation predicate rather than a fixed section.
+- Orientation is tested immediately after departure and before a possible contact, so grazing contact is excluded.
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 41
+audited_declarations:
+- FormalChem.Dynamics.PoincareBendixson.separation_of_return_loops
+- FormalChem.Dynamics.PoincareBendixson.transversal_monotonicity
+- FormalChem.Dynamics.PoincareBendixson.successive_crossings_monotone
+- FormalChem.Dynamics.PoincareBendixson.omega_properties
+- FormalChem.Dynamics.PoincareBendixson.straight_flow_box
+- FormalChem.Dynamics.PoincareBendixson.regular_flow_box
+- FormalChem.Dynamics.PoincareBendixson.transversal_unique
+- FormalChem.Dynamics.PoincareBendixson.recurrent_limit
+- FormalChem.Dynamics.PoincareBendixson.periodic_limit
+- FormalChem.Dynamics.PoincareBendixson.poincare_bendixson
+- FormalChem.Dynamics.PoincareBendixson.trapping_annulus
+- FormalChem.Dynamics.PoincareBendixson.hopf_radial_ode
+- FormalChem.Dynamics.PoincareBendixson.hopf_trajectory
+- FormalChem.Dynamics.PoincareBendixson.hopf_initial
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_invariant
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_regular
+- FormalChem.Dynamics.PoincareBendixson.hopf_cycle_periodic
+- FormalChem.Dynamics.PoincareBendixson.hopf_omega
+- FormalChem.Dynamics.PoincareBendixson.hopf_jordan_separation
+- FormalChem.Dynamics.PoincareBendixson.hopf_section_separation
+- FormalChem.Dynamics.PoincareBendixson.hopf_crossings
+- FormalChem.Dynamics.PoincareBendixson.hopf_distinct_crossings
+- FormalChem.Dynamics.PoincareBendixson.hopf_transverse
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_compact
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_limit
+- FormalChem.Dynamics.PoincareBendixson.oscillator_separatedAt
+- FormalChem.Dynamics.PoincareBendixson.oscillator_poincare_bendixson
+- FormalChem.Dynamics.PoincareBendixson.oscillator_trapping_annulus
+- FormalChem.Dynamics.PoincareBendixson.strict_divergence_excludes_cycle
+- FormalChem.Dynamics.PoincareBendixson.spiralField_smooth
+- FormalChem.Dynamics.PoincareBendixson.spiralFlow_smooth
+- FormalChem.Dynamics.PoincareBendixson.spiralScale_closed_form
+- FormalChem.Dynamics.PoincareBendixson.spiral_radial_ode
+- FormalChem.Dynamics.PoincareBendixson.spiral_radius_order
+- FormalChem.Dynamics.PoincareBendixson.spiral_separatedAt
+- FormalChem.Dynamics.PoincareBendixson.spiral_distinct_crossings
+- FormalChem.Dynamics.PoincareBendixson.spiral_radius_limit
+- FormalChem.Dynamics.PoincareBendixson.spiral_annulus_invariant
+- FormalChem.Dynamics.PoincareBendixson.spiral_annulus_omega
+- FormalChem.Dynamics.PoincareBendixson.spiral_poincare_bendixson
+- FormalChem.Dynamics.PoincareBendixson.spiral_trapping_annulus
+```
+
+### `SA-M5-W31-BoseEinsteinCondensation-v6`
+
+```yaml
+record_id: SA-M5-W31-BoseEinsteinCondensation-v6
+audit_kind: catalog_entry
+entry_id: M5-W31-BoseEinsteinCondensation
+module: FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean
+watched_files:
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean
+- FormalChem/StatisticalMechanics/PlanckRadiation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W31-BoseEinsteinCondensation-v5
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 39
+audited_declarations:
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_hasSum
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_continuous
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_strictMono
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_zero
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.saturation_zeta
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_le_saturation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.kernel_integrable
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_integral
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.zeta_bounds
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.wavelength_formula
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.excited_series
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density_scaling
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_pos
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_formula
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_characterization
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_chemicalPotential
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_at_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.chemicalPotential_at_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.load_high
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_high
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.boltzmann_limit
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_capacity
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.ground_occupation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_pinning
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_vanishes_above_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_mem_unitInterval
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_fugacity_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.finiteVolume_condensed_limit
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.thermodynamic_limit_condensation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.equilibrium_condensate_fraction
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_positive
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_state_exists
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_decreasing
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_zero
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_critical
+```
+
+### `SA-M5-W31-ZeemanEffect-v3`
+
+```yaml
+record_id: SA-M5-W31-ZeemanEffect-v3
+audit_kind: catalog_entry
+entry_id: M5-W31-ZeemanEffect
+module: FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
+- Chemlib/SpectroscopyAndPhotochemistry/TermSymbols.lean
+- FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W31-ZeemanEffect-v2
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Weak-field LS coupling assuming a joint J, L and S Casimir eigenstate; the Lande projection follows from abstract angular-momentum commutation relations without constructing the Hilbert space.
+- Angular momenta are in units of hbar, nuclear Zeeman terms are omitted, and line sets encode magnetic selection rules without intensities.
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 26
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.projection_eigenstate
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.moment_projection
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_formula
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_twoJ
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_pure_orbital
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_pure_spin
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_equal_orbital_spin
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_term_factors
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_p_d_factors
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.mem_magneticTwoM
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.magneticSublevel_count
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.adjacent_spacing
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.field_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.distinct_energy_count
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.endpoint_span
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.zero_center_shift
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.weak_field_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.transition_frequency
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.frequency_count
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.equal_factor_shifts
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.normal_triplet
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_triplet
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D1_shifts
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D2_shifts
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D1_frequencies
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D2_frequencies
+```
+
+### `SA-M5-W32-DegreeBoundedTrees-v3`
+
+```yaml
+record_id: SA-M5-W32-DegreeBoundedTrees-v3
+audit_kind: catalog_entry
+entry_id: M5-W32-DegreeBoundedTrees
+module: FormalChem/Structure/DegreeBoundedTrees.lean
+watched_files:
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/PolyaEnumeration.lean
+- FormalChem/Structure/AlkaneIsomers.lean
+- FormalChem/Structure/DegreeBoundedTrees.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W32-DegreeBoundedTrees-v2
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Structure.DegreeBoundedTrees.finite_tree_iso_class
+- FormalChem.Structure.DegreeBoundedTrees.planted_coeff
+- FormalChem.Structure.DegreeBoundedTrees.planted_cycle_index
+- FormalChem.Structure.DegreeBoundedTrees.vertex_cycle_index
+- FormalChem.Structure.DegreeBoundedTrees.free_coeff
+- FormalChem.Structure.DegreeBoundedTrees.otter_dissymmetry
+- FormalChem.Structure.DegreeBoundedTrees.planted_first_ten
+- FormalChem.Structure.DegreeBoundedTrees.free_first_ten
+- FormalChem.Structure.DegreeBoundedTrees.butane_dissymmetry
+- FormalChem.Structure.DegreeBoundedTrees.free_card_centered
+- FormalChem.Structure.DegreeBoundedTrees.otter_count
+- FormalChem.Structure.DegreeBoundedTrees.planted_supermultiplicative
+- FormalChem.Structure.DegreeBoundedTrees.planted_exponential_bound
+- FormalChem.Structure.DegreeBoundedTrees.planted_growth
+- FormalChem.Structure.DegreeBoundedTrees.otter_growth
+```
+
+### `SA-M5-W32-WignerEckart-v2`
+
+```yaml
+record_id: SA-M5-W32-WignerEckart-v2
+audit_kind: catalog_entry
+entry_id: M5-W32-WignerEckart
+module: FormalChem/QuantumChemistry/WignerEckart.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- FormalChem/QuantumChemistry/ClebschGordan.lean
+- FormalChem/QuantumChemistry/WignerEckart.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W32-WignerEckart-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 12
+audited_declarations:
+- FormalChem.QuantumChemistry.WignerEckart.magnetic_selection_rule
+- FormalChem.QuantumChemistry.WignerEckart.wigner_eckart
+- FormalChem.QuantumChemistry.WignerEckart.forbidden_channel
+- FormalChem.QuantumChemistry.WignerEckart.triangle_selection_rule
+- FormalChem.QuantumChemistry.WignerEckart.orientation_independence
+- FormalChem.QuantumChemistry.WignerEckart.component_ratio
+- FormalChem.QuantumChemistry.WignerEckart.scalar_spin_selection
+- FormalChem.QuantumChemistry.WignerEckart.scalar_operator
+- FormalChem.QuantumChemistry.WignerEckart.dipole_selection_rules
+- FormalChem.QuantumChemistry.WignerEckart.angular_momentum_witness
+- FormalChem.QuantumChemistry.WignerEckart.angular_momentum_reduced
+- FormalChem.QuantumChemistry.WignerEckart.lande_projection
+```
+
+### `SA-M5-W33-ReptationDynamics-v5`
+
+```yaml
+record_id: SA-M5-W33-ReptationDynamics-v5
+audit_kind: catalog_entry
+entry_id: M5-W33-ReptationDynamics
+module: FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/PolymerAndSoftMatter/FreelyJointedChain.lean
+- Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+- Chemlib/PolymerAndSoftMatter/RouseDynamics.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W33-ReptationDynamics-v4
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Models a monodisperse Gaussian chain reptating in a fixed tube with additive friction and absorbing ends; constraint release, tube dilation, and polydispersity are excluded.
+- Center-of-mass diffusivity treats tube renewal as one 3D random-walk step whose prefactor depends on the renewal-time convention (first Dirichlet mode versus mean-square crossing time), and the finite-Z contour-length slope applies to the specified phenomenological correction with Z > c^2.
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 37
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.strand_mesh
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.primitive_path
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.tube_diffusion_from_rouse
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.renewal_cubic
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.scaling_renewal_cubic
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.discrete_rouse_limit
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.renewal_eq_three_strands_rouse
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.discrete_rouse_to_renewal
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.gaussian_step_diffusion
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.terminal_step_diffusion
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.terminal_step_ratio
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.terminal_step_slower_iff
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.crossing_step_diffusion
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.crossing_step_inverse_square
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.crossing_step_slower
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.odd_inverse_square
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.odd_inverse_fourth
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_series
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_initial
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_strictAnti
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_exp_bound
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_tendsto_zero
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.viscosity_integral
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.viscosity_cubic
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.corrected_viscosity
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_log_slope
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_exponent_gt_three
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_exponent_strictAnti
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_exponent_limit
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.worked_example
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.initial_interior
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.tube_heat_equation
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.absorbing_ends
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.uniform_sine_coefficient
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.amplitude_from_initial_projection
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_is_spatial_average
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.uniform_initial_trace
+```
+
+### `SA-M5-W35-Autocatalysis-v2`
+
+```yaml
+record_id: SA-M5-W35-Autocatalysis-v2
+audit_kind: catalog_entry
+entry_id: M5-W35-Autocatalysis
+module: FormalChem/Kinetics/Autocatalysis.lean
+watched_files:
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/RelaxationStability.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/Kinetics/Autocatalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W35-Autocatalysis-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 38
+audited_declarations:
+- FormalChem.Kinetics.Autocatalysis.product_hasDerivAt
+- FormalChem.Kinetics.Autocatalysis.product_bounds
+- FormalChem.Kinetics.Autocatalysis.product_initial
+- FormalChem.Kinetics.Autocatalysis.batch_balance
+- FormalChem.Kinetics.Autocatalysis.product_limits
+- FormalChem.Kinetics.Autocatalysis.product_strictMono
+- FormalChem.Kinetics.Autocatalysis.product_inflection
+- FormalChem.Kinetics.Autocatalysis.product_sigmoidal
+- FormalChem.Kinetics.Autocatalysis.fold_order
+- FormalChem.Kinetics.Autocatalysis.field_hasDerivAt
+- FormalChem.Kinetics.Autocatalysis.stationary_slopes
+- FormalChem.Kinetics.Autocatalysis.hysteresis_width
+- FormalChem.Kinetics.Autocatalysis.fold_factorizations
+- FormalChem.Kinetics.Autocatalysis.extinction_pos_iff
+- FormalChem.Kinetics.Autocatalysis.extinction_eq_zero_iff
+- FormalChem.Kinetics.Autocatalysis.extinction_neg_iff
+- FormalChem.Kinetics.Autocatalysis.positive_steady_state
+- FormalChem.Kinetics.Autocatalysis.branch_monotonicity
+- FormalChem.Kinetics.Autocatalysis.branch_separation
+- FormalChem.Kinetics.Autocatalysis.three_steady_states
+- FormalChem.Kinetics.Autocatalysis.unique_steady_state
+- FormalChem.Kinetics.Autocatalysis.steady_state_linearization
+- FormalChem.Kinetics.Autocatalysis.stability_signs
+- FormalChem.Kinetics.Autocatalysis.stability_of_equilibrium
+- FormalChem.Kinetics.Autocatalysis.three_steady_states_stability
+- FormalChem.Kinetics.Autocatalysis.basin_convergence
+- FormalChem.Kinetics.Autocatalysis.sweep_equilibria
+- FormalChem.Kinetics.Autocatalysis.sweep_separation
+- FormalChem.Kinetics.Autocatalysis.branches_continuous
+- FormalChem.Kinetics.Autocatalysis.ignition_jump
+- FormalChem.Kinetics.Autocatalysis.extinction_jump
+- FormalChem.Kinetics.Autocatalysis.positive_feed_hysteresis
+- FormalChem.Kinetics.Autocatalysis.example_folds
+- FormalChem.Kinetics.Autocatalysis.example_steady_states
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_folds
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_steady_states
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_stability
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_jumps
+```
+
+### `SA-M5-W36-HyperfineStructure-v2`
+
+```yaml
+record_id: SA-M5-W36-HyperfineStructure-v2
+audit_kind: catalog_entry
+entry_id: M5-W36-HyperfineStructure
+module: FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
+- Chemlib/SpectroscopyAndPhotochemistry/TermSymbols.lean
+- FormalChem/QuantumChemistry/ClebschGordan.lean
+- FormalChem/QuantumChemistry/WignerEckart.lean
+- FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean
+- FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W36-HyperfineStructure-v1
+auditors:
+  claude_opus_5_6: verified_faithful
+  deepseek_v4_1_flash: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.mem_allowedTwoF
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.card_allowedTwoF
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.allowed_iff_channel
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dimension_sum
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.coupled_multiplets
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.normalized_interval
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_breaks_interval_rule
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_center_of_gravity
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_center_of_gravity
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spins_commute
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.total_casimir_expansion
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_from_casimirs
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_eigenvalue
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_hamiltonian_eigenvalue
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.hyperfine_lande_projection
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.weak_field_spacing
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_intertwining
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.uncoupled_fixed_sector
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_selection
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.electric_dipole_selection
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.hydrogen_ground
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_intervals
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_hyperfine_lande
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_quadrupole
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.modelAssumptions_nonempty
+```
+
+### `SA-M5-W37-OscillatoryInstability-v4`
+
+```yaml
+record_id: SA-M5-W37-OscillatoryInstability-v4
+audit_kind: catalog_entry
+entry_id: M5-W37-OscillatoryInstability
+module: FormalChem/Kinetics/OscillatoryInstability.lean
+watched_files:
+- Chemlib/Dynamics/BendixsonDulac.lean
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/FirstIntegrals.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/LaSalle.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Dynamics/LogisticGrowth.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/RelaxationStability.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/Dynamics/Brusselator.lean
+- FormalChem/Dynamics/PoincareBendixson.lean
+- FormalChem/Kinetics/Autocatalysis.lean
+- FormalChem/Kinetics/OscillatoryInstability.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W37-OscillatoryInstability-v3
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Six statement fingerprints changed solely because IsPeriodicOrbit now resolves to Chemlib.Dynamics.BendixsonDulac.IsPeriodicOrbit, a 1:1 upstream promotion of the retired local structure; the module source blob is unchanged.
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 41
+audited_declarations:
+- FormalChem.Kinetics.OscillatoryInstability.positive_equilibrium_jacobian
+- FormalChem.Kinetics.OscillatoryInstability.dimensional_equilibrium
+- FormalChem.Kinetics.OscillatoryInstability.nondimensionalization
+- FormalChem.Kinetics.OscillatoryInstability.dimensional_threshold
+- FormalChem.Kinetics.OscillatoryInstability.autocatalytic_slice
+- FormalChem.Kinetics.OscillatoryInstability.homogeneous_threshold
+- FormalChem.Kinetics.OscillatoryInstability.critical_spectrum
+- FormalChem.Kinetics.OscillatoryInstability.focus_interval
+- FormalChem.Kinetics.OscillatoryInstability.translated_field
+- FormalChem.Kinetics.OscillatoryInstability.rotation_coordinates
+- FormalChem.Kinetics.OscillatoryInstability.firstLyapunov_value
+- FormalChem.Kinetics.OscillatoryInstability.coefficient_normalization
+- FormalChem.Kinetics.OscillatoryInstability.supercritical_crossing
+- FormalChem.Kinetics.OscillatoryInstability.velocity_zero_iff
+- FormalChem.Kinetics.OscillatoryInstability.compact_polygon
+- FormalChem.Kinetics.OscillatoryInstability.steadyState_interior
+- FormalChem.Kinetics.OscillatoryInstability.inward_velocity
+- FormalChem.Kinetics.OscillatoryInstability.polygon_invariant
+- FormalChem.Kinetics.OscillatoryInstability.cycleRadius_scaling
+- FormalChem.Kinetics.OscillatoryInstability.radialSolution_solves
+- FormalChem.Kinetics.OscillatoryInstability.radial_exponential_attraction
+- FormalChem.Kinetics.OscillatoryInstability.periodic_radius_unique
+- FormalChem.Kinetics.OscillatoryInstability.unit_feed_example
+- FormalChem.Kinetics.OscillatoryInstability.energy_zero_iff
+- FormalChem.Kinetics.OscillatoryInstability.displacement_velocity
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_energy_estimate
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_sink
+- FormalChem.Kinetics.OscillatoryInstability.source_trapping_annulus
+- FormalChem.Kinetics.OscillatoryInstability.normal_cycle
+- FormalChem.Kinetics.OscillatoryInstability.forward_existence
+- FormalChem.Kinetics.OscillatoryInstability.supercritical_periodic_orbit
+- FormalChem.Kinetics.OscillatoryInstability.local_amplitude_equation
+- FormalChem.Kinetics.OscillatoryInstability.local_cycle_amplitude
+- FormalChem.Kinetics.OscillatoryInstability.normal_cycle_unique
+- FormalChem.Kinetics.OscillatoryInstability.autocatalytic_gain
+- FormalChem.Kinetics.OscillatoryInstability.attracting_hopf_branch
+- FormalChem.Kinetics.OscillatoryInstability.transverse_variation_after_period
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_asymptotic_stability
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_source_escape
+- FormalChem.Kinetics.OscillatoryInstability.spectrum_sides
+- FormalChem.Kinetics.OscillatoryInstability.normal_radial_stability
+```
+
+### `SA-M5-W37-SandEquation-v6`
+
+```yaml
+record_id: SA-M5-W37-SandEquation-v6
+audit_kind: catalog_entry
+entry_id: M5-W37-SandEquation
+module: FormalChem/Electrochemistry/SandEquation.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/HagenPoiseuille.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/LimitingCurrent.lean
+- Chemlib/Electrochemistry/NernstPlanck.lean
+- Chemlib/EnvironmentalAndGeochemistry/ContaminantTransport.lean
+- Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Electrochemistry/CottrellResponse.lean
+- FormalChem/Electrochemistry/SandEquation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+scope: Import-only freshness re-audit after restoring explicit Mathlib imports for chemlib v0.21.0; statements and proofs unchanged.
+derived_status: current
+supersedes: SA-M5-W37-SandEquation-v5
+auditors:
+  claude_opus_5_6: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Models constant-current chronopotentiometry with semi-infinite one-dimensional planar Fickian diffusion of a single electroactive species at constant diffusivity; migration, convection, double-layer charging, homogeneous reactions, finite-domain confinement, and secondary processes are excluded.
+- Physical single-species validity ends at the Sand transition time where surface concentration vanishes uniquely; negative surface concentrations afterward are only the analytical continuation.
+provenance:
+  generating_model_family: google
+  independent_of_author: true
+  review_commit: ead5667ddb09b627e3b38b4c0a25644ef08dc46e
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.Electrochemistry.SandEquation.concentration_eq
+- FormalChem.Electrochemistry.SandEquation.concentration_time_zero
+- FormalChem.Electrochemistry.SandEquation.concentration_bulk
+- FormalChem.Electrochemistry.SandEquation.concentration_initial
+- FormalChem.Electrochemistry.SandEquation.concentration_hasDerivAt_space
+- FormalChem.Electrochemistry.SandEquation.gradient_eq_cottrell_depletion
+- FormalChem.Electrochemistry.SandEquation.surface_flux
+- FormalChem.Electrochemistry.SandEquation.diffusion_equation
+- FormalChem.Electrochemistry.SandEquation.concentration_surface
+- FormalChem.Electrochemistry.SandEquation.transitionTime_pos
+- FormalChem.Electrochemistry.SandEquation.sand_product
+- FormalChem.Electrochemistry.SandEquation.sand_total_current
+- FormalChem.Electrochemistry.SandEquation.sand_product_independent
+- FormalChem.Electrochemistry.SandEquation.identify_concentration_diffusivity
+- FormalChem.Electrochemistry.SandEquation.transitionTime_scaling
+- FormalChem.Electrochemistry.SandEquation.sand_cottrell_ratio
+- FormalChem.Electrochemistry.SandEquation.surface_strictAntiOn
+- FormalChem.Electrochemistry.SandEquation.surface_at_transition
+- FormalChem.Electrochemistry.SandEquation.surface_pos_before
+- FormalChem.Electrochemistry.SandEquation.surface_neg_after
+- FormalChem.Electrochemistry.SandEquation.surface_zero_iff
+- FormalChem.Electrochemistry.SandEquation.worked_example
+```

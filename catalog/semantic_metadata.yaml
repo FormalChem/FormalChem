@@ -880,7 +880,7 @@ entries:
       with those coefficients omits pairing; deformation, shell corrections, and reaction rates lie outside
       the liquid-drop model.
   M4-W15-DissociativeAdsorption:
-    record_id: SA-M4-W15-DissociativeAdsorption-v3
+    record_id: SA-M4-W15-DissociativeAdsorption-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff
     rationale: Balancing adsorption of a diatomic molecule against recombinative desorption with squared
@@ -1772,7 +1772,7 @@ entries:
     - The index type may be any finite type, including the empty type.
     - The perturbation bound is stated in the operator norm of the perturbing matrix.
   M5-W21-AlkaneIsomers:
-    record_id: SA-M5-W21-AlkaneIsomers-v3
+    record_id: SA-M5-W21-AlkaneIsomers-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.AlkaneIsomers.card_planted
     rationale: Rooted and edge-rooted branch recurrences built from cycle indices of permutation groups
@@ -1952,7 +1952,7 @@ entries:
       B = 1 + A², the eigenvalue crossing and the node, focus and onset spectra.
     caveats: []
   M5-W22-ClebschGordan:
-    record_id: SA-M5-W22-ClebschGordan-v1
+    record_id: SA-M5-W22-ClebschGordan-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.ClebschGordan.tensor_product_decomposition
     rationale: Ladder operators, Casimir eigenvalues and the character series give the Clebsch-Gordan
@@ -1989,7 +1989,7 @@ entries:
       Theorem of Calculus, coupled to the well-mixed column mass-balance ODE for atmospheric removal lifetimes.
     caveats: []
   M5-W22-DonnanEquilibrium:
-    record_id: SA-M5-W22-DonnanEquilibrium-v4
+    record_id: SA-M5-W22-DonnanEquilibrium-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
     rationale: Derives the Donnan membrane potential, valence-power product, ionic-product constraint,
@@ -2045,7 +2045,7 @@ entries:
       composition heterogeneity, or mass-transfer kinetics, and sensitivity theorems vary one parameter
       at a time.
   M5-W22-LotkaVolterra:
-    record_id: SA-M5-W22-LotkaVolterra-v1
+    record_id: SA-M5-W22-LotkaVolterra-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Dynamics.LotkaVolterra.trajectory_periodic
     rationale: The two-species rate equations carry a logarithmic energy whose orbital derivative vanishes,
@@ -2903,7 +2903,7 @@ entries:
       and deficiency bookkeeping follow structurally.
     caveats: []
   M5-W30-PoincareBendixson:
-    record_id: SA-M5-W30-PoincareBendixson-v3
+    record_id: SA-M5-W30-PoincareBendixson-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Dynamics.PoincareBendixson.poincare_bendixson
     rationale: Planar Jordan separation of an oriented straight section makes successive crossings monotone,
@@ -2932,7 +2932,7 @@ entries:
     - When wall capacitance is specialized to Gouy–Chapman, only the diffuse-layer differential capacitance
       of a symmetric binary electrolyte is included, omitting the Stern layer and finite ion-size effects.
   M5-W31-BoseEinsteinCondensation:
-    record_id: SA-M5-W31-BoseEinsteinCondensation-v5
+    record_id: SA-M5-W31-BoseEinsteinCondensation-v6
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
     rationale: The continuum density of states with a separately counted ground state and number conservation
@@ -3046,7 +3046,7 @@ entries:
       full real descriptor axis for tail limits, excluding coverage interactions and reverse flux; symmetric
       formulas assume equal slopes and prefactors.
   M5-W31-ZeemanEffect:
-    record_id: SA-M5-W31-ZeemanEffect-v2
+    record_id: SA-M5-W31-ZeemanEffect-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.moment_projection
     rationale: Abstract angular-momentum operator algebra on a joint Casimir eigenstate derives the orbital/spin
@@ -3065,7 +3065,7 @@ entries:
       extension by neighbour multiplicities shows equal stable histograms decide isomorphism for trees.
     caveats: []
   M5-W32-DegreeBoundedTrees:
-    record_id: SA-M5-W32-DegreeBoundedTrees-v2
+    record_id: SA-M5-W32-DegreeBoundedTrees-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.DegreeBoundedTrees.otter_count
     rationale: Planted and free tree series built from the cycle indices of the symmetric groups, with
@@ -3105,7 +3105,7 @@ entries:
     - Center directions are admitted only when normal orbits stay bounded; the conclusion is a local graph,
       not a global manifold.
   M5-W32-WignerEckart:
-    record_id: SA-M5-W32-WignerEckart-v1
+    record_id: SA-M5-W32-WignerEckart-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.WignerEckart.wigner_eckart
     rationale: Coupling to the spherical tensor channels and normalising the Clebsch-Gordan columns give
@@ -3181,7 +3181,7 @@ entries:
     - The reference free energy is constant, so entropy and heat capacity represent only the ordering
       contribution and the heat-capacity jump is formulated via one-sided limits at the transition.
   M5-W33-ReptationDynamics:
-    record_id: SA-M5-W33-ReptationDynamics-v4
+    record_id: SA-M5-W33-ReptationDynamics-v5
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.ReptationDynamics.scaling_renewal_cubic
     rationale: A Gaussian chain confined to a fixed primitive path is combined with a first-Dirichlet
@@ -3313,7 +3313,7 @@ entries:
     - Hosts may carry extra agents, sites and bonds; labelled embeddings count events while quotienting
       by automorphisms forgets the occurrence labelling.
   M5-W35-Autocatalysis:
-    record_id: SA-M5-W35-Autocatalysis-v1
+    record_id: SA-M5-W35-Autocatalysis-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Kinetics.Autocatalysis.three_steady_states
     rationale: The closed-batch autocatalytic balance integrates to a sigmoid product curve, and the scaled
@@ -3392,7 +3392,7 @@ entries:
     - The commutator expansion is finite only because the cluster is nilpotent on the reference.
     - Size extensivity is established for fragment-separable Hamiltonians, not for general truncated models.
   M5-W36-HyperfineStructure:
-    record_id: SA-M5-W36-HyperfineStructure-v1
+    record_id: SA-M5-W36-HyperfineStructure-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_hamiltonian_eigenvalue
     rationale: Coupling the electronic and nuclear angular momenta gives the total F channels, and the
@@ -3438,7 +3438,7 @@ entries:
       together with the general connectedness and edge-count bounds.
     caveats: []
   M5-W37-OscillatoryInstability:
-    record_id: SA-M5-W37-OscillatoryInstability-v3
+    record_id: SA-M5-W37-OscillatoryInstability-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Kinetics.OscillatoryInstability.firstLyapunov_value
     rationale: The dimensional Brusselator is non-dimensionalized to the unit-loss form, its normal form
@@ -3448,7 +3448,7 @@ entries:
     - Six statement fingerprints changed solely because IsPeriodicOrbit now resolves to Chemlib.Dynamics.BendixsonDulac.IsPeriodicOrbit,
       a 1:1 upstream promotion of the retired local structure; the module source blob is unchanged.
   M5-W37-SandEquation:
-    record_id: SA-M5-W37-SandEquation-v5
+    record_id: SA-M5-W37-SandEquation-v6
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.SandEquation.sand_product_independent
     rationale: Constant-current chronopotentiometry on the half-line is solved in closed form, and the
