@@ -18,6 +18,19 @@ transmitted primary dose is empirical and can depend on thickness. Geometry,
 shielding and source strength are held fixed during each exposure.
 
 Catalog reference: Knoll, Radiation Detection and Measurement (4th ed., 2010), Ch. 17.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` combines `SphereBalance` and `HomogeneousRemoval`
+  with source strength, conversion, two radii, shield thickness, scatter fraction and duration.
+- **Physical idealizations**: An isotropic point source illuminates a homogeneous slab. Scatter
+  is specified relative to the transmitted primary at the selected thickness.
+- **Validity regime**: Both radii are positive. Removal, path length, scatter and exposure time
+  are nonnegative, with fixed geometry throughout the exposure.
+- **Failure modes**: At the origin the inverse square law is singular. Spatially varying
+  attenuation or time-dependent output requires a different exposure integral.
+- **Regime-independent results**: `exposureDose_constant` holds for any constant rate and
+  duration. Tissue weighting is independent of the source geometry.
 -/
 
 namespace FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding
@@ -153,6 +166,82 @@ theorem time_distance_shielding {flux transmission : ℝ → ℝ} {source mu r�
   rw [exposureDose_constant, shieldedRate_with_buildup removal hx,
     doseRate_inverse_square balance h₀ hr]
   ring
+
+/-- One steady exposure with an unshielded reference measurement. -/
+structure ModelAssumptions where
+  /-- Particle emission rate. -/
+  source : ℝ
+  /-- Unshielded fluence rate versus radius. -/
+  flux : ℝ → ℝ
+  /-- Dose per unit fluence. -/
+  conversion : ℝ
+  /-- Reference radius. -/
+  r₀ : ℝ
+  /-- Exposure radius. -/
+  r : ℝ
+  /-- Linear removal coefficient. -/
+  mu : ℝ
+  /-- Primary transmission versus path length. -/
+  transmission : ℝ → ℝ
+  /-- Shield path length. -/
+  x : ℝ
+  /-- Scattered dose divided by transmitted primary dose. -/
+  scatter : ℝ
+  /-- Exposure time. -/
+  duration : ℝ
+  /-- The source emits particles. -/
+  source_pos : 0 < source
+  /-- Every enclosing sphere carries the same current. -/
+  balance : SphereBalance flux source
+  /-- Positive fluence produces positive dose. -/
+  conversion_pos : 0 < conversion
+  /-- The reference lies away from the source. -/
+  reference_pos : 0 < r₀
+  /-- The exposure lies away from the source. -/
+  radius_pos : 0 < r
+  /-- The shield cannot amplify the primary beam. -/
+  mu_nonneg : 0 ≤ mu
+  /-- Transmission starts at unity and follows first-order removal. -/
+  removal : HomogeneousRemoval transmission mu
+  /-- The path includes the unshielded limit. -/
+  x_nonneg : 0 ≤ x
+  /-- Scatter adds a nonnegative contribution. -/
+  scatter_nonneg : 0 ≤ scatter
+  /-- Exposure runs forward in time. -/
+  duration_nonneg : 0 ≤ duration
+
+/-- A unit source with inverse-square flux and one attenuation length of shielding. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+  refine ⟨⟨1, fun r => 1 / (4 * Real.pi * r ^ 2), 1, 1, 2, 1, fun x => Real.exp (-x),
+    1, 1 / 2, 1, by norm_num, ?_, by norm_num, by norm_num, by norm_num, by norm_num,
+    ?_, by norm_num, by norm_num, by norm_num⟩⟩
+  · intro r hr
+    exact div_mul_cancel₀ _ (by positivity : 4 * Real.pi * r ^ 2 ≠ 0)
+  · refine ⟨by simp, fun x _ => ?_⟩
+    simpa [mul_comm] using ((hasDerivAt_id' x).neg.exp.hasDerivWithinAt (s := Set.Ici 0))
+
+/-- Primary transmission stays strictly positive and cannot exceed unity. -/
+theorem ModelAssumptions.primary_bounds (m : ModelAssumptions) :
+    0 < m.transmission m.x ∧ m.transmission m.x ≤ 1 :=
+  transmission_bounds m.removal m.mu_nonneg m.x_nonneg
+
+/-- Omitting scatter gives a lower bound on the dose rate behind the shield. -/
+theorem ModelAssumptions.primary_le_total (m : ModelAssumptions) :
+    doseRate m.conversion m.flux m.r * m.transmission m.x ≤
+      shieldedRate (doseRate m.conversion m.flux m.r) (m.transmission m.x) m.scatter := by
+  apply primaryRate_le_shieldedRate _ m.primary_bounds.1.le m.scatter_nonneg
+  unfold doseRate
+  rw [fluence_of_sphere_balance m.balance m.radius_pos]
+  exact mul_nonneg m.conversion_pos.le (div_nonneg m.source_pos.le (by positivity))
+
+/-- Predict total exposure from the unshielded dose rate at the reference radius. -/
+theorem ModelAssumptions.exposure_from_reference (m : ModelAssumptions) :
+    exposureDose (fun _ => shieldedRate (doseRate m.conversion m.flux m.r)
+      (m.transmission m.x) m.scatter) m.duration =
+      m.duration * doseRate m.conversion m.flux m.r₀ * (m.r₀ / m.r) ^ 2 *
+        Real.exp (-(m.mu * m.x)) * buildupFactor m.scatter :=
+  time_distance_shielding m.balance m.reference_pos m.radius_pos m.removal m.x_nonneg
+    m.conversion m.duration m.scatter
 
 end
 
