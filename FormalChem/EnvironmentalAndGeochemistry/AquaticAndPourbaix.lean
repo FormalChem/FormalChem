@@ -243,7 +243,7 @@ theorem alpha1_max_iff (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
     alpha1 K1 K2 h ≤ K1 / (2 * Real.sqrt (K1 * K2) + K1) ∧
     (alpha1 K1 K2 h = K1 / (2 * Real.sqrt (K1 * K2) + K1) ↔ h = Real.sqrt (K1 * K2)) := by
   let r := Real.sqrt (K1 * K2)
-  have hr : 0 < r := Real.sqrt_pos.mpr (mul_pos hk hj)
+  have _hr : 0 < r := Real.sqrt_pos.mpr (mul_pos hk hj)
   have hr2 : r ^ 2 = K1 * K2 := Real.sq_sqrt (mul_pos hk hj).le
   have hden : 0 < 2 * r + K1 := by positivity
   have gap : K1 * carbDenom K1 K2 h - K1 * h * (2 * r + K1) = K1 * (h - r) ^ 2 := by
@@ -318,7 +318,8 @@ private theorem co2_hasDerivAt (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
     HasDerivAt (fixedAlkCO2 K1 K2 L)
       (L * h * (h + 4 * K2) / (K1 * (h + 2 * K2) ^ 2)) h := by
   have hs : 0 < h + 2 * K2 := by positivity
-  have hS := ((hasDerivAt_pow 2 h).const_mul L).fun_div (alkDen_hasDerivAt K1 K2 h) (mul_pos hk hs).ne'
+  have hS := ((hasDerivAt_pow 2 h).const_mul L).fun_div
+    (alkDen_hasDerivAt K1 K2 h) (mul_pos hk hs).ne'
   apply HasDerivAt.congr_of_eventuallyEq (f := fun z => L * z ^ 2 / (K1 * (z + 2 * K2)))
   · convert hS using 1
     norm_num
@@ -335,8 +336,8 @@ theorem revelleFactor_eq_implicit (hk : 0 < K1) (hj : 0 < K2) (hl : 0 < L) (hh :
       (deriv (fixedAlkCO2 K1 K2 L) h / deriv (fixedAlkCT K1 K2 L) h) = revelleFactor K1 K2 h := by
   rw [ct_ratio, co2_ratio hk hj hh, (co2_hasDerivAt hk hj hh).deriv,
     (fixedAlkCT_hasDerivAt hk hj hl hh).1.deriv, revelleFactor_eq_closed]
-  have hs : 0 < h + 2 * K2 := by positivity
-  have hd : 0 < h ^ 2 + 4 * K2 * h + K1 * K2 := by positivity
+  have _hs : 0 < h + 2 * K2 := by positivity
+  have _hd : 0 < h ^ 2 + 4 * K2 * h + K1 * K2 := by positivity
   unfold carbDenom
   field_simp
   ring
@@ -370,7 +371,8 @@ theorem pourbaixG_of_electrochem_reaction
   ring
 
 theorem waterBoundary_of_electrochem_balance
-    {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+} (hF : F ≠ 0)
+    {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+}
+    (hR : 0 < R) (hT : 0 < T) (hF : 0 < F)
     (hbal : NernstEquation.reactionGibbs (fun _ : Unit => -((n : ℕ) : ℤ))
         (fun _ => ChemicalPotential.chemicalPotential muH0 R T ((10 : ℝ) ^ (-pH))) +
       ((n : ℕ) : ℝ) * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
@@ -380,12 +382,10 @@ theorem waterBoundary_of_electrochem_balance
         (NernstEquation.standardReactionGibbs (fun _ : Unit => -((n : ℕ) : ℤ)) (fun _ => muH0))
         (n : ℕ) F)
       (R * T * Real.log 10 / F) pH := by
-  have hn : ((n : ℕ) : ℝ) ≠ 0 := by exact_mod_cast n.pos.ne'
   have ha : ∀ _ : Unit, 0 < (10 : ℝ) ^ (-pH) :=
     fun _ => Real.rpow_pos_of_pos (by norm_num) _
-  rw [NernstEquation.nernst_of_ideal_electrochem_balance
-    (mu0 := fun _ : Unit => muH0) (a := fun _ => (10 : ℝ) ^ (-pH)) ha
-    (mul_ne_zero hn hF) hbal, NernstEquation.nernst, EH2,
+  rw [NernstEquation.nernst_of_ideal_electrochem_balance hR hT (by exact_mod_cast n.pos)
+    hF ha hbal, NernstEquation.nernst, EH2,
     ChemicalPotential.log_reactionQuotientInt _ _ ha]
   simp only [Fintype.sum_unique, Int.cast_neg, Int.cast_natCast,
     Real.log_rpow (by norm_num : (0 : ℝ) < 10)]
@@ -393,7 +393,8 @@ theorem waterBoundary_of_electrochem_balance
   field_simp
 
 theorem waterBoundary_EO2_of_electrochem_balance
-    {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+} (hF : F ≠ 0)
+    {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+}
+    (hR : 0 < R) (hT : 0 < T) (hF : 0 < F)
     (hbal : NernstEquation.reactionGibbs (fun _ : Unit => -((n : ℕ) : ℤ))
         (fun _ => ChemicalPotential.chemicalPotential muH0 R T ((10 : ℝ) ^ (-pH))) +
       ((n : ℕ) : ℝ) * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
@@ -404,7 +405,7 @@ theorem waterBoundary_EO2_of_electrochem_balance
         (n : ℕ) F)
       (R * T * Real.log 10 / F) pH := by
   exact waterBoundary_of_electrochem_balance (n := n) (muH0 := muH0)
-    (R := R) (T := T) (pH := pH) (muE := muE) hF hbal
+    (R := R) (T := T) (pH := pH) (muE := muE) hR hT hF hbal
 
 theorem predominance_boundary_of_equal_gibbs
     {a₁ a₂ b₁ b₂ c₁ c₂ E pH : ℝ} (hb : b₁ ≠ b₂)

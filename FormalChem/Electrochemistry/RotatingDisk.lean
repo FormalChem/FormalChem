@@ -47,7 +47,8 @@ private theorem kernel_cont (b : ℝ) : Continuous (kernel b) := by unfold kerne
 private theorem kernel_integrable {b : ℝ} (hb : 0 < b) : IntegrableOn (kernel b) (Ioi 0) := by
   unfold kernel
   simpa [Real.rpow_natCast] using
-    (integrableOn_rpow_mul_exp_neg_mul_rpow (s := 0) (p := (3 : ℕ)) (by norm_num) (by norm_num) hb)
+    (integrableOn_rpow_mul_exp_neg_mul_rpow (s := 0) (p := (3 : ℕ))
+      (by norm_num) (by norm_num) hb)
 
 private theorem thickness_gamma {b : ℝ} (hb : 0 < b) :
     thickness b = b ^ (-1 / 3 : ℝ) * Real.Gamma (4 / 3) := by
@@ -148,7 +149,8 @@ theorem thickness_eq {a D nu w : ℝ} (ha : 0 < a) (hD : 0 < D) (hv : 0 < nu) (h
       thicknessFactor a * D ^ (1 / 3 : ℝ) * nu ^ (1 / 6 : ℝ) * w ^ (-1 / 2 : ℝ) := by
   rw [thickness_gamma (rate_pos ha hD hv hw), ← cubicIntegral_eq_gamma]
   unfold cubicRate thicknessFactor
-  rw [show (-1 / 3 : ℝ) = -(1 / 3) by ring, Real.rpow_neg (by positivity), ← Real.inv_rpow (by positivity),
+  rw [show (-1 / 3 : ℝ) = -(1 / 3) by ring, Real.rpow_neg (by positivity),
+    ← Real.inv_rpow (by positivity),
     inv_div, show 3 * D * nu ^ (1 / 2 : ℝ) / (a * w ^ (3 / 2 : ℝ)) =
       (3 / a * D * nu ^ (1 / 2 : ℝ)) / w ^ (3 / 2 : ℝ) by ring]
   rw [Real.div_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity),
@@ -166,7 +168,8 @@ the positive diffusion-limited consumption current in the upstream model. -/
 theorem current_eq_surface_gradient (a n F D nu w bulk : ℝ) :
     currentDensity a n F D nu w bulk =
       n * F * D * deriv (concentration (cubicRate a D nu w) bulk) 0 := by
-  rw [currentDensity, LimitingCurrent.limitingCurrent_eq, (concentration_hasDerivAt ..).deriv]
+  rw [currentDensity, (concentration_hasDerivAt ..).deriv]
+  unfold LimitingCurrent.limitingCurrent LimitingCurrent.massTransfer
   simp [kernel]
   ring
 
@@ -176,7 +179,14 @@ def levichSlope (a n F D nu bulk : ℝ) : ℝ :=
 theorem levich_plot {a D nu w : ℝ} (ha : 0 < a) (hD : 0 < D) (hv : 0 < nu) (hw : 0 < w)
     (n F bulk : ℝ) :
     currentDensity a n F D nu w bulk = levichSlope a n F D nu bulk * Real.sqrt w := by
-  rw [currentDensity, LimitingCurrent.limitingCurrent_eq, thickness_eq ha hD hv hw]
+  have hδ : 0 < thickness (cubicRate a D nu w) :=
+    thickness_pos (rate_pos ha hD hv hw)
+  have hLim : LimitingCurrent.limitingCurrent n F D
+      (thickness (cubicRate a D nu w)) bulk =
+      n * F * D * bulk / thickness (cubicRate a D nu w) := by
+    unfold LimitingCurrent.limitingCurrent LimitingCurrent.massTransfer
+    field_simp [hδ.ne']
+  rw [currentDensity, hLim, thickness_eq ha hD hv hw]
   unfold levichSlope
   have hd : D = D ^ (2 / 3 : ℝ) * D ^ (1 / 3 : ℝ) := by
     rw [← Real.rpow_add hD]; norm_num
@@ -219,7 +229,8 @@ theorem thickness_scale_rotation {a D nu w l : ℝ} (ha : 0 < a) (hD : 0 < D)
 
 theorem current_scale_diffusivity {a D nu w l : ℝ} (ha : 0 < a) (hD : 0 < D)
     (hv : 0 < nu) (hw : 0 < w) (hl : 0 < l) (n F bulk : ℝ) :
-    currentDensity a n F (l * D) nu w bulk = l ^ (2 / 3 : ℝ) * currentDensity a n F D nu w bulk := by
+    currentDensity a n F (l * D) nu w bulk =
+      l ^ (2 / 3 : ℝ) * currentDensity a n F D nu w bulk := by
   rw [levich_plot ha (mul_pos hl hD) hv hw, levich_plot ha hD hv hw]
   unfold levichSlope
   rw [Real.mul_rpow hl.le hD.le]
@@ -227,7 +238,8 @@ theorem current_scale_diffusivity {a D nu w l : ℝ} (ha : 0 < a) (hD : 0 < D)
 
 theorem current_scale_viscosity {a D nu w l : ℝ} (ha : 0 < a) (hD : 0 < D)
     (hv : 0 < nu) (hw : 0 < w) (hl : 0 < l) (n F bulk : ℝ) :
-    currentDensity a n F D (l * nu) w bulk = l ^ (-1 / 6 : ℝ) * currentDensity a n F D nu w bulk := by
+    currentDensity a n F D (l * nu) w bulk =
+      l ^ (-1 / 6 : ℝ) * currentDensity a n F D nu w bulk := by
   rw [levich_plot ha hD (mul_pos hl hv) hw, levich_plot ha hD hv hw]
   unfold levichSlope
   rw [Real.mul_rpow hl.le hv.le]
@@ -303,7 +315,6 @@ private theorem gamma_shift_bounds (n : ℕ) :
   let x : ℝ := n
   let r := (shiftRatio n : ℝ) * Real.Gamma (4 / 3)
   have hs : Real.Gamma (x + 4 / 3) = r * Real.Gamma (x + 1) := gamma_shift n
-  have hx : 0 ≤ x := Nat.cast_nonneg n
   have hp : 0 < Real.Gamma (x + 1) ^ 3 := pow_pos (Real.Gamma_pos_of_pos (by positivity)) 3
   have h1 := gamma_third_cube (s := x + 1) (t := (x + 1) + 1) (by positivity) (by positivity)
   rw [show (2 * (x + 1) + ((x + 1) + 1)) / 3 = x + 4 / 3 by ring, hs,

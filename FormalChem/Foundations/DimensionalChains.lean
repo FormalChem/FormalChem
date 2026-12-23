@@ -3,7 +3,6 @@ import Chemlib.Foundations.UnitSystems
 import Chemlib.Meta.Automation
 import Chemlib.Foundations.Units
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic
 
 /-!
 # Dimensioned chemical laws and bounds from the 2019 SI constants
@@ -55,19 +54,20 @@ def particleActivationRatio (Ea : Quantity Energy) (T : Quantity Temperature) :
     Quantity Dimensionless :=
   DimensionalLaws.particleActivationRatio Ea T
 
-theorem molarActivationRatio_eq_particle (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
+theorem molarActivationRatio_eq_particle (Ea : Quantity MolarEnergy) (T : Quantity Temperature)
+    (hT : 0 < T.value) :
     molarActivationRatio Ea T = particleActivationRatio (particleEnergy Ea) T :=
-  DimensionalLaws.molarActivationRatio_eq_particleEnergy Ea T
+  DimensionalLaws.molarActivationRatio_eq_particleEnergy Ea T hT
 
 def arrheniusRate (A : Quantity Frequency) (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
     Quantity Frequency :=
   DimensionalLaws.arrheniusRate A Ea T
 
 theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
-    (T : Quantity Temperature) :
+    (T : Quantity Temperature) (hA : 0 < A.value) (hT : 0 < T.value) :
     (arrheniusRate A Ea T).value =
       ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value :=
-  DimensionalLaws.arrheniusRate_value A Ea T
+  DimensionalLaws.arrheniusRate_value A Ea T hA hT
 
 /-- One-electron thermal voltage in volts. -/
 def thermalPotential (T : Quantity Temperature) : Quantity ElectricPotential :=
@@ -78,11 +78,12 @@ def nernstPotential (E0 : Quantity ElectricPotential) (T : Quantity Temperature)
   DimensionalLaws.nernstPotential E0 T nElec Q
 
 theorem nernstPotential_value (E0 : Quantity ElectricPotential) (T : Quantity Temperature)
-    (nElec Q : Quantity Dimensionless) :
+    (nElec Q : Quantity Dimensionless) (hT : 0 < T.value) (hn : 0 < nElec.value)
+    (hQ : 0 < Q.value) :
     (nernstPotential E0 T nElec Q).value =
       NernstEquation.nernst E0.value gasConstant.value T.value nElec.value faradayConstant.value
         Q.value :=
-  DimensionalLaws.nernstPotential_value E0 T nElec Q
+  DimensionalLaws.nernstPotential_value E0 T nElec Q hT hn hQ
 
 def langmuirKOfRates (ka : Quantity AdsorptionRateConst) (kd : Quantity Frequency) :
     Quantity InversePressure :=
@@ -96,15 +97,16 @@ def langmuirAdsorbed (nMax : Quantity Amount) (K : Quantity InversePressure)
     (p : Quantity Pressure) : Quantity Amount :=
   DimensionalLaws.langmuirAdsorbed nMax K p
 
-theorem langmuirCoverage_value (K : Quantity InversePressure) (p : Quantity Pressure) :
+theorem langmuirCoverage_value (K : Quantity InversePressure) (p : Quantity Pressure)
+    (hK : 0 ≤ K.value) (hp : 0 ≤ p.value) :
     (langmuirCoverage K p).value = LangmuirIsotherm.coverage K.value p.value :=
-  DimensionalLaws.langmuirCoverage_value K p
+  DimensionalLaws.langmuirCoverage_value K p hK hp
 
 theorem langmuirAdsorbed_value (nMax : Quantity Amount) (K : Quantity InversePressure)
-    (p : Quantity Pressure) :
+    (p : Quantity Pressure) (hnMax : 0 < nMax.value) (hK : 0 ≤ K.value) (hp : 0 ≤ p.value) :
     (langmuirAdsorbed nMax K p).value =
       LangmuirIsotherm.adsorbedAmount nMax.value K.value p.value :=
-  DimensionalLaws.langmuirAdsorbed_value nMax K p
+  DimensionalLaws.langmuirAdsorbed_value nMax K p hnMax hK hp
 
 /-- Henry constant in the pressure per unit mole fraction convention. -/
 def henryConstantQ (T : Quantity Temperature) (pRef : Quantity Pressure)
@@ -115,10 +117,10 @@ def henryPressure (H : Quantity Pressure) (x : Quantity Dimensionless) : Quantit
   DimensionalLaws.henryPressure H x
 
 theorem henryConstantQ_value (T : Quantity Temperature) (pRef : Quantity Pressure)
-    (gas liq : Quantity MolarEnergy) :
+    (gas liq : Quantity MolarEnergy) (hT : 0 < T.value) (hpRef : 0 < pRef.value) :
     (henryConstantQ T pRef gas liq).value =
       HenryLaw.henryConstant gasConstant.value T.value pRef.value gas.value liq.value :=
-  DimensionalLaws.henryConstantQ_value T pRef gas liq
+  DimensionalLaws.henryConstantQ_value T pRef gas liq hT hpRef
 
 /-- The ideal-dilute liquid has activity `x`. -/
 theorem henryPressure_of_equilibrium {T : Quantity Temperature} {pRef p : Quantity Pressure}
@@ -187,16 +189,20 @@ theorem idealGas_molarVolume_273_15K_101325Pa_bounds :
   norm_num [molarThermalEnergy, DimensionalLaws.molarThermalEnergy, gasConstant_exact]
 
 theorem arrhenius_ratio_298K_308K_50kJ_bounds (A : Quantity Frequency) (hA : 0 < A.value) :
-    1.9255 < (arrheniusRate A ⟨50000⟩ ⟨308⟩).value / (arrheniusRate A ⟨50000⟩ ⟨298⟩).value ∧
-      (arrheniusRate A ⟨50000⟩ ⟨308⟩).value / (arrheniusRate A ⟨50000⟩ ⟨298⟩).value < 1.9256 := by
-  simp only [arrheniusRate_value, ArrheniusLaw.arrhenius, mul_div_mul_left _ _ hA.ne',
-    ← Real.exp_sub]
+    1.9255 < (arrheniusRate A ⟨50000⟩ ⟨308⟩).value /
+        (arrheniusRate A ⟨50000⟩ ⟨298⟩).value ∧
+      (arrheniusRate A ⟨50000⟩ ⟨308⟩).value /
+          (arrheniusRate A ⟨50000⟩ ⟨298⟩).value < 1.9256 := by
+  rw [arrheniusRate_value A ⟨50000⟩ ⟨308⟩ hA (by norm_num),
+    arrheniusRate_value A ⟨50000⟩ ⟨298⟩ hA (by norm_num)]
+  simp only [ArrheniusLaw.arrhenius, mul_div_mul_left _ _ hA.ne', ← Real.exp_sub]
   let x := -(50000 / (gasConstant.value * 308)) - -(50000 / (gasConstant.value * 298))
   have hx : |x| ≤ 1 := by norm_num [x, gasConstant_exact]
   have h := Real.exp_bound hx (n := 8) (by norm_num)
   obtain ⟨hu, hl⟩ := abs_sub_le_iff.mp h
-  refine ⟨lt_of_lt_of_le ?_ (sub_le_comm.mp hl), lt_of_le_of_lt (sub_le_iff_le_add.mp hu) ?_⟩ <;>
-    norm_num [x, gasConstant_exact, Finset.sum_range_succ, Nat.factorial]
+  refine ⟨lt_of_lt_of_le ?_ (sub_le_comm.mp hl),
+    lt_of_le_of_lt (sub_le_iff_le_add.mp hu) ?_⟩ <;>
+      norm_num [x, gasConstant_exact, Finset.sum_range_succ, Nat.factorial]
 
 theorem idealGasQ_iff_dimensionalLaws (P : Quantity Pressure) (V : Quantity Volume)
     (n : Quantity Amount) (T : Quantity Temperature) :
@@ -207,10 +213,10 @@ theorem nernstPotential_eq_dimensionalLaws (E0 : Quantity ElectricPotential)
     nernstPotential E0 T nElec Q = DimensionalLaws.nernstPotential E0 T nElec Q := rfl
 
 theorem toUnits_molarActivationRatio (u : UnitSystems.UnitScale)
-    (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
+    (Ea : Quantity MolarEnergy) (T : Quantity Temperature) (hT : 0 < T.value) :
     UnitSystems.toUnits u (molarActivationRatio Ea T) =
       (DimensionalLaws.particleActivationRatio (particleEnergy Ea) T).value := by
-  rw [molarActivationRatio_eq_particle, UnitSystems.toUnits]
+  rw [molarActivationRatio_eq_particle Ea T hT, UnitSystems.toUnits]
   have h : UnitSystems.dimScale u Dimensionless = 1 := UnitSystems.dimScale_zero u
   rw [h, div_one]
   rfl

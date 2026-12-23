@@ -23,12 +23,12 @@ allowNonModules = true
 autoImplicit = false
 relaxedAutoImplicit = false
 
-# 上游严审核心库依赖：锚定不可变附注标签 FormalChem/chemlib@v0.21.0；
+# 上游严审核心库依赖：锚定不可变附注标签 FormalChem/chemlib@v0.23.0；
 # 待 FormalChem/chemlib 达到 >= 2 stars 并被 Reservoir 自动索引后，可按需切为 scope = "FormalChem"。
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.21.0"
+rev = "v0.23.0"
 
 # 显式同步锁定 mathlib（对应 lake-manifest.json 中 fc4f59e577feb1a4956671bc04ac18aaaf8cd842）：
 # 保持 mathlib 在 lake-manifest.json 中 inherited = false 且 rev 逐字节零漂移，

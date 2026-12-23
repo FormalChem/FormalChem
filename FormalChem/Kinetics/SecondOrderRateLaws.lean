@@ -134,6 +134,16 @@ theorem concentration_at_three_half_lives (hc : IsSolution k c) (hk : 0 < k) (h�
   simpa only [show (2 : ℝ) ^ 2 = 4 by norm_num, show (4 : ℝ) - 1 = 3 by norm_num]
     using concentration_after_halvings hc hk h₀ 2
 
+private theorem first_order_trajectory {q : ℝ} {c : ℝ → ℝ}
+    (hc : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution q c) (t : ℝ) :
+    c t = c 0 * Real.exp (-q * t) := by
+  have h (s : ℝ) : HasDerivAt (fun x => c x * Real.exp (q * x)) 0 s := by
+    apply ((hc s).fun_mul (((hasDerivAt_id s).const_mul q).exp)).congr_deriv
+    ring
+  have he := is_const_of_deriv_eq_zero (fun x => (h x).differentiableAt) (fun x => (h x).deriv) t 0
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  simpa using he
+
 /-- Successive second-order half-lives double, while each first-order halving
 takes the same interval at the same rate constant. -/
 theorem halving_intervals (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
@@ -142,7 +152,13 @@ theorem halving_intervals (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
     c ((2 ^ m - 1) * (1 / (k * c 0))) = c 0 / 2 ^ m ∧
     b (m * (Real.log 2 / k)) = b 0 / 2 ^ m := by
   refine ⟨by rw [pow_succ]; ring, concentration_after_halvings hc hk h₀ m, ?_⟩
-  simpa using Chemlib.Kinetics.FirstOrderRateLaws.concentration_after_n_half_lives hb hk 0 m
+  have ht : 0 ≤ m * (Real.log 2 / k) := mul_nonneg (Nat.cast_nonneg _) (div_nonneg (by positivity) hk.le)
+  rw [first_order_trajectory hb (m * (Real.log 2 / k))]
+  congr 1
+  rw [show -k * (m * (Real.log 2 / k)) = -(m : ℝ) * Real.log 2 by field_simp [hk.ne'] ]
+  rw [neg_mul, Real.exp_neg, Real.exp_nat_mul]
+  rw [Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+  rfl
 
 /-- The two reactants in a unit-stoichiometry reaction share the loss rate. -/
 def IsPairSolution (k : ℝ) (A B : ℝ → ℝ) : Prop :=

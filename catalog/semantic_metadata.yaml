@@ -32,7 +32,7 @@ entries:
       alternatives characterize steady-state fluxes.
     caveats: []
   M3-AquaticAndPourbaix:
-    record_id: SA-M3-AquaticAndPourbaix-v3
+    record_id: SA-M3-AquaticAndPourbaix-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_of_electrochem_balance
     rationale: Derives Pourbaix affine free-energy coefficients, water-stability Nernst slopes, and carbonate
@@ -321,7 +321,7 @@ entries:
       standard errors, with linearity of the response as a statistical model rather than a chemical postulate.'
     caveats: []
   M4-W11-CoulometricAnalysis:
-    record_id: SA-M4-W11-CoulometricAnalysis-v5
+    record_id: SA-M4-W11-CoulometricAnalysis-v6
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_amount_of_depletion_ode
     rationale: Derives exponential potentiostatic current decay, finite-time charge balance, and exhaustive-electrolysis
@@ -1369,7 +1369,7 @@ entries:
       by feed or fractional conversion); single-phase standard-state model without latent heat or pressure
       contributions.
   M4-W6-CellEfficiency:
-    record_id: SA-M4-W6-CellEfficiency-v6
+    record_id: SA-M4-W6-CellEfficiency-v7
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
     rationale: Couples steady-state Faradaic, voltage, and energy efficiencies directly to OverpotentialDecomposition's
@@ -1528,7 +1528,7 @@ entries:
     - Decay correction, mass-activity conversion, carrier-free bounds, and isotope dilution require positive
       activity/mass parameters, recovery in (0, 1], and nonnegative elapsed time supplied per theorem.
   M4-W7-RedoxIndicatorTransition:
-    record_id: SA-M4-W7-RedoxIndicatorTransition-v2
+    record_id: SA-M4-W7-RedoxIndicatorTransition-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_of_electrochem_balance
     rationale: Derives the redox-indicator Nernst potential directly from ideal chemical potentials and
@@ -1711,7 +1711,7 @@ entries:
       with its Dulong-Petit saturation and low-temperature exponential suppression.
     caveats: []
   M5-W20-EnzymeInhibition:
-    record_id: SA-M5-W20-EnzymeInhibition-v2
+    record_id: SA-M5-W20-EnzymeInhibition-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Kinetics.EnzymeInhibition.rate_eq
     rationale: The rapid-equilibrium species balance for E, ES, EI and ESI gives the mixed-inhibition
@@ -1889,7 +1889,7 @@ entries:
     - The two-body kernel is assumed pair symmetric, and no orbital relaxation between the determinants
       is modelled.
   M5-W21-StochasticSimulation:
-    record_id: SA-M5-W21-StochasticSimulation-v2
+    record_id: SA-M5-W21-StochasticSimulation-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit
     rationale: Exponential clock races give weights summing to one, product survival and waiting densities,
@@ -2053,7 +2053,7 @@ entries:
       quadrant is periodic with a well-defined physical period.
     caveats: []
   M5-W22-ParallelReactions:
-    record_id: SA-M5-W22-ParallelReactions-v1
+    record_id: SA-M5-W22-ParallelReactions-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Kinetics.ParallelReactions.reactant_trajectory
     rationale: Parallel irreversible channels consuming a common reactant with first-order-specific rates
@@ -2073,7 +2073,7 @@ entries:
       scalar normal form, not a chemical model.
     - The critical-parameter orbit statements require the explicit nondegeneracy condition 1 + z t ≠ 0.
   M5-W22-SecondOrderRateLaws:
-    record_id: SA-M5-W22-SecondOrderRateLaws-v1
+    record_id: SA-M5-W22-SecondOrderRateLaws-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Kinetics.SecondOrderRateLaws.inverse_concentration_affine
     rationale: The second-order differential balance is integrated on nonnegative time to give the affine
@@ -2378,7 +2378,7 @@ entries:
     - The microscopic Mayer integral is a number-density coefficient requiring unit conversion for molar
       use, only truncated orders are analysed, and the square-well law uses beta = 1/(k T).
   M5-W24-WarburgImpedance:
-    record_id: SA-M5-W24-WarburgImpedance-v1
+    record_id: SA-M5-W24-WarburgImpedance-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.WarburgImpedance.warburg_impedance
     rationale: Phasor solutions of the semi-infinite Fick equation with a vanishing far-field perturbation
@@ -2660,7 +2660,7 @@ entries:
       eigenspace, and the second-order coefficient is confined to the orthogonal complement.
     caveats: []
   M5-W28-EnzymeInhibitionKinetics:
-    record_id: SA-M5-W28-EnzymeInhibitionKinetics-v2
+    record_id: SA-M5-W28-EnzymeInhibitionKinetics-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.EnzymeInhibitionKinetics.mixed_apparent_parameters
     rationale: The rapid-equilibrium species balance with inhibitor association to E and ES yields the
@@ -2819,7 +2819,7 @@ entries:
       site potential and establishes linearized optimality and commutation F*Gamma = Gamma*F without idempotency,
       Aufbau ordering, or iterative SCF convergence.
   M5-W29-SilicateWeathering:
-    record_id: SA-M5-W29-SilicateWeathering-v2
+    record_id: SA-M5-W29-SilicateWeathering-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.SilicateWeathering.global_convergence
     rationale: An Arrhenius dissolution rate multiplied by runoff and a direct CO₂ factor couples to a
@@ -2827,7 +2827,7 @@ entries:
       a unique physical equilibrium and global convergence of the carbon–climate dynamics.
     caveats: []
   M5-W29-StreeterPhelps:
-    record_id: SA-M5-W29-StreeterPhelps-v5
+    record_id: SA-M5-W29-StreeterPhelps-v6
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_distinct
     rationale: First-order BOD oxidation and first-order reaeration give coupled linear balances whose
@@ -3072,7 +3072,7 @@ entries:
       Otter dissymmetry, count unlabelled trees of maximum degree four.
     caveats: []
   M5-W32-MeanFieldLimit:
-    record_id: SA-M5-W32-MeanFieldLimit-v3
+    record_id: SA-M5-W32-MeanFieldLimit-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Kinetics.MeanFieldLimit.mass_action_drift
     rationale: Scaling jump vectors by the volume makes the density generator converge to the mass-action
@@ -3137,7 +3137,7 @@ entries:
       degenerate kinetic minimisers need not give strict correlation inequalities.
     - The exchange kernel uses a single same-spin block; unrestricted exchange sums such blocks.
   M5-W33-CottrellResponse:
-    record_id: SA-M5-W33-CottrellResponse-v5
+    record_id: SA-M5-W33-CottrellResponse-v6
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.CottrellResponse.cottrell_current
     rationale: The planar potential-step diffusion problem is solved as an error-function profile with
@@ -3193,7 +3193,7 @@ entries:
       on the renewal-time convention (first Dirichlet mode versus mean-square crossing time), and the
       finite-Z contour-length slope applies to the specified phenomenological correction with Z > c^2.
   M5-W33-RotatingDisk:
-    record_id: SA-M5-W33-RotatingDisk-v3
+    record_id: SA-M5-W33-RotatingDisk-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.RotatingDisk.levich_plot
     rationale: The convective-diffusion boundary layer over a uniformly accessible rotating disk with
@@ -3448,7 +3448,7 @@ entries:
     - Six statement fingerprints changed solely because IsPeriodicOrbit now resolves to Chemlib.Dynamics.BendixsonDulac.IsPeriodicOrbit,
       a 1:1 upstream promotion of the retired local structure; the module source blob is unchanged.
   M5-W37-SandEquation:
-    record_id: SA-M5-W37-SandEquation-v6
+    record_id: SA-M5-W37-SandEquation-v7
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.SandEquation.sand_product_independent
     rationale: Constant-current chronopotentiometry on the half-line is solved in closed form, and the
@@ -3483,7 +3483,7 @@ entries:
     - The enclosure needs Arrhenius endpoint bounds on the whole temperature interval, and a rational-parameter
       instance is supplied only as a worked example.
   M5-W38-ExperimentalFalsification:
-    record_id: SA-M5-W38-ExperimentalFalsification-v3
+    record_id: SA-M5-W38-ExperimentalFalsification-v4
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Composition.ExperimentalFalsification.falsification_of_outside_bounds
     rationale: A prediction confined to an endpoint envelope displaced by the observation error forces
@@ -3585,7 +3585,7 @@ entries:
     - Stationary-phase heterogeneity enters only through the path-length variance, not through a resolved
       bed structure.
   M5-W39-DimensionalChains:
-    record_id: SA-M5-W39-DimensionalChains-v5
+    record_id: SA-M5-W39-DimensionalChains-v6
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
     rationale: Wraps five flagship scalar chemical laws (Arrhenius, Nernst, Langmuir, Henry, and Ideal
@@ -3599,7 +3599,7 @@ entries:
     - The six 2019 SI interval bounds are outward-rounded mathematical enclosures rather than experimental
       measurement uncertainties.
   M5-W39-MultiPointFalsification:
-    record_id: SA-M5-W39-MultiPointFalsification-v3
+    record_id: SA-M5-W39-MultiPointFalsification-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
     rationale: Proves general closed-interval 1-parameter and box-free 2-parameter affine multi-point

@@ -2,7 +2,6 @@ import Chemlib.Kinetics.FirstOrderRateLaws
 import FormalChem.Electrochemistry.FaradayLaws
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic
 
 /-!
 # Coulometric analysis and Faraday's law
@@ -62,6 +61,16 @@ def potentiostaticCurrent (initial rate t : ℝ) : ℝ := initial * Real.exp (-r
 
 variable {z : ℕ} {F n Q I T initial rate : ℝ}
 
+private theorem first_order_trajectory {k : ℝ} {c : ℝ → ℝ}
+    (hc : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k c) (t : ℝ) :
+    c t = c 0 * Real.exp (-k * t) := by
+  have h (s : ℝ) : HasDerivAt (fun x => c x * Real.exp (k * x)) 0 s := by
+    apply ((hc s).fun_mul (((hasDerivAt_id s).const_mul k).exp)).congr_deriv
+    ring
+  have he := is_const_of_deriv_eq_zero (fun x => (h x).differentiableAt) (fun x => (h x).deriv) t 0
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  simpa using he
+
 theorem faraday_amount_iff (hz : 0 < z) (hF : 0 < F) :
     apparentAmount z F Q = n ↔ Q = faradayCharge z F n := by
   unfold apparentAmount faradayCharge
@@ -115,7 +124,7 @@ theorem potentiostaticCurrent_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k 
     (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
     (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) (t : ℝ) :
     I t = potentiostaticCurrent ((z : ℝ) * F * k * n 0) k t := by
-  rw [hcur, (hode t).deriv, Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law hode t,
+  rw [hcur, (hode t).deriv, first_order_trajectory hode t,
     potentiostaticCurrent]
   ring
 
@@ -138,7 +147,7 @@ theorem exhaustive_charge_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : �
     (hk : 0 < k) (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
     (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) :
     Tendsto (charge I) atTop (𝓝 (faradayCharge z F (n 0))) := by
-  have decay := Chemlib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero hode hk
+  have decay := Chemlib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero hode hk _hn
   rw [show charge I = fun T => faradayCharge z F (n 0 - n T) from
     funext fun _ => finiteTime_charge_of_depletion_ode hode I hcur]
   simpa only [faradayCharge, sub_zero] using

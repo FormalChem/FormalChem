@@ -65,8 +65,7 @@ theorem waiting_density (a : R → ℝ) (t : ℝ) :
     HasDerivAt (fun u => 1 - ∏ r, Real.exp (-(a r * u)))
       ((∑ r, a r) * Real.exp (-((∑ r, a r) * t))) t := by
   have h := (survival_rate_law a t).const_sub 1
-  have v := Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law (survival_rate_law a) t
-  simpa [v, neg_mul] using h
+  simpa only [product_survival, neg_mul, neg_neg] using h
 
 theorem mean_wait (b : ℝ) (hb : 0 < b) :
     (∫ t : ℝ in Ioi 0, t * (b * Real.exp (-(b * t)))) = 1 / b := by

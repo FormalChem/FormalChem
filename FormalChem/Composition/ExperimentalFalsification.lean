@@ -207,7 +207,7 @@ def nernstQuotientWindow (E0 R T n F qlo qhi δ : ℝ)
   hi := qhi
   lo_le_hi := hle
   f := nernst E0 R T n F
-  antitone := (nernst_strictAntiOn (mul_pos hR hT) (mul_pos hn hF)).antitoneOn.mono
+  antitone := (nernst_strictAntiOn hR hT hn hF).antitoneOn.mono
     (fun _ hp => hlo.trans_le hp.1)
   delta := δ
   delta_nonneg := hδ
@@ -289,7 +289,8 @@ theorem henry_equilibrium_forward {R T pRef gas liq xlo xhi δ y x p : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
     (hlo : 0 < xlo) (hle : xlo ≤ xhi) (hδ : 0 ≤ δ) (hx : x ∈ Icc xlo xhi)
     (hp : 0 < p) (heq : Equilibrium R T pRef gas liq p x) (hdev : DeviationBound δ y p) :
-    henryConstant R T pRef gas liq * xlo - δ ≤ y ∧ y ≤ henryConstant R T pRef gas liq * xhi + δ := by
+    henryConstant R T pRef gas liq * xlo - δ ≤ y ∧
+      y ≤ henryConstant R T pRef gas liq * xhi + δ := by
   have hdom := henryActivityWindow_assumptions_on_Icc R T pRef gas liq xlo xhi δ hR hT hpRef
     hlo hle hδ x hx
   rw [pressure_eq_henry_mul_activity hR hT hpRef hp hdom.2.2.2 heq] at hdev

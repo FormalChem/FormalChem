@@ -38,12 +38,22 @@ def vmax : ℝ := P.k2 * P.e0
 
 def velocity (c : Species) : ℝ := P.k2 * c.es
 
+private theorem first_order_trajectory {k : ℝ} {x : ℝ → ℝ}
+    (hx : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k x) (t : ℝ) :
+    x t = x 0 * Real.exp (-k * t) := by
+  have h (s : ℝ) : HasDerivAt (fun u => x u * Real.exp (k * u)) 0 s := by
+    apply ((hx s).fun_mul (((hasDerivAt_id s).const_mul k).exp)).congr_deriv
+    ring
+  have he := is_const_of_deriv_eq_zero (fun u => (h u).differentiableAt) (fun u => (h u).deriv) t 0
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  simpa using he
+
 /-- The catalytic channel alone consumes ES by a first-order step. Its initial
 loss flux is the equilibrium turnover velocity when initialized at that ES level. -/
 theorem single_turnover_flux (c : Species) {x : ℝ → ℝ}
     (hx : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution P.k2 x) (h₀ : x 0 = c.es) (t : ℝ) :
     -deriv x t = velocity P c * Real.exp (-P.k2 * t) := by
-  rw [(hx t).deriv, Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law hx, h₀, velocity]
+  rw [(hx t).deriv, first_order_trajectory hx t, h₀, velocity]
   ring
 
 /-- In concentration units these are precisely the four mixed-network equations. -/
