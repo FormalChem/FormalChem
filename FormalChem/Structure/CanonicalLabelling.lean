@@ -1,6 +1,8 @@
-import Chemlib.Structure.DegreeSequences
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.SimpleGraph.Sum
+module
+
+public import Chemlib.Structure.DegreeSequences
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.SimpleGraph.Sum
 
 /-! # Canonical labelling and the Morgan algorithm
 
@@ -12,6 +14,8 @@ The disjoint union of a triangle and a square exhibits a stable class with two o
 Reference: H. L. Morgan, “The Generation of a Unique Machine Description for Chemical
 Structures”, Journal of Chemical Documentation 5 (1965), 107–113.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.CanonicalLabelling
 
@@ -91,7 +95,7 @@ private noncomputable def palette (k : ℕ) : Finset (Color k) := by
   exact univ.image (refine G k)
 
 /-- The number of occupied colour classes. -/
-noncomputable def numClasses (k : ℕ) : ℕ := (palette G k).card
+@[no_expose] noncomputable def numClasses (k : ℕ) : ℕ := (palette G k).card
 
 private theorem mem_palette (k : ℕ) (v : V) : refine G k v ∈ palette G k := by
   classical

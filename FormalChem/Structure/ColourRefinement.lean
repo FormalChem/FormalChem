@@ -1,6 +1,8 @@
-import FormalChem.Structure.CanonicalLabelling
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+module
+
+public import FormalChem.Structure.CanonicalLabelling
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 
 /-! # Colour refinement on graphs and trees
 
@@ -13,6 +15,8 @@ For trees, grow an isomorphism between connected induced subgraphs one vertex at
 Neighbour multiplicities supply a fresh vertex of the right colour. Acyclicity forces
 each fresh vertex to have exactly one attachment to the old connected subgraph.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.ColourRefinement
 

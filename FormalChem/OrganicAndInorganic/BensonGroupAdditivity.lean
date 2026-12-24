@@ -1,4 +1,6 @@
-import Chemlib.Thermodynamics.OpenThermodynamics
+module
+
+public import Chemlib.Thermodynamics.OpenThermodynamics
 
 /-!
 # Benson group additivity at 298 K
@@ -42,6 +44,8 @@ arbitrary Benson count vectors.
   `homologous_exchange` remain valid for arbitrary real increments and offsets, and
   `symmetry_entropy_shift` still holds for every `q > 0` and `sigma : ℕ+`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.BensonGroupAdditivity
 

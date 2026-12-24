@@ -1,11 +1,15 @@
-import FormalChem.Composition.GraphicalLinearAlgebra
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import FormalChem.Composition.GraphicalLinearAlgebra
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Dirichlet forms, resistor networks and branch impedances
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.PassiveNetworks
 
@@ -85,7 +89,7 @@ private theorem exists_extension_map :
   rw [mulVec_add, h, add_neg_cancel]
 
 /-- A linear choice of harmonic extension, also for singular internal blocks. -/
-def extension : Vec b →ₗ[ℝ] Vec k := N.exists_extension_map.choose
+@[no_expose] def extension : Vec b →ₗ[ℝ] Vec k := N.exists_extension_map.choose
 
 /-- The selected extension satisfies Kirchhoff’s current law. -/
 theorem extension_kcl (v : Vec b) : N.internalCurrent v (N.extension v) = 0 :=

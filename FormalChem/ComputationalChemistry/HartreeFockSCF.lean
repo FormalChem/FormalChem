@@ -1,7 +1,9 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Restricted Hartree–Fock in a finite real atomic-orbital basis
@@ -19,6 +21,8 @@ The occupied multiplier and its canonical eigenvalues are derived. The many-elec
 statements use an explicit compatibility hypothesis identifying determinant expectation
 values with the integral energy. Frozen removal keeps the opposite-spin partner occupied.
 -/
+
+@[expose] public section
 
 noncomputable section
 

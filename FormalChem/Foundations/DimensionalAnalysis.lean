@@ -1,5 +1,7 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Dimensional analysis and the Buckingham pi theorem
@@ -29,6 +31,8 @@ dimension matrix. The quantities carry rational exponent dimension vectors over 
 base; logarithmic or trigonometric functions of dimensioned arguments and continuum dimensional
 anomalies are outside the model.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.DimensionalAnalysis
 

@@ -1,7 +1,9 @@
-import FormalChem.QuantumChemistry.CoupledCluster.PairModel
-import FormalChem.QuantumChemistry.SecondQuantization
-import FormalChem.QuantumChemistry.MollerPlesset
-import Mathlib.RingTheory.PowerSeries.Basic
+module
+
+public import FormalChem.QuantumChemistry.CoupledCluster.PairModel
+public import FormalChem.QuantumChemistry.SecondQuantization
+public import FormalChem.QuantumChemistry.MollerPlesset
+public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
 # Single-reference coupled cluster in occupation coordinates
@@ -36,6 +38,8 @@ Reference: J. Čížek, J. Chem. Phys. **45** (1966), 4256–4266.
 5. Nilpotence and the finite exponential follow from rank raising alone, independently of
    the orbital gap or any solution of the projected amplitude equations.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.CoupledCluster
 

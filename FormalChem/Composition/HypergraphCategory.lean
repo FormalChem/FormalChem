@@ -1,6 +1,8 @@
-import Chemlib.Composition.SymmetricMonoidalNetworks
-import Mathlib.CategoryTheory.Monoidal.Widesubcategory
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Chemlib.Composition.SymmetricMonoidalNetworks
+public import Mathlib.CategoryTheory.Monoidal.Widesubcategory
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Hypergraph categories and finite cospans
@@ -14,6 +16,8 @@ The four operations are the forward and reversed cospans of the codiagonal and
 the unique function from the empty set. In the strict presentation the feet are
 numbered by finite ordinals and tensor concatenates consecutive blocks of ports.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.HypergraphCategory
 
@@ -126,7 +130,7 @@ instance : reactionFree.IsStableUnderBraiding where
 abbrev FinCospan := WideSubcategory reactionFree
 
 /-- Forward fold and creation, and their reversed cospans. -/
-def finiteFrobenius (X : FinCospan) : SpecialCommFrobenius X where
+@[no_expose] def finiteFrobenius (X : FinCospan) : SpecialCommFrobenius X where
   mul := ⟨multiplication X.obj, pureForward _⟩
   one := ⟨unit X.obj, pureForward _⟩
   comul := ⟨comultiplication X.obj, pureBackward _⟩
@@ -359,7 +363,7 @@ theorem exists_numbering (X : FinCospan) : ∃ n : ℕ, Nonempty (ports n ≅ X)
   exact ⟨_, ⟨graphIso (Fintype.equivFin X.obj.carrier).symm⟩⟩
 
 /-- Passing to numbered feet preserves the category of all finite cospans. -/
-def numberingEquivalence : CospanPROP ≌ FinCospan := by
+@[no_expose] def numberingEquivalence : CospanPROP ≌ FinCospan := by
   letI : underlying.EssSurj := ⟨exists_numbering⟩
   letI : underlying.IsEquivalence := {}
   exact underlying.asEquivalence
@@ -403,7 +407,7 @@ private def blockTensor {a b c d : CospanPROP} (f : a ⟶ b) (g : c ⟶ d) :
     arity (Nat.add a c) ⟶ arity (Nat.add b d) :=
   ⟨(block a c).inv ≫ (f.hom ⊗ₘ g.hom) ≫ (block b d).hom⟩
 
-instance : MonoidalCategoryStruct CospanPROP where
+@[no_expose] instance : MonoidalCategoryStruct CospanPROP where
   tensorObj := Nat.add
   tensorUnit := arity 0
   tensorHom := blockTensor
@@ -487,7 +491,7 @@ private def blockData : Monoidal.InducingFunctorData underlying where
     have h := congrArg InducedCategory.Hom.hom (coords_right (.std X)).symm
     simpa [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] using! h
 
-instance : MonoidalCategory CospanPROP := Monoidal.induced underlying blockData
+@[no_expose] instance : MonoidalCategory CospanPROP := Monoidal.induced underlying blockData
 private instance : underlying.Monoidal := Monoidal.fromInducedMonoidal underlying blockData
 
 
@@ -512,13 +516,14 @@ private theorem swap_compatible (n m : CospanPROP) : Functor.LaxMonoidal.μ unde
     (block m n).hom
   simp
 
+@[no_expose]
 instance : BraidedCategory CospanPROP := BraidedCategory.ofFaithful underlying blockSwap
     swap_compatible
 
 private instance : underlying.Braided where
   braided := swap_compatible
 
-instance : SymmetricCategory CospanPROP := SymmetricCategory.ofFaithful underlying
+@[no_expose] instance : SymmetricCategory CospanPROP := SymmetricCategory.ofFaithful underlying
 
 private theorem coords_braid (P Q : Chart) : inCoords (P.sum Q) (Q.sum P) (β_ P.obj Q.obj).hom =
     (β_ (arity P.size) (arity Q.size)).hom := by
@@ -682,7 +687,7 @@ private def portFrobenius (P : Chart) : SpecialCommFrobenius (arity P.size) wher
     (repComp (repMul P) (repComul P)) (finiteFrobenius P.obj).frobenius_right
 
 /-- The strict hypergraph category of finite cospans in block-order coordinates. -/
-def strictFiniteCospan : StrictHypergraph CospanPROP where
+@[no_expose] def strictFiniteCospan : StrictHypergraph CospanPROP where
   algebra n := portFrobenius (.std n)
   mul_tensor n m := let P := Chart.std n; let Q := Chart.std m
     reindex_eq (repMul (P.sum Q)) (repComp (repShuffle P Q P Q) (repTensor (repMul P) (repMul Q)))

@@ -1,7 +1,9 @@
-import Chemlib.Thermodynamics.LegendreStability
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Thermodynamics.LegendreStability
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Voigt and Reuss bounds
@@ -25,6 +27,8 @@ uniform strain is a compatible trial for every cell considered here.
 5. `uniform_strain_response` averages the stress of a constant strain without modulus sign
    bounds.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.VoigtReussBounds
 
@@ -161,7 +165,8 @@ private theorem normalized_reuss {p : Phases} (h : ModelAssumptions p) :
 private theorem load_constants {p : Phases} {u v : ℝ}
     (hm : volumeMean μ ν p (phaseConstants u v) = 1) :
     UnitLoad μ ν p (phaseConstants u v) :=
-  ⟨integrable_const _, integrable_const _, integrable_const _, integrable_const _, hm⟩
+  ⟨integrable_const u, integrable_const v, integrable_const (u ^ 2),
+    integrable_const (v ^ 2), hm⟩
 
 private theorem load_uniform (p : Phases) : UnitLoad μ ν p (phaseConstants 1 1) := by
   apply load_constants

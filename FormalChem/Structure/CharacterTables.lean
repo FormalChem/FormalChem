@@ -1,21 +1,20 @@
-import Mathlib.RepresentationTheory.FinGroupCharZero
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import Mathlib.Algebra.DirectSum.Module
-import Mathlib.FieldTheory.Separable
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.GroupTheory.SpecificGroups.Dihedral
-import Chemlib.Structure.PointGroupOperations
-
+module
+public import Mathlib.RepresentationTheory.Maschke
+public import Mathlib.RepresentationTheory.FinGroupCharZero
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Chemlib.Structure.PointGroupOperations
 /-! # Character tables and isotypic projections
-
 Finite point groups over the complex numbers, following Cotton, *Chemical Applications
 of Group Theory*, chapter 4. The character table is indexed by distinct irreducible
 characters and by conjugacy classes.
-
 ## ModelAssumptions
-
 Representations are finite dimensional over ℂ. The finite group acts exactly.
 The spatial example is an ideal trigonal pyramid with three equivalent ligands. -/
+@[expose] public section
 
 noncomputable section
 
@@ -119,7 +118,7 @@ def IrrepIndex (G : Type) [Group G] :=
 /-- Representative of an irreducible character. -/
 def model (i : IrrepIndex G) : FDRep ℂ G := i.property.choose
 
-private instance (i : IrrepIndex G) : IsIrreducible (model i).ρ := i.property.choose_spec.1
+instance (i : IrrepIndex G) : IsIrreducible (model i).ρ := i.property.choose_spec.1
 
 omit [Fintype G] in
 private theorem model_char (i : IrrepIndex G) (g : G) :
@@ -183,7 +182,7 @@ private theorem independent_rows [Finite G] :
   intro s c h i hi
   simpa [coeff_row, hi] using congrArg (coefficient i) h
 
-noncomputable instance : Fintype (IrrepIndex G) :=
+@[no_expose] noncomputable instance : Fintype (IrrepIndex G) :=
   @Fintype.ofFinite _ independent_rows.finite
 
 open scoped MonoidAlgebra
@@ -310,7 +309,7 @@ theorem class_function_expansion (f : ConjClasses G → ℂ) :
 
 /-- The irreducible rows form a basis; their averaged inner products are given by
 `row_orthogonality`. -/
-def characterBasis : Basis (IrrepIndex G) ℂ (ConjClasses G → ℂ) :=
+@[no_expose] def characterBasis : Basis (IrrepIndex G) ℂ (ConjClasses G → ℂ) :=
   Basis.mk independent_rows <| by
     intro f _
     rw [class_function_expansion f]
@@ -369,7 +368,7 @@ private def primitiveElement (i : IrrepIndex G) : ℂ[G] :=
   (finrank ℂ (model i) : ℂ) • weightedElement i.val
 
 /-- Central character projector in a representation of the point group. -/
-def isotypicProjector (i : IrrepIndex G) (ρ : Representation ℂ G V) : Module.End ℂ V :=
+@[no_expose] def isotypicProjector (i : IrrepIndex G) (ρ : Representation ℂ G V) : Module.End ℂ V :=
   ρ.asAlgebraHom (primitiveElement i)
 
 omit [FiniteDimensional ℂ V] in
@@ -559,7 +558,8 @@ open scoped Matrix
 positive coordinate axes and its principal axis along the body diagonal. -/
 abbrev C3v := DihedralGroup 3
 
-private def dihedralMatrices {n : ℕ} (r s : Matrix (Fin n) (Fin n) ℤ) :
+/-- Evaluate a dihedral element from the rotation and reflection matrices. -/
+def dihedralMatrices {n : ℕ} (r s : Matrix (Fin n) (Fin n) ℤ) :
     C3v → Matrix (Fin n) (Fin n) ℤ
   | .r i => r ^ i.val
   | .sr i => s * r ^ i.val
@@ -671,13 +671,15 @@ theorem c3v_invariant_plane (g : C3v) :
 
 /-- One-dimensional totally symmetric and reflection-sign representations, and the
 two-dimensional planar representation, in conventional row order A₁, A₂, E. -/
-private def oneDimensional (f : C3v →* ℂ) : Representation ℂ C3v ℂ :=
+def oneDimensional (f : C3v →* ℂ) : Representation ℂ C3v ℂ :=
   (Algebra.lsmul ℂ ℂ ℂ).toMonoidHom.comp f
 
-private def c3vSign : C3v →* ℂ :=
+/-- Determinant character of the spatial action. -/
+def c3vSign : C3v →* ℂ :=
   (Int.castRingHom ℂ).toMonoidHom.comp (Matrix.detMonoidHom.comp spatialInt)
 
-private def planeRep : Representation ℂ C3v (Fin 2 → ℂ) :=
+/-- Complexification of the planar action. -/
+def planeRep : Representation ℂ C3v (Fin 2 → ℂ) :=
   Matrix.toLinAlgEquiv'.toMonoidHom.comp ((Int.castRingHom ℂ).mapMatrix.toMonoidHom.comp planarInt)
 
 /-- Three complex representations of the trigonal group. -/

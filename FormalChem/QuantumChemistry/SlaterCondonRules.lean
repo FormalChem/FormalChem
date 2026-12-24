@@ -1,4 +1,6 @@
-import Chemlib.QuantumChemistry.SlaterDeterminant
+module
+
+public import Chemlib.QuantumChemistry.SlaterDeterminant
 
 /-!
 # Slater–Condon rules for matrix elements between determinants
@@ -9,6 +11,8 @@ ordered for maximum coincidence, only permutations supported on the active slots
 
 Reference: A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry* (1996), §2.3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.SlaterCondonRules
 
@@ -45,7 +49,7 @@ private theorem spectators_ite (A B : Fin N → ι) (s : Finset (Fin N)) :
 
 /-- Antisymmetrization in the relative permutation of the two orbital lists. -/
 def antisymmetrize (K : (Fin N → ι) → (Fin N → ι) → ℝ) (A B : Fin N → ι) : ℝ :=
-  ∑ p : Perm N, phase p * K A (B ∘ p)
+  ∑ p : Equiv.Perm (Fin N), phase p * K A (B ∘ p)
 
 /-- Normalized determinant overlap in relative-permutation form. -/
 def overlap (A B : Fin N → ι) : ℝ := antisymmetrize (fun X Y => spectators X Y ∅) A B

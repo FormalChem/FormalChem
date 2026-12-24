@@ -1,5 +1,7 @@
-import FormalChem.Structure.MatchingPolynomial
-import Mathlib.Data.Nat.Fib.Basic
+module
+
+public import Chemlib.Structure.MatchingPolynomial
+public import Mathlib.Data.Nat.Fib.Basic
 
 /-!
 # Hosoya index of a molecular graph
@@ -14,10 +16,12 @@ complexity of enumeration are outside the model.
 Reference: *Topological index*, Bull. Chem. Soc. Japan 44 (1971), 2332–2339.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Structure.HosoyaIndex
 
 open Finset SimpleGraph Polynomial
-open Chemlib.Structure.SachsTheorem FormalChem.Structure.MatchingPolynomial
+open Chemlib.Structure.SachsTheorem Chemlib.Structure.MatchingPolynomial
 
 variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 
@@ -32,7 +36,7 @@ private theorem mem_matchings {M E : Finset (Sym2 V)} :
 variable [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- Total number of matchings, including the empty matching. -/
-noncomputable def hosoyaIndex {A : Type*} [Finite A] (H : SimpleGraph A) : ℕ := by
+@[no_expose] noncomputable def hosoyaIndex {A : Type*} [Finite A] (H : SimpleGraph A) : ℕ := by
   classical
   letI := Fintype.ofFinite A
   exact (matchings H.edgeFinset).card

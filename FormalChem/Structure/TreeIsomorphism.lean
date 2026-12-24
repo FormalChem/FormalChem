@@ -1,8 +1,10 @@
-import FormalChem.Structure.ColourRefinement
-import Mathlib.Combinatorics.SimpleGraph.Star
-import FormalChem.Structure.TreeIsomorphism.RootedTrees
-import FormalChem.Structure.TreeIsomorphism.Radix
-import FormalChem.Structure.TreeIsomorphism.AHU
+module
+
+public import FormalChem.Structure.ColourRefinement
+public import Mathlib.Combinatorics.SimpleGraph.Star
+public import FormalChem.Structure.TreeIsomorphism.RootedTrees
+public import FormalChem.Structure.TreeIsomorphism.Radix
+public import FormalChem.Structure.TreeIsomorphism.AHU
 
 /-! # Canonical words for finite labelled trees
 
@@ -43,6 +45,8 @@ Reference: *The Design and Analysis of Computer Algorithms* (1974).
    The linear work bound concerns rooted inputs with a fixed alphabet under the
    cost assumptions above. It excludes the conversion from a graph to such an input.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.TreeIsomorphism
 
@@ -376,7 +380,7 @@ private theorem part_connected (i : P.Son) :
   exact ⟨fun x y => (reach x).symm.trans (reach y)⟩
 
 /-- Delete the root and point its child's component at that child. -/
-noncomputable def part (i : P.Son) : Pointed.{u} k where
+@[no_expose] noncomputable def part (i : P.Son) : Pointed.{u} k where
   V := P.carrier i
   model := ⟨_, ⟨P.part_connected i, P.model.tree.isAcyclic.induce _⟩, fun x => P.model.label x.val⟩
   root := ⟨i.val,seed_mem i.property.ne.symm⟩
@@ -389,7 +393,7 @@ private theorem part_lt (i : P.Son) : Fintype.card (P.part i).V < Fintype.card P
 private noncomputable def index := (Fintype.equivFin P.Son).symm
 
 /-- Recursive rooted tree of a pointed graph. -/
-noncomputable def asTree (P : Pointed.{u} k) : RTree k :=
+@[no_expose] noncomputable def asTree (P : Pointed.{u} k) : RTree k :=
   .node (P.model.label P.root) _ fun i => (P.part (P.index i)).asTree
 termination_by Fintype.card P.V
 decreasing_by exact P.part_lt _
@@ -408,7 +412,8 @@ private def sonsMap (e : P.Iso Q) : P.Son ≃ Q.Son :=
     change P.graph.Adj P.root x ↔ Q.graph.Adj Q.root (e.map x)
     rw [← e.root_eq, e.map.map_rel_iff]
 
-private def partMap (e : P.Iso Q) (i : P.Son) : (P.part i).Iso (Q.part (P.sonsMap Q e i)) := by
+private noncomputable def partMap (e : P.Iso Q) (i : P.Son) :
+    (P.part i).Iso (Q.part (P.sonsMap Q e i)) := by
   let f : (P.part i).V ≃ (Q.part (P.sonsMap Q e i)).V :=
     e.map.toEquiv.subtypeEquiv fun x => by
       change x ∈ branch P.graph P.root i.val ↔ e.map x ∈ branch Q.graph Q.root (e.map i.val)
@@ -424,7 +429,7 @@ private theorem son_unique {i j : P.Son} (h : i.val ∈ P.carrier j) : i = j := 
 
 private abbrev Address := Option (Σ i : P.Son, (P.part i).V)
 
-private def atAddress : P.Address → P.V
+private noncomputable def atAddress : P.Address → P.V
   | none => P.root
   | some ⟨_,x⟩ => x.val
 
@@ -552,7 +557,7 @@ variable (T : ModelAssumptions V k) (U : ModelAssumptions W k)
 private def pointed (r : V) : Pointed k := ⟨V,T,r⟩
 
 /-- Root a labelled tree at a specified vertex. -/
-noncomputable def rootAt (r : V) : RTree k := (pointed T r).asTree
+@[no_expose] noncomputable def rootAt (r : V) : RTree k := (pointed T r).asTree
 
 /-- Rooting preserves the vertex count. -/
 theorem rootAt_size (r : V) : size (rootAt T r) = Fintype.card V :=
@@ -576,7 +581,7 @@ private theorem candidates_nonempty : (candidates T).Nonempty := by
   exact ⟨_,mem_image_of_mem _ (mem_centroids.mpr h)⟩
 
 /-- The lexicographically least word obtained by rooting at a centroid. -/
-noncomputable def unrootedCanon : List ℕ := (candidates T).min' (candidates_nonempty T)
+@[no_expose] noncomputable def unrootedCanon : List ℕ := (candidates T).min' (candidates_nonempty T)
 
 /-- A centroid realizes the unrooted canonical word. -/
 theorem unrootedCanon_attained : ∃ r, IsCentroid T.graph r ∧ canonString (rootAt T r) =
@@ -647,7 +652,7 @@ theorem butane_isobutane_distinguished :
 private def swap01 := Equiv.swap (0 : Fin 4) 1
 
 /-- Butane skeleton with permuted vertices. -/
-def reindexedButane : ModelAssumptions (Fin 4) 1 :=
+@[no_expose] def reindexedButane : ModelAssumptions (Fin 4) 1 :=
   ⟨_, (SimpleGraph.Iso.map swap01 butane.graph).isTree_iff.mp butane.tree, fun _ => 0⟩
 
 /-- Vertex reindexing preserves the butane classification. -/

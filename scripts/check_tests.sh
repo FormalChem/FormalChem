@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 
 python3 -B - <<'PY'
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -16,7 +17,8 @@ if not modules:
     sys.exit("No test modules found in FormalChemTest/")
 imports = barrel.read_text(encoding="utf-8").splitlines()
 for path in modules:
-    if f"import FormalChemTest.{path.stem}" not in imports:
+    if not any(re.fullmatch(rf"(?:(?:public|meta)\s+)*import\s+FormalChemTest\.{path.stem}", line)
+               for line in imports):
         sys.exit(f"Missing import for {path} in {barrel}")
 
 # Reuse an existing library build when invoked inside a Lean environment.

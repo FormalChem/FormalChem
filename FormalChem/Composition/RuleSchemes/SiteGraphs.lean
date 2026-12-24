@@ -1,9 +1,13 @@
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Basic.Finite.Sum
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Basic.Finite.Sum
+public import Mathlib.Data.Fintype.Pi
 
 /-! # Site graphs, embeddings and overlaps of placements -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.RuleSchemes
 
@@ -74,7 +78,7 @@ def composeEmbedding {P : Graph V} {G : Graph W} {H : Graph X}
     (e : Embedding P G) (f : Embedding G H) : Embedding P H :=
   ⟨e.val.trans f.val, fun i => (e.property.1 i).trans (f.property.1 _),
     fun _ _ h => f.property.2.1 (e.property.2.1 h),
-    fun i p => fits_trans (e.property.2.2 i p) (f.property.2.2 _ p)⟩
+    fun i p => by exact fits_trans (e.property.2.2 i p) (f.property.2.2 _ p)⟩
 
 /-- Each scheme specifies a finite labelled species space (all sizes through capacity)
 and finitely many rules, each with its own left-pattern size. -/
@@ -109,7 +113,8 @@ instance [Finite V] [Finite W] : Finite (Overlap V W) := by
 
 instance [Finite V] [Finite W] : Fintype (Overlap V W) := Fintype.ofFinite _
 
-private def splitPlacements (z : Σ k : Overlap V W, Carrier k ↪ X) : (V ↪ X) × (W ↪ X) :=
+/-- Restrict a placement of the glued graph to its two components. -/
+def splitPlacements (z : Σ k : Overlap V W, Carrier k ↪ X) : (V ↪ X) × (W ↪ X) :=
   ((left z.1).trans z.2, (right z.1).trans z.2)
 
 private theorem quotient_pair (k : Overlap V W) (f : Carrier k ↪ X) :
@@ -120,8 +125,8 @@ private theorem quotient_pair (k : Overlap V W) (f : Carrier k ↪ X) :
 
 /-- The kernel of the two placements recovers their unique overlap. The remaining
 choice is exactly one injective placement of the glued vertex set in the host. -/
-def placementEquiv : (Σ k : Overlap V W, Carrier k ↪ X) ≃ (V ↪ X) × (W ↪ X) := by
-  apply Equiv.ofBijective splitPlacements
+def placementEquiv : (Σ k : Overlap V W, Carrier k ↪ X) ≃ (V ↪ X) × (W ↪ X) :=
+  Equiv.ofBijective splitPlacements (by
   constructor
   · rintro ⟨k, f⟩ ⟨l, g⟩ h
     have eq := congrArg (fun z : (V ↪ X) × (W ↪ X) => Sum.elim z.1 z.2) h
@@ -149,7 +154,7 @@ def placementEquiv : (Σ k : Overlap V W, Carrier k ↪ X) ≃ (V ↪ X) × (W �
       | _ i =>
         induction b using Quotient.ind with
         | _ j => exact fun h => Quotient.sound h⟩
-    exact ⟨⟨k, t⟩, rfl⟩
+    exact ⟨⟨k, t⟩, rfl⟩)
 
 /-- Two edits are compatible precisely when a site written by the first and
 read by the second has the required intermediate state. -/

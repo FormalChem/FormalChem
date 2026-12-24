@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.CenterManifold.Model
+module
+
+public import FormalChem.Dynamics.CenterManifold.Model
 
 /-!
 # Center graphs, quantitative reduction and the three-block splitting
 -/
+
+@[expose] public section
 
 noncomputable section
 

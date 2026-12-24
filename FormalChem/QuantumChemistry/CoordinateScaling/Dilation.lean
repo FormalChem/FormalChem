@@ -1,9 +1,13 @@
-import FormalChem.QuantumChemistry.VirialTheorem
-import Mathlib.Analysis.Calculus.ParametricIntegral
+module
+
+public import FormalChem.QuantumChemistry.VirialTheorem
+public import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Dilation of densities, many-electron states and constrained energies
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.CoordinateScaling
 

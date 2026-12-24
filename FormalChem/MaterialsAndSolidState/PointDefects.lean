@@ -1,7 +1,9 @@
-import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Equilibrium point defects
@@ -16,6 +18,8 @@ low-temperature equivalents of the exact interior minimizers.
 
 Reference: C. Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 20.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.PointDefects
 

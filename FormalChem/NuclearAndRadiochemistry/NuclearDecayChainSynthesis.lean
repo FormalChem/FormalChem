@@ -1,18 +1,20 @@
-import Chemlib.Foundations.Units
-import FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics
-import FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula
-import FormalChem.NuclearAndRadiochemistry.DecayHeat
-import FormalChem.NuclearAndRadiochemistry.FissionProductYields
-import FormalChem.NuclearAndRadiochemistry.IsochronDating
-import FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
-import FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis
-import FormalChem.NuclearAndRadiochemistry.NuclearFissionEnergetics
-import FormalChem.NuclearAndRadiochemistry.NuclearShellModel
-import FormalChem.NuclearAndRadiochemistry.PositronAnnihilationPairProduction
-import FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding
-import FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics
-import FormalChem.NuclearAndRadiochemistry.RadiochemicalYield
-import FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold
+module
+
+public import Chemlib.Foundations.Units
+public import FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics
+public import FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula
+public import FormalChem.NuclearAndRadiochemistry.DecayHeat
+public import FormalChem.NuclearAndRadiochemistry.FissionProductYields
+public import FormalChem.NuclearAndRadiochemistry.IsochronDating
+public import FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
+public import FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis
+public import FormalChem.NuclearAndRadiochemistry.NuclearFissionEnergetics
+public import FormalChem.NuclearAndRadiochemistry.NuclearShellModel
+public import FormalChem.NuclearAndRadiochemistry.PositronAnnihilationPairProduction
+public import FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding
+public import FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics
+public import FormalChem.NuclearAndRadiochemistry.RadiochemicalYield
+public import FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold
 
 /-!
 # Nuclear energy balances and decay measurements
@@ -27,6 +29,8 @@ The dating sample is closed. The detector sees a cooled source through constant
 chemical recovery and efficiency, with nonextending dead time. Shielding refers to
 the unscattered component of a Gaussian elastic line.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis
 

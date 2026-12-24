@@ -1,9 +1,11 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import Chemlib.Thermodynamics.LeverRule
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import Chemlib.Thermodynamics.LeverRule
 
 /-!
 # Eutectic microconstituents in binary alloys
@@ -38,6 +40,8 @@ primary `alpha`, which gives the decomposition of the total `alpha` fraction.
 Interfacial energy, non-equilibrium coring, finite phase-composition ranges with
 temperature and the kinetics of the eutectic reaction are excluded.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.LeverRule
 

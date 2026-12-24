@@ -1,7 +1,9 @@
-import Chemlib.PolymerAndSoftMatter.RadiusOfGyration
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import Chemlib.PolymerAndSoftMatter.RadiusOfGyration
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Mark–Houwink intrinsic viscosity of flexible linear chains
@@ -17,6 +19,8 @@ the mass-weighted geometric mean. For a polydisperse sample it lies strictly
 between the number and weight averages. At exponent 1 every sample attains
 the upper bound. Negative exponents here describe mathematical means.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.MarkHouwink
 

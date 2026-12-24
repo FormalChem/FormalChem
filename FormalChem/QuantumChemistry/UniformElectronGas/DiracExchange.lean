@@ -1,11 +1,16 @@
-import FormalChem.QuantumChemistry.ThomasFermi
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.Calculus.LHopital
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import FormalChem.QuantumChemistry.ThomasFermi
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.Calculus.LHopital
 
 /-!
 # Dirac exchange from the occupied Fermi sphere
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.UniformElectronGas
 
@@ -269,7 +274,7 @@ private theorem numerator_deriv (u : ℝ) : HasDerivAt numerator (u * Real.sin u
   simp
 
 /-- Normalized radial one-spin density matrix of the occupied Fermi ball. -/
-def formFactor (u : ℝ) := if u = 0 then 1 else 3 * numerator u / u ^ 3
+@[no_expose] def formFactor (u : ℝ) := if u = 0 then 1 else 3 * numerator u / u ^ 3
 
 private theorem formFactor_off {u : ℝ} (hu : u ≠ 0) :
     formFactor u = 3 * numerator u / u ^ 3 := by simp [formFactor, hu]

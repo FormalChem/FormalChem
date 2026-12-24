@@ -1,11 +1,13 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Atmospheric photostationary states and open box models
@@ -26,6 +28,8 @@ rate from j to i is K i j, so conservation means zero column sums. Outflow reach
 yields invertibility and a unique steady state. Reachability from positive sources
 gives strict positivity in every box.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels
 

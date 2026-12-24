@@ -1,10 +1,12 @@
-import FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Spin echo: refocusing of static dephasing, transverse relaxation and diffusion
@@ -36,6 +38,8 @@ J-modulation, radiation damping, multi-spin cross relaxation and the detailed pu
 dynamics lie outside this model: the pulse enters only through its net action on `M_+`, and
 no scalar coupling or dipolar term appears.
 -/
+
+@[expose] public section
 
 noncomputable section
 

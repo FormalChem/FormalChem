@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Order.Group.Basic
-import Mathlib.Data.Nat.Find
-import Mathlib.Order.Bounds.Basic
+module
+
+public import Mathlib.Algebra.Order.Group.Basic
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Order.Bounds.Basic
 
 /-!
 # Optimal global and local sequence alignment
@@ -16,6 +18,8 @@ three neighbors. The same grid traversal selects the best local endpoint.
 Reference: Durbin, Eddy, Krogh and Mitchison, Biological Sequence Analysis,
 chapter 2 (1998).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.SequenceAlignmentOptimality
 
@@ -190,7 +194,8 @@ private def alignmentGrid (m : Bool) : Grid (States s m) where
       (better Entry.value (goLeft s q x n.leftGap) (goRight s q y w.rightGap)))
 
 /-- Optimal predecessor path stored by the alignment recurrence. -/
-def traceback (m : Bool) (xs : List A) (ys : List B) (q : Boundary) : Entry s m xs ys q :=
+@[no_expose] def traceback (m : Bool) (xs : List A) (ys : List B) (q : Boundary) :
+    Entry s m xs ys q :=
   stateAt s (cell (alignmentGrid s m) xs ys) q
 
 /-- Dynamic programming score at the current endpoint. -/
@@ -377,7 +382,7 @@ private def localGrid : Grid (LocalCell s) where
         (better (Located.value s) (skipX s x n.winner) (skipY s y w.winner))⟩
 
 /-- Traceback over all possible local endpoints. -/
-def localTraceback (xs : List A) (ys : List B) := (cell (localGrid s) xs ys).winner
+@[no_expose] def localTraceback (xs : List A) (ys : List B) := (cell (localGrid s) xs ys).winner
 
 /-- Optimal score returned by local traceback. -/
 def smithWaterman (xs : List A) (ys : List B) := (localTraceback s xs ys).value s
@@ -519,7 +524,7 @@ private theorem hasScript (xs ys : List A) : ∃ n, EditScript xs ys n := by
 /-- Levenshtein distance is the least number of insertions, deletions and substitutions. -/
 noncomputable def editDistance (xs ys : List A) : Nat := by
   classical
-  exact Nat.find (hasScript xs ys)
+  exact Nat.find (show ∃ n, EditScript xs ys n by exact hasScript xs ys)
 
 /-- Edit distance is the least attainable script cost. -/
 theorem editDistance_isLeast (xs ys : List A) :

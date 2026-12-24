@@ -1,16 +1,18 @@
-import FormalChem.PolymerAndSoftMatter.DLVOColloids
-import FormalChem.PolymerAndSoftMatter.DepletionInteraction
-import FormalChem.PolymerAndSoftMatter.ManningCondensation
-import FormalChem.PolymerAndSoftMatter.MarkHouwink
-import FormalChem.PolymerAndSoftMatter.PersistenceLength
-import FormalChem.PolymerAndSoftMatter.ReptationDynamics
-import FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium
-import FormalChem.PolymerAndSoftMatter.ZimmDynamics
-import FormalChem.Biochemistry.BisubstrateKinetics
-import FormalChem.Biochemistry.MembranePotentialGHK
-import FormalChem.Biochemistry.PhotosyntheticQuantumRequirement
-import FormalChem.Biochemistry.ScatchardAnalysis
-import FormalChem.Biochemistry.SequenceAlignmentOptimality
+module
+
+public import FormalChem.PolymerAndSoftMatter.DLVOColloids
+public import FormalChem.PolymerAndSoftMatter.DepletionInteraction
+public import FormalChem.PolymerAndSoftMatter.ManningCondensation
+public import FormalChem.PolymerAndSoftMatter.MarkHouwink
+public import FormalChem.PolymerAndSoftMatter.PersistenceLength
+public import FormalChem.PolymerAndSoftMatter.ReptationDynamics
+public import FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium
+public import FormalChem.PolymerAndSoftMatter.ZimmDynamics
+public import FormalChem.Biochemistry.BisubstrateKinetics
+public import FormalChem.Biochemistry.MembranePotentialGHK
+public import FormalChem.Biochemistry.PhotosyntheticQuantumRequirement
+public import FormalChem.Biochemistry.ScatchardAnalysis
+public import FormalChem.Biochemistry.SequenceAlignmentOptimality
 
 /-!
 # Polymer conformation, transport and biochemical readout
@@ -25,6 +27,8 @@ limit uses the Zimm spectrum. The membrane passes a single monovalent counterion
 whose free concentration follows Manning condensation. For the photon budget,
 occupied sites supply the first substrate and rates refer to a common time interval.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis
 

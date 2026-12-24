@@ -1,6 +1,8 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.LinearTransportInterface
-import Chemlib.ChemicalEngineering.HeatExchangerLMTD
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 
 /-!
 # Pinch targets from the shifted problem table
@@ -35,6 +37,8 @@ actual logarithmic mean driving force. The cascade alone specifies no area.
 - **Failure modes**: Forbidden contacts can prevent attainment of cascade targets.
 - **Regime-independent results**: Cut balances still bound both utilities.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.PinchAnalysis
 
@@ -434,7 +438,7 @@ private theorem unit_above (a w t : ℝ) (hw : 0 < w) :
     · rw [above_past_high _ k.le, max_eq_left (sub_nonpos.mpr k.le)]
 
 /-- Both unit-capacity process streams traverse the interval from 4 to 5. -/
-def balancedPair : Problem :=
+@[no_expose] def balancedPair : Problem :=
   ⟨[unitStream 4 1 (by norm_num)], [unitStream 4 1 (by norm_num)], 2, 7, by norm_num⟩
 
 private def trainMatch (d : ℝ) (hd : d < 1) : Match d where

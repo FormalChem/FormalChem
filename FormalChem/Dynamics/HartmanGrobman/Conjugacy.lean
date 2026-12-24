@@ -1,16 +1,20 @@
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.Normed.Module.Normalize
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Dynamics.OmegaLimit
-import Mathlib.Analysis.Normed.Group.CocompactMap
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+module
+
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Normed.Module.Normalize
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Dynamics.OmegaLimit
+public import Mathlib.Analysis.Normed.Group.CocompactMap
+public import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 
 /-!
 # Time-preserving conjugacies for contractions and bounded perturbations
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.HartmanGrobman
 
@@ -304,7 +308,8 @@ private theorem contracting_step (T : P ≃ₜ P) (f g : V) (q k : ℝ≥0)
     exact mul_le_mul_of_nonneg_left (dist_coe_le_dist _) k.2
   have h₁ (z : P) : dist (S (u z).1) (S (v z).1) ≤ q * D :=
     (S.toContinuousLinearMap.dist_le_opNorm _ _).trans
-      (mul_le_mul hs ((le_max_left _ _).trans (dist_coe_le_dist z)) dist_nonneg q.2)
+      (mul_le_mul hs ((le_max_left _ _).trans (show dist (u z) (v z) ≤ D from dist_coe_le_dist z))
+        dist_nonneg q.2)
   have h₂ (z : P) : dist (forcing f g u z).1 (forcing f g v z).1 ≤ k * D :=
     (le_max_left _ _).trans (hd z)
   have h₃ : dist ((u (T x)).2 - (forcing f g u x).2) ((v (T x)).2 - (forcing f g v x).2)
@@ -312,7 +317,8 @@ private theorem contracting_step (T : P ≃ₜ P) (f g : V) (q k : ℝ≥0)
     rw [sub_eq_add_neg, sub_eq_add_neg]
     apply (dist_add_add_le _ _ _ _).trans
     rw [dist_neg_neg]
-    exact add_le_add ((le_max_right _ _).trans (dist_coe_le_dist (T x)))
+    exact add_le_add ((le_max_right _ _).trans
+      (show dist (u (T x)) (v (T x)) ≤ D from dist_coe_le_dist (T x)))
       ((le_max_right _ _).trans (hd x))
   change max _ _ ≤ ((q + k : ℝ≥0) : ℝ) * D
   rw [NNReal.coe_add, add_mul]

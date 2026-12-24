@@ -1,4 +1,7 @@
-import FormalChem.Dynamics.HartmanGrobman.Conjugacy
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import FormalChem.Dynamics.HartmanGrobman.Conjugacy
 
 /-!
 # Hartman–Grobman linearization
@@ -14,6 +17,8 @@ parametrized by its unique crossing of the unit sphere.
 Reference: L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed.,
 §2.8 (2001).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.HartmanGrobman
 

@@ -1,8 +1,12 @@
-import FormalChem.Composition.PassiveNetworks.Dirichlet
+module
+
+public import FormalChem.Composition.PassiveNetworks.Dirichlet
 
 /-!
 # Complex port relations of resistive and inductive networks
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.PassiveNetworks
 
@@ -48,7 +52,7 @@ private def incidence : Matrix (Fin e) (Fin b ⊕ Fin k) ℂ :=
   fun a => Pi.single (G.src a) 1 - Pi.single (G.dst a) 1
 
 /-- Net current supplied to the network at each vertex. -/
-def current (p : (Fin b ⊕ Fin k) → ℂ) := G.incidenceᵀ *ᵥ G.branchCurrent p
+@[no_expose] def current (p : (Fin b ⊕ Fin k) → ℂ) := G.incidenceᵀ *ᵥ G.branchCurrent p
 
 /-- Kirchhoff balance for the branch currents. -/
 def KCL (p : (Fin b ⊕ Fin k) → ℂ) := ∀ i, G.current p (.inr i) = 0
@@ -373,7 +377,7 @@ private def internalFlow (G : RLGraph b k e) :=
   (LinearMap.funLeft ℂ ℂ (Sum.inr : Fin k → Fin b ⊕ Fin k)).comp G.nodalMap
 
 /-- Feasible terminal phasors and inward currents after eliminating internal KCL equations. -/
-def behavior (G : RLGraph b k e) : Submodule ℂ (Phase b) :=
+@[no_expose] def behavior (G : RLGraph b k e) : Submodule ℂ (Phase b) :=
   (LinearMap.ker G.internalFlow).map G.boundaryData
 
 /-- Membership criterion for the phasor relation. -/
@@ -516,7 +520,7 @@ private def matchedPorts (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k�
 
 /-- Black-box interconnection at a common phasor frequency. Each shared voltage
 is identified and the two inward currents at that port sum to zero. -/
-def composedBehavior (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂) :
+@[no_expose] def composedBehavior (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂) :
     Submodule ℂ (Phase (m+n)) := (matchedPorts A B).map (orientedPorts m n).toLinearMap
 
 /-- Membership criterion after connecting two networks. -/

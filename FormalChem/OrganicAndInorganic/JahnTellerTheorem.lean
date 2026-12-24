@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.Abs
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Abs
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Linear Jahn–Teller coupling in an orbital doublet
@@ -19,6 +21,8 @@ linear E ⊗ e Hamiltonian, with no higher-order warping or spin interactions.
 The symmetry tests for a linear molecule and an isolated Kramers pair below
 use their respective half-turn and time-reversal actions explicitly.
 -/
+
+@[expose] public section
 
 noncomputable section
 

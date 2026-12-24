@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.CenterManifold.InvariantGraph
+module
+
+public import FormalChem.Dynamics.CenterManifold.InvariantGraph
 
 /-!
 # Planar center manifolds and stability under reduction
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import FormalChem.Composition.GraphicalLinearAlgebra.Diagrams
+module
+
+public import FormalChem.Composition.GraphicalLinearAlgebra.Diagrams
 
 /-!
 # Graphical linear algebra over a field
@@ -21,6 +23,8 @@ matrices in the standard bases. The target PROP and its coherence data are
 those of `SignalFlowGraphs.Arity`.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Composition.GraphicalLinearAlgebra
 
 noncomputable section
@@ -36,16 +40,22 @@ open Diagram
 private def coords (V : Type*) [AddCommGroup V] [Module K V] [FiniteDimensional K V] :=
   (Module.finBasis K V).equivFun
 
+/-- Linear concatenation of two signal vectors, with the left bank first. -/
+def appendSignals : (Signal K m × Signal K n) →ₗ[K] Signal K (m + n) where
+  toFun t := Fin.append t.1 t.2
+  map_add' a b := by ext i; cases i using Fin.addCases <;> simp
+  map_smul' c a := by ext i; cases i using Fin.addCases <;> simp
+
 private def banks : (Signal K m × Signal K n) ≃ₗ[K] Signal K (m + n) :=
-  LinearEquiv.ofBijective join ⟨by
+  LinearEquiv.ofBijective appendSignals ⟨by
     rintro ⟨x, y⟩ ⟨z, w⟩ h
-    exact Prod.ext (funext fun i => by simpa [join] using congrFun h (Fin.castAdd n i))
-      (funext fun i => by simpa [join] using congrFun h (Fin.natAdd m i)), by
+    exact Prod.ext (funext fun i => by simpa [appendSignals] using congrFun h (Fin.castAdd n i))
+      (funext fun i => by simpa [appendSignals] using congrFun h (Fin.natAdd m i)), by
     intro x
     exact ⟨(x ∘ Fin.castAdd n, x ∘ Fin.natAdd m), Fin.append_castAdd_natAdd⟩⟩
 
 /-- Direct sum of matrices acting on adjacent banks. -/
-def block (f : Hom K m n) (g : Hom K p q) : Hom K (m + p) (n + q) :=
+@[no_expose] def block (f : Hom K m n) (g : Hom K p q) : Hom K (m + p) (n + q) :=
   banks.toLinearMap.comp ((f.prodMap g).comp banks.symm.toLinearMap)
 
 private theorem block_apply (f : Hom K m n) (g : Hom K p q) (x : Signal K m) (y : Signal K p) :
@@ -65,7 +75,7 @@ private def spanLeft (R : LinRel K m n) := (LinearMap.fst K _ _).comp (parameter
 private def spanRight (R : LinRel K m n) := (LinearMap.snd K _ _).comp (parameterize R)
 
 /-- Projections from a linear subspace, expressed in finite coordinates. -/
-def subspaceSpan (R : LinRel K m n) : Diagram K m n := span (spanLeft R) (spanRight R)
+@[no_expose] def subspaceSpan (R : LinRel K m n) : Diagram K m n := span (spanLeft R) (spanRight R)
 
 private def projection (R : LinRel K m n) :=
   (coords (K := K) (_ ⧸ R)).toLinearMap.comp R.mkQ
@@ -75,6 +85,7 @@ private def cospanRight (R : LinRel K m n) := (projection R).comp (-LinearMap.in
 
 /-- Maps into the quotient by a subspace. The sign on the right leg makes
 equality of the two cosets equivalent to membership of the *pair*. -/
+@[no_expose]
 def quotientCospan (R : LinRel K m n) : Diagram K m n := cospan (cospanLeft R) (cospanRight R)
 
 private theorem span_range (f : Hom K p m) (g : Hom K p n) :
@@ -86,6 +97,7 @@ private theorem span_range (f : Hom K p m) (g : Hom K p n) :
 /-- Semantics of the span associated to a subspace. -/
 theorem sem_subspaceSpan (R : LinRel K m n) : sem (subspaceSpan R) = R := by
   ext ⟨x, y⟩
+  rw [subspaceSpan, mem_span]
   change (∃ t, x = ((coords (K := K) R).symm t).val.1 ∧
     y = ((coords (K := K) R).symm t).val.2) ↔ _
   constructor
@@ -202,7 +214,8 @@ inductive Deriv : {m n : ℕ} → Diagram K m n → Diagram K m n → Prop where
       PushoutSquare l r f g → Deriv (span l r) (cospan f g)
 
 private theorem ev_seq (f : Diagram K m n) (g : Diagram K n p) (x : Signal K m) (z : Signal K p) :
-    (x, z) ∈ sem (f.seq g) ↔ ∃ t, (x, t) ∈ sem f ∧ (t, z) ∈ sem g := Iff.rfl
+    (x, z) ∈ sem (f.seq g) ↔ ∃ t, (x, t) ∈ sem f ∧ (t, z) ∈ sem g := by
+  rw [sem, mem_comp]
 
 private theorem ev_rev (f : Diagram K m n) (x : Signal K m) (y : Signal K n) :
     (y, x) ∈ sem f.rev ↔ (x, y) ∈ sem f := Iff.rfl
@@ -220,7 +233,7 @@ theorem sound {f g : Diagram K m n} (h : Deriv f g) : sem f = sem g := by
   | par _ _ h j => exact congrArg₂ tensor h j
   | rev _ h => exact congrArg (Submodule.comap (LinearEquiv.prodComm K _ _).toLinearMap) h
   | assoc => exact comp_assoc ..
-  | unit => exact identity_comp _
+  | unit => ext ⟨x, y⟩; simp [sem, wire, mem_comp, LinearMap.mem_graph_iff]
   | maps f g => ext ⟨x, y⟩; simp [sem, mem_comp, LinearMap.mem_graph_iff]
   | blocks f g =>
     ext ⟨x, y⟩
@@ -360,7 +373,7 @@ theorem interpretation_par (f : IH K m n) (g : IH K p q) :
 end IH
 
 /-- Structural permutation interchanging the middle two banks. -/
-def middle (a b c d : ℕ) : Diagram K ((a + b)+(c + d)) ((a + c)+(b + d)) :=
+@[no_expose] def middle (a b c d : ℕ) : Diagram K ((a + b)+(c + d)) ((a + c)+(b + d)) :=
   let unpack := banks.symm.trans (banks.symm.prodCongr banks.symm)
   let perm := LinearEquiv.prodProdProdComm K (Signal K a) (Signal K b) (Signal K c) (Signal K d)
   .map ((unpack.trans perm).trans ((banks.prodCongr banks).trans banks)).toLinearMap
@@ -377,7 +390,11 @@ private theorem ev_middle (x : Signal K a) (y : Signal K b) (z : Signal K c) (w 
 private theorem ev_par (f : Diagram K m n) (g : Diagram K p q)
     (x : Signal K (m + p)) (y : Signal K (n + q)) : (x, y) ∈ sem (f.par g) ↔
     (x ∘ Fin.castAdd p, y ∘ Fin.castAdd q) ∈ sem f ∧
-    (x ∘ Fin.natAdd m, y ∘ Fin.natAdd n) ∈ sem g := Iff.rfl
+    (x ∘ Fin.natAdd m, y ∘ Fin.natAdd n) ∈ sem g := by
+  obtain ⟨u, v, rfl⟩ := split (m := m) (n := p) x
+  obtain ⟨w, z, rfl⟩ := split (m := n) (n := q) y
+  rw [sem, mem_tensor]
+  simp [Function.comp_def]
 
 private theorem ev_id (x y : Signal K m) : (x, y) ∈ sem (wire m) ↔ y = x := Iff.rfl
 
@@ -675,10 +692,12 @@ theorem ofMatrix_correct (A : Matrix (Fin n) (Fin m) K) :
   | zero =>
     rw [ofMatrix, drop_eq]
     have h := (mem_image (Diagram.wire (K := K) m) x).mpr ⟨x, rfl⟩
+    rw [image, ev_seq] at h
     obtain ⟨z, hz, hz'⟩ := h
     change x = z at hz'
     subst z
     rw [Subsingleton.elim y 0]
+    rw [mem_ofMatrix]
     exact iff_of_true hz (Subsingleton.elim ..)
   | succ n ih =>
     obtain ⟨u, v, rfl⟩ := split (m := n) (n := 1) y

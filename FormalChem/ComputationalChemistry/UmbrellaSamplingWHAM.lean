@@ -1,5 +1,7 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Umbrella sampling and the finite WHAM equations
@@ -26,6 +28,8 @@ model for repeated sampling and a specified class of estimators.
 5. `windowLaw_sum_one` normalizes one window on a nonempty finite set at positive β without
    histogram data.
 -/
+
+@[expose] public section
 
 noncomputable section
 

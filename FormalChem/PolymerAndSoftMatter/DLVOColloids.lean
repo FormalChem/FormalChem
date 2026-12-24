@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.DerivativeTest
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Chemlib.Electrochemistry.DebyeHuckelActivity
-import Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
+module
+
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Chemlib.Electrochemistry.DebyeHuckelActivity
+public import Chemlib.PolymerAndSoftMatter.SmoluchowskiCoagulation
 
 /-!
 # Derjaguin-Landau-Verwey-Overbeek colloid stability
@@ -37,6 +39,8 @@ described here and in the primary reference, the van der Waals interaction energ
 `vdw_planar_inv_second_power`. The sphere-sphere `1/h` form is the one formalized as the
 DLVO `potential` below.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.DLVOColloids
 

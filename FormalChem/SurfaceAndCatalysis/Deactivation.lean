@@ -1,7 +1,9 @@
-import Chemlib.Dynamics.Flow
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Dynamics.Flow
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Catalyst deactivation on stream
@@ -26,6 +28,8 @@ Reference: O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), Ch. 21.
 5. `conversion_of_balance` solves the algebraic balance for nonnegative d and u without a decay
    law.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.Deactivation
 

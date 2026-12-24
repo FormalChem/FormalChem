@@ -1,8 +1,11 @@
-import FormalChem.PolymerAndSoftMatter.MaierSaupeNematic
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import FormalChem.PolymerAndSoftMatter.MaierSaupeNematic
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Onsager theory of the isotropic-nematic transition
@@ -45,6 +48,8 @@ out of scope.
 Reference: L. Onsager, *The effects of shape on the interaction of colloidal
 particles*, Ann. N.Y. Acad. Sci. 51 (1949) 627-659.
 -/
+
+@[expose] public section
 
 noncomputable section
 open MeasureTheory Set Filter Asymptotics

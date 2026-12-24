@@ -1,25 +1,21 @@
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Chemlib.Foundations.QuantityBridge
-import Mathlib.Analysis.Convex.Integral
-import Mathlib.Probability.Distributions.Gaussian.Real
-import FormalChem.StatisticalMechanics.KuboLinearResponse
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.Foundations.QuantityBridge
+public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import FormalChem.StatisticalMechanics.KuboLinearResponse
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
 /-!
 # Nonequilibrium work
-
 An isolated classical protocol is represented by its Liouville map between the
 endpoint phase spaces. Volume preservation is the dynamical input. The reverse
 experiment starts in the final canonical ensemble and reverses momentum at both
 ends of the inverse flow. Work is positive for energy supplied to the system.
-
 References: C. Jarzynski, Phys. Rev. Lett. 78 (1997), 2690–2693;
 G. E. Crooks, Phys. Rev. E 60 (1999), 2721–2726.
-
 ## ModelAssumptions
-
 1. `ModelAssumptions` gives both endpoints measurable energies and positive partition
    integrals at the same positive inverse temperature β. Flow and reversal are measurable
    equivalences preserving the same volume. Reversal is involutive and preserves both energies.
@@ -34,6 +30,8 @@ G. E. Crooks, Phys. Rev. E 60 (1999), 2721–2726.
 5. Work antisymmetry follows from inversion, involution and endpoint symmetry alone.
    It needs neither a slow protocol nor a Gaussian work distribution.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -432,9 +430,11 @@ def model : NonequilibriumWork.ModelAssumptions (S × S) where
   beta := K.beta
   beta_pos := K.beta_pos
   initial := ⟨fun z => K.initial z.1, measurable_of_countable _,
-    (initial_partition K) ▸ Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
+    by exact (initial_partition K) ▸
+      Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
   final := ⟨fun z => K.final z.2, measurable_of_countable _,
-    (final_partition K) ▸ Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
+    by exact (final_partition K) ▸
+      Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
   flow := MeasurableEquiv.refl _
   reversal := MeasurableEquiv.refl _
   liouville := MeasurePreserving.id _
@@ -596,7 +596,7 @@ theorem trap_partition (a : ℝ) :
 def endpoint (a : ℝ) : Canonical (volume : Measure (ℝ × ℝ)) T.beta where
   energy := energy T a
   measurable := by unfold energy; fun_prop
-  partition_pos := (trap_partition T a) ▸ normalizer_pos T
+  partition_pos := by exact (trap_partition T a) ▸ normalizer_pos T
 /-- Gaussian representation of the canonical law. -/
 theorem canonical_law (a : ℝ) : (endpoint T a).law =
     (gaussianReal a (positionVariance T)).prod (gaussianReal 0 (momentumVariance T)) := by

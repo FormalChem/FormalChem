@@ -1,10 +1,13 @@
-import Batteries.Tactic.OpenPrivate
-import FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # The equilateral triangle and its planar representation
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -12,11 +15,6 @@ namespace FormalChem.QuantumChemistry.JahnTeller
 
 open Module Representation FormalChem.Structure.CharacterTables
 open scoped Matrix BigOperators ComplexConjugate
-
-open private matrix_coords from FormalChem.QuantumChemistry.JahnTeller.Selection
-
-open private FreeOrbit.cross_orthogonal
-  from FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
 
 namespace Triangle
 
@@ -55,7 +53,7 @@ theorem spatial_permutation (g : C3v) :
 def polar (k : Type) [Field k] : Representation k C3v (Site → k) :=
   Matrix.toLinAlgEquiv'.toMonoidHom.comp ((Matrix.permMatrixHom (R := k)).comp sites)
 
-private theorem polar_apply {k : Type} [Field k] (g : C3v) (v : Site → k) (i : Site) :
+theorem polar_apply {k : Type} [Field k] (g : C3v) (v : Site → k) (i : Site) :
     polar k g v i = v ((sites g).symm i) := by
   change (((sites g)⁻¹.permMatrix k) *ᵥ v) i = _
   rw [Matrix.permMatrix_mulVec]
@@ -131,13 +129,13 @@ def shape {k : Type} [Field k] : (Site → k) →ₗ[k] Displacements k where
     change (if i = j then _ else _) = a * (if i = j then _ else _)
     by_cases h : i = j <;> simp [h, Fin.sum_univ_three] <;> ring
 
-private theorem shape_apply {k : Type} [Field k] (x : Site → k) (i j : Site) :
+theorem shape_apply {k : Type} [Field k] (x : Site → k) (i j : Site) :
     shape x i j = if i = j then 2*x i else (∑ l, x l) - 2*x i - 2*x j := rfl
 
 /-- Internal displacement space orthogonal to rigid motions. -/
 def internal := (shape (k := ℝ)).range
 
-private theorem shape_injective {k : Type} [Field k] [CharZero k] :
+theorem shape_injective {k : Type} [Field k] [CharZero k] :
     Function.Injective (shape (k := k)) := by
   intro x y h
   funext i
@@ -192,7 +190,7 @@ private def inverseLabels : C3v → Site → Site
 private theorem inverse_labels (g : C3v) (i : Site) : (sites g).symm i = inverseLabels g i := by
   revert g i; decide
 
-private theorem column_label (g : C3v) : c3vColumn g =
+theorem column_label (g : C3v) : c3vColumn g =
     (match g with | .r j => ![0,1,1] j | .sr _ => 2) := by revert g; decide
 
 private theorem orientation (g : C3v) :
@@ -269,7 +267,8 @@ noncomputable def vibrations (k : Type) [Field k] :
   (⟨shape.range, fun g _ ⟨x,hx⟩ => hx ▸ ⟨_, (shape_equivariant g x).symm⟩⟩ :
     Subrepresentation (nuclear k)).toRepresentation
 
-private def shapeEquiv {k : Type} [Field k] [CharZero k] : (polar k).Equiv (vibrations k) :=
+/-- Identify polar coordinates with the internal displacement space. -/
+def shapeEquiv {k : Type} [Field k] [CharZero k] : (polar k).Equiv (vibrations k) :=
   Representation.Equiv.mk (LinearEquiv.ofInjective shape shape_injective) fun g =>
     LinearMap.ext fun x => Subtype.ext (shape_equivariant g x).symm
 
@@ -288,10 +287,10 @@ def frame {k : Type} [Field k] (t : k) : (Fin 2 → k) →ₗ[k] (Site → k) wh
   map_add' q p := by ext i; fin_cases i <;> simp <;> ring
   map_smul' a q := by ext i; fin_cases i <;> simp <;> ring
 
-private theorem frame_apply {k : Type} [Field k] (t : k) (q : Fin 2 → k) :
+theorem frame_apply {k : Type} [Field k] (t : k) (q : Fin 2 → k) :
     frame t q = ![q 0 + t*q 1, q 0 - t*q 1, -2*q 0] := rfl
 
-private theorem frame_injective {k : Type} [Field k] [CharZero k] {t : k} (ht : t ≠ 0) :
+theorem frame_injective {k : Type} [Field k] [CharZero k] {t : k} (ht : t ≠ 0) :
     Function.Injective (frame t) := by
   intro x y h
   have h₂ := congrFun h 2
@@ -365,11 +364,12 @@ theorem breathing_fixed (g : C3v) {D : Displacements ℝ} (h : D ∈ breathing) 
   rw [shape_equivariant]
   exact congrArg shape (funext fun i => polar_apply g (fun _ => b) i)
 
-private def planarAction {k : Type} [Field k] (t : k) : C3v → Matrix (Fin 2) (Fin 2) k
+/-- Action of each symmetry in the planar frame. -/
+def planarAction {k : Type} [Field k] (t : k) : C3v → Matrix (Fin 2) (Fin 2) k
   | .r j => ![1, !![-1/2,t/2; -t/2,-1/2], !![-1/2,-t/2; t/2,-1/2]] j
   | .sr j => ![!![1,0; 0,-1], !![-1/2,t/2; t/2,1/2], !![-1/2,-t/2; -t/2,1/2]] j
 
-private theorem frame_covariance {k : Type} [Field k] [CharZero k] {t : k} (ht : t ^ 2 = 3)
+theorem frame_covariance {k : Type} [Field k] [CharZero k] {t : k} (ht : t ^ 2 = 3)
     (g : C3v) (q : Fin 2 → k) :
     frame t (planarAction t g *ᵥ q) = polar k g (frame t q) := by
   have rotation (j : ZMod 3) : frame t (planarAction t (.r j) *ᵥ q) =
@@ -393,7 +393,7 @@ private theorem frame_covariance {k : Type} [Field k] [CharZero k] {t : k} (ht :
     rw [factor, ← Matrix.mulVec_mulVec, mirror, rotation, ← mul_apply_eq_comp, ← map_mul,
       DihedralGroup.sr_mul_r, zero_add]
 
-private theorem parameter_ne_zero {k : Type} [Field k] [CharZero k] {t : k} (ht : t ^ 2 = 3) :
+theorem parameter_ne_zero {k : Type} [Field k] [CharZero k] {t : k} (ht : t ^ 2 = 3) :
     t ≠ 0 := by rintro rfl; norm_num at ht
 
 /-- The orthogonal E orbital action in the same two planar axes. -/
@@ -409,10 +409,11 @@ def planar {k : Type} [Field k] [CharZero k] (t : k) (ht : t ^ 2 = 3) :
     simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, frame_covariance ht, map_mul]
     rfl
 
-private def planarTensor {k : Type} [Field k] (q : Fin 2 → k) : Matrix (Fin 2) (Fin 2) k :=
+/-- Traceless symmetric tensor for a planar distortion. -/
+def planarTensor {k : Type} [Field k] (q : Fin 2 → k) : Matrix (Fin 2) (Fin 2) k :=
   !![q 0,-q 1; -q 1,-q 0]
 
-private theorem planar_tensor {k : Type} [Field k] [CharZero k] {t : k} (ht : t ^ 2 = 3)
+theorem planar_tensor {k : Type} [Field k] [CharZero k] {t : k} (ht : t ^ 2 = 3)
     (g : C3v) (q : Fin 2 → k) :
     planarTensor (planarAction t g *ᵥ q) = planarAction t g * planarTensor q *
       (planarAction t g)ᵀ := by

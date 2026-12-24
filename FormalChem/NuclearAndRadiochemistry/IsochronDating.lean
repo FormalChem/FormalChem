@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Isochron dating
@@ -14,6 +16,8 @@ points with the slope dictated by the common age. Fitting a line to noisy data
 and estimating its slope error are statistical steps outside these balance laws.
 The uncertainty calculation propagates a supplied slope error at fixed decay rate.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.IsochronDating
 

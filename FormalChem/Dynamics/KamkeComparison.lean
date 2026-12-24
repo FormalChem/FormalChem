@@ -1,8 +1,10 @@
-import FormalChem.Dynamics.Gronwall
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Dynamics.OmegaLimit
-import Mathlib.Topology.MetricSpace.Sequences
+module
+
+public import FormalChem.Dynamics.Gronwall
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Dynamics.OmegaLimit
+public import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
 # Kamke comparison theorem for cooperative systems
@@ -14,6 +16,8 @@ by letting its initial displacement and forcing tend to zero on each finite time
 
 Reference: H. L. Smith, *Monotone Dynamical Systems* (1995), Chapter 1.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.KamkeComparison
 

@@ -1,6 +1,8 @@
-import Chemlib.Dynamics.ScalarFlows
-import Mathlib.Analysis.Calculus.ImplicitContDiff
-import Mathlib.Analysis.Calculus.Taylor
+module
+
+public import Chemlib.Dynamics.ScalarFlows
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.Calculus.Taylor
 
 /-!
 # Saddle-node bifurcation of a scalar flow
@@ -18,6 +20,8 @@ with both coefficients nonzero.
 
 Reference: S. H. Strogatz, *Nonlinear Dynamics and Chaos*, 2nd ed., Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.SaddleNodeBifurcation
 

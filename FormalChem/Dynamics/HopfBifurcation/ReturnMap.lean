@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.HopfBifurcation.Model
+module
+
+public import FormalChem.Dynamics.HopfBifurcation.Model
 
 /-!
 # Smooth rescaling and the Cartesian return map
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -183,7 +187,8 @@ section Cartesian
 
 variable {F : ℝ → Plane → Plane} (M : FlowAssumptions F)
 
-private abbrev J := M.toPlanarJet
+/-- Planar jet of the supplied flow. -/
+abbrev J := M.toPlanarJet
 
 private theorem field_expansion :
     ∃ G : (ℝ × Plane) × ℝ → Plane, ContDiff ℝ ∞ G ∧
@@ -362,12 +367,12 @@ private theorem normalRemainder_smooth {G : (ℝ × Plane) × ℝ → Plane} (cG
     ContDiff ℝ ∞ (normalRemainder M G) := by
   let z (p : (ℝ × Plane) × ℝ) := p.1.2
   have cz : ContDiff ℝ ∞ z := contDiff_snd.comp contDiff_fst
-  have c₂ := ((PlanarJet.H₂_smooth (J M)).fderiv_right (m := ∞) (by simp)).comp cz
-  have c₃ := ((PlanarJet.H₃_smooth (J M)).fderiv_right (m := ∞) (by simp)).comp cz
+  have c₂ := ((PlanarJet.H₂_smooth M.toPlanarJet).fderiv_right (m := ∞) (by simp)).comp cz
+  have c₃ := ((PlanarJet.H₃_smooth M.toPlanarJet).fderiv_right (m := ∞) (by simp)).comp cz
   have cq := (PlanarJet.q_smooth M.f M.g).comp cz
   have cr := (HopfBifurcation.rotationMap M.w).contDiff (n := (∞ : ℕ∞ω))
   exact ((((cG.sub (c₂.clm_apply cq)).sub (c₃.clm_apply (cr.comp cz))).add
-    (cr.comp ((PlanarJet.H₃_smooth (J M)).comp cz))).sub
+    (cr.comp ((PlanarJet.H₃_smooth M.toPlanarJet).comp cz))).sub
     (contDiff_snd.smul ((c₂.clm_apply cG).add (c₃.clm_apply cq)))).sub
     ((contDiff_snd.pow 2).smul (c₃.clm_apply cG))
 
@@ -440,8 +445,8 @@ private theorem density_smooth {G : (ℝ × Plane) × ℝ → Plane} (cG : ContD
     ContDiff ℝ ∞ (energyDensity M G) := by
   let z := sectionPosition M
   have cz : ContDiff ℝ ∞ z := section_smooth M
-  have c₂ := (PlanarJet.H₂_smooth (J M)).comp cz
-  have c₃ := (PlanarJet.H₃_smooth (J M)).comp cz
+  have c₂ := (PlanarJet.H₂_smooth M.toPlanarJet).comp cz
+  have c₃ := (PlanarJet.H₃_smooth M.toPlanarJet).comp cz
   have cn := (normalRemainder_smooth M cG).comp
     (show ContDiff ℝ ∞ (fun p : Plane × ℝ => ((p.1.2,z p),p.1.1)) by fun_prop)
   have cw : ContDiff ℝ ∞ (fun p : Plane × ℝ => normalizedPoint M (z p) p.1.1) :=
@@ -502,9 +507,9 @@ private theorem energy_change {G : (ℝ × Plane) × ℝ → Plane} (cG : ContDi
   let S (s : ℝ) := normalRemainder M G ((ν,z s),r)
   have hW (s : ℝ) : HasDerivAt W (rotation M.w (W s)+r^2 • S s) s := by
     have dz := scaled_ode M cG H ν s r
-    have dh := (dz.sub (((PlanarJet.H₂_smooth (J M)).differentiable
+    have dh := (dz.sub (((PlanarJet.H₂_smooth M.toPlanarJet).differentiable
         (by simp) _).hasFDerivAt.comp_hasDerivAt s dz
-      |>.const_smul r)).sub (((PlanarJet.H₃_smooth (J M)).differentiable
+      |>.const_smul r)).sub (((PlanarJet.H₃_smooth M.toPlanarJet).differentiable
           (by simp) _).hasFDerivAt.comp_hasDerivAt s dz
       |>.const_smul (r^2))
     rw [← normalized_velocity M G ν r (z s)]
@@ -537,8 +542,8 @@ private def axisEnergy (p : Plane) := radiusSq (normalizedPoint M (1+p.2,0) p.1)
 private theorem axisEnergy_smooth : ContDiff ℝ ∞ (axisEnergy M) := by
   let z (p : Plane) : Plane := (1+p.2,0)
   have cz : ContDiff ℝ ∞ z := by unfold z; fun_prop
-  have h := (cz.sub (contDiff_fst.smul ((PlanarJet.H₂_smooth (J M)).comp cz))).sub
-    ((contDiff_fst.pow 2).smul ((PlanarJet.H₃_smooth (J M)).comp cz))
+  have h := (cz.sub (contDiff_fst.smul ((PlanarJet.H₂_smooth M.toPlanarJet).comp cz))).sub
+    ((contDiff_fst.pow 2).smul ((PlanarJet.H₃_smooth M.toPlanarJet).comp cz))
   exact (h.fst.pow 2).add (h.snd.pow 2)
 
 private theorem axis_slope : smoothSlope (axisEnergy M) (0,0) = 2 := by

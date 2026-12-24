@@ -1,6 +1,8 @@
-import FormalChem.MaterialsAndSolidState.SolidStateDiffusion
-import Mathlib.Analysis.RCLike.Sqrt
-import Mathlib.Analysis.Complex.RealDeriv
+module
+
+public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
+public import Mathlib.Analysis.RCLike.Sqrt
+public import Mathlib.Analysis.Complex.RealDeriv
 
 /-!
 # Drude conduction
@@ -15,6 +17,8 @@ is exp(-iωt). Optical results assume a vacuum interface, normal incidence, unit
 relative permeability and collisionless carriers. The Einstein relation uses
 local classical Boltzmann equilibrium and zero net particle flux.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.DrudeConductivity
 
@@ -335,7 +339,7 @@ theorem reflectivity_above_plasma {ωp ω : ℝ} (hp : 0 < ωp) (h : ωp < ω) :
 
 /-! ## Einstein relation from equilibrium drift and Fick flux -/
 
-open FormalChem.MaterialsAndSolidState.SolidStateDiffusion
+open Chemlib.MaterialsAndSolidState.SolidStateDiffusion
   (flux1D Conserves1D Concentration heat_equation_1D)
 
 /-- Local classical Boltzmann statistics give kT ∂ₓc = q E c. At a nonzero

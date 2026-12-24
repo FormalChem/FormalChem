@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import Mathlib.Algebra.Order.Round
+module
+
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import Mathlib.Algebra.Order.Round
 
 /-!
 # Minimum images and Ewald summation in a unit cubic crystal
@@ -19,6 +21,8 @@ positive, so the self-energy correction is strictly negative. Separation gives
 positive squared distances for all periodic images of distinct particles, where
 the Coulomb splitting formula applies.
 -/
+
+@[expose] public section
 noncomputable section
 
 namespace FormalChem.ComputationalChemistry.PeriodicBoundaryEwald
@@ -164,7 +168,7 @@ theorem lattice_gaussian_summable {c : ℝ} (hc : 0 < c) (x : Point) : Summable 
         (exp_pos _).le)
 
 /-- Phase of a reciprocal mode. -/
-def phase (x : Point) (k : Mode) : ℂ :=
+@[no_expose] def phase (x : Point) (k : Mode) : ℂ :=
   triple (fun n => fourier n (x 0 : UnitAddCircle))
     (fun n => fourier n (x 1 : UnitAddCircle)) (fun n => fourier n (x 2 : UnitAddCircle)) k
 

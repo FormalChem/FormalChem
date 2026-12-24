@@ -1,8 +1,10 @@
-import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
-import Mathlib.Analysis.Fourier.Convolution
-import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+public import Mathlib.Analysis.Fourier.Convolution
+public import Mathlib.Analysis.Fourier.Inversion
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Fermi's golden rule and exponential depletion
@@ -15,6 +17,8 @@ is an additional kinetic assumption on the time interval of exponential decay.
 
 Reference: Cohen-Tannoudji, Diu and Laloë, *Quantum Mechanics*, Ch. XIII.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule
 

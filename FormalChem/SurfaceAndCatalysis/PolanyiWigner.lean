@@ -1,9 +1,11 @@
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.SurfaceAndCatalysis.ThermalDesorption
-import Chemlib.SurfaceAndCatalysis.EyringTST
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
+public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-! # Event counts for Polanyi–Wigner desorption
 
@@ -16,6 +18,8 @@ once per adsorbate, freeing `m` sites, whereas a recombination event is counted 
 unordered occupied edge and frees two. The recombinative channel is thus second order,
 and it takes the mean-field pair occupancy `θ²` as an input boundary: pair statistics
 correlated beyond the product of single-site occupancies are not derived here. -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.PolanyiWigner
 

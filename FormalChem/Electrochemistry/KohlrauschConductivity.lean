@@ -1,7 +1,9 @@
-import Chemlib.Electrochemistry.DebyeHuckelActivity
-import Chemlib.Foundations.Units
-import Chemlib.PolymerAndSoftMatter.StokesEinstein
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Chemlib.Electrochemistry.DebyeHuckelActivity
+public import Chemlib.Foundations.Units
+public import Chemlib.PolymerAndSoftMatter.StokesEinstein
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Independent migration and the Debye–Hückel–Onsager conductivity law
@@ -31,6 +33,8 @@ vol. 1 (1970), ch. 4.
 - **Premise structure:** The transport identities take positivity and force balance
   as explicit hypotheses. `FirstOrderResponse` supplies the two finite-density corrections.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.KohlrauschConductivity
 

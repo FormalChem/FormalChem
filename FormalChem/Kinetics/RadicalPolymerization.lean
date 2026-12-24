@@ -1,4 +1,6 @@
-import Chemlib.Kinetics.ArrheniusLaw
+module
+
+public import Chemlib.Kinetics.ArrheniusLaw
 
 /-!
 # Steady-state free-radical addition polymerization
@@ -15,6 +17,8 @@ the life of a tagged chain. Chain transfer and reverse propagation are absent.
 The low-conversion steady-state regime assumes `0 < f ≤ 1`, positive `kd`, `i`,
 `kp` and `kt`, and nonnegative monomer and radical concentrations.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.RadicalPolymerization
 

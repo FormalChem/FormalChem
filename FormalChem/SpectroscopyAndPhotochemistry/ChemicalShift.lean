@@ -1,8 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Order.Monotone.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Order.Monotone.Basic
 
 /-!
 # Nuclear shielding, chemical shift and the field-independent ppm scale
@@ -26,6 +28,8 @@ frequency and the ppm shift.
 Anisotropic shielding, spin-spin coupling and relaxation lie outside these identities:
 the model carries no tensor structure, no coupling term and no decay rate.
 -/
+
+@[expose] public section
 
 noncomputable section
 

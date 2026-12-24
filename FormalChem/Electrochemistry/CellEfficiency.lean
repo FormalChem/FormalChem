@@ -1,5 +1,7 @@
-import Chemlib.Electrochemistry.NernstEquation
-import FormalChem.Electrochemistry.OverpotentialDecomposition
+module
+
+public import Chemlib.Electrochemistry.NernstEquation
+public import FormalChem.Electrochemistry.OverpotentialDecomposition
 
 /-!
 # Electrical efficiencies of a steady-state cell
@@ -66,6 +68,8 @@ Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 
 - **Prerequisite structure**: The transport theorems use Kinetics, SteadyDiffusionLayer and
   OhmicPotentialProfile from OverpotentialDecomposition.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.CellEfficiency
 

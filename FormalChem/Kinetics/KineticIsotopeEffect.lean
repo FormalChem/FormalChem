@@ -1,9 +1,11 @@
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Kinetics.TransitionStateTheory
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Kinetics.TransitionStateTheory
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Semiclassical kinetic isotope effect
@@ -21,6 +23,8 @@ reactant. The classical limit of the excitation correction uses the excitation
 weight divided by its classical value. The unnormalized excitation ratio
 retains a frequency-product factor.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.KineticIsotopeEffect
 

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Mul
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Propagation of uncertainty in derived analytical quantities
@@ -16,6 +18,8 @@ unit diagonal, symmetry and correlation bound ensure a nonnegative variance. The
 derivatives of products and quotients give the corresponding relative variance formulas.
 The propagation formulas describe the linearized response and exclude higher-order effects.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.UncertaintyPropagation
 

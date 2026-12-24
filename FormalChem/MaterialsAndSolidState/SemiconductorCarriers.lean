@@ -1,6 +1,8 @@
-import FormalChem.MaterialsAndSolidState.DrudeConductivity
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import FormalChem.StatisticalMechanics.FermiGas
+module
+
+public import FormalChem.MaterialsAndSolidState.DrudeConductivity
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import FormalChem.StatisticalMechanics.FermiGas
 
 /-!
 # Carrier statistics and the mass-action law in semiconductors
@@ -19,6 +21,8 @@ The uncompensated extrinsic limit and the low-temperature intrinsic limit are
 limits of this model. Transport uses independent Drude channels with fixed
 positive mobilities.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.SemiconductorCarriers
 

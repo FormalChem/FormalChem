@@ -1,7 +1,11 @@
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-! # Stable radix sorting of variable-length tuples -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.TreeIsomorphism
 
@@ -43,6 +47,7 @@ private theorem clear_get (keys : List (Fin N)) (buf : Vector (List α) N) (i : 
 
 /-- With a sorted list of the occupied digits, clearing and collecting touch only
 those buckets. The returned array is the scratch storage for the next pass. -/
+@[no_expose]
 def pass (keys : List (Fin N)) (digit : α → Fin N) (xs : List α) (buf : Vector (List α) N) :=
   let b := scatter digit xs (clear keys buf)
   (keys.flatMap (fun i => b[i.val]), b)
@@ -332,7 +337,7 @@ record on each row. The two preprocessing distributions order digits and then
 collect them by position. Their work schedule charges ten operations per alphabet
 slot (with a sentinel), eighteen per digit occurrence, and four per input row.
 The variable-length pass adds charges for the rows and buckets it visits. -/
-def sortTuplesWithSteps {A : ℕ} (xs : List (List (Fin (A + 1)) × α)) :
+@[no_expose] def sortTuplesWithSteps {A : ℕ} (xs : List (List (Fin (A + 1)) × α)) :
     List (List (Fin (A + 1)) × α) × ℕ :=
   let rows := xs.map (fun x => (⟨x.1,[],x.2⟩ : Row A α))
   let (sorted,_,steps) := sweep (columns rows) rows

@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.PosDef
-import Chemlib.Foundations.CourantFischer
+module
+
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.PosDef
+public import Chemlib.Foundations.CourantFischer
 
 /-! # Weyl inequalities for Hermitian eigenvalue perturbation
 
@@ -10,6 +12,8 @@ be any finite type, including the empty type.
 
 Reference: R. Bhatia, *Matrix Analysis* (1997), Chapter 3.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -311,7 +315,8 @@ private theorem spectral_split (t : ℝ) :
 first summand on the right are the same arbitrary set, with no consecutiveness assumption. -/
 theorem wielandt_sum_le (s : Finset I) :
     ∑ i ∈ s, (hA.add hB).eigenvalues₀ i ≤
-      ∑ i ∈ s, hA.eigenvalues₀ i + prefixSum (by simpa using s.card_le_univ) hB.eigenvalues₀ := by
+      ∑ i ∈ s, hA.eigenvalues₀ i +
+        prefixSum (k := s.card) (by simpa using s.card_le_univ) hB.eigenvalues₀ := by
   classical
   by_cases hs : s = ∅
   · subst s
@@ -355,7 +360,7 @@ theorem wielandt_sum_le (s : Finset I) :
 size also handles the decreasing rearrangement of the oppositely paired sums. -/
 theorem lidskii_lower_majorization :
     (∀ s : Finset I, ∑ i ∈ s, (hA.eigenvalues₀ i + hB.eigenvalues₀ i.rev) ≤
-      prefixSum (by simpa using s.card_le_univ) (hA.add hB).eigenvalues₀) ∧
+      prefixSum (k := s.card) (by simpa using s.card_le_univ) (hA.add hB).eigenvalues₀) ∧
     ∑ i, (hA.eigenvalues₀ i + hB.eigenvalues₀ i.rev) = ∑ i, (hA.add hB).eigenvalues₀ i := by
   constructor
   · intro s

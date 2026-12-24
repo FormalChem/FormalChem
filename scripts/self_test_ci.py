@@ -90,7 +90,7 @@ def prepare(root, env):
     (root / "docs/PROOFS.md").write_text(
         "| ID | Domain | Path | Verified Theorems | Axioms |\n|---|---|---|---|---|\n"
         f"| example | Foundations | {PROOF} | `exampleProof` | standard_only |\n")
-    (root / "FormalChem.lean").touch()
+    (root / "FormalChem.lean").write_text("module\n")
     (root / PROOF).write_text(
         "import Init\ntheorem exampleProof : True := True.intro\n")
     subprocess.run(["git", "init", "-q", "-b", "ci-probe"], cwd=root, env=env, check=True)

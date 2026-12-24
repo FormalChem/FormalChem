@@ -1,4 +1,6 @@
-import FormalChem.Kinetics.EnzymeInhibition
+module
+
+public import FormalChem.Kinetics.EnzymeInhibition
 
 /-!
 # Mixed inhibition and paired inhibitor plots
@@ -12,6 +14,8 @@ velocity formula specializes to the upstream QSSA assay at its Michaelis constan
 The plotted lines agree with transformed velocities at physical concentrations.
 Their negative abscissae are intersections of affine extrapolations.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.EnzymeInhibitionKinetics
 

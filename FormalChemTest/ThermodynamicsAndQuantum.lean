@@ -3,17 +3,21 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import FormalChem.Thermodynamics.VanDerWaalsCounterexample
-import FormalChem.QuantumChemistry.ThomasFermi
-import FormalChem.QuantumChemistry.UniformElectronGas
-import FormalChem.QuantumChemistry.CoupledCluster
-import FormalChem.QuantumChemistry.RoothaanHall
-import FormalChem.PolymerAndSoftMatter.ZimmDynamics
+module
+
+public import Chemlib.Thermodynamics.VanDerWaalsCounterexample
+public import FormalChem.QuantumChemistry.ThomasFermi
+public import FormalChem.QuantumChemistry.UniformElectronGas
+public import FormalChem.QuantumChemistry.CoupledCluster
+public import FormalChem.QuantumChemistry.RoothaanHall
+public import FormalChem.PolymerAndSoftMatter.ZimmDynamics
+
+@[expose] public section
 
 namespace FormalChemTest.ThermodynamicsAndQuantum
 
-open FormalChem.QuantumChemistry FormalChem.Thermodynamics
-open Chemlib.Thermodynamics.VanDerWaals MeasureTheory
+open FormalChem.QuantumChemistry
+open Chemlib.Thermodynamics Chemlib.Thermodynamics.VanDerWaals MeasureTheory
 open FormalChem.PolymerAndSoftMatter.ZimmDynamics
 
 example : pressure 1 0 1 1 2 < pressure 0 1 1 1 2 :=

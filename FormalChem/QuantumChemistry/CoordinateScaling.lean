@@ -1,4 +1,6 @@
-import FormalChem.QuantumChemistry.CoordinateScaling.Dilation
+module
+
+public import FormalChem.QuantumChemistry.CoordinateScaling.Dilation
 
 /-!
 # Uniform coordinate scaling of density functionals
@@ -16,6 +18,8 @@ minimizers need not give strict correlation inequalities.
 
 Parr and Yang, *Density-Functional Theory of Atoms and Molecules* (1989).
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.CoordinateScaling
 

@@ -1,6 +1,8 @@
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # Circular dichroism, rotational strength and the Kuhn dissymmetry factor
@@ -14,6 +16,8 @@ The measured dissymmetry bound uses just nonnegative polarized absorptions.
 Reference: A. Rodger and B. Nordén, *Circular Dichroism and Linear Dichroism*
 (1997), Ch. 2.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism
 

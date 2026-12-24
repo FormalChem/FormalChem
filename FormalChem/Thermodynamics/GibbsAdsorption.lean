@@ -1,12 +1,14 @@
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermInterface
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Thermodynamics.ActivityCoefficients
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Thermodynamics.ActivityCoefficients
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Gibbs adsorption isotherm and surface excess
@@ -30,6 +32,8 @@ ideal-dilute concentration through `μ = μ° + R T log a`, proved via the chain
 `surfaceExcess_wrt_activity`, `surfaceExcess_wrt_logActivity`, and
 `surfaceExcess_wrt_concentration`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.GibbsAdsorption
 

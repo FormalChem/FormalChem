@@ -1,8 +1,11 @@
-import FormalChem.QuantumChemistry.RoothaanHall.Models
-import Chemlib.QuantumChemistry.BrillouinTheorem
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import FormalChem.QuantumChemistry.RoothaanHall.Models
+public import Chemlib.QuantumChemistry.BrillouinTheorem
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Closed-shell Roothaan–Hall equations and finite-basis Kohn–Sham ensembles
@@ -40,10 +43,12 @@ C. C. J. Roothaan, Rev. Mod. Phys. 23 (1951), 69–89.
 W. Kohn and L. J. Sham, Phys. Rev. 140 (1965), A1133–A1138.
 -/
 
+@[expose] public section
+
 namespace FormalChem.QuantumChemistry.RoothaanHall
 
 noncomputable section
-open Matrix LowdinOrthogonalization
+open Matrix Chemlib.QuantumChemistry.LowdinOrthogonalization
 open scoped Matrix
 
 variable {n : ℕ}

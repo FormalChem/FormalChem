@@ -1,8 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Mathlib.Analysis.Calculus.Taylor
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Maier-Saupe free energy
@@ -27,6 +30,8 @@ free energy. A moment recurrence excludes oblate global equilibria.
 - **Failure modes**: At zero coupling the physical potential loses its isolated minima.
 - **Regime-independent results**: The axis partition is positive at every real field.
 -/
+
+@[expose] public section
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter
@@ -387,7 +392,7 @@ private lemma crossing_max : ∃ a : ℝ, 0 < a ∧ 1/5 < crossing a ∧ ∀ x, 
   · exact h
 
 /-- Field attaining the highest crossing temperature. -/
-def transitionField := Classical.choose crossing_max
+@[no_expose] def transitionField := Classical.choose crossing_max
 /-- Reduced temperature at the maximizing crossing. -/
 def transitionTemperature := crossing transitionField
 
@@ -518,7 +523,7 @@ private theorem partition_positive (x : ℝ) : 0 < partition x := by
   simp [h] at hm
 
 /-- Canonical orientation ensemble at fixed order, before the mean-field correction. -/
-instance : CanonicalEnsemble ModelAssumptions where
+@[no_expose] instance : CanonicalEnsemble ModelAssumptions where
   invTemp m := (m.kB * m.T)⁻¹
   partitionZ m := partition (field m)
   meanEnergy := meanOrientation

@@ -1,4 +1,8 @@
-import FormalChem.Kinetics.MeanFieldLimit.Fluctuations
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
+public import FormalChem.Kinetics.MeanFieldLimit.Fluctuations
 
 /-!
 # Mean-field scaling of chemical jump processes
@@ -6,6 +10,8 @@ import FormalChem.Kinetics.MeanFieldLimit.Fluctuations
 The volume converts molecular counts into concentrations. A reaction with jump
 vector ν therefore contributes ν/V to the concentration at each firing.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -267,7 +273,8 @@ private theorem finite_doob (hM : Martingale M ℱ μ) (h₂ : ∀ t, MemLp (M t
         filter_upwards [pull, hM.condExp_ae_eq ha, norm_condExp_le (m := ℱ a) (μ := μ) (M T)]
           with ω h₁ h₂' h₃
         rw [h₁]
-        exact mul_le_mul_of_nonneg_left (h₂' ▸ h₃) (dn ω)
+        rw [h₂'] at h₃
+        exact mul_le_mul_of_nonneg_left h₃ (dn ω)
       have step : (∫ ω, K ω ^ 2 ∂μ) ≤
           (∫ ω, H ω ^ 2 ∂μ) + 2 * ∫ ω, d ω * Y a ω ∂μ := by
         change _ ≤ (∫ ω, H ω^2 ∂μ) + 2 * ∫ ω, (d * Y a) ω ∂μ

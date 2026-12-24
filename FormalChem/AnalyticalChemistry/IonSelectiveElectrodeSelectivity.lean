@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Chemlib.Electrochemistry.ElectrochemicalPotential
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
 
 /-!
 # Ion-selective membrane electrodes at steady state
@@ -38,6 +40,8 @@ implicit in the site population, as in the phase-boundary treatment of
 E. Bakker, J. Electroanal. Chem. 639 (2010), 1–7. The multi-ion mixing rule
 in `nikolskyEisenman` remains an empirical input.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity
 

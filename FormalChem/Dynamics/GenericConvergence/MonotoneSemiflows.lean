@@ -1,11 +1,15 @@
-import FormalChem.Dynamics.KamkeComparison
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Topology.MetricSpace.HausdorffDistance
+module
+
+public import FormalChem.Dynamics.KamkeComparison
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
 # Limit sets and generic convergence for strongly monotone semiflows
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.GenericConvergence
 

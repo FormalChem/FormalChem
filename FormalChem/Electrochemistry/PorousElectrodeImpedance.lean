@@ -1,7 +1,9 @@
-import Chemlib.Electrochemistry.GouyChapman
-import Mathlib.Analysis.RCLike.Sqrt
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Asymptotics.Lemmas
+module
+
+public import Chemlib.Electrochemistry.GouyChapman
+public import Mathlib.Analysis.RCLike.Sqrt
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.Asymptotics.Lemmas
 
 /-!
 # Impedance of a blocking cylindrical pore
@@ -22,6 +24,8 @@ correction is one third of the axial resistance.
 Reference: R. de Levie, On porous electrodes in electrolyte solutions:
 I. Capacitance effects, Electrochimica Acta 8 (1963), 751–780.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.PorousElectrodeImpedance
 
@@ -71,7 +75,7 @@ private theorem rate_pos {w : ℝ} (hw : 0 < w) : 0 < rate p w :=
   mul_pos (scale_pos p) (Real.sqrt_pos.2 hw)
 
 /-- Complex propagation constant of the transmission line. -/
-def gamma (w : ℝ) : ℂ := (rate p w : ℂ) * (1 + I)
+@[no_expose] def gamma (w : ℝ) : ℂ := (rate p w : ℂ) * (1 + I)
 /-- Characteristic impedance of the pore. -/
 def characteristic (w : ℝ) : ℂ := resistance p / gamma p w
 /-- Complex hyperbolic cotangent. -/

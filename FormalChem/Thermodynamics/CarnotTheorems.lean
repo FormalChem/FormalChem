@@ -1,10 +1,13 @@
-import Chemlib.Thermodynamics.FirstLawCycle
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Chemlib.Thermodynamics.FirstLawCycle
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Carnot bound for cyclic heat engines with arbitrary working substance
@@ -17,6 +20,8 @@ needed for the efficiency and coefficient-of-performance bounds.
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Ch. 4.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.CarnotTheorems
 

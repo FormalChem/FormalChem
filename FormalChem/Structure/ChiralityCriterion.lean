@@ -1,6 +1,8 @@
-import Chemlib.Structure.PointGroupOperations
-import FormalChem.Structure.Stereochemistry
-import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+module
+
+public import Chemlib.Structure.PointGroupOperations
+public import FormalChem.Structure.Stereochemistry
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-! # Chirality of rigid labelled configurations
 
@@ -12,6 +14,8 @@ Coordinates are relative to the geometric centroid. An orthogonal operation can
 permute sites carrying equal labels. The tetrahedral example describes four
 ligands around a centre at the origin, with no additional internal ligand geometry.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -227,7 +231,7 @@ private theorem edgeNormal_unit {i j : Fin 4} (h : i ≠ j) : UnitAxis (edgeNorm
   norm_num
 
 /-- Reflection in the plane through the centre perpendicular to the chosen edge. -/
-def edgeReflection (i j : Fin 4) (h : i ≠ j) : O3 :=
+@[no_expose] def edgeReflection (i j : Fin 4) (h : i ≠ j) : O3 :=
   ⟨reflection (edgeNormal i j), (Matrix.mem_orthogonalGroup_iff' _ _).mpr
     (reflection_orthogonal (edgeNormal_unit h))⟩
 

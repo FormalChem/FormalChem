@@ -1,7 +1,9 @@
-import FormalChem.Electrochemistry.RandlesSevcik
-import Mathlib.Analysis.RCLike.Sqrt
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import FormalChem.Electrochemistry.RandlesSevcik
+public import Mathlib.Analysis.RCLike.Sqrt
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Warburg impedance of semi-infinite planar diffusion
@@ -17,6 +19,8 @@ Nernst potential is linearized about positive bulk concentrations. The inherited
 Randles–Sevcik data supply O's bulk concentration and diffusivity, the thermal voltage,
 and the Faradaic conversion factor. R has independent concentration and diffusivity.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.WarburgImpedance
 

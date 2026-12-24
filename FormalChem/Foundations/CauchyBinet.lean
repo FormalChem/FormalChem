@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.InnerProductSpace.NormDet
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!
 # Cauchy-Binet, Gram determinants, and parallelepiped volumes
@@ -13,6 +17,8 @@ Gram matrix to the coordinate formula.
 
 Reference: Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 0.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.CauchyBinet
 

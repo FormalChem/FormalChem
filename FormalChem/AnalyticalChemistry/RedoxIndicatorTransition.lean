@@ -1,9 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.Thermodynamics.ChemicalPotential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Redox indicator transition and titration end points
@@ -39,6 +41,8 @@ Chemistry, 9th ed. (2014), Ch. 20.
   inherited fields from `ThermalState` and `FaradayConstant`. The equilibrium derivation
   separately assumes electrochemical balance and the Gibbs energy of the formal couple.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.RedoxIndicatorTransition
 

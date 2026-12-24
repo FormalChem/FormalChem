@@ -1,6 +1,8 @@
-import Chemlib.ChemicalEngineering.Reactors
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Chemlib.ChemicalEngineering.Reactors
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Residence time distributions of ideal reactors
@@ -14,6 +16,8 @@ exit-time densities on nonnegative elapsed times.
 Reference: P. V. Danckwerts, Continuous flow systems: distribution of
 residence times, Chemical Engineering Science 2 (1953), 1-13.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.ResidenceTimeDistribution
 

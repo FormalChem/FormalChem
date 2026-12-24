@@ -1,7 +1,9 @@
-import Chemlib.Kinetics.FirstOrderRateLaws
-import FormalChem.Electrochemistry.FaradayLaws
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import FormalChem.Electrochemistry.FaradayLaws
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Coulometric analysis and Faraday's law
@@ -33,6 +35,8 @@ Applications, 2nd ed. (2001), Ch. 1.
   A zero rate leaves the initial amount unchanged. A positive net background
   charge increases the apparent amount by that charge divided by `z F`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.CoulometricAnalysis
 

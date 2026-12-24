@@ -1,4 +1,6 @@
-import Chemlib.Dynamics.DetailedBalance
+module
+
+public import Chemlib.Dynamics.DetailedBalance
 
 /-!
 # Lumpability and exact aggregation of finite Markov chains
@@ -9,6 +11,8 @@ states with the same observable. Laws are row vectors.
 
 Reference: Kemeny and Snell, *Finite Markov Chains* (1960), Chapter 6.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.Lumpability
 

@@ -1,7 +1,9 @@
-import Mathlib.Tactic.Ring
-import Mathlib.Basic.Real.Basic
-import Mathlib.Order.Bounds.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Tactic.Ring
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Z-scheme stoichiometry and the photon energy budget
@@ -17,6 +19,8 @@ and photorespiration are outside this balance.
 Reference: Blankenship, Molecular Mechanisms of Photosynthesis, 2nd ed.
 (2014), Ch. 6 (reaction centres) and Ch. 7 (oxygenic electron transfer).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.PhotosyntheticQuantumRequirement
 

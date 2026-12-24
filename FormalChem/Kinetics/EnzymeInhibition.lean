@@ -1,5 +1,7 @@
-import FormalChem.Biochemistry.QSSA
-import Chemlib.Kinetics.FirstOrderRateLaws
+module
+
+public import FormalChem.Biochemistry.QSSA
+public import Chemlib.Kinetics.FirstOrderRateLaws
 
 /-!
 # Competitive and noncompetitive enzyme inhibition
@@ -9,6 +11,8 @@ and inhibitor denote free concentrations. The dimensionless inhibitor loads
 on E and ES are respectively `I / Ki` and `I / Ki'` for a binding site, and
 zero for an absent site. The substrate balance uses the QSSA Michaelis constant.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.EnzymeInhibition
 

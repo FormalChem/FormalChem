@@ -1,5 +1,7 @@
-import FormalChem.Thermodynamics.CarnotTheorems
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import FormalChem.Thermodynamics.CarnotTheorems
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Maximum useful work, availability and exergy
@@ -20,6 +22,8 @@ engine, so its endpoint changes are exactly those of the hot reservoir.
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Ch. 4.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.MaximumWork
 

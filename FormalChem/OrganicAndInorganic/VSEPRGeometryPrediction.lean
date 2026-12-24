@@ -1,9 +1,12 @@
-import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Valence-shell electron-pair repulsion
@@ -32,6 +35,8 @@ predicts only the direction of angular deformation.
 5. The centered simplex energy bound and the count of right-angle contacts in each ideal
    arrangement are geometric results independent of the two repulsion weights.
 -/
+
+@[expose] public section
 
 noncomputable section
 

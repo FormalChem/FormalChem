@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Entropy of chelation and macrocyclic preorganization
@@ -15,6 +17,8 @@ ligand has sigma equivalent closure modes. This is an ideal counting model;
 interactions, specific solvation and ring strain are outside its scope.
 Macrocycle comparisons use the same bound states and the same binding enthalpy.
 -/
+
+@[expose] public section
 
 noncomputable section
 

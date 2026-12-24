@@ -1,6 +1,9 @@
-import FormalChem.PolymerAndSoftMatter.ZimmDynamics.Hydrodynamics
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Mathlib.Analysis.PSeries
+public import FormalChem.PolymerAndSoftMatter.ZimmDynamics.Hydrodynamics
+public import Mathlib.Analysis.SumIntegralComparisons
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Zimm dynamics in dilute solution
@@ -32,6 +35,8 @@ Their modulus integrated over positive time gives the excess solution viscosity.
 The infinite positive-mode series represents the continuum spectrum.
 Reference: B. H. Zimm, J. Chem. Phys. 24 (1956), 269–278.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.ZimmDynamics
 
@@ -200,7 +205,7 @@ private theorem lattice_error {nu : ℝ} (h0 : 0 ≤ nu) (h1 : nu < 1) {N : ℕ}
       exact (intervalIntegrable_iff_integrableOn_Icc_of_le (by positivity)).mp (hi 0 N))
   simp only [zero_add, Nat.cast_add, Nat.cast_one] at hu
   have hl := AntitoneOn.integral_le_sum_Ico (f := F) hN (hanti.mono
-    (show Icc (1:ℝ) N ⊆ Ioc 0 N from fun x hx => ⟨lt_of_lt_of_le zero_lt_one hx.1, hx.2⟩))
+    (by rw [Nat.cast_one]; exact fun x hx => ⟨lt_of_lt_of_le zero_lt_one hx.1, hx.2⟩))
   have hlast : F N = 0 := by simp [F, pairKernel]
   have hsum : ∑ k ∈ Finset.Ico 1 N, F k = ∑ k ∈ Finset.range N, F (k+1) := by
     rw [← add_zero (∑ k ∈ Finset.Ico 1 N, F k), ← hlast, ← Finset.sum_Ico_succ_top hN,

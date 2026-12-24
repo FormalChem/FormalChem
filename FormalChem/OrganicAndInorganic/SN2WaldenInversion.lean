@@ -1,5 +1,7 @@
-import FormalChem.Structure.Stereochemistry
-import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+module
+
+public import FormalChem.Structure.Stereochemistry
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
 # Concerted backside substitution
@@ -20,6 +22,8 @@ the same encounter coefficient. Reversible encounter and return fluxes balance
 in the quasi-equilibrium approximation. Crossing consumes one activated complex.
 Concentrations and coefficients refer to one fixed medium and temperature.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.SN2WaldenInversion
 

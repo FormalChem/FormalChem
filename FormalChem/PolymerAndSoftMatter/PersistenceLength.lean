@@ -1,7 +1,9 @@
-import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
-import Mathlib.Data.Nat.Dist
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.PolymerAndSoftMatter.FreelyJointedChain
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Persistence length of a worm-like chain
@@ -22,6 +24,8 @@ the contour square.
 Reference: O. Kratky and G. Porod, *Röntgenuntersuchung gelöster
 Fadenmoleküle*, Recl. Trav. Chim. Pays-Bas **68** (1949), 1106–1122.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.PersistenceLength
 

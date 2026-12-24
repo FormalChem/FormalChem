@@ -1,9 +1,12 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Polyprotic speciation and constant-volume titration
@@ -33,6 +36,8 @@ results proved here.
 4. Competing complexation can remove species from this family and change the mass balance.
 5. `sum_alpha` normalizes the fractions given positive step constants and h alone.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration
 

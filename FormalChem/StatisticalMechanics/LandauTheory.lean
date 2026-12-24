@@ -1,9 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import FormalChem.StatisticalMechanics.LatticeGas
-import Chemlib.StatisticalMechanics.MeanFieldMagnetization
-import Mathlib.Analysis.Calculus.Taylor
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import FormalChem.StatisticalMechanics.LatticeGas
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
+public import Mathlib.Analysis.Calculus.Taylor
 
 /-!
 # Landau expansion at a continuous magnetic transition
@@ -17,6 +19,8 @@ below refer to the ordering contribution. A positive critical temperature makes
 the heat-capacity jump strictly positive. In the Weiss model the exchange energy
 is `k * Tc`, with positive Boltzmann constant and critical temperature.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.LandauTheory
 

@@ -1,15 +1,19 @@
-import FormalChem.Dynamics.CenterManifold
-import Chemlib.Dynamics.BendixsonDulac
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.Calculus.ImplicitContDiff
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+module
+
+public import FormalChem.Dynamics.CenterManifold
+public import Chemlib.Dynamics.BendixsonDulac
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Planar jets, homological equations and coupling to stable modes
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -217,7 +221,8 @@ def linearVariation (J : PlanarJet) (z : Plane) := J.d • z + rotation J.b z +
 normal coordinates. -/
 def H₂ (J : PlanarJet) := let h := quadraticChange J.w J.f J.g; quadraticField h.1 h.2
 
-private def negQuad (q : Quadratic) : Quadratic := ⟨-q.xx,-q.xy,-q.yy⟩
+/-- Negate all coefficients of a quadratic form. -/
+def negQuad (q : Quadratic) : Quadratic := ⟨-q.xx,-q.xy,-q.yy⟩
 
 /-- Cubic coefficients after eliminating the quadratic terms. -/
 def transformedCubic (J : PlanarJet) : Cubic × Cubic :=

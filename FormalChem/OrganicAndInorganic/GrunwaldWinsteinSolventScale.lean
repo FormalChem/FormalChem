@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Grunwald-Winstein solvent scale
@@ -17,6 +19,8 @@ and zero differential coupling to the second coordinate. Its measured log
 rate ratio defines Y relative to a chosen standard solvent. All logarithms
 of rates below act on dimensionless ratios. Scatter refers to exact data.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale
 

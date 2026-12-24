@@ -1,5 +1,7 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Second-order Møller–Plesset perturbation theory
@@ -25,6 +27,8 @@ Simultaneously swapping the occupied and virtual indices preserves the Coulomb
 integral (`exchange`), so swapping the occupied indices alone negates the
 antisymmetrised integral.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ComputationalChemistry.MollerPlessetPerturbation
 

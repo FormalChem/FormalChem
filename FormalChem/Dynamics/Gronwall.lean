@@ -1,7 +1,9 @@
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Gronwall and Bihari comparison bounds for chemical rate equations
@@ -30,6 +32,8 @@ real-valued or Banach-valued trajectories on a compact
 time interval and builds directly on the Mathlib Gronwall development; discrete stochastic analogues
 and blow-up classification beyond the stated comparison bound are not treated.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.Gronwall
 

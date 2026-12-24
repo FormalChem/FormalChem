@@ -1,10 +1,12 @@
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Kinetics.ActivatedRateClass
-import FormalChem.SurfaceAndCatalysis.PolanyiWigner
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
-import FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Kinetics.ActivatedRateClass
+public import FormalChem.SurfaceAndCatalysis.PolanyiWigner
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
+public import FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
 
 /-!
 # Bell-Evans-Polanyi linear free-energy relation
@@ -27,6 +29,8 @@ zero and one for offsets strictly within ± the reorganization energy. The
 quadratic remainder measures the error away from tangency. This construction
 neglects electronic coupling and does not predict nonadiabatic transition rates.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.BellEvansPolanyi
 

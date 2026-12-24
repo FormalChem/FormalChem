@@ -1,4 +1,6 @@
-import Chemlib.Structure.TetrahedralChirality
+module
+
+public import Chemlib.Structure.TetrahedralChirality
 
 /-! # Orientation of a tetrahedral stereocenter
 
@@ -15,6 +17,8 @@ import Chemlib.Structure.TetrahedralChirality
 * A finite point group acts on the four sites. When ligand identities are specified, the
   action must preserve their labels. No classification of molecular point groups is assumed.
 -/
+
+@[expose] public section
 
 noncomputable section
 

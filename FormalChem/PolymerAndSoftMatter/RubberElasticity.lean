@@ -1,6 +1,9 @@
-import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.MeanInequalities
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.MeanInequalities
 
 /-!
 # Affine network model of rubber elasticity
@@ -17,6 +20,8 @@ the minimum theorem. Uniaxial loading uses equal transverse stretches.
 Reference: L. R. G. Treloar, *The Physics of Rubber Elasticity*, 3rd ed. (1975),
 Ch. 4, eqs. (4.9), (4.18), and Ch. 5.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.RubberElasticity
 

@@ -1,7 +1,9 @@
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Radical halogenation at competing C-H sites
@@ -24,6 +26,8 @@ In the parallel ODEs, `T` denotes elapsed time and `temp` denotes absolute tempe
 Product ratios require positive integrated exposure, nonnegative site abundance and
 rate in the first channel, and strictly positive values of both in the reference channel.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity
 

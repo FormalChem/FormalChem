@@ -1,13 +1,15 @@
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.Thermodynamics.ClapeyronEquation
-import FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
-import FormalChem.Kinetics.EnzymeInhibition
-import FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel
-import FormalChem.SurfaceAndCatalysis.BETIsotherm
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.Thermodynamics.ClapeyronEquation
+public import FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
+public import FormalChem.Kinetics.EnzymeInhibition
+public import FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel
+public import FormalChem.SurfaceAndCatalysis.BETIsotherm
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Experimental falsification on a parameter interval
@@ -23,6 +25,8 @@ Henry equilibrium pressures, adsorption equilibrium constants, vapour pressures,
 Michaelis–Menten rates and Debye–Hückel log activity coefficients. Each exclusion
 concerns the specified model, parameter interval and measurement tolerance.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.ExperimentalFalsification
 
@@ -299,7 +303,7 @@ private def henryDomain {R T pRef xlo xhi : ℝ}
     fun _ hx => ⟨hR, hT, hpRef, hlo.trans_le hx.1⟩⟩
 
 /-- Henry-law response over an activity interval. -/
-def henryActivityWindow (R T pRef gas liq xlo xhi δ : ℝ)
+@[no_expose] def henryActivityWindow (R T pRef gas liq xlo xhi δ : ℝ)
     (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
     (hlo : 0 < xlo) (hle : xlo ≤ xhi) (hδ : 0 ≤ δ) : MonotoneWindow where
   lo := xlo

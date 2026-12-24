@@ -1,7 +1,9 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.Foundations.JensenConvexity
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.Foundations.JensenConvexity
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Alchemical free-energy changes on a finite state space
@@ -19,6 +21,8 @@ For two independent equilibrium samples, the Bennett equation balances two
 Fermi acceptances. Its population score has zero mean at the true free-energy difference.
 The variance comparison concerns the leading relative variance of bridge sampling.
 -/
+
+@[expose] public section
 
 noncomputable section
 

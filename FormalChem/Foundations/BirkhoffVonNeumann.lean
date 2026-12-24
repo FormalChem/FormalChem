@@ -3,9 +3,11 @@ Parts of the support and extreme-point arguments are adapted from
 Mathlib.Analysis.Convex.Birkhoff, copyright (c) 2024 Bhavik Mehta,
 licensed under the Apache License, Version 2.0.
 -/
-import Mathlib.Analysis.Convex.DoublyStochasticMatrix
-import Mathlib.Analysis.Convex.Extreme
-import Mathlib.Combinatorics.Hall.Basic
+module
+
+public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
+public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Combinatorics.Hall.Basic
 
 /-! # The Birkhoff-von Neumann theorem
 
@@ -13,6 +15,8 @@ Hall's theorem supplies a matching in the support. Subtracting its smallest
 entry leaves equal row and column sums and strictly fewer nonzero entries.
 Reference: G. Birkhoff, Tres observaciones sobre el algebra lineal (1946).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.BirkhoffVonNeumann
 

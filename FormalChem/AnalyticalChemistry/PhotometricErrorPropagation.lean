@@ -1,8 +1,10 @@
-import FormalChem.AnalyticalChemistry.BeerLambert
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import FormalChem.AnalyticalChemistry.BeerLambert
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Photometric error propagation
 
@@ -30,6 +32,8 @@ Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
 5. The minima at depths one and two follow from the additive and shot noise curves alone.
    Neither optimum requires values for absorptivity or path length.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.PhotometricErrorPropagation
 

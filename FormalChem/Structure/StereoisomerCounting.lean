@@ -1,5 +1,7 @@
-import FormalChem.Structure.StereoisomerCounting.SiteActions
-import FormalChem.Structure.ChiralityCriterion
+module
+
+public import FormalChem.Structure.StereoisomerCounting.SiteActions
+public import FormalChem.Structure.ChiralityCriterion
 
 /-!
 # Enumeration of tetrahedral and octahedral stereoisomers
@@ -27,6 +29,8 @@ labels. See Harary and Palmer, *Graphical Enumeration* (1973), chapter 4.
 5. A singleton fibre represents an achiral pattern and a doubleton an enantiomeric
    pair. These counts give neither absolute configurations nor equilibrium abundances.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.StereoisomerCounting
 
@@ -232,7 +236,7 @@ private def cycleProfile {n : ℕ} (p : Perm (Fin n)) : Multiset ℕ :=
     (Finset.univ.filter fun x => cycleOf p x = q).card
 
 /-- The multiset of cycle lengths includes all singleton sites. -/
-def octahedralClassSignature (p : octFull) := (orientation p, cycleProfile p.val)
+@[no_expose] def octahedralClassSignature (p : octFull) := (orientation p, cycleProfile p.val)
 
 private def conjugates (p : octFull) := Finset.univ.image fun g : octFull => g * p * g⁻¹
 
@@ -464,7 +468,7 @@ theorem oct_full_index : cycleIndex octFull.subtype s =
 
 end Indices
 
-private instance (p : Perm (Fin 4)) : Decidable (p ∈ tetraRot) :=
+instance (p : Perm (Fin 4)) : Decidable (p ∈ tetraRot) :=
   inferInstanceAs (Decidable (Perm.sign p = 1))
 
 private theorem tetra_improper_types :

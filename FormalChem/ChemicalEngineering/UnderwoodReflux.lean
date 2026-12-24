@@ -1,6 +1,8 @@
-import FormalChem.ChemicalEngineering.McCabeThiele
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Topology.Algebra.Order.Field
+module
+
+public import FormalChem.ChemicalEngineering.McCabeThiele
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Topology.Algebra.Order.Field
 
 /-! # Underwood equations for minimum reflux
 
@@ -39,6 +41,8 @@ pinch threshold agrees with the equilibrium-pinch formula of McCabe and Thiele.
 Reference: A. J. V. Underwood, *Fractional distillation of multicomponent mixtures*,
 Chemical Engineering Progress **44** (1948), 603–614.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.UnderwoodReflux
 

@@ -1,8 +1,10 @@
-import Chemlib.Thermodynamics.Thermochemistry
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Chemlib.Thermodynamics.LegendreStability
+module
+
+public import Chemlib.Thermodynamics.Thermochemistry
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Chemlib.Thermodynamics.LegendreStability
 
 /-!
 # Hess law and Kirchhoff law for reaction enthalpies
@@ -49,6 +51,8 @@ system whose heat-capacity difference changes sign outside the window - for inst
 - **Failure modes**: An inert reference species cannot determine extent.
 - **Regime-independent results**: Enthalpy scales linearly with all extents.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.ReactionEnthalpy
 

@@ -1,8 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Fluorescence quenching and homogeneous spectral lines
@@ -26,6 +28,8 @@ import Mathlib.Tactic.Ring
   from zero its drive dependence is through the square. This includes the
   physical right limit (`𝓝[>] 0`) and the left limit (`𝓝[<] 0`).
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.Photophysics
 

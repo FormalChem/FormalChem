@@ -1,6 +1,8 @@
-import Chemlib.Foundations.Premises
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Absorptive gas–particle partitioning
@@ -20,6 +22,8 @@ at a time. The logarithmic slope uses numerical pressures and coefficients in fi
 Reference: J. F. Pankow, *An absorption model of gas/particle partitioning of organic
 compounds in the atmosphere*, Atmospheric Environment 28 (1994), 185–188.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning
 

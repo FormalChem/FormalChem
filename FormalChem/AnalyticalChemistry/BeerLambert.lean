@@ -1,12 +1,14 @@
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.TFAE
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Tactic.TFAE
 
 /-! # Multicomponent Beer–Lambert inversion
 
@@ -20,6 +22,8 @@ both ordinary least squares over real vectors and least squares over nonnegative
 concentrations. The latter projects the measured optical depths onto the convex
 cone of attainable absorbances.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.BeerLambert
 
@@ -368,7 +372,7 @@ private theorem exists_nonneg_projection {l : ℝ} (hl : 0 < l) (E : Matrix W S 
 
 /-- The nonnegative least-squares estimate for measured optical depths `A`.
 The inequality on concentrations is pointwise, so absent components are allowed. -/
-def recoverConcNNLS {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+@[no_expose] def recoverConcNNLS {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
     (hE : Function.Injective E.mulVec) (A : W → ℝ) : S → ℝ :=
   (exists_nonneg_projection hl E hE A).choose
 

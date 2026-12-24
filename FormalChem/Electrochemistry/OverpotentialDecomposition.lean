@@ -1,9 +1,11 @@
-import Chemlib.Electrochemistry.TafelKinetics
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Electrochemistry.TafelKinetics
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Cell overpotential and steady one-dimensional transport
@@ -43,6 +45,8 @@ Subtracting two half-cell potentials gives the metal-to-metal cell voltage.
   excludes parallel reactions and double-layer charging. Marginal balance
   requires an interior minimum with current free to vary in a neighborhood.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.OverpotentialDecomposition
 
@@ -97,7 +101,7 @@ private def currentIso (K : Kinetics) : ℝ ≃o ℝ := by
               (tendsto_neg_atTop_atBot.comp hr))
 
 /-- Activation voltage is obtained by inverting the measured net current law. -/
-def activation (K : Kinetics) (i : ℝ) : ℝ := (currentIso K).symm i
+@[no_expose] def activation (K : Kinetics) (i : ℝ) : ℝ := (currentIso K).symm i
 
 /-- Activation overpotential inverts the kinetic current relation. -/
 theorem activation_inverse (K : Kinetics) (i eta : ℝ) :

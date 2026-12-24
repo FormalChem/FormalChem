@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Data.Matrix.ColumnRowPartitioned
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 /-!
 # Schur complements and the constrained Hessian
@@ -9,6 +11,8 @@ completion. For a real Hessian with constraint Jacobian [P Q], group the
 multipliers with the dependent coordinates selected by the nonsingular minor P.
 Eliminating this bordered pivot leaves exactly the Hessian on feasible directions.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.SchurComplement
 

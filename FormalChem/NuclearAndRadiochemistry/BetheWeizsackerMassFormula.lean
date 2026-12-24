@@ -1,6 +1,8 @@
-import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # The Bethe–Weizsäcker liquid-drop mass formula
@@ -35,6 +37,8 @@ or barrier model.
 4. Shell closures can cause local binding shifts absent from the smooth terms.
 5. `massDefect_five_terms` expands the atomic mass definition for arbitrary coefficient signs.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula
 

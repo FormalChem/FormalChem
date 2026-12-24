@@ -1,7 +1,9 @@
-import FormalChem.ChemicalEngineering.ResidenceTimeDistribution
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import FormalChem.ChemicalEngineering.ResidenceTimeDistribution
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Axial dispersion in a finite reactor
@@ -19,6 +21,8 @@ The stated variance, CSTR limit and conversion interpolation are those of the cl
 Reference: H. S. Fogler, *Elements of Chemical Reaction Engineering*, 5th ed.,
 chapter 16 (2016), and the companion web chapter 18, §18.4.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.AxialDispersion
 
@@ -275,7 +279,7 @@ private theorem flux_pos {d a : ℝ} (hd : 0 < d) (ha : 0 < a) : 0 < inletFlux d
   positivity
 
 /-- Fraction converted at Damköhler number `d` and Péclet number `p`. -/
-def conversion (d p : ℝ) := 1 - (inletFlux d (p / 2))⁻¹
+@[no_expose] def conversion (d p : ℝ) := 1 - (inletFlux d (p / 2))⁻¹
 
 private theorem root_deriv {d a : ℝ} (hd : 0 < d) (ha : 0 < a) :
     HasDerivAt (root d) ((a + d) / root d a) a := by
@@ -469,7 +473,7 @@ private theorem shape_derivatives {d a : ℝ} (hd : 0 < d) (ha : 0 < a) (x : ℝ
     ring
 
 /-- Explicit concentration profile at unit inlet feed. -/
-def concentration (d p x : ℝ) := shape d (p / 2) x / inletFlux d (p / 2)
+@[no_expose] def concentration (d p x : ℝ) := shape d (p / 2) x / inletFlux d (p / 2)
 
 private def slope (d p x : ℝ) := shapeSlope d (p / 2) x / inletFlux d (p / 2)
 

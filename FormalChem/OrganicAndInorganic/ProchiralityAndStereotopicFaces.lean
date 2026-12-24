@@ -1,6 +1,8 @@
-import FormalChem.Structure.Stereochemistry
-import Mathlib.GroupTheory.Perm.Fin
-import Mathlib.GroupTheory.Subgroup.Centralizer
+module
+
+public import FormalChem.Structure.Stereochemistry
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.GroupTheory.Subgroup.Centralizer
 
 /-!
 # Stereotopic ligands and the replacement test
@@ -27,6 +29,8 @@ face ligands in priority order, with axes chosen so positive volume denotes Re.
 5. `marked_match_iff` reduces marked matching to parent matching and site transfer for any
    labels.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces
 

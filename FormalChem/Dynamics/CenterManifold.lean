@@ -1,6 +1,8 @@
-import FormalChem.Dynamics.CenterManifold.Model
-import FormalChem.Dynamics.CenterManifold.InvariantGraph
-import FormalChem.Dynamics.CenterManifold.Planar
+module
+
+public import FormalChem.Dynamics.CenterManifold.Model
+public import FormalChem.Dynamics.CenterManifold.InvariantGraph
+public import FormalChem.Dynamics.CenterManifold.Planar
 
 /-!
 # Center manifolds and finite-order stability
@@ -41,6 +43,8 @@ DOI 10.1007/0-387-21749-5_19.
    agreement. Local graphs can differ, and a flat reduced field can have either stability
    behavior even when all derivatives at zero agree.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -682,7 +686,7 @@ private theorem flat_plus_lipschitz : LipschitzWith 3 (flatVelocity 1) := by
   have glue : HasDerivAt expNegInvGlue ((x^2)⁻¹^2*expNegInvGlue (x^2)) (x^2) := by
     simpa using! expNegInvGlue.hasDerivAt_polynomial_eval_inv_mul 1 (x^2)
   have q : HasDerivAt (fun y : ℝ => y^2) (2*x) x := by simpa using! (hasDerivAt_id x).pow 2
-  have d := glue.comp x q
+  have d := glue.comp (h := fun y : ℝ => y^2) x q
   have dv : HasDerivAt (flatVelocity 1)
       (expNegInvGlue (x^2) + x*((x^2)⁻¹^2*expNegInvGlue (x^2)*(2*x))) x := by
     rw [show flatVelocity 1 = id * (expNegInvGlue ∘ (fun y : ℝ => y^2)) from

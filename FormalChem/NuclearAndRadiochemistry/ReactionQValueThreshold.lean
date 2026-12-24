@@ -1,7 +1,9 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Reaction Q values, thresholds and centre-of-mass energy
@@ -26,6 +28,8 @@ mass ratio, while for an exothermic reaction the root is negative and the physic
 zero. Ground-state masses and a stationary target are assumed; excitation of the residual nucleus,
 relativistic corrections and momentum carried by emitted photons are not modelled.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold
 

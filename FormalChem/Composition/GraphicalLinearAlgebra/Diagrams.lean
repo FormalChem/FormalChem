@@ -1,8 +1,12 @@
-import Chemlib.Composition.SignalFlowGraphs
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.Free
+module
+
+public import Chemlib.Composition.SignalFlowGraphs
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.Free
 
 /-! # Matrix diagrams, linear relations and their kernels and cokernels -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.GraphicalLinearAlgebra
 
@@ -22,7 +26,8 @@ abbrev Arity (K : Type*) := SignalFlowGraphs.Arity K
 /-- Linear maps between the indicated signal spaces. -/
 abbrev Hom (K : Type*) [Field K] (m n : ℕ) := Signal K m →ₗ[K] Signal K n
 
-private def converse (R : LinRel K m n) : LinRel K n m :=
+/-- Reverse a linear relation by exchanging its two boundaries. -/
+def converse (R : LinRel K m n) : LinRel K n m :=
   R.comap (LinearEquiv.prodComm K _ _).toLinearMap
 
 /-- Matrix syntax for the two copies of the Hopf PROP. -/
@@ -70,15 +75,23 @@ def sem : {m n : ℕ} → Diagram K m n → LinRel K m n
 /-- Matrix diagrams distinguish distinct matrices. -/
 theorem matrix_faithful (A B : Matrix (Fin n) (Fin m) K) :
     sem (matrix A) = sem (matrix B) ↔ A = B :=
-  ofMatrix_injective.eq_iff
+  by
+    have he (M : Matrix (Fin n) (Fin m) K) : sem (matrix M) = ofMatrix M := by
+      ext ⟨x, y⟩
+      rw [mem_ofMatrix]
+      rfl
+    rw [he, he, ofMatrix_injective.eq_iff]
 
 /-- Membership criterion for a span. -/
 @[simp] theorem mem_span (f : Hom K p m) (g : Hom K p n) (x : Signal K m) (y : Signal K n) :
-    (x, y) ∈ sem (span f g) ↔ ∃ t, x = f t ∧ y = g t := Iff.rfl
+    (x, y) ∈ sem (span f g) ↔ ∃ t, x = f t ∧ y = g t := by
+  rw [span, sem, mem_comp]
+  rfl
 
 /-- Membership criterion for a cospan. -/
 @[simp] theorem mem_cospan (f : Hom K m p) (g : Hom K n p) (x : Signal K m) (y : Signal K n) :
     (x, y) ∈ sem (cospan f g) ↔ f x = g y := by
+  rw [cospan, sem, mem_comp]
   change (∃ t, t = f x ∧ t = g y) ↔ _
   simp
 
@@ -165,11 +178,12 @@ private theorem sem_zeros (n : ℕ) (e : Signal K 0) (x : Signal K n) :
       ⟨_, _, Fin.append_castAdd_natAdd.symm⟩
     rw [show e = Fin.append (0 : Signal K 0) (0 : Signal K 0) from Subsingleton.elim ..,
       zeros, sem, mem_tensor]
-    change (_ ∧ (0, b) ∈ ofMatrix (0 : Matrix (Fin 1) (Fin 0) K)) ↔ _
-    rw [← Subsingleton.elim e (0 : Signal K 0), ih, mem_ofMatrix, Matrix.zero_mulVec]
+    rw [← Subsingleton.elim e (0 : Signal K 0), ih, Diagram.zero, matrix, sem,
+      LinearMap.mem_graph_iff, Matrix.mulVecLin_apply, Matrix.zero_mulVec]
     constructor
     · rintro ⟨rfl, rfl⟩
-      exact (join (K := K) (m := n) (n := 1)).map_zero
+      funext i
+      exact Fin.addCases (fun j => by simp) (fun j => by simp) i
     · intro h
       exact ⟨funext fun i => by simpa using congrFun h (Fin.castAdd 1 i),
         funext fun i => by simpa using congrFun h (Fin.natAdd n i)⟩

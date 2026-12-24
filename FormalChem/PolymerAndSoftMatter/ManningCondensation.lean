@@ -1,9 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Topology.Order.LeftRight
-import Mathlib.Order.Filter.AtTopBot.Field
-import Chemlib.Electrochemistry.DebyeHuckelActivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Topology.Order.LeftRight
+public import Mathlib.Order.Filter.AtTopBot.Field
+public import Chemlib.Electrochemistry.DebyeHuckelActivity
 
 /-!
 # Manning counterion condensation on polyelectrolytes
@@ -46,6 +48,8 @@ uncondensed-counterion coefficient `φ_free = 1/2` and the per-length pressure c
 Reference: G. S. Manning, Limiting laws and counterion condensation in polyelectrolyte
 solutions I, J. Chem. Phys. 51 (1969), 924-933.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.ManningCondensation
 

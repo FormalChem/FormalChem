@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Fission product mass yields
@@ -28,6 +30,8 @@ Independent production at the stable member is included. All
 direct yields are nonnegative and sum to the selected mass yield, and each
 on-chain branching fraction lies between zero and one.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.FissionProductYields
 

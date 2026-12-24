@@ -1,9 +1,11 @@
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Reciprocal lattices and diffraction geometry
@@ -21,6 +23,8 @@ The Bragg relation describes geometric diffraction with positive wavelength,
 plane spacing and diffraction order. The model omits structure factors, atomic
 form factors, absorption, superlattices, aperiodic structures and space-group chirality.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,11 +1,13 @@
-import Chemlib.Composition.TInvariants
-import Chemlib.Kinetics.MassAction
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Data.Nat.Choose.Cast
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Probability.Distributions.Exponential
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Chemlib.Composition.TInvariants
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Stochastic mass action on Petri markings
@@ -17,6 +19,8 @@ lattice the conservative Q-matrix specifies the jump dynamics up to explosion.
 Reference: D. F. Anderson and T. G. Kurtz, *Stochastic Analysis of Biochemical
 Systems* (2015), Ch. 1.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.StochasticPetri
 

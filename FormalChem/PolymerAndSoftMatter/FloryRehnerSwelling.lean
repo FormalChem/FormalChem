@@ -1,9 +1,11 @@
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.FloryHuggins
-import FormalChem.PolymerAndSoftMatter.RubberElasticity
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.FloryHuggins
+public import FormalChem.PolymerAndSoftMatter.RubberElasticity
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Flory–Rehner swelling equilibrium
@@ -37,6 +39,8 @@ polymer fraction.
 
 Reference: P. J. Flory and J. Rehner, Jr., J. Chem. Phys. 11 (1943), 521–526.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling
 

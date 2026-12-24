@@ -1,9 +1,11 @@
-import FormalChem.EnvironmentalAndGeochemistry.MineralDissolution
-import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
-import Chemlib.Kinetics.FirstOrderRateLaws
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import FormalChem.EnvironmentalAndGeochemistry.MineralDissolution
+public import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Silicate weathering thermostat
@@ -22,6 +24,8 @@ A physical forward trajectory exists from each physical initial pressure. The sq
 displacement from equilibrium decreases outside
 equilibrium and forces convergence of both pressure and temperature.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.SilicateWeathering
 

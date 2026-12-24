@@ -1,12 +1,16 @@
-import FormalChem.Dynamics.HartmanGrobman
-import Mathlib.Analysis.Normed.Operator.Prod
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import FormalChem.Dynamics.HartmanGrobman
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # The graph transform, its differential and bounded orbits
 -/
+
+@[expose] public section
 
 noncomputable section
 

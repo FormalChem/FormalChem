@@ -1,7 +1,9 @@
-import Chemlib.Thermodynamics.LegendreStability
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Thermodynamics.LegendreStability
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Griffith fracture of an infinite plate
@@ -15,6 +17,8 @@ the two exposed faces together have area 4a. Energies are changes from the
 uncracked state. Signed loads give the algebraic continuation of this model;
 the tensile threshold concerns nonnegative loads.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.GriffithFracture
 

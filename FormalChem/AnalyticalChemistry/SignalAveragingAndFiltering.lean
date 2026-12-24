@@ -1,6 +1,8 @@
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Signal averaging, linear smoothing and matched filtering
@@ -20,6 +22,8 @@ The variance calculation uses sampled windows. For a continuous Lorentzian
 line the rectangular window is an interval average. Its full width at half
 maximum sets the width-based resolution scale.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering
 

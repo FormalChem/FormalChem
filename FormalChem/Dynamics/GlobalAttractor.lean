@@ -1,5 +1,8 @@
-import FormalChem.Dynamics.GlobalAttractor.Semiflows
-import Chemlib.Kinetics.RelaxationStability
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import FormalChem.Dynamics.GlobalAttractor.Semiflows
+public import Chemlib.Kinetics.RelaxationStability
 
 /-!
 # Global attractors for continuous semiflows and persistence of mass-action trajectories
@@ -30,6 +33,8 @@ The proof follows the siphon criterion of Angeli, De Leenheer and Sontag (2007, 
 It applies to the reversible pair for every choice of positive rates. General weakly reversible
 persistence and uniform permanence across initial conditions remain outside its scope.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.GlobalAttractor
 

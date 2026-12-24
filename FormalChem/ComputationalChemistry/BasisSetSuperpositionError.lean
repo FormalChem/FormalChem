@@ -1,5 +1,7 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Basis-set superposition error and the Boys-Bernardi counterpoise correction
@@ -25,6 +27,8 @@ fragment bases. The exact comparison uses ground energies in the ambient model.
 5. `basisEnergy_antitone` needs only a single calculation, basis inclusion and a nonempty
    smaller trial set. It requires no dimer assumptions.
 -/
+
+@[expose] public section
 
 noncomputable section
 

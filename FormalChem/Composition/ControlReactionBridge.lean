@@ -1,6 +1,8 @@
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.NormNum
+module
+
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Reaction balances for the exothermic CSTR
@@ -18,6 +20,8 @@ each face of a rectangular state box (`cstr_box_faces_inward`). The certificate 
 stated for an unconstrained cooling input; actuator saturation, closed-loop control
 and trajectory analysis are outside this module.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.ControlReactionBridge
 open Chemlib.Kinetics.ArrheniusLaw

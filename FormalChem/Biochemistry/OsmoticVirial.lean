@@ -1,7 +1,9 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Osmotic virial expansion for a dilute protein solution
@@ -67,6 +69,8 @@ Reference: Cantor and Schimmel, Biophysical Chemistry Part III (1980), Ch. 16.
   `quadratic_osmotic_stability` holds for all `c ≥ 0` using only `m.mass_pos` and `m.T_pos`
   (though `ModelAssumptions` bundles the dilute-limit fields).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.OsmoticVirial
 

@@ -1,8 +1,10 @@
-import FormalChem.Dynamics.HopfBifurcation.NormalForm
-import FormalChem.Dynamics.HopfBifurcation.Model
-import FormalChem.Dynamics.HopfBifurcation.ReturnMap
-import FormalChem.Dynamics.HopfBifurcation.OrbitalStability
-import FormalChem.Dynamics.HopfBifurcation.SpatialSuspension
+module
+
+public import FormalChem.Dynamics.HopfBifurcation.NormalForm
+public import FormalChem.Dynamics.HopfBifurcation.Model
+public import FormalChem.Dynamics.HopfBifurcation.ReturnMap
+public import FormalChem.Dynamics.HopfBifurcation.OrbitalStability
+public import FormalChem.Dynamics.HopfBifurcation.SpatialSuspension
 
 /-!
 # Planar Hopf bifurcation
@@ -32,6 +34,8 @@ Systems, and Bifurcations of Vector Fields* (1983), Chapter 3, §3.4.
    In the suspended system these conclusions concern each fixed parameter fiber.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.Dynamics.HopfBifurcation
@@ -42,8 +46,10 @@ open scoped Topology ContDiff
 
 section ParametricNormalForm
 
-private abbrev QuadPair := Quadratic × Quadratic
-private abbrev CubicPair := Cubic × Cubic
+/-- Pair of quadratic coordinate polynomials. -/
+abbrev QuadPair := Quadratic × Quadratic
+/-- Pair of cubic coordinate polynomials. -/
+abbrev CubicPair := Cubic × Cubic
 
 private def quadRotation (q : QuadPair) : QuadPair :=
   let (f,g) := q
@@ -57,7 +63,7 @@ private def cubeRotation (q : CubicPair) : CubicPair :=
 
 /-- Inverting the quadratic homological operator away from zero frequency.
 Its rotation frequencies are w and 3w. -/
-def parameterQuadratic (α w : ℝ) (q : QuadPair) : QuadPair :=
+@[no_expose] def parameterQuadratic (α w : ℝ) (q : QuadPair) : QuadPair :=
   let l := quadRotation
   let coeff (p : QuadPair → ℝ) :=
     ((α^3+10*α*w^2)*p q - (α^2*w+10*w^3)*p (l q) +
@@ -92,7 +98,7 @@ private def nonresonant (p : CubicPair) : CubicPair :=
 
 /-- The nonresonant cubic harmonics have rotation frequencies 2w and 4w.
 Their inverse depends smoothly on the real part of the eigenvalue. -/
-def parameterCubic (α w : ℝ) (p : CubicPair) : CubicPair :=
+@[no_expose] def parameterCubic (α w : ℝ) (p : CubicPair) : CubicPair :=
   let q := nonresonant p
   let l := cubeRotation
   let β := 2*α
@@ -162,8 +168,6 @@ end ParametricNormalForm
 section Cartesian
 
 variable {F : ℝ → Plane → Plane} (M : FlowAssumptions F)
-
-private abbrev J := M.toPlanarJet
 
 /-- In the near-identity polynomial chart the complete vector field on
 the scale μ = r²ν has an exact smooth cubic correction. Its value at
@@ -359,7 +363,7 @@ def levelFlow {V : Type*} [TopologicalSpace V] (Φ : Flow ℝ V) (π : V → ℝ
   map_zero' _ := Subtype.ext (Φ.map_zero_apply _)
   map_add' _ _ _ := Subtype.ext (Φ.map_add ..)
 
-private theorem reduced_frozen {h : X → Y} (g : CenterGraph M h) (π : X → ℝ)
+theorem reduced_frozen {h : X → Y} (g : CenterGraph M h) (π : X → ℝ)
     (frozen : ∀ t z, π (M.flow t z).1 = π z.1) (t : ℝ) (x : X) :
     π (reducedFlow M g t x) = π x := frozen t (x,h x)
 

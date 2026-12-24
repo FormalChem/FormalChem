@@ -1,4 +1,6 @@
-import Chemlib.Kinetics.LindemannFalloff
+module
+
+public import Chemlib.Kinetics.LindemannFalloff
 
 /-!
 # Isothermal chain branching
@@ -11,6 +13,8 @@ The coupled model tracks radicals and a precursor that releases secondary radica
 
 Semenov, *Chemical Kinetics and Chain Reactions* (1935), Ch. 2.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.ChainBranching
 

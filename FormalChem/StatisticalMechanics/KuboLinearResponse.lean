@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Function.L2Space
-import Chemlib.StatisticalMechanics.BrownianLangevin
+module
+
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Chemlib.StatisticalMechanics.BrownianLangevin
 
 /-! # Classical Kubo response
 
@@ -7,6 +9,8 @@ Time differences are observation time minus perturbation time. The Fourier conve
 is exp(+iωt), so the imaginary part of a passive Debye susceptibility is positive
 at positive frequency. All time and frequency integrals use Lebesgue measure.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.KuboLinearResponse
 
@@ -268,11 +272,11 @@ theorem gibbs_step_response {X : Type*} [Fintype X] [MeasurableSpace X]
 private def phase (w t : ℝ) := Complex.exp ((w * t : ℝ) * Complex.I)
 
 /-- One-sided Fourier transform of the response kernel. -/
-def susceptibility (k : ℝ → ℝ) (w : ℝ) : ℂ :=
+@[no_expose] def susceptibility (k : ℝ → ℝ) (w : ℝ) : ℂ :=
   ∫ t in Ioi 0, phase w t * (k t : ℂ)
 
 /-- Fourier transform of the correlation function. -/
-def powerSpectrum (C : ℝ → ℝ) (w : ℝ) : ℂ := ∫ t, phase w t * (C t : ℂ)
+@[no_expose] def powerSpectrum (C : ℝ → ℝ) (w : ℝ) : ℂ := ∫ t, phase w t * (C t : ℂ)
 
 private theorem phase_neg (w t : ℝ) : phase (-w) t = conj (phase w t) := by
   simp [phase, ← Complex.exp_conj]

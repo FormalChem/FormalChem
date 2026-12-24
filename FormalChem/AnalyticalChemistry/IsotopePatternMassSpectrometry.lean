@@ -1,12 +1,14 @@
-import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Algebra.Polynomial.Expand
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Algebra.Polynomial.Expand
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Isotope envelopes on a mass lattice
@@ -28,6 +30,8 @@ several successive atom counts. For p = 1/4 this happens at n = 1 and 2,
 and the ratio is strictly smaller at n = 4. A mode is any integer in
 [(n+1)p - 1, (n+1)p]; an integral endpoint gives two adjacent modes.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry
 

@@ -1,5 +1,7 @@
-import FormalChem.Kinetics.StochasticSimulation.MasterEquation
-import Chemlib.Kinetics.FirstOrderRateLaws
+module
+
+public import FormalChem.Kinetics.StochasticSimulation.MasterEquation
+public import Chemlib.Kinetics.FirstOrderRateLaws
 
 /-!
 # Gillespie stochastic simulation and the chemical master equation
@@ -14,6 +16,8 @@ exponential, and empirical-endpoint theorems assume a finite state space
 state-space truncation). Reaction labels are retained even for parallel jumps
 and self jumps. An inactive clock is omitted from comparisons.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -57,7 +61,7 @@ theorem mean_wait (b : ℝ) (hb : 0 < b) :
 /-- A dummy coordinate for a disabled clock is sampled and ignored. -/
 def clockLaw (b : ℝ) := expMeasure (if 0 < b then b else 1)
 
-private instance (b : ℝ) : IsProbabilityMeasure (clockLaw b) := by
+instance (b : ℝ) : IsProbabilityMeasure (clockLaw b) := by
   apply isProbabilityMeasure_expMeasure
   split_ifs with h <;> positivity
 

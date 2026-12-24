@@ -1,9 +1,11 @@
-import FormalChem.Dynamics.StableManifold
-import Chemlib.Dynamics.LaSalle
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+module
+
+public import FormalChem.Dynamics.StableManifold
+public import Chemlib.Dynamics.LaSalle
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
 /-!
 # Dominated cutoff equations and center growth
@@ -22,6 +24,8 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 5. `RateAssumptions` requires a neutral center, normal dissipation at rate `α` and a
    forcing Lipschitz bound `L` with `4 * L < α`. The linear example has `α = 1` and `L = 0`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -141,20 +145,26 @@ namespace DominatedODE
 
 variable (o : DominatedODE E F)
 
-private abbrev A := o.center.prodMap o.stable
-private abbrev b := ‖A o‖+1
-private abbrev gain := (Real.exp (b o)-1)/b o
-private abbrev amplification := Real.exp (‖A o‖+o.L)
+/-- Block diagonal linearization. -/
+abbrev A := o.center.prodMap o.stable
+/-- Positive bound for the linear part. -/
+abbrev b := ‖A o‖+1
+/-- Integrated exponential bound over one time unit. -/
+abbrev gain := (Real.exp (b o)-1)/b o
+/-- Growth bound for the cutoff flow. -/
+abbrev amplification := Real.exp (‖A o‖+o.L)
 
-private def orbit (z : E × F) (t : ℝ) := o.flow (-t) z
-private def error (z : E × F) (t : ℝ) := orbit o z t-o.linearBack t z
+/-- Backward orbit of the cutoff system. -/
+def orbit (z : E × F) (t : ℝ) := o.flow (-t) z
+/-- Difference between the backward orbit and the linear evolution. -/
+def error (z : E × F) (t : ℝ) := orbit o z t-o.linearBack t z
 
 private theorem back_deriv (z : E × F) (t : ℝ) : HasDerivAt (orbit o z)
     (-(A o (orbit o z t) + o.forcing (orbit o z t))) t := by
   simpa only [orbit,Function.comp_def,neg_one_smul] using!
     (o.ode z (-t)).scomp t (hasDerivAt_neg t)
 
-private theorem separation (x y : E × F) {t : ℝ} (ht : t ∈ Icc 0 1) :
+theorem separation (x y : E × F) {t : ℝ} (ht : t ∈ Icc 0 1) :
     ‖orbit o x t-orbit o y t‖ ≤ amplification o*‖x-y‖ := by
   let K : ℝ := ‖A o‖+o.L
   let w (t : ℝ) := orbit o x t-orbit o y t
@@ -175,7 +185,7 @@ private theorem separation (x y : E × F) {t : ℝ} (ht : t ∈ Icc 0 1) :
   exact gr.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr
     (mul_le_of_le_one_right (by dsimp [K]; positivity) ht.2)) (norm_nonneg _))
 
-private theorem error_bound (x y : E × F) (D : ℝ)
+theorem error_bound (x y : E × F) (D : ℝ)
     (bound : ∀ t ∈ Icc (0 : ℝ) 1, ‖o.forcing (orbit o x t) - o.forcing (orbit o y t)‖ ≤ D) :
     ‖error o x 1-error o y 1‖ ≤ gain o*D := by
   let w (t : ℝ) := error o x t-error o y t
@@ -197,7 +207,7 @@ private theorem error_bound (x y : E × F) (D : ℝ)
   simp only [sub_zero,mul_one,zero_mul,zero_add] at gr
   exact gr.trans_eq (by dsimp [gain]; ring)
 
-private theorem error_zero (t : ℝ) : error o 0 t = 0 := by simp [error,orbit,o.fixed]
+theorem error_zero (t : ℝ) : error o 0 t = 0 := by simp [error,orbit,o.fixed]
 
 /-- Grönwall estimates construct the bounded, small, first-order flat
 backward return-map remainder from the cutoff ODE data. -/

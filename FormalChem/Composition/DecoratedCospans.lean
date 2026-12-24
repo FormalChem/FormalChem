@@ -1,22 +1,19 @@
-import Chemlib.Composition.OpenNetworks
-import Mathlib.CategoryTheory.Monoidal.Functor
-import Mathlib.Data.Fintype.Sum
-
+module
+public import Chemlib.Composition.OpenNetworks
+public import Mathlib.CategoryTheory.Monoidal.Functor
+public import Mathlib.Data.Fintype.Sum
 /-!
 # Decorated cospans as a syntax for open systems
-
 B. Fong, *Decorated cospans*, Theory and Applications of Categories 30 (2015), 1096–1120.
 ## ModelAssumptions
-
 Objects and cospan apexes are finite sets. The two legs may be arbitrary functions.
 The parameter `Decoration` supplies a set-valued functor on types and its lax symmetric
 monoidal structure for disjoint union. Composition pushes the product decoration
 along the pushout quotient. Reaction decorations retain the input and output complexes
 and the multiplicity of each transition, up to renaming transition indices.
 -/
-
+@[expose] public section
 namespace FormalChem.Composition.DecoratedCospans
-
 open CategoryTheory
 noncomputable section
 /-- A lax symmetric monoidal set-valued functor for disjoint union.
@@ -41,14 +38,12 @@ structure Decoration where
   right_unit {A} (a : obj A) : map (Equiv.sumEmpty A Empty) (product a unit) = a
   symmetry {A B} (a : obj A) (b : obj B) :
     map (Equiv.sumComm A B) (product a b) = product b a
-
 namespace Decoration
 variable (F : Decoration) {A B C : Type}
 /-- Empty decoration on an arbitrary apex. -/
 def empty (A : Type) : F.obj A := F.map Empty.elim F.unit
 /-- Overlay decorations already transported to a common set of places. -/
 def overlay (a b : F.obj A) := F.map (Sum.elim id id) (F.product a b)
-
 private theorem collect {D : Type} (f : A → C) (g : B → C) (h : C → D)
     (a : F.obj A) (b : F.obj B) :
     F.map h (F.overlay (F.map f a) (F.map g b)) =
@@ -57,16 +52,13 @@ private theorem collect {D : Type} (f : A → C) (g : B → C) (h : C → D)
   congr 1
   funext x
   cases x <;> rfl
-
 private theorem split (f : A → C) (g : B → C) (a : F.obj A) (b : F.obj B) :
     F.map (Sum.elim f g) (F.product a b) = F.overlay (F.map f a) (F.map g b) := by
   simpa only [F.map_id, Function.id_comp] using (F.collect f g id a b).symm
-
 private theorem map_overlay (f : A → B) (a b : F.obj A) :
     F.map f (F.overlay a b) = F.overlay (F.map f a) (F.map f b) := by
   simpa only [F.map_id, Function.comp_id] using
     (F.collect id id f a b).trans (F.split f f a b)
-
 private theorem map_empty (f : A → B) : F.map f (F.empty A) = F.empty B := by
   rw [empty, F.map_comp, empty]
   congr 1
@@ -214,7 +206,7 @@ private def liftIso {a a' : Cospan F X Y} {b b' : Cospan F Y Z}
     simp only [Function.comp_apply, e.outlet, d.inlet]
     exact Pushout.glue y)
 /-- Gluing respects apex isomorphisms. -/
-def compIso {a a' : Cospan F X Y} {b b' : Cospan F Y Z} (e : Iso a a') (d : Iso b b') :
+@[no_expose] def compIso {a a' : Cospan F X Y} {b b' : Cospan F Y Z} (e : Iso a a') (d : Iso b b') :
     Iso (comp a b) (comp a' b') := by
   let k : (comp a b).apex ≃ (comp a' b').apex := {
     toFun := liftIso e d
@@ -263,7 +255,7 @@ private def assocApex (a : Cospan F X Y) (b : Cospan F Y Z) (c : Cospan F Z W) :
     · rfl
     · rcases q with ⟨q | q⟩ <;> rfl
 /-- Reassociation of iterated pushouts. -/
-def assocIso (a : Cospan F X Y) (b : Cospan F Y Z) (c : Cospan F Z W) :
+@[no_expose] def assocIso (a : Cospan F X Y) (b : Cospan F Y Z) (c : Cospan F Z W) :
     Iso (comp (comp a b) c) (comp a (comp b c)) := by
   refine ⟨assocApex a b c, fun _ => rfl, fun _ => rfl, ?_⟩
   simp only [comp, F.product_overlay, F.map_overlay, F.map_comp, F.overlay_assoc]
@@ -278,7 +270,7 @@ abbrev pre (e : U ≃ X) (a : Cospan F X Y) : Cospan F U Y :=
 abbrev post (a : Cospan F X Y) (e : Y ≃ V) : Cospan F X V :=
   ⟨a.apex, a.inlet, a.outlet ∘ e.symm, a.dec⟩
 /-- Input reindexing realized by wiring. -/
-def preIso [Finite X] (e : U ≃ X) (a : Cospan F X Y) :
+@[no_expose] def preIso [Finite X] (e : U ≃ X) (a : Cospan F X Y) :
     Iso (comp (wire F e) a) (pre e a) := by
   let k : (comp (wire F e) a).apex ≃ a.apex := {
     toFun := Pushout.desc a.inlet id (fun _ => rfl)
@@ -293,7 +285,7 @@ def preIso [Finite X] (e : U ≃ X) (a : Cospan F X Y) :
   change F.overlay (F.map _ (F.empty X)) (F.map id a.dec) = a.dec
   rw [F.map_empty, F.map_id, F.overlay_empty]
 /-- Output reindexing realized by wiring. -/
-def postIso [Finite V] (a : Cospan F X Y) (e : Y ≃ V) :
+@[no_expose] def postIso [Finite V] (a : Cospan F X Y) (e : Y ≃ V) :
     Iso (comp a (wire F e)) (post a e) := by
   let k : (comp a (wire F e)).apex ≃ a.apex := {
     toFun := Pushout.desc id (a.outlet ∘ e.symm) (fun y => congrArg a.outlet (e.symm_apply_apply
@@ -329,7 +321,7 @@ private def interchangeApex {T : Type} (a : Cospan F X Y) (b : Cospan F U V)
     · rcases p with ⟨p | p⟩ <;> rfl
     · rcases q with ⟨q | q⟩ <;> rfl
 /-- Interchange of gluing and disjoint union. -/
-def interchangeIso {T : Type} (a : Cospan F X Y) (b : Cospan F U V)
+@[no_expose] def interchangeIso {T : Type} (a : Cospan F X Y) (b : Cospan F U V)
     (c : Cospan F Y Z) (d : Cospan F V T) :
     Iso (comp (tensor a b) (tensor c d)) (tensor (comp a c) (comp b d)) := by
   refine ⟨interchangeApex a b c d, ?_, ?_, ?_⟩
@@ -420,13 +412,15 @@ private theorem tensor_wire {X Y U V : Boundary F} (e : X ≃ Y) (d : U ≃ V) :
   refine ⟨⟨Equiv.refl _, fun _ => rfl, ?_, (F.map_id _).trans (empty_product F Y V)⟩⟩
   rintro (y | v) <;> rfl
 
-private def wireIso {X Y : Boundary F} (e : X ≃ Y) : X ≅ Y where
+/-- Boundary isomorphism represented by a bijection. -/
+def wireIso {X Y : Boundary F} (e : X ≃ Y) : X ≅ Y where
   hom := wire e
   inv := wire e.symm
-  hom_inv_id := (wire_comp _ _).trans ((wire_ext e.symm_apply_apply).trans (wire_id X))
-  inv_hom_id := (wire_comp _ _).trans ((wire_ext e.apply_symm_apply).trans (wire_id Y))
+  hom_inv_id := by exact (wire_comp _ _).trans ((wire_ext e.symm_apply_apply).trans (wire_id X))
+  inv_hom_id := by exact (wire_comp _ _).trans ((wire_ext e.apply_symm_apply).trans (wire_id Y))
 
-private abbrev monoidalData (F : Decoration) : MonoidalCategoryStruct (Boundary F) where
+/-- Tensor and coherence maps for decorated boundaries. -/
+abbrev monoidalData (F : Decoration) : MonoidalCategoryStruct (Boundary F) where
   tensorObj := sum
   tensorHom := Hom.tensor
   whiskerLeft X _ _ f := Hom.tensor (𝟙 X) f
@@ -472,56 +466,61 @@ private abbrev assocWire (X Y Z : Boundary F) : sum (sum X Y) Z ⟶ sum X (sum Y
 
 @[reducible] instance boundaryMonoidal (F : Decoration) : MonoidalCategory (Boundary F) := by
   letI := monoidalData F
-  apply MonoidalCategory.ofTensorHom
-  · intro X Y
-    exact (tensor_wire (Equiv.refl X) (Equiv.refl Y)).trans
-      ((wire_ext (by rintro (x | y) <;> rfl)).trans (wire_id (sum X Y)))
-  · exact fun _ _ _ _ => rfl
-  · exact fun _ _ => rfl
-  · exact fun f g h k => Hom.tensor_comp f g h k
-  · exact fun f g h => tensor_assoc_natural f g h
-  · intro X Y f
-    induction f using Quotient.inductionOn with | _ a =>
-      apply wire_natural _ _ _ _ (Equiv.emptySum Empty a.apex)
-      · rintro (e | x)
-        · exact e.elim
-        · rfl
-      · rintro (e | y)
-        · exact e.elim
-        · rfl
-      · change F.map _ (F.product (F.empty Empty) a.dec) = a.dec
-        rw [unit_dec]
-        exact F.left_unit _
-  · intro X Y f
-    induction f using Quotient.inductionOn with | _ a =>
-      apply wire_natural _ _ _ _ (Equiv.sumEmpty a.apex Empty)
-      · rintro (x | e)
-        · rfl
-        · exact e.elim
-      · rintro (y | e)
-        · rfl
-        · exact e.elim
-      · change F.map _ (F.product a.dec (F.empty Empty)) = a.dec
-        rw [unit_dec]
-        exact F.right_unit _
-  · intro W X Y Z
-    change btensor (assocWire W X Y) (𝟙 Z) ≫ assocWire W (sum X Y) Z ≫
-      btensor (𝟙 W) (assocWire X Y Z) = assocWire (sum W X) Y Z ≫ assocWire W X (sum Y Z)
-    unfold btensor assocWire
-    rw [← wire_id Z, ← wire_id W, tensor_wire, tensor_wire, wire_comp, wire_comp, wire_comp]
-    apply wire_ext
-    rintro (((w | x) | y) | z) <;> rfl
-  · intro X Y
-    change assocWire X (empty F) Y ≫ btensor (𝟙 X) (wire (X := sum (empty F) Y)
-      (Equiv.emptySum Empty Y)) = btensor (wire (X := sum X (empty F)) (Equiv.sumEmpty X Empty))
-        (𝟙 Y)
-    unfold btensor assocWire
-    rw [← wire_id X, ← wire_id Y, tensor_wire, tensor_wire, wire_comp]
-    apply wire_ext
-    rintro ((x | e) | y)
-    · rfl
-    · exact e.elim
-    · rfl
+  exact MonoidalCategory.ofTensorHom (C := Boundary F)
+    (by
+      intro X Y
+      exact (tensor_wire (Equiv.refl X) (Equiv.refl Y)).trans
+        ((wire_ext (by rintro (x | y) <;> rfl)).trans (wire_id (sum X Y))))
+    (by exact fun _ _ _ _ => rfl)
+    (by exact fun _ _ => rfl)
+    (by exact fun f g h k => Hom.tensor_comp f g h k)
+    (by exact fun f g h => tensor_assoc_natural f g h)
+    (by
+      intro X Y f
+      induction f using Quotient.inductionOn with | _ a =>
+        apply wire_natural _ _ _ _ (Equiv.emptySum Empty a.apex)
+        · rintro (e | x)
+          · exact e.elim
+          · rfl
+        · rintro (e | y)
+          · exact e.elim
+          · rfl
+        · change F.map _ (F.product (F.empty Empty) a.dec) = a.dec
+          rw [unit_dec]
+          exact F.left_unit _)
+    (by
+      intro X Y f
+      induction f using Quotient.inductionOn with | _ a =>
+        apply wire_natural _ _ _ _ (Equiv.sumEmpty a.apex Empty)
+        · rintro (x | e)
+          · rfl
+          · exact e.elim
+        · rintro (y | e)
+          · rfl
+          · exact e.elim
+        · change F.map _ (F.product a.dec (F.empty Empty)) = a.dec
+          rw [unit_dec]
+          exact F.right_unit _)
+    (by
+      intro W X Y Z
+      change btensor (assocWire W X Y) (𝟙 Z) ≫ assocWire W (sum X Y) Z ≫
+        btensor (𝟙 W) (assocWire X Y Z) = assocWire (sum W X) Y Z ≫ assocWire W X (sum Y Z)
+      unfold btensor assocWire
+      rw [← wire_id Z, ← wire_id W, tensor_wire, tensor_wire, wire_comp, wire_comp, wire_comp]
+      apply wire_ext
+      rintro (((w | x) | y) | z) <;> rfl)
+    (by
+      intro X Y
+      change assocWire X (empty F) Y ≫ btensor (𝟙 X) (wire (X := sum (empty F) Y)
+        (Equiv.emptySum Empty Y)) = btensor (wire (X := sum X (empty F)) (Equiv.sumEmpty X Empty))
+          (𝟙 Y)
+      unfold btensor assocWire
+      rw [← wire_id X, ← wire_id Y, tensor_wire, tensor_wire, wire_comp]
+      apply wire_ext
+      rintro ((x | e) | y)
+      · rfl
+      · exact e.elim
+      · rfl)
 
 end Boundary
 /-- A monoidal natural transformation of decoration functors. -/
@@ -557,7 +556,7 @@ theorem onHom_tensor {X Y U V} (a : Hom F X Y) (b : Hom F U V) :
 abbrev functor : Boundary F ⥤ Boundary G where
   obj X := ⟨X.carrier⟩
   map := α.onHom
-  map_id X := eq_dec (α.raw (Cospan.identity F X)) _ (α.empty X)
+  map_id X := by exact eq_dec (α.raw (Cospan.identity F X)) _ (α.empty X)
   map_comp {X Y Z} f g := by
     induction f using Quotient.inductionOn with | _ a =>
       induction g using Quotient.inductionOn with | _ b =>
@@ -622,9 +621,9 @@ def Bare : Decoration where
 /-- Equip a bare cospan with the empty decoration. -/
 def emptyChange (F : Decoration) : Change Bare F where
   app {A} _ := F.empty A
-  natural f _ := (F.map_empty f).symm
-  product {A B} _ _ := (empty_product F A B).symm
-  unit := Boundary.unit_dec F
+  natural f _ := by exact (F.map_empty f).symm
+  product {A B} _ _ := by exact (empty_product F A B).symm
+  unit := by exact Boundary.unit_dec F
 /-- The identity-on-objects strong monoidal embedding of bare cospans. -/
 abbrev decorate (F : Decoration) := (emptyChange F).functor
 
@@ -707,7 +706,8 @@ def reactionItems : ItemFunctor where
 /-- A finite multiset of reactions, up to renaming the transition indices. -/
 def NetDec : Decoration := reactionItems.multisets
 
-private def allItems (T : Type) [Finite T] : Multiset T :=
+/-- Multiset containing each item once. -/
+def allItems (T : Type) [Finite T] : Multiset T :=
   @Finset.val _ (@Finset.univ _ (Fintype.ofFinite T))
 
 private theorem allItems_sum (T U : Type) [Finite T] [Finite U] :

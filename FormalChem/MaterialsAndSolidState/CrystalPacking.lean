@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Packing fractions of cubic crystal structures
@@ -13,6 +15,8 @@ The ordering compares these three ideal contact configurations. Global optimalit
 among sphere packings (the Kepler conjecture) and a construction of the hexagonal
 close-packed lattice lie outside the scope of this model.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.CrystalPacking
 

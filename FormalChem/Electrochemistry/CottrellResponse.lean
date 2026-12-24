@@ -1,11 +1,13 @@
-import Chemlib.Foundations.LinearTransportInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Electrochemistry.LimitingCurrent
-import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Convex.SpecificFunctions.Pow
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Cottrell current for a planar potential step
@@ -28,6 +30,8 @@ matches the instantaneous surface flux to the steady planar limiting current den
 
 Reference: Bard and Faulkner, *Electrochemical Methods*, 2nd ed., Ch. 5.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.CottrellResponse
 
@@ -53,13 +57,12 @@ def erf (u : ℝ) : ℝ := 1 - erfc u
 /-- Splitting the Gaussian mass at u gives the usual integral definition of erf. -/
 theorem erf_eq_integral (u : ℝ) :
     erf u = (2 / √π) * ∫ z in (0 : ℝ)..u, exp (-(z ^ 2)) := by
-  let g := fun z : ℝ => exp (-(z ^ 2))
-  have hg : Integrable g := by simpa [g] using integrable_exp_neg_mul_sq (b := 1) zero_lt_one
-  have hsplit := intervalIntegral.integral_interval_add_Ioi (a := 0) (b := u)
-    hg.integrableOn hg.integrableOn
-  have hnorm : 2 / √π * (∫ z in Ioi (0 : ℝ), g z) = 1 := erfc_zero
-  change 1 - 2 / √π * (∫ z in Ioi u, g z) = 2 / √π * ∫ z in (0 : ℝ)..u, g z
-  rw [← hnorm, ← hsplit, mul_add, add_sub_cancel_right]
+  have hc : Continuous (fun z : ℝ => -(2 / √π) * exp (-(z ^ 2))) := by fun_prop
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := u)
+    (fun z _ => erfc_hasDerivAt z) (hc.intervalIntegrable ..)
+  rw [intervalIntegral.integral_const_mul, erfc_zero, neg_mul] at h
+  unfold erf
+  linarith
 
 /-- Similarity solution for the remaining reactant concentration at positive times. -/
 def concentration (cb D x t : ℝ) : ℝ := cb * erf (x / (2 * √(D * t)))

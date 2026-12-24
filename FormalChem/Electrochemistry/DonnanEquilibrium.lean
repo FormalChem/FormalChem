@@ -1,9 +1,12 @@
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Electrochemistry.NernstQuantityBridge
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.Meta.ChemTactics
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Electrochemistry.NernstQuantityBridge
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Donnan membrane equilibrium
@@ -39,6 +42,8 @@ Vorhandensein von nicht dialysierenden Elektrolyten*, Z. Elektrochem. 17 (1911),
   zero standard voltage, and the cation quotient uses inside divided by outside.
   Unequal reservoir concentrations or nonideal activities require a different quotient.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.DonnanEquilibrium
 
@@ -445,5 +450,10 @@ theorem voltage_in_units (u : UnitScale) :
 end MembraneAssumptions
 
 end
+
+/-- The thermal voltage factor in the monovalent Donnan potential is positive. -/
+theorem thermalVoltage_pos (s : ThermalState) (f : FaradayConstant) :
+    0 < s.R * s.T / f.F := by
+  chemlib_pos
 
 end FormalChem.Electrochemistry.DonnanEquilibrium

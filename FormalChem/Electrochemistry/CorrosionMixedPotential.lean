@@ -1,7 +1,9 @@
-import FormalChem.Electrochemistry.OverpotentialDecomposition
-import Chemlib.Electrochemistry.NernstQuantityBridge
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.TafelKinetics
+module
+
+public import FormalChem.Electrochemistry.OverpotentialDecomposition
+public import Chemlib.Electrochemistry.NernstQuantityBridge
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.TafelKinetics
 
 /-!
 # Mixed potential of two Tafel reactions
@@ -19,6 +21,8 @@ approximation requires large anodic and cathodic drives so that reverse
 currents are negligible. The mixed potential need not lie between the two
 equilibrium potentials (see `mixedPotential_between_iff`).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.CorrosionMixedPotential
 

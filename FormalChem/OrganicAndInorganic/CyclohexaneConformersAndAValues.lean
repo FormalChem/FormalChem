@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Ideal cyclohexane, ring inversion and the A value
@@ -22,6 +24,8 @@ weights for two states with the same multiplicity and a positive total amount.
 The A-value identity assumes positive `R`, `T` and total concentration. The
 two-contact energy gap also assumes additive contact energies.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.CyclohexaneConformersAndAValues
 
@@ -150,7 +154,7 @@ private def boatReflection (v : Vector3) : Vector3 :=
   (v.1 + k, v.2.1 + 2 * k, v.2.2 - k)
 
 /-- Hydrogen coordinates for a given conformation and site. -/
-def hydrogenPoint (boat : Bool) (s : Site) : Vector3 :=
+@[no_expose] def hydrogenPoint (boat : Bool) (s : Site) : Vector3 :=
   let v := hydrogenBond false s
   skeleton boat s.1 + (if boat && (s.1 == 0 || s.1 == 1 || s.1 == 5) then boatReflection v else v)
 

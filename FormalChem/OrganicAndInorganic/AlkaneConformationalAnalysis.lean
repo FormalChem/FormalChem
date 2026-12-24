@@ -1,8 +1,10 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.Calculus.DerivativeTest
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Alkane torsional potentials and rotamer populations
@@ -37,6 +39,8 @@ identities hold for arbitrary real coefficients.
   vanishes. For s ≥ b the torque factor can vanish. Unequal intrawell factors change
   the population weights.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis
 

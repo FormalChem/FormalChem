@@ -1,9 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Annulene orbital filling and electrocyclic selection rules
@@ -29,6 +31,8 @@ next orbital. These assumptions concern frontier-orbital symmetry and filling.
 With these conventions, the bonding indices satisfy `4*k < N ∨ 3*N < 4*k`.
 The thermal selection is conrotatory for `4*n` and disrotatory for `4*n+2`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

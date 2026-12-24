@@ -1,8 +1,12 @@
-import FormalChem.Structure.AlkaneIsomers
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.RingTheory.PowerSeries.Expand
+module
+
+public import FormalChem.Structure.AlkaneIsomers
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.RingTheory.PowerSeries.Expand
 
 /-! # Finite tree classes and coefficient bounds from height inventories -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.DegreeBoundedTrees
 

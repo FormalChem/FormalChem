@@ -1,4 +1,6 @@
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Equilibrium binding in Scatchard coordinates
@@ -8,6 +10,8 @@ concentration parametrizes both coordinates of the mixture. Three ordered free
 concentrations give a chord test in the bound coordinate. For the statistical
 calculation the free concentration is exact and the bound reading has additive error.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.ScatchardAnalysis
 

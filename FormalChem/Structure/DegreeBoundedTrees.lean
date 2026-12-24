@@ -1,13 +1,17 @@
-import FormalChem.Structure.DegreeBoundedTrees.Inventories
-import Mathlib.Analysis.Subadditive
-import Mathlib.RingTheory.PowerSeries.Derivative
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import FormalChem.Structure.DegreeBoundedTrees.Inventories
+public import Mathlib.Analysis.Subadditive
+public import Mathlib.RingTheory.PowerSeries.Derivative
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # Unlabelled trees of maximum degree four
 
 The empty branch in the three- and four-site cycle indices has weight one.
 The planted and free series below count only nonempty trees.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.DegreeBoundedTrees
 
@@ -169,7 +173,7 @@ private theorem levels_weight (h : ℕ) :
 
 /-- At a distinguished vertex all four branches have height at most the
 total number of vertices below it. The four slots are interchangeable. -/
-def VertexRootedTree : ℕ → Type
+@[no_expose] def VertexRootedTree : ℕ → Type
   | 0 => Empty
   | n+1 => {t : (unordered 4 (levels n).shorter).Shape //
       (unordered 4 (levels n).shorter).size t = n}
@@ -343,7 +347,7 @@ theorem butane_dissymmetry :
 
 /-- A nonempty unlabelled tree in center form. Branches of the same kind are
 unordered; the order of the two halves of an edge center is also forgotten. -/
-def UnlabelledTree : ℕ → Type
+@[no_expose] def UnlabelledTree : ℕ → Type
   | 0 => Empty
   | n+1 => {t : (levels (n+1)).centers.Shape // (levels (n+1)).centers.size t = n+1}
 

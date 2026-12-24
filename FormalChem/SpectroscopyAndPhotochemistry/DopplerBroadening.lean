@@ -1,9 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
-import Mathlib.Analysis.Convolution
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Probability.Distributions.Gaussian.Real
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+public import Mathlib.Analysis.Convolution
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Doppler broadening of an isolated spectral line
@@ -18,6 +20,8 @@ The model excludes collisional narrowing, speed-dependent homogeneous
 broadening and saturation. Reference: Demtroeder, Laser Spectroscopy,
 Vol. 1: Basic Principles, 4th ed. (2008), Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening
 
@@ -42,10 +46,10 @@ private def standardLorentz (x : ℝ) : ℝ := (1 + x ^ 2)⁻¹ / π
 private def rescale (f : ℝ → ℝ) (s x : ℝ) : ℝ := f (x / s) / s
 
 /-- Centered Gaussian density with standard deviation s. -/
-def gaussian (s : ℝ) : ℝ → ℝ := rescale standardNormal s
+@[no_expose] def gaussian (s : ℝ) : ℝ → ℝ := rescale standardNormal s
 
 /-- Centered Lorentzian density with half-width at half maximum g. -/
-def lorentzian (g : ℝ) : ℝ → ℝ := rescale standardLorentz g
+@[no_expose] def lorentzian (g : ℝ) : ℝ → ℝ := rescale standardLorentz g
 
 /-- Gaussian density of the velocity component. -/
 def velocityDensity (k T m : ℝ) : ℝ → ℝ := gaussian (thermalSpeed k T m)

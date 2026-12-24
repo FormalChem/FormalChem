@@ -1,9 +1,11 @@
-import Chemlib.Foundations.QuantityBridge
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Chemlib.PolymerAndSoftMatter.StokesEinstein
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.Deriv.Basic
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Chemlib.PolymerAndSoftMatter.StokesEinstein
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Sedimentation equilibrium of a dilute colloidal suspension
@@ -29,6 +31,8 @@ and convective instability are excluded.
 - **Failure modes**: Zero reference density invalidates the logarithmic ratio.
 - **Regime-independent results**: The entropy term extends continuously to empty sites.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium
 

@@ -1,5 +1,7 @@
-import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
-import Mathlib.Algebra.BigOperators.Intervals
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.TermSymbols
+public import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
 # Weak-field Zeeman effect in LS coupling
@@ -10,6 +12,8 @@ determines the first-order coupling. We use exact rational arithmetic for the
 dimensionless factors and line positions, and real numbers for energies and
 frequencies. The line sets describe magnetic selection rules, without intensities.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect
 
@@ -141,7 +145,7 @@ private def magneticIndex (j : ℕ) : ℕ ↪ ℤ where
 private theorem magneticIndex_apply (j i : ℕ) : magneticIndex j i = 2 * (i : ℤ) - j := rfl
 
 /-- Allowed doubled magnetic quantum numbers. -/
-def magneticTwoM (j : ℕ) : Finset ℤ := (range (j + 1)).map (magneticIndex j)
+@[no_expose] def magneticTwoM (j : ℕ) : Finset ℤ := (range (j + 1)).map (magneticIndex j)
 
 /-- Membership criterion for magnetic projections. -/
 theorem mem_magneticTwoM (j : ℕ) (m : ℤ) :

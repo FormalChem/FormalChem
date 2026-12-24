@@ -1,11 +1,13 @@
-import Mathlib.Algebra.Field.GeomSum
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Algebra.Order.Ring.GeomSum
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Field.GeomSum
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Algebra.Order.Ring.GeomSum
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-! # Distillation, absorption and material efficiency
 
@@ -23,6 +25,8 @@ import Mathlib.Tactic.Ring
   and nonnegative stoichiometric waste. At fractional yield `0 < Y ≤ 1`, the product shortfall
   counts toward waste and the recovered product mass is `Y * mProd`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.Separations
 

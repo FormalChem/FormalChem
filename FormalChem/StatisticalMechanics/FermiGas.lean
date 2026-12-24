@@ -1,10 +1,12 @@
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.NumberTheory.ZetaValues
+module
+
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # The ideal Fermi gas at and near zero temperature
@@ -32,6 +34,8 @@ in the standard leading-order Sommerfeld linear ansatz
 
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 8.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.FermiGas
 

@@ -1,5 +1,7 @@
-import FormalChem.SpectroscopyAndPhotochemistry.RamanScattering
-import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
+module
+
+public import FormalChem.SpectroscopyAndPhotochemistry.RamanScattering
+public import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
 
 /-!
 # Raman depolarization ratios and vibrational symmetry classification
@@ -29,6 +31,8 @@ intensity vanishes. Finite experimental ratios require positive parallel power.
 
 Reference: D. A. Long, *Raman Spectroscopy* (1977), Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization
 

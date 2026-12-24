@@ -39,6 +39,8 @@ def budgets(path):
             or data["warn_decl_heartbeats"] >= data["max_decl_heartbeats"]
             or not isinstance(data["module_overrides"], dict)):
         raise ValueError(f"invalid performance budgets in {path}")
+    if path.resolve() == Path("catalog/perf_budgets.json").resolve() and data["module_overrides"]:
+        raise ValueError("repository performance budgets must have no module overrides")
     root = Path("FormalChem").resolve()
     for name, override in data["module_overrides"].items():
         source = Path(name.replace(".", "/") + ".lean")

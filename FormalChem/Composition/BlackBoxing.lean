@@ -1,17 +1,14 @@
-import Chemlib.Composition.SymmetricMonoidalNetworks
-import Chemlib.Kinetics.MassAction
-import Mathlib.LinearAlgebra.Finsupp.Pi
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mathlib.CategoryTheory.Category.RelCat
-
+module
+public import Chemlib.Composition.SymmetricMonoidalNetworks
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.LinearAlgebra.Finsupp.Pi
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mathlib.CategoryTheory.Category.RelCat
 /-!
 # Gray-boxing and steady-state black-boxing
-
 Baez and Pollard, *A compositional framework for reaction networks* (2017),
 doi:10.1142/S0129055X17500283.
-
 ## ModelAssumptions
-
 The species, reactions and interfaces are finite. Both port maps are arbitrary.
 Concentrations and signed currents are real, and each mass-action transition
 has natural-number stoichiometry and a constant rate coefficient. The algebraic
@@ -19,13 +16,12 @@ laws allow arbitrary real coefficients, including ordinary positive chemical
 rates. The closed formula for the reversible chain requires the sum of the two
 rate constants out of the intermediate species to be nonzero.
 -/
+@[expose] public section
 namespace FormalChem.Composition.BlackBoxing
-
 open Chemlib.Kinetics
 open Chemlib.Composition.SymmetricMonoidalNetworks (Cospan)
 open Chemlib.Composition.OpenNetworks (Network Side)
 open Chemlib.Composition.StoichiometricMonoid (Complex)
-
 noncomputable section
 
 attribute [local instance] Network.finitePlace Network.finiteTransition
@@ -273,7 +269,10 @@ private def vector {A : Type} (s : Complex A) : State A := fun p => s p
 private theorem vector_map [Finite P] [Finite Q] (f : P → Q) (s : Complex P) :
     vector (s.mapDomain f) = push f (vector s) := by
   induction s using Finsupp.induction_linear with
-  | zero => rw [Finsupp.mapDomain_zero]; exact (map_zero (push f)).symm
+  | zero =>
+    rw [Finsupp.mapDomain_zero]
+    have hv : ∀ {A : Type}, vector (0 : Complex A) = 0 := by intro A; ext; simp [vector]
+    rw [hv, hv, map_zero]
   | add a b ha hb =>
     have addv {A : Type} (u v : Complex A) : vector (u + v) = vector u + vector v := by
       ext; simp [vector]
@@ -304,7 +303,7 @@ private theorem field_sum (n : Rated X Y) (c : State n.Place) :
       (n.rate t) c := (kinetics n).massActionVF_eq_sum n.rate c
 
 /-- Disjoint union of reactions followed by the given maps on species. -/
-private abbrev merge (n : Rated X Y) (m : Rated U V) [Finite T]
+abbrev merge (n : Rated X Y) (m : Rated U V) [Finite T]
     (l : n.Place → T) (r : m.Place → T) {A B : Type} (i : A → T) (o : B → T) : Rated A B where
   Place := T
   Transition := n.Transition ⊕ m.Transition
@@ -556,7 +555,8 @@ structure Interface (d : Presentation) where
 instance (d : Presentation) : Quiver (Interface d) where
   Hom a b := d.rep a.ports b.ports
 
-private abbrev edge {d : Presentation} {a b : OpenNetCat} (f : d.rep a b) :=
+/-- Path of length one for a generating representative. -/
+abbrev edge {d : Presentation} {a b : OpenNetCat} (f : d.rep a b) :=
   (Paths.of (Interface d)).map (X := ⟨a⟩) (Y := ⟨b⟩) f
 
 /-- Equations identifying equivalent paths of generators. -/
@@ -589,7 +589,8 @@ private theorem gen_iso {d : Presentation} {a b : OpenNetCat} {f g : d.rep a b} 
     generator f = generator g := CategoryTheory.Quotient.sound _ (.relabel h)
 
 set_option backward.isDefEq.respectTransparency false in
-private def interpret {C : Type*} [Category* C] (d : Presentation) (obj : OpenNetCat → C)
+/-- Lift a compatible interpretation of generators to the presented category. -/
+def interpret {C : Type*} [Category* C] (d : Presentation) (obj : OpenNetCat → C)
     (onRep : ∀ {a b : OpenNetCat}, d.rep a b → (obj a ⟶ obj b))
     (onUnit : ∀ a, onRep (d.unit a) = 𝟙 _)
     (onComp : ∀ {a b c} (f : d.rep a b) (g : d.rep b c), onRep (d.comp f g) = onRep f ≫ onRep g)
@@ -633,7 +634,7 @@ def grayBoxFunctor : Presented reactionPresentation ⥤ Presented dynamicsPresen
       change generator (d := dynamicsPresentation) (a := a) (b := c) ⟨⟨(composeRated f g).Place⟩,
         grayBox (composeRated f g)⟩ = _
       rw [grayBox_serial f g]; exact gen_comp _ (grayRep f) (grayRep g))
-    (fun ⟨e,h⟩ => gen_iso (d := dynamicsPresentation) ⟨grayBoxIso e h⟩)
+    (fun ⟨e,h⟩ => by exact gen_iso (d := dynamicsPresentation) ⟨grayBoxIso e h⟩)
 
 /-- Morphism of relations induced by boundary behavior. -/
 def relationHom {a b : OpenNetCat} (p : dynamicsPresentation.rep a b) :
@@ -695,7 +696,7 @@ theorem generator_surjective (d : Presentation) (a b : OpenNetCat) :
 def boundaryTensor (X Y : Type) : Boundary (X ⊕ Y) ≃ Boundary X × Boundary Y where
   toFun x := (restrictBoundary Sum.inl x, restrictBoundary Sum.inr x)
   invFun xy := (Sum.elim xy.1.1 xy.2.1, Sum.elim xy.1.2 xy.2.2)
-  left_inv x := Prod.ext (split_eta x.1) (split_eta x.2)
+  left_inv x := by exact Prod.ext (split_eta x.1) (split_eta x.2)
   right_inv _ := rfl
 
 /-- The empty interface has exactly one boundary datum. -/

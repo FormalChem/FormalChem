@@ -1,10 +1,12 @@
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.Foundations.Units
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Kinetics.MassAction
-import Chemlib.PolymerAndSoftMatter.OsmoticVirial
-import Chemlib.SurfaceAndCatalysis.EyringTST
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.Foundations.Units
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Kinetics.MassAction
+public import Chemlib.PolymerAndSoftMatter.OsmoticVirial
+public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Microscopic energies, kinetic balance and solution thermodynamics
@@ -13,6 +15,8 @@ Arrhenius rates determine single-site occupancy, and a shared transition state g
 channel balance for mass-action fluxes. The Flory–Huggins lattice free energy connects
 to the solvent osmotic pressure and the solute infinite-dilution standard-state shift.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.MicroMacroBridges
 

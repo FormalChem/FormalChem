@@ -1,5 +1,7 @@
-import Chemlib.Foundations.QuantityBridge
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Beta decay and electron capture
@@ -23,6 +25,8 @@ ultrarelativistic and nonrelativistic approximations, respectively.
 - **Failure modes**: Zero light speed loses the sign of a mass defect.
 - **Regime-independent results**: The conversion is linear for signed mass differences.
 -/
+
+@[expose] public section
 
 noncomputable section
 

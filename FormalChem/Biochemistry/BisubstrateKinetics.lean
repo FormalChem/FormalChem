@@ -1,13 +1,15 @@
-import Mathlib.Algebra.MvPolynomial.Division
-import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
-import Mathlib.Basic.Real.Basic
-import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.MvPolynomial.Division
+public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.RingTheory.Polynomial.UniqueFactorization
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Bisubstrate initial velocities
@@ -53,6 +55,8 @@ cosubstrate concentration and enzyme total.
 References: Segel, Enzyme Kinetics (1975), Ch. 9; Cleland, Biochim. Biophys.
 Acta 67 (1963), 104-137 and 173-187.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.BisubstrateKinetics
 

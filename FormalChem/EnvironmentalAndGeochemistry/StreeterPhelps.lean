@@ -1,7 +1,9 @@
-import Chemlib.Dynamics.Flow
-import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+module
+
+public import Chemlib.Dynamics.Flow
+public import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Streeter–Phelps oxygen sag in a river
@@ -15,6 +17,8 @@ Both rates are positive and both initial concentrations are nonnegative.
 Time zero is the mixing section. The analysis excludes photosynthesis, sediment demand,
 and downstream inputs. Following Streeter and Phelps, *Public Health Bulletin* 146 (1925).
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps
 

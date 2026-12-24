@@ -1,8 +1,10 @@
-import Chemlib.Foundations.JensenConvexity
-import Mathlib.Analysis.Convex.SpecificFunctions.Pow
-import Mathlib.Analysis.InnerProductSpace.EuclideanDist
-import Mathlib.Analysis.Normed.Affine.AddTorsorBases
-import Mathlib.Topology.MetricSpace.HausdorffDistance
+module
+
+public import Chemlib.Foundations.JensenConvexity
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+public import Mathlib.Analysis.Normed.Affine.AddTorsorBases
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
 # Separation, supporting hyperplanes and Gibbs tangents
@@ -12,6 +14,8 @@ Limits of normalized separators yield support even for sets with empty interior.
 On the real line, left and right secants bound the possible supporting slopes.
 Two contacts with the same supporting line determine an affine coexistence segment.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.SeparationAndTangent
 

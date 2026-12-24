@@ -1,5 +1,7 @@
-import Chemlib.StatisticalMechanics.TransferMatrix
-import Mathlib.Analysis.SpecialFunctions.Artanh
+module
+
+public import Chemlib.StatisticalMechanics.TransferMatrix
+public import Mathlib.Analysis.SpecialFunctions.Artanh
 
 /-!
 # Exact block-spin decimation of the one-dimensional Ising chain
@@ -13,6 +15,8 @@ ferromagnetic coupling. The zero-temperature endpoint is represented by `t = 1`
 in the compactified coordinate `t = tanh K`. Lengths are measured in the lattice
 spacings of the corresponding chain. The thermal exponent uses `u = exp (-2K)`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.BlockSpinRG
 

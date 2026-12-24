@@ -1,7 +1,9 @@
-import FormalChem.Foundations.WeylInequalities
-import Mathlib.Analysis.Convex.Birkhoff
-import Mathlib.Algebra.Order.Rearrangement
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import FormalChem.Foundations.WeylInequalities
+public import Mathlib.Analysis.Convex.Birkhoff
+public import Mathlib.Algebra.Order.Rearrangement
+public import Mathlib.Analysis.Matrix.Normed
 
 /-! # The Hermitian Hoffman–Wielandt inequality
 
@@ -13,6 +15,8 @@ the ascending real spectral sorting as the optimal coupling, including ties.
 
 Reference: R. Bhatia, *Matrix Analysis* (1997), Chapter 7.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
-import FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion
-import Mathlib.Analysis.Calculus.Deriv.Shift
+module
+
+public import FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion
+public import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # Gaussian plume from a continuous point source
@@ -15,6 +17,8 @@ nonnegative. The free-space kernel also admits signed heights for image sources.
 Reference: J. M. Stockie, *The mathematics of atmospheric dispersion modeling*
 (2011), SIAM Review 53, 349–372.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.GaussianPlume
 

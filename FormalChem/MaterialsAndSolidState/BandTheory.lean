@@ -1,9 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # One-dimensional tight-binding bands
@@ -27,6 +29,8 @@ wave vector. Dimerization is prescribed independently of lattice energetics.
 The squared branch energy is nonnegative for all real hopping amplitudes.
 Its lower bound in terms of the hopping magnitudes also handles opposite signs.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.BandTheory
 

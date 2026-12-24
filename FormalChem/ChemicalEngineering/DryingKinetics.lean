@@ -1,5 +1,7 @@
-import Chemlib.ChemicalEngineering.HenryLaw
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Constant-rate and falling-rate drying periods
@@ -25,6 +27,8 @@ at equilibrium. Its spatial mean solves the reduced moisture balance when
 the initial amplitude and decay rate match. The piecewise flux law remains
 a model assumption for general moisture profiles.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.DryingKinetics
 

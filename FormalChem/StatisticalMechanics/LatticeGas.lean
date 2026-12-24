@@ -1,8 +1,10 @@
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.StatisticalMechanics.CanonicalSystem
-import Chemlib.StatisticalMechanics.MeanFieldMagnetization
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Lattice gas, Langmuir isotherm and Ising correspondence
@@ -27,6 +29,8 @@ magnetizations in [−1,1].
 At coexistence either minimizer may be selected. The pressure limits below
 concern this variational model. The finite partition identity is exact.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.LatticeGas
 noncomputable section

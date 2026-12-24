@@ -1,5 +1,7 @@
-import Chemlib.SurfaceAndCatalysis.EyringTST
-import Chemlib.Kinetics.ArrheniusLaw
+module
+
+public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Chemlib.Kinetics.ArrheniusLaw
 
 /-!
 # Transition-state theory of mineral dissolution
@@ -24,6 +26,8 @@ Reference: A. C. Lasaga, *Kinetic Theory in the Earth Sciences* (1998), Ch. 4.
 4. Transport limitation or changing reactive area can obscure the intrinsic flux response.
 5. `affinity_eq_log` rewrites the affinity for positive Q and K independently of rate constants.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.MineralDissolution
 

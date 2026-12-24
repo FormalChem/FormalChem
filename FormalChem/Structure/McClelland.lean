@@ -1,6 +1,8 @@
-import Chemlib.Structure.AdjacencySpectrum
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import Chemlib.Structure.AdjacencySpectrum
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-! # McClelland bounds for total π-electron energy
 
@@ -19,6 +21,8 @@ this counts the positive bonding levels twice, in units of the resonance integra
 Reference: B. J. McClelland, “Properties of the Latent Roots of a Matrix: The Estimation
 of π-Electron Energies”, J. Chem. Phys. 54 (1971), 640–643.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.McClelland
 
@@ -296,7 +300,7 @@ theorem lowerBound_le_energy :
       (offDiag_product x).trans (by rw [hd])
     rw [hprod, ← Real.rpow_natCast_mul (abs_nonneg _)] at hmean
     have hexp : ((2 * (Fintype.card V - 1) : ℕ) : ℝ) * (n * (n - 1))⁻¹ = 2 / n := by
-      rw [Nat.cast_mul, Nat.cast_sub (by omega)]
+      rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one, Nat.cast_ofNat]
       change 2 * (n - 1) * (n * (n - 1))⁻¹ = 2 / n
       field_simp
     rw [hexp] at hmean

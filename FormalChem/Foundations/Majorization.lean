@@ -1,8 +1,11 @@
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Analysis.Convex.Function
-import Mathlib.GroupTheory.Perm.Sign
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.GroupTheory.Perm.Sign
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Finite majorization and Robin Hood transfers
@@ -17,6 +20,8 @@ For the converse, sums of positive parts bound every sorted prefix, with
 equality at the appropriate threshold.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Foundations.Majorization
 
 noncomputable section
@@ -28,7 +33,7 @@ variable {n : ℕ}
 private def first (n k : ℕ) : Finset (Fin n) := univ.filter (fun i => i.val < k)
 
 /-- Sum of the first k coordinates in the given order. -/
-def prefixSum (x : Fin n → ℝ) (k : ℕ) : ℝ := ∑ i ∈ first n k, x i
+@[no_expose] def prefixSum (x : Fin n → ℝ) (k : ℕ) : ℝ := ∑ i ∈ first n k, x i
 
 /-- The decreasing rearrangement of a finite real vector. -/
 def descending (x : Fin n → ℝ) : Fin n → ℝ := x ∘ Tuple.sortDesc x

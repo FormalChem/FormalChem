@@ -1,25 +1,24 @@
-import FormalChem.Composition.RuleSchemes.SiteGraphs
-import FormalChem.Composition.StochasticPetri
-import Mathlib.Order.FixedPoints
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-
+module
+public import FormalChem.Composition.RuleSchemes.SiteGraphs
+public import FormalChem.Composition.StochasticPetri
+public import Mathlib.Order.FixedPoints
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 /-!
 # Finite site graphs and their rule operators
-
 ## ModelAssumptions
-
 Agents have a binary type and two named sites with optional binary states. Bonds form a
 matching on site endpoints: each site has at most one binding partner. An embedding preserves
 agent types, specified
 states and present bonds. A state-edit rule retains its agents and bonds. The host may
 have additional agents, site information and bonds. Species are labelled graphs.
-
 An overlap identifies vertices of two patterns, injectively on each side. Its quotient
 carries the union of the bond requirements and the sequentially fused site edits.
 An overlap is admissible only if the union is still a matching.
 Each admissible overlap occurs once, including the disjoint overlap. Labelled embeddings count
 events; quotienting by pattern automorphisms forgets the labelling of an occurrence.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.RuleSchemes
 
@@ -50,7 +49,7 @@ private def writeSite (u : Edit) (x : Option Bool) : Option Bool :=
   | some (_, b) => some b
 
 /-- Host graph after applying the specified site edits. -/
-def productAt (r : Rule V) (f : V ↪ W) (G : Graph W) : Graph W :=
+@[no_expose] def productAt (r : Rule V) (f : V ↪ W) (G : Graph W) : Graph W :=
   { G with state := fun j p => writeSite (spread f (fun i => r.edit i p) none j) (G.state j p) }
 
 /-- Sites outside the match are unchanged. -/
@@ -60,14 +59,14 @@ theorem product_outside (r : Rule V) (f : V ↪ W) (G : Graph W) {j : W}
   simp [productAt, spread_out _ _ _ h, writeSite]
 
 /-- Embedding of the product pattern into the rewritten graph. -/
-def productEmbedding {r : Rule V} {G : Graph W} (e : Embedding (lhs r) G) :
+@[no_expose] def productEmbedding {r : Rule V} {G : Graph W} (e : Embedding (lhs r) G) :
     Embedding (rhs r) (productAt r e.val G) := by
   refine ⟨e.val, e.property.1, e.property.2.1, fun i p => ?_⟩
   simp only [rhs, productAt, spread_at]
   cases r.edit i p <;> simp [SiteFits, writeSite]
 
 /-- Transport a rewrite to a larger host. -/
-def extendRewrite {r : Rule V} {G : Graph W} {H : Graph X} (e : Embedding (lhs r) G)
+@[no_expose] def extendRewrite {r : Rule V} {G : Graph W} {H : Graph X} (e : Embedding (lhs r) G)
     (f : Embedding G H) :
     Embedding (productAt r e.val G) (productAt r (composeEmbedding e f).val H) := by
   refine ⟨f.val, f.property.1, f.property.2.1, fun i p => ?_⟩
@@ -171,13 +170,13 @@ private def mergedBond (r : Rule V) (s : Rule W) (k : Overlap V W) : SimpleGraph
   r.bond.map (ports (left k)) ⊔ s.bond.map (ports (right k))
 
 /-- Compatibility of types, edits and bonds on an overlap. -/
-def Admissible (r : Rule V) (s : Rule W) (k : Overlap V W) : Prop :=
+@[no_expose] def Admissible (r : Rule V) (s : Rule W) (k : Overlap V W) : Prop :=
   (∀ i j, left k i = right k j → r.kind i = s.kind j) ∧
     (∀ x p, compatible (editAt r (left k) x p) (editAt s (right k) x p)) ∧
     ∀ ⦃x y z⦄, (mergedBond r s k).Adj x y → (mergedBond r s k).Adj x z → y = z
 
 /-- Composite rule at an admissible overlap. -/
-def composite (r : Rule V) (s : Rule W) (k : Overlap V W)
+@[no_expose] def composite (r : Rule V) (s : Rule W) (k : Overlap V W)
     (h : Admissible r s k) : Rule (Carrier k) where
   kind := gluedKind r s k
   bond := mergedBond r s k
@@ -369,7 +368,8 @@ private theorem family_mul [Fintype V] [Fintype W] (r : Rule V) (s : Rule W) :
   intro k _
   split <;> rfl
 
-private def generators : Set OperatorFamily :=
+/-- Identity and single-rule operator families. -/
+def generators : Set OperatorFamily :=
   {a | a = 1 ∨ ∃ (V : Type) (h : Fintype V) (r : Rule V), a = @ruleFamily V h r}
 
 /-- Integral linear combinations of the identity and single-rule families. -/
@@ -405,10 +405,10 @@ private theorem span_mul {a b : OperatorFamily} (ha : a ∈ ruleSpan) (hb : b �
 /-- Elements of the concrete rule algebra are equal iff their actions agree at every size.
 The overlap formula proves closure of the linear span itself. -/
 def ruleAlgebra : Subalgebra ℤ OperatorFamily :=
-  ruleSpan.toSubalgebra (Submodule.subset_span (Or.inl rfl)) (fun _ _ => span_mul)
+  ruleSpan.toSubalgebra (Submodule.subset_span (Or.inl rfl)) (fun _ _ => by exact span_mul)
 
 /-- Element of the rule algebra represented by one rule. -/
-def ruleAtom [Fintype V] (r : Rule V) : ruleAlgebra := ⟨ruleFamily r, family_mem r⟩
+def ruleAtom [Fintype V] (r : Rule V) : ruleAlgebra := ⟨ruleFamily r, by exact family_mem r⟩
 
 open scoped Classical in
 /-- Expansion of a rule product over admissible overlaps. -/
@@ -463,10 +463,12 @@ theorem instance_count [Fintype V] [Fintype X] (r : Rule V) (G : Graph X) :
 abbrev Automorphism (P : Graph V) := {a : Equiv.Perm V //
   Preserves P P a.toEmbedding ∧ Preserves P P a.symm.toEmbedding}
 
-private def relabel {P : Graph V} {G : Graph X} (e : Embedding P G) (a : Automorphism P) :
+/-- Precompose a placement with a pattern automorphism. -/
+def relabel {P : Graph V} {G : Graph X} (e : Embedding P G) (a : Automorphism P) :
     Embedding P G := composeEmbedding ⟨a.val.toEmbedding, a.property.1⟩ e
 
-private def imageRel (P : Graph V) (G : Graph X) : Setoid (Embedding P G) where
+/-- Identify placements related by a pattern automorphism. -/
+def imageRel (P : Graph V) (G : Graph X) : Setoid (Embedding P G) where
   r e f := ∃ a : Automorphism P, relabel e a = f
   iseqv := by
     refine ⟨fun e => ?_, ?_, ?_⟩
@@ -497,7 +499,7 @@ private theorem labelImage_class (P : Graph V) (G : Graph X) (q : ImageSubgraph 
     q.out_eq
 
 /-- Injectivity of the vertex placement makes the relabelling action free. -/
-def imageAutEquiv (P : Graph V) (G : Graph X) :
+@[no_expose] def imageAutEquiv (P : Graph V) (G : Graph X) :
     ImageSubgraph P G × Automorphism P ≃ Embedding P G := by
   apply Equiv.ofBijective (labelImage P G)
   constructor
@@ -605,7 +607,7 @@ def kinaseScheme : RuleScheme := ⟨2, {⟨1, kinase⟩}⟩
 private def onDimer (G : Graph (Fin 2)) : Species kinaseScheme := ⟨⟨2, by decide⟩, G⟩
 
 /-- Dimer species with two specified site states. -/
-def dimerSpecies (a b : Bool) : Species kinaseScheme := onDimer (dimer a b)
+@[no_expose] def dimerSpecies (a b : Bool) : Species kinaseScheme := onDimer (dimer a b)
 
 private theorem kinase_step (j : Fin 2) (a b : Bool) (h : (if j = 0 then a else b) = false) :
     Step kinaseScheme (dimerSpecies a b) (if j = 0 then dimerSpecies true b else dimerSpecies

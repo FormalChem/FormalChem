@@ -1,4 +1,7 @@
-import FormalChem.Dynamics.StableManifold.GraphTransform
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+public import FormalChem.Dynamics.StableManifold.GraphTransform
 
 /-!
 # Stable and unstable graphs
@@ -17,6 +20,8 @@ directions. For a contracting base, all graph orbits decay exponentially.
 Reference: L. Perko, *Differential Equations and Dynamical Systems*, 3rd
 edition, Chapter 2.
 -/
+
+@[expose] public section
 
 noncomputable section
 

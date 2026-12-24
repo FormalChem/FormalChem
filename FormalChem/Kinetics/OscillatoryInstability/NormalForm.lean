@@ -1,17 +1,22 @@
-import FormalChem.Kinetics.Autocatalysis
-import FormalChem.Dynamics.Brusselator
-import FormalChem.Dynamics.PoincareBendixson
-import Chemlib.Dynamics.LogisticGrowth
+module
+
+public import Chemlib.Kinetics.Autocatalysis
+public import Chemlib.Dynamics.Brusselator
+public import FormalChem.Dynamics.PoincareBendixson
+public import Chemlib.Dynamics.LogisticGrowth
 
 /-!
 # Brusselator equilibrium, onset and the cubic normal form
 -/
+
+@[expose] public section
 
 noncomputable section
 
 namespace FormalChem.Kinetics.OscillatoryInstability
 
 open Chemlib.Dynamics FormalChem.Dynamics Brusselator Set Filter Topology
+open Chemlib.Kinetics
 open scoped NNReal
 
 /-- Parameter assumptions for the Brusselator. -/

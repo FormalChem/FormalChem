@@ -1,7 +1,9 @@
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.SpecificLimits.Normed
-import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
+module
+
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 
 /-!
 # Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule
@@ -20,6 +22,8 @@ an incident frequency above the vibrational frequency so the Stokes photon has p
 Reference: D. A. Long, *The Raman Effect: A Unified Treatment of the Theory of Raman
 Scattering by Molecules* (2002), Ch. 3–4.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.RamanScattering
 

@@ -1,8 +1,10 @@
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 # Principal-component calibration
@@ -19,6 +21,8 @@ PCR uses a fixed design and mean-zero isotropic response noise. Each retained
 positive eigenvalue contributes the noise variance divided by that eigenvalue
 to coefficient variance. Dropping it trades this variance for squared bias.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.PrincipalComponentCalibration
 
@@ -40,7 +44,7 @@ private theorem dimension : finrank ℝ (VectorSpace n) = n := by simp [VectorSp
 def eigenvalue (X : Design m n) (i : ℕ) : ℝ := X.singularValues i ^ 2
 
 /-- Principal directions of the scatter matrix. -/
-def loadings (X : Design m n) : OrthonormalBasis (Fin n) ℝ (VectorSpace n) :=
+@[no_expose] def loadings (X : Design m n) : OrthonormalBasis (Fin n) ℝ (VectorSpace n) :=
   X.isSymmetric_adjoint_comp_self.eigenvectorBasis dimension
 
 /-- Projection of the data onto a principal direction. -/
@@ -131,7 +135,7 @@ private def projection (X : Design m n) (k : ℕ) : Design n n :=
     mask k ∘ₗ (loadings X).repr.toLinearEquiv.toLinearMap
 
 /-- Apply the design after projection onto the first k right singular vectors. -/
-def truncated (X : Design m n) (k : ℕ) : Design m n := X ∘ₗ projection X k
+@[no_expose] def truncated (X : Design m n) (k : ℕ) : Design m n := X ∘ₗ projection X k
 
 private theorem proj_coord (X : Design m n) (k : ℕ) (x : VectorSpace n) (i : Fin n) :
     (loadings X).repr (projection X k x) i =

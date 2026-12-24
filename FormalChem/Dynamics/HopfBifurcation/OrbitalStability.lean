@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.HopfBifurcation.ReturnMap
+module
+
+public import FormalChem.Dynamics.HopfBifurcation.ReturnMap
 
 /-!
 # Return multipliers and orbital stability of the local Hopf branch
 -/
+
+@[expose] public section
 
 noncomputable section
 

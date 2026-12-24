@@ -1,4 +1,6 @@
-import Chemlib.Kinetics.ArrheniusLaw
+module
+
+public import Chemlib.Kinetics.ArrheniusLaw
 
 /-!
 # General acid-base catalysis and solvent leveling
@@ -24,6 +26,8 @@ As `Ka` grows, the molecular contribution then vanishes and the rate tends
 to the solvated-proton coefficient. At unit slope a residual molecular
 contribution remains.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.AcidBaseCatalysis
 

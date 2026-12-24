@@ -1,6 +1,8 @@
-import FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Kubo stochastic theory of the absorption line shape
@@ -23,6 +25,8 @@ Gaussian of root-mean-square width `Δ`, whose full width at half maximum reuses
 Reference: Kubo, Note on the Stochastic Theory of Resonance Absorption,
 Journal of the Physical Society of Japan 9 (1954), 935-944.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory
 

@@ -1,4 +1,6 @@
-import Chemlib.ChemicalEngineering.HagenPoiseuille
+module
+
+public import Chemlib.ChemicalEngineering.HagenPoiseuille
 
 /-!
 # Pressure gradient in a packed bed
@@ -17,6 +19,8 @@ with no slip and averaging over the cross section gives the viscous coefficient
 32 τ. The tortuosity and shape factor τ = 25/12 and the kinetic head-loss
 coefficient f_K = 7/3 are empirical inputs for the packed bed.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.ErgunPackedBed
 

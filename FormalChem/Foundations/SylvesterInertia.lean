@@ -1,10 +1,12 @@
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.QuadraticForm.Signature
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 
 /-! # Sylvester inertia for finite real symmetric matrices
 
@@ -13,6 +15,8 @@ dimension of the radical. Orthogonal diagonalization identifies them with
 spectral multiplicities. At a stationary point of a potential these indices
 describe the curvature of its Hessian in any invertible tangent coordinates.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.SylvesterInertia
 

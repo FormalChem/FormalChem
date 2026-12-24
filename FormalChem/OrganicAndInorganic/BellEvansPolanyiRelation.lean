@@ -1,4 +1,6 @@
-import Chemlib.Electrochemistry.Marcus
+module
+
+public import Chemlib.Electrochemistry.Marcus
 
 /-!
 # Bell-Evans-Polanyi relation
@@ -18,6 +20,8 @@ hypothesis on a reaction series in the reverse-reaction theorem.
 
 Reference: M. G. Evans and M. Polanyi, Trans. Faraday Soc. 34 (1938), 11.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.BellEvansPolanyiRelation
 

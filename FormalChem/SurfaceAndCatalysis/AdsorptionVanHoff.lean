@@ -1,10 +1,12 @@
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermInterface
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import FormalChem.SurfaceAndCatalysis.DissociativeAdsorption
-import Chemlib.Thermodynamics.LegendreStability
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import FormalChem.SurfaceAndCatalysis.DissociativeAdsorption
+public import Chemlib.Thermodynamics.LegendreStability
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Temperature dependence of molecular adsorption
@@ -58,6 +60,8 @@ and Kinetics (2003), chapter 2.
   `isosterePressure_pos` and `coverage_eq_iff_pressure_eq_isostere` hold for all real `H`, `S`,
   `R`, `T` whenever `0 < theta < 1` (and `0 < p`).
 -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
 

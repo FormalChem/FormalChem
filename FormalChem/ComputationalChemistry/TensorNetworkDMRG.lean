@@ -1,10 +1,12 @@
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Matrix product states at a cut and variational DMRG updates
@@ -20,6 +22,8 @@ Finite complex Hilbert spaces, an open cut and a normalized pure state. For a lo
 update the linear map from the active tensor to the full state fixes both environments.
 Minimization is exact over its nonzero image, before any subsequent truncation.
 -/
+
+@[expose] public section
 
 noncomputable section
 

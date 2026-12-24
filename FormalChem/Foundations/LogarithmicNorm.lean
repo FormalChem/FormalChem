@@ -1,9 +1,11 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.Analysis.ODE.Gronwall
-import FormalChem.Foundations.Gershgorin
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.Analysis.ODE.Gronwall
+public import FormalChem.Foundations.Gershgorin
 
 /-!
 # Logarithmic norms and linear evolution
@@ -14,6 +16,8 @@ gives its existence even at operators where the norm has no two-sided derivative
 Reference: G. Söderlind, *The logarithmic norm. History and modern theory*,
 BIT Numerical Mathematics 46 (2006), 631–652.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.LogarithmicNorm
 

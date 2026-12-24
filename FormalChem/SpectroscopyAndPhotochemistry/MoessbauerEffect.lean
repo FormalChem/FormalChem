@@ -1,9 +1,11 @@
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The Mössbauer effect: recoilless emission, the Lamb–Mössbauer factor, hyperfine shifts
@@ -35,6 +37,8 @@ Scope: harmonic lattice in the Debye model; magnetic hyperfine splitting and
 thick-absorber effects are excluded. Reference: R. Mössbauer, Kernresonanzfluoreszenz
 von Gammastrahlung in Ir-191, Z. Phys. 151 (1958), 124–143.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect
 

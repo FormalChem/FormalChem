@@ -1,4 +1,6 @@
-import Chemlib.QuantumChemistry.BrillouinTheorem
+module
+
+public import Chemlib.QuantumChemistry.BrillouinTheorem
 
 /-!
 # Koopmans' theorem for frozen spin orbitals
@@ -11,6 +13,8 @@ Any constant nuclear repulsion cancels in the energy differences.
 References: T. Koopmans, Physica **1** (1934), 104–113;
 A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.Koopmans
 

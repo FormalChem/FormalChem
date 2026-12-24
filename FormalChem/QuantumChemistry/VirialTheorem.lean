@@ -1,4 +1,7 @@
-import Chemlib.QuantumChemistry.PerturbationSeries
+module
+
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Chemlib.QuantumChemistry.PerturbationSeries
 
 /-!
 # Fock's quantum virial theorem
@@ -10,6 +13,8 @@ giving a^(-k) V. The kinetic quadratic form scales as a² T.
 V. Fock, *Bemerkung zum Virialsatz*, Z. Phys. 63 (1930), 855–858.
 The hydrogenic example uses atomic units and the kinetic Dirichlet form.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.VirialTheorem
 

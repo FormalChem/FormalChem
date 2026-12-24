@@ -1,17 +1,19 @@
-import FormalChem.ComputationalChemistry.AlchemicalFreeEnergy
-import FormalChem.ComputationalChemistry.BasisSetSuperpositionError
-import FormalChem.ComputationalChemistry.GaussianIntegrals
-import FormalChem.ComputationalChemistry.GeometryOptimization
-import FormalChem.ComputationalChemistry.HartreeFockSCF
-import FormalChem.ComputationalChemistry.KernelMachineLearningPotentials
-import FormalChem.ComputationalChemistry.KohnShamDensityFunctional
-import FormalChem.ComputationalChemistry.MolecularDynamics
-import FormalChem.ComputationalChemistry.MolecularMechanicsForceField
-import FormalChem.ComputationalChemistry.MollerPlessetPerturbation
-import FormalChem.ComputationalChemistry.NormalModesThermochemistry
-import FormalChem.ComputationalChemistry.PeriodicBoundaryEwald
-import FormalChem.ComputationalChemistry.PopulationAnalysis
-import FormalChem.ComputationalChemistry.TensorNetworkDMRG
+module
+
+public import FormalChem.ComputationalChemistry.AlchemicalFreeEnergy
+public import FormalChem.ComputationalChemistry.BasisSetSuperpositionError
+public import FormalChem.ComputationalChemistry.GaussianIntegrals
+public import FormalChem.ComputationalChemistry.GeometryOptimization
+public import FormalChem.ComputationalChemistry.HartreeFockSCF
+public import FormalChem.ComputationalChemistry.KernelMachineLearningPotentials
+public import FormalChem.ComputationalChemistry.KohnShamDensityFunctional
+public import FormalChem.ComputationalChemistry.MolecularDynamics
+public import FormalChem.ComputationalChemistry.MolecularMechanicsForceField
+public import FormalChem.ComputationalChemistry.MollerPlessetPerturbation
+public import FormalChem.ComputationalChemistry.NormalModesThermochemistry
+public import FormalChem.ComputationalChemistry.PeriodicBoundaryEwald
+public import FormalChem.ComputationalChemistry.PopulationAnalysis
+public import FormalChem.ComputationalChemistry.TensorNetworkDMRG
 
 /-!
 # Electronic structure, sampling and nuclear motion
@@ -26,6 +28,8 @@ Normal coordinates are mass weighted and exclude rigid motions and zero modes.
 The integration bound concerns one isolated harmonic coordinate. The sampled tensor
 residual is a squared norm, with no assumption relating it to an energy error.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis
 

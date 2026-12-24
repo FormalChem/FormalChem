@@ -3,12 +3,16 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import FormalChem.Thermodynamics.VanDerWaalsCounterexample
-import FormalChem.Thermodynamics.VirialExpansion
+module
+
+public import Chemlib.Thermodynamics.VanDerWaalsCounterexample
+public import FormalChem.Thermodynamics.VirialExpansion
+
+@[expose] public section
 
 namespace Examples.VanDerWaalsRegimeWorkflow
 
-open FormalChem.Thermodynamics.VanDerWaalsCounterexample
+open Chemlib.Thermodynamics.VanDerWaalsCounterexample
 open FormalChem.Thermodynamics.VirialExpansion
 open Chemlib.Thermodynamics.VanDerWaals
 

@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Convolution
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.Probability.Moments.MGFAnalytic
+module
+
+public import Mathlib.Analysis.Convolution
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
 # Density of states and the canonical ensemble
@@ -17,6 +19,8 @@ energies. Differentiation takes place inside the domain of exponential
 integrability. Reference: Pathria and Beale, Statistical Mechanics, 3rd ed.,
 Ch. 6.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.DensityOfStates
 

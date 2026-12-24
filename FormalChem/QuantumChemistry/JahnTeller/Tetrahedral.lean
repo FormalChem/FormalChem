@@ -1,9 +1,12 @@
-import Batteries.Tactic.OpenPrivate
-import FormalChem.QuantumChemistry.JahnTeller.Triangle
+module
+
+public import FormalChem.QuantumChemistry.JahnTeller.Triangle
 
 /-!
 # Nuclear stabilizers and tetrahedral displacements
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -13,14 +16,6 @@ open Module Representation FormalChem.Structure.CharacterTables
 open scoped Matrix BigOperators ComplexConjugate
 
 variable {G : Type} [Group G] {d : ℕ}
-
-open private FreeOrbit.cartesian_character FreeOrbit.multiplicities_add FreeOrbit.quotient_character
-  FreeOrbit.rigid_inj FreeOrbit.prod_character FreeOrbit.cross_orthogonal
-  from FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
-
-open private Triangle.frame_injective Triangle.frame_covariance Triangle.polar_apply
-  Triangle.planarAction Triangle.planar_tensor
-  from FormalChem.QuantumChemistry.JahnTeller.Triangle
 
 namespace OrbitStabilizer
 open MulAction FreeOrbit
@@ -186,7 +181,7 @@ def vertex : Fin 4 → Fin 3 → ℤ :=
   ![![1,1,1], ![1,-1,-1], ![-1,1,-1], ![-1,-1,1]]
 
 /-- Axis j bisects the pair of radii through vertex zero and vertex j+1. -/
-private def axes (g : Td) : Matrix (Fin 3) (Fin 3) ℤ := fun i j =>
+def axes (g : Td) : Matrix (Fin 3) (Fin 3) ℤ := fun i j =>
   if vertex (g 0) i = vertex (g j.succ) i then vertex (g 0) i else 0
 
 private theorem axes_vertex : ∀ (g : Td) (v : Fin 4), axes g *ᵥ vertex v = vertex (g v) := by
@@ -247,7 +242,7 @@ def fixedCount (g : Td) : ℤ :=
 
 /-- The images of the first two axes determine the permutation of opposite
 edge pairs. The nonzero entry of each column gives the target axis. -/
-private def labels (g : Td) : C3v :=
+def labels (g : Td) : C3v :=
   if axes g 0 0 ≠ 0 then (if axes g 1 1 ≠ 0 then .r 0 else .sr 1)
   else if axes g 1 0 ≠ 0 then (if axes g 0 1 ≠ 0 then .sr 0 else .r 1)
   else if axes g 0 1 ≠ 0 then .r 2 else .sr 2
@@ -447,7 +442,7 @@ private theorem axis_coefficients : ∀ (g : Td) (v : Fin 4) (i j : Fin 3),
 private theorem root_sq_real : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
 
 /-- Real orbital matrices for the active doublet. -/
-abbrev realOrbitals := (Triangle.planar (Real.sqrt 3) root_sq_real).comp edgeAction
+abbrev realOrbitals := (Triangle.planar (Real.sqrt 3) (by exact root_sq_real)).comp edgeAction
 
 /-- Strain transforms under the orbital action. -/
 theorem strain_covariant (g : Td) (q : Fin 2 → ℝ) :
@@ -502,8 +497,10 @@ theorem internal_splitting (E K F : ℝ) (hK : 0 < K) (hF : F ≠ 0) :
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [derivative, RealDoublet.operator, mul_comm]
 
-private abbrev realPolar := FreeOrbit.realElectronic spatial
-private def realAxial : Representation ℝ Td Vector where
+/-- Polar action on real displacement vectors. -/
+abbrev realPolar := FreeOrbit.realElectronic spatial
+/-- Axial action on real rotation vectors. -/
+def realAxial : Representation ℝ Td Vector where
   toFun g := (spatial g).det • realPolar g
   map_one' := by simp
   map_mul' g h := by simp [Matrix.det_mul, smul_smul, mul_comm]
@@ -518,7 +515,7 @@ private def realRigidMap : IntertwiningMap (realPolar.prod realAxial) realCartes
     rw [Matrix.mulVec_add, ← rigid_transform, ← position_covariant, smul_inv_smul]
     rfl
 
-private theorem real_trace_add (g : Td) : realCartesian.character g =
+theorem real_trace_add (g : Td) : realCartesian.character g =
     realPolar.character g + realAxial.character g + realVibration.character g := by
   let ρ := realPolar.prod realAxial
   let I := realRigidMap
@@ -554,7 +551,7 @@ private theorem cart_coords {k : Type} [Field k] (A : Matrix Site (Fin 3) k) (x 
   simpa [b, Fintype.sum_prod_type, Matrix.stdBasis_eq_single, Matrix.single_apply,
     Matrix.sum_apply, ite_and] using h
 
-private theorem complex_cartesian_trace (g : Td) :
+theorem complex_cartesian_trace (g : Td) :
     (realCartesian.character g : ℂ) = (FreeOrbit.cartesian Site spatial).character g := by
   change (LinearMap.trace ℝ (Matrix Site (Fin 3) ℝ) _ :
     ℂ) = LinearMap.trace ℂ (Matrix Site (Fin 3) ℂ) _

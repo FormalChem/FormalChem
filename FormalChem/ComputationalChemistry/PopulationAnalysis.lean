@@ -1,8 +1,10 @@
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Symmetric
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Basic.Real.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # Population analysis and charge partitioning
@@ -15,6 +17,8 @@ claim of physical uniqueness.
 
 Reference: Szabo and Ostlund, Modern Quantum Chemistry (1989), Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ComputationalChemistry.PopulationAnalysis
 

@@ -1,6 +1,8 @@
-import FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+module
+
+public import FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # Order and convergence in cooperative semiflows
@@ -11,6 +13,8 @@ space, with its relative topology. Compactness of an orbit closure is taken in t
 References: M. W. Hirsch, *Systems of differential equations that are competitive or
 cooperative II* (1985); M. W. Hirsch and H. L. Smith, *Monotone dynamical systems*, §1.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.GenericConvergence
 
@@ -308,7 +312,7 @@ private theorem exchange_mean (t : ℝ) (x : State 2) : mean (exchange t x) = me
   ring
 
 /-- The explicit continuous semiflow on the whole plane for the exchange field. -/
-noncomputable def exchangeFlow : Flow ℝ≥0 (univ : Set (State 2)) where
+@[no_expose] noncomputable def exchangeFlow : Flow ℝ≥0 (univ : Set (State 2)) where
   toFun t x := ⟨exchange t x.val, mem_univ _⟩
   cont' := by
     apply Continuous.subtype_mk

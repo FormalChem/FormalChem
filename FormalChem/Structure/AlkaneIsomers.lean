@@ -1,7 +1,9 @@
-import Chemlib.Structure.PolyaEnumeration
-import Mathlib.GroupTheory.Perm.Cycle.Factors
-import Mathlib.Algebra.Polynomial.Expand
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Chemlib.Structure.PolyaEnumeration
+public import Mathlib.GroupTheory.Perm.Cycle.Factors
+public import Mathlib.Algebra.Polynomial.Expand
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Counting alkane constitutional isomers by cycle index
@@ -13,6 +15,8 @@ edge both halves are nonempty. Sizes count carbon atoms.
 G. Pólya, *Kombinatorische Anzahlbestimmungen für Gruppen, Graphen und
 chemische Verbindungen*, Acta Mathematica 68 (1937), 145–254.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.AlkaneIsomers
 
@@ -209,7 +213,8 @@ theorem cycleCoeff_eq_coeff {m : ℕ} (a : Fin m → ℕ) (js : List ℕ) (n : �
     intro i _
     split <;> simp_all
 
-private def three {m : ℕ} (a : Fin m → ℕ) (n : ℕ) : ℕ :=
+/-- Cycle sum on three branches before division by the symmetry order. -/
+def three {m : ℕ} (a : Fin m → ℕ) (n : ℕ) : ℕ :=
   cycleCoeff a [1,1,1] n + 3 * cycleCoeff a [1,2] n + 2 * cycleCoeff a [3] n
 
 private theorem three_eq {m : ℕ} (a : Fin m → ℕ) (n : ℕ) :
@@ -240,7 +245,7 @@ private theorem table_correct (n : ℕ) (i : Fin (n + 1)) :
       exact ih t
 
 /-- The unique size-zero branch represents hydrogen. -/
-theorem radical_zero : radical 0 = 1 := rfl
+theorem radical_zero : radical 0 = 1 := by simp [radical, radicalTable]
 
 /-- The coefficient form of 6(A-1) = x(A³ + 3 A A(x²) + 2 A(x³)). -/
 theorem radical_recurrence (n : ℕ) :
@@ -315,11 +320,13 @@ theorem card_planted (n : ℕ) : Nat.card (Planted n) = radical n := by
       rw [Nat.card_congr (rootDecomposition n)]
       exact (Nat.eq_of_mul_eq_mul_left (by decide : 0 < 6) h).symm
 
-private def four {m : ℕ} (a : Fin m → ℕ) (n : ℕ) : ℕ :=
+/-- Cycle sum on four branches before division by the symmetry order. -/
+def four {m : ℕ} (a : Fin m → ℕ) (n : ℕ) : ℕ :=
   cycleCoeff a [1,1,1,1] n + 6 * cycleCoeff a [1,1,2] n +
     3 * cycleCoeff a [2,2] n + 8 * cycleCoeff a [1,3] n + 6 * cycleCoeff a [4] n
 
-private def two {m : ℕ} (a : Fin m → ℕ) (n : ℕ) : ℕ :=
+/-- Cycle sum on two branches before division by the symmetry order. -/
+def two {m : ℕ} (a : Fin m → ℕ) (n : ℕ) : ℕ :=
   cycleCoeff a [1,1] n + cycleCoeff a [2] n
 
 /-- Vertex-rooted contribution, with the conventional constant term 1. -/

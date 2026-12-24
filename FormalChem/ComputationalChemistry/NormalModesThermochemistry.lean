@@ -1,13 +1,16 @@
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.StatisticalMechanics.CanonicalInterface
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.LinearAlgebra.CrossProduct
-import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.LinearAlgebra.CrossProduct
+public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Normal modes and harmonic thermochemistry
@@ -27,6 +30,8 @@ labels; the translational and rotational spectra can be infinite.
 - **Failure modes**: A free internal rotor cannot be counted as a zero-frequency mode.
 - **Regime-independent results**: The energy ratio is invariant under changes of units.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -475,7 +480,7 @@ private theorem beta_gap_pos : 0 < beta s * gap s :=
   mul_pos (inv_pos.mpr (thermalEnergy_pos s)) (spacing_pos s s.omega_pos)
 
 /-- Oscillator with geometric occupations and physical energy levels including zero point. -/
-instance : CanonicalEnsemble ModelAssumptions where
+@[no_expose] instance : CanonicalEnsemble ModelAssumptions where
   invTemp := beta
   partitionZ m := partition (beta m) (level (gap m))
   meanEnergy m := gap m * (1 / 2 + ratio m / (1 - ratio m))

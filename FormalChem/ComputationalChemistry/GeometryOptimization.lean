@@ -1,24 +1,22 @@
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.LinearAlgebra.BilinearForm.Hom
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-
+module
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.LinearAlgebra.BilinearForm.Hom
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
 /-!
 # Geometry optimization on a potential-energy surface
-
 The spectral tests use displacements from a stationary geometry in a given
 real orthonormal Hessian eigenbasis. The Morse index counts negative eigenvalues
 with multiplicity. For a nonsingular Hessian it is the least codimension of a
 subspace on which the quadratic form is positive definite. It is also the least
 codimension of a subspace on which the energy has a local minimum. The two
 criteria need not agree on each individual subspace.
-
 Differentiability of the energy near the origin and differentiability of its
 derivative at the origin give a uniform second-order estimate. Every sufficiently
 small nonzero displacement in the negative spectral subspace lowers the energy,
@@ -39,6 +37,8 @@ Numerical Optimization, second edition (2006), Chapters 3 and 6.
 - **Failure modes**: Zero eigenvalues leave higher orders undecided.
 - **Regime-independent results**: Orthogonal diagonalization needs only symmetry.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ComputationalChemistry.GeometryOptimization
 

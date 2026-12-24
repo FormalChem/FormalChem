@@ -1,8 +1,12 @@
-import FormalChem.Composition.HypergraphCategory
-import Chemlib.Composition.SignalFlowGraphs
-import Chemlib.Dynamics.DetailedBalance
+module
+
+public import FormalChem.Composition.HypergraphCategory
+public import Chemlib.Composition.SignalFlowGraphs
+public import Chemlib.Dynamics.DetailedBalance
 
 /-! # Open Markov processes, steady states and boundary relations -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.MarkovComposition
 

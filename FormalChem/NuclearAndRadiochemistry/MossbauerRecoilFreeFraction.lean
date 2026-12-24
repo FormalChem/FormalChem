@@ -1,10 +1,12 @@
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Recoil and the Lamb–Mössbauer factor
@@ -48,6 +50,8 @@ absolute; zero occupation at T = 0 leaves the ground-state variance.
   `free_line_centers_of_conservation`) and the general Gaussian elastic identity
   `gaussian_elastic_fraction` still hold.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
 

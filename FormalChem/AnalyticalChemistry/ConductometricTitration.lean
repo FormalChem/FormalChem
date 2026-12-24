@@ -1,10 +1,12 @@
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Conductometric titration of a monoprotic acid
@@ -32,6 +34,8 @@ additional cation and hydroxide both increase the corrected conductivity.
 5. `dilution_correction` cancels a positive total volume for arbitrary ionic amounts and
    coefficients.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.ConductometricTitration
 

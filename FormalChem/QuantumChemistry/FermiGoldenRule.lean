@@ -1,4 +1,6 @@
-import Chemlib.QuantumChemistry.PerturbationSeries
+module
+
+public import Chemlib.QuantumChemistry.PerturbationSeries
 
 /-!
 # First-order transition probabilities and Fermi's golden rule
@@ -9,6 +11,8 @@ in two orders. The parameter `h` is the reduced Planck constant ℏ.
 Energy integration then gives Dirac's continuum rate
 (Proc. Roy. Soc. A 114 (1927), 243–265).
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.FermiGoldenRule
 

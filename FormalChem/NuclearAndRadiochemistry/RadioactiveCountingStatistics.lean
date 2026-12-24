@@ -1,8 +1,10 @@
-import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
-import Mathlib.Probability.Moments.Variance
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Radioactive counting statistics
@@ -26,6 +28,8 @@ rules below express these respective live fractions.
 - **Failure modes**: The inverse is singular at saturation. Extending losses differ.
 - **Regime-independent results**: With zero dead time the inverse is subtraction.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics
 

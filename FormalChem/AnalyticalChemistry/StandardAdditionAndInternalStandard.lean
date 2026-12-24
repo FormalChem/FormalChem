@@ -1,8 +1,10 @@
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # Standard addition and internal standardization
@@ -15,6 +17,8 @@ but may have different intrinsic responses.
 
 Reference: Harris, Quantitative Chemical Analysis (8th ed., 2010), Ch. 5.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard
 

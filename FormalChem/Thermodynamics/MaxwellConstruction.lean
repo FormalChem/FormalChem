@@ -1,9 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Thermodynamics.EquationOfStateQuantity
-import Chemlib.Thermodynamics.VanDerWaals
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.VanDerWaals
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Maxwell construction on a subcritical isotherm
@@ -18,6 +20,8 @@ these bounds and has the two stationary volumes 4 and 9.
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Ch. 9.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.MaxwellConstruction
 

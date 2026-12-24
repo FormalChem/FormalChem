@@ -1,6 +1,8 @@
-import FormalChem.Composition.MarkovComposition.Processes
-import Mathlib.LinearAlgebra.Matrix.Dual
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import FormalChem.Composition.MarkovComposition.Processes
+public import Mathlib.LinearAlgebra.Matrix.Dual
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Compositional semantics of open Markov processes
@@ -20,6 +22,8 @@ population solutions. Reversibility additionally requires a strictly positive
 reference weight and pairwise detailed balance. Weights need only agree at
 glued ports; normalization and irreducibility play no role.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.MarkovComposition
 

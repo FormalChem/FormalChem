@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.Deriv.Add
-import FormalChem.AnalyticalChemistry.UncertaintyPropagation
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import FormalChem.AnalyticalChemistry.UncertaintyPropagation
 
 /-!
 # Two-isotope dilution mass spectrometry
@@ -15,6 +17,8 @@ Catalog reference: J. H. Gross, Mass Spectrometry: A Textbook, 3rd ed. (2017),
 Ch. 12 (Electrospray Ionization). Ch. 15 (Inorganic Mass Spectrometry)
 contains references on isotope dilution analysis.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry
 

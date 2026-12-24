@@ -1,10 +1,12 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Constant-field electrodiffusion and the Goldman–Hodgkin–Katz voltage
@@ -28,6 +30,8 @@ can give zero net current without individual balance.
 
 Reference: T. F. Weiss, Cellular Biophysics, vol. 1, ch. 5 (1996).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.MembranePotentialGHK
 

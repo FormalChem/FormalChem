@@ -1,6 +1,8 @@
-import Chemlib.Composition.PlaceInvariants
-import Chemlib.Kinetics.MassAction
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Chemlib.Composition.PlaceInvariants
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Network morphisms and steady states
@@ -19,6 +21,8 @@ change compares the dimensions lost from incidence and stoichiometric images.
 Identifying A and B in the network 0 → A, 0 → A+B gives 0 → X, 0 → 2X.
 Both reactions have constant mass-action flux, so the quotient also respects kinetics.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.NetworkMorphisms
 
@@ -110,7 +114,7 @@ structure Hom (A B : Network) where
 
 /-- Identity network morphism. -/
 def Hom.identity (A : Network) : Hom A A :=
-  ⟨id, id, id, fun _ => fiberSum_id _, fun _ => rfl, fun _ => rfl⟩
+  ⟨id, id, id, fun _ => by exact fiberSum_id _, fun _ => rfl, fun _ => rfl⟩
 
 /-- Composition of network morphisms. -/
 def Hom.then (f : Hom A B) (g : Hom B D) : Hom A D where

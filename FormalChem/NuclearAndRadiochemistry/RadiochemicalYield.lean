@@ -1,4 +1,7 @@
-import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
+module
+
+public import Chemlib.Meta.ChemTactics
+public import Chemlib.NuclearAndRadiochemistry.RadiocarbonDating
 
 /-!
 # Radiochemical yield, carrier and specific activity
@@ -30,6 +33,8 @@ Reference: Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry,
 - **Regime-independent results**: `specificActivity_eq_massFraction` is an algebraic identity for
   arbitrary real inputs.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -348,5 +353,15 @@ theorem carrier_from_dilution :
       rw [specificActivity, add_zero, mul_div_cancel₀ _ a.mass_pos.ne']]
 
 end IsotopeDilutionAssumptions
+
+/-- A positive detector efficiency preserves strict positivity of the initial activity. -/
+theorem calibratedActivity_pos (m : ModelAssumptions) :
+    0 < m.efficiency * (m.rate * m.avogadro * m.mass / m.molarMass) := by
+  have he := m.efficiency_mem.1
+  have hr := m.rate_pos
+  have ha := m.avogadro_pos
+  have hm := m.mass_pos
+  have hw := m.molarMass_pos
+  chemlib_pos
 
 end FormalChem.NuclearAndRadiochemistry.RadiochemicalYield

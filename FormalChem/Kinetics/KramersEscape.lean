@@ -1,8 +1,10 @@
-import Chemlib.Kinetics.ActivatedRateInterface
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Kinetics.DiffusionControlled
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Kinetics.DiffusionControlled
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Kramers barrier crossing
@@ -24,6 +26,8 @@ The series law specifies the interpolation between the limiting regimes.
 
 Reference: H. A. Kramers, Physica 7 (1940), 284–304.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.KramersEscape
 
@@ -256,7 +260,7 @@ private def spatialResistance (γ : ℝ) :=
   (radius (2 * p.ωb) γ + γ) / (2 * p.ωb * tst p)
 
 /-- Escape rate combining energy and spatial diffusion in series. -/
-def escapeRate := series (energySlope p) (spatialResistance p)
+@[no_expose] def escapeRate := series (energySlope p) (spatialResistance p)
 
 private lemma resistance_eq {γ : ℝ} (hg : 0 ≤ γ) :
     spatialResistance p γ = 1 / spatialRate p γ := by
@@ -361,7 +365,7 @@ theorem escapeRate_strong_limits :
   simpa using (transmission_vanishes p).mul_const (tst p)
 
 /-- Series interpolation with the spatial rate replaced by its asymptote c₂ / γ. -/
-def overdampedBridge (c₁ c₂ : ℝ) := series c₁ (fun γ => γ / c₂)
+@[no_expose] def overdampedBridge (c₁ c₂ : ℝ) := series c₁ (fun γ => γ / c₂)
 
 /-- Reciprocal rates add in the overdamped interpolation. -/
 theorem overdampedBridge_resistances {a b γ : ℝ} (ha : 0 < a) (hb : 0 < b) (hg : 0 < γ) :

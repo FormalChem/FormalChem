@@ -1,9 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Thermodynamics.EquationOfStateQuantity
-import FormalChem.Thermodynamics.VirialExpansion
-import Chemlib.Thermodynamics.MaxwellRelations
-import Chemlib.Thermodynamics.VanDerWaals
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import FormalChem.Thermodynamics.VirialExpansion
+public import Chemlib.Thermodynamics.MaxwellRelations
+public import Chemlib.Thermodynamics.VanDerWaals
 
 /-!
 # Joule–Thomson throttling at fixed composition
@@ -67,6 +69,8 @@ Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
   `ModelAssumptions`; moreover, `virial_boyle_iff` requires only `b ≠ 0`, `R ≠ 0`, `t ≠ 0`, and
   `inversionTemperature_dilute_limit` holds unconditionally for all real `a`, `b`, `R`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.JouleThomson
 

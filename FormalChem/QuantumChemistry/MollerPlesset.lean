@@ -1,5 +1,7 @@
-import Chemlib.QuantumChemistry.BrillouinTheorem
-import Chemlib.QuantumChemistry.PerturbationSeries
+module
+
+public import Chemlib.QuantumChemistry.BrillouinTheorem
+public import Chemlib.QuantumChemistry.PerturbationSeries
 
 /-!
 # Møller–Plesset perturbation theory in a finite canonical spin-orbital basis
@@ -30,6 +32,8 @@ A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, ch. 6.
    division by the energy difference.
 5. `determinant_normalized` uses only the occupation basis and determinant indexing.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.MollerPlesset
 

@@ -1,7 +1,11 @@
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-! # Canonical bracket words for rooted labelled trees -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.TreeIsomorphism
 
@@ -21,7 +25,8 @@ def RootedIso : RTree k → RTree k → Prop
     a = b ∧ ∃ e : Fin m ≃ Fin n, ∀ i, RootedIso (c i) (d (e i))
 termination_by structural t _ => t
 
-private def sortedWords {m : ℕ} (f : Fin m → List ℕ) : List (List ℕ) :=
+/-- Order the words of the children lexicographically. -/
+def sortedWords {m : ℕ} (f : Fin m → List ℕ) : List (List ℕ) :=
   List.ofFn (f ∘ Tuple.sort f)
 
 /-- Write the label between the opening token and the sorted sequence of child words. -/

@@ -1,15 +1,20 @@
-import FormalChem.QuantumChemistry.LowdinOrthogonalization
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Chemlib.QuantumChemistry.LowdinOrthogonalization
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Closed-shell integral models and the Kohn–Sham variational problem
 -/
 
+@[expose] public section
+
 namespace FormalChem.QuantumChemistry.RoothaanHall
 
 noncomputable section
-open Matrix LowdinOrthogonalization
+open Matrix Chemlib.QuantumChemistry.LowdinOrthogonalization
 open scoped Matrix
 
 /-- Real square matrix indexed by basis functions. -/

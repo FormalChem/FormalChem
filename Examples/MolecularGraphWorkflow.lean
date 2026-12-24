@@ -3,9 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import FormalChem.Structure.TreeIsomorphism
-import FormalChem.Structure.StereoisomerCounting
-import FormalChem.Structure.DegreeBoundedTrees
+module
+
+public import FormalChem.Structure.TreeIsomorphism
+public import FormalChem.Structure.StereoisomerCounting
+public import FormalChem.Structure.DegreeBoundedTrees
+
+@[expose] public section
 
 namespace Examples.MolecularGraphWorkflow
 

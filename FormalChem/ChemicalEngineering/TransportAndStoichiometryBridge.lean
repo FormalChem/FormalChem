@@ -1,9 +1,11 @@
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Foundations.LinearTransportInterface
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Thermodynamics.EquationOfStateQuantity
-import Chemlib.Electrochemistry.NernstQuantityBridge
+module
+
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Electrochemistry.NernstQuantityBridge
 
 /-!
 # Diffusion and reversible dissociative electron transfer
@@ -28,6 +30,8 @@ absorbed into the formal potential. Gas activities use the same standard pressur
 - **Regime-independent results**: The two atomic balances and charge conservation
   hold for arbitrary signed extents, independently of kinetic and transport laws.
 -/
+
+@[expose] public section
 
 noncomputable section
 

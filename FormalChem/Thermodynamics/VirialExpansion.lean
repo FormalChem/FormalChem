@@ -1,10 +1,12 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Thermodynamics.EquationOfStateQuantity
-import Chemlib.Thermodynamics.VanDerWaals
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.VanDerWaals
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Virial expansion and the radial Mayer integral
@@ -17,6 +19,8 @@ inverse thermal energy β = 1/(k T).
 Reference: E. A. Mason and T. H. Spurling, *The Virial Equation of State*
 (1969), Chapter 2.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.VirialExpansion
 

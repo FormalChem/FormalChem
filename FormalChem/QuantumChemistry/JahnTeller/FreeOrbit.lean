@@ -1,9 +1,13 @@
-import FormalChem.QuantumChemistry.JahnTeller.Selection
-import Mathlib.LinearAlgebra.CrossProduct
+module
+
+public import FormalChem.QuantumChemistry.JahnTeller.Selection
+public import Mathlib.LinearAlgebra.CrossProduct
 
 /-!
 # Rigid motions and selection rules for a free nuclear orbit
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -209,7 +213,7 @@ private theorem transpose_cross {R : Type} [CommRing R] (A : Matrix (Fin 3) (Fin
   fin_cases k <;>
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, cross_apply, Matrix.det_fin_three] <;> ring
 
-private theorem cross_orthogonal {R : Type} [CommRing R] (A : Matrix (Fin 3) (Fin 3) R)
+theorem cross_orthogonal {R : Type} [CommRing R] (A : Matrix (Fin 3) (Fin 3) R)
     (h1 : A * Aᵀ = 1) (w v : Fin 3 → R) :
     (A.det • (A *ᵥ w)) ⨯₃ (A *ᵥ v) = A *ᵥ (w ⨯₃ v) := by
   have hd : A.det * A.det = 1 := by simpa using congrArg Matrix.det h1
@@ -248,7 +252,7 @@ def rigidMap (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g⁻¹)
     rfl
 
 omit [Fintype G] [Fintype X] in
-private theorem rigid_inj (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g⁻¹)
+theorem rigid_inj (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g⁻¹)
     (r : X → Fin 3 → ℝ) (hr : ∀ g x, r (g • x) = T g *ᵥ r x) (hn : Nonlinear r) :
     Function.Injective (rigidMap T ht r hr) := by
   obtain ⟨a, b, c, habc⟩ := hn
@@ -289,7 +293,7 @@ def vibrations (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g⁻¹)
   (rigidMap T ht r hr).range.quotient
 
 omit [Fintype G] in
-private theorem prod_character {A B : Type} [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
+theorem prod_character {A B : Type} [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
     [AddCommGroup B] [Module ℂ B] [FiniteDimensional ℂ B]
     (ρ : Representation ℂ G A) (σ : Representation ℂ G B) (g : G) :
     (ρ.prod σ).character g = ρ.character g + σ.character g :=
@@ -298,7 +302,7 @@ private theorem prod_character {A B : Type} [AddCommGroup A] [Module ℂ A] [Fin
 omit [Fintype G] in
 /-- Maschke gives an equivariant retraction. Pairing it with the quotient
 map exhibits the ambient representation as a direct sum. -/
-private theorem quotient_character [Finite G] {A B : Type}
+theorem quotient_character [Finite G] {A B : Type}
     [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
     [AddCommGroup B] [Module ℂ B] [FiniteDimensional ℂ B]
     {ρ : Representation ℂ G A} {σ : Representation ℂ G B} (I : IntertwiningMap ρ σ)
@@ -334,7 +338,7 @@ private theorem quotient_character [Finite G] {A B : Type}
     (prod_character _ _ _)
 
 omit [Fintype G] in
-private theorem multiplicities_add [Finite G] {A B C : Type}
+theorem multiplicities_add [Finite G] {A B C : Type}
     [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
     [AddCommGroup B] [Module ℂ B] [FiniteDimensional ℂ B]
     [AddCommGroup C] [Module ℂ C] [FiniteDimensional ℂ C]
@@ -367,7 +371,7 @@ def cartesianTensor (X : Type) [Fintype X] [MulAction G X] (T : G →* SpatialMa
   rw [ev, ev, coeff_ofMulAction, (polar T g).map_smul]
 
 omit [Fintype G] [Fintype X] in
-private theorem cartesian_character [Finite X] (T : G →* SpatialMatrix) (g : G) :
+theorem cartesian_character [Finite X] (T : G →* SpatialMatrix) (g : G) :
     (cartesian X T).character g =
       (ofMulAction ℂ G X).character g * (polar T).character g := by
   let : Fintype X := Fintype.ofFinite X

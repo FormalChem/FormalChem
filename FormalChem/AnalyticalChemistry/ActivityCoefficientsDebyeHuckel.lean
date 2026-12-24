@@ -1,5 +1,7 @@
-import Chemlib.Electrochemistry.DebyeHuckelActivity
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Chemlib.Electrochemistry.DebyeHuckelActivity
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Extended Debye–Hückel activities for a common distance of closest approach
@@ -16,6 +18,8 @@ is a dilute electrolyte in a continuous dielectric.
 
 Reference: Robinson and Stokes, *Electrolyte Solutions*, 2nd ed. (1959), Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel
 

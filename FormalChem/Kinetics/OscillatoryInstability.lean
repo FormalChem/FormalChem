@@ -1,7 +1,8 @@
-import Batteries.Tactic.OpenPrivate
-import FormalChem.Kinetics.OscillatoryInstability.NormalForm
-import FormalChem.Kinetics.OscillatoryInstability.ReturnMap
-import FormalChem.Kinetics.OscillatoryInstability.Amplitude
+module
+
+public import FormalChem.Kinetics.OscillatoryInstability.NormalForm
+public import FormalChem.Kinetics.OscillatoryInstability.ReturnMap
+public import FormalChem.Kinetics.OscillatoryInstability.Amplitude
 
 /-!
 # Oscillatory instability of the homogeneous Brusselator
@@ -26,6 +27,8 @@ coordinates its radius divided by √(B − Bc) lies uniformly in every open
 bracket about 1/√(−2ℓ₁) for sufficiently small positive excess.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.Kinetics.OscillatoryInstability
@@ -34,9 +37,6 @@ open Chemlib.Dynamics FormalChem.Dynamics Brusselator Set Filter Topology
 open scoped NNReal
 
 variable {A B : ℝ}
-
-open private bounded_extension complete_model cycle_of_section stays_above invariant_for_extension
-  from FormalChem.Kinetics.OscillatoryInstability.ReturnMap
 
 /-- A positive definite quadratic energy in concentration displacement and
 total-concentration displacement. -/
@@ -71,7 +71,8 @@ theorem energy_zero_iff (hA : 0 < A) (B : ℝ) (z : ℝ × ℝ) :
   · rintro rfl
     simp [localEnergy, energyForm]
 
-private def damping (A B x : ℝ) := B*x/A - 1 - x^2
+/-- Coefficient of the first displacement in the transformed velocity. -/
+def damping (A B x : ℝ) := B*x/A - 1 - x^2
 
 /-- Exact velocity in the displacements u=x-A and v=x+y-(A+B/A). -/
 theorem displacement_velocity (hA : 0 < A) (B : ℝ) (z : ℝ × ℝ) :
@@ -308,7 +309,8 @@ private theorem tangent_is_derivative (A B : ℝ) (z w : ℝ × ℝ) :
   have d := (diff z).hasFDerivAt.comp_hasDerivAt_of_eq (f := fun u : ℝ => z+u • w) 0 line (by simp)
   simpa using d.unique (velocity_along line A B)
 
-private def orientedArea (v w : ℝ × ℝ) := v.1*w.2-v.2*w.1
+/-- Signed area of the parallelogram spanned by two displacements. -/
+def orientedArea (v w : ℝ × ℝ) := v.1*w.2-v.2*w.1
 
 /-- Signed transverse displacement of a genuine variational solution is
 multiplied by the stated Floquet multiplier after one circuit. The

@@ -1,7 +1,10 @@
-import Chemlib.PolymerAndSoftMatter.RouseDynamics
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Chemlib.PolymerAndSoftMatter.RouseDynamics
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Reptation in a fixed tube
@@ -30,6 +33,8 @@ The former falls below one for Z > π²/6. The finite-Z slope concerns only
 the specified Doi contour-length correction with constant positive amplitude
 and Z > c². Constraint release, tube dilation and polydispersity are excluded.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.ReptationDynamics
 

@@ -1,10 +1,12 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.ChemicalEngineering.Transport
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.ChemicalEngineering.Transport
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Randles-Sevcik scaling for planar reversible voltammetry
@@ -73,6 +75,8 @@ No universal peak separation for arbitrary switching protocols is asserted.
 - **Prerequisite structure**: `ModelAssumptions` (8 local fields; `extends ThermalState,
   FaradayConstant`).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.RandlesSevcik
 
@@ -169,7 +173,7 @@ private theorem tail_deriv (y : ℝ) :
   simpa only [neg_mul] using ((hd.const_mul (2 / √π)).const_sub 1)
 
 /-- Planar diffusion response to a unit boundary step. -/
-def stepResponse (D x t : ℝ) := tail (x / (2 * √D * √t))
+@[no_expose] def stepResponse (D x t : ℝ) := tail (x / (2 * √D * √t))
 
 private theorem step_dx (D x t : ℝ) :
     HasDerivAt (fun y => stepResponse D y t)

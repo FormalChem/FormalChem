@@ -1,12 +1,17 @@
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.RouseDynamics
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Data.Nat.Dist
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.RouseDynamics
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Data.Nat.Dist
 
 /-!
 # Pair statistics, hydrodynamic radii and diffusion in a fixed mobility matrix
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.ZimmDynamics
 
@@ -95,7 +100,9 @@ theorem gaussian_inverse_distance (G : GaussianChainSpring.ModelAssumptions) :
     apply setIntegral_congr_fun measurableSet_Ioi
     intro r h
     have hr' : r ≠ 0 := ne_of_gt h
-    change r⁻¹ * (4*π*r^2 * ((rate/π)^(3/2:ℝ) * exp (-rate*r^2))) = _
+    simp only [GaussianChainSpring.spherical_density,
+      Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialDensity,
+      Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialPrefactor, rate]
     field_simp
   rw [he, integral_const_mul]
   have hi := integral_rpow_mul_exp_neg_mul_rpow (p := 2) (q := 1) (by norm_num) (by norm_num) hr

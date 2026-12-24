@@ -1,10 +1,14 @@
-import Chemlib.Dynamics.LaSalle
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Topology.MetricSpace.Thickening
+module
+
+public import Chemlib.Dynamics.LaSalle
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
 # Global attractors and complete trajectories of continuous semiflows
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.GlobalAttractor
 
@@ -58,7 +62,7 @@ private theorem shift_subset {B K : Set X} {T : ℝ≥0} (h : MapsTo (S T) B K) 
   rintro _ ⟨t, ht, x, hx, rfl⟩
   refine ⟨t - T, show s ≤ t - T from le_tsub_of_add_le_right (show s + T ≤ t from ht),
       S T x, h hx, ?_⟩
-  rw [← S.map_add, tsub_add_cancel_of_le (le_add_self.trans ht)]
+  rw [← S.map_add, tsub_add_cancel_of_le (show T ≤ t from le_add_self.trans ht)]
 
 private theorem confined {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
     setOmega S K ⊆ K := by

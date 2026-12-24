@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.StoichiometricSystemInterface
-import FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood
-import Chemlib.SurfaceAndCatalysis.EleyRideal
+module
+
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+public import Chemlib.SurfaceAndCatalysis.EleyRideal
 
 /-!
 # Campbell's degree of rate control
@@ -30,12 +32,14 @@ Reference: C. T. Campbell, Topics in Catalysis 1 (1994), 353–366.
 - **Regime-independent results**: `logStep_ratio` cancels the common exponential factor.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Kinetics.SurfaceCatalysis
 
 noncomputable section
 
 open Filter Topology
-open Chemlib.SurfaceAndCatalysis FormalChem.SurfaceAndCatalysis
+open Chemlib.SurfaceAndCatalysis
 
 variable {ι : Type*} [DecidableEq ι]
 

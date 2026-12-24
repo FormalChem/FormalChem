@@ -3,9 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import FormalChem.Dynamics.HopfBifurcation
-import FormalChem.Dynamics.CenterManifold
-import FormalChem.Dynamics.PoincareBendixson
+module
+
+public import FormalChem.Dynamics.HopfBifurcation
+public import FormalChem.Dynamics.CenterManifold
+public import FormalChem.Dynamics.PoincareBendixson
+
+@[expose] public section
 
 namespace Examples.DynamicalBifurcationWorkflow
 

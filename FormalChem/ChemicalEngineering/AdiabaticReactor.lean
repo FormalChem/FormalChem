@@ -1,8 +1,10 @@
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.ChemicalEngineering.Reactors
-import FormalChem.ChemicalEngineering.ReactionEnthalpy
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.ChemicalEngineering.Reactors
+public import FormalChem.ChemicalEngineering.ReactionEnthalpy
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Adiabatic first-order CSTR
@@ -26,6 +28,8 @@ T = T₀ − (ΔHᵣ/Cₚ,tot) X. For Cₚ,tot > 0 the rise increases strictly w
 - **Failure modes**: The scalar transient excludes independent concentration dynamics.
 - **Regime-independent results**: The outlet balance allows nonzero reaction ΔCp.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.AdiabaticReactor
 

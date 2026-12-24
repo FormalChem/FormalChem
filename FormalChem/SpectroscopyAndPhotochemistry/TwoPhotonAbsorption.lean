@@ -1,8 +1,7 @@
-import FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule
-
+module
+public import FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule
 /-!
 # Two-photon electric-dipole absorption
-
 We retain the positive-frequency absorption branch of a classical weak field.
 For a finite intermediate manifold, time ordering gives an energy-denominator
 sum and a switch-on transient. Across the continuum observation band the
@@ -29,6 +28,8 @@ Annalen der Physik 9 (1931), 273–294.
    removes uniform transient control.
 5. `kernel_off_resonance` evaluates the time kernel for any nonzero frequency difference.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption
 

@@ -1,5 +1,7 @@
-import Chemlib.ComputationalChemistry.CoupledClusterExponential
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Chemlib.ComputationalChemistry.CoupledClusterExponential
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Configuration interaction and coupled cluster for a two-level pair model
@@ -15,6 +17,8 @@ import Mathlib.Analysis.Matrix.Order
    for the CCD amplitude divides by zero.
 5. The rank criterion for the retained CISD space is independent of both energies.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.CoupledCluster
 

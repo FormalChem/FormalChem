@@ -1,14 +1,16 @@
-import Chemlib.Foundations.Units
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.ChemicalEngineering.HenryLaw
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Falsifying shared parameters with bounded observations
@@ -36,6 +38,8 @@ only the indicated observations. `TwoPointObservationAssumptions` packages the f
 two measurements when both are positive. The benchmarks are
 synthetic and use normalized constants except in the 298.15 K Nernst examples.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.MultiPointFalsification
 

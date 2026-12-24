@@ -1,15 +1,17 @@
-import Chemlib.Thermodynamics.ChemicalPotential
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Electrochemistry.NernstEquation
-import Mathlib.Analysis.Convex.Basic
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Thermodynamics.ChemicalPotential
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Electrochemistry.NernstEquation
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Pourbaix predominance and carbonate buffering
@@ -47,6 +49,8 @@ import Mathlib.Tactic.Positivity
   the affine energy and water lines. Two mass-action equations and carbon conservation determine
   the Bjerrum fractions.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix
 

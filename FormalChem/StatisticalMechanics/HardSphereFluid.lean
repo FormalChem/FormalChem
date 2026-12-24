@@ -1,6 +1,8 @@
-import FormalChem.StatisticalMechanics.StructureFactor
-import Mathlib.Analysis.Convolution
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import FormalChem.StatisticalMechanics.StructureFactor
+public import Mathlib.Analysis.Convolution
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Hard-sphere Percus–Yevick and Carnahan–Starling equations
@@ -18,6 +20,8 @@ Packing fraction is number density times the volume of one particle. Virial
 coefficients below use this volume as their unit. The exact second and third
 coefficients are evaluated separately from excluded-volume and overlap integrals.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.HardSphereFluid
 
@@ -50,7 +54,7 @@ private def baxterA (η : ℝ) := (1 + 2 * η) / (1 - η) ^ 2
 private def baxterB (η : ℝ) := -(3 * η / 2) / (1 - η) ^ 2
 
 /-- Baxter factor of the hard-sphere solution. -/
-def baxterFactor (η s : ℝ) :=
+@[no_expose] def baxterFactor (η s : ℝ) :=
   baxterA η / 2 * (s ^ 2 - 1) + baxterB η * (s - 1)
 
 private theorem baxter_derivative (η s : ℝ) :

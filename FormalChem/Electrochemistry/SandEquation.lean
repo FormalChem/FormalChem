@@ -1,6 +1,8 @@
-import FormalChem.Electrochemistry.CottrellResponse
-import Mathlib.Analysis.Calculus.LHopital
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import FormalChem.Electrochemistry.CottrellResponse
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Sand transition time for constant-current chronopotentiometry
@@ -54,6 +56,8 @@ Reference: *Electrochemical Methods: Fundamentals and Applications*, 2nd ed., Ch
   by `n F cb D j : ℝ`; no parent).
 -/
 
+@[expose] public section
+
 namespace FormalChem.Electrochemistry.SandEquation
 
 open Filter Real Set
@@ -76,7 +80,7 @@ private theorem primitive_hasDerivAt (u : ℝ) : HasDerivAt primitive (-(erfc u)
   ring
 
 /-- Constant-flux concentration profile, extended to the initial uniform datum at time zero. -/
-def concentration (n F cb D j x t : ℝ) : ℝ :=
+@[no_expose] def concentration (n F cb D j x t : ℝ) : ℝ :=
   cb - j / (n * F * D) * (width D t * primitive (x / width D t))
 
 /-- The similarity solution in dimensional variables. -/

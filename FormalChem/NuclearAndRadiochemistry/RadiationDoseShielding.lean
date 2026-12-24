@@ -1,8 +1,10 @@
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Radiation dose quantities and shielding estimators
@@ -36,6 +38,8 @@ Catalog reference: Knoll, Radiation Detection and Measurement (4th ed., 2010), C
 - **Regime-independent results**: `exposureDose_constant` holds for any constant rate and
   duration. Tissue weighting is independent of the source geometry.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding
 

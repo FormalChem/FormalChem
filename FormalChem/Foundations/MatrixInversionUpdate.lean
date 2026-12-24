@@ -1,4 +1,6 @@
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-! # Inverses and determinants under finite-rank updates
 
@@ -7,6 +9,8 @@ gives the determinant update, including the singular-denominator case.
 Vectors in the second factor of an outer product represent rows. The pairing over the
 complex numbers is bilinear.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.MatrixInversionUpdate
 

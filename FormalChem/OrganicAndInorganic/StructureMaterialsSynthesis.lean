@@ -1,18 +1,20 @@
-import Chemlib.Foundations.Premises
-import FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis
-import FormalChem.OrganicAndInorganic.BellEvansPolanyiRelation
-import FormalChem.OrganicAndInorganic.ChelateEffect
-import FormalChem.OrganicAndInorganic.CyclohexaneConformersAndAValues
-import FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale
-import FormalChem.OrganicAndInorganic.HammettMicroscopic
-import FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity
-import FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction
-import FormalChem.MaterialsAndSolidState.CrystalPacking
-import FormalChem.MaterialsAndSolidState.Crystallography
-import FormalChem.MaterialsAndSolidState.CurieWeiss
-import FormalChem.MaterialsAndSolidState.GriffithFracture
-import FormalChem.MaterialsAndSolidState.PointDefects
-import FormalChem.MaterialsAndSolidState.VoigtReussBounds
+module
+
+public import Chemlib.Foundations.Premises
+public import FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis
+public import FormalChem.OrganicAndInorganic.BellEvansPolanyiRelation
+public import FormalChem.OrganicAndInorganic.ChelateEffect
+public import FormalChem.OrganicAndInorganic.CyclohexaneConformersAndAValues
+public import FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale
+public import FormalChem.OrganicAndInorganic.HammettMicroscopic
+public import FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity
+public import FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction
+public import FormalChem.MaterialsAndSolidState.CrystalPacking
+public import FormalChem.MaterialsAndSolidState.Crystallography
+public import FormalChem.MaterialsAndSolidState.CurieWeiss
+public import FormalChem.MaterialsAndSolidState.GriffithFracture
+public import FormalChem.MaterialsAndSolidState.PointDefects
+public import FormalChem.MaterialsAndSolidState.VoigtReussBounds
 
 /-!
 # Structural populations, kinetic response and material properties
@@ -27,6 +29,8 @@ separable only for the explicitly factored rate ratio. Cubic plane spacing is ge
 and implies no diffraction intensity. Fracture bounds use a scalar effective modulus
 and a common crack geometry and surface energy.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis
 

@@ -1,12 +1,16 @@
-import FormalChem.OrganicAndInorganic.BensonGroupAdditivity
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Data.Multiset.Basic
+module
+
+public import FormalChem.OrganicAndInorganic.BensonGroupAdditivity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 Labelled first coordination shells determine Benson group occurrences and their
 additive contributions.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.GraphGroupAdditivity
 open FormalChem.OrganicAndInorganic.BensonGroupAdditivity

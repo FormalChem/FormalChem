@@ -3,7 +3,7 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.26.0
+upstream_rev: v0.27.0
 license: Apache-2.0
 lean_version: 4.36.0
 toolchain: leanprover/lean4:v4.36.0
@@ -31,66 +31,6 @@ domains:
 - Megatheorems
 - Meta
 entries:
-- id: M2-ReactionBalancing
-  title: Single-reaction balancing and network steady-state flux criteria
-  domain: Foundations
-  kind: core_library
-  path: FormalChem/Foundations/ReactionBalancing.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Foundations.ReactionBalancing
-    declarations:
-    - FormalChem.Foundations.ReactionBalancing.isBalancedReaction_iff_mulVec_eq_zero
-    - FormalChem.Foundations.ReactionBalancing.exists_nontrivial_balancing_iff
-    - FormalChem.Foundations.ReactionBalancing.exists_pos_balancing_iff
-    - FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_weight
-    - FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_row
-    - FormalChem.Foundations.ReactionBalancing.isSteadyStateFlux_iff_mulVec_eq_zero
-    - FormalChem.Foundations.ReactionBalancing.exists_nat_steadyStateFlux_of_real
-    - FormalChem.Foundations.ReactionBalancing.exists_nontrivial_steadyStateFlux_iff
-    - FormalChem.Foundations.ReactionBalancing.exists_pos_steadyStateFlux_iff
-    - FormalChem.Foundations.ReactionBalancing.mem_conservationSubspace_of_pos_steadyStateFlux
-- id: M2-FluxCone
-  title: Elementary flux modes, extreme rays and steady-state cone decomposition
-  domain: Biochemistry
-  kind: core_library
-  path: FormalChem/Biochemistry/FluxCone.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Biochemistry.FluxCone
-    declarations:
-    - FormalChem.Biochemistry.FluxCone.mem_fluxCone
-    - FormalChem.Biochemistry.FluxCone.fluxCone_salient
-    - FormalChem.Biochemistry.FluxCone.mem_fluxSupport
-    - FormalChem.Biochemistry.FluxCone.efm_unique_up_to_pos_scale
-    - FormalChem.Biochemistry.FluxCone.isEFM_iff_extremeRay
-    - FormalChem.Biochemistry.FluxCone.fluxCone_eq_efm_conic_span
-    - FormalChem.Biochemistry.FluxCone.splitReversibleMatrix_mulVec
-    - FormalChem.Biochemistry.FluxCone.trivialReversiblePair_netFlux
-    - FormalChem.Biochemistry.FluxCone.trivialReversiblePair_mem_splitCone
-    - FormalChem.Biochemistry.FluxCone.trivialReversiblePair_not_originalEFM
-- id: M2-FBA
-  title: Flux balance analysis strong duality and conserved metabolite pool invariants
-  domain: Biochemistry
-  kind: core_library
-  path: FormalChem/Biochemistry/FBA.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Biochemistry.FBA
-    declarations:
-    - FormalChem.Biochemistry.FBA.fba_weak_duality
-    - FormalChem.Biochemistry.FBA.fba_complementary_slackness_iff
-    - FormalChem.Biochemistry.FBA.isCompact_fluxPolytope
-    - FormalChem.Biochemistry.FBA.exists_fba_primal_optimal
-    - FormalChem.Biochemistry.FBA.fba_strong_duality
-    - FormalChem.Biochemistry.FBA.conserved_pool_invariant
-    - FormalChem.Biochemistry.FBA.conserved_pool_species_upper_bound
-    - FormalChem.Biochemistry.FBA.conserved_pool_invariant_castReal
-    - FormalChem.Biochemistry.FBA.conserved_pool_species_upper_bound_castReal
-    - FormalChem.Biochemistry.FBA.element_conservation_along_trajectory
 - id: M3-MolecularDynamics
   title: Velocity Verlet time-reversibility, symplecticity, Liouville volume preservation and shadow energy
   domain: ComputationalChemistry
@@ -569,6 +509,11 @@ entries:
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_diff
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.gibbs_eq_iff
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_zero_flux_of_pos_temp
+    - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_energy_ratio
+    - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.empty_site_limit
+    - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.closed_gibbs
+    - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.closed_minimum
 - id: M4-W3-UncertaintyPropagation
   title: Propagation of uncertainty in derived analytical quantities
   domain: AnalyticalChemistry
@@ -619,6 +564,13 @@ entries:
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_neg
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.feed_balance
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.outlet_bounds
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.fractional_heat_duty
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.heat_per_feed
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.thermochemistry_bridge
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.stoichiometric_heat_duty
 - id: M4-W5-CauchyBinet
   title: Cauchy-Binet formula and Gram determinant volumes
   domain: Foundations
@@ -779,31 +731,6 @@ entries:
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_max_slope_iff
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.mem_transitionRange_iff_oxFraction
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_bridge
-- id: M4-W6-DegreeOfReductionBalance
-  title: Degree of reduction and theoretical biomass yields
-  domain: Biochemistry
-  kind: core_library
-  path: FormalChem/Biochemistry/DegreeOfReductionBalance.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Biochemistry.DegreeOfReductionBalance
-    declarations:
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.oxidation_electrons_eq
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.oxidation_electrons_existsUnique
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.degree_formula
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.neutral_degree_per_carbon
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.balanced_reaction_conserves_degree
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.inorganic_electron_balance
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.growth_carbon_balance
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.available_electron_balance
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.product_rates_without_acceptor
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.respiratory_quotient
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.complete_oxidation_quotient
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.feasible_yields_iff
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.biomass_yield_le
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.biomass_yield_eq_iff
-    - FormalChem.Biochemistry.DegreeOfReductionBalance.maximum_product_yield
 - id: M4-W6-OsmoticVirial
   title: Osmotic virial expansion for protein solutions
   domain: Biochemistry
@@ -1055,6 +982,12 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_bounds
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_le_total
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.exposure_from_reference
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.doseWeighting_nonempty
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.uniformDose_derivative
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.dose_ratio_units
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.weightedDose_bounds
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.valueLayer
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.half_tenth_value_layers
 - id: M4-W7-RadiochemicalYield
   title: Radiochemical yield, carrier and specific activity
   domain: NuclearAndRadiochemistry
@@ -1090,6 +1023,7 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.aliquot_specific
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.spike_specific
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.carrier_from_dilution
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.calibratedActivity_pos
 - id: M4-W7-AlkaneConformationalAnalysis
   title: Torsional potentials and Boltzmann populations of alkane rotamers
   domain: OrganicAndInorganic
@@ -1295,6 +1229,8 @@ entries:
     - FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_symmetric
     - FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_gaussian
     - FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_lorentzian
+    - FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.sigmaQ_value
+    - FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_gaussianShape
 - id: M4-W8-DensityOfStates
   title: Density of states and the Laplace transform relation to the partition function
   domain: StatisticalMechanics
@@ -1345,56 +1281,6 @@ entries:
     - FormalChem.StatisticalMechanics.KineticTheory.relativeVelocityDensity_eq
     - FormalChem.StatisticalMechanics.KineticTheory.collisionFrequency_eq
     - FormalChem.StatisticalMechanics.KineticTheory.meanFreePath_eq
-- id: M4-W8-CayleyPrufer
-  title: Cayley formula and Prufer sequences for trees
-  domain: Structure
-  kind: core_library
-  path: FormalChem/Structure/CayleyPrufer.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Structure.CayleyPrufer
-    declarations:
-    - FormalChem.Structure.CayleyPrufer.encode_length
-    - FormalChem.Structure.CayleyPrufer.degree_eq_count_add_one
-    - FormalChem.Structure.CayleyPrufer.count_eq_degree_sub_one
-    - FormalChem.Structure.CayleyPrufer.leaf_iff_absent
-    - FormalChem.Structure.CayleyPrufer.decode_encode
-    - FormalChem.Structure.CayleyPrufer.encode_decode
-    - FormalChem.Structure.CayleyPrufer.encode_bijective
-    - FormalChem.Structure.CayleyPrufer.decode_bijective
-    - FormalChem.Structure.CayleyPrufer.cayley_formula
-    - FormalChem.Structure.CayleyPrufer.degree_decode
-    - FormalChem.Structure.CayleyPrufer.tree_degree_sum
-    - FormalChem.Structure.CayleyPrufer.word_multiplicity_count
-    - FormalChem.Structure.CayleyPrufer.prescribed_degree_count
-    - FormalChem.Structure.CayleyPrufer.prescribed_degree_factorial
-    - FormalChem.Structure.CayleyPrufer.degree_sequence_realizable
-- id: M4-W8-WienerIndex
-  title: Wiener index of trees and extremal values
-  domain: Structure
-  kind: core_library
-  path: FormalChem/Structure/WienerIndex.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Structure.WienerIndex
-    declarations:
-    - FormalChem.Structure.WienerIndex.wienerIndex_unordered
-    - FormalChem.Structure.WienerIndex.twice_wienerIndex
-    - FormalChem.Structure.WienerIndex.component_dist
-    - FormalChem.Structure.WienerIndex.wienerIndex_components
-    - FormalChem.Structure.WienerIndex.cutSide_partition
-    - FormalChem.Structure.WienerIndex.wienerIndex_edge_cuts
-    - FormalChem.Structure.WienerIndex.cutSide_card_sum
-    - FormalChem.Structure.WienerIndex.tree_lower_bound
-    - FormalChem.Structure.WienerIndex.wienerIndex_star
-    - FormalChem.Structure.WienerIndex.tree_transmission_le
-    - FormalChem.Structure.WienerIndex.tree_upper_bound
-    - FormalChem.Structure.WienerIndex.path_dist
-    - FormalChem.Structure.WienerIndex.wienerIndex_path
-    - FormalChem.Structure.WienerIndex.tree_bounds
-    - FormalChem.Structure.WienerIndex.star_le_tree_le_path
 - id: M4-W8-AdsorptionVanHoff
   title: van 't Hoff temperature dependence of adsorption equilibrium
   domain: SurfaceAndCatalysis
@@ -1420,6 +1306,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logIsosterePressure_hasDerivAt
     - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_eq_neg_enthalpy
     - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_independent_of_coverage
+    - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.dissociative_odds
 - id: M4-W8-Deactivation
   title: First-order catalyst deactivation and time on stream
   domain: SurfaceAndCatalysis
@@ -1449,58 +1336,6 @@ entries:
     - FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono
     - FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty
     - FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge
-- id: M4-W10-LangmuirHinshelwood
-  title: Langmuir-Hinshelwood bimolecular surface kinetics
-  domain: SurfaceAndCatalysis
-  kind: core_library
-  path: FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood
-    declarations:
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_siteBalance
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_pos
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_hasDerivAt
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictMonoOn
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictAntiOn
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_at_optimalPressure
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.coverage1_at_optimalPressure
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_at_optimalPressure
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_quarter
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_eq
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_low
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high
-    - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_steadyAdsorptionODE
-- id: M4-W8-SiteBlocking
-  title: Site blocking by poisons and promoters
-  domain: SurfaceAndCatalysis
-  kind: core_library
-  path: FormalChem/SurfaceAndCatalysis/SiteBlocking.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.SurfaceAndCatalysis.SiteBlocking
-    declarations:
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance_mem
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq
-    - FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt
 - id: M4-W9-ResidenceTimeDistribution
   title: Residence time distributions of ideal reactors
   domain: ChemicalEngineering
@@ -1880,6 +1715,11 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.ultrarelativistic_mean
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.nonrelativistic_mean
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.no_common_mean_fraction
+    - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.modelAssumptions_nonempty
+    - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.massEnergy_value
+    - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.mass_defect_release
+    - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.betaPlus_SI_iff
+    - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.restEnergy_ratio
 - id: M4-W13-NuclearFissionEnergetics
   title: Fission energetics and the fissility parameter
   domain: NuclearAndRadiochemistry
@@ -1930,6 +1770,10 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableDecreasing
     - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableUniquePeak
     - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableTwoRates
+    - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.detectorCounting_nonempty
+    - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.grossCountLaw
+    - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.corrected_source
+    - FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics.background_only_correction
 - id: M4-W4-Gronwall
   title: Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs
   domain: Dynamics
@@ -2154,35 +1998,6 @@ entries:
     - FormalChem.Biochemistry.SequenceAlignmentOptimality.bellman_decomposition
     - FormalChem.Biochemistry.SequenceAlignmentOptimality.editDistance_isLeast
     - FormalChem.Biochemistry.SequenceAlignmentOptimality.editDistance_triangle
-- id: M4-W11-EnzymeTemperatureOptimum
-  title: Enzyme temperature optima from Arrhenius activation and thermal inactivation
-  domain: Biochemistry
-  kind: core_library
-  path: FormalChem/Biochemistry/EnzymeTemperatureOptimum.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Biochemistry.EnzymeTemperatureOptimum
-    declarations:
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.survival_initial_and_hasDerivAt
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_hasDerivAt
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_balance
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_bellShaped
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_no_peak
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_energy_comparison_counterexamples
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_time
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_rate
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_hasDerivAt
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_balance
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_bellShaped
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_localMax_iff
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_rate
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_time
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.modelAssumptions_nonempty
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.unique_optimum_iff
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.arrhenius_peak
-    - FormalChem.Biochemistry.EnzymeTemperatureOptimum.ModelAssumptions.linear_peak
 - id: M4-W11-PhotosyntheticQuantumRequirement
   title: Z-scheme stoichiometry and the thermodynamic photon requirement of photosynthesis
   domain: Biochemistry
@@ -2273,6 +2088,8 @@ entries:
     - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_positive_definite_subspace
     - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_local_minimum
     - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_has_higher_and_lower
+    - FormalChem.ComputationalChemistry.GeometryOptimization.modelAssumptions_nonempty
+    - FormalChem.ComputationalChemistry.GeometryOptimization.hessian_positive_iff
 - id: M4-W12-NormalModesThermochemistry
   title: Normal modes, zero-point energy and harmonic thermochemistry
   domain: ComputationalChemistry
@@ -2298,6 +2115,14 @@ entries:
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.helmholtz_additive
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.thermalCorrections_additive
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.quartic_minimum_flat_mode
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.modelAssumptions_nonempty
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.thermalEnergy_pos
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.spacing_pos
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.spacing_ratio_units
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.oscillator_partition_physical
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.canonical_helmholtz
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.rrho_partition
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.rrho_helmholtz
 - id: M4-W12-KernelMachineLearningPotentials
   title: Kernel regression and machine-learned potential-energy surfaces
   domain: ComputationalChemistry
@@ -2419,6 +2244,7 @@ entries:
     - FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
     - FormalChem.Electrochemistry.CorrosionMixedPotential.fullMixedPotential_between
     - FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_sub_tafel_bound
+    - FormalChem.Electrochemistry.CorrosionMixedPotential.nernst_mixed_shift
 - id: M4-W14-NeutronActivationAnalysis
   title: Neutron activation analysis and saturation factors
   domain: NuclearAndRadiochemistry
@@ -2765,6 +2591,10 @@ entries:
     - FormalChem.ComputationalChemistry.GaussianIntegrals.cartesian_kinetic
     - FormalChem.ComputationalChemistry.GaussianIntegrals.boys_derivative
     - FormalChem.ComputationalChemistry.GaussianIntegrals.eri_horizontal_recurrences
+    - FormalChem.ComputationalChemistry.GaussianIntegrals.model_witness
+    - FormalChem.ComputationalChemistry.GaussianIntegrals.normalized_axis
+    - FormalChem.ComputationalChemistry.GaussianIntegrals.normalized_space
+    - FormalChem.ComputationalChemistry.GaussianIntegrals.normalized_integrals
 - id: M4-W15-BetheWeizsackerMassFormula
   title: The Bethe-Weizsacker semi-empirical mass formula and beta stability
   domain: NuclearAndRadiochemistry
@@ -2858,6 +2688,8 @@ entries:
     - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_eq
     - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_half
     - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_zero
+    - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_vacancy
+    - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.loading_eq_odds_sq
 - id: M4-W15-PolyproticSpeciationAndTitration
   title: Polyprotic acid speciation, charge balance and titration curves
   domain: AnalyticalChemistry
@@ -2914,36 +2746,6 @@ entries:
     - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.monoisotopic_base_peak_iff
     - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_exponential_bound
     - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_plateau
-- id: M4-W15-MetabolicControlAnalysis
-  title: 'Metabolic control analysis: summation and connectivity theorems'
-  domain: Biochemistry
-  kind: core_library
-  path: FormalChem/Biochemistry/MetabolicControlAnalysis.lean
-  status: proved
-  axioms: standard_only
-  notes: The summation theorems are proved under activity-proportional reaction rates (each rate proportional to its enzyme
-    activity, via uniform_activity_balance); differentiability and regularity alone do not suffice, as witnessed by quadratic_activity_counterexample
-    (an explicit pathway with quadratic activity dependence, regular at its reference steady state, whose scaled flux coefficients
-    sum to two).
-  verified_declarations:
-  - module: FormalChem.Biochemistry.MetabolicControlAnalysis
-    declarations:
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.massAction_balance
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.flux_homogeneous
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.flux_derivative
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.differentiated_balance
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_euler
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.flux_euler
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.flux_summation
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_summation
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.flux_connectivity
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_connectivity
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.response_factorization
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
-    - FormalChem.Biochemistry.MetabolicControlAnalysis.modelAssumptions_bridge
 - id: M4-W15-MembranePotentialGHK
   title: Electrochemical potentials and the Goldman-Hodgkin-Katz equation
   domain: Biochemistry
@@ -2971,40 +2773,6 @@ entries:
     - FormalChem.Biochemistry.MembranePotentialGHK.equalPotentials_counterexample
     - FormalChem.Biochemistry.MembranePotentialGHK.permeability_monotonicity
     - FormalChem.Biochemistry.MembranePotentialGHK.reversal_without_donnan
-- id: M4-W15-KineticProofreading
-  title: Kinetic proofreading and the energetic cost of fidelity
-  domain: Biochemistry
-  kind: core_library
-  path: FormalChem/Biochemistry/KineticProofreading.lean
-  status: proved
-  axioms: standard_only
-  notes: For 0 < f < 1 and m proofreading steps, the Hopfield error floor f^(m+1) (so m = 1 gives f^2 and m = 2 gives f^3)
-    is the infimum of the wrong-to-right product flux ratio; for any positive step count m >= 1 (written m = j + 1 with j
-    >= 0 in cascade_strict_floor and sharp_floor_limit), the bound is strict at every forward rate k > 0 and is approached
-    as k -> 0+ while the correct product current vanishes (at m = 0, odds = f and correct current = 1 identically for all
-    k > 0). Explicit cases show that a finite forward rate stays above the floor and that the mean fuel cost per correct product
-    can more than double from one proofreading trial to two.
-  verified_declarations:
-  - module: FormalChem.Biochemistry.KineticProofreading
-    declarations:
-    - FormalChem.Biochemistry.KineticProofreading.detailedBalance_odds
-    - FormalChem.Biochemistry.KineticProofreading.stationary_exit_currents
-    - FormalChem.Biochemistry.KineticProofreading.cascade_odds
-    - FormalChem.Biochemistry.KineticProofreading.cascade_strict_floor
-    - FormalChem.Biochemistry.KineticProofreading.single_trial_bounds
-    - FormalChem.Biochemistry.KineticProofreading.sharp_floor_limit
-    - FormalChem.Biochemistry.KineticProofreading.finite_rate_counterexample
-    - FormalChem.Biochemistry.KineticProofreading.normalized_error_fraction
-    - FormalChem.Biochemistry.KineticProofreading.speed_error_bound
-    - FormalChem.Biochemistry.KineticProofreading.work_per_correct_product
-    - FormalChem.Biochemistry.KineticProofreading.work_error_bound
-    - FormalChem.Biochemistry.KineticProofreading.cascade_fuel_lower_bound
-    - FormalChem.Biochemistry.KineticProofreading.linear_cost_counterexample
-    - FormalChem.Biochemistry.KineticProofreading.successful_path_work
-    - FormalChem.Biochemistry.KineticProofreading.modelAssumptions_nonempty
-    - FormalChem.Biochemistry.KineticProofreading.ModelAssumptions.strict_floor
-    - FormalChem.Biochemistry.KineticProofreading.ModelAssumptions.speed_bound
-    - FormalChem.Biochemistry.KineticProofreading.ModelAssumptions.work_bound
 - id: M4-W16-BETIsotherm
   title: BET multilayer adsorption and monolayer capacity
   domain: SurfaceAndCatalysis
@@ -3037,6 +2805,8 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_supersaturation_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_monolayer_counterexample
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_limit
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.occupied_columns
 - id: M4-W16-BisubstrateKinetics
   title: Bisubstrate kinetics and mechanism discrimination
   domain: Biochemistry
@@ -3091,6 +2861,11 @@ entries:
     - FormalChem.ChemicalEngineering.PinchAnalysis.balanced_pair_targets
     - FormalChem.ChemicalEngineering.PinchAnalysis.area_comparison_iff
     - FormalChem.ChemicalEngineering.PinchAnalysis.network_area_counterexample
+    - FormalChem.ChemicalEngineering.PinchAnalysis.pinchNetwork_nonempty
+    - FormalChem.ChemicalEngineering.PinchAnalysis.matchArea_balance
+    - FormalChem.ChemicalEngineering.PinchAnalysis.forbidden_matches_utilities
+    - FormalChem.ChemicalEngineering.PinchAnalysis.matching_gap
+    - FormalChem.ChemicalEngineering.PinchAnalysis.matching_gap_example
 - id: M4-W16-PrincipalComponentCalibration
   title: Principal-component calibration and low-rank approximation
   domain: AnalyticalChemistry
@@ -3210,6 +2985,12 @@ entries:
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.below_transition
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.equilibrium_jump
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.zero_coupling_flat
+    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.canonical_freeEnergy
+    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.physical_potential
+    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.transitionKelvin_pos
+    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.physical_coexistence
+    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_above_transition
 - id: M4-W17-HartreeFockSCF
   title: Hartree-Fock theory and the Roothaan-Hall self-consistent field equations
   domain: ComputationalChemistry
@@ -3804,74 +3585,6 @@ entries:
     - FormalChem.Kinetics.EnzymeInhibition.competitive_ic50
     - FormalChem.Kinetics.EnzymeInhibition.competitive_ic50_gt_ki
     - FormalChem.Kinetics.EnzymeInhibition.noncompetitive_ic50
-- id: M5-W20-SolidStateDiffusion
-  title: Fick's laws and diffusivity in solids
-  domain: MaterialsAndSolidState
-  kind: core_library
-  path: FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Continuum diffusion with a concentration-independent diffusivity and no convection or stress coupling. Excludes
-    grain-boundary short circuits, concentration-dependent diffusivity, and the atomic jump mechanism, which is treated separately.
-    Reference: Callister, W. D. and Rethwisch, D. G., Materials Science and Engineering: An Introduction, 9th ed. (2014),
-    Wiley, Ch. 5.'
-  verified_declarations:
-  - module: FormalChem.MaterialsAndSolidState.SolidStateDiffusion
-    declarations:
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law_1D
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.heat_equation_1D
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.divergence_diffusivity_gradient
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_bridge
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.heat_equation
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.gaussian_heat_equation
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.gaussian_mass
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.affine_slab_solution
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.steady_slab_unique
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_hasDerivAt
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_strictMonoOn
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.log_diffusivity_affine
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_classical_molar_energy
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.flux_strictMonoOn_temperature
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.slabFlux_strictMonoOn_temperature
-    - FormalChem.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_nonempty
-- id: M5-W20-LowdinOrthogonalization
-  title: Lowdin symmetric orthogonalization of nonorthogonal orbitals
-  domain: QuantumChemistry
-  kind: core_library
-  path: FormalChem/QuantumChemistry/LowdinOrthogonalization.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Finite linearly independent orbital sets with positive definite overlap matrix. Non-claims: no stability analysis
-    near linear dependence and no canonical orthogonalization variants beyond the stated minimal-distance property. Reference:
-    Lowdin, P.-O., On the non-orthogonality problem connected with the use of atomic wave functions in the theory of molecules
-    and crystals, Journal of Chemical Physics 18 (1950), 365-375.'
-  verified_declarations:
-  - module: FormalChem.QuantumChemistry.LowdinOrthogonalization
-    declarations:
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_posDef
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_posDef
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_sq
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_mul_inverseSqrt
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_mul_overlapSqrt
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_sq
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_unique
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_unique
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_isUnit
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_orthogonalizes
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.gram_mixOrbitals
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_orthonormal
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_span
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_of_gram_det_pos
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.unitary_factor_eq
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.orthogonalizes_iff_unique_unitary
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.unitary_between
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.distance_trace_matrix
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.distance_trace
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.trace_overlapSqrt_unitary_lt
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_strict
-    - FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal
 - id: M5-W21-BellEvansPolanyi
   title: Bell-Evans-Polanyi linear free-energy relation
   domain: SurfaceAndCatalysis
@@ -3910,6 +3623,8 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_hasDerivAt
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_slope_mem_Ioo
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_bep_tangent_error
+    - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.forwardStep_rate
+    - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.flux_ratio
 - id: M5-W21-CanonicalLabelling
   title: Canonical labelling and the Morgan algorithm
   domain: Structure
@@ -4332,34 +4047,6 @@ entries:
     - FormalChem.Structure.ValenceConstraints.excessBondOrder_eq_zero_of_single
     - FormalChem.Structure.ValenceConstraints.implicitHydrogens_eq_chemlib_of_single
     - FormalChem.Structure.ValenceConstraints.degreeOfUnsaturation_eq_rank_add_excess
-- id: M5-W22-ParallelReactions
-  title: Parallel competing reactions and product branching selectivity
-  domain: Kinetics
-  kind: core_library
-  path: FormalChem/Kinetics/ParallelReactions.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Parallel irreversible first-order channels consuming a common reactant, isothermal and constant volume; consecutive
-    and mixed-order competitive networks are excluded. The remaining reactant fraction is exp(−k_total t) and the consumed
-    fraction is 1 − exp(−k_total t). Reference: Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 2'
-  verified_declarations:
-  - module: FormalChem.Kinetics.ParallelReactions
-    declarations:
-    - FormalChem.Kinetics.ParallelReactions.totalRate_pos
-    - FormalChem.Kinetics.ParallelReactions.mass_conservation
-    - FormalChem.Kinetics.ParallelReactions.reactant_trajectory
-    - FormalChem.Kinetics.ParallelReactions.remainingFraction_eq_exp
-    - FormalChem.Kinetics.ParallelReactions.consumedFraction_eq_one_sub_exp
-    - FormalChem.Kinetics.ParallelReactions.reactant_tendsto_zero
-    - FormalChem.Kinetics.ParallelReactions.product_eq_share_consumed
-    - FormalChem.Kinetics.ParallelReactions.product_trajectory
-    - FormalChem.Kinetics.ParallelReactions.solution_existsUnique
-    - FormalChem.Kinetics.ParallelReactions.branching_ratio
-    - FormalChem.Kinetics.ParallelReactions.selectivity_eq_rate_fraction
-    - FormalChem.Kinetics.ParallelReactions.selectivity_pos
-    - FormalChem.Kinetics.ParallelReactions.selectivity_lt_one
-    - FormalChem.Kinetics.ParallelReactions.sum_selectivity_eq_one
-    - FormalChem.Kinetics.ParallelReactions.final_product_yield
 - id: M5-W22-SecondOrderRateLaws
   title: Second-order rate laws and inverse-concentration linearity
   domain: Kinetics
@@ -4654,40 +4341,7 @@ entries:
     - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.quotient_eq
     - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.voltage
     - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.voltage_in_units
-- id: M5-W22-Brusselator
-  title: Brusselator steady-state stability and Hopf onset
-  domain: Dynamics
-  kind: core_library
-  path: FormalChem/Dynamics/Brusselator.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Two-variable Brusselator dynamics with positive parameters and linearized stability criteria. Non-claims: no global
-    existence proof of periodic orbits and no spatial pattern formation. For fixed A > 0, the conjugate eigenvalues of the
-    linearization at the unique steady state cross the imaginary axis at B = 1 + A². Reference: Prigogine, I. and Lefever,
-    R., Symmetry breaking instabilities in dissipative systems II, Journal of Chemical Physics 48 (1968), 1695-1700.'
-  verified_declarations:
-  - module: FormalChem.Dynamics.Brusselator
-    declarations:
-    - FormalChem.Dynamics.Brusselator.steadyState_iff
-    - FormalChem.Dynamics.Brusselator.steadyState_pos
-    - FormalChem.Dynamics.Brusselator.field_hasFDerivAt
-    - FormalChem.Dynamics.Brusselator.jacobian_trace
-    - FormalChem.Dynamics.Brusselator.jacobian_det
-    - FormalChem.Dynamics.Brusselator.jacobian_charpoly
-    - FormalChem.Dynamics.Brusselator.discriminant_neg_iff
-    - FormalChem.Dynamics.Brusselator.hasEigenvalue_iff
-    - FormalChem.Dynamics.Brusselator.node_spectrum
-    - FormalChem.Dynamics.Brusselator.focus_spectrum
-    - FormalChem.Dynamics.Brusselator.onset_spectrum
-    - FormalChem.Dynamics.Brusselator.onset_transversality
-    - FormalChem.Dynamics.Brusselator.eigenvalue_re_pos
-    - FormalChem.Dynamics.Brusselator.linearized_asymptoticallyStable_iff
-    - FormalChem.Dynamics.Brusselator.linearized_unstable
-    - FormalChem.Dynamics.Brusselator.linearized_stable_at_onset
-    - FormalChem.Dynamics.Brusselator.linearized_exponential_decay
-    - FormalChem.Dynamics.Brusselator.quadratic_lyapunov
-    - FormalChem.Dynamics.Brusselator.modelAssumptions_bridge
-    - FormalChem.Dynamics.Brusselator.modelAssumptions_nonempty
+    - FormalChem.Electrochemistry.DonnanEquilibrium.thermalVoltage_pos
 - id: M5-W22-SaddleNodeBifurcation
   title: Saddle-node bifurcation normal form
   domain: Dynamics
@@ -4755,41 +4409,6 @@ entries:
     - FormalChem.Foundations.AlgebraicConnectivity.pathThree_fiedler_zero
     - FormalChem.Foundations.AlgebraicConnectivity.pathThree_middle_zero
     - FormalChem.Foundations.AlgebraicConnectivity.pathThree_cut_gap
-- id: M5-W22-LotkaVolterra
-  title: 'Lotka-Volterra planar system: first integral and center'
-  domain: Dynamics
-  kind: core_library
-  path: FormalChem/Dynamics/LotkaVolterra.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Two-species conservative Lotka-Volterra dynamics on the open positive quadrant. Non-claims: no generalization to
-    three or more species where the first integral generally fails and no asymptotic stability of the interior equilibrium.
-    Reference: Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations, Dynamical Systems, and an Introduction to
-    Chaos (3rd ed., 2013), Ch. 4.'
-  verified_declarations:
-  - module: FormalChem.Dynamics.LotkaVolterra
-    declarations:
-    - FormalChem.Dynamics.LotkaVolterra.equilibrium_mem
-    - FormalChem.Dynamics.LotkaVolterra.field_equilibrium
-    - FormalChem.Dynamics.LotkaVolterra.field_eq_zero_iff
-    - FormalChem.Dynamics.LotkaVolterra.lieDerivative_zero
-    - FormalChem.Dynamics.LotkaVolterra.energy_hasDerivAt
-    - FormalChem.Dynamics.LotkaVolterra.energy_conserved
-    - FormalChem.Dynamics.LotkaVolterra.energy_strictConvexOn
-    - FormalChem.Dynamics.LotkaVolterra.strict_minimum
-    - FormalChem.Dynamics.LotkaVolterra.sublevel_bounds
-    - FormalChem.Dynamics.LotkaVolterra.compact_sublevel
-    - FormalChem.Dynamics.LotkaVolterra.sublevel_invariant
-    - FormalChem.Dynamics.LotkaVolterra.compact_level
-    - FormalChem.Dynamics.LotkaVolterra.stable
-    - FormalChem.Dynamics.LotkaVolterra.no_convergence
-    - FormalChem.Dynamics.LotkaVolterra.time_averages
-    - FormalChem.Dynamics.LotkaVolterra.harvesting_shift
-    - FormalChem.Dynamics.LotkaVolterra.jacobian_eq
-    - FormalChem.Dynamics.LotkaVolterra.jacobian_invariants
-    - FormalChem.Dynamics.LotkaVolterra.jacobian_spectrum
-    - FormalChem.Dynamics.LotkaVolterra.level_is_periodic_orbit
-    - FormalChem.Dynamics.LotkaVolterra.trajectory_periodic
 - id: M5-W23-SurfaceCatalysis
   title: Campbell degree of rate control and microkinetic sensitivity summation
   domain: Kinetics
@@ -4860,6 +4479,7 @@ entries:
     - FormalChem.Kinetics.KineticIsotopeEffect.bigeleisen_split
     - FormalChem.Kinetics.KineticIsotopeEffect.normal_of_reactant_shift
     - FormalChem.Kinetics.KineticIsotopeEffect.gap_alone_counterexample
+    - FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_selectivity
 - id: M5-W23-PointDefects
   title: Point defect equilibria in crystals
   domain: MaterialsAndSolidState
@@ -5126,6 +4746,7 @@ entries:
     - FormalChem.Thermodynamics.MaxwellConstruction.example_loop
     - FormalChem.Thermodynamics.MaxwellConstruction.example_unique_coexistence
     - FormalChem.Thermodynamics.MaxwellConstruction.example_global_gibbs_minima
+    - FormalChem.Thermodynamics.MaxwellConstruction.coexistence_work_iff
 - id: M5-W24-VirialExpansion
   title: Virial equation of state and the second virial coefficient
   domain: Thermodynamics
@@ -5164,6 +4785,8 @@ entries:
     - FormalChem.Thermodynamics.VirialExpansion.density_taylor
     - FormalChem.Thermodynamics.VirialExpansion.density_firstOrder_error
     - FormalChem.Thermodynamics.VirialExpansion.density_absRemainder_limit
+    - FormalChem.Thermodynamics.VirialExpansion.vdw_compressibility
+    - FormalChem.Thermodynamics.VirialExpansion.molarState_virial_error
 - id: M5-W24-JouleThomson
   title: Joule-Thomson expansion and the inversion curve
   domain: Thermodynamics
@@ -5197,6 +4820,9 @@ entries:
     - FormalChem.Thermodynamics.JouleThomson.inversionTemperature_dilute_limit
     - FormalChem.Thermodynamics.JouleThomson.inversionTemperature_lt_dilute_limit
     - FormalChem.Thermodynamics.JouleThomson.modelAssumptions_nonempty
+    - FormalChem.Thermodynamics.JouleThomson.inversion_boyle_bound
+    - FormalChem.Thermodynamics.JouleThomson.secondVirial_pos_iff
+    - FormalChem.Thermodynamics.JouleThomson.inversion_iff_bulkModulus
 - id: M5-W24-ActivityCoefficientsDebyeHuckel
   title: Extended Debye-Huckel finite-ion-size activity corrections
   domain: AnalyticalChemistry
@@ -5267,6 +4893,11 @@ entries:
     - FormalChem.ChemicalEngineering.AdiabaticReactor.consecutive_stability
     - FormalChem.ChemicalEngineering.AdiabaticReactor.first_steady_stable
     - FormalChem.ChemicalEngineering.AdiabaticReactor.arrhenius_three_steady
+    - FormalChem.ChemicalEngineering.AdiabaticReactor.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.AdiabaticReactor.steady_rise_ratio
+    - FormalChem.ChemicalEngineering.AdiabaticReactor.tank_residence
+    - FormalChem.ChemicalEngineering.AdiabaticReactor.outlet_enthalpy_balance
+    - FormalChem.ChemicalEngineering.AdiabaticReactor.perturbation_dynamics
 - id: M5-W24-AxialDispersion
   title: Axial dispersion model and its residence time variance
   domain: ChemicalEngineering
@@ -5559,6 +5190,8 @@ entries:
     - FormalChem.Kinetics.KramersEscape.overdampedPeak_eq
     - FormalChem.Kinetics.KramersEscape.escapeRate_peak_gt_overdamped
     - FormalChem.Kinetics.KramersEscape.escapeRate_turnover_gt_overdamped
+    - FormalChem.Kinetics.KramersEscape.activatedRate_eq_tst
+    - FormalChem.Kinetics.KramersEscape.spatialRate_lt_activated
 - id: M5-W25-DLVOColloids
   title: Derjaguin-Landau-Verwey-Overbeek colloid stability
   domain: PolymerAndSoftMatter
@@ -5948,6 +5581,7 @@ entries:
     - FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_mem_Ioo
     - FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_tendsto_atTop
     - FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_strictAntiOn
+    - FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_pressure_response
 - id: M5-W26-McCabeThiele
   title: McCabe-Thiele stage construction
   domain: ChemicalEngineering
@@ -7380,6 +7014,8 @@ entries:
     - FormalChem.Thermodynamics.OsmoticVirial.hardSphere_coefficient
     - FormalChem.Thermodynamics.OsmoticVirial.squareWell_coefficient
     - FormalChem.Thermodynamics.OsmoticVirial.squareWell_theta
+    - FormalChem.Thermodynamics.OsmoticVirial.reduced_eq_compressibility
+    - FormalChem.Thermodynamics.OsmoticVirial.hardSphere_molar_slope
 - id: M5-W31-OnsagerReciprocity
   title: Onsager reciprocal relations from microscopic reversibility
   domain: Thermodynamics
@@ -7729,6 +7365,8 @@ entries:
     - FormalChem.Electrochemistry.CottrellResponse.current_eq_faraday_flux
     - FormalChem.Electrochemistry.CottrellResponse.current_eq_limitingCurrent
     - FormalChem.Electrochemistry.CottrellResponse.worked_example
+    - FormalChem.Electrochemistry.CottrellResponse.current_eq_film
+    - FormalChem.Electrochemistry.CottrellResponse.current_at_sand_time
 - id: M5-W33-FloryRehnerSwelling
   title: Flory-Rehner swelling equilibrium of polymer networks
   domain: PolymerAndSoftMatter
@@ -7770,6 +7408,10 @@ entries:
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.unit_coupling_witness
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.toPositiveTemperature_T
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos
+    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.swellingAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.osmotic_pressure_eos
+    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.osmotic_stationary_iff
+    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.unique_osmotic_equilibrium
 - id: M5-W33-BlockSpinRG
   title: Block-spin renormalization, fixed points and scaling exponents
   domain: StatisticalMechanics
@@ -8062,6 +7704,7 @@ entries:
     - FormalChem.StatisticalMechanics.LandauTheory.weiss_heatCapacity_jump
     - FormalChem.StatisticalMechanics.LandauTheory.weiss_scaling_amplitudes
     - FormalChem.StatisticalMechanics.LandauTheory.weiss_equilibrium_heatCapacity_jump
+    - FormalChem.StatisticalMechanics.LandauTheory.lattice_ordered_minimum
 - id: M5-W34-LatticeGas
   title: Lattice gas, Langmuir isotherm and Ising correspondence
   domain: StatisticalMechanics
@@ -8104,39 +7747,8 @@ entries:
     - FormalChem.StatisticalMechanics.LatticeGas.dimer_numeric
     - FormalChem.StatisticalMechanics.LatticeGas.unit_pressure_jump
     - FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty
-- id: M5-W34-MatchingPolynomial
-  title: Matching and acyclic polynomials of molecular graphs
-  domain: Structure
-  kind: core_library
-  path: FormalChem/Structure/MatchingPolynomial.lean
-  status: proved
-  axioms: standard_only
-  notes: 'In a forest the Sachs coefficient theorem counts only edge components. Choosing a matching independently in each
-    summand gives every matching of the disjoint union exactly once. Reference: Gutman, I., The acyclic polynomial of a graph,
-    Publications de l''Institut Mathematique 22 (1977), 63-69.'
-  verified_declarations:
-  - module: FormalChem.Structure.MatchingPolynomial
-    declarations:
-    - FormalChem.Structure.MatchingPolynomial.matchingCount_eq_edge_sets
-    - FormalChem.Structure.MatchingPolynomial.matchingCount_zero
-    - FormalChem.Structure.MatchingPolynomial.matchingCount_one
-    - FormalChem.Structure.MatchingPolynomial.matchingCount_eq_zero_of_lt
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_eq_sum
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_eq_of_matchingCounts
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_coeff_even
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_coeff_odd
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_natDegree
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_monic
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_eval_neg
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_eq_charPoly_of_isAcyclic
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_delete_edge
-    - FormalChem.Structure.MatchingPolynomial.matchingCount_delete_edge
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_delete_vertex
-    - FormalChem.Structure.MatchingPolynomial.matchingPoly_disjoint_union
-    - FormalChem.Structure.MatchingPolynomial.butane_matchingPoly
-    - FormalChem.Structure.MatchingPolynomial.triangle_matchingPoly
-    - FormalChem.Structure.MatchingPolynomial.triangle_matchingPoly_ne_charPoly
-    - FormalChem.Structure.MatchingPolynomial.isobutane_matchingPoly
+    - FormalChem.StatisticalMechanics.LatticeGas.ensemble_independent_partition
+    - FormalChem.StatisticalMechanics.LatticeGas.independent_grandPotential
 - id: M5-W34-RuleSchemes
   title: Rule-based reaction schemes as sites and rule algebras
   domain: Composition
@@ -8232,93 +7844,6 @@ entries:
     - FormalChem.Composition.MarkovComposition.blackBox_identity
     - FormalChem.Composition.MarkovComposition.parallel_steady_iff
     - FormalChem.Composition.MarkovComposition.blackBox_parallel
-- id: M5-W35-Autocatalysis
-  title: Autocatalysis, bistability and ignition-extinction hysteresis
-  domain: Kinetics
-  kind: core_library
-  path: FormalChem/Kinetics/Autocatalysis.lean
-  status: proved
-  axioms: standard_only
-  notes: 'In the open bistable interval the two outer equilibria attract locally, and the unique equilibrium between them
-    is Lyapunov unstable. Reference: Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5'
-  verified_declarations:
-  - module: FormalChem.Kinetics.Autocatalysis
-    declarations:
-    - FormalChem.Kinetics.Autocatalysis.product_hasDerivAt
-    - FormalChem.Kinetics.Autocatalysis.product_bounds
-    - FormalChem.Kinetics.Autocatalysis.product_initial
-    - FormalChem.Kinetics.Autocatalysis.batch_balance
-    - FormalChem.Kinetics.Autocatalysis.product_limits
-    - FormalChem.Kinetics.Autocatalysis.product_strictMono
-    - FormalChem.Kinetics.Autocatalysis.product_inflection
-    - FormalChem.Kinetics.Autocatalysis.product_sigmoidal
-    - FormalChem.Kinetics.Autocatalysis.fold_order
-    - FormalChem.Kinetics.Autocatalysis.field_hasDerivAt
-    - FormalChem.Kinetics.Autocatalysis.stationary_slopes
-    - FormalChem.Kinetics.Autocatalysis.hysteresis_width
-    - FormalChem.Kinetics.Autocatalysis.fold_factorizations
-    - FormalChem.Kinetics.Autocatalysis.extinction_pos_iff
-    - FormalChem.Kinetics.Autocatalysis.extinction_eq_zero_iff
-    - FormalChem.Kinetics.Autocatalysis.extinction_neg_iff
-    - FormalChem.Kinetics.Autocatalysis.positive_steady_state
-    - FormalChem.Kinetics.Autocatalysis.branch_monotonicity
-    - FormalChem.Kinetics.Autocatalysis.branch_separation
-    - FormalChem.Kinetics.Autocatalysis.three_steady_states
-    - FormalChem.Kinetics.Autocatalysis.unique_steady_state
-    - FormalChem.Kinetics.Autocatalysis.steady_state_linearization
-    - FormalChem.Kinetics.Autocatalysis.stability_signs
-    - FormalChem.Kinetics.Autocatalysis.stability_of_equilibrium
-    - FormalChem.Kinetics.Autocatalysis.three_steady_states_stability
-    - FormalChem.Kinetics.Autocatalysis.basin_convergence
-    - FormalChem.Kinetics.Autocatalysis.sweep_equilibria
-    - FormalChem.Kinetics.Autocatalysis.sweep_separation
-    - FormalChem.Kinetics.Autocatalysis.branches_continuous
-    - FormalChem.Kinetics.Autocatalysis.ignition_jump
-    - FormalChem.Kinetics.Autocatalysis.extinction_jump
-    - FormalChem.Kinetics.Autocatalysis.positive_feed_hysteresis
-    - FormalChem.Kinetics.Autocatalysis.example_folds
-    - FormalChem.Kinetics.Autocatalysis.example_steady_states
-    - FormalChem.Kinetics.Autocatalysis.positiveFeed_folds
-    - FormalChem.Kinetics.Autocatalysis.positiveFeed_steady_states
-    - FormalChem.Kinetics.Autocatalysis.positiveFeed_stability
-    - FormalChem.Kinetics.Autocatalysis.positiveFeed_jumps
-- id: M5-W35-SensitivityControl
-  title: Metabolic control analysis, control coefficients and summation theorems
-  domain: Kinetics
-  kind: core_library
-  path: FormalChem/Kinetics/SensitivityControl.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Implicit differentiation of the steady-state balance in reduced coordinates. A common enzyme multiplier preserves
-    the local concentrations and multiplies every flux by the same factor. Locality selects the reference equilibrium branch.
-    Reference: Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3'
-  verified_declarations:
-  - module: FormalChem.Kinetics.SensitivityControl
-    declarations:
-    - FormalChem.Kinetics.SensitivityControl.jacobian_det_ne_zero
-    - FormalChem.Kinetics.SensitivityControl.rates_strictDeriv
-    - FormalChem.Kinetics.SensitivityControl.concentration_reference
-    - FormalChem.Kinetics.SensitivityControl.flux_chain_rule
-    - FormalChem.Kinetics.SensitivityControl.steady_flux_balance
-    - FormalChem.Kinetics.SensitivityControl.concentration_sensitivity_identity
-    - FormalChem.Kinetics.SensitivityControl.flux_sensitivity_identity
-    - FormalChem.Kinetics.SensitivityControl.fluxControl_normalized_derivative
-    - FormalChem.Kinetics.SensitivityControl.concentrationControl_normalized_derivative
-    - FormalChem.Kinetics.SensitivityControl.elasticity_normalized_derivative
-    - FormalChem.Kinetics.SensitivityControl.branch_scaling
-    - FormalChem.Kinetics.SensitivityControl.flux_control_summation
-    - FormalChem.Kinetics.SensitivityControl.concentration_control_summation
-    - FormalChem.Kinetics.SensitivityControl.unbranched_flux_summation
-    - FormalChem.Kinetics.SensitivityControl.flux_control_connectivity
-    - FormalChem.Kinetics.SensitivityControl.concentration_control_connectivity
-    - FormalChem.Kinetics.SensitivityControl.TwoEnzyme.equilibrium_iff
-    - FormalChem.Kinetics.SensitivityControl.TwoEnzyme.stable
-    - FormalChem.Kinetics.SensitivityControl.TwoEnzyme.steady_state
-    - FormalChem.Kinetics.SensitivityControl.TwoEnzyme.local_closed_forms
-    - FormalChem.Kinetics.SensitivityControl.TwoEnzyme.elasticities
-    - FormalChem.Kinetics.SensitivityControl.TwoEnzyme.control_identities
-    - FormalChem.Kinetics.SensitivityControl.TwoEnzyme.controls
-    - FormalChem.Kinetics.SensitivityControl.modelAssumptions_nonempty
 - id: M5-W35-NonequilibriumWork
   title: Jarzynski equality, Crooks theorem and nonequilibrium work relations
   domain: StatisticalMechanics
@@ -8380,6 +7905,7 @@ entries:
     - FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.modelAssumptions_nonempty
     - FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.modelAssumptions_nonempty
     - FormalChem.StatisticalMechanics.NonequilibriumWork.modelAssumptions_nonempty
+    - FormalChem.StatisticalMechanics.NonequilibriumWork.jarzynski_molar_energy
 - id: M5-W35-StereoisomerCounting
   title: Enumeration of tetrahedral and octahedral stereoisomers
   domain: Structure
@@ -8457,6 +7983,12 @@ entries:
     - FormalChem.Composition.PassiveNetworks.Examples.rl_dirichlet
     - FormalChem.Composition.PassiveNetworks.Examples.series_joule
     - FormalChem.Composition.PassiveNetworks.Examples.rl_series_witness
+    - FormalChem.Composition.PassiveNetworks.LagRel.identity_padding
+    - FormalChem.Composition.PassiveNetworks.LagRel.swap_preserved
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.faithful
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.map_compose
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.map_tensor
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.swap_preserved
   - module: FormalChem.Composition.PassiveNetworks.Circuit
     declarations:
     - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_exact
@@ -8470,6 +8002,12 @@ entries:
     - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_selfOrthogonal
     - FormalChem.Composition.PassiveNetworks.SelfOrthogonal.finrank_eq
     - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_lagrangian
+    - FormalChem.Composition.PassiveNetworks.Bank.Regroup.reverse
+    - FormalChem.Composition.PassiveNetworks.Bank.regroupAssoc
+    - FormalChem.Composition.PassiveNetworks.Bank.regroupLeft
+    - FormalChem.Composition.PassiveNetworks.Bank.regroupRight
+    - FormalChem.Composition.PassiveNetworks.series_orthogonal
+    - FormalChem.Composition.PassiveNetworks.tensor_orthogonal
   - module: FormalChem.Composition.PassiveNetworks.Dirichlet
     declarations:
     - FormalChem.Composition.PassiveNetworks.Network.power_nonneg
@@ -8567,6 +8105,7 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
     - FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.sqrt_three
   - module: FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
     declarations:
     - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
@@ -8579,6 +8118,12 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
     - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
     - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cross_orthogonal
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_inj
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.prod_character
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.quotient_character
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.multiplicities_add
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_character
   - module: FormalChem.QuantumChemistry.JahnTeller.Selection
     declarations:
     - FormalChem.QuantumChemistry.JahnTeller.tensor_character_split
@@ -8615,6 +8160,7 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
     - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
     - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
+    - FormalChem.QuantumChemistry.JahnTeller.matrix_coords
   - module: FormalChem.QuantumChemistry.JahnTeller.Tetrahedral
     declarations:
     - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
@@ -8636,6 +8182,8 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_trace_add
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.complex_cartesian_trace
   - module: FormalChem.QuantumChemistry.JahnTeller.Triangle
     declarations:
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear
@@ -8653,6 +8201,15 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_radial
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_fixed
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.polar_apply
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.shape_apply
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.shape_injective
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.column_label
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.frame_apply
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.frame_injective
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.frame_covariance
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.parameter_ne_zero
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.planar_tensor
 - id: M5-W36-CenterManifold
   title: Center manifold reduction and its approximation
   domain: Dynamics
@@ -8695,6 +8252,9 @@ entries:
     - FormalChem.Dynamics.CenterManifold.center_positive_multiplier
     - FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty
     - FormalChem.Dynamics.CenterManifold.dominatedModel_nonempty
+    - FormalChem.Dynamics.CenterManifold.DominatedODE.separation
+    - FormalChem.Dynamics.CenterManifold.DominatedODE.error_bound
+    - FormalChem.Dynamics.CenterManifold.DominatedODE.error_zero
   - module: FormalChem.Dynamics.CenterManifold.Planar
     declarations:
     - FormalChem.Dynamics.CenterManifold.flatGraph_smooth
@@ -9084,6 +8644,11 @@ entries:
     - FormalChem.Kinetics.OscillatoryInstability.inward_velocity
     - FormalChem.Kinetics.OscillatoryInstability.polygon_invariant
     - FormalChem.Kinetics.OscillatoryInstability.forward_existence
+    - FormalChem.Kinetics.OscillatoryInstability.stays_above
+    - FormalChem.Kinetics.OscillatoryInstability.bounded_extension
+    - FormalChem.Kinetics.OscillatoryInstability.complete_model
+    - FormalChem.Kinetics.OscillatoryInstability.invariant_for_extension
+    - FormalChem.Kinetics.OscillatoryInstability.cycle_of_section
 - id: M5-W38-HopfBifurcation
   title: Hopf bifurcation theorem for a simple imaginary pair
   domain: Dynamics
@@ -9118,6 +8683,7 @@ entries:
     - FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf
     - FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf_stability
     - FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting
+    - FormalChem.Dynamics.HopfBifurcation.reduced_frozen
   - module: FormalChem.Dynamics.HopfBifurcation.Model
     declarations:
     - FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
@@ -9399,6 +8965,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.PolanyiWigner.eyring_firstOrder_rate_eq_gibbsRate
     - FormalChem.SurfaceAndCatalysis.PolanyiWigner.recombinative_tpd_ode
     - FormalChem.SurfaceAndCatalysis.PolanyiWigner.desorption_lattice_nonempty
+    - FormalChem.SurfaceAndCatalysis.PolanyiWigner.activatedFlux_eq
 - id: M5-W39-DimensionalChains
   title: Dimensioned Quantity wrappers and 2019 SI numerical bounds for five flagship chemical laws
   domain: Foundations
@@ -9489,21 +9056,6 @@ entries:
     - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.nernst_not_multiPointRealizable
     - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.coverage_not_multiPointRealizable
     - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.henry_not_multiPointRealizable
-- id: M6-VanDerWaalsCounterexample
-  title: Finite-volume comparisons with ideal-gas pressure
-  domain: Thermodynamics
-  kind: core_library
-  path: FormalChem/Thermodynamics/VanDerWaalsCounterexample.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Thermodynamics.VanDerWaalsCounterexample
-    declarations:
-    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.pressure_zero_zero
-    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.attraction_below_ideal
-    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.excluded_volume_above_ideal
-    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.compressibility_eq_one_iff
-    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters
 - id: M6-TransportAndStoichiometryBridge
   title: Diffusion and reversible dissociative electron transfer
   domain: ChemicalEngineering
@@ -9543,3 +9095,101 @@ entries:
     - FormalChem.QuantumChemistry.OperatorSymmetryBridge.dipole_maps_gerade
     - FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_amplitude
     - FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_after_evolution
+- id: M6-AnalyticalSpectroscopySynthesis
+  title: Spectral readout and independent analytical calibrations
+  domain: AnalyticalChemistry
+  kind: core_library
+  path: FormalChem/AnalyticalChemistry/AnalyticalSpectroscopySynthesis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.AnalyticalChemistry.AnalyticalSpectroscopySynthesis
+    declarations:
+    - FormalChem.AnalyticalChemistry.AnalyticalSpectroscopySynthesis.endpoint_penalty
+    - FormalChem.AnalyticalChemistry.AnalyticalSpectroscopySynthesis.matched_nernst_increment
+    - FormalChem.AnalyticalChemistry.AnalyticalSpectroscopySynthesis.amplified_dichroism
+    - FormalChem.AnalyticalChemistry.AnalyticalSpectroscopySynthesis.broadened_half_height
+    - FormalChem.AnalyticalChemistry.AnalyticalSpectroscopySynthesis.separation_loss_bound
+- id: M6-ComputationalElectronicSynthesis
+  title: Electronic structure, sampling and nuclear motion
+  domain: ComputationalChemistry
+  kind: core_library
+  path: FormalChem/ComputationalChemistry/ComputationalElectronicSynthesis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis
+    declarations:
+    - FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis.closed_shell_zero_mode
+    - FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis.frozen_removal_error
+    - FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis.correlation_overcomes_basis_shift
+    - FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis.rigid_pair_factor
+    - FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis.minimum_iff_summable_modes
+    - FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis.bond_drift
+    - FormalChem.ComputationalChemistry.ComputationalElectronicSynthesis.reweighted_truncation
+- id: M6-EnvironmentalProcessSynthesis
+  title: Coupled environmental and process responses
+  domain: EnvironmentalAndGeochemistry
+  kind: core_library
+  path: FormalChem/EnvironmentalAndGeochemistry/EnvironmentalProcessSynthesis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis
+    declarations:
+    - FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis.absorption_increases
+    - FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis.aerosol_threshold
+    - FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis.enrichment_deepens_sag
+    - FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis.drying_pressure_tradeoff
+    - FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis.supplementary_heat
+    - FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis.donnan_selectivity
+- id: M6-NuclearDecayChainSynthesis
+  title: Nuclear energy balances and decay measurements
+  domain: NuclearAndRadiochemistry
+  kind: core_library
+  path: FormalChem/NuclearAndRadiochemistry/NuclearDecayChainSynthesis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis
+    declarations:
+    - FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis.positron_energy_balance
+    - FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis.fission_exothermic_iff
+    - FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis.capture_gap
+    - FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis.binary_shutdown_power
+    - FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis.heat_of_ingrowth
+    - FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis.corrected_activation
+    - FormalChem.NuclearAndRadiochemistry.NuclearDecayChainSynthesis.elastic_rate_bound
+- id: M6-StructureMaterialsSynthesis
+  title: Structural populations, kinetic response and material properties
+  domain: OrganicAndInorganic
+  kind: core_library
+  path: FormalChem/OrganicAndInorganic/StructureMaterialsSynthesis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis
+    declarations:
+    - FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis.ring_angle
+    - FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis.degenerate_conformer_ratio
+    - FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis.vacancy_magnetization
+    - FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis.macrocycle_selectivity
+    - FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis.substituent_residual
+    - FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis.face_centred_spacing
+    - FormalChem.OrganicAndInorganic.StructureMaterialsSynthesis.composite_fracture_bounds
+- id: M6-SoftMatterBiochemSynthesis
+  title: Polymer conformation, transport and biochemical readout
+  domain: PolymerAndSoftMatter
+  kind: core_library
+  path: FormalChem/PolymerAndSoftMatter/SoftMatterBiochemSynthesis.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis
+    declarations:
+    - FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis.stratified_attraction
+    - FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis.edited_chain_size
+    - FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis.extension_loss
+    - FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis.dilute_log_viscosity
+    - FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis.condensed_voltage
+    - FormalChem.PolymerAndSoftMatter.SoftMatterBiochemSynthesis.bound_substrate_photons

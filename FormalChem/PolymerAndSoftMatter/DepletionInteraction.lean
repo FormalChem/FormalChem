@@ -1,6 +1,8 @@
-import Chemlib.PolymerAndSoftMatter.OsmoticVirial
-import Chemlib.PolymerAndSoftMatter.StokesEinstein
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.PolymerAndSoftMatter.OsmoticVirial
+public import Chemlib.PolymerAndSoftMatter.StokesEinstein
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Depletion interaction in colloid–polymer mixtures
@@ -17,6 +19,8 @@ depletant concentration.
 Reference: S. Asakura and F. Oosawa, “On interaction between two bodies immersed in a
 solution of macromolecules”, J. Chem. Phys. 22 (1954), 1255–1256.
 -/
+
+@[expose] public section
 
 namespace FormalChem.PolymerAndSoftMatter.DepletionInteraction
 

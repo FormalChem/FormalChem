@@ -1,8 +1,10 @@
-import Chemlib.Foundations.DimensionalLaws
-import Chemlib.Foundations.UnitSystems
-import Chemlib.Meta.Automation
-import Chemlib.Foundations.Units
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Foundations.UnitSystems
+public import Chemlib.Meta.Automation
+public import Chemlib.Foundations.Units
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Dimensioned chemical laws and bounds from the 2019 SI constants
@@ -18,6 +20,8 @@ cell for the Nernst equation, independent single-occupancy sites for Langmuir
 adsorption, ideal dilution for Henry equilibrium and negligible molecular
 interactions for the ideal gas law.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.DimensionalChains
 

@@ -1,9 +1,12 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Finite-lattice Kohn–Sham theory
@@ -33,6 +36,8 @@ References include Kohn–Sham (1965, DOI 10.1103/PhysRev.140.A1133), Janak
 (1978, DOI 10.1103/PhysRevB.18.7165) and Perdew–Parr–Levy–Balduz
 (1982, DOI 10.1103/PhysRevLett.49.1691).
 -/
+
+@[expose] public section
 
 noncomputable section
 

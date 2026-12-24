@@ -1,4 +1,6 @@
-import Chemlib.Foundations.PerronFrobenius
+module
+
+public import Chemlib.Foundations.PerronFrobenius
 
 /-! # Collatz–Wielandt formulas for positive-order finite nonnegative square matrices
 
@@ -12,6 +14,8 @@ Reference: A. Berman and R. J. Plemmons, *Nonnegative Matrices in the
 Mathematical Sciences* (1994), Chapter 2, formula (2.11) and exercise (2.12) for the
 irreducible case.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.CollatzWielandt
 

@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Symmetric liquid-drop fission
@@ -13,6 +15,8 @@ uses parabolic-barrier transmission at fixed incident energy, surface scale,
 curvature and assault frequency. Scission motion is purely radial and the
 post-scission relative mechanical energy is conserved.
 -/
+
+@[expose] public section
 
 noncomputable section
 

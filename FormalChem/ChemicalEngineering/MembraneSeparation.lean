@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Chemlib.ChemicalEngineering.HenryLaw
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Chemlib.ChemicalEngineering.HenryLaw
 
 /-!
 # Solution-diffusion membrane separation
@@ -12,6 +14,8 @@ separate balance over membrane area.
 
 Reference: P. C. Wankat, *Separation Process Engineering*, 3rd ed. (2012), Ch. 17.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.MembraneSeparation
 

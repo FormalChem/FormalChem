@@ -5,7 +5,7 @@ schema_version: 1
 # discussion to claim one before starting proof work.
 
 tasks:
-- id: TASK-24
+- id: TASK-36
   title: 'MolecularDynamics: shadow-energy error bound beyond the harmonic model'
   category: caveat_elimination
   domain: ComputationalChemistry
@@ -28,7 +28,7 @@ tasks:
     declaration name and type, add a satisfiability witness for any new premise structure, and
     keep `## ModelAssumptions` in sync. Acceptance:
     `lake build FormalChem.ComputationalChemistry.MolecularDynamics && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-25
+- id: TASK-37
   title: 'GaussianIntegrals: normalized primitives and the T = 0 Boys recurrence'
   category: caveat_elimination
   domain: ComputationalChemistry
@@ -51,7 +51,7 @@ tasks:
     agreement holds for every `m` where the one-sided expression is defined. Keep all existing
     public signatures and document the updated boundary behaviour. Acceptance:
     `lake build FormalChem.ComputationalChemistry.GaussianIntegrals && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-26
+- id: TASK-38
   title: 'ReactionQValueThreshold: exact relativistic two-body kinematics'
   category: caveat_elimination
   domain: NuclearAndRadiochemistry
@@ -75,7 +75,7 @@ tasks:
     and approximate thresholds differ. Preserve existing public theorem types and update
     `## ModelAssumptions` with the new relativistic scope. Acceptance:
     `lake build FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-27
+- id: TASK-39
   title: 'FissionProductYields: counterexample without symmetric suppression'
   category: regime_boundary
   domain: NuclearAndRadiochemistry
@@ -98,7 +98,7 @@ tasks:
     counterexample as a regime-boundary witness. Keep existing public declarations unchanged.
     Acceptance:
     `lake build FormalChem.NuclearAndRadiochemistry.FissionProductYields && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-28
+- id: TASK-40
   title: 'FloryRehnerSwelling: ionic Donnan contribution to swelling equilibrium'
   category: caveat_elimination
   domain: PolymerAndSoftMatter
@@ -124,7 +124,7 @@ tasks:
     existing registered signatures intact and update the `## ModelAssumptions` docstring for
     the ionic scope. Acceptance:
     `lake build FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling && lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-29
+- id: TASK-41
   title: 'ZimmDynamics: finite bead-spring hydrodynamic matrix without preaveraging'
   category: caveat_elimination
   domain: PolymerAndSoftMatter
@@ -149,7 +149,7 @@ tasks:
     correction. Keep existing public declarations and the physical scope docstring accurate.
     Acceptance:
     `lake build FormalChem.PolymerAndSoftMatter.ZimmDynamics && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-30
+- id: TASK-42
   title: 'AxialDispersion: derive open-open variance from the boundary-value problem'
   category: caveat_elimination
   domain: ChemicalEngineering
@@ -173,7 +173,7 @@ tasks:
     the closed-closed and open-open moments through their boundary conditions and document
     the domain of validity. Preserve existing theorem statements. Acceptance:
     `lake build FormalChem.ChemicalEngineering.AxialDispersion && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-31
+- id: TASK-43
   title: 'FilmTheory: finite interfacial resistance and reaction enhancement'
   category: caveat_elimination
   domain: ChemicalEngineering
@@ -196,7 +196,7 @@ tasks:
     kinetic rate laws, connect the interfacial jump to a bidirectional first-order rate law
     while keeping every existing registered theorem unchanged. Acceptance:
     `lake build FormalChem.ChemicalEngineering.FilmTheory && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-32
+- id: TASK-44
   title: 'Quantity adoption: dimensioned Beer-Lambert law and photometric inversion'
   category: quantity_adoption
   domain: AnalyticalChemistry
@@ -221,7 +221,7 @@ tasks:
     the existing patterns in `FormalChem/Foundations/DimensionalChains.lean` rather than
     duplicating dimension algebra. Preserve all scalar declarations. Acceptance:
     `lake build FormalChem.AnalyticalChemistry.BeerLambert && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-33
+- id: TASK-45
   title: 'Bridge SedimentationEquilibrium onto Chemlib unit systems and osmotic virial scales'
   category: cross_layer_bridge
   domain: PolymerAndSoftMatter
@@ -246,7 +246,7 @@ tasks:
     the continuum chemical potential already proved in the module. Keep existing theorem types
     unchanged and record the new units in `## ModelAssumptions`. Acceptance:
     `lake build FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-34
+- id: TASK-46
   title: 'Mathlib upstream: prepare Majorization.lean PR draft'
   category: mathlib_upstream
   domain: Foundations
@@ -269,7 +269,7 @@ tasks:
     summarize the exact theorem split and any remaining generalization gaps in the PR notes.
     Acceptance:
     `lake build FormalChem.Foundations.Majorization && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-35
+- id: TASK-47
   title: 'Mathlib upstream: generalize DimensionalAnalysis to arbitrary fields and draft the PR'
   category: mathlib_upstream
   domain: Foundations

@@ -3,14 +3,18 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import FormalChem.Dynamics.HopfBifurcation
-import FormalChem.Dynamics.CenterManifold
-import FormalChem.Dynamics.StableManifold
-import FormalChem.Dynamics.PoincareBendixson
-import FormalChem.QuantumChemistry.JahnTeller
-import FormalChem.Structure.StereoisomerCounting
-import FormalChem.Structure.TreeIsomorphism
-import FormalChem.Composition.PassiveNetworks
+module
+
+public import FormalChem.Dynamics.HopfBifurcation
+public import FormalChem.Dynamics.CenterManifold
+public import FormalChem.Dynamics.StableManifold
+public import FormalChem.Dynamics.PoincareBendixson
+public import FormalChem.QuantumChemistry.JahnTeller
+public import FormalChem.Structure.StereoisomerCounting
+public import FormalChem.Structure.TreeIsomorphism
+public import FormalChem.Composition.PassiveNetworks
+
+@[expose] public section
 
 namespace FormalChemTest.DynamicsAndStructure
 

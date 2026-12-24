@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 /-!
 # Small-signal gain, laser threshold and homogeneous gain saturation
@@ -41,6 +43,8 @@ Three blocks are developed.
 
 Reference: O. Svelto, *Principles of Lasers*, 5th ed. (Springer, 2010), Ch. 2.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.LaserGain
 

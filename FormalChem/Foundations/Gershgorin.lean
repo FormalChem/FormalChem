@@ -1,9 +1,11 @@
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.LocallyConstant.Algebra
-import Mathlib.Topology.UnitInterval
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.LocallyConstant.Algebra
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Gershgorin circle theorem and eigenvalue localization
@@ -15,6 +17,8 @@ to a constant on the unit interval, including at collisions of roots.
 
 Reference: Horn and Johnson, Matrix Analysis, second edition, Chapter 6.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.Gershgorin
 

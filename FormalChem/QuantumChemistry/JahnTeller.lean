@@ -1,8 +1,9 @@
-import Batteries.Tactic.OpenPrivate
-import FormalChem.QuantumChemistry.JahnTeller.Selection
-import FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
-import FormalChem.QuantumChemistry.JahnTeller.Triangle
-import FormalChem.QuantumChemistry.JahnTeller.Tetrahedral
+module
+
+public import FormalChem.QuantumChemistry.JahnTeller.Selection
+public import FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
+public import FormalChem.QuantumChemistry.JahnTeller.Triangle
+public import FormalChem.QuantumChemistry.JahnTeller.Tetrahedral
 
 /-!
 # Linear Jahn–Teller splitting
@@ -53,6 +54,8 @@ whereas conjugation on an isolated integer-angular-momentum orbital doublet
 is trivial under that rotation. Quadratic bend terms can survive this
 selection rule, as in the Renner–Teller effect.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -177,19 +180,16 @@ theorem real_displacement_ray (M : ModelAssumptions G W U d) (g : G) (t : ℝ) :
 
 end Molecular
 
-open private planarAction frame_covariance parameter_ne_zero frame_injective column_label
-  shapeEquiv planarTensor planar_tensor shape_apply shape_injective frame_apply
-  from FormalChem.QuantumChemistry.JahnTeller.Triangle
-
 namespace Triangle
 
-private def rootThree : ℂ := (Real.sqrt 3 : ℝ)
+/-- Positive square root of three embedded in the complex plane. -/
+def rootThree : ℂ := (Real.sqrt 3 : ℝ)
 private theorem root_sq : rootThree^2 = 3 := by
   unfold rootThree
   exact_mod_cast (Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3))
 
 /-- Planar orbital action for the triangular geometry. -/
-def orbitals := planar rootThree root_sq
+@[no_expose] def orbitals := planar rootThree root_sq
 /-- Doublet representation on the mode coordinates. -/
 abbrev modes := electronicRep orbitals
 
@@ -316,7 +316,7 @@ private theorem tensor_covariant (g : C3v) (q : Fin 2 → ℂ) :
   planar_tensor root_sq g q
 
 /-- Linear E ⊗ e matrix elements in the orthogonal doublet basis. -/
-def unitCoupling : IntertwiningMap modes (symmetricSquare orbitals) :=
+@[no_expose] def unitCoupling : IntertwiningMap modes (symmetricSquare orbitals) :=
   ⟨tensorMap, fun g => LinearMap.ext fun q => Subtype.ext (tensor_covariant g q)⟩
 
 private theorem shape_conj (x : Site → ℂ) :
@@ -353,7 +353,7 @@ theorem real_internal_iff (D : (shape (k := ℂ)).range) :
 /-- The chosen normal amplitude is (1,0). The electronic derivative on it is
 diag(F,-F). The positive physical matrix element F is independent of the
 character calculation that allows this channel. -/
-noncomputable def molecule (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
+@[no_expose] noncomputable def molecule (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
     ModelAssumptions C3v (Fin 2 → ℂ) (shape (k := ℂ)).range 2 where
   degenerate := by decide
   orbital := orbitals
@@ -437,10 +437,11 @@ def rotations : C₃ →* C3v where
   map_one' := rfl
   map_mul' _ _ := rfl
 
-private theorem sqrt_three : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
+theorem sqrt_three : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
 
 /-- Real planar action restricted to rotations. -/
-def realPlane := (FreeOrbit.realElectronic (planar (Real.sqrt 3) sqrt_three)).comp rotations
+@[no_expose] def realPlane :=
+  (FreeOrbit.realElectronic (planar (Real.sqrt 3) sqrt_three)).comp rotations
 
 /-- Complex planar action restricted to rotations. -/
 def complexPlane := Triangle.modes.comp rotations
@@ -617,9 +618,6 @@ theorem cyclic_internal_splitting (p : ℝ × ℝ) (hp : p ≠ 0) (E K : ℝ) (h
 end RealDoublet
 
 namespace Tetrahedral
-
-open private axes realPolar realAxial real_trace_add complex_cartesian_trace
-  from FormalChem.QuantumChemistry.JahnTeller.Tetrahedral
 
 /-- Polar representation of tetrahedral symmetry. -/
 abbrev t₂ := FreeOrbit.polar spatial

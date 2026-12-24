@@ -1,12 +1,14 @@
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.WettingCapillarity
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.WettingCapillarity
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Köhler activation of a spherical solution droplet
@@ -52,6 +54,8 @@ exactly as the square root and inverse square root of dry solute volume, respect
   hold.
 - **Prerequisite structure**: `ModelAssumptions` (22 local fields; `extends ThermalState`).
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.KohlerActivation
 

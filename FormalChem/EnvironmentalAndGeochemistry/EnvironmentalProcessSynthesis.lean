@@ -1,16 +1,18 @@
-import FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix
-import FormalChem.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels
-import FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning
-import FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction
-import FormalChem.EnvironmentalAndGeochemistry.KohlerActivation
-import FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum
-import FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps
-import FormalChem.ChemicalEngineering.DryingKinetics
-import FormalChem.ChemicalEngineering.ErgunPackedBed
-import FormalChem.ChemicalEngineering.FilmTheory
-import FormalChem.ChemicalEngineering.MembraneSeparation
-import FormalChem.ChemicalEngineering.PinchAnalysis
-import FormalChem.Electrochemistry.DonnanEquilibrium
+module
+
+public import FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix
+public import FormalChem.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels
+public import FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning
+public import FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction
+public import FormalChem.EnvironmentalAndGeochemistry.KohlerActivation
+public import FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum
+public import FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps
+public import FormalChem.ChemicalEngineering.DryingKinetics
+public import FormalChem.ChemicalEngineering.ErgunPackedBed
+public import FormalChem.ChemicalEngineering.FilmTheory
+public import FormalChem.ChemicalEngineering.MembraneSeparation
+public import FormalChem.ChemicalEngineering.PinchAnalysis
+public import FormalChem.Electrochemistry.DonnanEquilibrium
 
 /-!
 # Coupled environmental and process responses
@@ -24,6 +26,8 @@ scales with growth while the same resource limits both cultures. The dryer and b
 share a superficial velocity. Only usable geothermal heat is credited, assuming the
 required temperature grade is met. Ionic solubility factors are ideal Donnan ratios.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis
 

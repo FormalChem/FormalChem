@@ -1,16 +1,21 @@
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Probability.CentralLimitTheorem
-import Mathlib.Probability.Distributions.Binomial
-import Mathlib.Probability.Distributions.Exponential
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Distributions.Poisson.Basic
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Probability.CentralLimitTheorem
+public import Mathlib.Probability.Distributions.Binomial
+public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # The chemical master equation, finite histories and empirical endpoint laws
 -/
+
+@[expose] public section
 
 noncomputable section
 

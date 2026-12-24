@@ -1,11 +1,13 @@
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Pair distribution function, structure factor and the compressibility sum rule
@@ -28,6 +30,8 @@ clustering is an independent hypothesis in the decorrelation result.
 Reference: Hansen and McDonald, *Theory of Simple Liquids*, 4th ed. (2013), Ch. 4.
 -/
 
+@[expose] public section
+
 namespace FormalChem.StatisticalMechanics.StructureFactor
 
 open Chemlib.Foundations.Premises
@@ -46,7 +50,7 @@ def totalCorrelation {X : Type*} (g : X → ℝ) (x : X) : ℝ := g x - 1
 private def wave (k x : Space) : ℂ := Complex.exp (((-inner ℝ x k : ℝ) : ℂ) * Complex.I)
 
 /-- Fourier integral in the angular-wave-number convention. -/
-def correlationTransform (h : Space → ℝ) (k : Space) : ℂ := ∫ x, wave k x * h x
+@[no_expose] def correlationTransform (h : Space → ℝ) (k : Space) : ℂ := ∫ x, wave k x * h x
 
 /-- Static structure factor. -/
 def structureFactor (ρ : ℝ) (g : Space → ℝ) (k : Space) : ℂ :=
@@ -55,7 +59,9 @@ def structureFactor (ρ : ℝ) (g : Space → ℝ) (k : Space) : ℂ :=
 /-- Integral formula for the structure factor. -/
 theorem structureFactor_eq_integral (ρ : ℝ) (g : Space → ℝ) (k : Space) :
     structureFactor ρ g k = 1 + ρ * ∫ x, Complex.exp (((-inner ℝ x k : ℝ) : ℂ) * Complex.I) *
-      ((g x - 1 : ℝ) : ℂ) := rfl
+      ((g x - 1 : ℝ) : ℂ) := by
+  unfold structureFactor correlationTransform
+  rfl
 
 /-- Mathlib's Fourier character uses cycles per unit length. -/
 theorem structureFactor_fourier (ρ : ℝ) (g : Space → ℝ) (k : Space) :

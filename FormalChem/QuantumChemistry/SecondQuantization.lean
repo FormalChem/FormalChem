@@ -1,4 +1,7 @@
-import FormalChem.QuantumChemistry.SlaterCondonRules
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import FormalChem.QuantumChemistry.SlaterCondonRules
 
 /-!
 # Fermionic Fock space in occupation coordinates
@@ -7,6 +10,8 @@ An occupation is the increasing exterior product of its occupied spin orbitals.
 Insertion and deletion use the number of occupied orbitals strictly to the left.
 All coordinates are real, as in the Slater–Condon integral kernels.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.SecondQuantization
 

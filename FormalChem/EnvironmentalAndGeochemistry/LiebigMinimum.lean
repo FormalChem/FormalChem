@@ -1,6 +1,8 @@
-import Mathlib.Basic.NNReal.Basic
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Liebig's law of the minimum
@@ -9,6 +11,8 @@ Each resource imposes an independent upper bound on growth, determined by its ow
 supply. Realized growth is the supremum of jointly feasible growth rates.
 Positive fixed quotas determine the resource constraints by material balance.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum
 

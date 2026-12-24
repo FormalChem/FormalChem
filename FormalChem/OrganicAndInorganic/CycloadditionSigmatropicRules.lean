@@ -1,4 +1,6 @@
-import FormalChem.OrganicAndInorganic.AromaticityAndPericyclic
+module
+
+public import FormalChem.OrganicAndInorganic.AromaticityAndPericyclic
 
 /-!
 # Cycloaddition and sigmatropic selection rules
@@ -20,6 +22,8 @@ concerted path. Geometric accessibility and reaction rates lie outside the model
 
 Reference: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.CycloadditionSigmatropicRules
 

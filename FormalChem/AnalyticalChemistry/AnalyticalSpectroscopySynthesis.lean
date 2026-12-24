@@ -1,15 +1,17 @@
-import FormalChem.AnalyticalChemistry.ConductometricTitration
-import FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity
-import FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry
-import FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration
-import FormalChem.AnalyticalChemistry.PrincipalComponentCalibration
-import FormalChem.AnalyticalChemistry.RedoxIndicatorTransition
-import FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering
-import FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard
-import FormalChem.AnalyticalChemistry.VanDeemterDerivation
-import FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism
-import FormalChem.SpectroscopyAndPhotochemistry.LaserGain
-import FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect
+module
+
+public import FormalChem.AnalyticalChemistry.ConductometricTitration
+public import FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity
+public import FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry
+public import FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration
+public import FormalChem.AnalyticalChemistry.PrincipalComponentCalibration
+public import FormalChem.AnalyticalChemistry.RedoxIndicatorTransition
+public import FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering
+public import FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard
+public import FormalChem.AnalyticalChemistry.VanDeemterDerivation
+public import FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism
+public import FormalChem.SpectroscopyAndPhotochemistry.LaserGain
+public import FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect
 
 /-!
 # Spectral readout and independent analytical calibrations
@@ -23,6 +25,8 @@ Optical channels see identical linear amplification. The line profile is centred
 smoothing. The final loss uses separately calibrated weights to express mass variance,
 column dispersion and spectral residual in common units.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.AnalyticalSpectroscopySynthesis
 

@@ -1,13 +1,17 @@
-import Chemlib.QuantumChemistry.PerturbationSeries
-import Chemlib.QuantumChemistry.DegeneratePerturbation
-import FormalChem.Structure.CharacterTables
-import FormalChem.OrganicAndInorganic.JahnTellerTheorem
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Matrix.Spectrum
+module
+
+public import Chemlib.QuantumChemistry.PerturbationSeries
+public import Chemlib.QuantumChemistry.DegeneratePerturbation
+public import FormalChem.Structure.CharacterTables
+public import FormalChem.OrganicAndInorganic.JahnTellerTheorem
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Electronic selection rules and linear splitting
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -62,7 +66,7 @@ theorem tensor_character_split {V : Type} [AddCommGroup V] [Module ℂ V] [Finit
   simp only [Pi.mul_apply, symmetricCharacter, alternatingCharacter]
   ring
 
-private theorem matrix_coords (A : OrbitalMatrix d) (i j : Fin d) :
+theorem matrix_coords (A : OrbitalMatrix d) (i j : Fin d) :
     (Matrix.stdBasis ℂ (Fin d) (Fin d)).repr A (i,j) = A i j := by
   let b := Matrix.stdBasis ℂ (Fin d) (Fin d)
   have h := congrArg (fun M : OrbitalMatrix d => M i j) (b.sum_repr A)

@@ -1,7 +1,9 @@
-import Chemlib.StatisticalMechanics.Equipartition
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Maxwell velocities and dilute hard-sphere kinetics
@@ -19,6 +21,8 @@ The collision model applies to a dilute classical monatomic gas
 (`density * diameter^3 ≪ 1`) with independent incoming Maxwell velocities and
 elastic binary hard-sphere scattering. The identities impose no dilution cutoff.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.KineticTheory
 

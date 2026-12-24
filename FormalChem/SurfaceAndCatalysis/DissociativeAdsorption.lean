@@ -1,10 +1,12 @@
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermInterface
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Dissociative Langmuir adsorption
@@ -19,6 +21,8 @@ Comparing against molecular Langmuir adsorption at equal activity `x = K*p`, dis
 exceeds molecular coverage for `0 < x < 1`, is smaller for `1 < x`, and agrees at `x = 0, 1`.
 At `x = 1/4` the two coverages are `1/3` and `1/5`, respectively.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.DissociativeAdsorption
 

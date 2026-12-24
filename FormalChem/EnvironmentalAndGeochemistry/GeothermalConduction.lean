@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Steady geothermal heat conduction
@@ -11,6 +13,8 @@ balance includes neither advection nor time dependence.
 
 Reference: Turcotte and Schubert, Geodynamics, 3rd ed. (2014), Ch. 4.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction
 

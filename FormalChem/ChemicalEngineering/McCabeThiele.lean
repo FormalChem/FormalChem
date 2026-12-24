@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Convex.Slope
-import Chemlib.ChemicalEngineering.BubbleDewPoint
-import FormalChem.ChemicalEngineering.Separations
+module
+
+public import Mathlib.Analysis.Convex.Slope
+public import Chemlib.ChemicalEngineering.BubbleDewPoint
+public import FormalChem.ChemicalEngineering.Separations
 
 /-! # McCabe–Thiele graphical stage construction for binary distillation
 
@@ -22,6 +24,8 @@ independent of reflux. Strict improvement starts at the second contact while the
 columns are still operating. At total reflux, Fenske's logarithmic value is a real stage
 requirement; the whole-stage count rounds it up.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.McCabeThiele
 
@@ -266,7 +270,7 @@ private theorem span_feed : (c.feed - c.bottoms) * c.spanRatio = c.distillate - 
 /-- Rectifying operating line. -/
 def rect (t x : ℝ) := x + t * (c.distillate - x)
 /-- Stripping operating line. -/
-def strip (t x : ℝ) := x + t * ((x - c.bottoms) * c.spanRatio)
+@[no_expose] def strip (t x : ℝ) := x + t * ((x - c.bottoms) * c.spanRatio)
 /-- Lower envelope of the rectifying and stripping lines. -/
 def operating (t x : ℝ) := min (c.rect t x) (c.strip t x)
 

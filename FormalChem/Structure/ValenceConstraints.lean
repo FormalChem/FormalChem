@@ -1,6 +1,8 @@
-import Chemlib.Structure.DegreeSequences
-import Chemlib.Structure.MolecularGraph
-import Chemlib.Structure.ChemicalGraph
+module
+
+public import Chemlib.Structure.DegreeSequences
+public import Chemlib.Structure.MolecularGraph
+public import Chemlib.Structure.ChemicalGraph
 
 /-! # Coordination number, degree bounds and molecular formula constraints
 
@@ -15,6 +17,8 @@ The carbon specialization uses valence four. For the organic formula the labels
 C, N, O and X have valences 4, 3, 2 and 1. Each additional bond order consumes
 one valence at each endpoint. The cycle and DBE formulas assume connectivity.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.ValenceConstraints
 

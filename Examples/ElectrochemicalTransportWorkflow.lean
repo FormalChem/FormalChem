@@ -3,9 +3,13 @@ Copyright (c) 2026 FormalChem Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FormalChem Contributors
 -/
-import FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge
-import FormalChem.ChemicalEngineering.FilmTheory
-import FormalChem.Electrochemistry.DonnanEquilibrium
+module
+
+public import FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge
+public import FormalChem.ChemicalEngineering.FilmTheory
+public import FormalChem.Electrochemistry.DonnanEquilibrium
+
+@[expose] public section
 
 namespace Examples.ElectrochemicalTransportWorkflow
 

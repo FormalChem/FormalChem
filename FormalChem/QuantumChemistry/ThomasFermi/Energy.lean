@@ -1,11 +1,15 @@
-import FormalChem.QuantumChemistry.CoordinateScaling
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+module
+
+public import FormalChem.QuantumChemistry.CoordinateScaling
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 
 /-!
 # Thomas–Fermi energy, atomic scaling and Gaussian trial densities
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.ThomasFermi
 

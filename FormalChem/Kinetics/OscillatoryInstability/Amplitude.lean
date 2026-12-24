@@ -1,9 +1,12 @@
-import Batteries.Tactic.OpenPrivate
-import FormalChem.Kinetics.OscillatoryInstability.ReturnMap
+module
+
+public import FormalChem.Kinetics.OscillatoryInstability.ReturnMap
 
 /-!
 # Periodic orbits near onset and their transverse multiplier
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -15,9 +18,6 @@ open scoped NNReal
 open PoincareBendixson LaSalle BendixsonDulac
 
 variable {A B : ℝ}
-
-open private bounded_extension complete_model cycle_of_section stays_above
-  from FormalChem.Kinetics.OscillatoryInstability.ReturnMap
 
 /-- Scaled rotation coordinates for B = 1 + A² + e². -/
 def scaled (A e : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
@@ -69,7 +69,7 @@ private def fourth (A x y : ℝ) :=
   (-x*y/A) + ((m+2+4*h/A)/A)*x^3*y + c*x^2*y^2 - m/A*x*y^3 + c/2*y^4
 
 /-- Squared radius with cubic and quartic corrections. -/
-def correctedRadiusSq (A e : ℝ) (z : ℝ × ℝ) :=
+@[no_expose] def correctedRadiusSq (A e : ℝ) (z : ℝ × ℝ) :=
   radiusSq z + e*third A z.1 z.2 + e^2*fourth A z.1 z.2
 
 private def thirdX (A x y : ℝ) := -4/A*x^2-4*(1/A-A)/A*x*y
@@ -88,7 +88,7 @@ private def fourthY (A x y : ℝ) :=
   (-x/A) + ((m+2+4*h/A)/A)*x^3 + 2*c*x^2*y - 3*m/A*x*y^2 + 2*c*y^3
 
 /-- Scaled rate of change of the corrected squared radius. -/
-def normalizedRate (A e : ℝ) (z : ℝ × ℝ) :=
+@[no_expose] def normalizedRate (A e : ℝ) (z : ℝ × ℝ) :=
   let x := z.1
   let y := z.2
   let q := quadraticTerm A x y

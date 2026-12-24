@@ -1,5 +1,7 @@
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Chemlib.Foundations.LinearTransportInterface
+module
+
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Chemlib.Foundations.LinearTransportInterface
 
 /-!
 # Two-film theory and overall mass-transfer coefficients
@@ -28,6 +30,8 @@ Reference: R. E. Treybal, *Mass-Transfer Operations*, 3rd ed., McGraw-Hill (1980
 - **Regime-independent results**: The two unit-drop slopes are related algebraically by
   `overallLiquid_eq_mul_overallGas`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.FilmTheory
 

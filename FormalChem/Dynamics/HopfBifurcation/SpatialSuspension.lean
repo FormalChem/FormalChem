@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.HopfBifurcation.ReturnMap
+module
+
+public import FormalChem.Dynamics.HopfBifurcation.ReturnMap
 
 /-!
 # A smooth spatial suspension with a frozen parameter
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -25,7 +29,7 @@ private def radialGain (p : ℝ × Plane) : ℝ :=
 private def radialForcing (p : ℝ × Plane) : ℝ × Plane := (0,radialGain p • p.2)
 
 /-- A smooth supercritical velocity with compactly supported radial perturbation. -/
-def spatialReduced (a μ : ℝ) (z : Plane) : Plane :=
+@[no_expose] def spatialReduced (a μ : ℝ) (z : Plane) : Plane :=
   rotation frequency z + a • (radialForcing (μ,z)).2
 
 private theorem gain_smooth : ContDiff ℝ ∞ radialGain := by

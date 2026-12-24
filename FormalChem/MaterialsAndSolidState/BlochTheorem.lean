@@ -1,6 +1,8 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import FormalChem.MaterialsAndSolidState.BandTheory
-import Mathlib.Analysis.Fourier.ZMod
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import FormalChem.MaterialsAndSolidState.BandTheory
+public import Mathlib.Analysis.Fourier.ZMod
 
 /-!
 # Bloch reduction on a finite Bravais lattice
@@ -24,6 +26,8 @@ can differ for oblique lattices. Both reductions preserve the spectrum.
 The one-dimensional specialization includes a repeated intracell operator
 and real nearest-neighbor hopping. Its scalar dispersion uses one orbital.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -271,7 +275,7 @@ private theorem reconstruct (f : State n E) :
 
 /-- The Fourier coefficients are cell averages, so the inverse transform is a
 sum of unscaled Bloch waves. The intracell vector space may be infinite-dimensional. -/
-def fourier : State n E ≃ₗ[ℂ] State n E where
+@[no_expose] def fourier : State n E ≃ₗ[ℂ] State n E where
   toFun f q := coefficient q f
   invFun g := ∑ q, blochLift q (g q)
   map_add' _ _ := funext fun _ => map_add _ _ _
@@ -283,11 +287,15 @@ def fourier : State n E ≃ₗ[ℂ] State n E where
 
 /-- Fourier coefficient as a normalized character sum. -/
 theorem fourier_apply (f : State n E) (q : Torus n) :
-    fourier f q = (Fintype.card (Torus n) : ℂ)⁻¹ • ∑ x, phase q (-x) • f x := rfl
+    fourier f q = (Fintype.card (Torus n) : ℂ)⁻¹ • ∑ x, phase q (-x) • f x := by
+  unfold fourier
+  rfl
 
 /-- Reconstruct a state from the lifts of its Fourier coefficients. -/
 theorem synthesis (g : State n E) :
-    fourier.symm g = ∑ q, blochLift q (g q) := rfl
+    fourier.symm g = ∑ q, blochLift q (g q) := by
+  unfold fourier
+  rfl
 
 /-- The joint translation eigenspaces form an internal direct sum. -/
 theorem blochSpace_directSum : DirectSum.IsInternal (blochSpace (n := n) (E := E)) := by

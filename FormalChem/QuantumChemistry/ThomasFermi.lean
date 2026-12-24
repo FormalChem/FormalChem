@@ -1,5 +1,7 @@
-import FormalChem.QuantumChemistry.ThomasFermi.Energy
-import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+module
+
+public import FormalChem.QuantumChemistry.ThomasFermi.Energy
+public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 
 /-!
 # Atomic Thomas–Fermi theory
@@ -12,6 +14,8 @@ Coulomb energy. Exchange, correlation, molecular binding and shell structure are
 outside its scope. Densities differing on a Lebesgue null set represent the same
 state. Variational statements concern finite integrals and positive electron number.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.ThomasFermi
 

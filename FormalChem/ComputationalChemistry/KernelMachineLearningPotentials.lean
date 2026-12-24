@@ -1,10 +1,14 @@
-import Chemlib.ComputationalChemistry.Equivariance
-import Mathlib.Analysis.InnerProductSpace.Reproducing
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
-import Mathlib.Probability.ConditionalExpectation
-import Mathlib.Probability.UniformOn
-import Mathlib.Probability.CondVar
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+public import Chemlib.ComputationalChemistry.Equivariance
+public import Mathlib.Analysis.InnerProductSpace.Reproducing
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+public import Mathlib.Probability.ConditionalExpectation
+public import Mathlib.Probability.UniformOn
+public import Mathlib.Probability.CondVar
 
 /-! # Real kernel regression and atom-centred potentials
 
@@ -24,6 +28,8 @@ prediction error; joint Gaussianity identifies it with the conditional variance.
    establish Gaussian conditional laws.
 5. `expansion_evaluation` evaluates a finite kernel expansion by the reproducing property alone.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -62,7 +68,7 @@ def ridgeLoss (x : I → X) (y : I → ℝ) (r : ℝ) (f : H) : ℝ :=
 /-- Evaluation of a kernel expansion. -/
 theorem expansion_evaluation (x : I → X) (a : I → ℝ) (z : X) :
     (expansion x a : H) z = ∑ i, a i * (RKHS.kernel H z (x i)) 1 := by
-  change RKHS.eval H z (∑ i, a i • sectionAt H (x i)) = _
+  rw [← RKHS.eval_apply, expansion, map_sum]
   simp [sectionAt]
 
 variable [DecidableEq I]

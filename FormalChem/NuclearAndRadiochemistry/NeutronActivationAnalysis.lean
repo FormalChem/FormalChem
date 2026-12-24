@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Neutron activation analysis
@@ -11,6 +13,8 @@ irradiation. One product undergoes first-order decay. Cooling starts with
 the product inventory at shutdown and has no further production. Both
 phase clocks start at zero; only right derivatives are required there.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis
 

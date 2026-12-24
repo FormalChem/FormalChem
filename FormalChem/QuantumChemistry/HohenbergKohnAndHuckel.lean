@@ -1,5 +1,7 @@
-import FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.HohenbergKohn
-import Mathlib.RingTheory.RootsOfUnity.Complex
+module
+
+public import FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.HohenbergKohn
+public import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Discrete Hohenberg–Kohn theory and Hückel orbitals
@@ -34,6 +36,8 @@ candidate energy sum `hueckel_trace` does not establish degeneracy multiplicity
 or full spectral completeness. For the open chain, `openChain_eigen` verifies the
 matrix-vector action on each sine mode without constructing a full eigenbasis.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

@@ -1,12 +1,14 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EntropyProduction
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EntropyProduction
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Onsager reciprocity from microscopic reversibility
@@ -41,6 +43,8 @@ I and II (1931), Casimir, *On Onsager's Principle of Microscopic Reversibility*
   without assuming regression. In the abstract setting nonnegative production
   remains a separate hypothesis.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.OnsagerReciprocity
 
@@ -241,7 +245,7 @@ private def kernel (s t : ℝ) : Square 2 :=
   diagonal (fun i => Real.exp (-rate i * (t - s)))
 
 /-- Equilibrium evolution of the example. -/
-def equilibrium : Equilibrium 2 where
+@[no_expose] def equilibrium : Equilibrium 2 where
   T := kernel
   R := 1
   involution := one_mul _
@@ -278,7 +282,7 @@ def equilibrium : Equilibrium 2 where
 private def weight : Fin 2 → ℝ := ![1, -1]
 
 /-- Observable channels of the example. -/
-def channels : Channels equilibrium 2 where
+@[no_expose] def channels : Channels equilibrium 2 where
   obs := fun i => ![1, weight i]
   sign := fun _ => 1
   parity := fun _ => Or.inl rfl
@@ -671,7 +675,7 @@ private def jumpRate (B : ℝ) := ((1 + B) / 2) ^ 2
 
 /-- A uniform three-state ring. The clockwise and counterclockwise rates
 are exchanged by field reversal. At unit field only clockwise jumps remain. -/
-def threeState : Model (Fin 3) 2 where
+@[no_expose] def threeState : Model (Fin 3) 2 where
   π := fun _ => 1 / 3
   positive := by intro _x; norm_num
   normalized := by norm_num [Fin.sum_univ_three]

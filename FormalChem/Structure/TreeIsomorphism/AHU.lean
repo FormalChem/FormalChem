@@ -1,7 +1,11 @@
-import FormalChem.Structure.TreeIsomorphism.RootedTrees
-import FormalChem.Structure.TreeIsomorphism.Radix
+module
+
+public import FormalChem.Structure.TreeIsomorphism.RootedTrees
+public import FormalChem.Structure.TreeIsomorphism.Radix
 
 /-! # Level ranks, canonical words and work bounds for the AHU algorithm -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.TreeIsomorphism
 
@@ -424,7 +428,7 @@ termination_by weight xs
 decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons] at this; omega
 
 /-- Rank each occurrence in a common forest of rooted subtrees. -/
-def levelRanks (ts : List (RTree k)) :=
+@[no_expose] def levelRanks (ts : List (RTree k)) :=
   (number (ts.map (fun t => (t,0)))).map fun h => (h.rank,h.item.1)
 
 /-- Specification of ranks within a level. -/
@@ -445,7 +449,7 @@ theorem levelRanks_spec (ts : List (RTree k)) :
     exact hc.order a ha b hb
 
 /-- The two trees are numbered together, so a rank has a common meaning at a given depth. -/
-def rootIDs (s t : RTree k) : ℕ × ℕ :=
+@[no_expose] def rootIDs (s t : RTree k) : ℕ × ℕ :=
   let hs := number [(s,0),(t,1)]
   let idFor (i : ℕ) := ((hs.find? fun h => h.item.2 == i).map Hit.rank).getD 0
   (idFor 0,idFor 1)
@@ -477,7 +481,7 @@ theorem rootIDs_eq_iff (s t : RTree k) :
     (b.mpr h.ge)⟩
 
 /-- Emit the sorted bracket word by following the child order from the integer passes. -/
-def canonicalWord (t : RTree k) : List ℕ :=
+@[no_expose] def canonicalWord (t : RTree k) : List ℕ :=
   match number [(t,0)] with
   | [] => []
   | h::_ => h.emit []
@@ -521,7 +525,7 @@ termination_by weight xs
 decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons] at this; omega
 
 /-- Rank entries of the child lists. -/
-def childRankEntries (t : RTree k) : ℕ := childEntries [(t,0)]
+@[no_expose] def childRankEntries (t : RTree k) : ℕ := childEntries [(t,0)]
 
 /-- There is one child rank entry per nonroot vertex. -/
 theorem childRankEntries_eq (t : RTree k) : childRankEntries t = size t - 1 := by
@@ -703,7 +707,7 @@ decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons
 /-- Produce the canonical word and count the work on the same run. The final
 traversal charges one step per written token and a further step per token for
 traversal and reading the output. -/
-def canonicalWordWithSteps (t : RTree k) : List ℕ × ℕ :=
+@[no_expose] def canonicalWordWithSteps (t : RTree k) : List ℕ × ℕ :=
   let (roots,n) := counted [(t,0)]
   let w := match roots with | [] => [] | h::_ => h.emit []
   (w,n+2*w.length)

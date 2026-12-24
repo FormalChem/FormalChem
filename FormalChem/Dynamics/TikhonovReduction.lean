@@ -1,7 +1,10 @@
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Quantitative Tikhonov reduction on a finite time interval
@@ -20,6 +23,8 @@ in that tube for sufficiently small positive ε.
 Reference: A. N. Tikhonov, *Systems of differential equations containing small
 parameters in the derivatives*, Mat. Sbornik 31 (1952), 575–586.
 -/
+
+@[expose] public section
 
 noncomputable section
 

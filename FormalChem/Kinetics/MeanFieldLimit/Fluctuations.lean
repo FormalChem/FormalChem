@@ -1,9 +1,15 @@
-import FormalChem.Kinetics.StochasticSimulation
-import Chemlib.Kinetics.MassAction
+module
+
+public import Mathlib.MeasureTheory.MeasurableSpace.NCard
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import FormalChem.Kinetics.StochasticSimulation
+public import Chemlib.Kinetics.MassAction
 
 /-!
 # Density scaling, fluctuations and the laws of reaction counts
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import FormalChem.Dynamics.PoincareBendixson.FlowBox
+module
+
+public import FormalChem.Dynamics.PoincareBendixson.FlowBox
 
 /-!
 # Poincaré–Bendixson for planar flows
@@ -39,6 +41,8 @@ solutions can have finite backward lifetime.
 
 Reference: Perko, *Differential Equations and Dynamical Systems*, Chapter 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.PoincareBendixson
 
@@ -313,7 +317,7 @@ private def disc (s t : ℝ) := drift s t ^ 2 + 4*s
 
 /-- Positive dilation of a rotated initial vector. Rationalizing the quadratic
 root gives a single formula including the origin and the unit circle. -/
-def spiralScale (s t : ℝ) := 2 / (Real.sqrt (disc s t) + drift s t)
+@[no_expose] def spiralScale (s t : ℝ) := 2 / (Real.sqrt (disc s t) + drift s t)
 
 private theorem disc_pos {s : ℝ} (hs : 0 ≤ s) (t : ℝ) : 0 < disc s t := by
   rcases hs.eq_or_lt with rfl | h
@@ -421,7 +425,7 @@ private theorem path_add (a b : ℝ) (z : Plane) :
   ext <;> simp [rotate, Real.cos_add, Real.sin_add, spiralPath, k,l,s] <;> ring
 
 /-- The complete Cartesian spiral flow, including its fixed origin. -/
-def spiralFlow : Flow ℝ Plane where
+@[no_expose] def spiralFlow : Flow ℝ Plane where
   toFun := spiralPath
   cont' := path_smooth.continuous
   map_add' := path_add

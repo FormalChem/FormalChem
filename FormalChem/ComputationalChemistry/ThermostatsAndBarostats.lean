@@ -1,11 +1,13 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.InnerProductSpace.MeanErgodic
-import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.InnerProductSpace.MeanErgodic
+public import Mathlib.Dynamics.Ergodic.Function
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Thermostats, barostats and canonical sampling
@@ -25,6 +27,8 @@ position gives the area V, and in polar momentum coordinates the area element is
 proportional to dK for K = |p|²/2. Constant factors cancel in normalized averages.
 External pressure is positive. The instantaneous kinetic pressure is K/V.
 -/
+
+@[expose] public section
 
 noncomputable section
 

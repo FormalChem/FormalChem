@@ -1,4 +1,6 @@
-import FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate
+module
+
+public import FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate
 
 /-!
 # Dry deposition velocity and pollutant removal
@@ -26,6 +28,8 @@ and the deposition reference concentration equals the bulk concentration.
 4. Storage at an interface can make incoming and outgoing fluxes differ.
 5. `layerResistance_pos` uses ordered endpoints and continuous positive diffusivity alone.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity
 

@@ -1,9 +1,13 @@
-import FormalChem.Kinetics.OscillatoryInstability.NormalForm
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+
+public import FormalChem.Kinetics.OscillatoryInstability.NormalForm
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
 # Trapping polygons and the two-crossing return map
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -110,7 +114,7 @@ theorem inward_velocity (P : Polygon A B) {z : ℝ × ℝ} (hz : z ∈ trappingP
     nlinarith [mul_pos hx (sub_pos.mpr h)]
   · linarith [P.cap_in]
 
-private theorem stays_above {f : ℝ → ℝ} {v l t : ℝ} (h : HasDerivWithinAt f v (Ioi t) t)
+theorem stays_above {f : ℝ → ℝ} {v l t : ℝ} (h : HasDerivWithinAt f v (Ioi t) t)
     (hs : l ≤ f t) (hb : l = f t → 0 < v) : ∀ᶠ s in 𝓝[>] t, l ≤ f s := by
   rcases hs.lt_or_eq with hl | he
   · exact (h.continuousWithinAt.tendsto.eventually (Ioi_mem_nhds hl)).mono fun _ hh => le_of_lt hh
@@ -155,7 +159,7 @@ theorem polygon_invariant (P : Polygon A B) {z : ℝ → ℝ × ℝ} {T : ℝ}
 
 /-- A bounded Lipschitz extension agrees with the polynomial kinetics on the
 entire trapping polygon. -/
-private theorem bounded_extension {S : Set (ℝ × ℝ)} (compact : IsCompact S) (A B : ℝ) :
+theorem bounded_extension {S : Set (ℝ × ℝ)} (compact : IsCompact S) (A B : ℝ) :
     ∃ (F : (ℝ × ℝ) → ℝ × ℝ) (K L : ℝ≥0), EqOn F (velocity A B) S ∧
       LipschitzWith K F ∧ ∀ x, ‖F x‖ ≤ L := by
   obtain ⟨R,hR,hs⟩ := compact.isBounded.subset_closedBall_lt 0 (0 : ℝ × ℝ)
@@ -172,7 +176,7 @@ private theorem bounded_extension {S : Set (ℝ × ℝ)} (compact : IsCompact S)
     fun z => (hL z).trans (Real.le_coe_toNNReal L)⟩
 
 /-- Glue finite Picard solutions on increasing time and initial-state boxes. -/
-private theorem complete_model {F : (ℝ × ℝ) → ℝ × ℝ} {K L : ℝ≥0} (lip : LipschitzWith K F)
+theorem complete_model {F : (ℝ × ℝ) → ℝ × ℝ} {K L : ℝ≥0} (lip : LipschitzWith K F)
     (bounded : ∀ x, ‖F x‖ ≤ L) : Nonempty (LaSalle.ModelAssumptions F) := by
   let box (n : ℝ≥0) := Metric.closedBall (0 : ℝ × ℝ) n ×ˢ Icc (-(n:ℝ)) n
   have segment (n : ℝ≥0) : ∃ γ : (ℝ × ℝ) × ℝ → ℝ × ℝ, ContinuousOn γ (box n) ∧
@@ -447,7 +451,7 @@ private theorem opposite_section {F : (ℝ × ℝ) → ℝ × ℝ} (hA : 0 < A) 
   have cont := continuous_downTime cf cg d ne hT gone
   exact ⟨hT,hy,ya,neg,m.flow.cont'.continuousAt.comp (cont.prodMk continuousAt_id)⟩
 
-private theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
     (P : Polygon A B) {K : Set (ℝ × ℝ)} (sub : K ⊆ trappingPolygon P)
     (agree : EqOn F (velocity A B) (trappingPolygon P))
     (inv : ∀ {T : ℝ} {z : ℝ → ℝ × ℝ}, z 0 ∈ K →
@@ -464,7 +468,7 @@ private theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : L
 
 /-- An ascending section interval in a compact regular invariant set gives
 a periodic orbit by the intermediate value theorem for its return map. -/
-private theorem cycle_of_section (hA : 0 < A) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+theorem cycle_of_section (hA : 0 < A) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
     (cF : Continuous F) {K : Set (ℝ × ℝ)} (hK : IsCompact K) (inv : IsForwardInvariant m.flow K)
     (reg : ∀ x ∈ K, F x ≠ 0) (eq : EqOn F (velocity A B) K)
     {l h : ℝ} (lh : l ≤ h)

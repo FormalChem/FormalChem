@@ -1,9 +1,11 @@
-import Chemlib.Structure.DegreeSequences
-import Mathlib.Combinatorics.SimpleGraph.Star
-import Mathlib.Combinatorics.SimpleGraph.Sum
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.Structure.DegreeSequences
+public import Mathlib.Combinatorics.SimpleGraph.Star
+public import Mathlib.Combinatorics.SimpleGraph.Sum
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Randić connectivity index
 
@@ -14,6 +16,8 @@ For trees, each leaf accounts for a definite part of this deficit.
 Reference: M. Randić, “On Characterization of Molecular Branching”, JACS 97 (1975),
 6609–6615.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.ConnectivityIndex
 
@@ -603,7 +607,7 @@ private def isopentaneEdges : Finset (Sym2 (Fin 5)) :=
 
 /-- Carbon skeleton of 2-methylbutane. Vertex 0 is the tertiary carbon
 and vertex 3 is the secondary carbon. -/
-def isopentane : SimpleGraph (Fin 5) := fromEdgeSet (↑isopentaneEdges)
+@[no_expose] def isopentane : SimpleGraph (Fin 5) := fromEdgeSet (↑isopentaneEdges)
 
 open scoped Classical in
 private theorem isopentane_degree (v : Fin 5) :

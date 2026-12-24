@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import FormalChem.MaterialsAndSolidState.LeverRule
+module
+
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import FormalChem.MaterialsAndSolidState.LeverRule
 
 /-!
 # Scheil solidification and solute segregation
@@ -15,6 +17,8 @@ solidification. The endpoint limits describe extrapolation of the primary-solid 
 Reference: Porter, Easterling and Sherif, *Phase Transformations in Metals and Alloys*,
 3rd ed. (2009), Ch. 4.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.ScheilSolidification
 

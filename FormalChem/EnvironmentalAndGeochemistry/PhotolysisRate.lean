@@ -1,5 +1,7 @@
-import FormalChem.SpectroscopyAndPhotochemistry.Photophysics
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import FormalChem.SpectroscopyAndPhotochemistry.Photophysics
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Photolysis and the Chapman production layer
@@ -18,6 +20,8 @@ the slant optical depth. The Beer–Lambert transfer ODE and the
 incident flux at infinite altitude uniquely determine the actinic flux.
 The resulting Chapman production profile peaks at unit slant optical depth.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate
 

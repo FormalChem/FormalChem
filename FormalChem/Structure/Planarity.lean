@@ -1,17 +1,15 @@
-import Chemlib.Structure.MolecularGraph
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FinCases
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-
+module
+public import Chemlib.Structure.MolecularGraph
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 /-!
 # Rotation systems and straight-line molecular drawings
-
 At each vertex a rotation cyclically orders the outgoing darts. Following an edge and
 taking the next dart in that order traces a face. For a connected graph the sphere
 condition is Euler characteristic two, including the exterior face.
-
 The geometric realization below applies to graphs with a noninterleaving vertex order.
 It uses chords of a parabola and characterizes exactly which orders work. The
 obstructions concern the entire graph represented by a subdivision. Restricting
@@ -19,6 +17,8 @@ arbitrary sphere rotations to subgraphs, the converse Kuratowski implication, an
 the equivalence of topological, straight-line and rotation-system planarity are
 outside this module.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.Planarity
 
@@ -513,7 +513,7 @@ private def turnAt (R : Rotation H) (d : G.Dart) := (S.turn_first_exists R d).ch
 private theorem first_turn (R : Rotation H) (d : G.Dart) :
     S.first (S.turnAt R d) = R.turn (S.first d) := (S.turn_first_exists R d).choose_spec
 /-- Restrict the rotation at each old vertex to the first darts of its incident paths. -/
-def suppress [Finite V] (R : Rotation H) : Rotation G where
+@[no_expose] def suppress [Finite V] (R : Rotation H) : Rotation G where
   turn := Equiv.ofBijective (S.turnAt R) (by
     classical
     let := Fintype.ofFinite V
@@ -559,6 +559,7 @@ private theorem last_next [Finite V] (R : Rotation H) (d : G.Dart) :
   change R.turn (S.arc ⟨d,Fin.last _⟩).symm = S.first (S.turnAt R d.symm)
   rw [S.reverse_end, S.first_turn]
 /-- Subdividing a path into any positive number of segments preserves facial orbits. -/
+@[no_expose]
 def faceEquiv [Finite V] (R : Rotation H) : Orbit (S.suppress R).next ≃ Orbit R.next where
   toFun := Quot.lift (fun d => face R (S.first d)) (by
     rintro d _ rfl
@@ -705,7 +706,7 @@ private def halfArcEquiv (G : SimpleGraph V) : (Σ _ : G.Dart, Fin 2) ≃ (midpo
       · cases hd; exact False.elim (e.fst_ne_snd ht), halfArc_surj⟩
 /-- A subdivision witness with positive subdivision count on every edge, constructed
 for any simple graph, including both forbidden graphs. -/
-def Subdivision.midpoint (G : SimpleGraph V) : Subdivision G (midpointGraph G) where
+@[no_expose] def Subdivision.midpoint (G : SimpleGraph V) : Subdivision G (midpointGraph G) where
   inner := fun _ => 1
   vertex := Equiv.sumCongr (Equiv.refl V) {
     toFun := Sigma.fst

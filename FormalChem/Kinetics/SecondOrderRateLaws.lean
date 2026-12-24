@@ -1,5 +1,7 @@
-import Chemlib.Kinetics.FirstOrderRateLaws
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Second-order rate laws and inverse-concentration linearity
@@ -12,6 +14,8 @@ the initial concentrations coincide.
 
 Reference: K. J. Laidler, *Chemical Kinetics*, 3rd ed. (1987), Ch. 1–2.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.SecondOrderRateLaws
 
@@ -172,7 +176,6 @@ theorem halving_intervals (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
   rw [show -k * (m * (Real.log 2 / k)) = -(m : ℝ) * Real.log 2 by field_simp [hk.ne'] ]
   rw [neg_mul, Real.exp_neg, Real.exp_nat_mul]
   rw [Real.exp_log (by norm_num : (0 : ℝ) < 2)]
-  rfl
 
 /-- The two reactants in a unit-stoichiometry reaction share the loss rate. -/
 def IsPairSolution (k : ℝ) (A B : ℝ → ℝ) : Prop :=

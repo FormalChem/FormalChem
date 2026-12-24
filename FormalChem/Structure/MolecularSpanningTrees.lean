@@ -1,6 +1,8 @@
-import Chemlib.Foundations.MatrixTree
-import Chemlib.Structure.MolecularGraph
-import Mathlib.Combinatorics.SimpleGraph.LapMatrix
+module
+
+public import Chemlib.Foundations.MatrixTree
+public import Chemlib.Structure.MolecularGraph
+public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 
 /-! # Kirchhoff enumeration of molecular skeletons
 
@@ -10,6 +12,8 @@ incidence Laplacian is the degree matrix minus the adjacency matrix.
 
 Reference: N. Biggs, *Algebraic Graph Theory*, 2nd ed., Ch. 6 (1993).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.MolecularSpanningTrees
 

@@ -1,10 +1,14 @@
-import Chemlib.Structure.PolyaEnumeration
-import Mathlib.GroupTheory.Perm.Cycle.Factors
-import Mathlib.GroupTheory.SpecificGroups.Alternating
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Chemlib.Structure.PolyaEnumeration
+public import Mathlib.GroupTheory.Perm.Cycle.Factors
+public import Mathlib.GroupTheory.SpecificGroups.Alternating
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Data.Matrix.Basic
 
 /-! # Signed axis permutations and colourings with fixed multiplicities -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.StereoisomerCounting
 
@@ -24,8 +28,10 @@ def octFull : Subgroup (Perm (Fin 6)) where
 instance (p : Perm (Fin 6)) : Decidable (p ∈ octFull) :=
   inferInstanceAs (Decidable (∀ x, p (opposite x) = opposite (p x)))
 
-private def axis (x : Fin 6) : Fin 3 := ⟨x.val % 3, Nat.mod_lt _ (by decide)⟩
-private def positive (a : Fin 3) : Fin 6 := a.castLE (by decide)
+/-- Axis containing a given site. -/
+def axis (x : Fin 6) : Fin 3 := ⟨x.val % 3, Nat.mod_lt _ (by decide)⟩
+/-- Positive endpoint of a coordinate axis. -/
+def positive (a : Fin 3) : Fin 6 := a.castLE (by decide)
 
 private theorem axis_cases (x : Fin 6) :
     positive (axis x) = x ∨ opposite (positive (axis x)) = x := by
@@ -56,7 +62,7 @@ def axisAction : octFull →* Perm (Fin 3) where
       rw [axis_map, p.val.apply_symm_apply]
       exact (by revert a; decide) }
   map_one' := Perm.ext (by decide)
-  map_mul' p q := Perm.ext fun a => (axis_map p (q.val (positive a))).symm
+  map_mul' p q := by exact Perm.ext fun a => (axis_map p (q.val (positive a))).symm
 
 /-- Determinant of a signed permutation. The sign on six endpoints records
 the parity of sign flips (an exchange of coordinate axes exchanges two pairs). -/
@@ -95,7 +101,7 @@ private theorem factor_square (u : ℤˣ) : inversionFactor u * inversionFactor 
 
 /-- The full octahedral group splits as rotations times the two central
 operations (identity and inversion), parametrized by the integer units. -/
-def octahedralProduct : octRot × ℤˣ ≃* octFull where
+@[no_expose] def octahedralProduct : octRot × ℤˣ ≃* octFull where
   toFun a := a.1.val * inversionFactor a.2
   invFun p := (⟨p * inversionFactor (orientation p), by
     change orientation (_ * _) = 1
@@ -145,7 +151,7 @@ abbrev Colourings (S : Type*) [Fintype S] {C : Type*} (d : C →₀ ℕ) :=
   {f : S → C // content f = d}
 
 instance {d : C →₀ ℕ} : MulAction G (Colourings S d) where
-  smul g f := ⟨g • f.val, (content_invariant g f.val).trans f.property⟩
+  smul g f := ⟨g • f.val, by exact (content_invariant g f.val).trans f.property⟩
   one_smul f := Subtype.ext (one_smul _ f.val)
   mul_smul g h f := Subtype.ext (mul_smul g h f.val)
 

@@ -1,9 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.SurfaceAndCatalysis.IsothermInterface
-import Chemlib.SurfaceAndCatalysis.IsothermClass
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # BET adsorption on an unrestricted stack of layers
@@ -46,6 +48,8 @@ ordinates at x = 1/4, 1/2 and 3/4.
    domain. The line alone cannot establish multilayer equilibrium, as the continuation
    to negative coverage above saturation illustrates.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.BETIsotherm
 

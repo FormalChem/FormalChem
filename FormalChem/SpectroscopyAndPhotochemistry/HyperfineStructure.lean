@@ -1,5 +1,7 @@
-import FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect
-import Chemlib.QuantumChemistry.WignerEckart
+module
+
+public import FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect
+public import Chemlib.QuantumChemistry.WignerEckart
 
 /-!
 # Hyperfine structure of a single nucleus
@@ -18,6 +20,8 @@ with the identity action on the nuclear factor.
 
 Reference: C. H. Townes and A. L. Schawlow, *Microwave Spectroscopy* (1955), Ch. 8.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure
 
@@ -47,7 +51,7 @@ private def ladder (j i : ℕ) : ℕ ↪ ℕ where
 private theorem ladder_apply (j i k : ℕ) : ladder j i k = Nat.dist j i + 2*k := rfl
 
 /-- All doubled total spins, enumerated from |2J−2I| in steps of two. -/
-def allowedTwoF (j i : ℕ) : Finset ℕ := (range (min j i + 1)).map (ladder j i)
+@[no_expose] def allowedTwoF (j i : ℕ) : Finset ℕ := (range (min j i + 1)).map (ladder j i)
 
 /-- Membership in the ladder of doubled total spins. -/
 theorem mem_allowedTwoF (j i f : ℕ) :
@@ -610,12 +614,15 @@ private theorem adjoint_actions (s : Channel u i) :
 def coupledDipole (T : SphericalTensor j 2 u) (r : Channel j i) (s : Channel u i) :
     SphericalTensor (spin j i r) 2 (spin u i s) where
   component q := coupledComponent r s (T.component q)
-  projection q := coupled_commutator r s _ _ _ _ _ (column_actions r).1
-    (adjoint_actions s).1 _ _ _ (T.projection q)
-  raising q := coupled_commutator r s _ _ _ _ _ (column_actions r).2.1
-    (adjoint_actions s).2.1 _ _ _ (T.raising q)
-  lowering q := coupled_commutator r s _ _ _ _ _ (column_actions r).2.2
-    (adjoint_actions s).2.2 _ _ _ (T.lowering q)
+  projection q := by
+    exact coupled_commutator r s _ _ _ _ _ (column_actions r).1
+      (adjoint_actions s).1 _ _ _ (T.projection q)
+  raising q := by
+    exact coupled_commutator r s _ _ _ _ _ (column_actions r).2.1
+      (adjoint_actions s).2.1 _ _ _ (T.raising q)
+  lowering q := by
+    exact coupled_commutator r s _ _ _ _ _ (column_actions r).2.2
+      (adjoint_actions s).2.2 _ _ _ (T.lowering q)
 
 /-- A nonzero coupled E1 element obeys both the electronic and total-spin triangle
 rules, both zero-to-zero exclusions, and the magnetic projection rule. -/

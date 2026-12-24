@@ -1,4 +1,6 @@
-import FormalChem.OrganicAndInorganic.CoordinationChemistry
+module
+
+public import FormalChem.OrganicAndInorganic.CoordinationChemistry
 
 /-!
 # Irving-Williams stability in an octahedral exchange model
@@ -30,6 +32,8 @@ universal positive lower bound built into the ordering.
 5. `lfse_double_hump` compares successive shell weights for indices below ten without exchange
    data.
 -/
+
+@[expose] public section
 
 noncomputable section
 

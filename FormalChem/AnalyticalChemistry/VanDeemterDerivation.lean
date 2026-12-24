@@ -1,11 +1,15 @@
-import Chemlib.AnalyticalChemistry.Chromatography
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Chemlib.AnalyticalChemistry.Chromatography
+public import Mathlib.Data.Fintype.BigOperators
 
 /-! # Plate height from a two-stage dispersion model
 
 A solute samples a path and then a conditional displacement. Its spread within
 each path comes from diffusion and film relaxation over the path residence time.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.VanDeemterDerivation
 

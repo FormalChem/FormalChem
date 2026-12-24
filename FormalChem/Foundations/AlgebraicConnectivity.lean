@@ -1,6 +1,8 @@
-import Chemlib.Foundations.MatrixTree
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import Chemlib.Foundations.MatrixTree
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Algebra.Order.Star.Real
 
 /-! # Algebraic connectivity
 
@@ -12,6 +14,8 @@ References: M. Fiedler, *Algebraic connectivity of graphs* (1973), and
 *A property of eigenvectors of nonnegative symmetric matrices and its application
 to graph theory* (1975).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.AlgebraicConnectivity
 
@@ -121,7 +125,7 @@ private abbrev lastIdx (V : Type*) [Fintype V] [Nontrivial V] : Fin (Fintype.car
   ⟨Fintype.card V - 1, by have := Fintype.one_lt_card (α := V); omega⟩
 
 /-- Second smallest eigenvalue, counting multiplicities. -/
-def lambdaTwo := spectrumAt G (second V)
+@[no_expose] def lambdaTwo := spectrumAt G (second V)
 
 private theorem above_second {i : Fin (Fintype.card V)} (hi : i ≠ lastIdx V) :
     lambdaTwo G ≤ spectrumAt G i := by

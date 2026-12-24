@@ -1,12 +1,14 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EquationOfStateInterface
-import Chemlib.Thermodynamics.EquationOfStateQuantity
-import FormalChem.Thermodynamics.VirialExpansion
-import FormalChem.Thermodynamics.ColligativeProperties
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import FormalChem.Thermodynamics.VirialExpansion
+public import FormalChem.Thermodynamics.ColligativeProperties
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Osmotic virial expansion
@@ -21,6 +23,8 @@ side. We use a local C² extension of the grand pressure to construct an actual
 inverse branch and to give the pressure an ordinary derivative at the origin.
 McMillan and Mayer, J. Chem. Phys. 13 (1945), 276–305.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.OsmoticVirial
 
@@ -94,7 +98,7 @@ private lemma density_derivative : HasStrictDerivAt (density s.grand) 1 0 := by
   simpa [(grand_derivative s).deriv] using hd
 
 /-- Activity as a function of density on the branch through the vacuum. -/
-def activity : ℝ → ℝ := (density_derivative s).localInverse _ _ _ one_ne_zero
+@[no_expose] def activity : ℝ → ℝ := (density_derivative s).localInverse _ _ _ one_ne_zero
 
 /-- Local inverse of the density map. -/
 theorem activity_local_inverse :

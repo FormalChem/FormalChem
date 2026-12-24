@@ -1,6 +1,8 @@
-import Chemlib.Foundations.Premises
-import FormalChem.SurfaceAndCatalysis.BellEvansPolanyi
-import Chemlib.SurfaceAndCatalysis.CatalyticCycle
+module
+
+public import Chemlib.Foundations.Premises
+public import FormalChem.SurfaceAndCatalysis.BellEvansPolanyi
+public import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 
 /-!
 # Sabatier optimum for a two-step catalytic cycle
@@ -36,6 +38,8 @@ Reference: P. Sabatier, *La Catalyse en Chimie Organique* (1913), Ch. I.
 5. The private theorem `series_geometric_bound` bounds the series rate by half the geometric
    mean for any two positive rates, with equality precisely when the rates coincide.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.SabatierOptimum
 

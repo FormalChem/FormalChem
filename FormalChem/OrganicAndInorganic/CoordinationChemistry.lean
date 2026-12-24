@@ -1,11 +1,13 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Crystal-field energies and electron counting
@@ -46,6 +48,8 @@ high-spin electron pairs in the triplet. Counting pairs in both configurations g
 low-spin energy advantage precisely when the splitting exceeds the pairing cost for d⁴
 through d⁷.
 -/
+
+@[expose] public section
 
 noncomputable section
 

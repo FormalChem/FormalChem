@@ -1,4 +1,6 @@
-import FormalChem.Dynamics.HopfBifurcation.NormalForm
+module
+
+public import FormalChem.Dynamics.HopfBifurcation.NormalForm
 
 /-!
 # Smooth planar families, complete cutoff flows and radial examples
@@ -16,6 +18,8 @@ import FormalChem.Dynamics.HopfBifurcation.NormalForm
 5. `FlowAssumptions` supplies a complete flow fixing the origin and depending smoothly on
    the parameter, time and initial state. A compact cutoff provides such a flow locally.
 -/
+
+@[expose] public section
 
 noncomputable section
 

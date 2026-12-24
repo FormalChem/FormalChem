@@ -1,6 +1,9 @@
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Transient diffusion from a finite source
@@ -14,6 +17,8 @@ an infinite homogeneous medium. J. Crank, *The Mathematics of Diffusion*,
 The released mass per unit area and the constant diffusivity are strictly
 positive. Space is the real line and the solution is evaluated at positive times.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion
 

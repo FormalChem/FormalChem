@@ -1,5 +1,5 @@
 """Forward semantic-audit engine for the compacted v0.20.0 ledger."""
-import hashlib, json, os, re, subprocess, tomllib
+import hashlib, io, json, os, re, subprocess, tomllib
 from functools import lru_cache
 from pathlib import Path
 import yaml
@@ -227,10 +227,18 @@ def graph_at(root, upstream, root_rev):
     upstream_pin = upstream_rev(blob(root, root_rev, MANIFEST))
     graph = {}
     for repo, rev, folder in ((root, root_rev, "FormalChem"), (upstream, upstream_pin, "Chemlib")):
-        raw = git(repo, "ls-tree", "-r", "-z", "--name-only", rev, folder)
-        for path in raw.decode().split("\0"):
-            if path.endswith(".lean"):
-                graph[path] = set(internal_imports(blob(repo, rev, path).decode()))
+        sources = {path: oid for path, oid in tree_blobs(repo, rev).items()
+                   if path.startswith(folder + "/") and path.endswith(".lean")}
+        # Read one snapshot in a single Git process. Blob sizes delimit arbitrary source text.
+        request = "".join(oid + "\n" for oid in sources.values()).encode()
+        batch = io.BytesIO(subprocess.check_output(
+            ["git", "-C", str(repo), "cat-file", "--batch"], input=request))
+        for path, oid in sources.items():
+            header = batch.readline().decode().split()
+            require(len(header) == 3 and header[:2] == [oid, "blob"], f"missing audit blob: {path}")
+            source = batch.read(int(header[2]))
+            require(batch.read(1) == b"\n", f"incomplete audit blob: {path}")
+            graph[path] = set(internal_imports(source.decode()))
     return graph
 
 
@@ -567,14 +575,22 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
     row_index = dict(carried_index)
     upstream_catalog = inventory(blob(upstream, current, "formalization.yaml"))
     promoted, promoted_by_commit = {}, {}
+    pending_promotions = set()
     for key, items in post.items():
         previous = carried.get(key)
         version = int(previous["record_id"].rsplit("-v", 1)[1]) if previous else 0
         previous_id = previous["record_id"] if previous else None
         previous_commit = previous["audited_commit"] if previous else None
         is_promoted = items[-1]["row"].get("audit_kind") == "promoted_entry"
-        if not is_promoted and not (pre_audit and key in base_active - active):
-            require(key in active, f"audit record for unknown entry: {key}")
+        if not is_promoted and key not in active:
+            # A promotion may involve an entry first audited after compaction.
+            module = items[-1]["row"].get("module", "")
+            target = "Chemlib/" + module.removeprefix("FormalChem/")
+            require(pre_audit and module.startswith("FormalChem/") and not (root / module).exists()
+                    and any(e["path"] == target and e["status"] == "proved"
+                            for e in upstream_catalog.values()),
+                    f"audit record for unknown entry: {key}")
+            pending_promotions.add(key)
         for idx, item in enumerate(items):
             row = item["row"]
             kind = row.get("audit_kind")
@@ -648,17 +664,17 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
                 previous, previous_id, previous_commit = row, row["record_id"], rev
                 rows[key] = previous
                 row_index[key] = item["index"]
-    missing_base = base_active - (active | set(promoted))
+    missing_base = (base_active - (active | set(promoted))) | pending_promotions
     if not pre_audit:
         require(not missing_base, "active entry removed since compaction baseline")
         require(set(rows) <= active, f"audit record for unknown entry: {sorted(set(rows) - active)}")
-    else:
-        for key in missing_base:
-            rows.pop(key, None)
-            row_index.pop(key, None)
     watches = migration_watches(root, upstream, migrations)
     deps = validate_deps_migrations(root, upstream, head, watches, rows, row_index,
                                     migrations, promoted_by_commit=promoted_by_commit)
+    # Historical migrations still need the last local record of a pending promotion.
+    if pre_audit:
+        for key in missing_base:
+            rows.pop(key, None)
     post_count = sum(len(items) for items in post.values())
     pending = set(active - rows.keys()) | set(missing_base)
     for key, row in rows.items():

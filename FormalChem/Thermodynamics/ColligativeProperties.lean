@@ -1,6 +1,8 @@
-import Chemlib.Thermodynamics.ActivityCoefficients
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import Chemlib.Thermodynamics.ActivityCoefficients
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Colligative properties from equality of solvent chemical potential
@@ -15,6 +17,8 @@ fraction in [0, 1). For vaporization this model has
 a finite positive boiling point only while the predicted reciprocal temperature
 is positive. All three dilute laws are derivatives of the exact equilibria.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.ColligativeProperties
 
@@ -145,10 +149,10 @@ theorem vanTHoff_tendsto (hR : 0 < R) (hT : 0 < T) (hV : 0 < V) :
 private def transitionPoint (R T₀ H x : ℝ) : ℝ := (T₀⁻¹ + R / H * Real.log (1 - x))⁻¹
 
 /-- Boiling temperature of the solution. -/
-def boilingPoint (R T₀ Hv x : ℝ) : ℝ := transitionPoint R T₀ Hv x
+@[no_expose] def boilingPoint (R T₀ Hv x : ℝ) : ℝ := transitionPoint R T₀ Hv x
 
 /-- Freezing temperature of the solution. -/
-def freezingPoint (R T₀ Hf x : ℝ) : ℝ := transitionPoint R T₀ (-Hf) x
+@[no_expose] def freezingPoint (R T₀ Hf x : ℝ) : ℝ := transitionPoint R T₀ (-Hf) x
 
 private lemma phaseEquilibrium {muLiquid muPhase R T T₀ H x : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hH : H ≠ 0)

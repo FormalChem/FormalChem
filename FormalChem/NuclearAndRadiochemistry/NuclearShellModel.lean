@@ -1,11 +1,13 @@
-import Chemlib.QuantumChemistry.AngularMomentum
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.Sort
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.QuantumChemistry.AngularMomentum
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Sort
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Spherical nuclear shells for one nucleon species
@@ -37,6 +39,8 @@ pairing, collective excitations and rearrangement of the potential are excluded.
 4. Changing the spin-orbit coupling can reorder subshells. Deformation can split multiplets.
 5. `oscillator_degeneracy` counts states without energy calibration or a gap threshold.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.NuclearShellModel
 
@@ -165,11 +169,31 @@ def spectrum : List ℤ := orderedLevels.flatMap fun p => List.replicate p.2 p.1
 /-- Zero-based slot. All spectral statements restrict the index to the basis. -/
 def slot (i : ℕ) : ℤ := spectrum[i]?.getD 0
 
-private theorem spectrum_size : spectrum.length = 168 := by decide +kernel
+-- Use the public recursion equations of insertionSort to evaluate the finite spectrum.
+private def insertLevel (a : ℤ × ℕ) : List (ℤ × ℕ) → List (ℤ × ℕ)
+  | [] => [a]
+  | b :: bs => if a.1 ≤ b.1 then a :: b :: bs else b :: insertLevel a bs
+
+private theorem sortLevels (xs : List (ℤ × ℕ)) :
+    xs.insertionSort (fun a b => a.1 ≤ b.1) = xs.foldr insertLevel [] := by
+  have eq (a : ℤ × ℕ) (ys : List (ℤ × ℕ)) :
+      ys.orderedInsert (fun x y => x.1 ≤ y.1) a = insertLevel a ys := by
+    induction ys with
+    | nil => rw [List.orderedInsert_nil, insertLevel]
+    | cons b bs ih => rw [List.orderedInsert_cons, insertLevel, ih]
+  induction xs with
+  | nil => rw [List.insertionSort_nil, List.foldr_nil]
+  | cons a ys ih => rw [List.insertionSort_cons, List.foldr_cons, ih, eq]
+
+private theorem spectrum_size : spectrum.length = 168 := by
+  rw [spectrum, orderedLevels, sortLevels]
+  decide +kernel
 
 /-- Slot energies are nondecreasing within the spectrum. -/
 theorem ordered_spectrum : MonotoneOn slot (Set.Iio spectrum.length) := by
-  have h : spectrum.IsChain (· ≤ ·) := by decide +kernel
+  have h : spectrum.IsChain (· ≤ ·) := by
+    rw [spectrum, orderedLevels, sortLevels]
+    decide +kernel
   intro i hi j hj hij
   change i < spectrum.length at hi
   change j < spectrum.length at hj
@@ -185,6 +209,8 @@ def closuresAt (d : ℤ) : List ℕ :=
 
 /-- Both extremal integer resolutions select exactly the same occupations. -/
 theorem magic_numbers_exact : closuresAt 25 = magicNumbers ∧ closuresAt 28 = magicNumbers := by
+  unfold closuresAt slot spectrum orderedLevels
+  rw [sortLevels]
   decide +kernel
 
 private theorem mem_closures {i : ℕ} (hi : i < 126) (d : ℤ) :
@@ -263,8 +289,12 @@ theorem model_exists : ∃ m : ModelAssumptions,
   have removal (n : ℕ) : separation (physicalSlot 1 (-600)) n = -(physicalSlot 1 (-600) n) := by
     rw [separation, groundEnergy, groundEnergy, sum_range_succ]
     ring
-  have h₁ : slot 125 = 446 := by decide +kernel
-  have h₂ : slot 126 = 474 := by decide +kernel
+  have h₁ : slot 125 = 446 := by
+    rw [slot, spectrum, orderedLevels, sortLevels]
+    decide +kernel
+  have h₂ : slot 126 = 474 := by
+    rw [slot, spectrum, orderedLevels, sortLevels]
+    decide +kernel
   change separation (physicalSlot 1 (-600)) 125 = 154 ∧ separation (physicalSlot 1 (-600)) 126 = 126
   norm_num [removal, physicalSlot, h₁, h₂]
 

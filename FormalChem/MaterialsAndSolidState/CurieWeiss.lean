@@ -1,8 +1,10 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Curie and Curie-Weiss response of localized moments
@@ -24,6 +26,8 @@ give existence below the transition.
 The spin is nonzero, the thermal and magnetic scales are positive, and the
 molecular field favors alignment. There are no spatial correlations.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.CurieWeiss
 

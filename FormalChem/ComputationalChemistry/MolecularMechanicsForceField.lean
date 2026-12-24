@@ -1,12 +1,14 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Chemlib.ComputationalChemistry.Equivariance
-import Mathlib.Analysis.Calculus.DerivativeTest
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Chemlib.Structure.MolecularGraph
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Chemlib.ComputationalChemistry.Equivariance
+public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Chemlib.Structure.MolecularGraph
 
 /-!
 # Fixed-topology molecular mechanics
@@ -25,6 +27,8 @@ specify a minimisation algorithm.
 Reference: A. R. Leach, Molecular Modelling: Principles and Applications,
 second edition (2001), chapter 2.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ComputationalChemistry.MolecularMechanicsForceField
 

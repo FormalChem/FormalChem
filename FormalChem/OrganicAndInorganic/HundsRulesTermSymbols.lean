@@ -1,12 +1,14 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Fin.Rev
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Nat.Dist
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fin.Rev
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Russell–Saunders terms of equivalent p and d electrons
@@ -28,6 +30,8 @@ quenching. The character identities depend only on Pauli counting.
 Reference: F. A. Cotton, *Chemical Applications of Group Theory*, 3rd ed.
 (1990), §9.2, “Electronic Structures of Free Atoms and Ions.”
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.HundsRulesTermSymbols
 
@@ -103,7 +107,7 @@ private def lowTerms : ℕ → ℕ → List Term
   | _, _ => []
 
 /-- Term list for a physical p or d configuration (n ≤ capacity l). -/
-def shellTerms (l n : ℕ) : List Term := lowTerms l (min n (capacity l - n))
+@[no_expose] def shellTerms (l n : ℕ) : List Term := lowTerms l (min n (capacity l - n))
 
 private theorem low_decomposition (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ 2 * l + 1) :
     weights l n = character (lowTerms l n) := by

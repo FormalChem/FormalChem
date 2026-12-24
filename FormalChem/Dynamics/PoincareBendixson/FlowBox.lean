@@ -1,9 +1,12 @@
-import Chemlib.Dynamics.BendixsonDulac
-import Chemlib.Dynamics.LaSalle
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.Complex.Circle
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Chemlib.Dynamics.BendixsonDulac
+public import Chemlib.Dynamics.LaSalle
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Transversal sections and periodic limit sets
@@ -12,6 +15,8 @@ An oriented separation hypothesis orders successive crossings. The local flow bo
 then identifies the periodic orbit in a compact regular limit set. The harmonic
 oscillator and the polynomial Hopf field illustrate confinement to an annulus.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.PoincareBendixson
 

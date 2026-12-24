@@ -1,8 +1,10 @@
-import Chemlib.Foundations.Stoichiometry
-import Chemlib.Foundations.Units
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Chemlib.Meta.Attributes
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Foundations.Stoichiometry
+public import Chemlib.Foundations.Units
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Chemlib.Meta.Attributes
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Faraday's laws of electrolysis
@@ -67,6 +69,8 @@ Reference: M. Faraday, Experimental Researches in Electricity, Seventh Series
   in `current_balance` converts it to current. Integrating the current sum gives conservation
   across a finite family of such runs.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.FaradayLaws
 

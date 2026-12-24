@@ -1,11 +1,14 @@
-import Chemlib.Foundations.JensenConvexity
-import Chemlib.Foundations.Farkas
-import Mathlib.Analysis.Calculus.Deriv.AffineMap
-import Mathlib.Analysis.Convex.Continuous
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Data.EReal.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Chemlib.Foundations.JensenConvexity
+public import Chemlib.Foundations.Farkas
+public import Mathlib.Analysis.Calculus.Deriv.AffineMap
+public import Mathlib.Analysis.Convex.Continuous
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Data.EReal.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Affine constraints and Lagrangian duality
@@ -28,6 +31,8 @@ constraint slacks, including when the primal infimum is not attained.
 4. With a nonconvex objective a stationary feasible point can fail to minimize the objective.
 5. `feasible_convex` follows from the constraint rows alone, independently of the objective.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.KKTDuality
 

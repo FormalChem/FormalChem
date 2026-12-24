@@ -1,4 +1,6 @@
-import FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange
+module
+
+public import FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange
 
 /-!
 # Uniform electron gas and Dirac exchange
@@ -16,6 +18,8 @@ identity relates the per-particle exchange energy to the local exchange potentia
 the classical self-energy of a uniformly charged unit sphere gives a different
 coefficient.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.UniformElectronGas
 
