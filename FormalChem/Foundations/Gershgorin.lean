@@ -4,7 +4,6 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.LocallyConstant.Algebra
 import Mathlib.Topology.UnitInterval
-import Mathlib.Tactic
 
 /-!
 # Gershgorin circle theorem and eigenvalue localization

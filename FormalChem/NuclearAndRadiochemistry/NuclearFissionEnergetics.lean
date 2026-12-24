@@ -1,5 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 
 /-!
 # Symmetric liquid-drop fission

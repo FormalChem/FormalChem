@@ -1,5 +1,4 @@
 import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Tactic
 
 /-!
 # Dimensional analysis and the Buckingham pi theorem

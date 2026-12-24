@@ -7,7 +7,6 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.LinearAlgebra.BilinearForm.Hom
 import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.Tactic
 
 /-!
 # Geometry optimization on a potential-energy surface

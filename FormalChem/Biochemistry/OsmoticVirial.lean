@@ -2,7 +2,6 @@ import Chemlib.Foundations.Premises
 import Chemlib.Foundations.Units
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic
 
 /-!
 # Osmotic virial expansion for a dilute protein solution

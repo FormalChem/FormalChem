@@ -1,5 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic
 
 /-!
 # Beta decay and electron capture

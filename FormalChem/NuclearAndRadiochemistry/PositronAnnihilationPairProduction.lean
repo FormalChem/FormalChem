@@ -1,6 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Lp.ProdLp
-import Mathlib.Tactic
 
 /-!
 # Positron annihilation and pair production

@@ -2,7 +2,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic
+import Mathlib.Basic.Real.Basic
 
 /-!
 # Population analysis and charge partitioning

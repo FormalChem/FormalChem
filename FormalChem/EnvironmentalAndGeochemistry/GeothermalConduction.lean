@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic
 
 /-!
 # Steady geothermal heat conduction

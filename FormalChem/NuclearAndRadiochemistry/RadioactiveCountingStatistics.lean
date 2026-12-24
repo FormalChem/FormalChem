@@ -3,7 +3,6 @@ import Mathlib.Probability.Moments.Variance
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic
 
 /-!
 # Radioactive counting statistics
