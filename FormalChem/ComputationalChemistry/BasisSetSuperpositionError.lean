@@ -12,6 +12,18 @@ A ghost center supplies orbital labels only. All energies use nonzero states.
 Interaction energies use the signed convention (dimer minus fragments) at one
 geometry. A reference for splitting the observed shift chooses intermediate
 fragment bases. The exact comparison uses ground energies in the ambient model.
+
+## ModelAssumptions
+
+1. Each `Calculation` has a Hermitian Hamiltonian and nested state sets. A `Dimer` pairs two
+   fragment calculations and bases with a complex calculation. `ModelAssumptions` requires
+   trials in both native fragment bases and the combined basis for the complex.
+2. Adding partner functions enlarges the fragment trial space at fixed Hamiltonian.
+3. Trial states have dimensionless norm one. The comparison imposes no small relative error
+   cutoff.
+4. Changing the Hamiltonian with the basis can invalidate the variational energy ordering.
+5. `basisEnergy_antitone` needs only a single calculation, basis inclusion and a nonempty
+   smaller trial set. It requires no dimer assumptions.
 -/
 
 noncomputable section

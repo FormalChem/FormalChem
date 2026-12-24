@@ -16,6 +16,16 @@ A local prochiral centre admits an improper parent symmetry and one tag suffices
 to distinguish all four ligands. Chirality of the whole tagged scaffold alone
 is a weaker condition. Face coordinates list a viewing point and the three
 face ligands in priority order, with axes chosen so positive volume denotes Re.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` requires mirror superposability of the parent under the chosen operation
+   group and injective labels after marking the selected site.
+2. Site permutations encode allowed motions and a distinct marker records a single substitution.
+3. This is a discrete symmetry criterion with no dimensionless tolerance for near symmetry.
+4. Unresolved labels after substitution can retain an improper symmetry and prevent chirality.
+5. `marked_match_iff` reduces marked matching to parent matching and site transfer for any
+   labels.
 -/
 
 namespace FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces

@@ -17,6 +17,18 @@ Rayleigh–Schrödinger coefficients refer to an analytic eigenvalue at zero.
 
 References: C. Møller and M. S. Plesset, Phys. Rev. **46**, 618–622 (1934);
 A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, ch. 6.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` extends the Brillouin reference data with orbital energies, a diagonal
+   Fock representation, one- and two-slot contributions to the reference row and the double
+   substitution integral rule.
+2. A stationary single determinant defines the finite canonical orbital partition.
+3. The expansion is local in a dimensionless coupling near zero. Analyticity there gives no
+   guarantee of convergence at unit coupling.
+4. Near degeneracy can amplify corrections and a vanishing excitation gap can invalidate
+   division by the energy difference.
+5. `determinant_normalized` uses only the occupation basis and determinant indexing.
 -/
 
 namespace FormalChem.QuantumChemistry.MollerPlesset

@@ -16,6 +16,19 @@ on the ionic baseline, so a positive Mn residual cannot follow from this
 model. The Cu residual contains an additional distortion term. A strict Zn
 drop needs a quantitative margin over the ionic increment; its size has no
 universal positive lower bound built into the ordering.
+
+## ModelAssumptions
+
+1. `Parameters` supplies radii, charge factor, water and ligand splittings and distortion.
+   `ModelAssumptions` requires positive contracting radii, positive attraction and water
+   splitting, a stronger ligand field, positive distortion and margins for the Ni to Cu rise and
+   Cu to Zn fall.
+2. Octahedral exchange adds an inverse-radius term, a common field gain weighted by occupancy
+   and extra stabilization at d9.
+3. The series covers d5 through d10 at fixed temperature in dimensionless log K units.
+4. A large final ionic increment can cancel the loss of field and distortion stabilization.
+5. `lfse_double_hump` compares successive shell weights for indices below ten without exchange
+   data.
 -/
 
 noncomputable section

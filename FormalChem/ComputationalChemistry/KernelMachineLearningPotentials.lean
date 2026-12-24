@@ -11,6 +11,18 @@ import Mathlib.Probability.CondVar
 The ridge loss uses a sum of squared errors. For prediction, observations and
 target are centred by their known means. Second moments determine the linear
 prediction error; joint Gaussianity identifies it with the conditional variance.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` specifies centered square-integrable observations and target, a positive
+   semidefinite kernel matrix, positive noise variance, training covariance K + rI and target
+   cross-covariance k.
+2. The diagonal noise term assigns equal extra variance to each training observation.
+3. With kernel and noise in the same variance units, eigenvalue-to-noise ratios range from zero
+   upwards. The linear predictor needs no large signal limit.
+4. Correlated measurement errors can change the covariance. Second moments alone cannot
+   establish Gaussian conditional laws.
+5. `expansion_evaluation` evaluates a finite kernel expansion by the reproducing property alone.
 -/
 
 noncomputable section

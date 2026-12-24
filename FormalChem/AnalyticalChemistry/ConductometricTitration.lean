@@ -19,6 +19,18 @@ straight-line approximation neglects dissociation of residual neutral acid,
 salt hydrolysis and water autoionization. It describes the extrapolated
 segments rather than the rounded equilibrium curve. After equivalence the
 additional cation and hydroxide both increase the corrected conductivity.
+
+## ModelAssumptions
+
+1. Shared by all runs, `ModelAssumptions` requires positive acid moles, initial volume and base
+   concentration. `MolarConductivities` lists hydrogen, anion, cation and hydroxide
+   contributions.
+2. One base equivalent consumes one acid equivalent. Ionic conductivities add at fixed mobility.
+3. The ratio of added base to initial acid moles runs from zero through unity at equivalence.
+   The two lines apply on opposite sides of unity.
+4. Changing ion mobilities or appreciable weak-acid dissociation can bend the fitted segments.
+5. `dilution_correction` cancels a positive total volume for arbitrary ionic amounts and
+   coefficients.
 -/
 
 namespace FormalChem.AnalyticalChemistry.ConductometricTitration

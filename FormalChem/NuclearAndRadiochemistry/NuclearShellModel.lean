@@ -25,6 +25,17 @@ small spacings are at most 24 units and the major gaps are at least 28 units.
 Binding energies are differences of independent-particle ground-state sums.
 Excitations are particle–hole promotions in this fixed field. Deformation,
 pairing, collective excitations and rearrangement of the potential are excluded.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` fixes a positive energy scale, arbitrary origin and a resolution bracketed
+   by two multiples of the scale.
+2. Independent nucleons fill a fixed spherical field with prescribed orbital and spin-orbit
+   shifts.
+3. For oscillator shells zero through six, 24 < resolution/scale ≤ 28 separates the two spacing
+   classes through occupation 126.
+4. Changing the spin-orbit coupling can reorder subshells. Deformation can split multiplets.
+5. `oscillator_degeneracy` counts states without energy calibration or a gap threshold.
 -/
 
 namespace FormalChem.NuclearAndRadiochemistry.NuclearShellModel
