@@ -71,6 +71,7 @@ theorem net_translation_entropy (R : ℝ) (n q : ℕ) (hq : 0 < q) :
   rw [translationEntropy, released_water_entropy R n q hq, one_particle_entropy R q hq]
   ring
 
+/-- Criterion for a positive net translational entropy change. -/
 theorem net_translation_pos_iff {R : ℝ} (hR : 0 < R) {n q : ℕ} (hn : 0 < n) (hq : 0 < q) :
     0 < translationEntropy R n q ↔ 1 < n ∧ 1 < q := by
   rw [net_translation_entropy R n q hq, mul_assoc, mul_pos_iff_of_pos_left hR]
@@ -108,6 +109,7 @@ theorem ring_closure_entropy_gain (R : ℝ) (n q σ c : ℕ)
     exchange_entropy_balance R n q 1 c hq (by decide) hc]
   simp
 
+/-- Entropy advantage from ring closure. -/
 theorem ring_closure_entropy_favored {R : ℝ} (hR : 0 < R) (n q σ c : ℕ)
     (hq : 0 < q) (hσ : 0 < σ) (hc : 0 < c) :
     exchangeEntropy R n q 1 c ≤ exchangeEntropy R n q σ c ∧
@@ -162,6 +164,7 @@ theorem macrocycle_entropy_gain (R : ℝ) (n q σ linear cyclic : ℕ)
     exchange_entropy_balance R n q σ linear hq hσ hl, Real.log_div (by positivity) (by positivity)]
   ring
 
+/-- Criterion for an entropy advantage of the macrocycle. -/
 theorem macrocycle_entropy_gt_iff {R : ℝ} (hR : 0 < R) (n q σ linear cyclic : ℕ)
     (hq : 0 < q) (hσ : 0 < σ) (hl : 0 < linear) (hc : 0 < cyclic) :
     exchangeEntropy R n q σ linear < exchangeEntropy R n q σ cyclic ↔ cyclic < linear := by
@@ -179,6 +182,7 @@ theorem macrocycle_gibbs_gain (R T Hfree Hbound : ℝ) (n q σ linear cyclic : �
     ← macrocycle_entropy_gain R n q σ linear cyclic hq hσ hl hc]
   ring
 
+/-- Criterion for a lower macrocyclic exchange free energy. -/
 theorem macrocycle_gibbs_lt_iff {R T : ℝ} (hR : 0 < R) (hT : 0 < T)
     (Hfree Hbound : ℝ) (n q σ linear cyclic : ℕ)
     (hq : 0 < q) (hσ : 0 < σ) (hl : 0 < linear) (hc : 0 < cyclic) :

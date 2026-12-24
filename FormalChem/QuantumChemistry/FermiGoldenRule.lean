@@ -41,11 +41,15 @@ private theorem phase_sub_one_sq (w t : ℝ) :
     congr 1
     ring
   rw [he, Complex.sq_norm, Complex.normSq_sub]
-  simp [Complex.normSq_eq_norm_sq, Complex.norm_exp_mul_I, Complex.exp_re]
+  simp only [Complex.ofReal_mul, Complex.normSq_eq_norm_sq, Complex.norm_exp_mul_I,
+    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul, add_zero, neg_zero,
+    exp_zero, one_pow, map_one, mul_one, Complex.exp_re, Complex.mul_re, sub_zero,
+    Complex.I_re, Complex.I_im, sub_self, one_mul]
   have hc := cos_two_mul (w * t / 2)
   rw [show 2 * (w * t / 2) = w * t by ring] at hc
   nlinarith [sin_sq_add_cos_sq (w * t / 2)]
 
+/-- Finite-time probability away from resonance. -/
 theorem probability_off_resonance (h w t : ℝ) (v : ℂ) (hw : w ≠ 0) :
     ‖amplitude h w t (fun _ => v)‖ ^ 2 =
       ‖v‖ ^ 2 / h ^ 2 * (4 * sin (w * t / 2) ^ 2 / w ^ 2) := by
@@ -54,10 +58,12 @@ theorem probability_off_resonance (h w t : ℝ) (v : ℂ) (hw : w ≠ 0) :
     Real.norm_eq_abs, mul_pow, div_pow, phase_sub_one_sq, sq_abs, one_pow, mul_one]
   ring
 
+/-- Transition amplitude at exact resonance. -/
 theorem amplitude_resonance (h t : ℝ) (v : ℂ) :
     amplitude h 0 t (fun _ => v) = (-Complex.I / h) * (t * v) := by
   simp [amplitude, phase, Complex.real_smul]
 
+/-- Resonant probability grows quadratically in time. -/
 theorem probability_resonance (h t : ℝ) (v : ℂ) :
     ‖amplitude h 0 t (fun _ => v)‖ ^ 2 = ‖v‖ ^ 2 * t ^ 2 / h ^ 2 := by
   simp [amplitude, phase, mul_pow, Real.norm_eq_abs, sq_abs]
@@ -76,6 +82,7 @@ theorem probability_sinc (h w t : ℝ) (v : ℂ) :
   ring_nf
   field_simp
 
+/-- Transition probability is continuous in the frequency offset. -/
 theorem probability_continuous (h t : ℝ) (v : ℂ) :
     Continuous (fun w => ‖amplitude h w t (fun _ => v)‖ ^ 2) := by
   simp_rw [probability_sinc]
@@ -84,7 +91,8 @@ theorem probability_continuous (h t : ℝ) (v : ℂ) :
 
 /-- The perturbation block acting on the unperturbed reference state gives the
 matrix element used in the time-dependent transition. -/
-theorem model_transition_probability {n : ℕ} (M : Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n)
+theorem model_transition_probability {n : ℕ} (M :
+    Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n)
     (i : Fin n) (h t : ℝ) :
     ‖amplitude h ((M.level i - M.base) / h) t (fun _ => M.rows 0 i)‖ ^ 2 =
       ‖M.coupling i‖ ^ 2 * t ^ 2 / h ^ 2 *
@@ -189,10 +197,12 @@ theorem integral_sinc_sq : (∫ x : ℝ, sinc x ^ 2) = π := by
 /-- Normalized finite-time kernel in angular frequency, continuously extended at zero. -/
 def kernel (t x : ℝ) := t / (2 * π) * sinc (t / 2 * x) ^ 2
 
+/-- The finite-time kernel is nonnegative. -/
 theorem kernel_nonneg {t : ℝ} (ht : 0 ≤ t) (x : ℝ) : 0 ≤ kernel t x := by
   unfold kernel
   positivity
 
+/-- Kernel formula away from zero frequency. -/
 theorem kernel_off_resonance {t x : ℝ} (ht : 0 < t) (hx : x ≠ 0) :
     kernel t x = 2 * sin (t / 2 * x) ^ 2 / (π * t * x ^ 2) := by
   rw [kernel, sinc_of_ne_zero (mul_ne_zero (div_ne_zero ht.ne' two_ne_zero) hx)]
@@ -205,6 +215,7 @@ theorem kernel_tail_bound {t x : ℝ} (ht : 0 < t) (hx : x ≠ 0) :
   gcongr
   nlinarith [sin_sq_add_cos_sq (t / 2 * x), sq_nonneg (cos (t / 2 * x))]
 
+/-- The transition kernel integrates to one. -/
 theorem kernel_unit_mass {t : ℝ} (ht : 0 < t) : ∫ x, kernel t x = 1 := by
   unfold kernel
   rw [integral_const_mul, Measure.integral_comp_mul_left (fun u => sinc u ^ 2),
@@ -218,7 +229,7 @@ private theorem kernel_integrable {t : ℝ} (ht : 0 < t) : Integrable (kernel t)
 theorem kernel_tail_mass_le {d t : ℝ} (hd : 0 < d) (ht : 0 < t) :
     (∫ x in {x : ℝ | d ≤ |x|}, kernel t x) ≤ 4 / (t * d) := by
   let C := 4 / (π * t * d ^ 2)
-  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have _hC : 0 ≤ C := by dsimp [C]; positivity
   have hi := (integrable_inv_one_add_mul_sq (inv_ne_zero hd.ne')).const_mul C
   calc
     _ ≤ ∫ x in {x : ℝ | d ≤ |x|}, C * (1 + (d⁻¹ * x) ^ 2)⁻¹ := by
@@ -240,6 +251,7 @@ theorem kernel_tail_mass_le {d t : ℝ} (hd : 0 < d) (ht : 0 < t) :
       dsimp [C]
       field_simp
 
+/-- The kernel tail vanishes at long times. -/
 theorem kernel_tail_tendsto {d : ℝ} (hd : 0 < d) :
     Tendsto (fun t => ∫ x in {x : ℝ | d ≤ |x|}, kernel t x) atTop (𝓝 0) := by
   apply squeeze_zero' (eventually_gt_atTop (0 : ℝ) |>.mono fun t ht =>
@@ -322,7 +334,8 @@ theorem golden_rule {h : ℝ} (hh : 0 < h) (initial : ℝ) (v : ℝ → ℂ) (de
     rw [Measure.integral_comp_mul_left (fun y => f (initial + y)), integral_add_left_eq_self,
       abs_of_pos (inv_pos.mpr hh), smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hh.ne', one_mul]
   change (2 * π / h) * (∫ x, kernel t x * g x) = (∫ E, f E) / t
-  rw [jac, ← integral_const_mul, mul_div_assoc h, ← MeasureTheory.integral_div, ← integral_const_mul]
+  rw [jac, ← integral_const_mul, mul_div_assoc h, ← MeasureTheory.integral_div,
+    ← integral_const_mul]
   congr 1
   funext x
   simp only [f, probability_sinc, g, kernel, add_sub_cancel_left, mul_div_cancel_left₀ _ hh.ne']

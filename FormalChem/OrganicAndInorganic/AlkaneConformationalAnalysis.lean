@@ -27,7 +27,8 @@ chapter 3 (2007).
   scales b, s are molar energies (J·mol⁻¹), with v > 0 and 0 < s < b. The gas constant
   R (J·mol⁻¹·K⁻¹) and absolute temperature T (K) are positive.
 - **Model choices**: The applied torque balances the restoring torque. Its integral
-  gives the potential relative to the staggered ethane or anti butane configuration. The work identities hold for arbitrary real coefficients.
+  gives the potential relative to the staggered ethane or anti butane configuration. The work
+identities hold for arbitrary real coefficients.
   One anti state and two gauche states at energy 9s/10 form the canonical ensemble.
   Chemlib reports the heat capacity in units of R.
 - **Validity window**: The three-state approximation assumes equilibrated wells with
@@ -44,8 +45,10 @@ open Chemlib.StatisticalMechanics.BoltzmannGibbs
 
 noncomputable section
 
+/-- Threefold ethane torsional potential. -/
 def ethane (v x : ℝ) : ℝ := v / 2 * (1 - cos (3 * x))
 
+/-- Ethane energy repeats after a third of a turn. -/
 theorem ethane_periodic (v : ℝ) : Function.Periodic (ethane v) (2 * π / 3) := by
   intro x
   simp [ethane, show 3 * (x + 2 * π / 3) = 3 * x + 2 * π by ring]
@@ -58,6 +61,7 @@ private theorem ethane_slope (v x : ℝ) :
   apply (((phase_deriv 3 x).cos.const_sub 1).const_mul (v / 2)).congr_deriv
   ring
 
+/-- First and second ethane torsional derivatives. -/
 theorem ethane_derivatives (v x : ℝ) :
     deriv (ethane v) x = 3 * v / 2 * sin (3 * x) ∧
     deriv (deriv (ethane v)) x = 9 * v / 2 * cos (3 * x) := by
@@ -76,6 +80,7 @@ theorem ethane_stationary_curvature {v : ℝ} (hv : 0 < v) (x : ℝ) :
   rw [h, hh, mul_eq_zero, or_iff_right (by positivity : 3 * v / 2 ≠ 0), sin_eq_zero_iff]
   exact ⟨Iff.rfl, fun hc => by rw [hc]; linarith, fun hc => by rw [hc]; linarith⟩
 
+/-- Locations and energy of the ethane minima. -/
 theorem ethane_global_minima {v : ℝ} (hv : 0 < v) (x : ℝ) :
     0 ≤ ethane v x ∧ (ethane v x = 0 ↔ ∃ k : ℤ, k * (2 * π) = 3 * x) := by
   unfold ethane
@@ -83,6 +88,7 @@ theorem ethane_global_minima {v : ℝ} (hv : 0 < v) (x : ℝ) :
   rw [mul_eq_zero, or_iff_right (by positivity : v / 2 ≠ 0), sub_eq_zero, eq_comm,
     cos_eq_one_iff]
 
+/-- Locations and energy of the ethane maxima. -/
 theorem ethane_global_maxima {v : ℝ} (hv : 0 < v) (x : ℝ) :
     ethane v x ≤ v ∧ (ethane v x = v ↔ ∃ k : ℤ, π + k * (2 * π) = 3 * x) := by
   unfold ethane
@@ -97,6 +103,7 @@ theorem ethane_global_maxima {v : ℝ} (hv : 0 < v) (x : ℝ) :
     rw [hc]
     ring
 
+/-- Torsional potential distinguishing anti and gauche butane. -/
 def butane (b s x : ℝ) : ℝ :=
   b / 3 * (1 + cos (3 * x)) + s * ((1 + cos (5 * x)) / 10 + (1 + cos x) / 2)
 
@@ -104,6 +111,7 @@ private theorem harmonic_period (n : ℕ) (x : ℝ) :
     cos (n * (x + 2 * π)) = cos (n * x) := by
   rw [mul_add, cos_add_nat_mul_two_pi]
 
+/-- Butane energy repeats after a full turn. -/
 theorem butane_periodic (b s : ℝ) : Function.Periodic (butane b s) (2 * π) := by
   intro x
   have h1 := harmonic_period 1 x
@@ -148,6 +156,7 @@ theorem ethane_eq_work_integral (v θ : ℝ) :
     (fun x _ => ethane_slope v x) (hc.intervalIntegrable 0 θ)]
   simp [ethane]
 
+/-- First and second butane torsional derivatives. -/
 theorem butane_derivatives (b s x : ℝ) :
     deriv (butane b s) x = -(b + s * cos (2 * x)) * sin (3 * x) ∧
     deriv (deriv (butane b s)) x =
@@ -164,6 +173,7 @@ private theorem torque_factor_pos {b s : ℝ} (hs : 0 < s) (hb : s < b) (x : ℝ
     0 < b + s * cos (2 * x) := by
   linarith [mul_le_mul_of_nonneg_left (neg_one_le_cos (2 * x)) hs.le]
 
+/-- Stationary angles are multiples of a sixth of a turn. -/
 theorem butane_stationary_iff {b s : ℝ} (hs : 0 < s) (hb : s < b) (x : ℝ) :
     deriv (butane b s) x = 0 ↔ ∃ k : ℤ, k * π = 3 * x := by
   rw [(butane_derivatives b s x).1, mul_eq_zero, or_iff_right
@@ -243,14 +253,17 @@ theorem butane_eclipsed_maxima {b s : ℝ} (hs : 0 < s) (hb : s < b)
 def rotamerEnergy (b s : ℝ) : Fin 3 → ℝ :=
   ![butane b s π, butane b s (π / 3), butane b s (-(π / 3))]
 
+/-- Boltzmann fractions of anti and the two gauche conformers. -/
 def population (b s R T : ℝ) : Fin 3 → ℝ :=
   boltz (1 / (R * T)) (rotamerEnergy b s)
 
+/-- The three conformer populations sum to one. -/
 theorem populations_sum_one (b s : ℝ) {R T : ℝ} (hR : 0 < R) (hT : 0 < T) :
     population b s R T 0 + population b s R T 1 + population b s R T 2 = 1 := by
   simpa [population, Fin.sum_univ_three, add_assoc] using
     boltz_sum_one (1 / (R * T)) (rotamerEnergy b s) (by positivity)
 
+/-- Anti-to-gauche ratio for a single gauche conformer. -/
 theorem anti_to_gauche_ratio (b s : ℝ) {R T : ℝ} (hR : 0 < R) (hT : 0 < T) :
     population b s R T 0 / population b s R T 1 =
       exp (-(butane b s π - butane b s (π / 3)) / (R * T)) := by
@@ -259,6 +272,7 @@ theorem anti_to_gauche_ratio (b s : ℝ) {R T : ℝ} (hR : 0 < R) (hT : 0 < T) :
   change -(1 / (R * T) * (butane b s π - butane b s (π / 3))) = _
   ring
 
+/-- The two gauche conformers are equally populated. -/
 theorem gauche_populations_equal (b s R T : ℝ) :
     population b s R T 1 = population b s R T 2 := by
   have hn : cos (-(π / 3)) = 1 / 2 := by rw [cos_neg, cos_pi_div_three]
@@ -267,6 +281,7 @@ theorem gauche_populations_equal (b s R T : ℝ) :
     exp (-(1 / (R * T) * butane b s (-(π / 3)))) / _
   rw [gauche_energy _ _ _ cos_pi_div_three, gauche_energy _ _ _ hn]
 
+/-- Total gauche population relative to anti. -/
 theorem total_gauche_to_anti_ratio {b s R T : ℝ} (hs : 0 < s) (hb : s < b)
     (hR : 0 < R) (hT : 0 < T) :
     (population b s R T 1 + population b s R T 2) / population b s R T 0 =

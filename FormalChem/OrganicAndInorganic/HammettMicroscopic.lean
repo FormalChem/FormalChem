@@ -16,6 +16,7 @@ open Chemlib.OrganicAndInorganic.HammettEquation
 open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
 noncomputable section
 
+/-- A constant slope gives an affine response. -/
 theorem eq_affine_of_constant_slope (F : ℝ → ℝ) (m : ℝ)
     (hF : ∀ s, HasDerivAt F m s) : ∀ s, F s = F 0 + m * s := by
   have h (s : ℝ) : HasDerivAt (fun t => F t - m * t) 0 s := by

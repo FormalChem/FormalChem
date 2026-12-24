@@ -52,7 +52,7 @@ theorem activity_of_balance {src lam : ℝ} {pop : ℝ → ℝ} (hb : Balance sr
     fun u hu => ((hd u hu.1).continuousWithinAt).mono Icc_subset_Ici_self
   have h := constant_of_has_deriv_right_zero hc
     (fun u hu => (hd u hu.1).mono (Ici_subset_Ici.mpr hu.1)) t ⟨ht, le_rfl⟩
-  simp [F] at h
+  simp only [mul_zero, Real.exp_zero, mul_one, F] at h
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv]
   exact (sub_eq_iff_eq_add'.mp ((eq_div_iff (Real.exp_pos _).ne').mpr h))
 
@@ -65,6 +65,7 @@ theorem irradiation_activity {target crossSection flux lam : ℝ} {irr : ℝ →
   simp [activity, hf]
   ring
 
+/-- Closed form of the saturation factor. -/
 theorem saturationFactor_eq (lam t : ℝ) :
     saturationFactor lam t = 1 - Real.exp (-lam * t) := by
   have hd (u : ℝ) : HasDerivAt (fun v => -Real.exp (-lam * v))
@@ -76,12 +77,14 @@ theorem saturationFactor_eq (lam t : ℝ) :
     intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := t) (fun u _ => hd u)
       (hc.intervalIntegrable 0 t)
 
+/-- Saturation stays between zero and one. -/
 theorem saturationFactor_bounds {lam t : ℝ} (hl : 0 ≤ lam) (ht : 0 ≤ t) :
     0 ≤ saturationFactor lam t ∧ saturationFactor lam t < 1 := by
   rw [saturationFactor_eq]
   exact ⟨sub_nonneg.mpr (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) ht)),
     sub_lt_self _ (Real.exp_pos _)⟩
 
+/-- Longer irradiation increases saturation. -/
 theorem saturationFactor_strictMono {lam : ℝ} (hl : 0 < lam) :
     StrictMono (saturationFactor lam) := by
   intro s t hst
@@ -95,11 +98,13 @@ theorem saturationFactor_at_halfLives {lam : ℝ} (hl : 0 < lam) (n : ℕ) :
     field_simp [hl.ne']]
   rw [Real.exp_nat_mul, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), one_div]
 
+/-- Saturation approaches unity. -/
 theorem saturationFactor_tendsto_one {lam : ℝ} (hl : 0 < lam) :
     Tendsto (saturationFactor lam) atTop (𝓝 1) := by
   change Tendsto (fun t => saturationFactor lam t) _ _
   simpa [saturationFactor_eq] using (tendsto_const_nhds (x := (1 : ℝ))).sub (decay_tendsto hl)
 
+/-- Activity approaches the production rate. -/
 theorem activity_tendsto_source {src lam : ℝ} {irr : ℝ → ℝ} (hb : Balance src lam irr)
     (hl : 0 < lam) : Tendsto (activity lam irr) atTop (𝓝 src) := by
   have h := (tendsto_const_nhds (x := src)).add
@@ -118,6 +123,7 @@ theorem marginal_gain {src lam : ℝ} {irr : ℝ → ℝ} (hb : Balance src lam 
   simp [activity, hf]
   ring
 
+/-- Marginal activity gain vanishes for long irradiation. -/
 theorem marginal_gain_tendsto_zero {src lam : ℝ} {irr : ℝ → ℝ} (hb : Balance src lam irr)
     (hf : irr 0 = 0) (hl : 0 < lam) :
     Tendsto (derivWithin (activity lam irr) (Ici 0)) atTop (𝓝 0) := by
@@ -125,11 +131,13 @@ theorem marginal_gain_tendsto_zero {src lam : ℝ} {irr : ℝ → ℝ} (hb : Bal
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   simpa only [neg_mul] using (marginal_gain hb hf ht).symm
 
+/-- Activity decays exponentially during cooling. -/
 theorem cooling_activity {lam : ℝ} {pop : ℝ → ℝ} (hb : Balance 0 lam pop)
     {d : ℝ} (hd : 0 ≤ d) :
     activity lam pop d = activity lam pop 0 * Real.exp (-lam * d) := by
   simpa using activity_of_balance hb hd
 
+/-- Combined irradiation and cooling formula. -/
 theorem delayed_activity {src lam t d : ℝ} {irr cooled : ℝ → ℝ}
     (hi : Balance src lam irr) (hf : irr 0 = 0) (hc : Balance 0 lam cooled)
     (hs : cooled 0 = irr t) (ht : 0 ≤ t) (hd : 0 ≤ d) :
@@ -148,6 +156,7 @@ theorem delayed_activity_lt_cooled_saturation {src lam t d : ℝ} {irr cooled : 
   exact mul_lt_mul_of_pos_right (mul_lt_of_lt_one_right hsrc (sub_lt_self _ (Real.exp_pos _)))
     (Real.exp_pos _)
 
+/-- Long-irradiation limit at a fixed counting delay. -/
 theorem delayed_activity_tendsto {src lam d : ℝ} {irr : ℝ → ℝ} {cool : ℝ → ℝ → ℝ}
     (hi : Balance src lam irr) (hs : ∀ t ≥ 0, cool t 0 = irr t)
     (hc : ∀ t ≥ 0, Balance 0 lam (cool t)) (hl : 0 < lam) (hd : 0 ≤ d) :

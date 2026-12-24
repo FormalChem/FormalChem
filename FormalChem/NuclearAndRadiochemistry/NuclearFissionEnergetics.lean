@@ -24,6 +24,7 @@ open scoped Topology
 /-- Binding energy from free constituent rest energies and nuclear rest energy. -/
 def binding (p n Z N M : ℝ) := Z * p + N * n - M
 
+/-- Symmetric fission releases the gain in binding energy. -/
 theorem release_eq_binding_gain (p n Z N parent daughter : ℝ) :
     parent - 2 * daughter =
       2 * binding p n (Z / 2) (N / 2) daughter - binding p n Z N parent := by
@@ -44,32 +45,38 @@ private theorem ratio_bounds : 1 < radiusRatio ∧ radiusRatio < 2 := by
         Real.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num)
       _ = 2 := Real.rpow_one _
 
+/-- Surface energy of a spherical drop. -/
 def surface (s R : ℝ) := s * R ^ 2
 
+/-- Coulomb self-energy in the drop model. -/
 def coulombSelf (c Z R : ℝ) := c * Z ^ 2 / R
 
 /-- The extensive term includes rest energy and bulk binding at fixed composition. -/
 def dropRest (bulk s c A Z R : ℝ) :=
   bulk * A + surface s R + coulombSelf c Z R
 
+/-- Combined surface energy of equal fragments. -/
 theorem fragment_surface_sum (s R : ℝ) :
     2 * surface s (R / radiusRatio) = radiusRatio * surface s R := by
   unfold surface
   field_simp [ne_of_gt (lt_trans zero_lt_one ratio_bounds.1)]
   linear_combination - s * R ^ 2 * ratio_cube
 
+/-- Combined Coulomb self-energy of equal fragments. -/
 theorem fragment_coulomb_sum (c Z R : ℝ) :
     2 * coulombSelf c (Z / 2) (R / radiusRatio) = radiusRatio / 2 * coulombSelf c Z R := by
   unfold coulombSelf
   rw [div_div_eq_mul_div]
   ring
 
+/-- Energy release in a symmetric split. -/
 theorem symmetric_release (bulk s c A Z R : ℝ) :
     dropRest bulk s c A Z R - 2 * dropRest bulk s c (A / 2) (Z / 2) (R / radiusRatio) =
       (1 - radiusRatio / 2) * coulombSelf c Z R - (radiusRatio - 1) * surface s R := by
   unfold dropRest
   linarith [fragment_surface_sum s R, fragment_coulomb_sum c Z R]
 
+/-- Criterion for a symmetric split to release energy. -/
 theorem exothermic_iff (bulk s c A Z R : ℝ) :
     2 * dropRest bulk s c (A / 2) (Z / 2) (R / radiusRatio) < dropRest bulk s c A Z R ↔
       (radiusRatio - 1) * surface s R / (1 - radiusRatio / 2) < coulombSelf c Z R := by
@@ -87,8 +94,10 @@ theorem endothermic_example :
   nlinarith [mul_pos (show 0 < radiusRatio by linarith [ratio_bounds.1])
     (show 0 < radiusRatio - 1 by linarith [ratio_bounds.1])]
 
+/-- Ratio of Coulomb energy to twice the surface energy. -/
 def fissility (s c Z R : ℝ) := coulombSelf c Z R / (2 * surface s R)
 
+/-- Fissility scales with squared charge per unit mass. -/
 theorem fissility_eq_charge_mass_ratio {R r₀ A : ℝ} (s c Z : ℝ)
     (hvol : R ^ 3 = r₀ ^ 3 * A) :
     fissility s c Z R = (c / (2 * s * r₀ ^ 3)) * (Z ^ 2 / A) := by
@@ -102,8 +111,10 @@ The two summands come from the surface and electrostatic shape factors. -/
 def deformation (x q : ℝ) :=
   (2 / 5 * q ^ 2 - 4 / 105 * q ^ 3) + 2 * x * (-1 / 5 * q ^ 2 - 4 / 105 * q ^ 3)
 
+/-- Attainable deformation energies. -/
 def heights (x : ℝ) := deformation x '' Ici 0
 
+/-- Supremum of the deformation energies. -/
 def barrier (x : ℝ) := sSup (heights x)
 
 private def quadratic (x : ℝ) := 2 / 5 * (1 - x)
@@ -119,6 +130,7 @@ def saddle (x : ℝ) := max 0 (7 * (1 - x) / (1 + 2 * x))
 
 private theorem saddle_nonneg (x : ℝ) : 0 ≤ saddle x := le_max_left ..
 
+/-- The saddle attains the greatest deformation energy. -/
 theorem saddle_maximizes {x : ℝ} (hx : 0 ≤ x) :
     IsGreatest (heights x) (deformation x (saddle x)) := by
   refine ⟨⟨saddle x, saddle_nonneg x, rfl⟩, ?_⟩
@@ -144,6 +156,7 @@ theorem saddle_maximizes {x : ℝ} (hx : 0 ≤ x) :
     nlinarith [mul_nonpos_of_nonpos_of_nonneg ha (sq_nonneg q),
       mul_nonneg hb.le (pow_nonneg hq 3)]
 
+/-- The saddle energy equals the barrier height. -/
 theorem barrier_eq_peak {x : ℝ} (hx : 0 ≤ x) :
     barrier x = deformation x (saddle x) :=
   (saddle_maximizes hx).csSup_eq
@@ -154,12 +167,14 @@ private theorem shape_order {x y q : ℝ} (h : x ≤ y) (hq : 0 ≤ q) :
   apply add_le_add (le_refl _)
   exact mul_le_mul_of_nonpos_right (by linarith) (by nlinarith [pow_nonneg hq 3, sq_nonneg q])
 
+/-- Increasing fissility cannot raise the barrier. -/
 theorem barrier_antitone : AntitoneOn barrier (Ici 0) := by
   intro x hx y hy h
   rw [barrier_eq_peak hx, barrier_eq_peak hy]
   exact (shape_order h (le_max_left .. : 0 ≤ saddle y)).trans
     ((saddle_maximizes hx).2 ⟨_, saddle_nonneg y, rfl⟩)
 
+/-- The barrier vanishes at and above unit fissility. -/
 theorem barrier_zero_iff {x : ℝ} (hx : 0 ≤ x) : barrier x = 0 ↔ 1 ≤ x := by
   rw [barrier_eq_peak hx]
   constructor
@@ -183,6 +198,7 @@ theorem barrier_zero_iff {x : ℝ} (hx : 0 ≤ x) : barrier x = 0 ↔ 1 ≤ x :=
 The incident energy is the energy origin and k includes the surface scale. -/
 def rate (frequency k x : ℝ) := frequency / (1 + Real.exp (k * barrier x))
 
+/-- The rate is nondecreasing in squared charge per unit mass. -/
 theorem rate_mono_charge_mass_ratio {frequency k scale : ℝ}
     (hf : 0 < frequency) (hk : 0 < k) (hs : 0 < scale) :
     MonotoneOn (fun ratio => rate frequency k (scale * ratio)) (Ici 0) ∧
@@ -215,18 +231,21 @@ theorem rate_mono_charge_mass_ratio {frequency k scale : ℝ}
     exact div_lt_div_of_pos_left hf (by positivity)
       (by linarith [Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hbar hk)])
 
+/-- Coulomb interaction energy of the separated fragments. -/
 def pairEnergy (k Z d : ℝ) := k * (Z / 2) ^ 2 / d
 
 /-- Relative mechanical energy equals its value at scission. -/
 def ConservesEnergy (K : ℝ → ℝ) (k Z d : ℝ) : Prop :=
   ∀ r ≥ d, K r + pairEnergy k Z r = K d + pairEnergy k Z d
 
+/-- Kinetic gain equals the loss in interaction energy. -/
 theorem kinetic_gain {K : ℝ → ℝ} {k Z d r : ℝ} (h : ConservesEnergy K k Z d)
     (hr : d ≤ r) : K r - K d = k * (Z / 2) ^ 2 * (1 / d - 1 / r) := by
   have he := h r hr
   unfold pairEnergy at he
   linear_combination he
 
+/-- Asymptotic kinetic energy at large separation. -/
 theorem kinetic_limit {K : ℝ → ℝ} {k Z d : ℝ} (h : ConservesEnergy K k Z d) :
     Tendsto K atTop (𝓝 (K d + pairEnergy k Z d)) := by
   have hz : Tendsto (pairEnergy k Z) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
@@ -236,6 +255,7 @@ theorem kinetic_limit {K : ℝ → ℝ} {k Z d : ℝ} (h : ConservesEnergy K k Z
   filter_upwards [eventually_ge_atTop d] with r hr
   linarith [h r hr]
 
+/-- Terminal kinetic energy for fragments released from rest. -/
 theorem kinetic_limit_from_rest {K : ℝ → ℝ} {k Z d : ℝ}
     (h : ConservesEnergy K k Z d) (hrest : K d = 0) :
     Tendsto K atTop (𝓝 (k * Z ^ 2 / (4 * d))) := by

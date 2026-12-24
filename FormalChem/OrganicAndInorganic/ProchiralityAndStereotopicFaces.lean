@@ -33,7 +33,9 @@ namespace FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces
 open Equiv
 open FormalChem.Structure.Stereochemistry
 
+/-- Index of a substituent site. -/
 abbrev Site := Fin 4
+/-- Permutation acting on sites. -/
 abbrev Operation := Perm Site
 
 variable {L : Type*}
@@ -57,9 +59,11 @@ def mirror : Operation := Equiv.swap 0 1
 def Transfers (G : Subgroup Operation) (l : Site → L) (i j : Site) (g : Operation) : Prop :=
   g ∈ G ∧ Matches g l l ∧ g i = j
 
+/-- Marked sites equivalent under proper symmetry. -/
 def Homotopic (G : Subgroup Operation) (l : Site → L) (i j : Site) : Prop :=
   Superposable G 1 (marked l i) (marked l j)
 
+/-- Marked sites related as nonsuperposable mirror images. -/
 def Enantiotopic (G : Subgroup Operation) (l : Site → L) (i j : Site) : Prop :=
   Superposable G mirror (marked l i) (marked l j) ∧ ¬ Homotopic G l i j
 
@@ -68,6 +72,7 @@ def Diastereotopic (G K : Subgroup Operation) (l : Site → L) (i j : Site) : Pr
   (∃ g ∈ K, Matches g (marked l i) (marked l j)) ∧
     ¬ Homotopic G l i j ∧ ¬ Superposable G mirror (marked l i) (marked l j)
 
+/-- Matching marked configurations requires transport of the marked site. -/
 theorem marked_match_iff (l : Site → L) (i j : Site) (g : Operation) :
     Matches g (marked l i) (marked l j) ↔ Matches g l l ∧ g i = j := by
   constructor
@@ -76,6 +81,7 @@ theorem marked_match_iff (l : Site → L) (i j : Site) (g : Operation) :
   · rintro ⟨h, rfl⟩ k
     simp [marked, h k]
 
+/-- Proper site transfer characterizes homotopicity. -/
 theorem homotopic_iff_proper (G : Subgroup Operation) (l : Site → L) (i j : Site) :
     Homotopic G l i j ↔ ∃ g, Transfers G l i j g ∧ Perm.sign g = 1 := by
   simp only [Homotopic, Superposable, one_mul, marked_match_iff, Transfers]
@@ -83,6 +89,7 @@ theorem homotopic_iff_proper (G : Subgroup Operation) (l : Site → L) (i j : Si
 
 private theorem sign_mirror : Perm.sign mirror = -1 := Perm.sign_swap (by decide)
 
+/-- Improper transfer characterizes mirror superposition. -/
 theorem mirror_superposition_iff_improper (G : Subgroup Operation) (l : Site → L)
     (i j : Site) (r : Operation) (hr : Perm.sign r = -1) :
     Superposable G r (marked l i) (marked l j) ↔
@@ -91,6 +98,7 @@ theorem mirror_superposition_iff_improper (G : Subgroup Operation) (l : Site →
     neg_eq_iff_eq_neg]
   grind
 
+/-- Enantiotopic sites admit only improper transfers. -/
 theorem enantiotopic_iff_improper_only (G : Subgroup Operation) (l : Site → L) (i j : Site) :
     Enantiotopic G l i j ↔ (∃ g, Transfers G l i j g) ∧
       (∀ g, Transfers G l i j g → Perm.sign g = -1) := by
@@ -103,6 +111,7 @@ theorem enantiotopic_iff_improper_only (G : Subgroup Operation) (l : Site → L)
   · rintro ⟨⟨g, hg⟩, h⟩
     exact ⟨⟨g, hg, h g hg⟩, fun ⟨f, hf, he⟩ => by simpa [he] using h f hf⟩
 
+/-- Orbit criterion for diastereotopic sites. -/
 theorem diastereotopic_iff_separate_orbits (G K : Subgroup Operation) (l : Site → L)
     (i j : Site) : Diastereotopic G K l i j ↔
       (∃ g, Transfers K l i j g) ∧ ¬ ∃ g, Transfers G l i j g := by
@@ -151,7 +160,9 @@ theorem enantiotopic_replacements_chiral (G : Subgroup Operation) (l : Site → 
 /-- Parent achirality and the chemical one-replacement criterion for a
 tetrahedral centre with four distinguishable ligands in the product. -/
 structure ModelAssumptions (G : Subgroup Operation) (l : Site → L) (i : Site) : Prop where
+  /-- The parent is superposable on its mirror image. -/
   parentMirror : Superposable G mirror l l
+  /-- Marking distinguishes every site. -/
   resolved : Function.Injective (marked l i)
 
 private theorem off_inj {l : Site → L} {i : Site} (h : Function.Injective (marked l i))
@@ -224,6 +235,7 @@ private theorem only_pair {G : Subgroup Operation} {l : Site → L} {i j : Site}
       · simp_all
       · exact odd
 
+/-- Uniqueness of the enantiotopic partner in the prochiral case. -/
 theorem prochiral_unique_enantiotopic_pair {G : Subgroup Operation} {l : Site → L} {i : Site}
     (M : ModelAssumptions G l i) :
     ∃! p : Finset Site, ∃ a b, Enantiotopic G l a b ∧ p = {a, b} := by
@@ -285,11 +297,15 @@ theorem whole_scaffold_counterexample :
   exact ⟨cycleGroup, l, ⟨r, hr, fun _ => rfl, by simp [map_mul, sign_mirror, ho]⟩,
     (enantiotopic_replacements_chiral _ _ _ _ h1).1, h1, h3, by decide⟩
 
+/-- Binary stereochemical face descriptor. -/
 abbrev Face := Bool
 
+/-- Re face. -/
 abbrev Face.re : Face := true
+/-- Si face. -/
 abbrev Face.si : Face := false
 
+/-- Exchange Re and Si. -/
 def Face.opposite : Face → Face := Bool.not
 
 /-- The viewer occupies site zero; sites one through three have decreasing
@@ -297,6 +313,7 @@ priority. Coplanarity of the viewer and the three sites leaves the face undefine
 noncomputable def faceDescriptor (p : Site → Fin 3 → ℝ) : Option Face :=
   if 0 < orient p then some Face.re else if orient p < 0 then some Face.si else none
 
+/-- The face descriptor is undefined exactly at coplanarity. -/
 theorem face_undefined_iff_coplanar (p : Site → Fin 3 → ℝ) :
     faceDescriptor p = none ↔ diffDet p = 0 := by
   rw [← orient_eq_diffDet]
@@ -310,10 +327,12 @@ private theorem opposite_of_neg {p q : Site → Fin 3 → ℝ} (h : orient q = -
   · simp [faceDescriptor, h, hz]
   · simp [faceDescriptor, h, hp, hp.not_gt, Face.opposite]
 
+/-- Even frame permutations preserve the face. -/
 theorem proper_frame_preserves_face (p : Site → Fin 3 → ℝ) (s : Operation)
     (hs : Perm.sign s = 1) : faceDescriptor (p ∘ s) = faceDescriptor p := by
   simp [faceDescriptor, orient_perm, hs]
 
+/-- Odd frame permutations interchange the faces. -/
 theorem improper_frame_exchanges_faces (p : Site → Fin 3 → ℝ) (s : Operation)
     (hs : Perm.sign s = -1) : faceDescriptor (p ∘ s) = (faceDescriptor p).map Face.opposite :=
   opposite_of_neg (by simp [orient_perm, hs])
@@ -324,6 +343,7 @@ theorem reflection_exchanges_re_si (p : Site → Fin 3 → ℝ) (S : Matrix (Fin
     faceDescriptor (fun i => S.mulVec (p i)) = (faceDescriptor p).map Face.opposite :=
   opposite_of_neg (orient_reflection p S hS)
 
+/-- The assumptions yield a distinct enantiotopic partner. -/
 theorem modelAssumptions_bridge {G : Subgroup Operation} {l : Site → L} {i : Site}
     (M : ModelAssumptions G l i) :
     ∃ j ≠ i, Enantiotopic G l i j ∧ ¬ Superposable G mirror (marked l i) (marked l i) ∧

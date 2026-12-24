@@ -51,25 +51,30 @@ noncomputable def flux (D mu_mob dm g n dndz : ℝ) : ℝ :=
   -D * dndz - mu_mob * dm * g * n
 
 /-- Mechanical mobility of the Stokes sphere. -/
-noncomputable def stokesMobility (eta a : ℝ) : ℝ := Chemlib.PolymerAndSoftMatter.StokesEinstein.mobility eta a
+noncomputable def stokesMobility (eta a : ℝ) : ℝ :=
+    Chemlib.PolymerAndSoftMatter.StokesEinstein.mobility eta a
 
 /-- Diffusion coefficient of the Stokes sphere, with `k_B` absorbed into `kT`. -/
 noncomputable def stokesDiffusion (kT eta a kappa : ℝ) : ℝ :=
   Chemlib.PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient 1 kT eta a kappa
 
+/-- The concentration profile is positive. -/
 theorem profile_pos {n0 kT dm g z : ℝ} (hn : 0 < n0) :
     0 < profile n0 kT dm g z := by
   unfold profile
   positivity
 
+/-- Dependence on the reference concentration. -/
 theorem profile_mono_n0 {n0 n0' kT dm g z : ℝ} (h : n0 ≤ n0') :
     profile n0 kT dm g z ≤ profile n0' kT dm g z := by
   unfold profile
   exact mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
 
+/-- Profile value at the reference height. -/
 theorem profile_zero (n0 kT dm g : ℝ) : profile n0 kT dm g 0 = n0 := by
   simp [profile]
 
+/-- Concentration ratio depends on the height difference. -/
 theorem profile_ratio (n0 kT dm g z₁ z₂ : ℝ) (hn : n0 ≠ 0) :
     profile n0 kT dm g z₂ / profile n0 kT dm g z₁ =
       Real.exp (-(dm * g * (z₂ - z₁)) / kT) := by
@@ -78,11 +83,13 @@ theorem profile_ratio (n0 kT dm g z₁ z₂ : ℝ) (hn : n0 ≠ 0) :
   congr 1
   ring
 
+/-- The sedimentation scale height is positive. -/
 theorem scaleHeight_pos {kT dm g : ℝ} (hkT : 0 < kT) (hdm : 0 < dm) (hg : 0 < g) :
     0 < scaleHeight kT dm g := by
   unfold scaleHeight
   positivity
 
+/-- Concentration after one scale height. -/
 theorem profile_at_scaleHeight (n0 kT dm g : ℝ) (hdm : 0 < dm) (hg : 0 < g) (hkT : 0 < kT) :
     profile n0 kT dm g (scaleHeight kT dm g) = n0 * Real.exp (-1) := by
   unfold profile scaleHeight
@@ -90,6 +97,7 @@ theorem profile_at_scaleHeight (n0 kT dm g : ℝ) (hdm : 0 < dm) (hg : 0 < g) (h
     field_simp
   rw [h]
 
+/-- The scale height decreases with buoyant mass. -/
 theorem scaleHeight_strictAnti_mass {kT g : ℝ} (hkT : 0 < kT) (hg : 0 < g) :
     StrictAntiOn (fun dm => scaleHeight kT dm g) (Set.Ioi 0) := by
   intro m hm n _ hmn
@@ -98,6 +106,7 @@ theorem scaleHeight_strictAnti_mass {kT g : ℝ} (hkT : 0 < kT) (hg : 0 < g) :
   have h1 : m * g < n * g := by nlinarith
   exact div_lt_div_of_pos_left hkT (mul_pos hm' hg) h1
 
+/-- The scale height increases with thermal energy. -/
 theorem scaleHeight_strictMono_temp {dm g : ℝ} (hdm : 0 < dm) (hg : 0 < g) :
     StrictMono (fun kT => scaleHeight kT dm g) := by
   intro a b hab
@@ -105,10 +114,12 @@ theorem scaleHeight_strictMono_temp {dm g : ℝ} (hdm : 0 < dm) (hg : 0 < g) :
   have h : 0 < dm * g := mul_pos hdm hg
   exact div_lt_div_of_pos_right hab h
 
+/-- Neutral buoyancy gives a uniform profile. -/
 theorem profile_uniform_of_neutral (n0 kT g z : ℝ) : profile n0 kT 0 g z = n0 := by
   unfold profile
   simp
 
+/-- Vertical derivative of the concentration profile. -/
 theorem profile_hasDerivAt (n0 kT dm g z : ℝ) :
     HasDerivAt (profile n0 kT dm g) (-(dm * g / kT) * profile n0 kT dm g z) z := by
   have hlin : HasDerivAt (fun s : ℝ => -(dm * g * s) / kT) (-(dm * g) / kT) z := by
@@ -121,11 +132,13 @@ theorem profile_hasDerivAt (n0 kT dm g z : ℝ) :
   unfold profile
   ring
 
+/-- The Boltzmann profile has zero net flux. -/
 theorem profile_zero_flux (n0 kT dm g z : ℝ) :
     deriv (profile n0 kT dm g) z + (dm * g / kT) * profile n0 kT dm g z = 0 := by
   rw [(profile_hasDerivAt n0 kT dm g z).deriv]
   ring
 
+/-- Chemical potential is constant along the equilibrium profile. -/
 theorem chemicalPotential_const (mu0 n0 kT dm g nref z : ℝ) (hn : 0 < n0) (hnref : 0 < nref)
     (hkT : 0 < kT) :
     chemicalPotential mu0 kT dm g nref z (profile n0 kT dm g z) =
@@ -137,6 +150,7 @@ theorem chemicalPotential_const (mu0 n0 kT dm g nref z : ℝ) (hn : 0 < n0) (hnr
   rw [Real.log_div hn.ne' hnref.ne']
   ring
 
+/-- Zero-flux equation for positive thermal energy. -/
 theorem profile_zero_flux_of_pos_temp (mu0 n0 kT dm g nref z : ℝ) (hn : 0 < n0)
     (hnref : 0 < nref) (hkT : 0 < kT) :
     deriv (profile n0 kT dm g) z + (dm * g / kT) * profile n0 kT dm g z = 0 ∧
@@ -144,6 +158,7 @@ theorem profile_zero_flux_of_pos_temp (mu0 n0 kT dm g nref z : ℝ) (hn : 0 < n0
         mu0 + kT * Real.log (n0 / nref) :=
   ⟨profile_zero_flux n0 kT dm g z, chemicalPotential_const mu0 n0 kT dm g nref z hn hnref hkT⟩
 
+/-- The profile decays at large height. -/
 theorem profile_decay {n0 kT dm g z₁ z₂ : ℝ} (hn : 0 < n0) (hdm : 0 < dm) (hg : 0 < g)
     (hkT : 0 < kT) (hz : z₁ < z₂) : profile n0 kT dm g z₂ < profile n0 kT dm g z₁ := by
   unfold profile
@@ -152,6 +167,7 @@ theorem profile_decay {n0 kT dm g z₁ z₂ : ℝ} (hn : 0 < n0) (hdm : 0 < dm) 
   rw [div_lt_div_iff_of_pos_right hkT, neg_lt_neg_iff]
   exact mul_lt_mul_of_pos_left hz (mul_pos hdm hg)
 
+/-- Height at which concentration halves. -/
 theorem half_height (n0 kT dm g : ℝ) (hdm : 0 < dm) (hg : 0 < g) (hkT : 0 < kT) :
     profile n0 kT dm g (scaleHeight kT dm g * Real.log 2) = n0 / 2 := by
   unfold profile scaleHeight
@@ -166,7 +182,8 @@ theorem driftDiffusion_zero_flux {kT dm g eta a kappa n dndz : ℝ} (hkT : 0 < k
     (hkappa : 0 < kappa) (heta : 0 < eta) (ha : 0 < a) :
     flux (stokesDiffusion kT eta a kappa) (stokesMobility eta a) dm g n dndz = 0 ↔
       dndz = -(dm * g / kT) * n := by
-  have hein := Chemlib.PolymerAndSoftMatter.StokesEinstein.einstein_relation (k := 1) (T := kT) (eta := eta) (a := a)
+  have hein := Chemlib.PolymerAndSoftMatter.StokesEinstein.einstein_relation (k :=
+    1) (T := kT) (eta := eta) (a := a)
     (kappa := kappa) hkappa
   have hmob : stokesMobility eta a ≠ 0 := by
     unfold stokesMobility
@@ -178,7 +195,8 @@ theorem driftDiffusion_zero_flux {kT dm g eta a kappa n dndz : ℝ} (hkT : 0 < k
   constructor
   · intro h
     have h1 : kT * dndz + dm * g * n = 0 := by
-      have h2 : Chemlib.PolymerAndSoftMatter.StokesEinstein.mobility eta a * (kT * dndz + dm * g * n) = 0 := by
+      have h2 : Chemlib.PolymerAndSoftMatter.StokesEinstein.mobility eta a *
+        (kT * dndz + dm * g * n) = 0 := by
         have hh := h
         simp only [stokesMobility] at hh
         linear_combination -hh
@@ -199,11 +217,13 @@ noncomputable def freeEnergy (ι : Type*) [Fintype ι] (kT dm g nref : ℝ) (z n
 noncomputable def eqProfile (ι : Type*) [Fintype ι] (C kT dm g : ℝ) (z : ι → ℝ) : ι → ℝ :=
   fun i => C * Real.exp (-(dm * g * z i) / kT)
 
+/-- Positivity of the discrete equilibrium profile. -/
 theorem eqProfile_pos {ι : Type*} [Fintype ι] {C kT dm g : ℝ} {z : ι → ℝ} (hC : 0 < C)
     (i : ι) : 0 < eqProfile ι C kT dm g z i := by
   unfold eqProfile
   positivity
 
+/-- Logarithmic form of the discrete equilibrium profile. -/
 theorem log_eqProfile {ι : Type*} [Fintype ι] {C kT dm g : ℝ} {z : ι → ℝ} (hC : 0 < C)
     (i : ι) :
     Real.log (eqProfile ι C kT dm g z i) = Real.log C - dm * g * z i / kT := by
@@ -339,9 +359,13 @@ open Chemlib.Foundations.QuantityBridge
 
 /-- Density scales for a finite column at positive absolute temperature. -/
 structure ModelAssumptions extends ThermalState, BoltzmannConstant where
+  /-- Equilibrium profile amplitude. -/
   C : ℝ
+  /-- Reference concentration. -/
   nref : ℝ
+  /-- The amplitude is positive. -/
   amplitude_pos : 0 < C
+  /-- The reference concentration is positive. -/
   reference_pos : 0 < nref
 
 /-- Unit density scales at one kelvin. -/

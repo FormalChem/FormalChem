@@ -123,9 +123,11 @@ theorem potential_deriv_eq_signSlope {a B κ h : ℝ} (hh : h ≠ 0) :
     deriv (potential a B κ) h = signSlope a B κ h / h ^ 2 := by
   rw [potential_deriv hh, signSlope]; field_simp
 
+/-- Continuity of the function controlling the slope sign. -/
 theorem signSlope_continuous {a B κ : ℝ} : Continuous (signSlope a B κ) := by
   unfold signSlope; fun_prop
 
+/-- The interaction potential is continuous at positive separation. -/
 theorem potential_continuousOn {a B κ : ℝ} {s : Set ℝ} (hs : s ⊆ {x | x ≠ 0}) :
     ContinuousOn (potential a B κ) s :=
   fun _ hx => ((potential_hasDerivAt (hs hx)).continuousAt).continuousWithinAt
@@ -142,9 +144,6 @@ theorem potential_le_bound {a B κ : ℝ} (ha : 0 ≤ a) (hκ : 0 < κ) {h : ℝ
     calc Real.exp 1 * (κ * h) ≤ Real.exp 1 * Real.exp (κ * h - 1) := by
             apply mul_le_mul_of_nonneg_left _ (Real.exp_pos 1).le; linarith
       _ = Real.exp (κ * h) := by rw [← Real.exp_add]; ring_nf
-  have hpos : (0 : ℝ) < Real.exp (κ * h) := Real.exp_pos _
-  have hmul : a * Real.exp 1 * (κ * h) ≤ a * Real.exp (κ * h) := by
-    have := mul_le_mul_of_nonneg_left hexp ha; nlinarith [this]
   have he1 : Real.exp (κ * h) * Real.exp (-κ * h) = 1 := by
     rw [← Real.exp_add, show κ * h + -κ * h = 0 from by ring, Real.exp_zero]
   have hle1 : Real.exp 1 * κ * h * Real.exp (-κ * h) ≤ 1 := by
@@ -243,6 +242,7 @@ theorem potential_eventually_neg_atTop {a B κ : ℝ} (ha : 0 < a) (hκ : 0 < κ
 
 /-! ## Primary maximum and secondary minimum -/
 
+/-- Derivative of the slope sign function. -/
 theorem signSlope_deriv {a B κ h : ℝ} :
     deriv (signSlope a B κ) h = B * κ * h * Real.exp (-κ * h) * (κ * h - 2) :=
   signSlope_hasDerivAt.deriv
@@ -337,7 +337,8 @@ theorem exists_primary_barrier_secondary_min {a B κ : ℝ}
     rcases le_total x (2 / κ) with hle | hge
     · rcases eq_or_lt_of_le hle with heq | hlt
       · rw [heq]; exact hc2
-      · have := signSlope_strictAntiOn (a := a) hB hκ hmaxmem ⟨(lt_trans hmax0 hx.1).le, hlt.le⟩ hx.1
+      · have := signSlope_strictAntiOn (a :=
+          a) hB hκ hmaxmem ⟨(lt_trans hmax0 hx.1).le, hlt.le⟩ hx.1
         rw [hmax_zero] at this; linarith
     · have := signSlope_strictMonoOn (a := a) hB hκ hge hmin2.le hx.2
       rw [hmin_zero] at this; linarith
@@ -386,7 +387,8 @@ theorem exists_primary_barrier_secondary_min {a B κ : ℝ}
   · exact isLocalMax_of_deriv_Ioo hmax0 (lt_trans hmax2 hmin2)
       (potential_hasDerivAt hmax0.ne').continuousAt
       (fun x hx => (potential_hasDerivAt hx.1.ne').differentiableAt.differentiableWithinAt)
-      (fun x hx => (potential_hasDerivAt (lt_trans hmax0 hx.1).ne').differentiableAt.differentiableWithinAt)
+      (fun x hx => (potential_hasDerivAt
+        (lt_trans hmax0 hx.1).ne').differentiableAt.differentiableWithinAt)
       (fun x hx => le_of_lt (by
         rw [potential_deriv_eq_signSlope hx.1.ne']; exact div_pos (sigL x hx) (pow_pos hx.1 2)))
       (fun x hx => le_of_lt (by
@@ -394,8 +396,10 @@ theorem exists_primary_barrier_secondary_min {a B κ : ℝ}
         exact div_neg_of_neg_of_pos (sigM x hx) (pow_pos (lt_trans hmax0 hx.1) 2)))
   · exact isLocalMin_of_deriv_Ioo (lt_trans hmax2 hmin2) (lt_add_one hmin)
       (potential_hasDerivAt hminpos.ne').continuousAt
-      (fun x hx => (potential_hasDerivAt (lt_trans hmax0 hx.1).ne').differentiableAt.differentiableWithinAt)
-      (fun x hx => (potential_hasDerivAt (lt_trans hminpos hx.1).ne').differentiableAt.differentiableWithinAt)
+      (fun x hx => (potential_hasDerivAt
+        (lt_trans hmax0 hx.1).ne').differentiableAt.differentiableWithinAt)
+      (fun x hx => (potential_hasDerivAt
+        (lt_trans hminpos hx.1).ne').differentiableAt.differentiableWithinAt)
       (fun x hx => le_of_lt (by
         rw [potential_deriv_eq_signSlope (lt_trans hmax0 hx.1).ne']
         exact div_neg_of_neg_of_pos (sigM x hx) (pow_pos (lt_trans hmax0 hx.1) 2)))
@@ -501,7 +505,8 @@ theorem cccConc_satisfies_tangency {eps thermal qe A_H R C0 γ0 z : ℝ}
         ![cccConc eps thermal qe A_H R C0 γ0 z, cccConc eps thermal qe A_H R C0 γ0 z]
       = C0 * γ0 ^ 2 / z ^ 2 / (Real.exp 1 * (A_H * R / 12)) := by
     apply (sq_eq_sq₀ (Real.sqrt_nonneg _) hpos.le).mp
-    refine (debyeLength_sq_symmetric (qe := qe) (z := z) (cc := cccConc eps thermal qe A_H R C0 γ0 z) hε ht (by unfold cccConc; positivity)).trans ?_
+    refine (debyeLength_sq_symmetric (qe := qe) (z := z) (cc :=
+      cccConc eps thermal qe A_H R C0 γ0 z) hε ht (by unfold cccConc; positivity)).trans ?_
     unfold cccConc
     field_simp [Real.exp_ne_zero]
     ring
@@ -513,6 +518,7 @@ theorem cccConc_satisfies_tangency {eps thermal qe A_H R C0 γ0 z : ℝ}
 /-- Arrhenius sticking probability set by the dimensionless barrier `V_max/k_BT`. -/
 def stickingProbability (Vmax thermal : ℝ) : ℝ := Real.exp (-Vmax / thermal)
 
+/-- The sticking probability lies between zero and one. -/
 theorem stickingProbability_mem_Icc {Vmax thermal : ℝ} (hV : 0 ≤ Vmax) (ht : 0 < thermal) :
     stickingProbability Vmax thermal ∈ Icc 0 1 := by
   refine ⟨(Real.exp_pos _).le, ?_⟩

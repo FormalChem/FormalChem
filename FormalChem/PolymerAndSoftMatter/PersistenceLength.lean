@@ -34,11 +34,17 @@ noncomputable section
 /-- A finite symmetric quadrature of the freely rotating one-bond transition.
 The Boolean selects one of the two opposite azimuths in a pair. -/
 structure ModelAssumptions (State Azimuth : Type*) (α : ℝ) where
+  /-- The turning cosine lies strictly between zero and one. -/
   cosine_mem : α ∈ Ioo 0 1
+  /-- Tangent vector in each state. -/
   tangent : State → Fin 3 → ℝ
+  /-- Update by azimuth and choice of turn. -/
   turn : State → Azimuth → Bool → State
+  /-- Tangents have unit length. -/
   unit : ∀ q, squaredLength (tangent q) = 1
+  /-- Successive tangents have the prescribed projection. -/
   fixed_angle : ∀ q a ε, projection (tangent q) (tangent (turn q a ε)) = α
+  /-- Opposite turns cancel the transverse component. -/
   opposite : ∀ q a k, tangent (turn q a true) k + tangent (turn q a false) k =
     2 * α * tangent q k
 
@@ -157,8 +163,10 @@ theorem semigroup_characterization {C : ℝ → ℝ} {p : ℝ}
     C s = Real.exp (-s / p) := by
   have shift (x : ℝ) (hx : 0 ≤ x) : HasDerivWithinAt C (C x * (-1 / p)) (Ici x) x := by
     have he : HasDerivWithinAt C (-1 / p) (Ici 0) (x - x) := sub_self x ▸ hd
-    have hd' := he.comp (h := fun y : ℝ => y - x) x (((hasDerivAt_id' x).sub_const x).hasDerivWithinAt (s := Ici x))
-      (show MapsTo (fun y : ℝ => y - x) (Ici x) (Ici 0) from fun y hy => (show 0 ≤ y - x from sub_nonneg.mpr hy))
+    have hd' := he.comp (h :=
+      fun y : ℝ => y - x) x (((hasDerivAt_id' x).sub_const x).hasDerivWithinAt (s := Ici x))
+      (show MapsTo (fun y : ℝ => y - x) (Ici x) (Ici 0) from fun y hy =>
+        (show 0 ≤ y - x from sub_nonneg.mpr hy))
     apply ((hd'.const_mul (C x)).congr_deriv (by ring)).congr_of_mem _ (Set.mem_Ici.mpr le_rfl)
     intro y hy
     simpa using hadd x hx (y - x) (sub_nonneg.mpr hy)
@@ -169,7 +177,7 @@ theorem semigroup_characterization {C : ℝ → ℝ} {p : ℝ}
     have h := (shift x hx.1).mul (((hasDerivAt_id' x).div_const p).exp.hasDerivWithinAt)
     exact h.congr_deriv (by ring)
   have h := constant_of_has_deriv_right_zero cont zero s ⟨hs, le_rfl⟩
-  simp [F, h0] at h
+  simp only [h0, zero_div, Real.exp_zero, mul_one, F] at h
   rw [neg_div, Real.exp_neg, ← one_div, eq_div_iff (Real.exp_pos _).ne']
   exact h
 
@@ -271,7 +279,8 @@ private theorem meanSquare_eq {L p : ℝ} (hL : 0 ≤ L) (hp : 0 < p) :
   rw [intervalIntegral.integral_congr (g := fun s => primitive p s + primitive p (L - s))
     (fun s hs => inner_integral hp (by rwa [uIcc_of_le hL] at hs)),
     intervalIntegral.integral_add (hc.intervalIntegrable ..)
-      ((show Continuous (fun x => primitive p (L - x)) from hc.comp (continuous_const.sub continuous_id)).intervalIntegrable ..),
+      ((show Continuous (fun x => primitive p (L - x)) from hc.comp
+        (continuous_const.sub continuous_id)).intervalIntegrable ..),
     intervalIntegral.integral_comp_sub_left]
   simp [hsingle]
   ring
@@ -287,13 +296,15 @@ private theorem weighted_integral {L p : ℝ} (hL : 0 ≤ L) (hp : 0 < p) :
     meanSquare L p = ∫ x in 0..L, 2 * (L - x) * Real.exp (-x / p) := by
   let F := fun x : ℝ => 2 * p * ((x - L + p) * Real.exp (-x / p))
   have hd (x : ℝ) : HasDerivAt F (2 * (L - x) * Real.exp (-x / p)) x := by
-    have h := ((((hasDerivAt_id' x).sub_const L).add_const p).mul (decay_deriv p x)).const_mul (2 * p)
+    have h := ((((hasDerivAt_id' x).sub_const L).add_const p).mul
+      (decay_deriv p x)).const_mul (2 * p)
     exact h.congr_deriv (by field_simp; ring)
   rw [meanSquare_eq hL hp, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
     ((by fun_prop : Continuous _).intervalIntegrable ..)]
   simp [F, primitive]
   ring
 
+/-- Mean-square displacement increases with contour length. -/
 theorem strictMono_length {p : ℝ} (hp : 0 < p) :
     StrictMonoOn (fun L => meanSquare L p) (Ici 0) := by
   let F := fun x : ℝ => 2 * p * (x - primitive p x)
@@ -311,6 +322,7 @@ theorem strictMono_length {p : ℝ} (hp : 0 < p) :
   intro x hx y hy hxy
   simpa only [meanSquare_eq hx hp, meanSquare_eq hy hp] using h hx hy hxy
 
+/-- A positive chain length gives positive mean-square displacement. -/
 theorem meanSquare_pos {L p : ℝ} (hL : 0 < L) (hp : 0 < p) : 0 < meanSquare L p := by
   simpa [meanSquare] using strictMono_length hp (Set.mem_Ici.mpr le_rfl)
     (Set.mem_Ici.mpr hL.le) hL
@@ -325,6 +337,7 @@ private theorem weighted_lt {L : ℝ} (hL : 0 < L) {f g : ℝ → ℝ}
   · refine ⟨L / 2, ⟨by linarith, by linarith⟩, ?_⟩
     exact mul_lt_mul_of_pos_left (hfg _ (by positivity)) (by linarith)
 
+/-- Mean-square displacement increases with persistence length. -/
 theorem strictMono_persistence {L : ℝ} (hL : 0 < L) :
     StrictMonoOn (meanSquare L) (Ioi 0) := by
   intro p hp q hq hpq
@@ -340,7 +353,8 @@ private theorem rod_integrals (L p : ℝ) :
     (∫ x in 0..L, 2 * (L - x) * 1) = L ^ 2 := by
   let F := fun x : ℝ => 2 * L * x - x ^ 2
   have hF (x : ℝ) : HasDerivAt F (2 * (L - x)) x := by
-    exact (((hasDerivAt_id' x).const_mul (2 * L)).sub ((hasDerivAt_id' x).pow 2)).congr_deriv (by ring)
+    exact (((hasDerivAt_id' x).const_mul (2 * L)).sub ((hasDerivAt_id' x).pow 2)).congr_deriv
+      (by ring)
   let G := fun x : ℝ => F x - (L * x ^ 2 - 2 / 3 * x ^ 3) / p
   have hG (x : ℝ) : HasDerivAt G (2 * (L - x) * (1 - x / p)) x := by
     have hd := ((((hasDerivAt_id' x).pow 2).const_mul L).sub
@@ -366,6 +380,7 @@ theorem coil_error {L p : ℝ} (hL : 0 < L) (hp : 0 < p) :
   constructor <;> nlinarith [mul_pos (sq_pos_of_pos hp) (sub_pos.mpr he),
     mul_pos (sq_pos_of_pos hp) he']
 
+/-- Both rod and coil estimates bound the mean square from above. -/
 theorem meanSquare_lt_min {L p : ℝ} (hL : 0 < L) (hp : 0 < p) :
     meanSquare L p < min (L ^ 2) (2 * p * L) := by
   apply lt_min
@@ -374,6 +389,7 @@ theorem meanSquare_lt_min {L p : ℝ} (hL : 0 < L) (hp : 0 < p) :
       Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (neg_neg_of_pos hx) hp)
   · linarith [(coil_error hL hp).1]
 
+/-- Bounds on the normalized displacement in the rod regime. -/
 theorem rod_bounds {L p : ℝ} (hL : 0 < L) (hp : 0 < p) :
     1 - (L / p) / 3 ≤ meanSquare L p / L ^ 2 ∧ meanSquare L p / L ^ 2 ≤ 1 := by
   have hlo : L ^ 2 - L ^ 3 / (3 * p) ≤ meanSquare L p := by
@@ -402,6 +418,7 @@ theorem rod_limit {ι : Type*} {l : Filter ι} {L p : ι → ℝ}
   · filter_upwards [hL, hp] with i h₁ h₂ using (rod_bounds h₁ h₂).1
   · filter_upwards [hL, hp] with i h₁ h₂ using (rod_bounds h₁ h₂).2
 
+/-- Long flexible chains approach the coil estimate. -/
 theorem coil_limit {ι : Type*} {l : Filter ι} {L p : ι → ℝ}
     (hL : ∀ᶠ i in l, 0 < L i) (hp : ∀ᶠ i in l, 0 < p i)
     (hr : Tendsto (fun i => L i / p i) l atTop) :
@@ -424,7 +441,8 @@ theorem coil_limit {ι : Type*} {l : Filter ι} {L p : ι → ℝ}
 actual freely jointed endpoint second moment evaluated on its path space. -/
 theorem kuhn_chain_limit {p : ℝ} (hp : 0 < p) :
     Tendsto (fun N : ℕ => meanSquare (N * (2 * p)) p /
-      Chemlib.PolymerAndSoftMatter.FreelyJointedChain.mean N (fun q => squaredLength (Chemlib.PolymerAndSoftMatter.FreelyJointedChain.endpoint (2 * p) q)))
+      Chemlib.PolymerAndSoftMatter.FreelyJointedChain.mean N (fun q => squaredLength
+        (Chemlib.PolymerAndSoftMatter.FreelyJointedChain.endpoint (2 * p) q)))
       atTop (𝓝 1) := by
   have hL : ∀ᶠ N : ℕ in atTop, 0 < (N : ℝ) * (2 * p) := by
     filter_upwards [eventually_gt_atTop 0] with n hn
@@ -440,6 +458,7 @@ theorem kuhn_chain_limit {p : ℝ} (hp : 0 < p) :
 
 end
 
+/-- Existence of admissible chain parameters. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℝ Unit (1 / 2)) :=
   ⟨planarChain (by constructor <;> norm_num)⟩
 

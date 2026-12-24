@@ -28,29 +28,38 @@ open scoped Matrix BigOperators NNReal
 
 noncomputable section
 
+/-- Point in the substitution geometry. -/
 abbrev Point := Fin 3 → ℝ
+/-- Ordered spatial frame of substituents. -/
 abbrev Frame := Fin 4 → Point
 
+/-- Point on the reaction axis. -/
 def axial (z : ℝ) : Point := ![0, 0, z]
 
+/-- Trajectory of the leaving group. -/
 def leaving (a t : ℝ) : Point := axial (a * (2 + t))
 
+/-- Trajectory of the incoming group. -/
 def incoming (b t : ℝ) : Point := axial (-b * (2 - t))
 
 /-- Spectator positions with transverse radius r and common height z. -/
 def spectators (r z : ℝ) : Fin 3 → Point :=
   ![![r, 0, z], ![-r / 2, Real.sqrt 3 * r / 2, z], ![-r / 2, -Real.sqrt 3 * r / 2, z]]
 
+/-- Substituent frame at specified radial and axial coordinates. -/
 def frame (r z w : ℝ) : Frame :=
   ![spectators r z 0, spectators r z 1, spectators r z 2, axial w]
 
+/-- Initial frame with the leaving group. -/
 def substrate (r h a : ℝ) : Frame := frame r (h * (-1)) (leaving a (-1) 2)
 
+/-- Final frame with the incoming group. -/
 def product (r h b : ℝ) : Frame := frame r (h * 1) (incoming b 1 2)
 
 /-- Normalized double-well energy with minima at the two endpoint geometries. -/
 def energy (t : ℝ) : ℝ := (1 - t ^ 2) ^ 2
 
+/-- The transition state is a strict energy maximum. -/
 theorem transition_energy_strict_max {t : ℝ} (ht : t ∈ Set.Icc (-1 : ℝ) 1) (hne : t ≠ 0) :
     energy t < energy 0 := by
   obtain ⟨hl, hu⟩ := ht
@@ -59,6 +68,7 @@ theorem transition_energy_strict_max {t : ℝ} (ht : t ∈ Set.Icc (-1 : ℝ) 1)
   change (1 - t ^ 2) ^ 2 < (1 - (0 : ℝ) ^ 2) ^ 2
   nlinarith [mul_pos hs (show 0 < 2 - t ^ 2 by nlinarith)]
 
+/-- Backside attack aligns both axial groups with the carbon. -/
 theorem backside_axial_collinear (a b t : ℝ) :
     Collinear ℝ ({incoming b t, 0, leaving a t} : Set Point) := by
   rw [collinear_iff_exists_forall_eq_smul_vadd]
@@ -74,6 +84,7 @@ theorem backside_axial_collinear (a b t : ℝ) :
     ext i
     fin_cases i <;> simp [leaving, axial]
 
+/-- The axial groups lie on opposite sides of the carbon. -/
 theorem axial_sites_straddle_carbon {a b t : ℝ} (ha : 0 < a) (hb : 0 < b)
     (ht : t ∈ Set.Icc (-1 : ℝ) 1) : incoming b t 2 < 0 ∧ 0 < leaving a t 2 := by
   change -b * (2 - t) < 0 ∧ 0 < a * (2 + t)
@@ -137,6 +148,7 @@ theorem trigonalBipyramid_iff_planar_crossing {r h a b : ℝ} (t : ℝ)
     intro i
     fin_cases i <;> rfl
 
+/-- The transition geometry is trigonal bipyramidal. -/
 theorem transitionState_trigonalBipyramid {r h a b : ℝ}
     (hr : 0 < r) (hh : h ≠ 0) (ha : 0 < a) (hb : 0 < b) :
     ∃! t ∈ Set.Icc (-1 : ℝ) 1,
@@ -153,10 +165,12 @@ theorem transitionState_trigonalBipyramid {r h a b : ℝ}
     by_contra hn
     exact (transition_energy_strict_max hmem hn).not_ge (hmax 0 hzero)
 
+/-- Oriented volume of the substituent frame. -/
 theorem frame_determinant (r z w : ℝ) :
     orient (frame r z w) = 3 * Real.sqrt 3 * r ^ 2 / 2 * (w - z) := by
   rw [orient_eq_diffDet]
-  norm_num [diffDet, Chemlib.Structure.TetrahedralChirality.diffDet, Matrix.det_fin_three, frame, spectators, axial]
+  norm_num [diffDet, Chemlib.Structure.TetrahedralChirality.diffDet,
+    Matrix.det_fin_three, frame, spectators, axial]
   ring
 
 /-- The magnitudes may differ because the two axial bond lengths are independent. -/
@@ -173,6 +187,7 @@ the other negative. A coplanar frame has neither descriptor. -/
 def OppositeDescriptors (p q : Frame) : Prop :=
   (0 < orient p ∧ orient q < 0) ∨ (orient p < 0 ∧ 0 < orient q)
 
+/-- Descriptor inversion requires matching ordering parities. -/
 theorem descriptor_inverts_iff_same_parity {p q : Frame}
     (hp : 0 < orient p) (hq : orient q < 0) (initial finalOrder : Equiv.Perm (Fin 4)) :
     OppositeDescriptors (p ∘ initial) (q ∘ finalOrder) ↔
@@ -196,8 +211,10 @@ Each entry is a nonnegative partial concentration of the same reactant. -/
 def encounterFlux {m n : ℕ} (association : ℝ) (s : Fin m → ℝ≥0) (u : Fin n → ℝ≥0) : ℝ :=
   ∑ i, ∑ j, association * (s i : ℝ) * (u j : ℝ)
 
+/-- Concentration used in the encounter model. -/
 def concentration {n : ℕ} (c : Fin n → ℝ≥0) : ℝ := ∑ j, (c j : ℝ)
 
+/-- Encounter flux separates into concentration factors. -/
 theorem encounter_flux_factorizes {m n : ℕ} (association : ℝ)
     (s : Fin m → ℝ≥0) (u : Fin n → ℝ≥0) :
     encounterFlux association s u = association * concentration s * concentration u := by
@@ -215,6 +232,7 @@ theorem activated_concentration {m n : ℕ} {association dissociation activated 
 /-- Product flux counts crossings from the activated population. -/
 def productFlux (crossing activated : ℝ) : ℝ := crossing * activated
 
+/-- The product flux obeys a second-order rate law. -/
 theorem second_order_rate_law {m n : ℕ} {association dissociation activated : ℝ}
     (crossing : ℝ) {s : Fin m → ℝ≥0} {u : Fin n → ℝ≥0} (hd : 0 < dissociation)
     (balance : dissociation * activated = encounterFlux association s u) :

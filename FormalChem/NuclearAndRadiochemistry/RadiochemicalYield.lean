@@ -67,7 +67,8 @@ theorem decayCorrectedYield_eq {initial rate t recovery efficiency : ℝ}
     (hi : 0 < initial) (he : 0 < efficiency) :
     yieldRatio (countRate initial rate t recovery efficiency) efficiency
       (activity initial rate t) = recovery := by
-  have ha := (Chemlib.NuclearAndRadiochemistry.RadiocarbonDating.activity_pos (lam := rate) (t := t) hi).ne'
+  have ha := (Chemlib.NuclearAndRadiochemistry.RadiocarbonDating.activity_pos (lam :=
+    rate) (t := t) hi).ne'
   unfold yieldRatio countRate
   field_simp
 
@@ -108,7 +109,8 @@ theorem activity_eq_mass_mul {rate avogadro molarMass radioactiveMass : ℝ} :
 
 /-- Mass balance expresses specific activity as the pure value times the active mass fraction. -/
 theorem specificActivity_eq_massFraction (rate avogadro molarMass radioactiveMass carrier : ℝ) :
-    specificActivity (massActivity rate avogadro molarMass radioactiveMass) radioactiveMass carrier =
+    specificActivity (massActivity rate avogadro molarMass radioactiveMass)
+      radioactiveMass carrier =
       (avogadro * rate / molarMass) * (radioactiveMass / (radioactiveMass + carrier)) := by
   rw [specificActivity, activity_eq_mass_mul]
   ring
@@ -124,7 +126,8 @@ theorem carrierFree_specificActivity {rate avogadro molarMass radioactiveMass : 
 theorem specificActivity_le_carrierFree {rate avogadro molarMass radioactiveMass carrier : ℝ}
     (hr : 0 < rate) (ha : 0 < avogadro) (hM : 0 < molarMass)
     (hm : 0 < radioactiveMass) (hc : 0 ≤ carrier) :
-    specificActivity (massActivity rate avogadro molarMass radioactiveMass) radioactiveMass carrier ≤
+    specificActivity (massActivity rate avogadro molarMass radioactiveMass)
+      radioactiveMass carrier ≤
       avogadro * rate / molarMass := by
   rw [specificActivity_eq_massFraction]
   apply mul_le_of_le_one_right (by positivity)
@@ -134,7 +137,8 @@ theorem specificActivity_le_carrierFree {rate avogadro molarMass radioactiveMass
 theorem specificActivity_eq_max_iff {rate avogadro molarMass radioactiveMass carrier : ℝ}
     (hr : 0 < rate) (ha : 0 < avogadro) (hM : 0 < molarMass)
     (hm : 0 < radioactiveMass) (hc : 0 ≤ carrier) :
-    specificActivity (massActivity rate avogadro molarMass radioactiveMass) radioactiveMass carrier =
+    specificActivity (massActivity rate avogadro molarMass radioactiveMass)
+      radioactiveMass carrier =
       avogadro * rate / molarMass ↔ carrier = 0 := by
   constructor
   · intro h
@@ -264,12 +268,19 @@ theorem ModelAssumptions.max_iff_carrier_free (m : ModelAssumptions) :
 
 /-- A dilution experiment with a known time calibration and a recoverable sample. -/
 structure IsotopeDilutionAssumptions extends ModelAssumptions where
+  /-- Positive recovery fraction. -/
   recovery_pos : 0 < recovery
+  /-- Positive carrier amount. -/
   carrier_pos : 0 < carrier
+  /-- Aliquot fraction. -/
   aliquot : ℝ
+  /-- The aliquot lies in the allowed fraction range. -/
   aliquot_mem : aliquot ∈ Set.Ioc (0 : ℝ) 1
+  /-- Radionuclide half-life. -/
   halfLife : ℝ
+  /-- The half-life is positive. -/
   halfLife_pos : 0 < halfLife
+  /-- One half-life halves the activity. -/
   half : activity (massActivity rate avogadro molarMass mass) rate halfLife =
     massActivity rate avogadro molarMass mass / 2
 

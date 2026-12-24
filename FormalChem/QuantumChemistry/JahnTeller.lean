@@ -72,31 +72,54 @@ identifies the normal-mode multiplet inside the vibrational representation;
 the derivative along the chosen real displacement is Hermitian. -/
 structure ModelAssumptions (G W U : Type) [Group G] [AddCommGroup W] [Module ℂ W]
     [AddCommGroup U] [Module ℂ U] (d : ℕ) where
+  /-- The orbital space has dimension at least two. -/
   degenerate : 2 ≤ d
+  /-- Orbital action of the symmetry group. -/
   orbital : G →* OrbitalMatrix d
+  /-- The orbital matrices have real entries. -/
   real_orbitals : ∀ g i j, (orbital g i j).im = 0
+  /-- The orbital matrices are orthogonal. -/
   orthogonal : ∀ g, (orbital g)ᵀ = orbital g⁻¹
+  /-- The electronic representation is irreducible. -/
   orbital_irreducible : IsIrreducible (electronicRep orbital)
+  /-- Representation of the active mode. -/
   mode : Representation ℂ G W
+  /-- The active mode is irreducible. -/
   mode_irreducible : IsIrreducible mode
+  /-- The mode is inequivalent to the trivial representation. -/
   nontotal : ¬ Nonempty (mode.Equiv (trivial ℂ G ℂ))
+  /-- Nuclear vibration representation. -/
   vibrations : Representation ℂ G U
+  /-- Equivariant inclusion into the vibration space. -/
   inclusion : IntertwiningMap mode vibrations
+  /-- The inclusion is injective. -/
   inclusion_injective : Function.Injective inclusion
+  /-- Equivariant map to symmetric orbital tensors. -/
   coupling : IntertwiningMap mode (symmetricSquare orbital)
   /-- Antilinear conjugation on complex vibrational displacements. Its fixed-point
   real subspace specifies the physical real displacements of this model. -/
   conjugation : U →ₛₗ[starRingEnd ℂ] U
+  /-- Applying conjugation twice restores the displacement. -/
   conjugation_involutive : Function.Involutive conjugation
+  /-- Conjugation commutes with the vibrational action. -/
   conjugation_equivariant : ∀ g u, conjugation (vibrations g u) = vibrations g (conjugation u)
+  /-- Chosen direction of distortion. -/
   direction : W
+  /-- The embedded displacement is real. -/
   direction_real : conjugation (inclusion direction) = inclusion direction
+  /-- The direction induces nonzero coupling. -/
   active : (coupling direction).val ≠ 0
+  /-- The induced perturbation is Hermitian. -/
   hermitian : (coupling direction).val.IsHermitian
+  /-- Undistorted electronic energy. -/
   energy : ℝ
+  /-- Harmonic force constant. -/
   stiffness : ℝ
+  /-- The force constant is positive. -/
   stiffness_pos : 0 < stiffness
 
+-- Retain the public enumeration parameters used by the finite sums in the proofs.
+set_option linter.unusedFintypeInType false in
 omit [FiniteDimensional ℂ U] in
 /-- A realized distortion moves the nuclei, splits the orbital slopes, and
 lowers the lowest adiabatic energy on the positive displacement ray. -/
@@ -165,9 +188,12 @@ private theorem root_sq : rootThree^2 = 3 := by
   unfold rootThree
   exact_mod_cast (Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3))
 
+/-- Planar orbital action for the triangular geometry. -/
 def orbitals := planar rootThree root_sq
+/-- Doublet representation on the mode coordinates. -/
 abbrev modes := electronicRep orbitals
 
+/-- Invariance of the doublet under the group action. -/
 theorem doublet_invariant (g : C3v) {D : Displacements ℝ} (h : D ∈ doubletModes) :
     nuclear ℝ g D ∈ doubletModes := by
   obtain ⟨q, rfl⟩ := h
@@ -208,7 +234,7 @@ private theorem modes_irreducible : IsIrreducible modes where
     by_contra ht
     have hd := Submodule.finrank_lt ht
     have hp := mt Submodule.finrank_eq_zero.mp hb
-    simp at hd
+    simp only [finrank_fintype_fun_eq_card, Fintype.card_fin, Order.lt_two_iff] at hd
     have dim : finrank ℂ S.toSubmodule = 1 := by omega
     obtain ⟨x, hx, hn⟩ := S.toSubmodule.ne_bot_iff.mp hb
     let v : S.toSubmodule := ⟨x,hx⟩
@@ -244,6 +270,7 @@ private theorem trace_character : (fun g => (orbitals g).trace) = modes.characte
   funext g
   exact (Matrix.trace_toLin'_eq _).symm
 
+/-- Multiplicities of the active triangular mode. -/
 theorem active_multiplicities :
     characterInner (vibrations ℂ).character modes.character = 1 ∧
     characterInner (symmetricCharacter modes.character) modes.character = 1 := by
@@ -253,6 +280,7 @@ theorem active_multiplicities :
   rw [← char_iso shapeEquiv, modes_character, vib]
   exact ⟨c3v_coupling_multiplicities.2.2, c3v_coupling_multiplicities.2.2⟩
 
+/-- Existence of a vibrational embedding and a symmetry-allowed coupling. -/
 theorem geometry_selection :
     (∃ J : IntertwiningMap modes (vibrations ℂ), Function.Injective J ∧ J ≠ 0) ∧
       ∃ C : IntertwiningMap modes (symmetricSquare orbitals), C ≠ 0 := by
@@ -297,7 +325,8 @@ private theorem shape_conj (x : Site → ℂ) :
   by_cases h : i = j <;> simp [shape_apply, h, map_ofNat]
 
 /-- Entrywise complex conjugation on the actual internal Cartesian matrices. -/
-noncomputable def nuclearConjugation : (shape (k := ℂ)).range →ₛₗ[starRingEnd ℂ] (shape (k := ℂ)).range where
+noncomputable def nuclearConjugation :
+    (shape (k := ℂ)).range →ₛₗ[starRingEnd ℂ] (shape (k := ℂ)).range where
   toFun D := ⟨D.val.map conj, by obtain ⟨x,hx⟩ := D.property; rw [← hx, shape_conj]; exact ⟨_, rfl⟩⟩
   map_add' A B := Subtype.ext (by ext; simp)
   map_smul' a A := Subtype.ext (by ext; simp)
@@ -336,10 +365,12 @@ noncomputable def molecule (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
   nontotal := modes_nontotal
   vibrations := vibrations ℂ
   inclusion := shapeEquiv.toIntertwiningMap.comp normalInclusion
-  inclusion_injective := shapeEquiv.toLinearEquiv.injective.comp (frame_injective (parameter_ne_zero root_sq))
+  inclusion_injective :=
+    shapeEquiv.toLinearEquiv.injective.comp (frame_injective (parameter_ne_zero root_sq))
   coupling := (F : ℂ) • unitCoupling
   conjugation := nuclearConjugation
-  conjugation_involutive := fun x => Subtype.ext (Matrix.ext fun i j => Complex.conj_conj (x.val i j))
+  conjugation_involutive :=
+    fun x => Subtype.ext (Matrix.ext fun i j => Complex.conj_conj (x.val i j))
   conjugation_equivariant := fun _ _ => rfl
   direction := ![1,0]
   direction_real := by
@@ -367,6 +398,7 @@ noncomputable def molecule (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
 /-- Cartesian displacement of each of the three nuclei on the selected E ray. -/
 def distortion : Displacements ℝ := shape (frame (Real.sqrt 3) ![1,0])
 
+/-- Instability of the nonlinear triangular model. -/
 theorem nonlinear_instability (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
     let M := molecule energy K F hK hF
     distortion ∈ doubletModes ∧ distortion ≠ 0 ∧
@@ -383,7 +415,8 @@ theorem nonlinear_instability (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
     norm_num [distortion, shape_apply, frame_apply] at e
   · intro i j
     change shape (frame rootThree ![1,0]) i j = _
-    fin_cases i <;> fin_cases j <;> norm_num [distortion, shape_apply, frame_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> norm_num [distortion, shape_apply,
+      frame_apply, Fin.sum_univ_three]
   · refine ⟨.r 1, fun h => ?_⟩
     have e := congrArg (fun D : Displacements ℝ => D 0 0) h
     change distortion 2 2 = distortion 0 0 at e
@@ -395,8 +428,10 @@ namespace RealDoublet
 
 open Triangle
 
+/-- Cyclic group of three rotations. -/
 abbrev C₃ := Multiplicative (ZMod 3)
 
+/-- Embedding of the rotations in the triangle symmetry group. -/
 def rotations : C₃ →* C3v where
   toFun g := .r g.toAdd
   map_one' := rfl
@@ -404,14 +439,18 @@ def rotations : C₃ →* C3v where
 
 private theorem sqrt_three : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
 
+/-- Real planar action restricted to rotations. -/
 def realPlane := (FreeOrbit.realElectronic (planar (Real.sqrt 3) sqrt_three)).comp rotations
 
+/-- Complex planar action restricted to rotations. -/
 def complexPlane := Triangle.modes.comp rotations
 
+/-- Order of the cyclic rotation group. -/
 theorem cyclic_order : Nat.card C₃ = 3 := by
   change Nat.card (ZMod 3) = 3
   simp
 
+/-- The real rotation plane is irreducible. -/
 theorem cyclic_real_irreducible : IsIrreducible realPlane where
   exists_pair_ne := ⟨⊥, ⊤, fun e => (bot_ne_top : (⊥ : Submodule ℝ (Fin 2 → ℝ)) ≠ ⊤)
     (congrArg Subrepresentation.toSubmodule e)⟩
@@ -424,7 +463,7 @@ theorem cyclic_real_irreducible : IsIrreducible realPlane where
     by_contra ht
     have hd := Submodule.finrank_lt ht
     have hp := mt Submodule.finrank_eq_zero.mp hb
-    simp at hd
+    simp only [finrank_fintype_fun_eq_card, Fintype.card_fin, Order.lt_two_iff] at hd
     have dim : finrank ℝ S.toSubmodule = 1 := by omega
     obtain ⟨x,hx,hn⟩ := S.toSubmodule.ne_bot_iff.mp hb
     let v : S.toSubmodule := ⟨x,hx⟩
@@ -445,8 +484,10 @@ theorem cyclic_real_irreducible : IsIrreducible realPlane where
     funext i
     fin_cases i <;> simp [h₀', h₁']
 
+/-- Generator of a complex rotation eigenline. -/
 def eigenlineVector : Fin 2 → ℂ := ![1, Complex.I]
 
+/-- Rotation eigenvalue on the chosen eigenline. -/
 def phase (g : C₃) : ℂ := (complexPlane g eigenlineVector) 0
 
 /-- The real and complex rotations share the same two matrix coefficients. -/
@@ -487,6 +528,7 @@ def eigencharacter : C₃ →* ℂ where
     change phase h * phase g = phase g * phase h
     ring
 
+/-- Action of rotations after complexification. -/
 theorem complexification_action (g : C₃) (q : Fin 2 → ℝ) :
     complexPlane g (fun i => (q i : ℂ)) = fun i => (realPlane g q i : ℂ) := by
   obtain ⟨a,b,hr,hc⟩ := rotation_entries g
@@ -508,7 +550,8 @@ theorem cyclic_complex_decomposition :
   refine ⟨cyclic_eigenlines, ?_, fun x => ?_⟩
   · intro h
     have e := congrArg Complex.im h
-    change ((!![-1/2,Triangle.rootThree/2; -Triangle.rootThree/2,-1/2] *ᵥ eigenlineVector) 0).im = -((!![-1/2,Triangle.rootThree/2; -Triangle.rootThree/2,-1/2] *ᵥ eigenlineVector) 0).im at e
+    change ((!![-1/2,Triangle.rootThree/2; -Triangle.rootThree/2,-1/2] *ᵥ eigenlineVector) 0).im =
+      -((!![-1/2,Triangle.rootThree/2; -Triangle.rootThree/2,-1/2] *ᵥ eigenlineVector) 0).im at e
     norm_num [phase, complexPlane, Triangle.modes_apply, rotations, planarAction,
       eigenlineVector, Triangle.rootThree, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
       Complex.mul_im, Complex.div_ofNat_im, Complex.div_ofNat_re] at e
@@ -519,12 +562,16 @@ theorem cyclic_complex_decomposition :
     · intro c hc
       have e₀ := congrFun hc 0
       have e₁ := congrFun hc 1
-      simp [eigenlineVector] at e₀ e₁
+      simp only [Fin.isValue, eigenlineVector, Matrix.smul_cons, smul_eq_mul, mul_one,
+        Matrix.smul_empty, Pi.add_apply, Matrix.cons_val_zero, Pi.smul_apply, map_one,
+        Matrix.cons_val_one, Matrix.cons_val_fin_one, Complex.conj_I, mul_neg] at e₀ e₁
       apply Prod.ext <;> simp only <;> rw [e₀, e₁] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
 
+/-- Matrix elements of the cyclic coupling. -/
 def matrixElements (p : ℝ × ℝ) (q : Fin 2 → ℝ) : ℝ × ℝ :=
   (p.1*q 0 + p.2*q 1, p.2*q 0 - p.1*q 1)
 
+/-- The cyclic coupling transforms covariantly under rotations. -/
 theorem cyclic_coupling_covariant (p : ℝ × ℝ) (g : C₃) (q : Fin 2 → ℝ) :
     operator (matrixElements p (realPlane g q)) =
       planar (Real.sqrt 3) sqrt_three (rotations g) * operator (matrixElements p q) *
@@ -574,9 +621,13 @@ namespace Tetrahedral
 open private axes realPolar realAxial real_trace_add complex_cartesian_trace
   from FormalChem.QuantumChemistry.JahnTeller.Tetrahedral
 
+/-- Polar representation of tetrahedral symmetry. -/
 abbrev t₂ := FreeOrbit.polar spatial
+/-- Doublet orbital matrices obtained from the edge action. -/
 abbrev eOrbitals := Triangle.orbitals.comp edgeAction
+/-- Tetrahedral electronic doublet representation. -/
 abbrev eDoublet := electronicRep eOrbitals
+/-- Internal vibration representation of the tetrahedral geometry. -/
 abbrev vibration := FreeOrbit.vibrations spatial orthogonal position position_covariant
 
 private def eTrace (g : Td) : ℤ := (![2,-1,0] : Fin 3 → ℤ) (c3vColumn (edgeAction g))
@@ -604,7 +655,8 @@ private theorem trace_axial (g : Td) : (FreeOrbit.axial spatial).character g =
   have hr : (spatial g).det = ((axes g).det : ℝ) := h.symm
   rw [hr, Complex.ofReal_intCast]
 
-private theorem count_character (g : Td) : (ofMulAction ℂ Td Site).character g = (fixedCount g : ℂ) := by
+private theorem count_character (g : Td) : (ofMulAction ℂ Td Site).character g =
+    (fixedCount g : ℂ) := by
   rw [OrbitStabilizer.permutation_character, Fintype.sum_option]
   simp only [show g • (none : Site) = none from rfl, ↓reduceIte,
     show ∀ v : Fin 4, g • (some v : Site) = some (g v) from fun _ => rfl, Option.some.injEq]
@@ -620,6 +672,7 @@ theorem vibration_decomposition (g : Td) :
       (axes u).det * (axes u).trace = 1 + eTrace u + 2 * (axes u).trace := by decide
   exact_mod_cast h g
 
+/-- Decomposition of the doublet symmetric square. -/
 theorem symmetric_square_decomposition (g : Td) :
     (symmetricSquare eOrbitals).character g = 1 + eDoublet.character g := by
   rw [symmetric_square_character]
@@ -631,6 +684,7 @@ theorem symmetric_square_decomposition (g : Td) :
   have h : ∀ u : Td, (eTrace u)^2 + eTrace (u^2) = (1 + eTrace u) * 2 := by decide
   exact_mod_cast h g
 
+/-- Irreducibility of the tetrahedral doublet. -/
 theorem doublet_irreducible : IsIrreducible eDoublet where
   exists_pair_ne := ⟨⊥, ⊤, fun e => (bot_ne_top : (⊥ : Submodule ℂ (Fin 2 → ℂ)) ≠ ⊤)
     (congrArg Subrepresentation.toSubmodule e)⟩
@@ -641,8 +695,10 @@ theorem doublet_irreducible : IsIrreducible eDoublet where
       exact S.apply_mem_toSubmodule g hx⟩
     let : IsIrreducible Triangle.modes := Triangle.modes_irreducible
     rcases IsSimpleOrder.eq_bot_or_eq_top U with h | h
-    · exact Or.inl (Subrepresentation.toSubmodule_injective (congrArg (fun V : Subrepresentation Triangle.modes => V.toSubmodule) h))
-    · exact Or.inr (Subrepresentation.toSubmodule_injective (congrArg (fun V : Subrepresentation Triangle.modes => V.toSubmodule) h))
+    · exact Or.inl (Subrepresentation.toSubmodule_injective (congrArg (fun V :
+        Subrepresentation Triangle.modes => V.toSubmodule) h))
+    · exact Or.inr (Subrepresentation.toSubmodule_injective (congrArg (fun V :
+        Subrepresentation Triangle.modes => V.toSubmodule) h))
 
 private theorem group_card : Nat.card Td = 24 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
@@ -655,6 +711,7 @@ private theorem inner_int (f h : Td → ℤ) :
   push_cast
   simp
 
+/-- Irreducibility of the tetrahedral polar representation. -/
 theorem polar_irreducible : CategoryTheory.Simple (FDRep.of t₂) := by
   apply (irreducible_criterion _).2
   change characterInner t₂.character t₂.character = 1
@@ -663,6 +720,7 @@ theorem polar_irreducible : CategoryTheory.Simple (FDRep.of t₂) := by
   rw [h]
   norm_num
 
+/-- Embeddings of active modes in the vibrational representation. -/
 theorem active_embeddings :
     (¬ Nonempty (eDoublet.Equiv (trivial ℂ Td ℂ))) ∧
     (∃ J : IntertwiningMap eDoublet vibration, Function.Injective J ∧ J ≠ 0) ∧
@@ -702,11 +760,13 @@ theorem real_vibration_decomposition (g : Td) :
   have hc := congrArg Complex.ofReal (real_trace_add g)
   simp only [Complex.ofReal_add, hp, ha, complex_cartesian_trace] at hc
   rw [← vibration_decomposition, FreeOrbit.vibrational_character _ _ _ _ nonlinear]
-  rw [← Representation.char_iso (FreeOrbit.cartesianTensor Site spatial), char_tensor, Pi.mul_apply] at hc
+  rw [← Representation.char_iso (FreeOrbit.cartesianTensor Site spatial),
+    char_tensor, Pi.mul_apply] at hc
   linear_combination -hc
 
 end Tetrahedral
 
+/-- An explicit triangular model realizes the assumptions. -/
 theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions Structure.CharacterTables.C3v (Fin 2 → ℂ)
       (Triangle.shape (k := ℂ)).range 2) :=

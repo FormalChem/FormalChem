@@ -23,6 +23,7 @@ namespace FormalChem.NuclearAndRadiochemistry.PositronAnnihilationPairProduction
 
 noncomputable section
 
+/-- Three-dimensional Euclidean momentum space. -/
 abbrev Momentum := EuclideanSpace ℝ (Fin 3)
 
 /-- Positive-branch energy for rest energy r and scaled spatial momentum q. -/

@@ -54,6 +54,7 @@ private theorem slot_intensity (x : ℝ≥0) :
   rw [min_eq_right ((div_le_one hn').mpr hxn)]
   field_simp
 
+/-- The Poisson law realizes the binomial slot limit. -/
 theorem binomialSlotLimit (rate time : ℝ≥0) :
     HasSlotLimit (poissonMeasure (rate * time)) rate time := by
   let x := rate * time
@@ -61,6 +62,7 @@ theorem binomialSlotLimit (rate time : ℝ≥0) :
   simpa only [x, binomial_real_singleton, poissonMeasure_real_singleton, mul_div_assoc] using
     tendsto_choose_mul_pow_of_tendsto_mul_atTop k (slot_intensity x)
 
+/-- The interval count follows the Poisson law. -/
 theorem intervalCountLaw {counts : Measure ℕ} [IsFiniteMeasure counts] {rate time : ℝ≥0}
     (h : HasSlotLimit counts rate time) : counts = poissonMeasure (rate * time) := by
   exact Measure.ext_of_measureReal_singleton fun k =>
@@ -74,8 +76,8 @@ private theorem mass_step (x : ℝ≥0) (n : ℕ) :
   unfold mass
   rw [Nat.factorial_succ, pow_succ]
   push_cast
-  have hn : (0 : ℝ) < n + 1 := by positivity
-  have hf : (0 : ℝ) < n.factorial := by positivity
+  have _hn : (0 : ℝ) < n + 1 := by positivity
+  have _hf : (0 : ℝ) < n.factorial := by positivity
   field_simp
 
 private theorem first_sum (x : ℝ≥0) :
@@ -95,11 +97,13 @@ private theorem square_sum (x : ℝ≥0) :
   unfold mass
   ring
 
+/-- Mean count equals rate times time. -/
 theorem intervalCountMean {counts : Measure ℕ} [IsFiniteMeasure counts] {rate time : ℝ≥0}
     (h : HasSlotLimit counts rate time) : (∫ n : ℕ, (n : ℝ) ∂counts) = rate * (time : ℝ) := by
   rw [intervalCountLaw h, integral_poissonMeasure]
   exact (first_sum (rate * time)).tsum_eq
 
+/-- Count variance equals rate times time. -/
 theorem intervalCountVariance {counts : Measure ℕ} [IsFiniteMeasure counts] {rate time : ℝ≥0}
     (h : HasSlotLimit counts rate time) :
     variance (fun n : ℕ => (n : ℝ)) counts = rate * (time : ℝ) := by
@@ -117,6 +121,7 @@ theorem intervalCountVariance {counts : Measure ℕ} [IsFiniteMeasure counts] {r
   · change (x : ℝ) = _
     ring
 
+/-- Probability of no events in a window. -/
 theorem emptyWindowProbability {counts : Measure ℕ} [IsFiniteMeasure counts] {rate time : ℝ≥0}
     (h : HasSlotLimit counts rate time) :
     counts.real {0} = Real.exp (-(rate * (time : ℝ))) := by
@@ -136,6 +141,7 @@ private theorem extending_limit (r : ℝ≥0) (window : Measure ℕ) :
     ExtendingReading r ((r : ℝ) * window.real {0}) window := by
   simpa only [ExtendingReading, mul_assoc] using (slot_intensity r).mul_const (window.real {0})
 
+/-- Observed rate for extending dead time. -/
 theorem paralysableRate {window : Measure ℕ} [IsFiniteMeasure window] {rate dead : ℝ≥0}
     {observed : ℝ} (hw : HasSlotLimit window rate dead)
     (h : ExtendingReading rate observed window) :
@@ -143,6 +149,7 @@ theorem paralysableRate {window : Measure ℕ} [IsFiniteMeasure window] {rate de
   rw [← emptyWindowProbability hw]
   exact tendsto_nhds_unique h (extending_limit rate window)
 
+/-- Response equation for nonextending dead time. -/
 theorem nonparalysableRate {r d m : ℝ} (hr : 0 ≤ r) (hd : 0 ≤ d) :
     NonextendingReading r d m ↔ m = r / (1 + r * d) := by
   have hden : 0 < 1 + r * d := by positivity
@@ -155,6 +162,7 @@ theorem nonparalysableRate {r d m : ℝ} (hr : 0 ≤ r) (hd : 0 ≤ d) :
     · field_simp
     · ring
 
+/-- The nonparalysable response increases with true rate. -/
 theorem nonparalysableStrictMono {d : ℝ} (hd : 0 ≤ d) :
     StrictMonoOn (fun r : ℝ => r / (1 + r * d)) (Ici 0) := by
   intro a ha b hb hab
@@ -183,6 +191,7 @@ theorem nonparalysableRange {d m : ℝ} (hd : 0 < d) :
     have hr := div_nonneg hm hp.le
     exact ⟨_, hr, (nonparalysableCorrection hr hd hmd).mpr rfl⟩
 
+/-- The inverse correction increases below saturation. -/
 theorem nonparalysableCorrectionStrictMono {d : ℝ} (hd : 0 < d) :
     StrictMonoOn (fun m : ℝ => m / (1 - m * d)) (Ico 0 (1 / d)) := by
   intro a ha b hb hab
@@ -198,6 +207,7 @@ private theorem extending_deriv (d r : ℝ) :
   rw [h.deriv]
   ring
 
+/-- The paralysable response increases up to reciprocal dead time. -/
 theorem paralysableIncreasing {d : ℝ} (hd : 0 < d) :
     StrictMonoOn (fun r : ℝ => r * Real.exp (-(r * d))) (Icc 0 (1 / d)) := by
   apply strictMonoOn_of_deriv_pos (convex_Icc ..) (by fun_prop)
@@ -206,6 +216,7 @@ theorem paralysableIncreasing {d : ℝ} (hd : 0 < d) :
   rw [extending_deriv]
   exact mul_pos (Real.exp_pos _) (sub_pos.mpr ((lt_div_iff₀ hd).mp hx.2))
 
+/-- The paralysable response decreases beyond reciprocal dead time. -/
 theorem paralysableDecreasing {d : ℝ} (hd : 0 < d) :
     StrictAntiOn (fun r : ℝ => r * Real.exp (-(r * d))) (Ici (1 / d)) := by
   apply strictAntiOn_of_deriv_neg (convex_Ici _) (by fun_prop)
@@ -219,6 +230,7 @@ private theorem peak_value {d : ℝ} (hd : 0 < d) :
   rw [div_mul_cancel₀ _ hd.ne']
   ring
 
+/-- Reciprocal dead time gives the unique response maximum. -/
 theorem paralysableUniquePeak {d : ℝ} (hd : 0 < d) :
     1 / d * Real.exp (-(1 / d * d)) = Real.exp (-1) / d ∧
       ∀ r ≥ 0, r ≠ 1 / d → r * Real.exp (-(r * d)) < Real.exp (-1) / d := by
@@ -227,8 +239,10 @@ theorem paralysableUniquePeak {d : ℝ} (hd : 0 < d) :
   rw [← peak_value hd]
   rcases lt_or_gt_of_ne hne with h | h
   · exact paralysableIncreasing hd ⟨hr, h.le⟩ ⟨by positivity, le_rfl⟩ h
-  · exact paralysableDecreasing hd (show (1 / d : ℝ) ∈ Ici (1 / d) by simp) (show r ∈ Ici (1 / d) from h.le) h
+  · exact paralysableDecreasing hd (show (1 / d :
+      ℝ) ∈ Ici (1 / d) by simp) (show r ∈ Ici (1 / d) from h.le) h
 
+/-- Two true rates give the same subpeak reading. -/
 theorem paralysableTwoRates {d m : ℝ} (hd : 0 < d) (hm : 0 < m)
     (hlt : m < Real.exp (-1) / d) :
     ∃ a ∈ Ioo 0 (1 / d), ∃ b ∈ Ioi (1 / d),
@@ -269,15 +283,25 @@ theorem paralysableTwoRates {d m : ℝ} (hd : 0 < d) (hm : 0 < m)
 
 /-- The incident process precedes losses. Both source and background occupy live time. -/
 structure DetectorCountingAssumptions where
+  /-- Source count rate. -/
   source : ℝ≥0
+  /-- Background count rate. -/
   background : ℝ≥0
+  /-- Counting interval duration. -/
   duration : ℝ≥0
+  /-- Distribution of counts in the interval. -/
   counts : Measure ℕ
+  /-- The count measure is finite. -/
   finite : IsFiniteMeasure counts
+  /-- The count law is obtained from the slot limit. -/
   slots : HasSlotLimit counts (source + background) duration
+  /-- Detector dead time. -/
   dead : ℝ
+  /-- Dead time is nonnegative. -/
   dead_nonneg : 0 ≤ dead
+  /-- Observed count rate. -/
   observed : ℝ
+  /-- The reading satisfies the nonextending dead-time balance. -/
   live : NonextendingReading (↑(source + background)) dead observed
 
 /-- Unit rates and unit dead time yield an observed rate of two thirds. -/

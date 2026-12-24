@@ -73,6 +73,7 @@ private theorem ring_action {N : ℕ} (hN : 3 ≤ N) (α β : ℝ) (i : Fin N) (
     split_ifs <;> simp_all
   simp [Matrix.mulVec, dotProduct, row, Finset.sum_add_distrib]
 
+/-- Ring Fourier modes diagonalize the Hückel Hamiltonian. -/
 theorem hueckel_eigen (N : ℕ) (hN : 3 ≤ N) (α β : ℝ) (k : ℕ) (hk : k ≤ N) :
     (hueckelRing N α β).mulVec (fun i => hueckelCoeff N k i) =
       fun i => hueckelEnergy N α β k * hueckelCoeff N k i := by
@@ -80,7 +81,7 @@ theorem hueckel_eigen (N : ℕ) (hN : 3 ≤ N) (α β : ℝ) (k : ℕ) (hk : k �
   have _ := hk
   funext i
   let θ := 2 * Real.pi * k / N
-  have hpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have _hpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   have period : θ * N = k * (2 * Real.pi) := by dsimp [θ]; field_simp
   have coeff (j : Fin N) : hueckelCoeff N k j = Real.cos (θ * j.val) := by
     unfold hueckelCoeff θ
@@ -108,16 +109,19 @@ theorem hueckel_eigen (N : ℕ) (hN : 3 ≤ N) (α β : ℝ) (k : ℕ) (hk : k �
   rw [Real.cos_add, Real.cos_sub]
   ring
 
+/-- Value of the ring coefficient at the origin. -/
 theorem hueckelCoeff_zero (N k : ℕ) (hN : 0 < N) : hueckelCoeff N k ⟨0, hN⟩ = 1 := by
   simp [hueckelCoeff]
 
+/-- Opposite ring momenta have equal energies. -/
 theorem hueckel_pairing (N : ℕ) (hN : 1 ≤ N) (α β : ℝ) (k : ℕ) (hk : k ≤ N) :
     hueckelEnergy N α β k = hueckelEnergy N α β (N - k) := by
-  have hp : (0 : ℝ) < N := by exact_mod_cast hN
+  have _hp : (0 : ℝ) < N := by exact_mod_cast hN
   unfold hueckelEnergy
   rw [Nat.cast_sub hk, show 2 * Real.pi * ((N : ℝ) - k) / N =
     2 * Real.pi - 2 * Real.pi * k / N by field_simp, Real.cos_two_pi_sub]
 
+/-- The cosines of the ring phases sum to zero. -/
 theorem hueckel_cos_sum_zero (N : ℕ) (hN : 2 ≤ N) :
     ∑ k : Fin N, Real.cos (2 * Real.pi * k.val / N) = 0 := by
   have h := (Complex.isPrimitiveRoot_exp N (by omega)).geom_sum_eq_zero hN
@@ -132,11 +136,13 @@ theorem hueckel_cos_sum_zero (N : ℕ) (hN : 2 ≤ N) :
   push_cast
   ring
 
+/-- Sum of ring eigenvalues in terms of the on-site energy. -/
 theorem hueckel_trace (N : ℕ) (hN : 3 ≤ N) (α β : ℝ) :
     ∑ k : Fin N, hueckelEnergy N α β k.val = N * α := by
   simp [hueckelEnergy, Finset.sum_add_distrib, ← Finset.mul_sum,
     hueckel_cos_sum_zero N (by omega)]
 
+/-- Nonzero hopping gives a nonconstant ring spectrum. -/
 theorem hueckelEnergy_not_const (N : ℕ) (hN : 2 ≤ N) (β : ℝ) (hβ : β ≠ 0) :
     ∃ k l : ℕ, hueckelEnergy N 0 β k ≠ hueckelEnergy N 0 β l := by
   refine ⟨0, 1, ?_⟩
@@ -154,6 +160,7 @@ theorem hueckelEnergy_not_const (N : ℕ) (hN : 2 ≤ N) (β : ℝ) (hβ : β �
   apply mul_left_cancel₀ (show 2 * β ≠ 0 by positivity)
   linarith
 
+/-- Total π energy for doubly occupied ring modes. -/
 theorem hueckel_totalPiEnergy (N : ℕ) (α β : ℝ) (S : Finset (Fin N)) :
     ∑ k ∈ S, 2 * hueckelEnergy N α β k.val =
       2 * (S.card : ℝ) * α + 4 * β * ∑ k ∈ S, Real.cos (2 * Real.pi * k.val / N) := by
@@ -173,6 +180,7 @@ def openCoeff (N k : ℕ) (i : Fin N) : ℝ :=
 def openEnergy (N : ℕ) (α β : ℝ) (k : ℕ) : ℝ :=
   α + 2 * β * Real.cos (Real.pi * k / ((N : ℝ) + 1))
 
+/-- Sine modes diagonalize the open-chain Hamiltonian. -/
 theorem openChain_eigen (N : ℕ) (hN : 1 ≤ N) (α β : ℝ) (k : ℕ) (hk : 1 ≤ k) (hkN : k ≤ N) :
     (openChainH N α β).mulVec (fun i => openCoeff N k i) =
       fun i => openEnergy N α β k * openCoeff N k i := by

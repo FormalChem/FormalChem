@@ -48,13 +48,16 @@ def sshBranchSq (t1 t2 a : ℝ) (k : ℝ) : ℝ :=
 /-- Direct gap between the two SSH branches. -/
 def sshGap (t1 t2 a : ℝ) (k : ℝ) : ℝ := 2 * Real.sqrt (sshBranchSq t1 t2 a k)
 
+/-- The reciprocal lattice vector is a period of the band. -/
 theorem disp_periodic (ε0 t a : ℝ) (ha : a ≠ 0) (k : ℝ) :
     disp ε0 t a (k + 2 * Real.pi / a) = disp ε0 t a k := by
   simp [disp, add_mul, div_mul_cancel₀ _ ha, Real.cos_add_two_pi]
 
+/-- Reversing momentum preserves the band energy. -/
 theorem disp_even (ε0 t a : ℝ) (k : ℝ) : disp ε0 t a (-k) = disp ε0 t a k := by
   simp [disp]
 
+/-- The band slope differentiates the dispersion. -/
 theorem dispDeriv_hasDerivAt (ε0 t a : ℝ) (k : ℝ) :
     HasDerivAt (disp ε0 t a) (dispDeriv t a k) k := by
   have hphase := (hasDerivAt_id k).mul_const a
@@ -62,6 +65,7 @@ theorem dispDeriv_hasDerivAt (ε0 t a : ℝ) (k : ℝ) :
   dsimp [dispDeriv]
   ring
 
+/-- The curvature differentiates the band slope. -/
 theorem dispCurv_hasDerivAt (t a : ℝ) (k : ℝ) :
     HasDerivAt (dispDeriv t a) (dispCurv t a k) k := by
   have hphase := (hasDerivAt_id k).mul_const a
@@ -69,6 +73,7 @@ theorem dispCurv_hasDerivAt (t a : ℝ) (k : ℝ) :
   dsimp [dispCurv]
   ring
 
+/-- The second derivative equals the band curvature. -/
 theorem disp_second_deriv (ε0 t a : ℝ) (k : ℝ) :
     HasDerivAt (deriv (disp ε0 t a)) (dispCurv t a k) k := by
   have h : deriv (disp ε0 t a) = dispDeriv t a :=
@@ -76,20 +81,25 @@ theorem disp_second_deriv (ε0 t a : ℝ) (k : ℝ) :
   rw [h]
   exact dispCurv_hasDerivAt t a k
 
+/-- Group velocity vanishes at the zone center. -/
 theorem groupVel_zero_center (t a : ℝ) : dispDeriv t a 0 = 0 := by
   simp [dispDeriv]
 
+/-- Group velocity vanishes at the zone boundary. -/
 theorem groupVel_zero_boundary (t a : ℝ) (ha : a ≠ 0) :
     dispDeriv t a (Real.pi / a) = 0 := by
   simp [dispDeriv, div_mul_cancel₀ _ ha]
 
+/-- The band bottom has positive curvature. -/
 theorem curv_bottom_pos (t a : ℝ) (ht : 0 < t) (ha : a ≠ 0) : 0 < dispCurv t a 0 := by
   simpa [dispCurv] using mul_pos (mul_pos zero_lt_two ht) (sq_pos_of_ne_zero ha)
 
+/-- The band top has negative curvature. -/
 theorem curv_top_neg (t a : ℝ) (ht : 0 < t) (ha : a ≠ 0) :
     dispCurv t a (Real.pi / a) < 0 := by
   simpa [dispCurv, div_mul_cancel₀ _ ha] using curv_bottom_pos t a ht ha
 
+/-- Inflection points occur at zeros of the phase cosine. -/
 theorem curv_eq_zero_iff (t a : ℝ) (ht : t ≠ 0) (ha : a ≠ 0) (k : ℝ) :
     dispCurv t a k = 0 ↔ Real.cos (k * a) = 0 := by
   simp [dispCurv, ht, ha]
@@ -103,13 +113,16 @@ private theorem sshBranchSq_lower_bound (t1 t2 a k : ℝ) :
   unfold sshBranchSq
   nlinarith only [hcross, sq_abs t1, sq_abs t2]
 
+/-- The squared SSH branch energy is nonnegative. -/
 theorem sshBranchSq_nonneg (t1 t2 a k : ℝ) : 0 ≤ sshBranchSq t1 t2 a k :=
   (sq_nonneg _).trans (sshBranchSq_lower_bound t1 t2 a k)
 
+/-- Hopping magnitudes bound the direct gap from below. -/
 theorem sshGap_ge (t1 t2 a k : ℝ) : 2 * |(|t1| - |t2|)| ≤ sshGap t1 t2 a k := by
   simpa [sshGap, Real.sqrt_sq_eq_abs] using
     mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (sshBranchSq_lower_bound t1 t2 a k)) zero_le_two
 
+/-- The zone boundary realizes the minimum gap for like signs. -/
 theorem ssh_gap_global (t1 t2 a : ℝ) (ht1 : 0 < t1) (ht2 : 0 < t2) (ha : 0 < a) :
     sshGap t1 t2 a (Real.pi / a) = 2 * |t1 - t2| ∧
       ∀ k : ℝ, 2 * |t1 - t2| ≤ sshGap t1 t2 a k := by
@@ -121,6 +134,7 @@ theorem ssh_gap_global (t1 t2 a : ℝ) (ht1 : 0 < t1) (ht2 : 0 < t2) (ha : 0 < a
   · intro k
     simpa [abs_of_pos ht1, abs_of_pos ht2] using sshGap_ge t1 t2 a k
 
+/-- The zone center realizes the minimum gap for opposite signs. -/
 theorem ssh_gap_opposite_sign (t1 t2 a : ℝ) (hopp : t1 * t2 < 0) :
     sshGap t1 t2 a 0 = 2 * |(|t1| - |t2|)| ∧
       ∀ k : ℝ, 2 * |(|t1| - |t2|)| ≤ sshGap t1 t2 a k := by
@@ -131,9 +145,11 @@ theorem ssh_gap_opposite_sign (t1 t2 a : ℝ) (hopp : t1 * t2 < 0) :
     nlinarith only [hprod, sq_abs t1, sq_abs t2]
   rw [sshGap, hc, Real.sqrt_sq_eq_abs]
 
+/-- Unequal hopping magnitudes open a gap. -/
 theorem peierls_gap (t1 t2 a : ℝ) (ht : |t1| ≠ |t2|) (k : ℝ) : 0 < sshGap t1 t2 a k :=
   (mul_pos zero_lt_two (abs_pos.mpr (sub_ne_zero.mpr ht))).trans_le (sshGap_ge t1 t2 a k)
 
+/-- Gap closure requires equal hoppings and a phase cosine of minus one. -/
 theorem sshGap_zero_iff (t1 t2 a : ℝ) (ha : a ≠ 0) (ht1 : 0 < t1) (ht2 : 0 < t2) (k : ℝ) :
     sshGap t1 t2 a k = 0 ↔ t1 = t2 ∧ Real.cos (k * a) = -1 := by
   have _ := ha -- The lattice is nondegenerate; the criterion only uses the phase k * a.
@@ -184,6 +200,7 @@ private theorem blochWave_prev (a k : ℝ) (n : ℤ) :
   push_cast
   ring
 
+/-- The Bloch wave has the tight-binding dispersion as eigenvalue. -/
 theorem tbHamiltonian_bloch_eigenstate (ε0 t a k : ℝ) (n : ℤ) :
     tbHamiltonian ε0 t (blochWave a k) n = (disp ε0 t a k : ℂ) * blochWave a k n := by
   rw [tbHamiltonian, blochWave_next, blochWave_prev, disp, mul_comm Complex.I,
@@ -201,6 +218,7 @@ def sshHamiltonian (t1 t2 : ℝ) (ψ : ℤ → ℂ × ℂ) (n : ℤ) : ℂ × �
 def sshCoupling (t1 t2 a k : ℝ) : ℂ :=
   (t1 : ℂ) + (t2 : ℂ) * Complex.exp (-Complex.I * ((k * a : ℝ) : ℂ))
 
+/-- The squared coupling modulus gives the squared branch energy. -/
 theorem sshCoupling_normSq_eq (t1 t2 a k : ℝ) :
     Complex.normSq (sshCoupling t1 t2 a k) = sshBranchSq t1 t2 a k := by
   rw [sshCoupling, Complex.normSq_add, Complex.normSq_mul, Complex.normSq_ofReal,

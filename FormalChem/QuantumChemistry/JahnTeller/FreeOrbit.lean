@@ -52,9 +52,11 @@ private theorem dimension_sum (ρ : Representation ℂ G V) :
   simp only [hi, Representation.char_one] at h
   exact_mod_cast h.symm
 
-private theorem separating_constituent (ρ : Representation ℂ G V) {a b : G}
+omit [Fintype G] in
+private theorem separating_constituent [Finite G] (ρ : Representation ℂ G V) {a b : G}
     (hn : ρ a ≠ ρ b) : ∃ i : IrrepIndex G,
     (model i).ρ a ≠ (model i).ρ b ∧ 0 < multiplicity i ρ := by
+  let : Fintype G := Fintype.ofFinite G
   classical
   by_contra! hall
   let D := ρ a - ρ b
@@ -76,9 +78,11 @@ private theorem separating_constituent (ρ : Representation ℂ G V) {a b : G}
     exact D.ker.sum_mem fun i _ => ranges i ⟨x, rfl⟩
   exact sub_eq_zero.mp hx
 
-private theorem large_constituent (ρ : Representation ℂ G V)
+omit [Fintype G] in
+private theorem large_constituent [Finite G] (ρ : Representation ℂ G V)
     (hn : ∃ g h : G, ρ (g * h) ≠ ρ (h * g)) :
     ∃ i : IrrepIndex G, 2 ≤ degree i ∧ 0 < multiplicity i ρ := by
+  let : Fintype G := Fintype.ofFinite G
   obtain ⟨g, h, hgh⟩ := hn
   obtain ⟨i, hi, hm⟩ := separating_constituent ρ hgh
   refine ⟨i, ?_, hm⟩
@@ -90,9 +94,11 @@ private theorem large_constituent (ρ : Representation ℂ G V)
   ext x
   simp [map_mul, ha, hb, smul_smul, mul_comm]
 
-private theorem vector_bound (ρ : Representation ℂ G V) (hd : finrank ℂ V = 3)
+omit [Fintype G] in
+private theorem vector_bound [Finite G] (ρ : Representation ℂ G V) (hd : finrank ℂ V = 3)
     (hn : ∃ g h : G, ρ (g * h) ≠ ρ (h * g)) (i : IrrepIndex G) :
     degree i * multiplicity i ρ ≤ 3 ∧ (degree i = 1 → multiplicity i ρ ≤ 1) := by
+  let : Fintype G := Fintype.ofFinite G
   classical
   let f := fun j : IrrepIndex G => multiplicity j ρ * degree j
   have hs : ∑ j, f j = 3 := (dimension_sum ρ).trans hd
@@ -108,7 +114,9 @@ private theorem vector_bound (ρ : Representation ℂ G V) (hd : finrank ℂ V =
       Finset.sum_singleton, hs, f, hi, mul_one] at hsub
     nlinarith
 
+/-- Complex three-dimensional spatial transformation matrix. -/
 abbrev SpatialMatrix := Matrix (Fin 3) (Fin 3) ℝ
+/-- Three-component complex displacement vector. -/
 abbrev Vector := Fin 3 → ℂ
 
 /-- The complexified polar-vector action on Cartesian coordinates. -/
@@ -140,8 +148,11 @@ private theorem axial_noncommuting (T : G →* SpatialMatrix) (hf : Function.Inj
   have hd : (T (h * g)).det = (T (g * h)).det := by simp [mul_comm]
   rw [hd] at he
   have hu : IsUnit ((T (g * h)).det) := (Group.isUnit (g * h)).map (Matrix.detMonoidHom.comp T)
-  exact hn (polar_injective T hf ((smul_right_injective _ (Complex.ofReal_ne_zero.mpr hu.ne_zero)) he))
+  exact hn (polar_injective T hf ((smul_right_injective _
+    (Complex.ofReal_ne_zero.mpr hu.ne_zero)) he))
 
+-- Retain the public enumeration parameters used by the finite sums in the proofs.
+set_option linter.unusedFintypeInType false in
 /-- In three spatial dimensions neither the polar nor the axial action can
 contain two copies of a line character when the faithful point group is nonabelian. The axial
 action need not be faithful, but the determinant twist preserves noncommutation. -/
@@ -261,7 +272,12 @@ private theorem rigid_inj (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g
     apply habc
     ext k
     have hz := congrFun z k
-    fin_cases k <;> simp [cross_apply, coord] at hz ⊢ <;> exact_mod_cast hz
+    fin_cases k <;>
+      simp only [map_sub, Fin.zero_eta, Fin.isValue, LinearMap.sub_apply,
+        cross_apply, Nat.succ_eq_add_one, Nat.reduceAdd, coord, Pi.sub_apply, Matrix.cons_val_zero,
+        Pi.zero_apply, Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk,
+        Matrix.cons_val] at hz ⊢ <;>
+      exact_mod_cast hz
   subst w
   have := atSite a
   simpa using this
@@ -279,13 +295,16 @@ private theorem prod_character {A B : Type} [AddCommGroup A] [Module ℂ A] [Fin
     (ρ.prod σ).character g = ρ.character g + σ.character g :=
   LinearMap.trace_prodMap' _ _
 
+omit [Fintype G] in
 /-- Maschke gives an equivariant retraction. Pairing it with the quotient
 map exhibits the ambient representation as a direct sum. -/
-private theorem quotient_character {A B : Type} [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
+private theorem quotient_character [Finite G] {A B : Type}
+    [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
     [AddCommGroup B] [Module ℂ B] [FiniteDimensional ℂ B]
     {ρ : Representation ℂ G A} {σ : Representation ℂ G B} (I : IntertwiningMap ρ σ)
     (hi : Function.Injective I) (g : G) :
     σ.character g = ρ.character g + I.range.quotient.character g := by
+  let : Fintype G := Fintype.ofFinite G
   let f := IntertwiningMap.equivLinearMapAsModule ρ σ I
   have hf : Function.Injective f := hi
   obtain ⟨l, hl⟩ := MonoidAlgebra.exists_leftInverse_of_injective f (LinearMap.ker_eq_bot.mpr hf)
@@ -314,13 +333,15 @@ private theorem quotient_character {A B : Type} [AddCommGroup A] [Module ℂ A] 
   exact (congrFun (Representation.char_iso (F.ofBijective ⟨inj, sur⟩)) g).trans
     (prod_character _ _ _)
 
-private theorem multiplicities_add {A B C : Type}
+omit [Fintype G] in
+private theorem multiplicities_add [Finite G] {A B C : Type}
     [AddCommGroup A] [Module ℂ A] [FiniteDimensional ℂ A]
     [AddCommGroup B] [Module ℂ B] [FiniteDimensional ℂ B]
     [AddCommGroup C] [Module ℂ C] [FiniteDimensional ℂ C]
     (ρ : Representation ℂ G A) (σ : Representation ℂ G B) (τ : Representation ℂ G C)
     (h : ∀ g, ρ.character g = σ.character g + τ.character g) (i : IrrepIndex G) :
     multiplicity i ρ = multiplicity i σ + multiplicity i τ := by
+  let : Fintype G := Fintype.ofFinite G
   have e : characterInner (Representation.character (model i).ρ) ρ.character =
       characterInner (Representation.character (model i).ρ) σ.character +
       characterInner (Representation.character (model i).ρ) τ.character := by
@@ -345,10 +366,11 @@ def cartesianTensor (X : Type) [Fintype X] [MulAction G X] (T : G →* SpatialMa
     TensorProduct.equivFinsuppOfBasisLeft_apply_tmul_apply _ _ _ _
   rw [ev, ev, coeff_ofMulAction, (polar T g).map_smul]
 
-omit [Fintype G] in
-private theorem cartesian_character (T : G →* SpatialMatrix) (g : G) :
+omit [Fintype G] [Fintype X] in
+private theorem cartesian_character [Finite X] (T : G →* SpatialMatrix) (g : G) :
     (cartesian X T).character g =
       (ofMulAction ℂ G X).character g * (polar T).character g := by
+  let : Fintype X := Fintype.ofFinite X
   rw [← Representation.char_iso (cartesianTensor X T), char_tensor, Pi.mul_apply]
 
 /-- Three copies of the regular representation in function coordinates, one
@@ -402,6 +424,7 @@ theorem regular_site_embedding (x : X) (hx : ∀ g : G, g • x = x → g = 1) :
   intro h
   simp [L, MonoidAlgebra.basis_apply, leftRegular, f, mul_smul]
 
+set_option linter.unusedFintypeInType false in
 /-- The three regular copies supported on a free orbit embed equivariantly in
 the Cartesian displacement space of the entire molecule. -/
 theorem regular_cartesian_embedding (T : G →* SpatialMatrix) (x : X)
@@ -416,6 +439,7 @@ theorem regular_cartesian_embedding (T : G →* SpatialMatrix) (x : X)
   exact ⟨c.toIntertwiningMap.comp (f.comp e.toIntertwiningMap), c.toLinearEquiv.injective.comp
     (h.comp e.toLinearEquiv.injective)⟩
 
+set_option linter.unusedFintypeInType false in
 /-- Tensoring the regular representation with Cartesian vectors gives three
 regular characters, since the regular trace is supported at the identity. -/
 theorem regular_cartesian_character (T : G →* SpatialMatrix) (g : G) :
@@ -426,6 +450,7 @@ theorem regular_cartesian_character (T : G →* SpatialMatrix) (g : G) :
   · subst g; simp [Vector, mul_comm]
   · simp [leftRegular, regular_character, h]
 
+set_option linter.unusedFintypeInType false in
 /-- The free orbit contributes at least three copies of the regular representation
 to the nuclear Cartesian action, counted here on each irreducible constituent. -/
 theorem cartesian_multiplicity (T : G →* SpatialMatrix) (x : X)
@@ -449,6 +474,7 @@ theorem cartesian_multiplicity (T : G →* SpatialMatrix) (x : X)
     exact_mod_cast e
   omega
 
+set_option linter.unusedFintypeInType false in
 /-- For nonlinear geometry the quotient has the usual internal vibration character. -/
 theorem vibrational_character (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g⁻¹)
     (r : X → Fin 3 → ℝ) (hr : ∀ g x, r (g • x) = T g *ᵥ r x) (hgeom : Nonlinear r) (g : G) :
@@ -460,13 +486,16 @@ theorem vibrational_character (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ =
   change _ = _ + (vibrations T ht r hr).character g at h
   linear_combination -h
 
-private theorem internal_bound (T : G →* SpatialMatrix)
+omit [Fintype G] [Fintype X] in
+private theorem internal_bound [Finite G] [Finite X] (T : G →* SpatialMatrix)
     (ht : ∀ g, (T g)ᵀ = T g⁻¹)
     (r : X → Fin 3 → ℝ) (hr : ∀ g x, r (g • x) = T g *ᵥ r x) (hgeom : Nonlinear r)
     (hfree : ∃ x : X, ∀ g : G, g • x = x → g = 1) (i : IrrepIndex G)
     (hrig : multiplicity i (polar T) + multiplicity i (axial T) < 3 * degree i) :
     3 * degree i - (multiplicity i (polar T) + multiplicity i (axial T)) ≤
       multiplicity i (vibrations T ht r hr) ∧ 0 < multiplicity i (vibrations T ht r hr) := by
+  let : Fintype G := Fintype.ofFinite G
+  let : Fintype X := Fintype.ofFinite X
   obtain ⟨x, hx⟩ := hfree
   have h := cartesian_multiplicity T x hx i
   let I := rigidMap T ht r hr
@@ -476,6 +505,7 @@ private theorem internal_bound (T : G →* SpatialMatrix)
     multiplicity i (vibrations T ht r hr) at hc
   omega
 
+set_option linter.unusedFintypeInType false in
 /-- Removing the six rigid motions leaves at least one copy of every irreducible
 representation for a faithful non-abelian point group acting on a noncollinear
 nuclear configuration with a free orbit. -/
@@ -487,6 +517,7 @@ theorem vibrational_multiplicity (T : G →* SpatialMatrix) (hf : Function.Injec
       multiplicity i (vibrations T ht r hr) ∧ 0 < multiplicity i (vibrations T ht r hr) :=
   internal_bound T ht r hr hgeom hfree i (rigid_multiplicities T hf hn i).2.2
 
+set_option linter.unusedFintypeInType false in
 /-- Free-orbit nonlinear molecules of any finite point group in O(3) have an
 internal mode in the non-totally-symmetric electronic square of every absolutely
 irreducible degenerate real orthogonal orbital block. The equilateral C₃ᵥ
@@ -504,7 +535,9 @@ theorem geometry_selection (T : G →* SpatialMatrix) (hf : Function.Injective T
       ∃ C : IntertwiningMap (model i).ρ (symmetricSquare R), C ≠ 0 := by
   let : NeZero d := ⟨by omega⟩
   have hn := noncommuting_of_degenerate (electronicRep R) (by simpa using hd)
-  obtain ⟨i, hi, C, hC⟩ := (splitting_channel_iff R orth).mp (by have := (traceless_dimension R hd).2; omega)
+  obtain ⟨i, hi, C, hC⟩ := (splitting_channel_iff R orth).mp (by
+    have := (traceless_dimension R hd).2
+    omega)
   let : IsIrreducible (model i).ρ := i.property.choose_spec.1
   refine ⟨i, hi, (vibrational_selection R (model i).ρ _).mpr ⟨?_,
     (symmetry_allowed_iff R (model i).ρ).mp ⟨C, hC⟩⟩⟩
@@ -529,11 +562,13 @@ private theorem simple_line {A : Type} [AddCommGroup A] [Module ℂ A] (ρ : Rep
       (fun h => Subrepresentation.toSubmodule_injective h)
       (fun h => Subrepresentation.toSubmodule_injective h) }
 
+omit [Fintype G] in
 /-- In a real three-dimensional representation of an abelian group, a pair
 of distinct conjugate characters occupies two dimensions with equal multiplicity. -/
-private theorem abelian_vector_bound [IsMulCommutative G] (ρ : Representation ℂ G Vector)
+private theorem abelian_vector_bound [Finite G] [IsMulCommutative G] (ρ : Representation ℂ G Vector)
     (hr : ∀ h, conj (ρ.character h) = ρ.character h) {g : G} (hg : ρ g ≠ ρ g⁻¹)
     (i : IrrepIndex G) : multiplicity i ρ ≤ 1 := by
+  let : Fintype G := Fintype.ofFinite G
   classical
   obtain ⟨j, hj, hm⟩ := separating_constituent ρ hg
   let Q : Representation ℂ G (model j) := (model j).ρ
@@ -552,8 +587,8 @@ private theorem abelian_vector_bound [IsMulCommutative G] (ρ : Representation �
     obtain ⟨b, hb, _⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one (degree_one j) (Q g⁻¹)
     change LinearMap.trace ℂ _ (Q g) = LinearMap.trace ℂ _ (Q g⁻¹) at he
     have hd : finrank ℂ (model j) = 1 := degree_one j
-    simp [ha, hb, hd] at he
-    exact hj (ha.trans ((congrArg (· • LinearMap.id) he).trans hb.symm))
+    have hab : a = b := by simpa [ha, hb, hd] using he
+    exact hj (ha.trans ((congrArg (· • LinearMap.id) hab).trans hb.symm))
   have hmk : multiplicity k ρ = multiplicity j ρ := by
     have t : characterInner (Representation.character (model k).ρ) ρ.character =
         conj (characterInner Q.character ρ.character) := by
@@ -562,7 +597,8 @@ private theorem abelian_vector_bound [IsMulCommutative G] (ρ : Representation �
     simpa using t
   have hsum : ∑ u : IrrepIndex G, multiplicity u ρ = 3 := by
     simpa only [degree_one, mul_one, Vector, Module.finrank_pi, finrank_self,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] using dimension_sum ρ
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
+        mul_one] using dimension_sum ρ
   have pair := Finset.sum_le_sum_of_subset (f := fun u => multiplicity u ρ)
     (Finset.subset_univ ({j, k} : Finset (IrrepIndex G)))
   simp only [Finset.sum_insert (by simpa using hjk : j ∉ ({k} : Finset _)),
@@ -576,21 +612,25 @@ private theorem abelian_vector_bound [IsMulCommutative G] (ρ : Representation �
   simp [hij, hik, hjk, hsum, hmk] at triple
   omega
 
-private theorem abelian_rigid_bound [IsMulCommutative G] (T : G →* SpatialMatrix)
+omit [Fintype G] in
+private theorem abelian_rigid_bound [Finite G] [IsMulCommutative G] (T : G →* SpatialMatrix)
     (hf : Function.Injective T) (ht : ∀ g, (T g)ᵀ = T g⁻¹) {g : G} (hg : g ≠ g⁻¹)
     (i : IrrepIndex G) : multiplicity i (polar T) + multiplicity i (axial T) < 3 * degree i := by
+  let : Fintype G := Fintype.ofFinite G
   have tr (h : G) : (polar T).character h = ((T h).trace : ℂ) := by
     change LinearMap.trace ℂ _ (mat T h).toLin' = _
     rw [Matrix.trace_toLin'_eq]
     simp [mat, Matrix.trace]
-  have p := abelian_vector_bound (polar T) (fun h => by simp [tr]) (fun e => hg (polar_injective T hf e)) i
+  have p := abelian_vector_bound (polar T) (fun h => by simp [tr]) (fun e => hg
+    (polar_injective T hf e)) i
   have det (h : G) : (T h).det = (T h⁻¹).det := by rw [← ht, Matrix.det_transpose]
   have detu := (Group.isUnit g).map (Matrix.detMonoidHom.comp T)
   have hn : axial T g ≠ axial T g⁻¹ := by
     intro e
     change ((T g).det : ℂ) • polar T g = ((T g⁻¹).det : ℂ) • polar T g⁻¹ at e
     rw [← det] at e
-    exact hg (polar_injective T hf (smul_right_injective _ (Complex.ofReal_ne_zero.mpr detu.ne_zero) e))
+    exact hg (polar_injective T hf (smul_right_injective _
+      (Complex.ofReal_ne_zero.mpr detu.ne_zero) e))
   have a := abelian_vector_bound (axial T) (fun h => by
     change conj (LinearMap.trace ℂ Vector (((T h).det : ℂ) • polar T h)) = _
     simp only [map_smul, smul_eq_mul, map_mul, Complex.conj_ofReal]
@@ -599,7 +639,6 @@ private theorem abelian_rigid_bound [IsMulCommutative G] (T : G →* SpatialMatr
     change _ = LinearMap.trace ℂ Vector (((T h).det : ℂ) • polar T h)
     rw [map_smul]; exact congrArg (fun z : ℂ => ((T h).det : ℂ) • z) (tr h).symm) hn i
   rw [degree_one]; omega
-
 
 /-- The orbital action before extension of scalars. -/
 abbrev realElectronic (R : G →* Matrix (Fin d) (Fin d) ℝ) : Representation ℝ G (Fin d → ℝ) :=
@@ -658,7 +697,8 @@ private theorem moving_not_involution [IsMulCommutative G]
     exact hm (hv.symm.trans ((congrFun t k).trans hv0))
   have hinj := (IsIrreducible.injective_or_eq_zero (L-1)).resolve_right hn
   have hgg : g * g = 1 := by nth_rw 2 [h]; exact mul_inv_cancel g
-  have hx : P g (P g v) = v := by rw [← mul_apply_eq_comp, ← map_mul, hgg, map_one, one_apply_eq_self]
+  have hx : P g (P g v) = v := by
+    rw [← mul_apply_eq_comp, ← map_mul, hgg, map_one, one_apply_eq_self]
   have hz : P g v + v = 0 := by
     apply hinj
     change P g (P g v + v) - (P g v + v) = P g 0 - 0
@@ -666,6 +706,7 @@ private theorem moving_not_involution [IsMulCommutative G]
   have hh := congrFun hz k
   simp [hv, hv0, hm] at hh
 
+set_option linter.unusedFintypeInType false in
 /-- This form only requires irreducibility over the reals. It also covers real
 doublets of abelian point groups whose complexifications split into conjugate
 lines. Every nonlinear configuration with a free orbit has a non-totally-symmetric

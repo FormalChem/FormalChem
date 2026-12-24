@@ -69,6 +69,7 @@ private theorem angularMoment_deriv (p : ℕ) :
 private theorem classical_zero : classicalPolarization 0 = 0 := by
   norm_num [classicalPolarization, angularMoment, integral_id]
 
+/-- The classical zero-field slope is one third. -/
 theorem classical_slope : HasDerivAt classicalPolarization (1 / 3) 0 := by
   apply ((angularMoment_deriv 1).fun_div (angularMoment_deriv 0) (by
     norm_num [angularMoment])).congr_deriv
@@ -78,10 +79,12 @@ theorem classical_slope : HasDerivAt classicalPolarization (1 / 3) 0 := by
 def classicalMagnetization (N mu k T H : ℝ) : ℝ :=
   (N * mu) * classicalPolarization ((mu / (k * T)) * H)
 
+/-- Zero-field susceptibility varies inversely with temperature. -/
 theorem curie_law (N mu k T : ℝ) (hk : 0 < k) (hT : 0 < T) :
     HasDerivAt (classicalMagnetization N mu k T) ((N * mu ^ 2 / (3 * k)) / T) 0 := by
   have h := (hasDerivAt_id (0 : ℝ)).const_mul (mu / (k * T))
-  have hp : HasDerivAt classicalPolarization (1 / 3) ((mu / (k * T)) * 0) := by simpa using classical_slope
+  have hp : HasDerivAt classicalPolarization (1 / 3) ((mu / (k * T)) * 0) := by
+    simpa using classical_slope
   apply ((hp.comp 0 h).const_mul (N * mu)).congr_deriv
   field_simp
 
@@ -188,6 +191,7 @@ private theorem square_sum (n : ℕ) (b : ℝ) :
   | zero => simp
   | succ n ih => rw [Finset.sum_range_succ, ih, Nat.cast_succ]; ring
 
+/-- Sum of squared normalized spin projections. -/
 theorem spin_second_moment (n : ℕ) (hn : 0 < n) :
     (∑ i, (projection n i) ^ 2) = (n + 1 : ℝ) * (((n : ℝ) + 2) / (3 * n)) := by
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -201,6 +205,7 @@ def brillouin (n : ℕ) (x : ℝ) : ℝ :=
   (∑ i, projection n i * Real.exp (x * projection n i)) /
     (∑ i, Real.exp (x * projection n i))
 
+/-- The Brillouin function is the canonical mean projection. -/
 theorem brillouin_canonical (n : ℕ) (x : ℝ) :
     brillouin n x = ∑ i, boltz 1 (fun j => -(x * projection n j)) i * projection n i := by
   simp only [boltz, Z, one_mul, neg_neg, div_mul_eq_mul_div, ← Finset.sum_div, brillouin]
@@ -231,12 +236,14 @@ private theorem paired_mean (n : ℕ) (x : ℝ) :
       (∑ i, Real.cosh (x * projection n i)) := by
   rw [brillouin, paired_partition, paired_numerator]
 
+/-- Field reversal negates the Brillouin function. -/
 theorem brillouin_odd (n : ℕ) (x : ℝ) : brillouin n (-x) = -brillouin n x := by
   simp only [paired_mean, neg_mul, Real.sinh_neg, Real.cosh_neg, mul_neg,
     Finset.sum_neg_distrib, neg_div]
 
 private theorem brillouin_zero (n : ℕ) : brillouin n 0 = 0 := by simp [paired_mean]
 
+/-- Zero-field slope for finite spin. -/
 theorem brillouin_slope (n : ℕ) (hn : 0 < n) :
     HasDerivAt (brillouin n) (((n : ℝ) + 2) / (3 * n)) 0 := by
   have ha (i : Fin (n + 1)) := (hasDerivAt_id (0 : ℝ)).mul_const (projection n i)
@@ -245,7 +252,10 @@ theorem brillouin_slope (n : ℕ) (hn : 0 < n) :
   have hd := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (ha i).cosh
   simp only [id_eq, zero_mul, Real.cosh_zero, one_mul, Real.sinh_zero] at hn' hd
   simp_rw [show brillouin n = _ from funext (paired_mean n)]
-  apply (hn'.fun_div hd (by simp; positivity)).congr_deriv
+  apply (hn'.fun_div hd (by
+    simp only [zero_mul, Real.cosh_zero, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add, Nat.cast_one, mul_one, ne_eq]
+    positivity)).congr_deriv
   simp [← sq, spin_second_moment n hn, Nat.cast_add_one]
   field_simp
 
@@ -273,6 +283,7 @@ private theorem brillouin_smooth (n : ℕ) : ContDiff ℝ 1 (brillouin n) := by
   · intro x
     exact (Finset.sum_pos (fun i _ => Real.exp_pos (x * projection n i)) Finset.univ_nonempty).ne'
 
+/-- Normalized polarization is at most one. -/
 theorem brillouin_le_one (n : ℕ) (hn : 0 < n) (x : ℝ) : brillouin n x ≤ 1 := by
   rw [brillouin, div_le_one (Finset.sum_pos (fun i _ => Real.exp_pos _) Finset.univ_nonempty)]
   apply Finset.sum_le_sum
@@ -357,6 +368,7 @@ theorem brillouin_lt_tangent (n : ℕ) (hn : 0 < n) {x : ℝ} (hx : 0 < x) :
 def zeemanEquilibrium (n : ℕ) (mu k T L m : ℝ) : Prop :=
   m = ∑ i, boltz (1 / (k * T)) (fun j => -(mu * (L * m) * projection n j)) i * projection n i
 
+/-- Zeeman equilibrium is a Brillouin fixed point. -/
 theorem self_consistency (n : ℕ) (mu k T L m : ℝ) :
     zeemanEquilibrium n mu k T L m ↔ m = brillouin n ((mu * L / (k * T)) * m) := by
   rw [zeemanEquilibrium, brillouin_canonical]
@@ -407,6 +419,7 @@ private theorem nonzero_fixed_point_iff {P : ℝ → ℝ} {v a : ℝ} (ha : 0 < 
     obtain ⟨m, hm, hf⟩ := positive_fixed_point hp hz hc hb h
     exact ⟨m, hm.ne', hf⟩
 
+/-- Nonzero equilibrium occurs exactly below the critical temperature. -/
 theorem nonzero_equilibrium_iff (n : ℕ) (hn : 0 < n) {mu k T L : ℝ}
     (hmu : 0 < mu) (hk : 0 < k) (hT : 0 < T) (hL : 0 < L) :
     (∃ m, m ≠ 0 ∧ zeemanEquilibrium n mu k T L m) ↔

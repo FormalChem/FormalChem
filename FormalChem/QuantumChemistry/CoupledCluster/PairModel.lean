@@ -29,16 +29,23 @@ def pairCI (k : ℕ) (gap v : ℝ) : Op (Fin (k + 1)) := fun i j =>
   if i = 0 then (if j = 0 then 0 else v)
   else if j = 0 then v else if i = j then gap else 0
 
+/-- Lower root of the pair secular equation. -/
 def pairRoot (k : ℕ) (gap v : ℝ) := (gap - Real.sqrt (gap^2 + 4 * k * v^2)) / 2
 
+/-- Energy gap and coupling conditions in the pair model. -/
 structure PairModelAssumptions where
+  /-- Pair excitation gap. -/
   gap : ℝ
+  /-- Pair coupling. -/
   v : ℝ
+  /-- The excitation gap is positive. -/
   positive : 0 < gap
+  /-- The pair coupling is nonzero. -/
   coupled : v ≠ 0
 
 variable (P : PairModelAssumptions)
 
+/-- The lower root is negative and solves the secular equation. -/
 theorem pair_root_properties (k : ℕ) (hk : 0 < k) :
     pairRoot k P.gap P.v < 0 ∧
     pairRoot k P.gap P.v * (pairRoot k P.gap P.v - P.gap) = k * P.v^2 := by
@@ -52,7 +59,7 @@ theorem pair_root_properties (k : ℕ) (hk : 0 < k) :
   unfold pairRoot
   constructor <;> nlinarith
 
-private theorem pair_equations (k : ℕ) (gap v e : ℝ) (x : Fin (k+1) → ℝ) :
+private theorem pair_equations (k : ℕ) (gap v e : ℝ) (x : Fin (k + 1) → ℝ) :
     pairCI k gap v *ᵥ x = e • x ↔
       (∑ j : Fin k, v * x j.succ) = e * x 0 ∧
       ∀ j : Fin k, v * x 0 + gap * x j.succ = e * x j.succ := by
@@ -71,6 +78,7 @@ private theorem pair_equations (k : ℕ) (gap v e : ℝ) (x : Fin (k+1) → ℝ)
 def lowest {ι : Type*} [Fintype ι] (H : Op ι) (E : ℝ) : Prop :=
   (∃ x ≠ 0, H *ᵥ x = E • x) ∧ ∀ e x, x ≠ 0 → H *ᵥ x = e • x → E ≤ e
 
+/-- The lower root is the ground energy of the pair matrix. -/
 theorem pair_ci_ground (k : ℕ) (hk : 0 < k) :
     lowest (pairCI k P.gap P.v) (pairRoot k P.gap P.v) := by
   let E := pairRoot k P.gap P.v
@@ -109,12 +117,14 @@ theorem pair_ci_ground (k : ℕ) (hk : 0 < k) :
 /-- The CID compression retains (0,0), (D,0), (0,D) in that order. -/
 def retainedPair : Fin 3 → Fin 2 × Fin 2 := ![(0,0), (1,0), (0,1)]
 
+/-- Doubles-only CI is the compression to the retained space. -/
 theorem cid_is_compression :
     (fragmentSum (pairCI 1 P.gap P.v) (pairCI 1 P.gap P.v)).submatrix retainedPair retainedPair =
       pairCI 2 P.gap P.v := by
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [fragmentSum, pairCI, retainedPair, Matrix.one_apply]
 
+/-- Cluster matrix for a single pair excitation. -/
 def pairCluster (t : ℝ) : Op (Fin 2) := !![0,0;t,0]
 
 private theorem pair_exp (t : ℝ) : exp (pairCluster t) = 1 + pairCluster t := by
@@ -155,19 +165,24 @@ theorem pair_ccd_dimer :
   · funext i
     obtain ⟨i,j⟩ := i
     fin_cases i <;> fin_cases j <;>
-      simp [mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two, fragmentSum,
-        H, pairCI, prod, Matrix.one_apply] <;>
+      simp only [mulVec, dotProduct, Nat.reduceAdd, fragmentSum, Fin.zero_eta, Fin.isValue,
+        Matrix.add_apply, kroneckerMap_apply, pairCI, ↓reduceIte, Matrix.one_apply, mul_ite,
+        mul_one, mul_zero, ite_mul, one_mul, zero_mul, prod, Fintype.sum_prod_type,
+        Fin.sum_univ_two, add_zero, one_ne_zero, zero_ne_one, zero_add, Pi.smul_apply,
+        smul_eq_mul, H, Fin.mk_one] <;>
       first | linarith only [et, dt, congrArg (· * t) et, congrArg (· * t) dt]
   · rw [fragment_energy_additive _ _ hn hn]
-    have negT : -T = pairCluster (-t) := by ext i j; fin_cases i <;> fin_cases j <;> simp [T, pairCluster]
+    have negT : -T = pairCluster (-t) := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [T, pairCluster]
     simp only [energy, similarity, negT, T, pair_exp]
     simp [Matrix.mul_apply, Fin.sum_univ_two, H, pairCI, pairCluster, et]
     ring
 
+/-- Truncated CI lies strictly above the coupled-cluster energy. -/
 theorem cid_strictly_above_ccd :
     2 * pairRoot 1 P.gap P.v < pairRoot 2 P.gap P.v := by
   obtain ⟨h₁, q₁⟩ := pair_root_properties P 1 (by decide)
-  obtain ⟨h₂, q₂⟩ := pair_root_properties P 2 (by decide)
+  obtain ⟨_h₂, q₂⟩ := pair_root_properties P 2 (by decide)
   by_contra! h
   have hp := mul_nonneg (sub_nonneg.mpr h)
     (show 0 ≤ P.gap - pairRoot 2 P.gap P.v - 2 * pairRoot 1 P.gap P.v by linarith [P.positive])
@@ -193,7 +208,10 @@ theorem pair_dimer_ground :
       intro i j
       fin_cases i <;> fin_cases j <;> simp [K, H, pairCI]
     · intro x
-      simp [K, H, pairCI, mulVec, dotProduct, Fin.sum_univ_two]
+      simp only [dotProduct, Nat.reduceAdd, Pi.star_apply, star_trivial, mulVec, Matrix.sub_apply,
+        pairCI, Fin.isValue, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two, ↓reduceIte,
+        one_ne_zero, one_apply_eq, mul_one, zero_sub, neg_mul, ne_eq, zero_ne_one,
+        not_false_eq_true, one_apply_ne, mul_zero, sub_zero, K, H]
       have z := congrArg (· * (x 0)^2) hq
       have den : 0 < P.gap - E := by linarith [P.positive]
       apply nonneg_of_mul_nonneg_right (a := P.gap - E) _ den
@@ -247,7 +265,11 @@ theorem pair_ccd_monomer :
       e, a]
   all_goals
     simp only [energy, similarity, minus, plus]
-    simp [pairCluster, Matrix.mul_apply, Fin.sum_univ_two, H, pairCI]
+    simp only [Nat.reduceAdd, pairCluster, Fin.isValue, Matrix.mul_apply, Matrix.add_apply,
+      of_apply, cons_val', cons_val_fin_one, cons_val_one, pairCI, mul_ite, mul_zero,
+      Fin.sum_univ_two, ↓reduceIte, ne_eq, one_ne_zero, not_false_eq_true, one_apply_ne,
+      cons_val_zero, zero_add, neg_mul, one_apply_eq, add_zero, one_mul, mul_one, H, zero_ne_one,
+      zero_mul, ite_self, ite_mul]
     first | exact e | nlinarith only [e, a, congrArg (· * t) e]
 
 private theorem lowest_with_spectators {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
@@ -281,6 +303,7 @@ private theorem lowest_with_spectators {ι κ : Type*} [Fintype ι] [Fintype κ]
 def monomerWithSingle : Op (Fin 2 ⊕ Unit) :=
   fromBlocks (pairCI 1 P.gap P.v) 0 0 (diagonal fun _ => P.gap)
 
+/-- Excitation rank on a single fragment. -/
 def monomerRank : Fin 2 ⊕ Unit → ℕ := Sum.elim ![0,2] (fun _ => 1)
 
 /-- CISD also retains the two fragment singles and their product. -/
@@ -288,6 +311,7 @@ def retainedCISD : Fin 3 ⊕ Fin 3 → (Fin 2 ⊕ Unit) × (Fin 2 ⊕ Unit) :=
   Sum.elim ![(.inl 0,.inl 0), (.inl 1,.inl 0), (.inl 0,.inl 1)]
     ![(.inr (),.inl 0), (.inl 0,.inr ()), (.inr (),.inr ())]
 
+/-- Determinants retained by the singles and doubles cutoff. -/
 theorem cisd_retained_space :
     ∀ i j, (∃ u, retainedCISD u = (i,j)) ↔ monomerRank i + monomerRank j ≤ 2 := by decide
 
@@ -317,6 +341,7 @@ theorem cisd_size_failure :
 
 end
 
+/-- Existence of admissible pair parameters. -/
 theorem pairModelAssumptions_nonempty : Nonempty PairModelAssumptions :=
   ⟨⟨1, 1, zero_lt_one, one_ne_zero⟩⟩
 

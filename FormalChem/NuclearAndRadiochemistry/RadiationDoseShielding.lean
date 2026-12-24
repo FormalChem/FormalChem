@@ -54,6 +54,7 @@ def equivalentDose {R : Type*} (types : Finset R) (weight dose : R → ℝ) : �
 def effectiveDose {T : Type*} [Fintype T] (weight equivalent : T → ℝ) : ℝ :=
   ∑ i, weight i * equivalent i
 
+/-- The mass derivative of deposited energy determines dose. -/
 theorem absorbedDose_of_energy_derivative {energy : ℝ → ℝ} {mass D : ℝ}
     (h : HasDerivAt energy D mass) : absorbedDose energy mass = D := h.deriv
 
@@ -63,10 +64,12 @@ theorem absorbedDose_uniform (offset density mass : ℝ) :
   apply absorbedDose_of_energy_derivative
   simpa using ((hasDerivAt_id mass).const_mul density).const_add offset
 
+/-- Equivalent dose for a single radiation type. -/
 theorem equivalentDose_single {R : Type*} (i : R) (weight dose : R → ℝ) :
     equivalentDose {i} weight dose = weight i * dose i := by
   simp [equivalentDose]
 
+/-- Uniform tissue exposure gives the common equivalent dose. -/
 theorem effectiveDose_uniform {T : Type*} [Fintype T] {weight : T → ℝ}
     (hnorm : ∑ i, weight i = 1) (H : ℝ) : effectiveDose weight (fun _ => H) = H := by
   simp [effectiveDose, ← Finset.sum_mul, hnorm]
@@ -88,11 +91,13 @@ theorem effectiveDose_bounds {T : Type*} [Fintype T] {weight H : T → ℝ} {lo 
 def SphereBalance (fluence : ℝ → ℝ) (source : ℝ) : Prop :=
   ∀ r, 0 < r → fluence r * (4 * Real.pi * r ^ 2) = source
 
+/-- Sphere balance fixes the fluence. -/
 theorem fluence_of_sphere_balance {fluence : ℝ → ℝ} {source r : ℝ}
     (balance : SphereBalance fluence source) (hr : 0 < r) :
     fluence r = source / (4 * Real.pi * r ^ 2) :=
   (eq_div_iff (by positivity)).2 (balance r hr)
 
+/-- Fluence follows the inverse-square law. -/
 theorem fluence_inverse_square {fluence : ℝ → ℝ} {source r₀ r : ℝ}
     (balance : SphereBalance fluence source) (h₀ : 0 < r₀) (hr : 0 < r) :
     fluence r = fluence r₀ * (r₀ / r) ^ 2 := by
@@ -102,12 +107,14 @@ theorem fluence_inverse_square {fluence : ℝ → ℝ} {source r₀ r : ℝ}
 /-- Dose per unit fluence times the uncollided fluence rate at a given radius. -/
 def doseRate (conversion : ℝ) (flux : ℝ → ℝ) (r : ℝ) : ℝ := conversion * flux r
 
+/-- Dose rate follows the inverse-square law. -/
 theorem doseRate_inverse_square {flux : ℝ → ℝ} {source r₀ r : ℝ}
     (balance : SphereBalance flux source) (h₀ : 0 < r₀) (hr : 0 < r) (conversion : ℝ) :
     doseRate conversion flux r = doseRate conversion flux r₀ * (r₀ / r) ^ 2 := by
   unfold doseRate
   rw [fluence_inverse_square balance h₀ hr, mul_assoc]
 
+/-- Doubling distance quarters the dose rate. -/
 theorem doseRate_double_distance {flux : ℝ → ℝ} {source r : ℝ}
     (balance : SphereBalance flux source) (hr : 0 < r) (conversion : ℝ) :
     doseRate conversion flux (2 * r) = doseRate conversion flux r / 4 := by
@@ -120,12 +127,14 @@ def HomogeneousRemoval (transmission : ℝ → ℝ) (mu : ℝ) : Prop :=
   transmission 0 = 1 ∧ ∀ x ∈ Set.Ici 0,
     HasDerivWithinAt transmission (-mu * transmission x) (Set.Ici 0) x
 
+/-- Constant removal gives exponential transmission. -/
 theorem transmission_of_removal {transmission : ℝ → ℝ} {mu x : ℝ}
     (removal : HomogeneousRemoval transmission mu) (hx : 0 ≤ x) :
     transmission x = Real.exp (-(mu * x)) := by
   exact Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.normalized_intensity_eq_exp_of_within
     removal.1 removal.2 hx
 
+/-- Transmission is positive and at most one. -/
 theorem transmission_bounds {transmission : ℝ → ℝ} {mu x : ℝ}
     (removal : HomogeneousRemoval transmission mu) (hmu : 0 ≤ mu) (hx : 0 ≤ x) :
     0 < transmission x ∧ transmission x ≤ 1 := by
@@ -139,6 +148,7 @@ def shieldedRate (incident transmission scatterFraction : ℝ) : ℝ :=
 /-- Ratio of total dose to primary dose for a given relative scatter contribution. -/
 def buildupFactor (scatterFraction : ℝ) : ℝ := 1 + scatterFraction
 
+/-- Shielded dose rate including buildup. -/
 theorem shieldedRate_with_buildup {transmission : ℝ → ℝ} {mu x : ℝ}
     (removal : HomogeneousRemoval transmission mu) (hx : 0 ≤ x) (incident scatter : ℝ) :
     shieldedRate incident (transmission x) scatter =
@@ -147,6 +157,7 @@ theorem shieldedRate_with_buildup {transmission : ℝ → ℝ} {mu x : ℝ}
   unfold shieldedRate buildupFactor
   ring
 
+/-- Scattering cannot reduce the primary contribution. -/
 theorem primaryRate_le_shieldedRate {incident transmission scatter : ℝ}
     (hi : 0 ≤ incident) (ht : 0 ≤ transmission) (hs : 0 ≤ scatter) :
     incident * transmission ≤ shieldedRate incident transmission scatter := by
@@ -156,10 +167,12 @@ theorem primaryRate_le_shieldedRate {incident transmission scatter : ℝ}
 /-- Integrate dose rate over the exposure interval. -/
 def exposureDose (rate : ℝ → ℝ) (duration : ℝ) : ℝ := ∫ t in (0 : ℝ)..duration, rate t
 
+/-- Constant exposure integrates to rate times duration. -/
 theorem exposureDose_constant (rate duration : ℝ) :
     exposureDose (fun _ => rate) duration = duration * rate := by
   simp [exposureDose]
 
+/-- Combined effects of duration, distance and shielding. -/
 theorem time_distance_shielding {flux transmission : ℝ → ℝ} {source mu r₀ r x : ℝ}
     (balance : SphereBalance flux source) (h₀ : 0 < r₀) (hr : 0 < r)
     (removal : HomogeneousRemoval transmission mu) (hx : 0 ≤ x)
@@ -251,18 +264,31 @@ open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
 
 /-- Uniform deposits by tissue and radiation type, with a homogeneous shield. -/
 structure DoseWeightingAssumptions (T R : Type*) [Fintype T] [Fintype R] where
+  /-- Weight assigned to each tissue. -/
   tissue : T → ℝ
+  /-- Weight assigned to each radiation type. -/
   radiation : R → ℝ
+  /-- Mass of each tissue. -/
   mass : T → Quantity (base .mass)
+  /-- Energy deposited by tissue and radiation type. -/
   deposit : T → R → Quantity Energy
+  /-- Tissue weights sum to unity. -/
   normalized : ∑ i, tissue i = 1
+  /-- Tissue weights are nonnegative. -/
   tissue_nonneg : ∀ i, 0 ≤ tissue i
+  /-- Radiation weights are nonnegative. -/
   radiation_nonneg : ∀ j, 0 ≤ radiation j
+  /-- Every tissue mass is positive. -/
   mass_pos : ∀ i, 0 < (mass i).value
+  /-- Deposited energy is nonnegative. -/
   deposit_nonneg : ∀ i j, 0 ≤ (deposit i j).value
+  /-- Linear attenuation coefficient. -/
   mu : ℝ
+  /-- The attenuation coefficient is positive. -/
   mu_pos : 0 < mu
+  /-- Transmission as a function of shield thickness. -/
   beam : ℝ → ℝ
+  /-- The beam satisfies homogeneous removal. -/
   removal : HomogeneousRemoval beam mu
 
 /-- One tissue, one radiation type and one attenuation length. -/

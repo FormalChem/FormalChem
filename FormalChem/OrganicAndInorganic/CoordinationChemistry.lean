@@ -78,46 +78,56 @@ def energyHS (Δ P : ℝ) (n : ℕ) : ℝ :=
 def energyLS (Δ P : ℝ) (n : ℕ) : ℝ :=
   cfseO Δ (lsOcc n).1 (lsOcc n).2 + (pairCount (lsOcc n).1 (lsOcc n).2 : ℝ) * P
 
+/-- Octahedral splitting preserves the barycenter. -/
 theorem barycenter_oct (Δ : ℝ) : 3 * (-(2 / 5) * Δ) + 2 * ((3 / 5) * Δ) = 0 := by
   ring
 
+/-- Tetrahedral splitting preserves the barycenter. -/
 theorem barycenter_tet (Δt : ℝ) : 2 * (-(3 / 5) * Δt) + 3 * ((2 / 5) * Δt) = 0 := by
   ring
 
+/-- Weighted barycenter identity for two levels. -/
 theorem barycenter_general (a b : ℝ) (h : 3 * a + 2 * b = 0) (x y : ℕ) :
     (x : ℝ) * a + (y : ℝ) * b = b * ((y : ℝ) - 2 / 3 * (x : ℝ)) := by
   have ha : a = -(2 / 3) * b := by linarith
   rw [ha]
   ring
 
+/-- Octahedral stabilization in terms of occupations. -/
 theorem cfseO_eq (Δ : ℝ) (x y : ℕ) :
     cfseO Δ x y = (3 / 5) * Δ * ((y : ℝ) - 2 / 3 * (x : ℝ)) := by
   exact barycenter_general _ _ (barycenter_oct Δ) x y
 
+/-- High-spin occupations across the d shell. -/
 theorem hsOcc_values :
     hsOcc 4 = (3, 1) ∧ hsOcc 5 = (3, 2) ∧ hsOcc 6 = (4, 2) ∧ hsOcc 7 = (5, 2) ∧
       hsOcc 8 = (6, 2) ∧ hsOcc 9 = (6, 3) ∧ hsOcc 10 = (6, 4) := by
   decide
 
+/-- High-spin occupations respect both level capacities. -/
 theorem hsOcc_capacity (n : ℕ) (hn : n ≤ 10) :
     (hsOcc n).1 ≤ 6 ∧ (hsOcc n).2 ≤ 4 ∧ (hsOcc n).1 + (hsOcc n).2 = n := by
   interval_cases n <;> decide
 
+/-- Low-spin stability criterion for four d electrons. -/
 theorem crossover_d4 (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) :
     energyLS Δ P 4 < energyHS Δ P 4 ↔ P < Δ := by
   norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
   constructor <;> intro h <;> linarith only [h]
 
+/-- Low-spin stability criterion for five d electrons. -/
 theorem crossover_d5 (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) :
     energyLS Δ P 5 < energyHS Δ P 5 ↔ 2 * P - 2 * Δ < 0 := by
   norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
   constructor <;> intro h <;> linarith only [h]
 
+/-- Low-spin stability criterion for six d electrons. -/
 theorem crossover_d6 (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) :
     energyLS Δ P 6 < energyHS Δ P 6 ↔ 2 * P - 2 * Δ < 0 := by
   norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
   constructor <;> intro h <;> linarith only [h]
 
+/-- Low-spin stability criterion for seven d electrons. -/
 theorem crossover_d7 (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) :
     energyLS Δ P 7 < energyHS Δ P 7 ↔ P < Δ := by
   norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
@@ -132,23 +142,27 @@ theorem crossover_exists_iff (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) (n : ℕ
   interval_cases n <;> norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
   all_goals apply not_congr; constructor <;> intro h <;> linarith only [h]
 
+/-- Sharp high-spin stabilization bound. -/
 theorem cfseHS_extremum (Δ : ℝ) (hΔ : 0 < Δ) (n : ℕ) (hn : n ≤ 10) :
     -(6 / 5) * Δ ≤ cfseO Δ (hsOcc n).1 (hsOcc n).2 ∧
       (cfseO Δ (hsOcc n).1 (hsOcc n).2 = -(6 / 5) * Δ ↔ n = 3 ∨ n = 8) := by
   interval_cases n <;> norm_num [hsOcc, cfseO] <;>
     constructor <;> linarith
 
+/-- Sharp low-spin stabilization bound. -/
 theorem cfseLS_extremum (Δ : ℝ) (hΔ : 0 < Δ) (n : ℕ) (hn : n ≤ 10) :
     -(12 / 5) * Δ ≤ cfseO Δ (lsOcc n).1 (lsOcc n).2 ∧
       (cfseO Δ (lsOcc n).1 (lsOcc n).2 = -(12 / 5) * Δ ↔ n = 6) := by
   interval_cases n <;> norm_num [lsOcc, cfseO] <;>
     constructor <;> linarith
 
+/-- Electron-count condition for an eighteen-electron complex. -/
 theorem eighteen_electron (n L : ℕ) (hn : n ≤ 10) :
     n + 2 * L = 18 ↔ L = (18 - n) / 2 ∧ Even (18 - n) := by
   rw [Nat.even_iff]
   omega
 
+/-- Odd parity rules out an eighteen-electron count. -/
 theorem no_eighteen_of_odd (n L : ℕ) (hodd : n % 2 = 1) : n + 2 * L ≠ 18 := by
   omega
 
@@ -156,26 +170,32 @@ theorem no_eighteen_of_odd (n L : ℕ) (hodd : n % 2 = 1) : n + 2 * L ≠ 18 := 
 relative level coefficients follow from symmetry and the prescribed gap.
 The gaps Δ and Δt and the pairing energy P remain empirical inputs. -/
 
+/-- Diagonal octahedral crystal field. -/
 def octCrystalField (Δ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.diagonal fun i => if i.val < 3 then -(2 / 5) * Δ else (3 / 5) * Δ
 
+/-- Diagonal tetrahedral crystal field. -/
 def tetCrystalField (Δt : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.diagonal fun i => if i.val < 2 then -(3 / 5) * Δt else (2 / 5) * Δt
 
+/-- The octahedral field is traceless. -/
 theorem octCrystalField_trace (Δ : ℝ) : (octCrystalField Δ).trace = 0 := by
   rw [octCrystalField, Matrix.trace_diagonal]
   norm_num [Fin.sum_univ_succ]
   ring
 
+/-- The tetrahedral field is traceless. -/
 theorem tetCrystalField_trace (Δt : ℝ) : (tetCrystalField Δt).trace = 0 := by
   rw [tetCrystalField, Matrix.trace_diagonal]
   norm_num [Fin.sum_univ_succ]
   ring
 
+/-- Splitting and barycenter determine the octahedral levels. -/
 theorem octahedral_levels_unique {a b Δ : ℝ} (h : 3 * a + 2 * b = 0) (gap : b - a = Δ) :
     a = -(2 / 5) * Δ ∧ b = (3 / 5) * Δ := by
   constructor <;> linarith
 
+/-- Splitting and barycenter determine the tetrahedral levels. -/
 theorem tetrahedral_levels_unique {a b Δt : ℝ} (h : 2 * a + 3 * b = 0) (gap : b - a = Δt) :
     a = -(3 / 5) * Δt ∧ b = (2 / 5) * Δt := by
   constructor <;> linarith
@@ -196,6 +216,7 @@ def spinFreeEnergyDiff (ELS EHS gLS gHS k T : ℝ) : ℝ :=
 
 variable {ELS EHS gLS gHS k T : ℝ}
 
+/-- Equal spin populations characterize zero free energy difference. -/
 theorem spinCrossover_half_iff (hg : 0 < gLS) (hd : gLS < gHS) (hk : 0 < k)
     (ht : 0 < T) :
     (spinCrossover ELS EHS gLS gHS k T = 1 / 2 ↔
@@ -221,16 +242,18 @@ theorem spinCrossover_half_iff (hg : 0 < gLS) (hd : gLS < gHS) (hk : 0 < k)
   · rw [eq_div_iff (mul_pos hk hp).ne']
     constructor <;> intro h <;> linarith
 
+/-- Temperature monotonicity of the spin population. -/
 theorem spinCrossover_strictMono (he : ELS < EHS) (hg : 0 < gLS)
     (hd : gLS < gHS) (hk : 0 < k) :
     StrictMonoOn (spinCrossover ELS EHS gLS gHS k) (Set.Ioi 0) := by
-  intro x hx y hy hxy
+  intro x hx y _hy hxy
   have hh := hg.trans hd
   unfold spinCrossover
   apply div_lt_div_of_pos_left hh (by positivity)
   exact add_lt_add_left (mul_lt_mul_of_pos_left
     (Real.exp_lt_exp.mpr (div_lt_div_of_pos_left (div_pos (sub_pos.mpr he) hk) hx hxy)) hg) _
 
+/-- Low-temperature spin population limit. -/
 theorem spinCrossover_tendsto_lowT (he : ELS < EHS) (hg : 0 < gLS)
     (hk : 0 < k) (gHS : ℝ) :
     Tendsto (spinCrossover ELS EHS gLS gHS k) (𝓝[>] 0) (𝓝 0) := by
@@ -240,6 +263,7 @@ theorem spinCrossover_tendsto_lowT (he : ELS < EHS) (hg : 0 < gLS)
   exact tendsto_const_nhds.div_atTop
     (tendsto_atTop_add_const_right _ gHS ((Real.tendsto_exp_atTop.comp h).const_mul_atTop hg))
 
+/-- High-temperature spin population limit. -/
 theorem spinCrossover_tendsto_highT (hg : 0 < gLS) (hd : gLS < gHS) (ELS EHS k : ℝ) :
     Tendsto (spinCrossover ELS EHS gLS gHS k) atTop (𝓝 (gHS / (gLS + gHS))) ∧
       1 / 2 < gHS / (gLS + gHS) := by

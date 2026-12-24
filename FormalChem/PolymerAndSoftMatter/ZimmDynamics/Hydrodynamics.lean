@@ -43,6 +43,7 @@ theorem oseen_preaverage {Ω : Type*} [MeasurableSpace Ω] (law : Measure Ω)
     h = ((∫ x, q x ∂law) * (4 / (8 * π * eta))) / 3 := by linarith
     _ = _ := by ring
 
+/-- Sum of hydrodynamic contributions over bead pairs. -/
 def pairSum {N : ℕ} (q : Fin N → Fin N → ℝ) : ℝ :=
   ∑ i, ∑ j, if i = j then 0 else q i j
 
@@ -53,6 +54,7 @@ and the Kirkwood diffusion then comes entirely from self friction. -/
 def hydrodynamicRadius {N : ℕ} (q : Fin N → Fin N → ℝ) : ℝ :=
   (pairSum q / (N : ℝ)^2)⁻¹
 
+/-- A positive pair sum gives a positive hydrodynamic radius. -/
 theorem hydrodynamicRadius_pos_of_pairSum_pos {N : ℕ} {q : Fin N → Fin N → ℝ}
     (hq : 0 < pairSum q) : 0 < hydrodynamicRadius q := by
   cases N with
@@ -86,7 +88,8 @@ theorem gaussian_inverse_distance (G : GaussianChainSpring.ModelAssumptions) :
   let rate := Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialRate G.segments G.length
   have hN : 0 < (G.segments:ℝ) := by exact_mod_cast G.segments_pos
   have hb := G.length_pos
-  have hr : 0 < rate := by dsimp [rate, Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialRate]; positivity
+  have hr : 0 < rate := by
+    dsimp [rate, Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialRate]; positivity
   have he : (∫ r in Ioi (0:ℝ), r⁻¹ * (4*π*r^2 * GaussianChainSpring.density G r)) =
       ∫ r in Ioi (0:ℝ), (4*π*(rate/π)^(3/2:ℝ)) * (r * exp (-rate*r^2)) := by
     apply setIntegral_congr_fun measurableSet_Ioi
@@ -194,7 +197,8 @@ theorem fixman_kirkwood_eq_iff_uniform_rows {N : ℕ} (hN : 0 < N)
       field_simp
       nlinarith
     have hzero := (hH.posSemidef.dotProduct_mulVec_zero_iff (x := u - c • v)).mp (by simpa using hz)
-    exact ⟨c, sub_eq_zero.mp (by simpa only [Matrix.mulVec_sub, Matrix.mulVec_smul, hv] using hzero)⟩
+    exact ⟨c, sub_eq_zero.mp (by simpa only [Matrix.mulVec_sub, Matrix.mulVec_smul,
+      hv] using hzero)⟩
   · rintro ⟨c, hc⟩
     exact fixman_kirkwood_eq_of_uniform_rows hN hH hc kBT
 

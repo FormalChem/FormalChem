@@ -40,35 +40,54 @@ open FormalChem.OrganicAndInorganic.CoordinationChemistry
 /-- Stabilization (positive sign convention) at unit octahedral splitting. -/
 def weight (n : ℕ) : ℝ := -cfseO 1 (hsOcc n).1 (hsOcc n).2
 
+/-- Ionic, ligand-field and distortion parameters. -/
 structure Parameters where
+  /-- Ionic radius by d-electron count. -/
   radius : ℕ → ℝ
+  /-- Coefficient of ionic stabilization. -/
   chargeFactor : ℝ
+  /-- Water ligand-field splitting. -/
   water : ℝ
+  /-- Substituted ligand-field splitting. -/
   ligand : ℝ
+  /-- Copper distortion contribution. -/
   distortion : ℝ
 
+/-- Ionic contribution to stability. -/
 def ionic (p : Parameters) (n : ℕ) : ℝ := p.chargeFactor / p.radius n
 
+/-- Change in ionic stabilization between neighboring ions. -/
 def increment (p : Parameters) (n : ℕ) : ℝ := ionic p (n + 1) - ionic p n
 
+/-- Ligand-field gain relative to water. -/
 def gain (p : Parameters) : ℝ := p.ligand - p.water
 
+/-- Modeled log formation constant. -/
 def logK (p : Parameters) (n : ℕ) : ℝ :=
   ionic p n + weight n * gain p + (if n = 9 then p.distortion else 0)
 
+/-- Irving–Williams ordering of formation constants. -/
 def Series (p : Parameters) : Prop :=
   logK p 5 < logK p 6 ∧ logK p 6 < logK p 7 ∧ logK p 7 < logK p 8 ∧
   logK p 8 < logK p 9 ∧ logK p 10 < logK p 9
 
 /-- All inequalities concern energy inputs or radii at the six modeled ions. -/
 structure ModelAssumptions (p : Parameters) : Prop where
+  /-- Ionic radii are positive. -/
   positiveRadius : ∀ n, 5 ≤ n → n ≤ 10 → 0 < p.radius n
+  /-- The radii decrease along the series. -/
   contraction : ∀ n, 5 ≤ n → n < 10 → p.radius (n + 1) < p.radius n
+  /-- The ionic contribution is attractive. -/
   attractive : 0 < p.chargeFactor
+  /-- Water gives positive splitting. -/
   aquaField : 0 < p.water
+  /-- Ligand substitution increases splitting. -/
   enhanced : p.water < p.ligand
+  /-- The distortion stabilizes copper. -/
   jtPositive : 0 < p.distortion
+  /-- Margin for the nickel to copper step. -/
   nickelMargin : 3 / 5 * gain p < increment p 8 + p.distortion
+  /-- Margin for the copper to zinc step. -/
   zincMargin : increment p 9 < 3 / 5 * gain p + p.distortion
 
 /-- Both half-shell humps, with strict steps on all four flanks. -/
@@ -82,13 +101,16 @@ theorem corrected_residual (p : Parameters) (n : ℕ) :
     logK p n - ionic p n - (if n = 9 then p.distortion else 0) =
       weight n * gain p := by unfold logK; ring
 
+/-- Residual contributions at the series endpoints. -/
 theorem endpoint_residuals (p : Parameters) :
     logK p 5 = ionic p 5 ∧ logK p 10 = ionic p 10 := by
   norm_num [logK, weight, hsOcc, cfseO]
 
+/-- Exclusion of a positive manganese deviation. -/
 theorem positive_manganese_deviation_impossible (p : Parameters) :
     ¬ ionic p 5 < logK p 5 := by rw [(endpoint_residuals p).1]; exact lt_irrefl _
 
+/-- Ionic stabilization increases along the series. -/
 theorem ionic_step_pos (p : Parameters) (n : ℕ) (hc : 0 < p.chargeFactor)
     (hr : 0 < p.radius (n + 1)) (hs : p.radius (n + 1) < p.radius n) :
     0 < increment p n := by
@@ -99,16 +121,19 @@ theorem early_step_identity (p : Parameters) (n : ℕ) (hl : 5 ≤ n) (hu : n < 
     logK p (n + 1) - logK p n = increment p n + 2 / 5 * gain p := by
   interval_cases n <;> norm_num [logK, increment, weight, hsOcc, cfseO] <;> ring
 
+/-- Condition for copper to exceed nickel. -/
 theorem nickel_copper_iff (p : Parameters) :
     logK p 8 < logK p 9 ↔ 3 / 5 * gain p < increment p 8 + p.distortion := by
   norm_num [logK, increment, weight, hsOcc, cfseO]
   constructor <;> intro h <;> linarith
 
+/-- Condition for copper to exceed zinc. -/
 theorem copper_zinc_iff (p : Parameters) :
     logK p 10 < logK p 9 ↔ increment p 9 < 3 / 5 * gain p + p.distortion := by
   norm_num [logK, increment, weight, hsOcc, cfseO]
   constructor <;> intro h <;> linarith
 
+/-- Stepwise inequalities characterizing the series. -/
 theorem series_iff (p : Parameters) :
     Series p ↔ (∀ n, 5 ≤ n → n < 8 → -(2 / 5 * gain p) < increment p n) ∧
       3 / 5 * gain p < increment p 8 + p.distortion ∧
@@ -130,6 +155,7 @@ theorem series_iff (p : Parameters) :
       (step 6 (by decide) (by decide)).mpr (h 6 (by decide) (by decide)),
       (step 7 (by decide) (by decide)).mpr (h 7 (by decide) (by decide)),d,e⟩
 
+/-- Boundary condition in the weak-field limit. -/
 theorem weak_field_boundary (p : Parameters) (n : ℕ) (hl : 5 ≤ n) (hu : n < 8) :
     (logK p (n+1) = logK p n ↔ gain p = -(5/2) * increment p n) ∧
     (logK p (n+1) < logK p n ↔ gain p < -(5/2) * increment p n) := by
@@ -162,15 +188,16 @@ theorem enhanced_field_counterexample :
       0 < gain p ∧ 0 < p.distortion ∧ 3 / 5 * gain p < increment p 8 + p.distortion ∧
       0 < increment p 9 ∧ logK p 9 < logK p 10 := by
   refine ⟨exampleParams 1 2 (1/10), ?_, ?_, ?_⟩
-  · intro n hl hu
+  · intro n hl _hu
     change 0 < 1 / ((n : ℝ) + 1)
     positivity
-  · intro n hl hu
+  · intro n hl _hu
     apply div_lt_div_of_pos_left (by norm_num : (0 : ℝ) < 1) (by positivity)
     push_cast
     linarith
   · norm_num [exampleParams, logK, ionic, increment, weight, hsOcc, cfseO, gain]
 
+/-- The parameter assumptions imply the series. -/
 theorem series_of_assumptions (p : Parameters) (h : ModelAssumptions p) : Series p := by
   apply (series_iff p).mpr
   refine ⟨?_,h.nickelMargin,h.zincMargin⟩
@@ -180,13 +207,14 @@ theorem series_of_assumptions (p : Parameters) (h : ModelAssumptions p) : Series
   have hg : 0 < gain p := sub_pos.mpr h.enhanced
   linarith
 
+/-- Existence of parameters satisfying the assumptions. -/
 theorem modelAssumptions_satisfiable : ∃ p, ModelAssumptions p := by
   refine ⟨exampleParams 1 2 2, ?_⟩
   constructor
-  · intro n hl hu
+  · intro n hl _hu
     change 0 < 1 / ((n : ℝ) + 1)
     positivity
-  · intro n hl hu
+  · intro n hl _hu
     apply div_lt_div_of_pos_left (by norm_num : (0:ℝ) < 1) (by positivity)
     push_cast
     linarith
@@ -202,6 +230,7 @@ theorem distortion_obstructs_affine_residual (p : Parameters) (hj : 0 < p.distor
   norm_num [logK, weight, hsOcc, cfseO] at h5 h6 h9
   linarith
 
+/-- Stability ordering and copper enhancement under the assumptions. -/
 theorem modelAssumptions_bridge (p : Parameters) (h : ModelAssumptions p) :
     Series p ∧ 0 < p.ligand ∧ weight 9 * gain p < logK p 9 - ionic p 9 := by
   refine ⟨series_of_assumptions p h, lt_trans h.aquaField h.enhanced, ?_⟩

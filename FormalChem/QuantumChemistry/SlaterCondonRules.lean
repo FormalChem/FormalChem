@@ -93,15 +93,18 @@ theorem overlap_eq_amplitude {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
 theorem overlap_eq_slater_inner {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ E) {v : ι → E} (hv : Orthonormal ℝ v)
     (A B : Fin N → ι) :
-    overlap A B = inner ℝ (Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector b (Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (v ∘ A)))
-      (Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector b (Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (v ∘ B))) := by
+    overlap A B = inner ℝ (Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector b
+      (Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (v ∘ A)))
+      (Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector b
+        (Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (v ∘ B))) := by
   rw [Chemlib.QuantumChemistry.SlaterDeterminant.overlap_eq_det, overlap_eq_amplitude hv]
 
 omit [DecidableEq ι] in
 private theorem antisym_right (K : (Fin N → ι) → (Fin N → ι) → ℝ) (A B : Fin N → ι)
     (t : Perm N) : antisymmetrize K A (B ∘ t) = phase t * antisymmetrize K A B := by
   unfold antisymmetrize
-  rw [mul_sum, ← Equiv.sum_comp (Equiv.mulLeft t) (fun p : Perm N => phase t * (phase p * K A (B ∘ p)))]
+  rw [mul_sum, ← Equiv.sum_comp (Equiv.mulLeft t) (fun p :
+    Perm N => phase t * (phase p * K A (B ∘ p)))]
   apply sum_congr rfl
   intro p _
   change phase p * _ = phase t * (phase (t * p) * _)
@@ -273,7 +276,11 @@ private theorem contract_two {A B : Fin N → ι} {D : Finset (Fin N)} (hab : Al
     · have hne : (1 : Perm N) ≠ Equiv.swap k l := fun he =>
         hkl (by simpa using congrArg (fun p : Perm N => p k) he)
       simp only [sum_pair hne, hd, true_and, ite_true]
-      simp [phase, Equiv.Perm.sign_swap hkl, sub_eq_add_neg]
+      simp only [phase, Equiv.Perm.sign_one, Units.val_one, Int.cast_one, mem_insert,
+        mem_singleton, not_or, Equiv.Perm.coe_one, id_eq, implies_true, ↓reduceIte, mul_one,
+        one_mul, Equiv.Perm.sign_swap hkl, Units.val_neg, Int.reduceNeg, Int.cast_neg, and_imp,
+        mul_ite, mul_zero, neg_mul, sub_eq_add_neg, add_right_inj, ite_eq_left_iff, not_forall,
+        zero_eq_neg, forall_exists_index]
       intro i hik hil hn
       exact (hn (Equiv.swap_apply_of_ne_of_ne hik hil)).elim
     · intro p _ hp

@@ -17,10 +17,30 @@ arbitrary Benson count vectors.
 
 ## Physical scope
 
-- **Dimensions and positivity**: Group increments `increments g`, species offsets `offset i`, observed ideal-gas formation enthalpies `observed i`, and uncertainty radii `radius i` share molar enthalpy units (`J·mol⁻¹` or `kJ·mol⁻¹` at 298 K, or `J·mol⁻¹·K⁻¹` for entropy and heat capacity in `reaction_entropy` and `reaction_heatCapacity`), while `groups i : List G` and stoichiometric coefficients `nu i : ℤ` are dimensionless. The error bound implies `radius i ≥ 0`. `symmetry_entropy_shift` and `reaction_entropy` require `hq : 0 < q` and `sigma : ℕ+`.
-- **Model choices**: Approximates ideal-gas thermochemical properties at 298 K as a linear sum of transferable first-shell group increments plus a species-specific zero-order offset (`estimate`), bounding empirical deviations species-by-species via `bound`; the isomer results (`distinct_chains_same_estimates`, `isomers_prescribed_enthalpy_gap`, `homologous_CH2_increment`) model ordered chains between fixed distinguishable end groups rather than general molecular graphs.
-- **Validity window**: Determined structurally by transferability of first-shell group increments across the calibrated compound family and quantitatively by the supplied uncertainty bounds `bound` (which propagate linearly with `|nu i|` in `reaction_uncertainty`); no independent dimensionless steric, ring-strain, or temperature-range parameter is formalized.
-- **Failure modes**: When unmodeled steric, conjugation, or ring-strain interactions violate `bound`, the per-species hypotheses of `reaction_uncertainty` no longer hold, so the proof no longer guarantees the reaction error bound (though an actual reaction error may still fall within the bound if per-species errors cancel). Even then, the exact additive identities `enthalpy_count_formula`, `enthalpy_append`, `reaction_enthalpy`, `group_balanced_cancellation`, `isodesmic_cancellation`, `homologous_CH2_increment`, and `homologous_exchange` remain valid for arbitrary real increments and offsets, and `symmetry_entropy_shift` still holds for every `q > 0` and `sigma : ℕ+`.
+- **Dimensions and positivity**: Group increments `increments g`, species offsets `offset i`,
+  observed ideal-gas formation enthalpies `observed i`, and uncertainty radii `radius i` share
+  molar enthalpy units (`J·mol⁻¹` or `kJ·mol⁻¹` at 298 K, or `J·mol⁻¹·K⁻¹` for entropy and heat
+  capacity in `reaction_entropy` and `reaction_heatCapacity`), while `groups i : List G` and
+  stoichiometric coefficients `nu i : ℤ` are dimensionless. The error bound implies `radius i ≥
+  0`. `symmetry_entropy_shift` and `reaction_entropy` require `hq : 0 < q` and `sigma : ℕ+`.
+- **Model choices**: Approximates ideal-gas thermochemical properties at 298 K as a linear sum of
+  transferable first-shell group increments plus a species-specific zero-order offset
+  (`estimate`), bounding empirical deviations species-by-species via `bound`; the isomer results
+  (`distinct_chains_same_estimates`, `isomers_prescribed_enthalpy_gap`,
+  `homologous_CH2_increment`) model ordered chains between fixed distinguishable end groups
+  rather than general molecular graphs.
+- **Validity window**: Determined structurally by transferability of first-shell group increments
+  across the calibrated compound family and quantitatively by the supplied uncertainty bounds
+  `bound` (which propagate linearly with `|nu i|` in `reaction_uncertainty`); no independent
+  dimensionless steric, ring-strain, or temperature-range parameter is formalized.
+- **Failure modes**: When unmodeled steric, conjugation, or ring-strain interactions violate
+  `bound`, the per-species hypotheses of `reaction_uncertainty` no longer hold, so the proof no
+  longer guarantees the reaction error bound (though an actual reaction error may still fall
+  within the bound if per-species errors cancel). Even then, the exact additive identities
+  `enthalpy_count_formula`, `enthalpy_append`, `reaction_enthalpy`,
+  `group_balanced_cancellation`, `isodesmic_cancellation`, `homologous_CH2_increment`, and
+  `homologous_exchange` remain valid for arbitrary real increments and offsets, and
+  `symmetry_entropy_shift` still holds for every `q > 0` and `sigma : ℕ+`.
 -/
 
 namespace FormalChem.OrganicAndInorganic.BensonGroupAdditivity
@@ -112,6 +132,7 @@ theorem isomers_prescribed_enthalpy_gap (atoms : G → E → ℕ) (w : G → ℝ
 def symmetryShift (R q : ℝ) (sigma : ℕ+) : ℝ :=
   R * (Real.log (q / (sigma : ℝ)) - Real.log q)
 
+/-- Entropy change under a symmetry number rescaling. -/
 theorem symmetry_entropy_shift (R : ℝ) {q : ℝ} (hq : 0 < q) (sigma : ℕ+) :
     symmetryShift R q sigma = -R * Real.log (sigma : ℝ) := by
   have hs : (0 : ℝ) < sigma := by exact_mod_cast sigma.property
@@ -160,6 +181,8 @@ theorem reaction_heatCapacity (nu : I → ℤ) (xs : I → List G) (cp : G → �
     reaction nu (fun i => estimate cp 0 (xs i)) = ∑ g, groupChange nu xs g * cp g := by
   simpa [reaction] using reaction_enthalpy nu xs cp (fun _ => 0)
 
+-- Retain the public enumeration parameters used by the finite sums in the proofs.
+set_option linter.unusedFintypeInType false in
 /-- Conservation of all first-shell groups leaves only the zero-order corrections. -/
 theorem group_balanced_cancellation (nu : I → ℤ) (xs : I → List G)
     (balanced : ∀ g, groupChange nu xs g = 0) (w : G → ℝ) (c : I → ℝ) :
@@ -184,6 +207,7 @@ end ReactionGroups
 /-- A homologous series with fixed ends inserts one copy of the same CH2 environment. -/
 def homolog (base : List G) (ch2 : G) (n : ℕ) : List G := base ++ List.replicate n ch2
 
+/-- One added methylene group contributes its tabulated increment. -/
 theorem homologous_CH2_increment (w : G → ℝ) (c : ℝ) (base : List G) (ch2 : G) (n : ℕ) :
     estimate w c (homolog base ch2 (n + 1)) - estimate w c (homolog base ch2 n) = w ch2 := by
   simp [homolog, estimate, List.replicate_succ]
@@ -222,6 +246,7 @@ section SharedIncrements
 
 variable [Fintype G] [DecidableEq G]
 
+set_option linter.unusedFintypeInType false in
 /-- Spectator fragments may differ among species. Their total contribution vanishes
 whenever the reaction conserves the added inventory of each group. -/
 theorem spectator_invariance (nu : I → ℤ) (xs spectators : I → List G)

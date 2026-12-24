@@ -28,6 +28,7 @@ open scoped BigOperators
 
 namespace FormalChem.MaterialsAndSolidState.Crystallography
 
+/-- Matrix of three lattice vectors. -/
 abbrev Lattice := Matrix (Fin 3) (Fin 3) ℝ
 
 /-- Each row is a reciprocal basis vector in the 2π convention. -/
@@ -43,6 +44,7 @@ def recipVec (A : Lattice) (hkl : Fin 3 → ℤ) : EuclideanSpace ℝ (Fin 3) :=
 /-- Spacing of the planes perpendicular to the reciprocal vector. -/
 def dSpacing (A : Lattice) (hkl : Fin 3 → ℤ) : ℝ := 2 * Real.pi / ‖recipVec A hkl‖
 
+/-- Reciprocal and direct vectors pair to the scaled Kronecker delta. -/
 theorem reciprocal_biorthogonal (A : Lattice) (hA : A.det ≠ 0) (i j : Fin 3) :
     ∑ k, reciprocal A j k * A i k = if i = j then 2 * Real.pi else 0 := by
   calc
@@ -56,12 +58,14 @@ theorem reciprocal_biorthogonal (A : Lattice) (hA : A.det ≠ 0) (i j : Fin 3) :
       rw [Matrix.mul_nonsing_inv A (isUnit_iff_ne_zero.mpr hA), Matrix.one_apply]
       split <;> simp
 
+/-- Determinant of the reciprocal lattice matrix. -/
 theorem det_reciprocal (A : Lattice) (hA : A.det ≠ 0) :
     (reciprocal A).det = (2 * Real.pi) ^ 3 / A.det := by
   apply (eq_div_iff hA).mpr
   rw [reciprocal, Matrix.det_smul, Fintype.card_fin, Matrix.det_transpose, mul_assoc,
     Matrix.det_nonsing_inv_mul_det A (isUnit_iff_ne_zero.mpr hA), mul_one]
 
+/-- Product of the signed direct and reciprocal cell volumes. -/
 theorem volume_product (A : Lattice) (hA : A.det ≠ 0) :
     A.det * (reciprocal A).det = (2 * Real.pi) ^ 3 := by
   rw [det_reciprocal A hA, mul_comm, div_mul_cancel₀ _ hA]
@@ -74,6 +78,7 @@ private theorem recipVec_dot_row (A : Lattice) (hA : A.det ≠ 0) (m : Fin 3 →
   simp_rw [← Finset.mul_sum, reciprocal_biorthogonal A hA]
   simp [mul_ite]
 
+/-- Interplanar spacing is positive. -/
 theorem dSpacing_pos (A : Lattice) (hA : A.det ≠ 0) (hkl : Fin 3 → ℤ) (hhkl : hkl ≠ 0) :
     0 < dSpacing A hkl := by
   apply div_pos (by positivity) (norm_pos_iff.mpr ?_)
@@ -93,6 +98,7 @@ theorem bragg_iff_laue (d lam θ : ℝ) (n : ℤ) (hd : 0 < d) (hlam : 0 < lam) 
     show 4 * Real.pi * Real.sin θ * d = (2 * Real.pi) * (2 * d * Real.sin θ) by ring,
     mul_assoc (2 * Real.pi), mul_right_inj' (by positivity : 2 * Real.pi ≠ 0)]
 
+/-- A reciprocal vector gives an integral multiple of a full phase. -/
 theorem laue_phase (A : Lattice) (hA : A.det ≠ 0) (n m : Fin 3 → ℤ)
     (R G : Fin 3 → ℝ) (hR : R = fun k => ∑ i, (n i : ℝ) * A i k)
     (hG : G = fun k => ∑ j, (m j : ℝ) * reciprocal A j k) :
@@ -109,6 +115,7 @@ theorem laue_phase (A : Lattice) (hA : A.det ≠ 0) (n m : Fin 3 → ℤ)
   intro i _
   ring
 
+/-- Reversing all Miller indices preserves spacing. -/
 theorem dSpacing_neg (A : Lattice) (hkl : Fin 3 → ℤ) :
     dSpacing A (fun i => -hkl i) = dSpacing A hkl := by
   have h : recipVec A (fun i => -hkl i) = -recipVec A hkl := by
@@ -117,6 +124,7 @@ theorem dSpacing_neg (A : Lattice) (hkl : Fin 3 → ℤ) :
     simp
   simp only [dSpacing, h, norm_neg]
 
+/-- Uniform dilation scales spacing by the same factor. -/
 theorem dSpacing_scale (A : Lattice) (hA : A.det ≠ 0) (c : ℝ) (hc : 0 < c) (hkl : Fin 3 → ℤ) :
     dSpacing (c • A) hkl = c * dSpacing A hkl := by
   let := invertibleOfNonzero hc.ne'

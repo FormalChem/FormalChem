@@ -15,17 +15,23 @@ noncomputable section
 open Finset
 open scoped BigOperators
 
+/-- Real fermionic Fock space over a finite orbital set. -/
 abbrev Fock (n : ℕ) := EuclideanSpace ℝ (Finset (Fin n))
+/-- Linear endomorphism of Fock space. -/
 abbrev Operator (n : ℕ) := Module.End ℝ (Fock n)
 
 variable {n : ℕ}
 
+/-- Occupation basis vector for the occupied set S. -/
 def ket (S : Finset (Fin n)) : Fock n := EuclideanSpace.single S 1
 
+/-- Basis vector with no occupied orbitals. -/
 def vacuum : Fock n := ket ∅
 
+/-- Insertion sign from the parity of preceding occupations. -/
 def signAt (p : Fin n) (S : Finset (Fin n)) : ℝ := (-1) ^ (S.filter (· < p)).card
 
+/-- The occupation kets form an orthonormal family. -/
 theorem ket_orthonormal : Orthonormal ℝ (ket (n := n)) := by
   apply EuclideanSpace.orthonormal_single
 
@@ -50,11 +56,13 @@ private theorem sign_erase (p q : Fin n) (S : Finset (Fin n)) (hq : q ∈ S) :
 private theorem sign_square (p : Fin n) (S : Finset (Fin n)) : signAt p S * signAt p S = 1 := by
   simp [signAt, ← mul_pow]
 
+/-- Fermionic creation operator. -/
 def create (p : Fin n) : Operator n where
   toFun v := WithLp.toLp 2 fun S => if p ∈ S then signAt p S * v (S.erase p) else 0
   map_add' v w := by ext S; by_cases h : p ∈ S <;> simp [h, mul_add]
   map_smul' a v := by ext S; by_cases h : p ∈ S <;> simp [h, mul_left_comm]
 
+/-- Fermionic annihilation operator. -/
 def annihilate (p : Fin n) : Operator n where
   toFun v := WithLp.toLp 2 fun S => if p ∈ S then 0 else signAt p S * v (insert p S)
   map_add' v w := by ext S; by_cases h : p ∈ S <;> simp [h, mul_add]
@@ -66,6 +74,7 @@ private theorem create_apply (p : Fin n) (v : Fock n) (S : Finset (Fin n)) :
 private theorem annihilate_apply (p : Fin n) (v : Fock n) (S : Finset (Fin n)) :
     annihilate p v S = if p ∈ S then 0 else signAt p S * v (insert p S) := rfl
 
+/-- Creation inserts an unoccupied orbital with the fermionic sign. -/
 theorem create_ket (p : Fin n) (S : Finset (Fin n)) :
     create p (ket S) = if p ∈ S then 0 else signAt p S • ket (insert p S) := by
   ext T
@@ -85,6 +94,7 @@ theorem create_ket (p : Fin n) (S : Finset (Fin n)) :
   · have h : insert p S ≠ T := fun e => ht (e ▸ mem_insert_self p S)
     simp [hs, ht, h, ket_apply]
 
+/-- Annihilation removes an occupied orbital with the fermionic sign. -/
 theorem annihilate_ket (p : Fin n) (S : Finset (Fin n)) :
     annihilate p (ket S) = if p ∈ S then signAt p S • ket (S.erase p) else 0 := by
   ext T
@@ -104,6 +114,7 @@ theorem annihilate_ket (p : Fin n) (S : Finset (Fin n)) :
   · have h : S ≠ insert p T := fun e => hs (e.symm ▸ mem_insert_self p T)
     simp [hs, ht, h]
 
+/-- Creation and annihilation are adjoints. -/
 theorem create_adjoint (p : Fin n) (v w : Fock n) :
     inner ℝ (create p v) w = inner ℝ v (annihilate p w) := by
   let b := EuclideanSpace.basisFun (Finset (Fin n)) ℝ
@@ -121,6 +132,7 @@ private theorem annihilate_adjoint (p : Fin n) (v w : Fock n) :
     inner ℝ (annihilate p v) w = inner ℝ v (create p w) := by
   rw [real_inner_comm, ← create_adjoint, real_inner_comm]
 
+/-- Anticommutation of two creation operators. -/
 theorem car_create (p q : Fin n) :
     create p * create q + create q * create p = 0 := by
   ext v S
@@ -133,6 +145,7 @@ theorem car_create (p q : Fin n) :
   · by_cases hp : p ∈ S <;> by_cases hq : q ∈ S <;>
       simp [hp, hq, h.ne, h.ne', sign_erase, h, h.not_gt, erase_right_comm, mul_left_comm]
 
+/-- Anticommutation of two annihilation operators. -/
 theorem car_annihilate (p q : Fin n) :
     annihilate p * annihilate q + annihilate q * annihilate p = 0 := by
   ext v S
@@ -145,6 +158,7 @@ theorem car_annihilate (p q : Fin n) :
   · by_cases hp : p ∈ S <;> by_cases hq : q ∈ S <;>
       simp [hp, hq, h.ne, h.ne', sign_insert, h, h.not_gt, insert_comm, mul_left_comm]
 
+/-- Mixed canonical anticommutation relation. -/
 theorem car_mixed (p q : Fin n) :
     annihilate p * create q + create q * annihilate p = if p = q then 1 else 0 := by
   ext v S
@@ -160,16 +174,19 @@ theorem car_mixed (p q : Fin n) :
       simp [hp, hq, h.ne, h.ne', sign_insert, sign_erase, h, h.not_gt, erase_insert_of_ne,
         mul_left_comm]
 
+/-- Repeated creation in the same orbital vanishes. -/
 theorem create_square (p : Fin n) : create p ^ 2 = 0 := by
   ext v S
   change create p (create p v) S = 0
   simp [create_apply]
 
+/-- Repeated annihilation in the same orbital vanishes. -/
 theorem annihilate_square (p : Fin n) : annihilate p ^ 2 = 0 := by
   ext v S
   change annihilate p (annihilate p v) S = 0
   simp [annihilate_apply]
 
+/-- Occupation number operator for one orbital. -/
 def number (p : Fin n) : Operator n := create p * annihilate p
 
 private theorem number_apply (p : Fin n) (v : Fock n) (S : Finset (Fin n)) :
@@ -178,21 +195,26 @@ private theorem number_apply (p : Fin n) (v : Fock n) (S : Finset (Fin n)) :
   by_cases hp : p ∈ S <;>
     simp [create_apply, annihilate_apply, hp, sign_erase, ← mul_assoc, sign_square]
 
+/-- The number operator is idempotent. -/
 theorem number_projection (p : Fin n) : number p ^ 2 = number p := by
   ext v S
   change number p (number p v) S = number p v S
   by_cases h : p ∈ S <;> simp [number_apply, h]
 
+/-- Number operator action on an occupation ket. -/
 theorem number_ket (p : Fin n) (S : Finset (Fin n)) :
     number p (ket S) = (if p ∈ S then (1 : ℝ) else 0) • ket S := by
   ext T
-  by_cases he : S = T <;> by_cases hp : p ∈ S <;> by_cases ht : p ∈ T <;> simp_all [number_apply, ket_apply]
+  by_cases he : S = T <;> by_cases hp : p ∈ S <;> by_cases ht : p ∈ T <;>
+    simp_all [number_apply, ket_apply]
 
+/-- The number operator is self-adjoint. -/
 theorem number_self_adjoint (p : Fin n) (v w : Fock n) :
     inner ℝ (number p v) w = inner ℝ v (number p w) := by
   change inner ℝ (create p (annihilate p v)) w = inner ℝ v (create p (annihilate p w))
   rw [create_adjoint, annihilate_adjoint]
 
+/-- The single-orbital number eigenvalues are zero and one. -/
 theorem number_eigenvalues (p : Fin n) (a : ℝ) :
     (number p).HasEigenvalue a ↔ a = 0 ∨ a = 1 := by
   constructor
@@ -215,13 +237,16 @@ theorem number_eigenvalues (p : Fin n) (a : ℝ) :
     · apply Module.End.hasEigenvalue_of_hasEigenvector (x := ket {p})
       exact ⟨Module.End.mem_eigenspace_iff.mpr (by simp [number_ket]), ket_orthonormal.ne_zero {p}⟩
 
+/-- Total number counts occupied orbitals. -/
 theorem total_number_ket (S : Finset (Fin n)) :
     (∑ p, number p) (ket S) = (S.card : ℝ) • ket S := by
   simp [LinearMap.sum_apply, number_ket, Nat.cast_smul_eq_nsmul]
 
+/-- Every annihilation operator kills the vacuum. -/
 theorem annihilate_vacuum (p : Fin n) : annihilate p vacuum = 0 := by
   simp [vacuum, annihilate_ket]
 
+/-- Characterization of the common kernel of annihilation operators. -/
 theorem vacuum_unique (v : Fock n) :
     (∀ p, annihilate p v = 0) ↔ ∃ a : ℝ, v = a • vacuum := by
   constructor
@@ -237,24 +262,30 @@ theorem vacuum_unique (v : Fock n) :
   · rintro ⟨a, rfl⟩ p
     simp [annihilate_vacuum]
 
+/-- Symbol for creation or annihilation at one orbital. -/
 inductive Op (n : ℕ)
   | create (p : Fin n)
   | annihilate (p : Fin n)
   deriving DecidableEq
 
+/-- Operator represented by a symbol. -/
 def Op.operator : Op n → Operator n
   | .create p => SecondQuantization.create p
   | .annihilate p => SecondQuantization.annihilate p
 
+/-- Ordered product of a sequence of symbols. -/
 def word : {m : ℕ} → (Fin m → Op n) → Operator n
   | 0, _ => 1
   | _ + 1, x => (x 0).operator * word (Fin.tail x)
 
+/-- Vacuum expectation of an operator word. -/
 def expectation {m : ℕ} (x : Fin m → Op n) : ℝ :=
   inner ℝ vacuum (word x vacuum)
 
+/-- Kronecker delta for orbital indices. -/
 def delta (p q : Fin n) : ℝ := if p = q then 1 else 0
 
+/-- Vacuum contraction of two symbols. -/
 def contraction : Op n → Op n → ℝ
   | .annihilate p, .create q => delta p q
   | _, _ => 0
@@ -280,15 +311,15 @@ def normalOrder (xs : List (Op n)) : Operator n :=
     | _ => 0).sum
   ((-1 : ℝ) ^ crossings) • ((creators ++ annihilators).map Op.operator).prod
 
-private theorem word_cons {m : ℕ} (x : Fin (m+1) → Op n) (v : Fock n) :
+private theorem word_cons {m : ℕ} (x : Fin (m + 1) → Op n) (v : Fock n) :
     word x v = (x 0).operator (word (Fin.tail x) v) := rfl
 
-private theorem tail_skip {α : Type*} {k : ℕ} (x : Fin (k+2) → α) (j : Fin (k+1)) :
+private theorem tail_skip {α : Type*} {k : ℕ} (x : Fin (k + 2) → α) (j : Fin (k + 1)) :
     Fin.tail (j.succ.removeNth x) = j.removeNth (Fin.tail x) := by
   funext i
   simp [Fin.tail, Fin.removeNth, Fin.succ_succAbove_succ]
 
-private theorem annihilate_word (p : Fin n) {k : ℕ} (x : Fin (k+1) → Op n) :
+private theorem annihilate_word (p : Fin n) {k : ℕ} (x : Fin (k + 1) → Op n) :
     annihilate p (word x vacuum) = ∑ i : Fin (k+1),
       ((-1 : ℝ)^i.val * contraction (.annihilate p) (x i)) • word (i.removeNth x) vacuum := by
   induction k with
@@ -305,7 +336,7 @@ private theorem annihilate_word (p : Fin n) {k : ℕ} (x : Fin (k+1) → Op n) :
     rw [word_cons, tail_skip]
     simp [Fin.tail, Fin.removeNth]
 
-private theorem expect_head {k : ℕ} (x : Fin (k+2) → Op n) :
+private theorem expect_head {k : ℕ} (x : Fin (k + 2) → Op n) :
     expectation x = ∑ i : Fin (k+1),
       (-1 : ℝ)^i.val * contraction (x 0) (Fin.tail x i) *
         expectation (i.removeNth (Fin.tail x)) := by
@@ -370,14 +401,17 @@ private theorem noOddPairing (k : ℕ) : IsEmpty (Pairing (2*k+1)) := by
     rw [show 2*(k+1)+1 = (2*k+1)+2 by omega]
     exact ⟨fun M => ih.false M.2⟩
 
-theorem wick_odd (k : ℕ) (x : Fin (2*k+1) → Op n) : expectation x = 0 := by
+/-- Odd words have zero vacuum expectation. -/
+theorem wick_odd (k : ℕ) (x : Fin (2 * k + 1) → Op n) : expectation x = 0 := by
   let := noOddPairing k
   rw [wick, Finset.sum_of_isEmpty]
 
+/-- Two-symbol Wick contraction. -/
 theorem wick_two (a b : Op n) : expectation ![a,b] = contraction a b := by
   rw [expect_head]
   simp [expect_empty, Fin.tail]
 
+/-- Four-symbol Wick expansion with fermionic signs. -/
 theorem wick_four (p q r s : Fin n) :
     expectation ![Op.annihilate p, .annihilate q, .create r, .create s] =
       delta p s * delta q r - delta p r * delta q s := by
@@ -392,7 +426,7 @@ theorem wick_four (p q r s : Fin n) :
 /-- Creation product in the given orbital order (rightmost operator acts first). -/
 def determinant {k : ℕ} (A : Fin k → Fin n) : Fock n := word (Op.create ∘ A) vacuum
 
-private theorem determinant_cons {k : ℕ} (A : Fin (k+1) → Fin n) :
+private theorem determinant_cons {k : ℕ} (A : Fin (k + 1) → Fin n) :
     determinant A = create (A 0) (determinant (Fin.tail A)) := rfl
 
 private theorem determinant_increasing {k : ℕ} (A : Fin k → Fin n) (ha : StrictMono A) :
@@ -415,11 +449,12 @@ private theorem determinant_increasing {k : ℕ} (A : Fin k → Fin n) (ha : Str
     change (if A 0 ∈ S then 0 else signAt (A 0) S • ket (insert (A 0) S)) = _
     simp [h0, hs]
 
+/-- Determinant built by ordered creation operators. -/
 theorem ordered_determinant (S : Finset (Fin n)) :
     determinant (S.orderEmbOfFin rfl) = ket S := by
   rw [determinant_increasing _ (S.orderEmbOfFin rfl).strictMono, image_orderEmbOfFin_univ]
 
-private theorem annihilate_det (p : Fin n) {k : ℕ} (A : Fin (k+1) → Fin n) :
+private theorem annihilate_det (p : Fin n) {k : ℕ} (A : Fin (k + 1) → Fin n) :
     annihilate p (determinant A) = ∑ j : Fin (k+1),
       ((-1 : ℝ)^j.val * delta p (A j)) • determinant (j.removeNth A) :=
   annihilate_word p (Op.create ∘ A)
@@ -437,8 +472,10 @@ private theorem det_inner {k : ℕ} (A B : Fin k → Fin n) :
     rw [real_inner_smul_right, ih]
     rfl
 
+/-- Single-particle basis for orbital coordinates. -/
 abbrev orbitalBasis (n : ℕ) := EuclideanSpace.basisFun (Fin n) ℝ
 
+/-- Overlap formula for determinants. -/
 theorem determinant_overlap {k : ℕ} (A B : Fin k → Fin n) :
     inner ℝ (determinant A) (determinant B) = SlaterCondonRules.overlap A B := by
   rw [det_inner, SlaterCondonRules.overlap_eq_amplitude (orbitalBasis n).orthonormal]
@@ -464,16 +501,19 @@ occupation coordinates, extended by zero to the other particle sectors. -/
 theorem determinant_exterior_sector {k : ℕ} (A : Fin k → Fin n) (S : Finset (Fin n)) :
     determinant A S = if h : S.card = k then
       Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector (orbitalBasis n)
-        (Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (orbitalBasis n ∘ A)) ⟨S,h⟩ else 0 := by
+        (Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ
+          (orbitalBasis n ∘ A)) ⟨S,h⟩ else 0 := by
   split_ifs with h
   · subst k
     rw [← ket_inner S, ← ordered_determinant S, det_inner,
       Chemlib.QuantumChemistry.SlaterDeterminant.occupation_coefficient_eq_det]
-    simp only [Chemlib.QuantumChemistry.SlaterDeterminant.amplitude, Chemlib.QuantumChemistry.SlaterDeterminant.occupiedBasis, Function.comp_apply,
+    simp only [Chemlib.QuantumChemistry.SlaterDeterminant.amplitude,
+      Chemlib.QuantumChemistry.SlaterDeterminant.occupiedBasis, Function.comp_apply,
       orthonormal_iff_ite.mp (orbitalBasis n).orthonormal, delta]
     rfl
   · exact outside_sector A S h
 
+/-- Permuting occupied orbitals contributes the permutation sign. -/
 theorem determinant_permutation {k : ℕ} (A : Fin k → Fin n) (s : Equiv.Perm (Fin k)) :
     determinant (A ∘ s) = SlaterCondonRules.phase s • determinant A := by
   let d := determinant (A ∘ s) - SlaterCondonRules.phase s • determinant A
@@ -508,7 +548,8 @@ private theorem replace_det (u v : Fin n) {k : ℕ} (A : Fin k → Fin n) :
     congr 1
     apply sum_congr rfl
     intro j _
-    rw [map_smul, determinant_cons, Fin.tail_update_succ, Function.update_of_ne (Fin.succ_ne_zero j).symm]
+    rw [map_smul, determinant_cons, Fin.tail_update_succ,
+      Function.update_of_ne (Fin.succ_ne_zero j).symm]
     rfl
 
 private theorem one_element {k : ℕ} (A B : Fin k → Fin n) (p q : Fin n) :
@@ -521,7 +562,8 @@ private theorem one_element {k : ℕ} (A B : Fin k → Fin n) (p q : Fin n) :
 two one-body substitutions. -/
 private theorem replace_two (p q r s : Fin n) (w : Fock n) :
     create r (create s (annihilate q (annihilate p w))) =
-    create s (annihilate q (create r (annihilate p w))) - delta q r • create s (annihilate p w) := by
+    create s (annihilate q (create r (annihilate p w))) - delta q r • create s
+      (annihilate p w) := by
   have h := pull q (.create r) (annihilate p w)
   change annihilate q (create r _) = delta q r • _ - create r _ at h
   rw [h, map_sub, map_smul]
@@ -551,9 +593,11 @@ private theorem two_element {k : ℕ} (A B : Fin k → Fin n) (p q r s : Fin n) 
   simp_rw [row, sum_add_distrib]
   simp
 
+/-- Second-quantized one-body operator. -/
 def oneBodyOp (h : Fin n → Fin n → ℝ) : Operator n :=
   ∑ p, ∑ q, h p q • (create p * annihilate q)
 
+/-- Second-quantized two-body operator. -/
 def twoBodyOp (g : Fin n → Fin n → Fin n → Fin n → ℝ) : Operator n :=
   (1 / 2 : ℝ) • ∑ p, ∑ q, ∑ r, ∑ s, g p q r s • (create p * create q * annihilate s * annihilate r)
 
@@ -571,7 +615,8 @@ private theorem spectators_update {k : ℕ} (A Y : Fin k → Fin n) (D : Finset 
 
 private theorem overlap_update {k : ℕ} (A B : Fin k → Fin n) (i : Fin k) (q : Fin n) :
     SlaterCondonRules.overlap (Function.update A i q) B = ∑ t : Equiv.Perm (Fin k),
-      SlaterCondonRules.phase t * (delta q (B (t i)) * SlaterCondonRules.spectators A (B ∘ t) {i}) := by
+      SlaterCondonRules.phase t * (delta q (B (t i)) * SlaterCondonRules.spectators A
+        (B ∘ t) {i}) := by
   unfold SlaterCondonRules.overlap SlaterCondonRules.antisymmetrize
   simp [spectators_update]
 

@@ -45,10 +45,12 @@ open scoped Kronecker
 open SecondQuantization (Fock Operator ket create annihilate)
 open Chemlib.ComputationalChemistry.CoupledClusterExponential
 
+/-- Occupied orbital indices of a determinant. -/
 abbrev Occupation (n : ℕ) := Finset (Fin n)
 
 variable {n : ℕ}
 
+/-- Matrix coordinates in the occupation basis. -/
 def coords : Operator n ≃ₐ[ℝ] Op (Occupation n) :=
   LinearMap.toMatrixAlgEquiv (EuclideanSpace.basisFun (Occupation n) ℝ).toBasis
 
@@ -71,6 +73,7 @@ inductive Cluster (r : Occupation n) : Operator n → Prop
   | smul (t : ℝ) {X} : Cluster r X → Cluster r (t • X)
   | zero : Cluster r 0
 
+/-- Excitation rank relative to a reference occupation. -/
 def rank (r S : Occupation n) := (S \ r).card
 
 private theorem single_raises (r : Occupation n) (a i : Fin n) (ha : a ∉ r) (hi : i ∈ r) :
@@ -111,11 +114,17 @@ private theorem cluster_raises {r : Occupation n} {T : Operator n} (h : Cluster 
     · simp [hy k j e]
     · simp [hx i k (by omega)]
 
+/-- Reference, Hamiltonian and cluster operator with excitation constraints. -/
 structure ModelAssumptions (n : ℕ) where
+  /-- Reference occupation. -/
   ref : Occupation n
+  /-- Hamiltonian in occupation coordinates. -/
   H : Op (Occupation n)
+  /-- Cluster excitation operator. -/
   T : Operator n
+  /-- Hermiticity of the Hamiltonian. -/
   hermitian : H.IsHermitian
+  /-- The cluster consists of pure excitations. -/
   pureExcitation : Cluster ref T
 
 variable (M : ModelAssumptions n)
@@ -132,9 +141,11 @@ private def matrixModel :
   bounded S := Finset.card_le_card (by intro i hi; simpa using (Finset.mem_sdiff.mp hi).2)
   excitation := cluster_raises M.pureExcitation
 
+/-- The excitation cluster operator is nilpotent. -/
 theorem nilpotent_cluster : (coords M.T) ^ (M.refᶜ.card + 1) = 0 :=
   cluster_nilpotent (matrixModel M).bounded (matrixModel M).excitation
 
+/-- The cluster exponential reduces to a finite sum. -/
 theorem finite_exponential :
     exp (coords M.T) = ∑ k ∈ Finset.range (M.refᶜ.card + 1),
       (k.factorial : ℝ)⁻¹ • (coords M.T) ^ k :=
@@ -144,12 +155,15 @@ private theorem exp_inverse {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Op �
     exp A * exp (-A) = 1 := by
   rw [← Matrix.exp_add_of_commute _ _ (Commute.refl A).neg_right, add_neg_cancel, exp_zero]
 
+/-- Opposite cluster exponentials are inverses. -/
 theorem exponential_inverse : exp (coords M.T) * exp (-(coords M.T)) = 1 ∧
     exp (-(coords M.T)) * exp (coords M.T) = 1 :=
   ⟨exp_inverse _, by simpa using exp_inverse (-(coords M.T))⟩
 
+/-- Exponentially parametrized coupled-cluster state. -/
 def wavefunction : Fock n := WithLp.toLp 2 (state (coords M.T) M.ref)
 
+/-- The adjoint cluster operator kills the reference. -/
 theorem adjoint_reference : LinearMap.adjoint M.T (ket M.ref) = 0 := by
   ext i
   have z := cluster_raises M.pureExcitation M.ref i
@@ -161,6 +175,7 @@ theorem adjoint_reference : LinearMap.adjoint M.T (ket M.ref) = 0 := by
     EuclideanSpace.inner_single_left _ _ _] at act
   simpa [z] using act
 
+/-- The reference coefficient of the cluster state is one. -/
 theorem intermediate_normalization : inner ℝ (ket M.ref) (wavefunction M) = 1 := by
   simpa [ket, EuclideanSpace.inner_single_left, wavefunction, matrixModel] using
     (modelAssumptions_bridge (matrixModel M)).2.1
@@ -212,6 +227,7 @@ theorem norm_strict (hT : M.T (ket M.ref) ≠ 0) : 1 < ‖wavefunction M‖ ^ 2 
     ⟨i, Finset.mem_erase.mpr ⟨hi, Finset.mem_univ _⟩, sq_pos_of_ne_zero hw⟩
   linarith
 
+/-- Exact commutator expansion of the transformed Hamiltonian. -/
 theorem exact_bch : similarity M.H (coords M.T) =
     ∑ k ∈ Finset.range (2 * M.refᶜ.card + 1), (k.factorial : ℝ)⁻¹ • nested (coords M.T) M.H k :=
   bch_exact _ (nilpotent_cluster M)
@@ -219,6 +235,7 @@ theorem exact_bch : similarity M.H (coords M.T) =
 private theorem column_action {ι : Type*} [Fintype ι] (A B : Op ι) (r : ι) :
     (A * B).col r = A *ᵥ B.col r := rfl
 
+/-- Projected amplitude and energy equations characterize an eigenstate. -/
 theorem eigenstate_iff_projected (E : ℝ) :
     M.H *ᵥ state (coords M.T) M.ref = E • state (coords M.T) M.ref ↔
       energy M.H (coords M.T) M.ref = E ∧
@@ -246,6 +263,7 @@ theorem eigenstate_iff_projected (E : ℝ) :
     rw [← undo, col, mulVec_smul, ← column_action, mul_one]
     rfl
 
+/-- The reference projection recovers the eigenvalue. -/
 theorem eigenstate_energy (E : ℝ)
     (h : M.H *ᵥ state (coords M.T) M.ref = E • state (coords M.T) M.ref) :
     E = energy M.H (coords M.T) M.ref ∧ E = (M.H *ᵥ state (coords M.T) M.ref) M.ref := by
@@ -265,14 +283,16 @@ private theorem car_scalar (x y : SecondQuantization.Op n) :
   cases x with
   | create p =>
     cases y with
-    | create q => exact ⟨0, by simpa [SecondQuantization.Op.operator] using SecondQuantization.car_create p q⟩
+    | create q => exact ⟨0,
+      by simpa [SecondQuantization.Op.operator] using SecondQuantization.car_create p q⟩
     | annihilate q =>
       refine ⟨if p = q then 1 else 0, ?_⟩
       by_cases h : p = q <;> simpa [SecondQuantization.Op.operator, h, Ne.symm, add_comm] using
         SecondQuantization.car_mixed q p
   | annihilate p =>
     cases y with
-    | annihilate q => exact ⟨0, by simpa [SecondQuantization.Op.operator] using SecondQuantization.car_annihilate p q⟩
+    | annihilate q => exact ⟨0,
+      by simpa [SecondQuantization.Op.operator] using SecondQuantization.car_annihilate p q⟩
     | create q =>
       refine ⟨if p = q then 1 else 0, ?_⟩
       by_cases h : p = q <;> simpa [SecondQuantization.Op.operator, h] using
@@ -343,17 +363,22 @@ private theorem elementary_commutator (x : SecondQuantization.Op n)
 /-- A finite sum of scalar multiples of words of length at most four in
 electron creation and annihilation operators. Empty slots denote identity. -/
 structure TwoBodyExpansion (n l : ℕ) where
+  /-- Coefficient of each operator word. -/
   coefficient : Fin l → ℝ
+  /-- Up to four elementary factors in each word. -/
   factors : Fin l → Fin 4 → Option (SecondQuantization.Op n)
 
+/-- Matrix of an optional creation or annihilation factor. -/
 def factorMatrix : Option (SecondQuantization.Op n) → Op (Occupation n)
   | none => 1
   | some x => coords x.operator
 
+/-- Matrix represented by a two-body expansion. -/
 def TwoBodyExpansion.matrix {l : ℕ} (B : TwoBodyExpansion n l) : Op (Occupation n) :=
   ∑ i, (B.coefficient i • factorMatrix (B.factors i 0)) * factorMatrix (B.factors i 1) *
     factorMatrix (B.factors i 2) * factorMatrix (B.factors i 3)
 
+/-- Termination of the commutator expansion for a two-body Hamiltonian. -/
 theorem two_body_bch {l : ℕ} (B : TwoBodyExpansion n l) (hH : M.H = B.matrix) :
     similarity M.H (coords M.T) =
       ∑ k ∈ Finset.range 5, (k.factorial : ℝ)⁻¹ • nested (coords M.T) M.H k ∧
@@ -377,22 +402,28 @@ theorem two_body_bch {l : ℕ} (B : TwoBodyExpansion n l) (hH : M.H = B.matrix) 
     simp only [f, e, base, smul_zero]
 
 section Perturbation
-open scoped Classical
 open MollerPlesset
 variable {m : ℕ}
 
+open Classical in
+/-- Matrix semiring on determinant coordinates. -/
 local instance : Semiring (Op (Det n m)) := Matrix.semiring
 
+open Classical in
 /-- The coefficient of the perturbation parameter in the similarity transform
 of F + λV with T = λU + higher terms is V + FU − UF. -/
 def linearResidual (P : MollerPlesset.ModelAssumptions n m) (U : Op (Det n m)) :=
   fluctuation P + fockOperator P.ε * U - U * fockOperator P.ε
 
-private theorem series_product_linear (a b : PowerSeries (Op (Det n m))) : PowerSeries.coeff 1 (a*b) =
+open Classical in
+private theorem series_product_linear (a b : PowerSeries (Op (Det n m))) :
+    PowerSeries.coeff 1 (a*b) =
       a.constantCoeff * PowerSeries.coeff 1 b + PowerSeries.coeff 1 a * b.constantCoeff := by
-  rw [PowerSeries.coeff_mul, show Finset.HasAntidiagonal.antidiagonal (1 : ℕ) = {(0,1),(1,0)} by rfl]
+  rw [PowerSeries.coeff_mul,
+    show Finset.HasAntidiagonal.antidiagonal (1 : ℕ) = {(0,1),(1,0)} by rfl]
   simp [PowerSeries.coeff_zero_eq_constantCoeff]
 
+open Classical in
 /-- Multiplication of operator-valued formal series retains the order of the
 factors. Arbitrary quadratic and higher terms in the exponentials do not enter
 the linearized amplitude equations. -/
@@ -405,10 +436,12 @@ theorem similarity_linear_coefficient (P : MollerPlesset.ModelAssumptions n m) (
   simp [series_product_linear, l₀, r₀, l₁, r₁, linearResidual]
   abel
 
+open Classical in
 private theorem transition (P : MollerPlesset.ModelAssumptions n m) (x : Excitation n m) :
     fluctuation P (some x) none = fluctuation P none (some x) := by
   simp [fluctuation, fockOperator, electronic, P.symmetric (MollerPlesset.ket (some x))]
 
+open Classical in
 private theorem residual_entry (P : MollerPlesset.ModelAssumptions n m)
     (U : Op (Det n m)) (x : Excitation n m) :
     linearResidual P U (some x) none = fluctuation P none (some x) +
@@ -416,6 +449,8 @@ private theorem residual_entry (P : MollerPlesset.ModelAssumptions n m)
   simp [linearResidual, fockOperator, Matrix.diagonal_mul, Matrix.mul_diagonal, transition]
   ring
 
+open Classical in
+/-- Linearized amplitude equations in terms of energy differences. -/
 theorem first_order_amplitudes (P : MollerPlesset.ModelAssumptions n m) (hg : PositiveGap P.ε)
     (U : Op (Det n m)) :
     (∀ x, linearResidual P U (some x) none = 0) ↔
@@ -426,6 +461,7 @@ theorem first_order_amplitudes (P : MollerPlesset.ModelAssumptions n m) (hg : Po
   rw [residual_entry, eq_div_iff (sub_ne_zero.mpr (reference_ground _ hg x).ne)]
   constructor <;> intro h <;> linarith only [h]
 
+open Classical in
 /-- With intermediate normalization the reference components of both ket
 corrections vanish. The λ² reference coefficient is (FQ + VU)₀₀. -/
 theorem second_order_correlation (P : MollerPlesset.ModelAssumptions n m) (hg : PositiveGap P.ε)
@@ -449,17 +485,29 @@ theorem second_order_correlation (P : MollerPlesset.ModelAssumptions n m) (hg : 
   unfold denominator
   ring
 
+open Classical in
+/-- Reference and energy gap data for the perturbative problem. -/
 structure PerturbationModelAssumptions (n m : ℕ) where
+  /-- Underlying orbital perturbation model. -/
   model : MollerPlesset.ModelAssumptions n m
+  /-- Virtual levels lie above occupied levels. -/
   gap : PositiveGap model.ε
+  /-- Left similarity transformation series. -/
   leftSeries : PowerSeries (Op (Det n m))
+  /-- Right similarity transformation series. -/
   rightSeries : PowerSeries (Op (Det n m))
+  /-- The left series starts at the identity. -/
   leftConstant : leftSeries.constantCoeff = 1
+  /-- The right series starts at the identity. -/
   rightConstant : rightSeries.constantCoeff = 1
+  /-- The two series multiply to the identity. -/
   inverseSeries : leftSeries * rightSeries = 1
+  /-- The linear reference coefficient vanishes. -/
   referenceLinear : (PowerSeries.coeff 1 rightSeries) none none = 0
+  /-- The quadratic reference coefficient vanishes. -/
   referenceQuadratic : (PowerSeries.coeff 2 rightSeries) none none = 0
 
+open Classical in
 /-- Second-order energy from the reference row of the formal Schrödinger
 equation. The hypotheses specify intermediate normalization through order two
 and vanishing first-order excited residuals. -/
@@ -486,6 +534,7 @@ end Perturbation
 def truncated {ι : Type*} (grade : ι → ℕ) (lower : ℕ) (T : Op ι) : Prop :=
   ∀ i j, T i j ≠ 0 → grade j + lower ≤ grade i ∧ grade i ≤ grade j + 2
 
+/-- Truncated cluster conditions and projected amplitude equations. -/
 def solves {ι : Type*} [Fintype ι] [DecidableEq ι] (grade particles : ι → ℕ) (lower : ℕ)
     (r : ι) (H T : Op ι) : Prop :=
   ∀ i, particles i = particles r → lower ≤ grade i → grade i ≤ 2 → similarity H T i r = 0
@@ -499,12 +548,14 @@ theorem disjoint_commute (A : Op (Occupation n)) (B : Op (Occupation m)) :
   unfold Commute SemiconjBy
   simp [← mul_kronecker_mul]
 
+/-- Exponentiation of the commuting fragment contributions. -/
 theorem product_exponential :
     exp (fragmentSum (coords M.T) (coords N.T)) =
       exp (coords M.T ⊗ₖ (1 : Op (Occupation m))) *
       exp ((1 : Op (Occupation n)) ⊗ₖ coords N.T) :=
   Matrix.exp_add_of_commute _ _ (disjoint_commute _ _)
 
+/-- The exponential separates into a tensor product. -/
 theorem fragment_separation :
     exp (fragmentSum (coords M.T) (coords N.T)) = exp (coords M.T) ⊗ₖ exp (coords N.T) ∧
     similarity (fragmentSum M.H N.H) (fragmentSum (coords M.T) (coords N.T)) =
@@ -513,6 +564,7 @@ theorem fragment_separation :
   have hn : IsNilpotent (coords N.T) := ⟨_, nilpotent_cluster N⟩
   exact ⟨fragment_exponential hm hn, fragment_similarity _ _ hm hn⟩
 
+/-- The fragment sum respects the excitation truncation. -/
 theorem fragment_truncation (lower : ℕ)
     (hm : truncated (rank M.ref) lower (coords M.T))
     (hn : truncated (rank N.ref) lower (coords N.T)) :
@@ -536,6 +588,7 @@ theorem fragment_truncation (lower : ℕ)
     dsimp; omega
   · simp [e, f] at h
 
+/-- Fragment solutions satisfy the combined projected equations. -/
 theorem fragment_projected_solution (lower : ℕ) (_hl : 0 < lower)
     (hm : solves (rank M.ref) Finset.card lower M.ref M.H (coords M.T))
     (hn : solves (rank N.ref) Finset.card lower N.ref N.H (coords N.T)) :
@@ -549,6 +602,7 @@ theorem fragment_projected_solution (lower : ℕ) (_hl : 0 < lower)
   by_cases a : i = M.ref <;> by_cases b : j = N.ref <;>
     simp_all [solves]
 
+/-- Correlation energy is additive on independent fragments. -/
 theorem additive_correlation :
     energy (fragmentSum M.H N.H) (fragmentSum (coords M.T) (coords N.T)) (M.ref,N.ref) -
       fragmentSum M.H N.H (M.ref,N.ref) (M.ref,N.ref) =
@@ -561,9 +615,12 @@ theorem additive_correlation :
 /-- Projected fragment solution with a fixed choice of retained excitation
 degrees. Taking lower = 1 gives CCSD and lower = 2 gives CCD. -/
 structure FragmentSolutionAssumptions (M : ModelAssumptions n) (lower : ℕ) : Prop where
+  /-- The cluster respects the rank cutoff. -/
   clusterDegrees : truncated (rank M.ref) lower (coords M.T)
+  /-- The fragment solves the projected equations. -/
   amplitudes : solves (rank M.ref) Finset.card lower M.ref M.H (coords M.T)
 
+/-- Combined fragments preserve the truncation and add their energies. -/
 theorem size_extensivity (lower : ℕ) (hl : lower = 1 ∨ lower = 2)
     (a : FragmentSolutionAssumptions M lower) (b : FragmentSolutionAssumptions N lower) :
     let g := fun i : Occupation n × Occupation m => rank M.ref i.1 + rank N.ref i.2
@@ -579,6 +636,7 @@ theorem size_extensivity (lower : ℕ) (hl : lower = 1 ∨ lower = 2)
 /-- The active pair determinants are |0,1⟩ and |2,3⟩ in a four-orbital Fock space. -/
 def pairOccupation : Fin 2 → Occupation 4 := ![{0,1}, {2,3}]
 
+/-- Transfer of a pair between two orbital pairs. -/
 def pairTransfer : Operator 4 :=
   (create 2 * annihilate 0) * (create 3 * annihilate 1)
 
@@ -587,7 +645,6 @@ private theorem pairTransfer_action (j : Fin 2) : pairTransfer (ket (pairOccupat
   fin_cases j <;>
     norm_num [pairTransfer, pairOccupation, mul_apply_eq_comp, SecondQuantization.annihilate_ket,
       SecondQuantization.create_ket, SecondQuantization.signAt, Finset.filter_insert]
-
   have h₁ : ({x ∈ ({1} : Occupation 4) | x = 0}).card = 0 := by decide
   have h₂ : (({0,1} : Occupation 4).erase 1).filter (· < 3) = {0} := by decide
   have h₃ : (insert 3 (({0,1} : Occupation 4).erase 1)).erase 0 = {3} := by decide
@@ -606,13 +663,16 @@ theorem pair_cluster_restriction (t : ℝ) :
     change coords (t • pairTransfer) (pairOccupation i) (pairOccupation j) = _
     rw [coords_entry]
     simp only [LinearMap.smul_apply, pairTransfer_action]
-    fin_cases i <;> fin_cases j <;> norm_num [pairOccupation, ket, pairCluster, show ({0,1} : Occupation 4) ≠ {2,3} by decide]
+    fin_cases i <;> fin_cases j <;> norm_num [pairOccupation, ket, pairCluster,
+      show ({0,1} : Occupation 4) ≠ {2,3} by decide]
 
 end
 
+/-- A two-orbital realization of the cluster assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) :=
   ⟨⟨{0}, 0, 0, Matrix.isHermitian_zero, Cluster.zero⟩⟩
 
+/-- A finite realization of the perturbation assumptions. -/
 theorem perturbationModelAssumptions_nonempty : Nonempty (PerturbationModelAssumptions 2 2) := by
   classical
   let _ : Semiring (Matrix (MollerPlesset.Det 2 2) (MollerPlesset.Det 2 2) ℝ) := Matrix.semiring
@@ -621,6 +681,7 @@ theorem perturbationModelAssumptions_nonempty : Nonempty (PerturbationModelAssum
     simp [PowerSeries.coeff_one]
 
 open Chemlib.ComputationalChemistry.CoupledClusterExponential in
+/-- Existence of a fragment with a projected solution. -/
 theorem fragmentSolutionAssumptions_nonempty :
     ∃ M : ModelAssumptions 2, FragmentSolutionAssumptions M 1 := by
   refine ⟨⟨{0}, 0, 0, Matrix.isHermitian_zero, Cluster.zero⟩, ?_, ?_⟩

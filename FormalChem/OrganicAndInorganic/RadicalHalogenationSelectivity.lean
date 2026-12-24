@@ -8,7 +8,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Competing sites share an Arrhenius prefactor within each halogen series. The activation
 barrier interpolates between a common early barrier and a late barrier shifted by the
-bond dissociation energy. The intercept absorbs the reference energy. Both energies use molar R*T units.
+bond dissociation energy. The intercept absorbs the reference energy. Both energies use molar R*T
+units.
 
 Each abstraction yields one product at fixed site abundance and common integrated radical exposure.
 
@@ -33,7 +34,9 @@ open Filter Topology
 
 /-- Site-independent kinetic parameters for one halogen. -/
 structure Halogen where
+  /-- Kinetic prefactor. -/
   prefactor : ℝ
+  /-- Activation energy intercept. -/
   intercept : ℝ
 
 /-- Linear interpolation of the early and late barrier estimates. -/
@@ -47,7 +50,8 @@ def siteRate (h : Halogen) (alpha R T bond : ℝ) : ℝ :=
 /-- Amount formed by mass action over a common integrated radical exposure. -/
 def amount (exposure sites k : ℝ) : ℝ := exposure * (sites * k)
 
-/-- First yield divided by total yield. Product fractions require nonnegative yields and positive total. -/
+/-- First yield divided by total yield. Product fractions require nonnegative yields and positive
+total. -/
 def fraction (first second : ℝ) : ℝ := first / (first + second)
 
 /-- Per-site selectivity for the first bond relative to the reference bond. -/
@@ -67,8 +71,10 @@ theorem product_fractions {e : ℝ} (he : 0 < e) {s t k l : ℝ}
     fraction (amount e t l) (amount e s k) ∈ Set.Icc 0 1 := by
   simp only [fraction, amount, ← mul_add, mul_div_mul_left _ _ he.ne', add_comm (t * l)]
   exact ⟨trivial, trivial, by rw [← add_div, div_self htotal.ne'],
-    ⟨div_nonneg (mul_nonneg hs hk) htotal.le, (div_le_one htotal).mpr (by nlinarith [mul_nonneg ht hl])⟩,
-    ⟨div_nonneg (mul_nonneg ht hl) htotal.le, (div_le_one htotal).mpr (by nlinarith [mul_nonneg hs hk])⟩⟩
+    ⟨div_nonneg (mul_nonneg hs hk) htotal.le,
+      (div_le_one htotal).mpr (by nlinarith [mul_nonneg ht hl])⟩,
+    ⟨div_nonneg (mul_nonneg ht hl) htotal.le,
+      (div_le_one htotal).mpr (by nlinarith [mul_nonneg hs hk])⟩⟩
 
 /-- For a nonnegative first channel and a positive reference channel, the yield ratio
 is the product of the site abundance ratio and the per-site rate ratio. -/
@@ -233,7 +239,8 @@ private theorem continuous_selectivity {h : Halogen} (hp : 0 < h.prefactor)
   simp only [selectivity_eq_exp hp hRT]
   fun_prop
 
-/-- At fixed positive thermal scale, the per-site rate ratio tends to one as sensitivity vanishes. -/
+/-- At fixed positive thermal scale, the per-site rate ratio tends to one as sensitivity
+vanishes. -/
 theorem selectivity_limit_zero {h : Halogen} (hp : 0 < h.prefactor)
     {R T : ℝ} (hRT : 0 < R * T) (b d : ℝ) :
     Tendsto (fun alpha => selectivity h alpha R T b d) (𝓝 0) (𝓝 1) := by

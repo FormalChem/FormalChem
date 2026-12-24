@@ -21,19 +21,27 @@ open Set
 
 /-- Inventories in a closed sample with one parent-daughter decay channel. -/
 structure Sample (rate : ℝ) where
+  /-- Parent abundance through time. -/
   parent : ℝ → ℝ
+  /-- Daughter abundance through time. -/
   daughter : ℝ → ℝ
+  /-- Abundance of the reference isotope. -/
   reference : ℝ
+  /-- The reference abundance is positive. -/
   reference_pos : 0 < reference
+  /-- Parent depletion law. -/
   parent_law : ∀ t ∈ Ici 0, HasDerivWithinAt parent (-(rate * parent t)) (Ici 0) t
+  /-- Daughter production law. -/
   daughter_law : ∀ t ∈ Ici 0, HasDerivWithinAt daughter (rate * parent t) (Ici 0) t
 
 noncomputable section
 
 variable {rate t : ℝ} {ι : Type*}
 
+/-- Parent abundance relative to the reference isotope. -/
 def Sample.parentRatio (s : Sample rate) (u : ℝ) : ℝ := s.parent u / s.reference
 
+/-- Daughter abundance relative to the reference isotope. -/
 def Sample.daughterRatio (s : Sample rate) (u : ℝ) : ℝ := s.daughter u / s.reference
 
 private theorem constant_on_elapsed_time {f : ℝ → ℝ}
@@ -59,18 +67,21 @@ theorem total_inventory_conserved (s : Sample rate) (ht : 0 ≤ t) :
   intro u hu
   simpa only [Pi.add_def, neg_add_cancel] using (s.parent_law u hu).add (s.daughter_law u hu)
 
+/-- Daughter ingrowth in terms of the surviving parent. -/
 theorem daughter_ingrowth (s : Sample rate) (ht : 0 ≤ t) :
     s.daughter t - s.daughter 0 = s.parent t * (Real.exp (rate * t) - 1) := by
   have h := total_inventory_conserved s ht
   rw [parent_at_closure s ht] at h
   linarith only [h]
 
+/-- The present isotope ratios satisfy an affine relation. -/
 theorem isotope_ratio_affine (s : Sample rate) (ht : 0 ≤ t) :
     s.daughterRatio t = s.daughterRatio 0 + (Real.exp (rate * t) - 1) * s.parentRatio t := by
   unfold Sample.daughterRatio Sample.parentRatio
   field_simp [s.reference_pos.ne']
   linarith only [daughter_ingrowth s ht]
 
+/-- A common initial ratio characterizes the suite isochron. -/
 theorem suite_isochron_iff (s : ι → Sample rate) (ht : 0 ≤ t) (b : ℝ) :
     (∀ i, (s i).daughterRatio 0 = b) ↔
       ∀ i, (s i).daughterRatio t = b + (Real.exp (rate * t) - 1) * (s i).parentRatio t := by
@@ -91,6 +102,7 @@ theorem slope_from_two_samples (a b : Sample rate) (ht : 0 ≤ t)
   rw [div_eq_iff (sub_ne_zero.mpr hx), isotope_ratio_affine a ht, isotope_ratio_affine b ht, hc]
   ring
 
+/-- The isochron slope has the sign of the age. -/
 theorem slope_nonneg_iff (hr : 0 < rate) :
     0 ≤ Real.exp (rate * t) - 1 ↔ 0 ≤ t := by
   rw [sub_nonneg, Real.one_le_exp_iff, mul_nonneg_iff_of_pos_left hr]
@@ -106,6 +118,7 @@ theorem age_from_slope_iff {m : ℝ} (hr : 0 < rate) (hm : 0 < 1 + m) :
     rw [mul_comm, h, Real.exp_log hm]
     ring
 
+/-- Two distinct parent ratios determine the age. -/
 theorem age_from_two_samples (a b : Sample rate) (hr : 0 < rate) (ht : 0 ≤ t)
     (hc : a.daughterRatio 0 = b.daughterRatio 0) (hx : a.parentRatio t ≠ b.parentRatio t) :
     t = Real.log (1 + (a.daughterRatio t - b.daughterRatio t) /
@@ -113,6 +126,7 @@ theorem age_from_two_samples (a b : Sample rate) (hr : 0 < rate) (ht : 0 ≤ t)
   rw [slope_from_two_samples a b ht hc hx]
   exact (age_from_slope_iff hr (by linarith [Real.exp_pos (rate * t)])).1 rfl
 
+/-- Age sensitivity to the measured slope. -/
 theorem age_hasDerivAt {m : ℝ} (hr : 0 < rate) (hm : 0 < 1 + m) :
     HasDerivAt (fun x : ℝ => Real.log (1 + x) / rate) (1 / (rate * (1 + m))) m := by
   have h := ((((hasDerivAt_id m).const_add 1).log hm.ne').div_const rate)
@@ -128,6 +142,7 @@ theorem first_order_age_uncertainty {m sigma : ℝ} (hr : 0 < rate) (hm : 0 < 1 
   rw [(age_hasDerivAt hr hm).deriv, abs_of_nonneg (mul_nonneg (by positivity) hs)]
   ring
 
+/-- Exact age shift under a finite change in slope. -/
 theorem finite_age_change {m delta : ℝ} (hm : 0 < 1 + m) (hd : 0 < 1 + (m + delta)) :
     Real.log (1 + (m + delta)) / rate - Real.log (1 + m) / rate =
       Real.log ((1 + (m + delta)) / (1 + m)) / rate := by

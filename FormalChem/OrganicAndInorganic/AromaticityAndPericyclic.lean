@@ -67,7 +67,7 @@ def disrotBonding (N k : ℕ) : Prop := 0 < linearCoeff N k 1 * linearCoeff N k 
 private theorem quarter_turn_bounds (N k q : ℕ) (hN : 0 < N) :
     (2 * Real.pi * k / N < q * Real.pi / 2 ↔ 4 * k < q * N) ∧
     (q * Real.pi / 2 < 2 * Real.pi * k / N ↔ q * N < 4 * k) := by
-  have h : 0 < (N : ℝ) := by exact_mod_cast hN
+  have _h : 0 < (N : ℝ) := by exact_mod_cast hN
   let s := Real.pi / (2 * N)
   have hs : 0 < s := by dsimp [s]; positivity
   have ha : 2 * Real.pi * k / N = s * (4 * k) := by dsimp [s]; ring
@@ -88,6 +88,7 @@ private theorem cos_pos_one_turn {θ : ℝ} (h0 : 0 ≤ θ) (h2 : θ ≤ 2 * Rea
     · rw [← Real.cos_two_pi_sub θ]
       exact Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
 
+/-- Indices of orbitals below the reference energy. -/
 theorem orb_lt_alpha_iff (N k : ℕ) (α β : ℝ) (hN : 0 < N) (hβ : β < 0) (hk : k < N) :
     (orb N α β k < α ↔ 4 * k < N ∨ 3 * N < 4 * k) := by
   have hturn := (quarter_turn_bounds N k 4 hN).1.mpr (by omega)
@@ -111,6 +112,7 @@ private theorem closedShell_intervals (n : ℕ) :
     · exact Or.inl (by omega)
     · exact Or.inr ⟨4 * n + 2 - k, by omega, by omega⟩
 
+/-- The closed shell consists exactly of bonding orbitals. -/
 theorem closedShellSet_eq_lowEnergy (n : ℕ) (hn : 1 ≤ n) (α β : ℝ) (hβ : β < 0)
     (k : Fin (4 * n + 2)) :
     (k.val ∈ closedShellSet n ↔ orb (4 * n + 2) α β k.val < α) := by
@@ -124,11 +126,13 @@ private theorem card_range_union_Ico (a b c : ℕ) (hab : a ≤ b) :
   exact Finset.disjoint_left.mpr fun _ hx hy =>
     (Finset.mem_range.mp hx).not_ge (hab.trans (Finset.mem_Ico.mp hy).1)
 
+/-- A 4n+2 ring fills all bonding orbitals in pairs. -/
 theorem annulene_4n2 (n : ℕ) (hn : 1 ≤ n) :
     (closedShellSet n).card = 2 * n + 1 ∧ 2 * (closedShellSet n).card = 4 * n + 2 := by
   rw [closedShell_intervals, card_range_union_Ico _ _ _ (by omega)]
   omega
 
+/-- The frontier energies straddle the reference level. -/
 theorem annulene_4n2_gap (n : ℕ) (hn : 1 ≤ n) (α β : ℝ) (hβ : β < 0) :
     orb (4 * n + 2) α β (n + 1) > α ∧ orb (4 * n + 2) α β n < α := by
   refine ⟨?_, (orb_lt_alpha_iff _ _ _ _ (by omega) hβ (by omega)).2 (by omega)⟩
@@ -139,6 +143,7 @@ theorem annulene_4n2_gap (n : ℕ) (hn : 1 ≤ n) (α β : ℝ) (hβ : β < 0) :
   have hc := Real.cos_neg_of_pi_div_two_lt_of_lt hlo (by linarith)
   exact lt_add_of_pos_right _ (mul_pos_of_neg_of_neg (by linarith) hc)
 
+/-- A 4n ring has two distinct nonbonding orbitals. -/
 theorem annulene_4n_degenerate (n : ℕ) (hn : 1 ≤ n) (α β : ℝ) :
     orb (4 * n) α β n = α ∧ orb (4 * n) α β (3 * n) = α ∧ n ≠ 3 * n := by
   have h : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
@@ -148,6 +153,7 @@ theorem annulene_4n_degenerate (n : ℕ) (hn : 1 ≤ n) (α β : ℝ) :
     neg_zero, mul_zero, add_zero, true_and]
   omega
 
+/-- Number of bonding orbitals in a 4n ring. -/
 theorem annulene_4n_bondingCount (n : ℕ) (hn : 1 ≤ n) :
     ((Finset.range (4 * n)).filter (fun k => 4 * k < 4 * n ∨ 3 * (4 * n) < 4 * k)).card =
       2 * n - 1 := by
@@ -159,6 +165,7 @@ theorem annulene_4n_bondingCount (n : ℕ) (hn : 1 ≤ n) :
   rw [hset, card_range_union_Ico _ _ _ (by omega)]
   omega
 
+/-- Reflection parity of linear-chain coefficients. -/
 theorem mirror_parity (N k j : ℕ) (hN : 1 ≤ N) (hk : k ≤ N) (hj : 1 ≤ j) (hj' : j ≤ N) :
     linearCoeff N k (N + 1 - j) = mirrorParity k * linearCoeff N k j := by
   have hindices : k ≤ N ∧ j ∈ Set.Icc 1 N := ⟨hk, hj, hj'⟩
@@ -176,7 +183,7 @@ private theorem endpoint_signs (N k : ℕ) (hN : 1 ≤ N) (hk : 1 ≤ k) (hkN : 
     0 < linearCoeff N k 1 ∧ linearCoeff N k N = mirrorParity k * linearCoeff N k 1 := by
   refine ⟨?_, by simpa using mirror_parity N k 1 hN hkN le_rfl hN⟩
   have hden : 0 < (N : ℝ) + 1 := by positivity
-  have hk' : 0 < (k : ℝ) := by exact_mod_cast (show 0 < k by omega)
+  have _hk' : 0 < (k : ℝ) := by exact_mod_cast (show 0 < k by omega)
   simp only [linearCoeff, Nat.cast_one, mul_one]
   apply Real.sin_pos_of_pos_of_lt_pi (by positivity)
   apply (div_lt_iff₀ hden).2
@@ -189,6 +196,7 @@ private theorem bonding_signs (N k : ℕ) (hN : 1 ≤ N) (hk : 1 ≤ k) (hkN : k
   simp [conrotBonding, disrotBonding, hr, mul_pos_iff_of_pos_left hl,
     mul_neg_iff, hl, hl.not_gt, mul_pos_iff_of_pos_right hl]
 
+/-- Thermal selection of conrotatory and disrotatory pathways. -/
 theorem wh_thermal (n : ℕ) (hn : 1 ≤ n) :
     conrotBonding (4 * n) (2 * n) ∧ disrotBonding (4 * n + 2) (2 * n + 1) := by
   apply And.intro
@@ -197,6 +205,7 @@ theorem wh_thermal (n : ℕ) (hn : 1 ≤ n) :
   · apply (bonding_signs _ _ (by omega) (by omega) (by omega)).2.mpr
     norm_num [mirrorParity, pow_succ, pow_mul]
 
+/-- Photoexcitation reverses the thermal pathway selection. -/
 theorem wh_photochemical (n : ℕ) (hn : 1 ≤ n) :
     disrotBonding (4 * n) (2 * n + 1) ∧ conrotBonding (4 * n + 2) (2 * n + 2) := by
   apply And.intro
@@ -205,6 +214,7 @@ theorem wh_photochemical (n : ℕ) (hn : 1 ≤ n) :
   · apply (bonding_signs _ _ (by omega) (by omega) (by omega)).1.mpr
     norm_num [mirrorParity, pow_succ, pow_mul]
 
+/-- The two rotation senses give complementary bonding conditions. -/
 theorem wh_dichotomy (N k : ℕ) (hN : 1 ≤ N) (hk : 1 ≤ k) (hkN : k ≤ N) :
     conrotBonding N k ↔ ¬ disrotBonding N k := by
   obtain ⟨hc, hd⟩ := bonding_signs N k hN hk hkN

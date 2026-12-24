@@ -40,15 +40,23 @@ open scoped BigOperators Topology
 
 variable {n m : ℕ}
 
+/-- Ordered pair of distinct orbital indices. -/
 abbrev Pair (n : ℕ) := {p : Fin n × Fin n // p.1 < p.2}
+/-- Two occupied holes paired with two virtual particles. -/
 abbrev Double (n m : ℕ) := Pair n × Pair m
+/-- Excitation of rank greater than two. -/
 abbrev Higher (n m : ℕ) := {p : Finset (Fin n) × Finset (Fin m) //
   p.1.card = p.2.card ∧ 3 ≤ p.1.card}
+/-- Labels for nonreference determinants. -/
 abbrev Excitation (n m : ℕ) := (Fin n × Fin m) ⊕ Double n m ⊕ Higher n m
+/-- Reference and excited determinant indices. -/
 abbrev Det (n m : ℕ) := Option (Excitation n m)
 
+/-- Determinant label for a single substitution. -/
 def singleIndex (i : Fin n) (a : Fin m) : Det n m := some (.inl (i, a))
+/-- Determinant label for a double substitution. -/
 def doubleIndex (q : Double n m) : Det n m := some (.inr (.inl q))
+/-- Determinant label for a higher excitation. -/
 def higherIndex (u : Higher n m) : Det n m := some (.inr (.inr u))
 
 /-- The orbital occupying each electron slot. -/
@@ -60,8 +68,10 @@ def slots : Det n m → Fin n → Orb n m
   | some (.inr (.inr u)) => fun i => if hi : i ∈ u.val.1 then
       .inr ((Finset.equivOfCardEq u.property.1 ⟨i, hi⟩).val) else .inl i
 
+/-- Basis state corresponding to a determinant label. -/
 def ket (x : Det n m) : Chemlib.QuantumChemistry.BrillouinTheorem.State n m :=
-  Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x)
+  Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ
+    (Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x)
 
 private theorem slots_injective (x : Det n m) : Function.Injective (slots x) := by
   intro i j h
@@ -84,7 +94,8 @@ private theorem slots_injective (x : Det n m) : Function.Injective (slots x) := 
 theorem determinant_normalized (x : Det n m) :
     ‖Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector
       ((EuclideanSpace.basisFun (Orb n m) ℝ).reindex (Fintype.equivFin _)) (ket x)‖ = 1 :=
-  Chemlib.QuantumChemistry.SlaterDeterminant.orthonormal_normalized _ ((EuclideanSpace.basisFun _ ℝ).orthonormal.comp
+  Chemlib.QuantumChemistry.SlaterDeterminant.orthonormal_normalized _
+    ((EuclideanSpace.basisFun _ ℝ).orthonormal.comp
     (slots x) (slots_injective x))
 
 private theorem ket_single (i : Fin n) (a : Fin m) :
@@ -92,7 +103,8 @@ private theorem ket_single (i : Fin n) (a : Fin m) :
   unfold ket Chemlib.QuantumChemistry.BrillouinTheorem.single
   congr 1
   funext j
-  by_cases h : j = i <;> simp [singleIndex, slots, Function.update, h, Chemlib.QuantumChemistry.BrillouinTheorem.occupied]
+  by_cases h : j = i <;> simp [singleIndex, slots, Function.update, h,
+    Chemlib.QuantumChemistry.BrillouinTheorem.occupied]
 
 /-- In exterior space the mixed overlap determinant has a zero column at
 the substituted slot. This identifies the orthogonal reference and single
@@ -100,7 +112,8 @@ coordinates used in the diagonal Fock matrix. -/
 theorem reference_single_orthogonal (i : Fin n) (a : Fin m) :
     let b := (EuclideanSpace.basisFun (Orb n m) ℝ).reindex (Fintype.equivFin _)
     inner ℝ (Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector b (ket none))
-      (Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector b (ket (singleIndex i a))) = 0 := by
+      (Chemlib.QuantumChemistry.SlaterDeterminant.occupationVector b (ket (singleIndex i a))) =
+        0 := by
   dsimp only
   rw [ket, ket, Chemlib.QuantumChemistry.SlaterDeterminant.overlap_eq_det]
   apply Matrix.det_eq_zero_of_column_eq_zero i
@@ -110,13 +123,16 @@ theorem reference_single_orthogonal (i : Fin n) (a : Fin m) :
   simp only [singleIndex, slots, Function.update_self]
   exact (EuclideanSpace.basisFun (Orb n m) ℝ).orthonormal.2 (by simp)
 
+/-- Occupied orbitals removed in the excitation. -/
 def holes : Excitation n m → Finset (Fin n)
   | .inl (i, _) => {i}
   | .inr (.inl (i, _)) => {i.val.1, i.val.2}
   | .inr (.inr u) => u.val.1
 
+/-- Independent-particle energy of a determinant. -/
 def level (ε : Orb n m → ℝ) (x : Det n m) : ℝ := ∑ i, ε (slots x i)
 
+/-- Diagonal zeroth-order Fock operator. -/
 def fockOperator (ε : Orb n m → ℝ) : Matrix (Det n m) (Det n m) ℝ :=
   Matrix.diagonal (level ε)
 
@@ -132,6 +148,7 @@ theorem determinant_eigenvector (ε : Orb n m → ℝ) (x : Det n m) :
   ext y
   by_cases h : y = x <;> simp [fockOperator, Matrix.mulVec_diagonal, h]
 
+/-- The reference level is the sum of occupied orbital energies. -/
 theorem reference_eigenvalue (ε : Orb n m → ℝ) :
     level ε none = ∑ i, ε (.inl i) := rfl
 
@@ -144,16 +161,19 @@ private theorem sum_update {α : Type*} (f : Fin n → α) (g : α → ℝ) (i :
     (Finset.ne_of_mem_erase hj) _ _))]
   ring
 
+/-- Orbital energy change for a single substitution. -/
 theorem single_eigenvalue (ε : Orb n m → ℝ) (i : Fin n) (a : Fin m) :
     level ε (singleIndex i a) = level ε none + ε (.inr a) - ε (.inl i) :=
   sum_update _ _ _ _
 
+/-- Orbital energy change for a double substitution. -/
 theorem double_eigenvalue (ε : Orb n m → ℝ) (q : Double n m) :
     level ε (doubleIndex q) = level ε none + ε (.inr q.2.val.1) + ε (.inr q.2.val.2)
       - ε (.inl q.1.val.1) - ε (.inl q.1.val.2) := by
   simp only [level, doubleIndex, slots, sum_update, Function.update_of_ne q.1.property.ne']
   ring
 
+/-- Strict separation between occupied and virtual orbital energies. -/
 def PositiveGap (ε : Orb n m → ℝ) := ∀ (i : Fin n) (a : Fin m), ε (.inl i) < ε (.inr a)
 
 /-- Under the occupied–virtual gap all excited determinants lie above the reference. -/
@@ -179,14 +199,21 @@ theorem reference_ground (ε : Orb n m → ℝ) (hg : PositiveGap ε) (x : Excit
 Hamiltonian. In each local term every hole must be an active slot. For two
 substitutions the active pair's matrix element is the antisymmetrized integral
 with the retained-slot phase convention. -/
-structure ModelAssumptions (n m : ℕ) extends Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions n m where
+structure ModelAssumptions (n m : ℕ)
+    extends Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions n m where
+  /-- Canonical orbital energies. -/
   ε : Orb n m → ℝ
+  /-- The Fock matrix is diagonal in the chosen basis. -/
   canonical : Chemlib.QuantumChemistry.BrillouinTheorem.fock h g = Matrix.diagonal ε
+  /-- Single-orbital contribution to a coupling. -/
   one : Fin n → Excitation n m → ℝ
+  /-- Orbital-pair contribution to a coupling. -/
   two : Pair n → Excitation n m → ℝ
+  /-- Local decomposition of the Hamiltonian reference row. -/
   localRow : ∀ x, H (ket none) (ket (some x)) =
     (∑ i : Fin n, if holes x ⊆ {i} then one i x else 0) +
     ∑ p : Pair n, if holes x ⊆ {p.val.1, p.val.2} then two p x else 0
+  /-- Double-excitation matrix element in terms of a pair integral. -/
   pairEntry : ∀ q : Double n m, two q.1 (.inr (.inl q)) =
     g (.inl q.1.val.1) (.inl q.1.val.2) (.inr q.2.val.1) (.inr q.2.val.2)
 
@@ -194,24 +221,32 @@ variable (M : ModelAssumptions n m)
 
 /-- Action of the one-particle Fock matrix on a canonical orbital. -/
 def fockOrbital (p : Orb n m) : Chemlib.QuantumChemistry.BrillouinTheorem.Space n m :=
-  ∑ r, Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g r p • Chemlib.QuantumChemistry.BrillouinTheorem.orbital r
+  ∑ r, Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g r p •
+    Chemlib.QuantumChemistry.BrillouinTheorem.orbital r
 
 /-- Acting on each electron separately gives the same eigenvalue on the actual
 exterior product as on its unit determinant coordinate. -/
 theorem additive_fock_on_slater (x : Det n m) :
-    (∑ i, Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (Function.update (Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x)
+    (∑ i, Chemlib.QuantumChemistry.SlaterDeterminant.slater ℝ (Function.update
+      (Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x)
       i (fockOrbital M (slots x i)))) = level M.ε x • ket x := by
-  have action (p : Orb n m) : fockOrbital M p = M.ε p • Chemlib.QuantumChemistry.BrillouinTheorem.orbital p := by
+  have action (p : Orb n m) : fockOrbital M p =
+    M.ε p • Chemlib.QuantumChemistry.BrillouinTheorem.orbital p := by
     simp [fockOrbital, M.canonical, Matrix.diagonal_apply, ite_smul]
-  simp only [action, Chemlib.QuantumChemistry.SlaterDeterminant.slater, AlternatingMap.map_update_smul]
+  simp only [action, Chemlib.QuantumChemistry.SlaterDeterminant.slater,
+    AlternatingMap.map_update_smul]
   change (∑ i, M.ε (slots x i) • exteriorPower.ιMulti ℝ n (Function.update
-    (Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x) i ((Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x) i))) = _
+    (Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x) i
+      ((Chemlib.QuantumChemistry.BrillouinTheorem.orbital ∘ slots x) i))) = _
   simp only [Function.update_eq_self, ← Finset.sum_smul]
   rfl
 
+/-- Electronic Hamiltonian in determinant coordinates. -/
 def electronic : Matrix (Det n m) (Det n m) ℝ := fun x y => M.H (ket x) (ket y)
+/-- Perturbation left after subtracting the Fock operator. -/
 def fluctuation : Matrix (Det n m) (Det n m) ℝ := electronic M - fockOperator M.ε
 
+/-- The Fock and fluctuation parts recover the electronic Hamiltonian. -/
 theorem partition : electronic M = fockOperator M.ε + fluctuation M := by
   unfold fluctuation
   abel
@@ -220,10 +255,12 @@ theorem partition : electronic M = fockOperator M.ε + fluctuation M := by
 theorem fock_reference_excited (ε : Orb n m → ℝ) (x : Excitation n m) :
     fockOperator ε none (some x) = 0 := by simp [fockOperator]
 
+/-- Reference-to-excited elements of the fluctuation operator. -/
 theorem fluctuation_reference_excited (x : Excitation n m) :
     fluctuation M none (some x) = electronic M none (some x) := by
   simp [fluctuation, fock_reference_excited]
 
+/-- Single excitations have zero reference coupling. -/
 theorem singles_vanish (i : Fin n) (a : Fin m) :
     fluctuation M none (singleIndex i a) = 0 := by
   rw [show fluctuation M none (singleIndex i a) = _ from fluctuation_reference_excited M _]
@@ -246,6 +283,7 @@ private theorem pair_subset_iff (i p : Pair n) :
   · rintro rfl
     exact Finset.Subset.rfl
 
+/-- Double excitation coupling equals a two-electron integral. -/
 theorem doubles_coupling (q : Double n m) :
     fluctuation M none (doubleIndex q) =
       M.g (.inl q.1.val.1) (.inl q.1.val.2) (.inr q.2.val.1) (.inr q.2.val.2) := by
@@ -256,9 +294,10 @@ theorem doubles_coupling (q : Double n m) :
     simp [q.1.property.ne] at hc
   simp [holes, noOne, pair_subset_iff, M.pairEntry]
 
+/-- Higher excitations have zero reference coupling. -/
 theorem higher_vanish (u : Higher n m) : fluctuation M none (higherIndex u) = 0 := by
   rw [higherIndex, fluctuation_reference_excited, electronic, M.localRow]
-  have large := u.property.2
+  have _large := u.property.2
   have h₁ (i : Fin n) : ¬ u.val.1 ⊆ {i} := by
     intro h
     have := Finset.card_le_card h
@@ -273,12 +312,14 @@ theorem higher_vanish (u : Higher n m) : fluctuation M none (higherIndex u) = 0 
 
 /-- Complement coordinates used by the finite-dimensional perturbation theorem. -/
 abbrev dim (n m : ℕ) := Fintype.card (Excitation n m)
+/-- Index used for the perturbation series. -/
 def label : Fin (dim n m) ≃ Excitation n m := (Fintype.equivFin _).symm
 
 private theorem fluctuation_symm (x y : Det n m) : fluctuation M x y = fluctuation M y x := by
   simp only [fluctuation, Matrix.sub_apply, electronic, M.symmetric (ket x) (ket y)]
   by_cases h : x = y <;> simp [fockOperator, h, Ne.symm]
 
+/-- Perturbation family for the Fock partition. -/
 def series (hs : ∀ x : Excitation n m, level M.ε (some x) ≠ level M.ε none) :
     Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions (dim n m) where
   base := level M.ε none
@@ -300,10 +341,12 @@ theorem series_matrices (hs : ∀ x : Excitation n m, level M.ε (some x) ≠ le
         (fockOperator M.ε (i.map label) (j.map label) : ℂ) ∧
     (series M hs).perturbation i j = (fluctuation M (i.map label) (j.map label) : ℂ) := by
   constructor
-  · cases i <;> cases j <;> simp [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbedMatrix,
+  · cases i <;> cases j <;> simp
+      [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbedMatrix,
       fockOperator, Matrix.diagonal_apply, series]
     split <;> rfl
-  · cases i <;> cases j <;> simp [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation, series,
+  · cases i <;> cases j <;> simp
+      [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation, series,
       fluctuation_symm M none]
 
 variable {M} {hs : ∀ x : Excitation n m, level M.ε (some x) ≠ level M.ε none}
@@ -312,27 +355,34 @@ variable {M} {hs : ∀ x : Excitation n m, level M.ε (some x) ≠ level M.ε no
   (he : ∀ᶠ t in 𝓝 0, (series M hs).Eigenpair t (e t) (w t))
 
 include he in
+/-- Zeroth-order energy of the reference. -/
 theorem zeroth_order : e 0 = (∑ i, M.ε (.inl i) : ℝ) := by
   have h := (mem_of_mem_nhds he).1
   simpa [series, reference_eigenvalue] using h.symm
 
 include hw h0 he in
+/-- First-order corrected energy agrees with Hartree–Fock. -/
 theorem first_order_hartree_fock : e 0 + deriv e 0 = (M.H (ket none) (ket none) : ℂ) := by
   rw [zeroth_order he, ((series M hs).first_order hw h0 he).deriv]
   simp [series, fluctuation, fockOperator, electronic, reference_eigenvalue]
 
+/-- Energy denominator for a double substitution. -/
 def denominator (ε : Orb n m → ℝ) (q : Double n m) : ℝ :=
   ε (.inl q.1.val.1) + ε (.inl q.1.val.2) - ε (.inr q.2.val.1) - ε (.inr q.2.val.2)
 
+/-- Two-electron integral associated with the excited pair. -/
 def integral (M : ModelAssumptions n m) (q : Double n m) : ℝ :=
   M.g (.inl q.1.val.1) (.inl q.1.val.2) (.inr q.2.val.1) (.inr q.2.val.2)
 
+/-- Second-order correlation energy from double excitations. -/
 def correlation (M : ModelAssumptions n m) : ℝ :=
   ∑ q : Double n m, (electronic M none (doubleIndex q)) ^ 2 / denominator M.ε q
 
+/-- Correlation energy written as a sum over orbital integrals. -/
 theorem correlation_integrals (M : ModelAssumptions n m) :
     correlation M = -∑ q : Double n m, integral M q ^ 2 /
-      (M.ε (.inr q.2.val.1) + M.ε (.inr q.2.val.2) - M.ε (.inl q.1.val.1) - M.ε (.inl q.1.val.2)) := by
+      (M.ε (.inr q.2.val.1) + M.ε (.inr q.2.val.2) - M.ε (.inl q.1.val.1) - M.ε
+        (.inl q.1.val.2)) := by
   rw [correlation, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro q _
@@ -342,12 +392,14 @@ theorem correlation_integrals (M : ModelAssumptions n m) :
   unfold denominator integral
   ring
 
+/-- Inactive channels contribute nothing at second order. -/
 theorem inactive_second_order (M : ModelAssumptions n m) (i : Fin n) (a : Fin m) (d : ℝ) :
     fluctuation M none (singleIndex i a) ^ 2 / d = 0 ∧
       ∀ u : Higher n m, fluctuation M none (higherIndex u) ^ 2 / d = 0 := by
   simp [singles_vanish, higher_vanish]
 
 include hw h0 he in
+/-- The second Taylor coefficient equals the MP2 correlation energy. -/
 theorem second_order_mp2 : iteratedDeriv 2 e 0 / 2 = (correlation M : ℂ) := by
   rw [(series M hs).second_order hw h0 he]
   let term (x : Excitation n m) : ℝ :=
@@ -372,13 +424,16 @@ theorem second_order_mp2 : iteratedDeriv 2 e 0 / 2 = (correlation M : ℂ) := by
   push_cast
   simp [series, term, Complex.normSq_ofReal, pow_two]
 
+/-- Positive gaps give negative double-excitation denominators. -/
 theorem denominator_negative (ε : Orb n m → ℝ) (hg : PositiveGap ε) (q : Double n m) :
     denominator ε q < 0 := by
   unfold denominator
   linarith [hg q.1.val.1 q.2.val.1, hg q.1.val.2 q.2.val.2]
 
+/-- Correlation is nonpositive and is negative exactly for nonzero coupling. -/
 theorem correlation_sign (M : ModelAssumptions n m) (hg : PositiveGap M.ε) :
-    correlation M ≤ 0 ∧ (correlation M < 0 ↔ ∃ q : Double n m, electronic M none (doubleIndex q) ≠ 0) := by
+    correlation M ≤ 0 ∧ (correlation M < 0 ↔ ∃ q : Double n m,
+      electronic M none (doubleIndex q) ≠ 0) := by
   have hd := denominator_negative _ hg
   have ht (q : Double n m) := div_nonpos_of_nonneg_of_nonpos
     (sq_nonneg (electronic M none (doubleIndex q))) (hd q).le
@@ -407,14 +462,16 @@ private abbrev O := Orb 2 2
 private abbrev A := Chemlib.QuantumChemistry.BrillouinTheorem.State 2 2
 private def bra (p q : O) : Module.Dual ℝ A :=
   exteriorPower.alternatingMapToDual ℝ _ 2
-    ![innerₛₗ ℝ (Chemlib.QuantumChemistry.BrillouinTheorem.orbital p), innerₛₗ ℝ (Chemlib.QuantumChemistry.BrillouinTheorem.orbital q)]
+    ![innerₛₗ ℝ (Chemlib.QuantumChemistry.BrillouinTheorem.orbital p),
+      innerₛₗ ℝ (Chemlib.QuantumChemistry.BrillouinTheorem.orbital q)]
 
 private def delta (p q : O) : ℝ := if p = q then 1 else 0
 private def minor (p q u v : O) := delta p u * delta q v - delta q u * delta p v
 
 private theorem bra_ket (p q : O) (x : Det 2 2) :
     bra p q (ket x) = minor p q (slots x 0) (slots x 1) := by
-  have ov (u v : O) : inner ℝ (Chemlib.QuantumChemistry.BrillouinTheorem.orbital u) (Chemlib.QuantumChemistry.BrillouinTheorem.orbital v) =
+  have ov (u v : O) : inner ℝ (Chemlib.QuantumChemistry.BrillouinTheorem.orbital u)
+    (Chemlib.QuantumChemistry.BrillouinTheorem.orbital v) =
       delta u v := orthonormal_iff_ite.mp (EuclideanSpace.basisFun O ℝ).orthonormal u v
   simp [bra, ket, Chemlib.QuantumChemistry.SlaterDeterminant.slater, Matrix.det_fin_two, minor, ov]
 
@@ -441,7 +498,8 @@ private def pairIntegral (p q u v : O) : ℝ :=
 
 private def orbitalEnergy : O → ℝ := Sum.elim (fun _ => 0) (fun _ => 1)
 
-private theorem pair_fock : Chemlib.QuantumChemistry.BrillouinTheorem.fock (Matrix.diagonal orbitalEnergy) pairIntegral =
+private theorem pair_fock : Chemlib.QuantumChemistry.BrillouinTheorem.fock
+    (Matrix.diagonal orbitalEnergy) pairIntegral =
     Matrix.diagonal orbitalEnergy := by
   ext p q
   simp [Chemlib.QuantumChemistry.BrillouinTheorem.fock, pairIntegral, minor, delta]
@@ -468,7 +526,8 @@ private def minimalModel : ModelAssumptions 2 2 where
   rule := fun i a => by rw [pair_single, pair_fock]; simp
   hermitian := by rw [pair_fock]; exact Matrix.isHermitian_diagonal_of_self_adjoint _ (by rfl)
   stationary := fun i a =>
-    (Chemlib.QuantumChemistry.BrillouinTheorem.stationary_iff_coupling_zero _ pair_symmetric i a).2 (pair_single i a)
+    (Chemlib.QuantumChemistry.BrillouinTheorem.stationary_iff_coupling_zero
+      _ pair_symmetric i a).2 (pair_single i a)
   ε := orbitalEnergy
   canonical := pair_fock
   one := fun _ _ => 0

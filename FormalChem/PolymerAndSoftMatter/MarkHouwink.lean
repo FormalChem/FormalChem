@@ -24,10 +24,13 @@ open Finset Filter Real
 open scoped Topology
 noncomputable section
 
+/-- Mark–Houwink exponent associated with a size exponent. -/
 def viscosityExponent (nu : ℝ) : ℝ := 3 * nu - 1
 
+/-- Flory–Fox viscosity estimate. -/
 def floryFox (phi radius mass : ℝ) : ℝ := phi * radius ^ 3 / mass
 
+/-- Intrinsic viscosity as a power of molar mass. -/
 def viscosity (K a mass : ℝ) : ℝ := K * mass ^ a
 
 /-- Substitution of the size law into the hydrodynamic volume per unit mass. -/
@@ -41,53 +44,66 @@ theorem floryFox_scaling {mass refMass : ℝ} (hm : 0 < mass) (hr : 0 < refMass)
     Real.rpow_sub_one hm.ne']
   ring
 
+/-- Theta-solvent viscosity exponent. -/
 theorem theta_exponent : viscosityExponent (1 / 2) = 1 / 2 := by norm_num [viscosityExponent]
 
 /-- In the Gaussian contour model the size prefactor is the bond length divided by √6. -/
 theorem gaussian_theta_viscosity {mass refMass b : ℝ} (hm : 0 < mass)
     (hr : 0 < refMass) (hb : 0 ≤ b) (phi : ℝ) :
-    floryFox phi (Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius (mass / refMass) b) mass =
+    floryFox phi (Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius
+      (mass / refMass) b) mass =
       viscosity (phi * (b / √6) ^ 3 / refMass ^ (3 * (1 / 2 : ℝ))) (1 / 2) mass := by
   have hN := div_pos hm hr
   have size := (div_eq_iff (Real.sqrt_pos.2 hN).ne').mp
     (Chemlib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_div_sqrt hN hb)
   rw [size, Real.sqrt_eq_rpow (mass / refMass), floryFox_scaling hm hr, theta_exponent]
 
+/-- Good-solvent viscosity exponent. -/
 theorem good_solvent_exponent : viscosityExponent (3 / 5) = 4 / 5 := by
   norm_num [viscosityExponent]
 
+/-- Correspondence between size and viscosity exponent ranges. -/
 theorem exponent_range_iff (nu : ℝ) :
     viscosityExponent nu ∈ Set.Icc (1 / 2) (4 / 5) ↔ nu ∈ Set.Icc (1 / 2) (3 / 5) := by
   simp only [Set.mem_Icc, viscosityExponent]
   constructor <;> rintro ⟨_, _⟩ <;> constructor <;> linarith
 
+/-- The viscosity exponent increases with the size exponent. -/
 theorem exponent_strictMono : StrictMono viscosityExponent := by
   intro x y h
   dsimp [viscosityExponent]
   linarith
 
+/-- Viscosity increases with positive mass. -/
 theorem viscosity_strictMonoOn {K a : ℝ} (hK : 0 < K) (ha : 0 < a) :
     StrictMonoOn (viscosity K a) (Set.Ioi 0) := by
   intro x hx y _ hxy
   exact mul_lt_mul_of_pos_left (Real.rpow_lt_rpow (le_of_lt hx) hxy ha) hK
 
+/-- Logarithmic form of the viscosity power law. -/
 theorem log_viscosity {K mass : ℝ} (hK : 0 < K) (hm : 0 < mass) (a : ℝ) :
     log (viscosity K a mass) = log K + a * log mass := by
   rw [viscosity, Real.log_mul hK.ne' (Real.rpow_pos_of_pos hm a).ne', Real.log_rpow hm]
 
 /-- Only occupied mass classes are indexed. Counts may be relative abundances. -/
 structure Sample (ι : Type*) where
+  /-- Multiplicity of each species. -/
   count : ι → ℝ
+  /-- Molar mass of each species. -/
   mass : ι → ℝ
+  /-- Each species is present. -/
   count_pos : ∀ i, 0 < count i
+  /-- Every molar mass is positive. -/
   mass_pos : ∀ i, 0 < mass i
 
 namespace Sample
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι] (s : Sample ι)
 
+/-- Total mass of the sample. -/
 def totalMass := ∑ i, s.count i * s.mass i
 
+/-- Mass fraction of a component. -/
 def weight (i : ι) := s.count i * s.mass i / s.totalMass
 
 private theorem total_pos : 0 < s.totalMass :=
@@ -96,26 +112,32 @@ private theorem total_pos : 0 < s.totalMass :=
 private theorem weight_pos (i : ι) : 0 < s.weight i :=
   div_pos (mul_pos (s.count_pos i) (s.mass_pos i)) s.total_pos
 
+/-- Component mass fractions sum to one. -/
 theorem sum_weight : ∑ i, s.weight i = 1 := by
   simp only [weight, ← sum_div]
   exact div_self s.total_pos.ne'
 
+/-- Number-average molar mass. -/
 def numberAverage := s.totalMass / ∑ i, s.count i
 
+/-- Weight-average molar mass. -/
 def weightAverage := ∑ i, s.weight i * s.mass i
 
+/-- Mass-weighted power moment. -/
 def moment (a : ℝ) := ∑ i, s.weight i * s.mass i ^ a
 
 private theorem moment_pos (a : ℝ) : 0 < s.moment a :=
   sum_pos (fun i _ => mul_pos (s.weight_pos i) (Real.rpow_pos_of_pos (s.mass_pos i) a))
     univ_nonempty
 
+/-- Mass-weighted geometric mean. -/
 def geometricMean := exp (∑ i, s.weight i * log (s.mass i))
 
 /-- Power mean with its removable singularity at zero filled by continuity. -/
 def viscosityAverage (a : ℝ) :=
   if a = 0 then s.geometricMean else s.moment a ^ a⁻¹
 
+/-- All populated species have the same molar mass. -/
 def Monodisperse : Prop := ∀ i j, s.mass i = s.mass j
 
 private theorem average_pos (a : ℝ) : 0 < s.viscosityAverage a := by
@@ -149,14 +171,17 @@ theorem moment_from_counts (a : ℝ) :
   ring
 
 omit [Nonempty ι] in
+/-- Exponent one gives the weight average. -/
 theorem average_one : s.viscosityAverage 1 = s.weightAverage := by
   simp [viscosityAverage, weightAverage, moment]
 
 omit [Nonempty ι] in
+/-- Exponent minus one gives the number average. -/
 theorem average_neg_one : s.viscosityAverage (-1) = s.numberAverage := by
   simp [viscosityAverage, s.moment_from_counts, Real.rpow_neg_one, numberAverage]
 
 omit [Nonempty ι] in
+/-- Exponent zero gives the geometric mean. -/
 theorem average_zero : s.viscosityAverage 0 = s.geometricMean := by simp [viscosityAverage]
 
 /-- Differentiating log of the normalized moment gives the two-sided limit of
@@ -242,6 +267,7 @@ theorem strictMono_average (h : ¬ s.Monodisperse) : StrictMono s.viscosityAvera
       (hx.trans hxy)).mp (s.average_pow_lt hx.ne' (hx.trans hxy).ne'
         ((lt_div_iff₀ hx).2 (by linarith)) h)
 
+/-- The viscosity average is nondecreasing in its exponent. -/
 theorem monotone_average : Monotone s.viscosityAverage := by
   by_cases h : s.Monodisperse
   · intro x y _
@@ -260,6 +286,7 @@ theorem average_eq_iff_monodisperse {x y : ℝ} (hxy : x < y) :
     obtain ⟨i⟩ := ‹Nonempty ι›
     rw [s.average_of_monodisperse h i, s.average_of_monodisperse h i]
 
+/-- Ordering of number, geometric, viscosity and weight averages. -/
 theorem average_hierarchy {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
     s.numberAverage ≤ s.geometricMean ∧ s.geometricMean ≤ s.viscosityAverage a ∧
       s.viscosityAverage a ≤ s.weightAverage := by

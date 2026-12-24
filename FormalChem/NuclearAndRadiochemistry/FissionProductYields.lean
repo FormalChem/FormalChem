@@ -41,6 +41,7 @@ def massYield {E : Type*} (events : Finset E) (w : E → ℝ) (left right : E �
     (a : ℕ) : ℝ :=
   ∑ e ∈ events, ((if left e = a then w e else 0) + (if right e = a then w e else 0))
 
+/-- Mass-bin yields are nonnegative. -/
 theorem massYield_nonneg {E : Type*} (events : Finset E) (w : E → ℝ) (left right : E → ℕ)
     (hw : ∀ e ∈ events, 0 ≤ w e) (a : ℕ) : 0 ≤ massYield events w left right a := by
   apply sum_nonneg
@@ -58,12 +59,15 @@ private theorem sum_observable {E : Type*} (events : Finset E) (w : E → ℝ)
   intro e he
   simp [mul_add, mul_ite, sum_add_distrib, (cover e he).1, (cover e he).2, add_mul]
 
+/-- Two fragments per event give total yield two. -/
 theorem sum_massYield {E : Type*} (events : Finset E) (w : E → ℝ) (left right : E → ℕ)
     (bins : Finset ℕ) (cover : ∀ e ∈ events, left e ∈ bins ∧ right e ∈ bins)
     (hw : ∑ e ∈ events, w e = 1) :
     ∑ a ∈ bins, massYield events w left right a = 2 := by
-  simpa [← mul_sum, hw, one_add_one_eq_two] using sum_observable events w left right bins cover (fun _ => 1)
+  simpa [← mul_sum, hw,
+    one_add_one_eq_two] using sum_observable events w left right bins cover (fun _ => 1)
 
+/-- The first mass moment accounts for emitted mass. -/
 theorem massMoment_eq_parent_sub_emission {E : Type*} (events : Finset E) (w : E → ℝ)
     (left right emitted : E → ℕ) (parent : ℕ) (bins : Finset ℕ)
     (cover : ∀ e ∈ events, left e ∈ bins ∧ right e ∈ bins)
@@ -79,6 +83,7 @@ theorem massMoment_eq_parent_sub_emission {E : Type*} (events : Finset E) (w : E
     ring
   simp_rw [sum_congr rfl hevent, sum_sub_distrib, ← mul_sum, hw, mul_one]
 
+/-- Criterion for the first moment to recover the parent mass. -/
 theorem massMoment_eq_parent_iff {E : Type*} (events : Finset E) (w : E → ℝ)
     (left right emitted : E → ℕ) (parent : ℕ) (bins : Finset ℕ)
     (cover : ∀ e ∈ events, left e ∈ bins ∧ right e ∈ bins)
@@ -112,12 +117,14 @@ private theorem light_bin {parent cutoff a : ℕ} (p : ℕ → ℝ) (ha : a ≤ 
   simp [binaryYield, massYield, sum_add_distrib, sum_eq_zero (fun i hi =>
     ite_eq_right (hn i hi)), show a < cutoff + 1 by omega]
 
+/-- The light branch retains its original yield. -/
 theorem complementaryYield_light {a c : ℕ} (p : ℕ → ℝ) (ha : a < c) :
     complementaryYield c p a = p a :=
   light_bin p ha.le (by omega)
 
 private theorem reflect_bin {parent cutoff a : ℕ} (p : ℕ → ℝ) (hc : cutoff ≤ parent)
-    (ha : a ≤ parent) : binaryYield parent cutoff p (parent - a) = binaryYield parent cutoff p a := by
+    (ha : a ≤ parent) : binaryYield parent cutoff p (parent - a) =
+      binaryYield parent cutoff p a := by
   unfold binaryYield massYield
   apply sum_congr rfl
   intro i hi
@@ -126,10 +133,12 @@ private theorem reflect_bin {parent cutoff a : ℕ} (p : ℕ → ℝ) (hc : cuto
     show (parent - i = parent - a) ↔ (i = a) by omega]
   exact add_comm _ _
 
+/-- Complementary masses have equal yields. -/
 theorem complementaryYield_reflect {a c : ℕ} (p : ℕ → ℝ) (ha : a ≤ 2 * c) :
     complementaryYield c p (2 * c - a) = complementaryYield c p a :=
   reflect_bin p (by omega) ha
 
+/-- The central bin counts both fragments. -/
 theorem complementaryYield_center (c : ℕ) (p : ℕ → ℝ) :
     complementaryYield c p c = 2 * p c := by
   have h (i : ℕ) (hi : i ∈ range (c + 1)) : (2 * c - i = c) ↔ i = c := by
@@ -256,6 +265,7 @@ private theorem cumulativeYield_nonneg (independent branch : ℕ → ℝ) (n : �
   exact sum_nonneg fun i h => mul_nonneg (hi _ (by have := mem_range.mp h; omega))
     (prod_nonneg fun j hj => hb _ (mem_Ico.mp hj).2)
 
+/-- Cumulative yield includes the direct contribution. -/
 theorem stableYield_ge_direct (independent branch : ℕ → ℝ) (n : ℕ)
     (hi : ∀ i ≤ n, 0 ≤ independent i) (hb : ∀ j < n, 0 ≤ branch j) :
     independent n ≤ cumulativeYield independent branch n := by
@@ -266,6 +276,7 @@ theorem stableYield_ge_direct (independent branch : ℕ → ℝ) (n : ℕ)
     exact mul_nonneg (cumulativeYield_nonneg _ _ n (fun i h => hi i (by omega))
       (fun j h => hb j (by omega))) (hb n (by omega))
 
+/-- Independent yields bound the cumulative yield. -/
 theorem stableYield_le_independent_sum (independent branch : ℕ → ℝ) (n : ℕ)
     (hi : ∀ i ≤ n, 0 ≤ independent i) (hb : ∀ j < n, branch j ∈ Set.Icc 0 1) :
     cumulativeYield independent branch n ≤ ∑ i ∈ range (n + 1), independent i := by
@@ -276,6 +287,7 @@ theorem stableYield_le_independent_sum (independent branch : ℕ → ℝ) (n : �
   exact prod_le_one₀ (fun j hj => (hb j (mem_Ico.mp hj).2).1)
     (fun j hj => (hb j (mem_Ico.mp hj).2).2)
 
+/-- Unit branching sends all preceding yield to the stable product. -/
 theorem stableYield_eq_sum_of_unit_branches (independent branch : ℕ → ℝ) (n : ℕ)
     (hb : ∀ j < n, branch j = 1) :
     cumulativeYield independent branch n = ∑ i ∈ range (n + 1), independent i := by

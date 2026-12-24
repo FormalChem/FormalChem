@@ -25,15 +25,20 @@ two-contact energy gap also assumes additive contact energies.
 
 namespace FormalChem.OrganicAndInorganic.CyclohexaneConformersAndAValues
 
+/-- Cyclic index of a ring carbon. -/
 abbrev Carbon := Fin 6
+/-- Three-component coordinate vector. -/
 abbrev Vector3 := ℤ × ℤ × ℤ
 
+/-- Directed displacement between sites. -/
 def displacement (a b : Vector3) : Vector3 :=
   (b.1 - a.1, b.2.1 - a.2.1, b.2.2 - a.2.2)
 
+/-- Scalar product of coordinate vectors. -/
 def dot (a b : Vector3) : ℤ :=
   a.1 * b.1 + a.2.1 * b.2.1 + a.2.2 * b.2.2
 
+/-- Vector product of coordinate vectors. -/
 def cross (a b : Vector3) : Vector3 :=
   (a.2.1 * b.2.2 - a.2.2 * b.2.1, a.2.2 * b.1 - a.1 * b.2.2,
     a.1 * b.2.1 - a.2.1 * b.1)
@@ -48,9 +53,11 @@ def skeleton (boat : Bool) : Carbon → Vector3
   | 4 => (-6, 6, 0)
   | 5 => (-3, 3, -3)
 
+/-- Directed bond to the next ring carbon. -/
 def ringBond (boat : Bool) (i : Carbon) : Vector3 :=
   displacement (skeleton boat i) (skeleton boat (i + 1))
 
+/-- Normal to a plane specified by bond vectors. -/
 def planeNormal (a b c : Vector3) : Vector3 :=
   cross (displacement a b) (displacement b c)
 
@@ -69,9 +76,11 @@ def ringGram (boat reverse : Bool) (i : Carbon) : ℤ × ℤ × ℤ :=
   let d := p (i + 2)
   if reverse then normalGram d c b a else normalGram a b c d
 
+/-- Angle reconstructed from Gram data. -/
 noncomputable def gramAngle (g : ℤ × ℤ × ℤ) : ℝ :=
   Real.arccos (g.2.2 / Real.sqrt ((g.1 : ℝ) * g.2.1))
 
+/-- Ring torsion in either traversal direction. -/
 noncomputable def torsion (boat reverse : Bool) (i : Carbon) : ℝ :=
   gramAngle (ringGram boat reverse i)
 
@@ -87,6 +96,7 @@ private theorem sixty : gramAngle (648, 648, 324) = Real.pi / 3 := by
 private theorem zeroAngle : gramAngle (648, 648, 648) = 0 := by
   norm_num [gramAngle, Real.arccos_one]
 
+/-- Each chair torsion is sixty degrees. -/
 theorem chair_torsion (i : Carbon) (rev : Bool) : torsion false rev i = Real.pi / 3 := by
   simpa [torsion, gram_coordinates] using sixty
 
@@ -97,6 +107,7 @@ theorem ring_torsions_up_to_reversal :
       ∀ (boat : Bool) (i : Carbon), torsion boat true i = torsion boat false i :=
   ⟨by decide, fun boat i => by simp [torsion, gram_coordinates]⟩
 
+/-- The boat has two eclipsed ring torsions. -/
 theorem boat_torsion (i : Carbon) (rev : Bool) :
     torsion true rev i = if i = 1 ∨ i = 4 then 0 else Real.pi / 3 := by
   by_cases h : i = 1 ∨ i = 4 <;> simp [torsion, gram_coordinates, h, zeroAngle, sixty]
@@ -106,6 +117,7 @@ Central inversion gives the other ideal chair, up to an in-plane rotation. -/
 def chairPoint (inverted : Bool) (i : Carbon) : Vector3 :=
   if inverted then -(skeleton false i) else skeleton false i
 
+/-- Reference axis for the chair sites. -/
 def axis : Vector3 := (-1, -1, 1)
 
 /-- The high triangle points axially up, the low triangle axially down. -/
@@ -125,6 +137,7 @@ def hydrogenBond (c : Bool) (s : Site) : Vector3 :=
   let axial : Vector3 := if axialUp c s.1 then (-3, -3, 3) else (3, 3, -3)
   if s.2 then axial else -(outward c s.1 (s.1 + 5) + outward c s.1 (s.1 + 1) + axial)
 
+/-- Whether a substituent points above the ring. -/
 def siteUp (inverted : Bool) (s : Site) : Bool :=
   decide (0 < dot axis (hydrogenBond inverted s))
 
@@ -136,6 +149,7 @@ private def boatReflection (v : Vector3) : Vector3 :=
   let k := dot v (-1, -2, 1) / 3
   (v.1 + k, v.2.1 + 2 * k, v.2.2 - k)
 
+/-- Hydrogen coordinates for a given conformation and site. -/
 def hydrogenPoint (boat : Bool) (s : Site) : Vector3 :=
   let v := hydrogenBond false s
   skeleton boat s.1 + (if boat && (s.1 == 0 || s.1 == 1 || s.1 == 5) then boatReflection v else v)
@@ -154,11 +168,13 @@ theorem skeleton_tetrahedral : ∀ (boat : Bool) (i : Carbon) (k : Bool),
 choice at each end of the bond. -/
 abbrev VicinalPair := Carbon × Bool × Bool
 
+/-- Gram data for a vicinal hydrogen pair. -/
 def hydrogenGram (boat : Bool) (s : VicinalPair) : ℤ × ℤ × ℤ :=
   let j := s.1 + 1
   normalGram (hydrogenPoint boat (s.1, s.2.1)) (skeleton boat s.1)
     (skeleton boat j) (hydrogenPoint boat (j, s.2.2))
 
+/-- Torsion angle for a vicinal hydrogen pair. -/
 noncomputable def hydrogenTorsion (boat : Bool) (s : VicinalPair) : ℝ :=
   gramAngle (hydrogenGram boat s)
 
@@ -217,7 +233,8 @@ theorem boat_has_two_eclipsed_bonds :
     Set.ncard {s : VicinalPair | hydrogenTorsion true s = 0} = 4 := by
   have he : {i : Carbon | torsion true false i = 0} = ({1, 4} : Set Carbon) := by
     ext i
-    by_cases h : i = 1 ∨ i = 4 <;> simp [boat_torsion, h, (by positivity : Real.pi / 3 ≠ 0)] <;> tauto
+    by_cases h : i = 1 ∨ i = 4 <;> simp [boat_torsion, h, (by positivity :
+      Real.pi / 3 ≠ 0)] <;> tauto
   refine ⟨he, by rw [he, Set.ncard_pair (by decide : (1 : Carbon) ≠ 4)], ?_⟩
   rw [hydrogen_angle_count true 0 le_rfl Real.pi_pos.le 648 (by norm_num)]
   decide
@@ -226,17 +243,22 @@ theorem boat_has_two_eclipsed_bonds :
 def ringFlip (inverted : Bool) (s : Site) : Site :=
   (s.1, siteUp inverted s == axialUp (!inverted) s.1)
 
+/-- Flipping preserves carbon identity and the up or down orientation. -/
 theorem ringFlip_preserves_carbon_and_face : ∀ (c : Bool) (s : Site),
     (ringFlip c s).1 = s.1 ∧ siteUp (!c) (ringFlip c s) = siteUp c s := by decide
 
+/-- Flipping interchanges axial and equatorial sites. -/
 theorem ringFlip_exchanges_sites : ∀ (c : Bool) (s : Site),
     (ringFlip c s).2 = !s.2 := by decide
 
+/-- Two successive flips restore the original site. -/
 theorem ringFlip_involutive : ∀ (c : Bool) (s : Site), ringFlip (!c) (ringFlip c s) = s := by
   decide
 
+/-- The ring flip pairs sites bijectively. -/
 theorem ringFlip_bijective (c : Bool) :
-    Function.Bijective (ringFlip c) ∧ Function.Bijective (fun i : Carbon => (ringFlip c (i, true)).1) := by
+    Function.Bijective (ringFlip c) ∧ Function.Bijective (fun i :
+      Carbon => (ringFlip c (i, true)).1) := by
   have hl : Function.LeftInverse (ringFlip (!c)) (ringFlip c) := ringFlip_involutive c
   have hr : Function.RightInverse (ringFlip (!c)) (ringFlip c) := by
     intro s
@@ -253,6 +275,7 @@ theorem chair_site_counts : ∀ (c : Bool) (axial : Bool),
 
 noncomputable section
 
+/-- Boltzmann weight of a conformer. -/
 def weight (R T G : ℝ) : ℝ := Real.exp (-G / (R * T))
 
 /-- Concentration of the state of energy G, with H the other state energy. -/
@@ -261,6 +284,7 @@ def concentration (R T total G H : ℝ) : ℝ :=
 
 private theorem weight_pos (R T G : ℝ) : 0 < weight R T G := Real.exp_pos _
 
+/-- Equilibrium concentrations of the two conformers. -/
 theorem equilibrium_concentrations (R T total G H : ℝ) (hn : 0 < total) :
     0 < concentration R T total G H ∧
     concentration R T total G H + concentration R T total H G = total := by
@@ -272,6 +296,7 @@ theorem equilibrium_concentrations (R T total G H : ℝ) (hn : 0 < total) :
     rw [add_comm (weight R T H) (weight R T G), ← add_div, ← mul_add]
     exact mul_div_cancel_right₀ _ (add_pos hg hh).ne'
 
+/-- Boltzmann ratio of the equilibrium concentrations. -/
 theorem equilibrium_ratio (R T total G H : ℝ) (hn : 0 < total) :
     concentration R T total G H / concentration R T total H G =
       Real.exp (-(G - H) / (R * T)) := by
@@ -283,6 +308,7 @@ theorem equilibrium_ratio (R T total G H : ℝ) (hn : 0 < total) :
   change _ = weight R T G / weight R T H
   field_simp [hn.ne', hh.ne', (add_pos hg hh).ne']
 
+/-- The A-value equals the conformer energy difference. -/
 theorem aValue_eq_energyDifference (R T total axial equatorial : ℝ)
     (hR : 0 < R) (hT : 0 < T) (hn : 0 < total) :
     -(R * T) * Real.log (concentration R T total axial equatorial /
@@ -295,9 +321,11 @@ def contacts (c : Bool) (s : Site) : Finset Carbon :=
   Finset.univ.filter fun j =>
     s.2 = true ∧ (j = s.1 + 2 ∨ j = s.1 + 4) ∧ axialUp c j = siteUp c s
 
+/-- Chair energy including diaxial contacts. -/
 def chairEnergy (common perContact : ℝ) (c : Bool) (s : Site) : ℝ :=
   common + (contacts c s).card * perContact
 
+/-- Two diaxial contacts determine the chair energy gap. -/
 theorem diaxial_energy_gap (common perContact : ℝ) (c : Bool) (i : Carbon) :
     (contacts c (i, true)).card = 2 ∧ (contacts (!c) (ringFlip c (i, true))).card = 0 ∧
     chairEnergy common perContact c (i, true) -

@@ -31,25 +31,33 @@ Reference: F. A. Cotton, *Chemical Applications of Group Theory*, 3rd ed.
 
 namespace FormalChem.OrganicAndInorganic.HundsRulesTermSymbols
 
+/-- Magnetic and spin labels for one spin orbital. -/
 abbrev Orbital (l : ℕ) := Fin (2 * l + 1) × Fin 2
+/-- Orbital projection and doubled spin projection. -/
 abbrev Weight := ℤ × ℤ
 /-- A pair (L, 2S). Repeated pairs denote distinct copies of a term. -/
 abbrev Term := ℕ × ℕ
 
+/-- Number of spin orbitals in a subshell. -/
 def capacity (l : ℕ) := 2 * (2 * l + 1)
 
+/-- Distinct n-electron occupations of a subshell. -/
 def microstates (l n : ℕ) : Finset (Finset (Orbital l)) := Finset.univ.powersetCard n
 
+/-- Projection pair contributed by one orbital. -/
 def orbitalWeight {l : ℕ} (i : Orbital l) : Weight :=
   ((i.1.val : ℤ) - l, 2 * (i.2.val : ℤ) - 1)
 
+/-- Total projections of an occupation. -/
 def projection {l : ℕ} (s : Finset (Orbital l)) : Weight := ∑ i ∈ s, orbitalWeight i
 
+/-- Projection multiset over the microstates. -/
 def weights (l n : ℕ) : Multiset Weight := (microstates l n).val.map projection
 
 private theorem shellCard (l : ℕ) : Fintype.card (Orbital l) = capacity l := by
   simp [capacity, Nat.mul_comm]
 
+/-- Microstate count as a binomial coefficient. -/
 theorem microstate_count (l n : ℕ) : (microstates l n).card = (capacity l).choose n := by
   simp only [microstates, Finset.card_powersetCard, Finset.card_univ, shellCard]
 
@@ -72,8 +80,10 @@ def termCharacter (t : Term) : Multiset Weight :=
   (((List.range (2 * t.1 + 1)).flatMap fun (k : ℕ) =>
     (List.range (t.2 + 1)).map fun (j : ℕ) => ((k : ℤ) - t.1, 2 * (j : ℤ) - t.2)) : List Weight)
 
+/-- Combined weight multiset of a list of terms. -/
 def character (ts : List Term) : Multiset Weight := (ts.map termCharacter).sum
 
+/-- Number of magnetic states in a term. -/
 theorem term_dimension (t : Term) : (termCharacter t).card = (2 * t.1 + 1) * (t.2 + 1) := by
   simp [termCharacter, List.length_flatMap, List.map_const', Nat.mul_comm]
 
@@ -166,6 +176,7 @@ theorem particle_hole_terms (l n : ℕ) (hn : n ≤ capacity l) (ts : List Term)
     weights l n = character ts ↔ weights l (capacity l - n) = character ts := by
   rw [particle_hole_weights l n hn]
 
+/-- The listed terms reproduce all microstate projections. -/
 theorem russell_saunders_decomposition (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l) :
     weights l n = character (shellTerms l n) := by
   unfold shellTerms
@@ -182,6 +193,7 @@ private theorem character_card (ts : List Term) :
   | cons a ts ih =>
     simpa [character, term_dimension] using congrArg ((2 * a.1 + 1) * (a.2 + 1) + ·) ih
 
+/-- Term dimensions sum to the microstate count. -/
 theorem total_term_dimension (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l) :
     ((shellTerms l n).map fun t => (2 * t.1 + 1) * (t.2 + 1)).sum = (capacity l).choose n := by
   rw [← character_card, ← russell_saunders_decomposition l n hl hn]
@@ -199,18 +211,23 @@ private theorem hund_bounds (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ capac
         (t.2 = (hundTerm l n).2 → t.1 ≤ (hundTerm l n).1) := by
   rcases hl with rfl | rfl <;> unfold capacity at hn <;> interval_cases n <;> decide
 
+/-- The Hund term occurs in the subshell decomposition. -/
 theorem hund_term_occurs (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l) :
     hundTerm l n ∈ shellTerms l n := (hund_bounds l n hl hn).1
 
+/-- The Hund term maximizes spin. -/
 theorem hund_first_rule (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l)
     (t : Term) (ht : t ∈ shellTerms l n) : t.2 ≤ (hundTerm l n).2 :=
   ((hund_bounds l n hl hn).2 t ht).1
 
+/-- At maximal spin the Hund term maximizes orbital momentum. -/
 theorem hund_second_rule (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l)
     (t : Term) (ht : t ∈ shellTerms l n) (hs : t.2 = (hundTerm l n).2) :
     t.1 ≤ (hundTerm l n).1 := ((hund_bounds l n hl hn).2 t ht).2 hs
 
+/-- Smallest doubled total angular momentum. -/
 def lowerJ (t : Term) := Nat.dist (2 * t.1) t.2
+/-- Largest doubled total angular momentum. -/
 def upperJ (t : Term) := 2 * t.1 + t.2
 
 /-- Clebsch–Gordan range in doubled units, with step two. -/
@@ -225,6 +242,7 @@ private theorem endpoints (t : Term) : AllowedJ t (lowerJ t) ∧ AllowedJ t (upp
 noncomputable def landeShift (a : ℝ) (t : Term) (j : ℕ) : ℝ :=
   a / 8 * ((j : ℝ) * (j + 2) - 4 * (t.1 : ℝ) * (t.1 + 1) - (t.2 : ℝ) * (t.2 + 2))
 
+/-- Energy spacing of consecutive angular momentum levels. -/
 theorem lande_interval_rule (a : ℝ) (t : Term) (j : ℕ) :
     landeShift a t (j + 2) - landeShift a t j = a * ((j : ℝ) + 2) / 2 := by
   unfold landeShift
@@ -234,11 +252,15 @@ theorem lande_interval_rule (a : ℝ) (t : Term) (j : ℕ) :
 /-- The empirical sign change and first-order spectrum in the selected LS term.
 Only allowed levels constrain the supplied energy function. -/
 structure ModelAssumptions (l n : ℕ) (a origin : ℝ) (energy : ℕ → ℝ) : Prop where
+  /-- Positive coupling below half filling. -/
   below : n < 2 * l + 1 → 0 < a
+  /-- Negative coupling above half filling. -/
   above : 2 * l + 1 < n → a < 0
+  /-- Allowed levels follow the Landé formula. -/
   spectrum : ∀ j, AllowedJ (hundTerm l n) j →
     energy j = origin + landeShift a (hundTerm l n) j
 
+/-- A permitted level minimizing energy in its term. -/
 def IsGroundLevel (t : Term) (energy : ℕ → ℝ) (j : ℕ) : Prop :=
   AllowedJ t j ∧ ∀ k, AllowedJ t k → k ≠ j → energy j < energy k
 
@@ -248,6 +270,7 @@ private theorem angular_factor_increases (t : Term) {j k : ℕ} (h : j < k) :
   have h' : (j : ℝ) < k := by exact_mod_cast h
   nlinarith [mul_self_lt_mul_self (Nat.cast_nonneg j) h']
 
+/-- Below half filling the lowest J minimizes energy. -/
 theorem hund_third_below {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
     (h : ModelAssumptions l n a origin energy) (hn : n < 2 * l + 1) :
     IsGroundLevel (hundTerm l n) energy (lowerJ (hundTerm l n)) := by
@@ -257,6 +280,7 @@ theorem hund_third_below {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
   exact mul_lt_mul_of_pos_left (angular_factor_increases _ (lt_of_le_of_ne hk.1 (Ne.symm hne)))
     (div_pos (h.below hn) (by norm_num))
 
+/-- Above half filling the highest J minimizes energy. -/
 theorem hund_third_above {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
     (h : ModelAssumptions l n a origin energy) (hn : 2 * l + 1 < n) :
     IsGroundLevel (hundTerm l n) energy (upperJ (hundTerm l n)) := by
@@ -272,6 +296,7 @@ theorem half_filled_level (l : ℕ) (hl : l = 1 ∨ l = 2) (j : ℕ) :
   rcases hl with rfl | rfl <;>
     norm_num [AllowedJ, lowerJ, upperJ, Nat.dist, hundTerm, capacity] <;> omega
 
+/-- Existence of energies satisfying the level assumptions. -/
 theorem modelAssumptions_satisfiable (l n : ℕ) :
     ∃ (a origin : ℝ) (energy : ℕ → ℝ), ModelAssumptions l n a origin energy := by
   let a : ℝ := if n < 2 * l + 1 then 1 else -1
@@ -301,6 +326,7 @@ theorem modelAssumptions_bridge {l n : ℕ} {a origin : ℝ} {energy : ℕ → �
       ((half_filled_level l hl _).mp he).symm)).elim⟩
   · simpa [not_le.mpr hgt] using hund_third_above h hgt
 
+/-- An explicit shell admits the model assumptions. -/
 theorem modelAssumptions_nonempty :
     ∃ a origin energy, Nonempty (ModelAssumptions 1 1 a origin energy) := by
   obtain ⟨a, origin, energy, h⟩ := modelAssumptions_satisfiable 1 1

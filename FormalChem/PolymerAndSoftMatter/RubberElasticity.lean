@@ -22,44 +22,60 @@ namespace FormalChem.PolymerAndSoftMatter.RubberElasticity
 
 open Chemlib.PolymerAndSoftMatter
 
-open Chemlib.PolymerAndSoftMatter.FreelyJointedChain (mean endpoint squaredLength Path component_second_moment)
+open Chemlib.PolymerAndSoftMatter.FreelyJointedChain
+  (mean endpoint squaredLength Path component_second_moment)
 open Finset Filter Set
 open scoped Topology
 
 noncomputable section
 
+/-- Material parameters for the ideal network. -/
 structure ModelAssumptions extends toGaussianChain : GaussianChainSpring.ModelAssumptions where
+  /-- Network mass per unit volume. -/
   massDensity : ℝ
+  /-- Molar mass per elastic strand. -/
   strandMolarMass : ℝ
+  /-- Avogadro constant. -/
   avogadro : ℝ
+  /-- Density is positive. -/
   massDensity_pos : 0 < massDensity
+  /-- Strand molar mass is positive. -/
   strandMolarMass_pos : 0 < strandMolarMass
+  /-- The Avogadro constant is positive. -/
   avogadro_pos : 0 < avogadro
 
+/-- An admissible ideal network exists. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   obtain ⟨chain⟩ := GaussianChainSpring.modelAssumptions_nonempty
   exact ⟨⟨chain, 1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 variable (M : ModelAssumptions)
 
+/-- Number of elastic strands per volume. -/
 def strandDensity := M.massDensity * M.avogadro / M.strandMolarMass
 
+/-- Molar gas constant from microscopic constants. -/
 def gasConstant := M.avogadro * M.kB
 
+/-- Shear modulus in terms of strand density. -/
 def shearModulus (ν kB T : ℝ) := ν * kB * T
 
+/-- Shear modulus in terms of molar mass. -/
 def molarModulus (ρ R T Mc : ℝ) := ρ * R * T / Mc
 
+/-- The shear modulus is positive. -/
 theorem shearModulus_pos {T : ℝ} (hT : 0 < T) : 0 < shearModulus (strandDensity M) M.kB T :=
   mul_pos (mul_pos (div_pos (mul_pos M.massDensity_pos M.avogadro_pos) M.strandMolarMass_pos)
     M.kB_pos) hT
 
+/-- Microscopic and molar expressions for the modulus coincide. -/
 theorem shearModulus_eq_molar (T : ℝ) :
     shearModulus (strandDensity M) M.kB T =
       molarModulus M.massDensity (gasConstant M) T M.strandMolarMass := by
   unfold shearModulus strandDensity molarModulus gasConstant
   ring
 
+/-- The modulus increases with strand density. -/
 theorem shearModulus_strictMono_density {kB T : ℝ} (hk : 0 < kB) (hT : 0 < T) :
     StrictMono (fun ν => shearModulus ν kB T) :=
   fun _ _ h => mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right h hk) hT
@@ -74,6 +90,7 @@ def networkEnergy (T : ℝ) (s : Fin 3 → ℝ) := strandDensity M *
   mean M.segments (fun p => chainEnergy M T s (endpoint M.length p) -
     chainEnergy M T 1 (endpoint M.length p))
 
+/-- Neo-Hookean strain energy in principal stretches. -/
 def neoHookean (G a b c : ℝ) := G / 2 * (a ^ 2 + b ^ 2 + c ^ 2 - 3)
 
 private lemma chainEnergy_change (T : ℝ) (s v : Fin 3 → ℝ) :
@@ -106,6 +123,7 @@ private lemma mean_quadratic (w : Fin 3 → ℝ) :
       ring
     _ = _ := by simp_rw [component_second_moment]
 
+/-- Network averaging gives the neo-Hookean energy. -/
 theorem networkEnergy_eq_neoHookean (T a b c : ℝ) :
     networkEnergy M T ![a, b, c] =
       neoHookean (shearModulus (strandDensity M) M.kB T) a b c := by
@@ -128,6 +146,7 @@ private lemma sum_ge_three {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     hvol, Real.one_rpow] at h
   linarith
 
+/-- Incompressible strain energy is nonnegative. -/
 theorem neoHookean_nonneg {G a b c : ℝ} (hG : 0 < G)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hvol : a * b * c = 1) :
     0 ≤ neoHookean G a b c := by
@@ -135,6 +154,7 @@ theorem neoHookean_nonneg {G a b c : ℝ} (hG : 0 < G)
   nlinarith [sum_ge_three ha hb hc hvol, sq_nonneg (a - 1), sq_nonneg (b - 1),
     sq_nonneg (c - 1)]
 
+/-- Only unit stretches give zero strain energy. -/
 theorem neoHookean_eq_zero_iff {G a b c : ℝ} (hG : 0 < G)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hvol : a * b * c = 1) :
     neoHookean G a b c = 0 ↔ a = 1 ∧ b = 1 ∧ c = 1 := by
@@ -142,7 +162,7 @@ theorem neoHookean_eq_zero_iff {G a b c : ℝ} (hG : 0 < G)
   · intro h
     have hz := (mul_eq_zero.mp h).resolve_left (by positivity : G / 2 ≠ 0)
     have hs := sum_ge_three ha hb hc hvol
-    have hsum : (a - 1)^2 + (b - 1)^2 + (c - 1)^2 ≤ 0 := by linarith only [hs, hz]
+    have _hsum : (a - 1)^2 + (b - 1)^2 + (c - 1)^2 ≤ 0 := by linarith only [hs, hz]
     have zero (x : ℝ) (hx : (x - 1)^2 ≤ 0) : x = 1 := by nlinarith [sq_nonneg (x - 1)]
     exact ⟨zero a (by nlinarith [sq_nonneg (b - 1), sq_nonneg (c - 1)]),
       zero b (by nlinarith [sq_nonneg (a - 1), sq_nonneg (c - 1)]),
@@ -150,6 +170,7 @@ theorem neoHookean_eq_zero_iff {G a b c : ℝ} (hG : 0 < G)
   · rintro ⟨rfl, rfl, rfl⟩
     norm_num [neoHookean]
 
+/-- The undeformed network minimizes energy. -/
 theorem networkEnergy_minimum {T a b c : ℝ} (hT : 0 < T)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hvol : a * b * c = 1) :
     0 ≤ networkEnergy M T ![a, b, c] ∧
@@ -164,29 +185,37 @@ def transverseStretch (x : ℝ) := (Real.sqrt x)⁻¹
 private lemma transverse_sq {x : ℝ} (hx : 0 < x) : transverseStretch x ^ 2 = x⁻¹ := by
   rw [transverseStretch, inv_pow, Real.sq_sqrt hx.le]
 
+/-- The uniaxial stretches preserve volume. -/
 theorem uniaxial_incompressible {x : ℝ} (hx : 0 < x) :
     0 < transverseStretch x ∧ x * transverseStretch x * transverseStretch x = 1 := by
   refine ⟨inv_pos.mpr (Real.sqrt_pos.mpr hx), ?_⟩
   rw [mul_assoc, ← sq, transverse_sq hx, mul_inv_cancel₀ hx.ne']
 
+/-- Incompressible uniaxial strain energy. -/
 def uniaxialEnergy (G x : ℝ) := G / 2 * (x ^ 2 + 2 * x⁻¹ - 3)
 
+/-- Uniaxial specialization of the neo-Hookean energy. -/
 theorem neoHookean_uniaxial (G : ℝ) {x : ℝ} (hx : 0 < x) :
     neoHookean G x (transverseStretch x) (transverseStretch x) = uniaxialEnergy G x := by
   rw [neoHookean, transverse_sq hx, uniaxialEnergy]
   ring
 
+/-- Force per undeformed cross-sectional area. -/
 def nominalStress (G x : ℝ) := G * (x - (x ^ 2)⁻¹)
 
+/-- Force per deformed cross-sectional area. -/
 def trueStress (G x : ℝ) := x * nominalStress G x
 
+/-- Nominal stress is the stretch derivative of energy. -/
 theorem uniaxialEnergy_hasDerivAt (G : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (uniaxialEnergy G) (nominalStress G x) x := by
-  apply (((((hasDerivAt_id x).pow 2).add ((hasDerivAt_inv hx.ne').const_mul 2)).sub_const 3).const_mul
+  apply (((((hasDerivAt_id x).pow 2).add ((hasDerivAt_inv hx.ne').const_mul
+    2)).sub_const 3).const_mul
     (G / 2)).congr_deriv
   simp [nominalStress, id]
   ring
 
+/-- Explicit true stress as a function of stretch. -/
 theorem trueStress_eq (G : ℝ) {x : ℝ} (hx : 0 < x) :
     trueStress G x = G * (x ^ 2 - x⁻¹) := by
   unfold trueStress nominalStress
@@ -194,9 +223,11 @@ theorem trueStress_eq (G : ℝ) {x : ℝ} (hx : 0 < x) :
   congr 1
   field_simp
 
+/-- Tangent modulus for nominal stress. -/
 theorem nominalStress_hasDerivAt (G : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (nominalStress G) (G * (1 + 2 / x ^ 3)) x := by
-  apply (((hasDerivAt_id x).sub (((hasDerivAt_id x).pow 2).inv (pow_ne_zero _ hx.ne'))).const_mul G).congr_deriv
+  apply (((hasDerivAt_id x).sub (((hasDerivAt_id x).pow 2).inv
+    (pow_ne_zero _ hx.ne'))).const_mul G).congr_deriv
   simp only [Pi.pow_apply, id]
   apply congrArg (G * ·)
   field_simp
@@ -209,6 +240,7 @@ private lemma trueStress_hasDerivAt (G : ℝ) {x : ℝ} (hx : 0 < x) :
   field_simp
   ring
 
+/-- Nominal stress increases with stretch. -/
 theorem nominalStress_strictMonoOn {G : ℝ} (hG : 0 < G) :
     StrictMonoOn (nominalStress G) (Ioi 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioi _)
@@ -218,6 +250,7 @@ theorem nominalStress_strictMonoOn {G : ℝ} (hG : 0 < G) :
   rw [(nominalStress_hasDerivAt G hx').deriv]
   positivity
 
+/-- True stress increases with stretch. -/
 theorem trueStress_strictMonoOn {G : ℝ} (hG : 0 < G) :
     StrictMonoOn (trueStress G) (Ioi 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioi _)
@@ -233,18 +266,22 @@ private lemma signs {f : ℝ → ℝ} (hm : StrictMonoOn f (Ioi 0)) (h1 : f 1 = 
   refine ⟨?_, ?_, ?_⟩
   · simpa only [h1] using hm.lt_iff_lt (Set.mem_Ioi.mpr (zero_lt_one : (0 : ℝ) < 1)) hx
   · simpa only [h1] using hm.eq_iff_eq hx (Set.mem_Ioi.mpr (zero_lt_one : (0 : ℝ) < 1))
-  · simpa only [and_iff_right hx, h1] using hm.lt_iff_lt hx (Set.mem_Ioi.mpr (zero_lt_one : (0 : ℝ) < 1))
+  · simpa only [and_iff_right hx, h1] using hm.lt_iff_lt hx (Set.mem_Ioi.mpr (zero_lt_one :
+      (0 : ℝ) < 1))
 
+/-- Nominal stress changes sign at unit stretch. -/
 theorem nominalStress_sign {G x : ℝ} (hG : 0 < G) (hx : 0 < x) :
     (0 < nominalStress G x ↔ 1 < x) ∧ (nominalStress G x = 0 ↔ x = 1) ∧
       (nominalStress G x < 0 ↔ 0 < x ∧ x < 1) :=
   signs (nominalStress_strictMonoOn hG) (by simp [nominalStress]) hx
 
+/-- True stress changes sign at unit stretch. -/
 theorem trueStress_sign {G x : ℝ} (hG : 0 < G) (hx : 0 < x) :
     (0 < trueStress G x ↔ 1 < x) ∧ (trueStress G x = 0 ↔ x = 1) ∧
       (trueStress G x < 0 ↔ 0 < x ∧ x < 1) :=
   signs (trueStress_strictMonoOn hG) (by simp [trueStress, nominalStress]) hx
 
+/-- Uniaxial energy is strictly convex in positive stretch. -/
 theorem uniaxialEnergy_strictConvexOn {G : ℝ} (hG : 0 < G) :
     StrictConvexOn ℝ (Ioi 0) (uniaxialEnergy G) := by
   apply StrictMonoOn.strictConvexOn_of_deriv (convex_Ioi _)
@@ -255,6 +292,7 @@ theorem uniaxialEnergy_strictConvexOn {G : ℝ} (hG : 0 < G) :
   rw [(uniaxialEnergy_hasDerivAt G hx').deriv, (uniaxialEnergy_hasDerivAt G hy').deriv]
   exact nominalStress_strictMonoOn hG hx' hy' hxy
 
+/-- Small-strain modulus for uniaxial loading. -/
 theorem youngModulus (G : ℝ) : HasDerivAt (nominalStress G) (3 * G) 1 := by
   convert nominalStress_hasDerivAt G zero_lt_one using 1
   ring
@@ -266,6 +304,7 @@ theorem poissonRatio : -deriv transverseStretch 1 = 1 / 2 := by
   rw [hs.deriv]
   norm_num
 
+/-- Linear stress response in the small-strain limit. -/
 theorem hookean_limit {G : ℝ} (hG : 0 < G) :
     Tendsto (fun ε => nominalStress G (1 + ε) / (3 * G * ε)) (𝓝[≠] 0) (𝓝 1) := by
   have h := (youngModulus G).tendsto_slope_zero.div_const (3 * G)
@@ -283,10 +322,12 @@ theorem molar_scaling (ρ R T Mc : ℝ) {x : ℝ} (hx : 0 < x) :
   unfold nominalStress molarModulus
   exact ⟨by ring, by ring, by ring⟩
 
+/-- The modulus increases with temperature. -/
 theorem modulus_temperature_strictMono {ρ R Mc : ℝ} (hρ : 0 < ρ) (hR : 0 < R) (hM : 0 < Mc) :
     StrictMono (fun T => molarModulus ρ R T Mc) :=
   fun _ _ h => div_lt_div_of_pos_right (mul_lt_mul_of_pos_left h (mul_pos hρ hR)) hM
 
+/-- The modulus decreases with strand molar mass. -/
 theorem modulus_molarMass_strictAntiOn {ρ R T : ℝ} (hρ : 0 < ρ) (hR : 0 < R) (hT : 0 < T) :
     StrictAntiOn (molarModulus ρ R T) (Ioi 0) :=
   fun _ h₁ _ _ h => div_lt_div_of_pos_left (mul_pos (mul_pos hρ hR) hT) h₁ h
@@ -298,6 +339,7 @@ private lemma nominalStress_strictMono_modulus {x : ℝ} (hx : 1 < x) :
   simp only [nominalStress, one_mul] at hp
   exact fun _ _ h => mul_lt_mul_of_pos_right h hp
 
+/-- Tensile stress increases with temperature. -/
 theorem stress_temperature_strictMono {ρ R Mc x : ℝ}
     (hρ : 0 < ρ) (hR : 0 < R) (hM : 0 < Mc) (hx : 1 < x) :
     StrictMono (fun T => nominalStress (molarModulus ρ R T Mc) x) ∧
@@ -305,6 +347,7 @@ theorem stress_temperature_strictMono {ρ R Mc x : ℝ}
   have h := (nominalStress_strictMono_modulus hx).comp (modulus_temperature_strictMono hρ hR hM)
   exact ⟨h, fun _ _ ht => mul_lt_mul_of_pos_left (h ht) (zero_lt_one.trans hx)⟩
 
+/-- Tensile stress decreases with strand molar mass. -/
 theorem stress_molarMass_strictAntiOn {ρ R T x : ℝ}
     (hρ : 0 < ρ) (hR : 0 < R) (hT : 0 < T) (hx : 1 < x) :
     StrictAntiOn (fun Mc => nominalStress (molarModulus ρ R T Mc) x) (Ioi 0) ∧
@@ -318,6 +361,7 @@ temperature derivative of the strain-dependent Helmholtz free energy. -/
 def uniaxialEntropy (relaxedEntropy : ℝ → ℝ) (ν kB T x : ℝ) :=
   relaxedEntropy T - deriv (fun t => uniaxialEnergy (shearModulus ν kB t) x) T
 
+/-- Entropy loss associated with uniaxial deformation. -/
 theorem uniaxialEntropy_eq (relaxedEntropy : ℝ → ℝ) (ν kB T x : ℝ) :
     uniaxialEntropy relaxedEntropy ν kB T x =
       relaxedEntropy T - uniaxialEnergy (ν * kB) x := by
