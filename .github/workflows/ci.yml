@@ -36,7 +36,7 @@ jobs:
       - run: lake exe module-system
       - run: lake build FormalChemLint
       - run: lake lint
-      - run: lake build FormalChemTest
+      - run: lake build FormalChemTest.All
       - run: bash scripts/check_tests.sh
       - run: bash scripts/check_examples.sh
       - run: python3 -m pip install pyyaml
