@@ -1,0 +1,84 @@
+% Generated from FormalChem metadata; domain: EnvironmentalAndGeochemistry
+\chapter{EnvironmentalAndGeochemistry}
+
+\section{Pourbaix predominance and carbonate buffering}
+\label{FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix}
+\lean{FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_of_electrochem_balance}
+
+\section{Atmospheric photostationary states and open box models}
+\label{FormalChem.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels}
+\lean{FormalChem.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanResidual_unique_pos_root}
+
+\section{Photolysis rates from actinic flux and quantum yields}
+\label{FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate}
+\lean{FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate}
+\leanok
+\uses{FormalChem.SpectroscopyAndPhotochemistry.Photophysics}
+\proves{FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanProduction_eq_peak_iff}
+
+\section{Liebig's law of the minimum}
+\label{FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum}
+\lean{FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum.growth_eq_minimum}
+
+\section{Steady geothermal heat conduction}
+\label{FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction}
+\lean{FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction.temperature_eq_quadratic}
+
+\section{Transition-state theory of mineral dissolution}
+\label{FormalChem.EnvironmentalAndGeochemistry.MineralDissolution}
+\lean{FormalChem.EnvironmentalAndGeochemistry.MineralDissolution}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.netRate_eq_affinityRate}
+
+\section{Transient diffusion from a finite source}
+\label{FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion}
+\lean{FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion.mass_conservation}
+
+\section{Dry deposition velocity and pollutant removal}
+\label{FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity}
+\lean{FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity}
+\leanok
+\uses{FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate}
+\proves{FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.fluxBalance_of_diffusiveLayers}
+
+\section{Gas-particle partitioning of semivolatile organics}
+\label{FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning}
+\lean{FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.partitionCoefficient_eq_pankow}
+
+\section{Kohler theory of cloud droplet activation}
+\label{FormalChem.EnvironmentalAndGeochemistry.KohlerActivation}
+\lean{FormalChem.EnvironmentalAndGeochemistry.KohlerActivation}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.kohlerCurve}
+
+\section{Silicate weathering thermostat}
+\label{FormalChem.EnvironmentalAndGeochemistry.SilicateWeathering}
+\lean{FormalChem.EnvironmentalAndGeochemistry.SilicateWeathering}
+\leanok
+\uses{FormalChem.EnvironmentalAndGeochemistry.MineralDissolution}
+\proves{FormalChem.EnvironmentalAndGeochemistry.SilicateWeathering.global_convergence}
+
+\section{Streeter-Phelps oxygen sag in rivers}
+\label{FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps}
+\lean{FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps}
+\leanok
+\proves{FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_distinct}
+
+\section{Gaussian plume dispersion from a continuous source}
+\label{FormalChem.EnvironmentalAndGeochemistry.GaussianPlume}
+\lean{FormalChem.EnvironmentalAndGeochemistry.GaussianPlume}
+\leanok
+\uses{FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion}
+\proves{FormalChem.EnvironmentalAndGeochemistry.GaussianPlume.reflectedPlume_pde}

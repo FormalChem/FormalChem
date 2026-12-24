@@ -1,0 +1,85 @@
+% Generated from FormalChem metadata; domain: Dynamics
+\chapter{Dynamics}
+
+\section{Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs}
+\label{FormalChem.Dynamics.Gronwall}
+\lean{FormalChem.Dynamics.Gronwall}
+\leanok
+\proves{FormalChem.Dynamics.Gronwall.integral_gronwall_bound}
+
+\section{Kamke comparison theorem for cooperative systems}
+\label{FormalChem.Dynamics.KamkeComparison}
+\lean{FormalChem.Dynamics.KamkeComparison}
+\leanok
+\uses{FormalChem.Dynamics.Gronwall}
+\proves{FormalChem.Dynamics.KamkeComparison.kamke_comparison}
+
+\section{Hartman-Grobman linearization theorem}
+\label{FormalChem.Dynamics.HartmanGrobman}
+\lean{FormalChem.Dynamics.HartmanGrobman}
+\leanok
+\proves{FormalChem.Dynamics.HartmanGrobman.flow_conjugacy}
+
+\section{Brusselator steady-state stability and Hopf onset}
+\label{FormalChem.Dynamics.Brusselator}
+\lean{FormalChem.Dynamics.Brusselator}
+\leanok
+\proves{FormalChem.Dynamics.Brusselator.onset_transversality}
+
+\section{Lotka-Volterra planar system: first integral and center}
+\label{FormalChem.Dynamics.LotkaVolterra}
+\lean{FormalChem.Dynamics.LotkaVolterra}
+\leanok
+\proves{FormalChem.Dynamics.LotkaVolterra.trajectory_periodic}
+
+\section{Saddle-node bifurcation normal form}
+\label{FormalChem.Dynamics.SaddleNodeBifurcation}
+\lean{FormalChem.Dynamics.SaddleNodeBifurcation}
+\leanok
+\proves{FormalChem.Dynamics.SaddleNodeBifurcation.generic_fold_reduction}
+
+\section{Tikhonov singular perturbation and boundary layers}
+\label{FormalChem.Dynamics.TikhonovReduction}
+\lean{FormalChem.Dynamics.TikhonovReduction}
+\leanok
+\proves{FormalChem.Dynamics.TikhonovReduction.Model.uniform_convergence}
+
+\section{Hirsch generic convergence for irreducible cooperative systems}
+\label{FormalChem.Dynamics.GenericConvergence}
+\lean{FormalChem.Dynamics.GenericConvergence}
+\leanok
+\uses{FormalChem.Dynamics.KamkeComparison}
+\proves{FormalChem.Dynamics.GenericConvergence.hirsch_generic_convergence}
+
+\section{Existence of the global attractor for dissipative semiflows}
+\label{FormalChem.Dynamics.GlobalAttractor}
+\lean{FormalChem.Dynamics.GlobalAttractor}
+\leanok
+\proves{FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique}
+
+\section{Poincare-Bendixson theorem for planar flows}
+\label{FormalChem.Dynamics.PoincareBendixson}
+\lean{FormalChem.Dynamics.PoincareBendixson}
+\leanok
+\proves{FormalChem.Dynamics.PoincareBendixson.poincare_bendixson}
+
+\section{Stable and unstable manifold theorem}
+\label{FormalChem.Dynamics.StableManifold}
+\lean{FormalChem.Dynamics.StableManifold}
+\leanok
+\uses{FormalChem.Dynamics.HartmanGrobman}
+\proves{FormalChem.Dynamics.StableManifold.invariantGraph}
+
+\section{Center manifold reduction and its approximation}
+\label{FormalChem.Dynamics.CenterManifold}
+\lean{FormalChem.Dynamics.CenterManifold}
+\leanok
+\uses{FormalChem.Dynamics.StableManifold}
+\proves{FormalChem.Dynamics.CenterManifold.reduction}
+
+\section{Hopf bifurcation theorem for a simple imaginary pair}
+\label{FormalChem.Dynamics.HopfBifurcation}
+\lean{FormalChem.Dynamics.HopfBifurcation}
+\leanok
+\uses{FormalChem.Dynamics.CenterManifold}
+\proves{FormalChem.Dynamics.HopfBifurcation.planar_hopf}

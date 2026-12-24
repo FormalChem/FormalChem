@@ -1,0 +1,78 @@
+% Generated from FormalChem metadata; domain: ChemicalEngineering
+\chapter{ChemicalEngineering}
+
+\section{Distillation, absorption and material efficiency}
+\label{FormalChem.ChemicalEngineering.Separations}
+\lean{FormalChem.ChemicalEngineering.Separations}
+\leanok
+\proves{FormalChem.ChemicalEngineering.Separations.fenskeNmin_spec}
+
+\section{Ergun equation for flow through packed beds}
+\label{FormalChem.ChemicalEngineering.ErgunPackedBed}
+\lean{FormalChem.ChemicalEngineering.ErgunPackedBed}
+\leanok
+\proves{FormalChem.ChemicalEngineering.ErgunPackedBed.viscous_of_radialStokes}
+
+\section{Pinch analysis targets for heat exchanger networks}
+\label{FormalChem.ChemicalEngineering.PinchAnalysis}
+\lean{FormalChem.ChemicalEngineering.PinchAnalysis}
+\leanok
+\proves{FormalChem.ChemicalEngineering.PinchAnalysis.feasible_cascade_iff}
+
+\section{Kirchhoff law and Hess law for reaction enthalpies}
+\label{FormalChem.ChemicalEngineering.ReactionEnthalpy}
+\lean{FormalChem.ChemicalEngineering.ReactionEnthalpy}
+\leanok
+\proves{FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_hasDerivAt}
+
+\section{Residence time distributions of ideal reactors}
+\label{FormalChem.ChemicalEngineering.ResidenceTimeDistribution}
+\lean{FormalChem.ChemicalEngineering.ResidenceTimeDistribution}
+\leanok
+\proves{FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_erlang}
+
+\section{Constant-rate and falling-rate drying periods}
+\label{FormalChem.ChemicalEngineering.DryingKinetics}
+\lean{FormalChem.ChemicalEngineering.DryingKinetics}
+\leanok
+\proves{FormalChem.ChemicalEngineering.DryingKinetics.slabMeanMoisture_satisfies_balance}
+
+\section{Two-film theory and overall mass-transfer coefficients}
+\label{FormalChem.ChemicalEngineering.FilmTheory}
+\lean{FormalChem.ChemicalEngineering.FilmTheory}
+\leanok
+\proves{FormalChem.ChemicalEngineering.FilmTheory.overall_flux}
+
+\section{Adiabatic energy balance and steady-state multiplicity}
+\label{FormalChem.ChemicalEngineering.AdiabaticReactor}
+\lean{FormalChem.ChemicalEngineering.AdiabaticReactor}
+\leanok
+\uses{FormalChem.ChemicalEngineering.ReactionEnthalpy}
+\proves{FormalChem.ChemicalEngineering.AdiabaticReactor.coupled_balances_iff}
+
+\section{Axial dispersion model and its residence time variance}
+\label{FormalChem.ChemicalEngineering.AxialDispersion}
+\lean{FormalChem.ChemicalEngineering.AxialDispersion}
+\leanok
+\uses{FormalChem.ChemicalEngineering.ResidenceTimeDistribution}
+\proves{FormalChem.ChemicalEngineering.AxialDispersion.wehner_wilhelm}
+
+\section{Solution-diffusion model of membrane gas separation}
+\label{FormalChem.ChemicalEngineering.MembraneSeparation}
+\lean{FormalChem.ChemicalEngineering.MembraneSeparation}
+\leanok
+\proves{FormalChem.ChemicalEngineering.MembraneSeparation.idealSelectivity_factorization}
+
+\section{McCabe-Thiele stage construction}
+\label{FormalChem.ChemicalEngineering.McCabeThiele}
+\lean{FormalChem.ChemicalEngineering.McCabeThiele}
+\leanok
+\uses{FormalChem.ChemicalEngineering.Separations}
+\proves{FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_spec}
+
+\section{Underwood equations for minimum reflux}
+\label{FormalChem.ChemicalEngineering.UnderwoodReflux}
+\lean{FormalChem.ChemicalEngineering.UnderwoodReflux}
+\leanok
+\uses{FormalChem.ChemicalEngineering.McCabeThiele}
+\proves{FormalChem.ChemicalEngineering.UnderwoodReflux.reflux_equation}

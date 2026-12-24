@@ -1,0 +1,71 @@
+% Generated from FormalChem metadata; domain: Electrochemistry
+\chapter{Electrochemistry}
+
+\section{Mixed-potential theory of corrosion}
+\label{FormalChem.Electrochemistry.CorrosionMixedPotential}
+\lean{FormalChem.Electrochemistry.CorrosionMixedPotential}
+\leanok
+\proves{FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero}
+
+\section{Decomposition of cell overpotential}
+\label{FormalChem.Electrochemistry.OverpotentialDecomposition}
+\lean{FormalChem.Electrochemistry.OverpotentialDecomposition}
+\leanok
+\proves{FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport}
+
+\section{Randles-Sevcik peak current for reversible voltammetry}
+\label{FormalChem.Electrochemistry.RandlesSevcik}
+\lean{FormalChem.Electrochemistry.RandlesSevcik}
+\leanok
+\proves{FormalChem.Electrochemistry.RandlesSevcik.randles_sevcik_peak_current}
+
+\section{Voltage, faradaic and energy efficiency of electrochemical cells}
+\label{FormalChem.Electrochemistry.CellEfficiency}
+\lean{FormalChem.Electrochemistry.CellEfficiency}
+\leanok
+\uses{FormalChem.Electrochemistry.OverpotentialDecomposition}
+\proves{FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics}
+
+\section{Faraday's laws of electrolysis}
+\label{FormalChem.Electrochemistry.FaradayLaws}
+\lean{FormalChem.Electrochemistry.FaradayLaws}
+\leanok
+\proves{FormalChem.Electrochemistry.FaradayLaws.multiPathway_charge_conservation}
+
+\section{Donnan membrane equilibrium}
+\label{FormalChem.Electrochemistry.DonnanEquilibrium}
+\lean{FormalChem.Electrochemistry.DonnanEquilibrium}
+\leanok
+\proves{FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition}
+
+\section{Kohlrausch law and the Debye-Huckel-Onsager limiting law}
+\label{FormalChem.Electrochemistry.KohlrauschConductivity}
+\lean{FormalChem.Electrochemistry.KohlrauschConductivity}
+\leanok
+\proves{FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_molarSum}
+
+\section{Warburg impedance of semi-infinite diffusion}
+\label{FormalChem.Electrochemistry.WarburgImpedance}
+\lean{FormalChem.Electrochemistry.WarburgImpedance}
+\leanok
+\uses{FormalChem.Electrochemistry.RandlesSevcik}
+\proves{FormalChem.Electrochemistry.WarburgImpedance.warburg_impedance}
+
+\section{de Levie transmission-line impedance of porous electrodes}
+\label{FormalChem.Electrochemistry.PorousElectrodeImpedance}
+\lean{FormalChem.Electrochemistry.PorousElectrodeImpedance}
+\leanok
+\proves{FormalChem.Electrochemistry.PorousElectrodeImpedance.impedance_closed_form}
+
+\section{Cottrell current for a potential step}
+\label{FormalChem.Electrochemistry.CottrellResponse}
+\lean{FormalChem.Electrochemistry.CottrellResponse}
+\leanok
+\proves{FormalChem.Electrochemistry.CottrellResponse.cottrell_current}
+
+\section{Sand equation for chronopotentiometry}
+\label{FormalChem.Electrochemistry.SandEquation}
+\lean{FormalChem.Electrochemistry.SandEquation}
+\leanok
+\uses{FormalChem.Electrochemistry.CottrellResponse}
+\proves{FormalChem.Electrochemistry.SandEquation.sand_product_independent}

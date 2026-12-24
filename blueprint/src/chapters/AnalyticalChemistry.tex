@@ -1,0 +1,95 @@
+% Generated from FormalChem metadata; domain: AnalyticalChemistry
+\chapter{AnalyticalChemistry}
+
+\section{Multi-component Beer–Lambert identifiability, perturbation bounds and Gauss–Markov optimality}
+\label{FormalChem.AnalyticalChemistry.BeerLambert}
+\lean{FormalChem.AnalyticalChemistry.BeerLambert}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_absorbance}
+
+\section{Photometric error propagation and the optimum transmittance}
+\label{FormalChem.AnalyticalChemistry.PhotometricErrorPropagation}
+\lean{FormalChem.AnalyticalChemistry.PhotometricErrorPropagation}
+\leanok
+\uses{FormalChem.AnalyticalChemistry.BeerLambert}
+\proves{FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.radiativeAttenuation_error_bound}
+
+\section{Standard addition and internal standardization}
+\label{FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard}
+\lean{FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ols_intercept_recovers_amount}
+
+\section{Coulometric analysis and Faraday's law}
+\label{FormalChem.AnalyticalChemistry.CoulometricAnalysis}
+\lean{FormalChem.AnalyticalChemistry.CoulometricAnalysis}
+\leanok
+\uses{FormalChem.Electrochemistry.FaradayLaws}
+\proves{FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_amount_of_depletion_ode}
+
+\section{Ion-selective electrode response and Nikolsky-Eisenman selectivity}
+\label{FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity}
+\lean{FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_phaseBoundaryPotential}
+
+\section{Isotope dilution mass spectrometry and optimum blend isotope ratio}
+\label{FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry}
+\lean{FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry}
+\leanok
+\uses{FormalChem.AnalyticalChemistry.UncertaintyPropagation}
+\proves{FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry.isotope_dilution_equation}
+
+\section{Signal averaging, filtering and the matched filter}
+\label{FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering}
+\lean{FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.filtered_variance}
+
+\section{Isotope patterns in mass spectrometry}
+\label{FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry}
+\lean{FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_peak_formula}
+
+\section{Polyprotic acid speciation, charge balance and titration curves}
+\label{FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration}
+\lean{FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.intermediate_fraction_unimodal}
+
+\section{Principal-component calibration and low-rank approximation}
+\label{FormalChem.AnalyticalChemistry.PrincipalComponentCalibration}
+\lean{FormalChem.AnalyticalChemistry.PrincipalComponentCalibration}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.spectral_best_approximation}
+
+\section{Propagation of uncertainty in derived analytical quantities}
+\label{FormalChem.AnalyticalChemistry.UncertaintyPropagation}
+\lean{FormalChem.AnalyticalChemistry.UncertaintyPropagation}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_eq_sum_squares}
+
+\section{Conductometric titration and breakpoint identification}
+\label{FormalChem.AnalyticalChemistry.ConductometricTitration}
+\lean{FormalChem.AnalyticalChemistry.ConductometricTitration}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.ConductometricTitration.intersection_iff}
+
+\section{Redox indicator transition ranges and end-point detection}
+\label{FormalChem.AnalyticalChemistry.RedoxIndicatorTransition}
+\lean{FormalChem.AnalyticalChemistry.RedoxIndicatorTransition}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_of_electrochem_balance}
+
+\section{Extended Debye-Huckel finite-ion-size activity corrections}
+\label{FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel}
+\lean{FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel.singleIon_charging_law}
+
+\section{Dispersion-mixture derivation of the van Deemter plate-height law}
+\label{FormalChem.AnalyticalChemistry.VanDeemterDerivation}
+\lean{FormalChem.AnalyticalChemistry.VanDeemterDerivation}
+\leanok
+\proves{FormalChem.AnalyticalChemistry.VanDeemterDerivation.plateHeight_eq_vanDeemter}

@@ -1,0 +1,84 @@
+% Generated from FormalChem metadata; domain: MaterialsAndSolidState
+\chapter{MaterialsAndSolidState}
+
+\section{One-dimensional tight-binding dispersion, band curvature and SSH Peierls gap}
+\label{FormalChem.MaterialsAndSolidState.BandTheory}
+\lean{FormalChem.MaterialsAndSolidState.BandTheory}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.BandTheory.sshGap_bloch_eigenvalues}
+
+\section{Reciprocal lattice biorthogonality, Laue condition and Bragg diffraction}
+\label{FormalChem.MaterialsAndSolidState.Crystallography}
+\lean{FormalChem.MaterialsAndSolidState.Crystallography}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.Crystallography.reciprocal_biorthogonal}
+
+\section{Curie-Weiss law and mean-field ferromagnetism}
+\label{FormalChem.MaterialsAndSolidState.CurieWeiss}
+\lean{FormalChem.MaterialsAndSolidState.CurieWeiss}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.CurieWeiss.curie_weiss_law}
+
+\section{Griffith criterion for brittle fracture}
+\label{FormalChem.MaterialsAndSolidState.GriffithFracture}
+\lean{FormalChem.MaterialsAndSolidState.GriffithFracture}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.GriffithFracture.favourable_iff_above_criticalStress}
+
+\section{Voigt and Reuss bounds for elastic composites}
+\label{FormalChem.MaterialsAndSolidState.VoigtReussBounds}
+\lean{FormalChem.MaterialsAndSolidState.VoigtReussBounds}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.VoigtReussBounds.reuss_le_effective}
+
+\section{Bloch theorem for periodic potentials}
+\label{FormalChem.MaterialsAndSolidState.BlochTheorem}
+\lean{FormalChem.MaterialsAndSolidState.BlochTheorem}
+\leanok
+\uses{FormalChem.MaterialsAndSolidState.BandTheory}
+\proves{FormalChem.MaterialsAndSolidState.BlochTheorem.spectrum_eq_union}
+
+\section{Packing fractions of the cubic crystal structures}
+\label{FormalChem.MaterialsAndSolidState.CrystalPacking}
+\lean{FormalChem.MaterialsAndSolidState.CrystalPacking}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_greatest}
+
+\section{Binary alloy eutectic and proeutectic microconstituent fractions}
+\label{FormalChem.MaterialsAndSolidState.LeverRule}
+\lean{FormalChem.MaterialsAndSolidState.LeverRule}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_unique}
+
+\section{Fick's laws and diffusivity in solids}
+\label{FormalChem.MaterialsAndSolidState.SolidStateDiffusion}
+\lean{FormalChem.MaterialsAndSolidState.SolidStateDiffusion}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law}
+
+\section{Point defect equilibria in crystals}
+\label{FormalChem.MaterialsAndSolidState.PointDefects}
+\lean{FormalChem.MaterialsAndSolidState.PointDefects}
+\leanok
+\proves{FormalChem.MaterialsAndSolidState.PointDefects.schottky_equilibrium}
+
+\section{Scheil solidification and solute segregation}
+\label{FormalChem.MaterialsAndSolidState.ScheilSolidification}
+\lean{FormalChem.MaterialsAndSolidState.ScheilSolidification}
+\leanok
+\uses{FormalChem.MaterialsAndSolidState.LeverRule}
+\proves{FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_unique}
+
+\section{Drude model and metallic conduction}
+\label{FormalChem.MaterialsAndSolidState.DrudeConductivity}
+\lean{FormalChem.MaterialsAndSolidState.DrudeConductivity}
+\leanok
+\uses{FormalChem.MaterialsAndSolidState.SolidStateDiffusion}
+\proves{FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_formula}
+
+\section{Carrier statistics and the mass-action law in semiconductors}
+\label{FormalChem.MaterialsAndSolidState.SemiconductorCarriers}
+\lean{FormalChem.MaterialsAndSolidState.SemiconductorCarriers}
+\leanok
+\uses{FormalChem.MaterialsAndSolidState.DrudeConductivity,FormalChem.StatisticalMechanics.FermiGas}
+\proves{FormalChem.MaterialsAndSolidState.SemiconductorCarriers.mass_action}

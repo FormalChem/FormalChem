@@ -1,0 +1,100 @@
+% Generated from FormalChem metadata; domain: QuantumChemistry
+\chapter{QuantumChemistry}
+
+\section{Discrete Hohenberg-Kohn theorems and cyclic/open-chain Huckel eigenmodes}
+\label{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel}
+\lean{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel}
+\leanok
+\proves{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second}
+
+\section{Lowdin symmetric orthogonalization of nonorthogonal orbitals}
+\label{FormalChem.QuantumChemistry.LowdinOrthogonalization}
+\lean{FormalChem.QuantumChemistry.LowdinOrthogonalization}
+\leanok
+\uses{FormalChem.Foundations.CauchyBinet}
+\proves{FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal}
+
+\section{Slater-Condon rules for matrix elements between determinants}
+\label{FormalChem.QuantumChemistry.SlaterCondonRules}
+\lean{FormalChem.QuantumChemistry.SlaterCondonRules}
+\leanok
+\proves{FormalChem.QuantumChemistry.SlaterCondonRules.more_than_two_vanish}
+
+\section{Moller-Plesset second-order correlation energy}
+\label{FormalChem.QuantumChemistry.MollerPlesset}
+\lean{FormalChem.QuantumChemistry.MollerPlesset}
+\leanok
+\proves{FormalChem.QuantumChemistry.MollerPlesset.second_order_mp2}
+
+\section{Virial theorem for scaling paths and single-center Coulombic wavefunctions}
+\label{FormalChem.QuantumChemistry.VirialTheorem}
+\lean{FormalChem.QuantumChemistry.VirialTheorem}
+\leanok
+\proves{FormalChem.QuantumChemistry.VirialTheorem.coulomb_identities}
+
+\section{Fermi golden rule from time-dependent perturbation theory}
+\label{FormalChem.QuantumChemistry.FermiGoldenRule}
+\lean{FormalChem.QuantumChemistry.FermiGoldenRule}
+\leanok
+\proves{FormalChem.QuantumChemistry.FermiGoldenRule.golden_rule}
+
+\section{Koopmans theorem for ionization potentials}
+\label{FormalChem.QuantumChemistry.Koopmans}
+\lean{FormalChem.QuantumChemistry.Koopmans}
+\leanok
+\proves{FormalChem.QuantumChemistry.Koopmans.ionization_potential}
+
+\section{Pulay forces and analytic gradients in finite basis sets}
+\label{FormalChem.QuantumChemistry.PulayForces}
+\lean{FormalChem.QuantumChemistry.PulayForces}
+\leanok
+\proves{FormalChem.QuantumChemistry.PulayForces.gradient_decomposition}
+
+\section{Roothaan-Hall self-consistent field equations}
+\label{FormalChem.QuantumChemistry.RoothaanHall}
+\lean{FormalChem.QuantumChemistry.RoothaanHall}
+\leanok
+\uses{FormalChem.QuantumChemistry.LowdinOrthogonalization}
+\proves{FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical}
+
+\section{Second quantization, anticommutation and Wick theorem}
+\label{FormalChem.QuantumChemistry.SecondQuantization}
+\lean{FormalChem.QuantumChemistry.SecondQuantization}
+\leanok
+\uses{FormalChem.QuantumChemistry.SlaterCondonRules}
+\proves{FormalChem.QuantumChemistry.SecondQuantization.car_mixed}
+
+\section{Coordinate scaling and the virial relation for density functionals}
+\label{FormalChem.QuantumChemistry.CoordinateScaling}
+\lean{FormalChem.QuantumChemistry.CoordinateScaling}
+\leanok
+\uses{FormalChem.QuantumChemistry.VirialTheorem}
+\proves{FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_monotone}
+
+\section{Jahn-Teller theorem for orbitally degenerate states}
+\label{FormalChem.QuantumChemistry.JahnTeller}
+\lean{FormalChem.QuantumChemistry.JahnTeller}
+\leanok
+\uses{FormalChem.OrganicAndInorganic.JahnTellerTheorem,FormalChem.Structure.CharacterTables}
+\proves{FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability}
+
+\section{Coupled-cluster exponential ansatz and correlation energy}
+\label{FormalChem.QuantumChemistry.CoupledCluster}
+\lean{FormalChem.QuantumChemistry.CoupledCluster}
+\leanok
+\uses{FormalChem.QuantumChemistry.MollerPlesset,FormalChem.QuantumChemistry.SecondQuantization}
+\proves{FormalChem.QuantumChemistry.CoupledCluster.exact_bch}
+
+\section{Thomas-Fermi kinetic functional and its virial}
+\label{FormalChem.QuantumChemistry.ThomasFermi}
+\lean{FormalChem.QuantumChemistry.ThomasFermi}
+\leanok
+\uses{FormalChem.QuantumChemistry.CoordinateScaling}
+\proves{FormalChem.QuantumChemistry.ThomasFermi.stationary_virial}
+
+\section{Uniform electron gas and Dirac exchange energy}
+\label{FormalChem.QuantumChemistry.UniformElectronGas}
+\lean{FormalChem.QuantumChemistry.UniformElectronGas}
+\leanok
+\uses{FormalChem.QuantumChemistry.ThomasFermi}
+\proves{FormalChem.QuantumChemistry.UniformElectronGas.fock_dirac}

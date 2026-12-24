@@ -36,6 +36,8 @@ jobs:
       - run: python3 -m pip install pyyaml
       - name: Generated documentation blocks match the registry
         run: python3 -B scripts/docs_build.py --check
+      - name: Blueprint source and metadata match the registry
+        run: python3 -B scripts/build_blueprint.py --check
       - run: python3 -B scripts/check_repo.py
       - name: Validate performance budgets
         if: github.event_name == 'push'

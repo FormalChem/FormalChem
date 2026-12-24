@@ -1,0 +1,91 @@
+% Generated from FormalChem metadata; domain: SpectroscopyAndPhotochemistry
+\chapter{SpectroscopyAndPhotochemistry}
+
+\section{Fluorescence quenching and homogeneous spectral lines}
+\label{FormalChem.SpectroscopyAndPhotochemistry.Photophysics}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.Photophysics}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.Photophysics.sternVolmer_intensity}
+
+\section{Doppler broadening, Gaussian line shape and the Voigt profile}
+\label{FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_eq}
+
+\section{Nuclear shielding, chemical shift and field-independent ppm scale}
+\label{FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_fieldIndependent}
+
+\section{Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule}
+\label{FormalChem.SpectroscopyAndPhotochemistry.RamanScattering}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.RamanScattering}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio}
+
+\section{Circular dichroism, rotational strength and the Kuhn dissymmetry factor}
+\label{FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_inversion}
+
+\section{Laser gain, population inversion and the threshold condition}
+\label{FormalChem.SpectroscopyAndPhotochemistry.LaserGain}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.LaserGain}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_eq_one_iff}
+
+\section{Kubo lineshape theory, correlation functions and motional narrowing}
+\label{FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory}
+\leanok
+\uses{FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening}
+\proves{FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.motional_narrowing}
+
+\section{Moessbauer effect, recoilless fraction and isomer shift}
+\label{FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_zeroTemp_limit}
+
+\section{Spin echo, refocusing of static dephasing and transverse relaxation}
+\label{FormalChem.SpectroscopyAndPhotochemistry.SpinEcho}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.SpinEcho}
+\leanok
+\uses{FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift}
+\proves{FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_offset_independent}
+
+\section{Fermi golden rule and the regime of exponential decay}
+\label{FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_limit}
+
+\section{Raman depolarization ratios and vibrational symmetry classification}
+\label{FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization}
+\leanok
+\uses{FormalChem.SpectroscopyAndPhotochemistry.RamanScattering}
+\proves{FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_ratio_formula}
+
+\section{Zeeman effect, Lande g-factor and magnetic sublevel splitting}
+\label{FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect}
+\leanok
+\proves{FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.moment_projection}
+
+\section{Hyperfine structure from nuclear spin coupling}
+\label{FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure}
+\leanok
+\uses{FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect}
+\proves{FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_hamiltonian_eigenvalue}
+
+\section{Two-photon absorption and its quadratic intensity dependence}
+\label{FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption}
+\lean{FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption}
+\leanok
+\uses{FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule}
+\proves{FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.quadratic_scaling}
