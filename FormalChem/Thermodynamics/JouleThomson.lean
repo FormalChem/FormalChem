@@ -1,3 +1,7 @@
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateInterface
+import Chemlib.Thermodynamics.EquationOfStateQuantity
+import FormalChem.Thermodynamics.VirialExpansion
 import Chemlib.Thermodynamics.MaxwellRelations
 import Chemlib.Thermodynamics.VanDerWaals
 
@@ -404,6 +408,44 @@ theorem inversionTemperature_lt_dilute_limit {a b R V : ℝ}
     (mul_pos M.gasConstant_pos M.excludedVolume_pos)
   apply mul_lt_of_lt_one_right hk
   nlinarith [mul_pos hx (show 0 < 2 - b / V by linarith)]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Thermodynamics.VanDerWaals (VanDerWaalsFluid)
+
+/-- The finite-volume inversion temperature is below twice the Boyle temperature. -/
+theorem inversion_boyle_bound (m : VanDerWaalsFluid) (v : Quantity MolarVolume)
+    (hv : EquationOfState.minVolume m < v.value) :
+    inversionTemperature m.a m.b m.R v.value <
+      2 * VirialExpansion.vdwBoyle m.a m.b (EquationOfState.gasConstant m) := by
+  rw [VirialExpansion.vdwBoyle, ← mul_div_assoc]
+  exact inversionTemperature_lt_dilute_limit
+    (VanDerWaalsFluid.assumptions m.toGasConstant m.a_pos m.b_pos) hv
+
+/-- The throttling virial is positive exactly above the Boyle temperature. -/
+theorem secondVirial_pos_iff (m : VanDerWaalsFluid) (t : PositiveTemperature) :
+    0 < secondVirial m.a m.b m.R t.T ↔ VirialExpansion.vdwBoyle m.a m.b m.R < t.T :=
+  (VirialExpansion.vdwSecond_sign
+    (VanDerWaalsFluid.assumptions m.toGasConstant m.a_pos m.b_pos) t.T_pos).2
+
+/-- Along a regular isobar, inversion occurs when the isochoric thermal
+pressure increment equals the isothermal bulk modulus. -/
+theorem inversion_iff_bulkModulus {M : Type*} [EquationOfState M] (model : M)
+    (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z ≠ 0)
+    (hP : DifferentiableAt ℝ (fun x : State => EquationOfState.pressure model x.1 x.2)
+      (z.1, volume G z))
+    (ht : isochoricSlope model z.1 (volume G z) ≠ 0)
+    (heos : (fun t => EquationOfState.pressure model t (volume G (t, z.2))) =ᶠ[𝓝 z.1]
+      fun _ => z.2) :
+    coefficient G z = 0 ↔
+      z.1 * isochoricSlope model z.1 (volume G z) =
+        isothermalBulkModulus model z.1 (volume G z) := by
+  have h := inversion_iff_pressure_partials hG hc hP (by
+    rw [firstPartial_eq_deriv _ _ hP]
+    exact ht) heos
+  rw [firstPartial_eq_deriv _ _ hP, secondPartial_eq_deriv _ _ hP, add_eq_zero_iff_eq_neg] at h
+  rw [isothermalBulkModulus, neg_mul]
+  exact h
 
 end
 

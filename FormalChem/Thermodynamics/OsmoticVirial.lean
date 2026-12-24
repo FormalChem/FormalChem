@@ -1,3 +1,7 @@
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateInterface
+import Chemlib.Thermodynamics.EquationOfStateQuantity
+import FormalChem.Thermodynamics.VirialExpansion
 import FormalChem.Thermodynamics.ColligativeProperties
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -358,6 +362,30 @@ theorem squareWell_theta {σ L ε k : ℝ} (hσ : 0 < σ) (hL : 1 < L) (hε : 0 
   have hm := well_mono hσ hL hε hk
   rw [← hz]
   exact ⟨hm.eq_iff_eq hT ht, hm.lt_iff_lt hT ht, hm.lt_iff_lt ht hT⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- With R = N k the molar factor equals reduced pressure at number density N/V. -/
+theorem reduced_eq_compressibility {M : Type*} [EquationOfState M] (model : M)
+    (temp : PositiveTemperature) (k : BoltzmannConstant) (v : Quantity MolarVolume)
+    (hv : EquationOfState.minVolume model < v.value) {N : ℝ} (hN : 0 < N)
+    (hR : EquationOfState.gasConstant model = N * k.kB)
+    (hp : EquationOfState.pressure model temp.T v.value =
+      pressure s k.kB temp.T (N / v.value)) :
+    reduced s k.kB temp.T (N / v.value) = compressibilityFactor model temp.T v.value := by
+  have hV := (EquationOfState.minVolume_nonneg model).trans_lt hv
+  rw [reduced, ite_eq_right (div_pos hN hV).ne', compressibilityFactor, hp, hR]
+  field_simp [k.kB_pos, temp.T_pos]
+
+/-- The hard-sphere osmotic slope agrees with the radial gas-phase Mayer integral. -/
+theorem hardSphere_molar_slope {σ N : ℝ} (hσ : 0 ≤ σ) (hN : 0 < N)
+    (gas : ClusterExpansion (hardSphereMayer σ)) (k : BoltzmannConstant)
+    (temp : PositiveTemperature) :
+    derivWithin (fun c => reduced gas k.kB temp.T (N * c)) (Ioi 0) 0 =
+      N * VirialExpansion.radialSecond (VirialExpansion.hardSphereMayer σ) := by
+  rw [(molar_reduced_expansion gas hN k.kB_pos temp.T_pos).2,
+    (hardSphere_coefficient hσ).2.1, (VirialExpansion.hardSphere_second hσ).1]
 
 end
 end FormalChem.Thermodynamics.OsmoticVirial

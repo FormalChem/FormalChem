@@ -1,3 +1,7 @@
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
+import Chemlib.SurfaceAndCatalysis.IsothermClass
+import FormalChem.SurfaceAndCatalysis.DissociativeAdsorption
 import Chemlib.Thermodynamics.LegendreStability
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -180,6 +184,30 @@ theorem isostericHeat_independent_of_coverage {H S R theta phi T : ℝ}
     isostericHeat H S R theta T = isostericHeat H S R phi T := by
   rw [isostericHeat_eq_neg_enthalpy hR htheta.1 htheta.2 hT,
     isostericHeat_eq_neg_enthalpy hR hphi.1 hphi.2 hT]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- Convert the standard-state equilibrium constant to inverse pressure. -/
+def dissociativeSite (H : Quantity MolarEnergy) (S : Quantity MolarEntropy)
+    (state : ThermalState) (ref : PositivePressure) : DissociativeLangmuir :=
+  ⟨equilibriumConstant H.value S.value state.R state.T / ref.P,
+    div_pos (Real.exp_pos _) ref.P_pos⟩
+
+/-- The van 't Hoff factor times relative pressure is the squared occupancy odds. -/
+theorem dissociative_odds (H : Quantity MolarEnergy) (S : Quantity MolarEntropy)
+    (state : ThermalState) (ref p : PositivePressure) :
+    let site := dissociativeSite H S state ref
+    let ratio : Quantity Dimensionless :=
+      Quantity.cast (by dim_eq) ((⟨p.P⟩ : Quantity Pressure) / (⟨ref.P⟩ : Quantity Pressure))
+    (AdsorptionIsotherm.coverage site p.P / vacancy site p.P) ^ 2 =
+      Real.exp (-H.value / (state.R * state.T) + S.value / state.R) * ratio.value := by
+  dsimp only
+  rw [← DissociativeAdsorption.loading_eq_odds_sq _ ⟨p.P⟩ p.P_pos]
+  change equilibriumConstant H.value S.value state.R state.T / ref.P * p.P =
+    _ * (p.P / ref.P)
+  rw [equilibriumConstant_eq_exp state.R_pos state.T_pos]
+  ring
 
 end
 end FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff

@@ -1,3 +1,5 @@
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.QuantityBridge
 import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -248,6 +250,32 @@ theorem voigt_tendsto_lorentzian {g : ℝ} (hg : 0 < g) (x : ℝ) :
     apply div_le_div_of_nonneg_right _ pi_pos.le
     exact inv_le_one_of_one_le₀ (by nlinarith [sq_nonneg (y / g)])
   exact narrow_kernel_limit standardNormal _ integral_standardNormal hc _ hb x
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.QuantityBridge
+
+/-- Thermal velocity as a fraction of light speed gives the relative Doppler width. -/
+def sigmaQ (ν₀ : Quantity Frequency) (c : Quantity Velocity) (k : BoltzmannConstant)
+    (t : PositiveTemperature) (m : Quantity (base .mass)) : Quantity Frequency :=
+  let v : Quantity Velocity := ⟨thermalSpeed k.kB t.T m.value⟩
+  Quantity.cast (by dim_eq) (ν₀ * sameDimRatio v c)
+
+/-- The SI value agrees with the standard deviation of the velocity pushforward. -/
+@[chemlib_simp] theorem sigmaQ_value (ν₀ : Quantity Frequency) (c : Quantity Velocity)
+    (k : BoltzmannConstant) (t : PositiveTemperature) (m : Quantity (base .mass)) :
+    (sigmaQ ν₀ c k t m).value = dopplerSigma ν₀.value c.value k.kB t.T m.value := by
+  change ν₀.value * (thermalSpeed k.kB t.T m.value / c.value) =
+    ν₀.value / c.value * thermalSpeed k.kB t.T m.value
+  ring
+
+/-- The Doppler profile at a given detuning has the normalized Gaussian form
+of the slow-modulation limit in line-shape theory. -/
+theorem dopplerLine_gaussianShape (ν₀ ω : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) :
+    dopplerLine ν₀ Δ (ν₀ + ω) = (1 / (√(2 * π) * Δ)) * exp (-ω ^ 2 / (2 * Δ ^ 2)) := by
+  unfold dopplerLine gaussian rescale standardNormal
+  rw [add_sub_cancel_left, show -((ω / Δ) ^ 2) / 2 = -ω ^ 2 / (2 * Δ ^ 2) by
+    field_simp]
+  ring
 
 end
 

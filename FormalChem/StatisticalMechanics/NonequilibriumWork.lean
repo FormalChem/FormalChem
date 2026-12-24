@@ -1,3 +1,7 @@
+import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalInterface
+import Chemlib.StatisticalMechanics.CanonicalSystem
+import Chemlib.Foundations.QuantityBridge
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Probability.Distributions.Gaussian.Real
 import FormalChem.StatisticalMechanics.KuboLinearResponse
@@ -695,5 +699,27 @@ theorem FiniteProtocol.modelAssumptions_nonempty : Nonempty (FiniteProtocol.Mode
 
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (ℝ × ℝ)) :=
   TranslatingTrap.modelAssumptions_nonempty.map TranslatingTrap.model
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- A molar free-energy difference inferred from exponential work for a protocol
+whose endpoint partition sums match the supplied canonical ensembles. -/
+theorem jarzynski_molar_energy {A B : Type*} [CanonicalEnsemble A] [CanonicalEnsemble B]
+    (initial : A) (final : B) (state : ThermalState)
+    (hi : CanonicalEnsemble.invTemp initial = 1 / (state.R * state.T))
+    (hf : CanonicalEnsemble.invTemp final = 1 / (state.R * state.T))
+    (hβ : M.beta = 1 / (state.R * state.T))
+    (zi : M.initial.Z = CanonicalEnsemble.partitionZ initial)
+    (zf : M.final.Z = CanonicalEnsemble.partitionZ final) :
+    (⟨-(state.R * state.T) *
+      log (∫ x, exp (-(1 / (state.R * state.T)) * work M x) ∂M.initial.law)⟩ :
+        Quantity MolarEnergy) =
+      ⟨CanonicalEnsemble.freeEnergy final - CanonicalEnsemble.freeEnergy initial⟩ := by
+  apply Quantity.ext
+  dsimp only
+  rw [← hβ, jarzynski_partition, zf, zi, log_partitionZ_div_eq_of_thermalState final initial
+    state hf hi]
+  rw [neg_div, neg_mul_neg, mul_div_cancel₀ _ (mul_pos state.R_pos state.T_pos).ne']
 
 end FormalChem.StatisticalMechanics.NonequilibriumWork

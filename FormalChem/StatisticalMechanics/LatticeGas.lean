@@ -1,3 +1,6 @@
+import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalInterface
+import Chemlib.StatisticalMechanics.CanonicalSystem
 import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
@@ -628,6 +631,26 @@ theorem unit_pressure_jump :
   have h := discontinuous_equilibrium M (by norm_num [criticalTemp, curieTemperature]) (-4)
   norm_num [coexistencePressure] at h
   exact h
+
+open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- The canonical weights of the effective Hamiltonian include the reservoir term.
+Energies and chemical potentials here are molar. -/
+def ensemble (state : ThermalState) (eps mu : ℝ) : BoltzmannCanonical (V → Bool) :=
+  ⟨inferInstance, 1 / (state.R * state.T), gasEnergy G eps mu⟩
+
+/-- Independent sites factorize the canonical sum of the effective Hamiltonian. -/
+@[chemlib_simp] theorem ensemble_independent_partition (state : ThermalState) (mu : ℝ) :
+    CanonicalEnsemble.partitionZ (ensemble G state 0 mu) =
+      (1 + exp (1 / (state.R * state.T) * mu)) ^ Fintype.card V :=
+  independent_partition G _ mu
+
+/-- For independent sites the grand potential is extensive in the site count. -/
+theorem independent_grandPotential (state : ThermalState) (mu : ℝ) :
+    CanonicalEnsemble.freeEnergy (ensemble G state 0 mu) =
+      -(state.R * state.T) * (Fintype.card V * log (1 + exp (1 / (state.R * state.T) * mu))) := by
+  rw [freeEnergy_eq_of_thermalState _ state rfl, ensemble_independent_partition, Real.log_pow]
 
 end
 

@@ -1,3 +1,6 @@
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.Thermodynamics.ActivityCoefficients
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -306,6 +309,25 @@ theorem szyszkowski_strictAntiOn {γ₀ rt Γmax K : ℝ} (hrt : 0 < rt) (hΓ : 
   rw [(szyszkowski_hasDerivAt hden).deriv]
   have : (0:ℝ) < rt * Γmax * K / (1 + K * x) := by positivity
   linarith
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- The negative logarithmic pressure slope of surface tension is RT times
+the occupied surface density for a Langmuir gas interface. -/
+theorem szyszkowski_pressure_response (γ₀ : ℝ) (state : ThermalState)
+    (site : LangmuirSite) (p : PositivePressure) (cap : Quantity (base .amount - Area)) :
+    let rt : Quantity MolarEnergy := ⟨state.R * state.T⟩
+    let excess := AdsorptionIsotherm.coverage site p.P • cap
+    (-p.P) * deriv (szyszkowskiTension γ₀ rt.value cap.value site.K) p.P =
+      (Quantity.cast (by dim_eq) (rt * excess) : Quantity (Energy - Area)).value := by
+  have hr := mul_pos state.R_pos state.T_pos
+  have hd := add_pos one_pos (mul_pos site.K_pos p.P_pos)
+  have h := szyszkowski_gibbs_isotherm (γ₀ := γ₀) (Γmax := cap.value) hr hd
+  change -p.P * deriv (szyszkowskiTension γ₀ (state.R * state.T) cap.value site.K) p.P =
+    state.R * state.T * (LangmuirIsotherm.coverage site.K p.P * cap.value)
+  rw [h.1.deriv, mul_comm (LangmuirIsotherm.coverage _ _), ← langmuirExcess, h.2]
+  field_simp [state.R_pos, state.T_pos]
 
 end
 end FormalChem.Thermodynamics.GibbsAdsorption

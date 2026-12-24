@@ -1,3 +1,6 @@
+import FormalChem.Electrochemistry.OverpotentialDecomposition
+import Chemlib.Electrochemistry.NernstQuantityBridge
+import Chemlib.Foundations.Premises
 import Chemlib.Electrochemistry.TafelKinetics
 
 /-!
@@ -273,6 +276,32 @@ theorem fullNetCurrent_sub_tafel_bound (hia : 0 ≤ ia) (hic : 0 ≤ ic)
     (abs_of_nonneg (mul_nonneg hia (Real.exp_pos _).le)))
 
 end ButlerVolmer
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Electrochemistry.NernstQuantityBridge
+
+/-- With the cathodic potential fixed, a Nernst correction on the anodic branch
+shifts the mixed potential by the cathodic slope fraction of that correction.
+The reaction quotient here is the surface-to-bulk activity ratio. -/
+theorem nernst_mixed_shift (s : NernstState) (surface bulk : PositiveActivity)
+    (hQ : s.Q.value = surface.a / bulk.a)
+    (hi : 0 < ia) (hj : 0 < ic) (ha : 0 < a) (hb : 0 < b)
+    (before after : Quantity ElectricPotential)
+    (h₀ : netCurrent ia ic a b s.E0.value ec before.value = 0)
+    (h₁ : netCurrent ia ic a b s.nernstPotentialQ.value ec after.value = 0) :
+    let slope : Quantity ElectricPotential :=
+      Quantity.cast (by dim_eq) ((s.R * s.T) / (s.n • s.F))
+    (after - before).value = -(b / (a + b)) *
+      (OverpotentialDecomposition.equilibrium s.E0.value slope.value surface.a -
+       OverpotentialDecomposition.equilibrium s.E0.value slope.value bulk.a) := by
+  dsimp only
+  rw [Quantity.sub_value, (mixedPotential_iff hi hj ha hb).mp h₁,
+    (mixedPotential_iff hi hj ha hb).mp h₀,
+    OverpotentialDecomposition.concentration_drop_eq_log_ratio _ _ surface.a_pos bulk.a_pos,
+    s.nernstPotentialQ_value, Chemlib.Electrochemistry.NernstEquation.nernst, hQ]
+  simp only [Quantity.cast_value, Quantity.div_value, Quantity.mul_value, Quantity.smul_value]
+  field_simp [add_pos ha hb]
+  ring
 
 end
 

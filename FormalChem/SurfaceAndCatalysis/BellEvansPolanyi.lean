@@ -1,3 +1,7 @@
+import Chemlib.Kinetics.ActivatedRateInterface
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.Kinetics.ActivatedRateClass
+import FormalChem.SurfaceAndCatalysis.PolanyiWigner
 import Chemlib.Foundations.Premises
 import Chemlib.SurfaceAndCatalysis.ArrheniusLaw
 import FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
@@ -231,6 +235,32 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ R := 1, R_pos := one_pos, T := 1, T_pos := one_pos, ΔS := 1,
      Af := Real.exp 1, Af_pos := Real.exp_pos _, Ar := 1, Ar_pos := one_pos,
      prefactor_ratio := by simp }⟩
+
+open Chemlib.Kinetics.ActivatedRateClass Chemlib.Foundations.Units
+
+/-- Forward activated step with the linear enthalpy barrier. -/
+def forwardStep (α β H : ℝ) : ArrheniusProcess :=
+  ⟨M.Af, forwardBarrier α β H, M.Af_pos⟩
+
+/-- Reverse activated step with the thermodynamically paired barrier. -/
+def reverseStep (α β H : ℝ) : ArrheniusProcess :=
+  ⟨M.Ar, reverseBarrier α β H, M.Ar_pos⟩
+
+/-- The activated interface recovers the forward Bell–Evans–Polanyi rate. -/
+@[chemlib_simp] theorem forwardStep_rate (α β H : ℝ) :
+    ActivatedRateLaw.rate (forwardStep M α β H) (M.R * M.T) = forwardRate M α β H :=
+  rate_eq_arrhenius _ _ _
+
+/-- For the same nonzero coverage, the ratio of the per-site fluxes is the
+equilibrium constant, independent of denticity and lattice size. -/
+theorem flux_ratio (α β H : ℝ) {N m : ℕ} (hN : 0 < N) (hm : 0 < m)
+    (θ : Quantity Dimensionless) (hθ : 0 < θ.value) :
+    (PolanyiWigner.activatedFlux (forwardStep M α β H) M.toThermalState N m θ).value /
+      (PolanyiWigner.activatedFlux (reverseStep M α β H) M.toThermalState N m θ).value =
+      equilibriumConstant H M.ΔS M.R M.T := by
+  rw [PolanyiWigner.activatedFlux_eq _ _ hN hm, PolanyiWigner.activatedFlux_eq _ _ hN hm,
+    mul_div_mul_right _ _ hθ.ne', rate_eq_arrhenius, rate_eq_arrhenius]
+  exact rateRatio_eq_equilibriumConstant M α β H
 
 end
 end FormalChem.SurfaceAndCatalysis.BellEvansPolanyi

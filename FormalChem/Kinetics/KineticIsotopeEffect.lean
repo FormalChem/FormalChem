@@ -1,3 +1,6 @@
+import Chemlib.Kinetics.ActivatedRateInterface
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.QuantityBridge
 import Chemlib.Kinetics.TransitionStateTheory
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -472,6 +475,28 @@ theorem gap_alone_counterexample :
     norm_num [h1, h3, h7, h8, hL.ne', mul_inv_rev]
     field_simp
     nlinarith [sq_pos_of_pos hL]
+
+open Chemlib.Kinetics.ActivatedRateClass
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Convert the isotope frequency gap to a per-particle zero-point energy. -/
+def gapEnergy (C : Conditions) (A B : Isotopologue r s) : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨C.planck⟩ : Quantity Action) * (⟨gap A B⟩ : Quantity Frequency))
+
+/-- For activated channels matching the mass and zero-point factors, the remaining
+correction to selectivity is exactly the ratio of thermal populations. -/
+theorem rateRatio_selectivity {X Y : Type*} [ActivatedRateLaw X] [ActivatedRateLaw Y]
+    (x : X) (y : Y) (C : Conditions) (T : PositiveTemperature) (A B : Isotopologue r s)
+    (hp : ActivatedRateLaw.prefactor x / ActivatedRateLaw.prefactor y = massInertia A B)
+    (he : ActivatedRateLaw.barrier y - ActivatedRateLaw.barrier x = (gapEnergy C A B).value) :
+    rate C T.T A / rate C T.T B =
+      selectivityRatio x y (C.kB * T.T) * thermalRatio A B (scale C T.T) := by
+  rw [rateRatio_split C T.T_pos, selectivityRatio_eq_exp x y (mul_pos C.kB_pos T.T_pos),
+    hp, neg_sub, he]
+  have h : (gapEnergy C A B).value / (C.kB * T.T) = scale C T.T * gap A B := by
+    change C.planck * gap A B / _ = C.planck / _ * gap A B
+    ring
+  rw [h, mul_right_comm]
 
 end
 end FormalChem.Kinetics.KineticIsotopeEffect

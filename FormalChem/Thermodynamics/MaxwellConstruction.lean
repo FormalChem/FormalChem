@@ -1,3 +1,6 @@
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateInterface
+import Chemlib.Thermodynamics.EquationOfStateQuantity
 import Chemlib.Thermodynamics.VanDerWaals
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -451,6 +454,23 @@ theorem example_global_gibbs_minima {q : ℝ} (hq : q ∈ Ioo (examplePressure 4
     ⟨min_le_right _ _, le_max_right _ _⟩
   dsimp [gibbs]
   linarith
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- The equal-area pressure pays the Helmholtz energy difference between phases. -/
+theorem coexistence_work_iff {M : Type*} [EquationOfState M] (model : M)
+    (temp : PositiveTemperature) (q : Quantity Pressure) (l g : Quantity MolarVolume)
+    (h : Loop (EquationOfState.pressure model temp.T) f a s t b)
+    (r : ThreeRoots (EquationOfState.pressure model temp.T) a s t b q.value l.value m g.value) :
+    area (EquationOfState.pressure model temp.T) q.value l.value g.value = 0 ↔
+      (Quantity.cast (by dim_eq) (q * (g - l)) : Quantity MolarEnergy).value =
+        f l.value - f g.value := by
+  rw [equalArea_iff_equalGibbs h r]
+  change f l.value + q.value * l.value = f g.value + q.value * g.value ↔
+    q.value * (g.value - l.value) = f l.value - f g.value
+  rw [mul_sub]
+  constructor <;> intro he <;> linarith
 
 end
 end FormalChem.Thermodynamics.MaxwellConstruction

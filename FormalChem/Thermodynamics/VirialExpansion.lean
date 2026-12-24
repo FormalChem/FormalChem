@@ -1,3 +1,6 @@
+import Chemlib.Foundations.Premises
+import Chemlib.Thermodynamics.EquationOfStateInterface
+import Chemlib.Thermodynamics.EquationOfStateQuantity
 import Chemlib.Thermodynamics.VanDerWaals
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -300,6 +303,39 @@ theorem density_absRemainder_limit (hZ : ContDiffAt ℝ 2 Z 0) (h₀ : Z 0 = 1) 
       field_simp [hx']
       ring
     _ = _ := by rw [abs_div, abs_of_nonneg (sq_nonneg x)]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Thermodynamics.EquationOfStateQuantity
+open Chemlib.Thermodynamics.VanDerWaals (VanDerWaalsFluid)
+
+/-- Molar density is reciprocal molar volume, in moles per cubic metre. -/
+def molarDensity (v : Quantity MolarVolume) : Quantity Concentration :=
+  Quantity.cast (by dim_eq) v.inv
+
+/-- Write the interface compressibility as a function of molar density. -/
+@[chemlib_simp] theorem vdw_compressibility (m : VanDerWaalsFluid)
+    (t : PositiveTemperature) (v : Quantity MolarVolume) (hv : m.b < v.value) :
+    compressibilityFactor m t.T v.value =
+      vdwZ m.a m.b m.R t.T (molarDensity v).value := by
+  have hp := m.b_pos.trans hv
+  have hx : m.b * (1 / v.value) < 1 := by
+    rwa [← mul_div_assoc, mul_one, div_lt_one hp]
+  have h := compressibility_pressure_eq (a := m.a) (mul_pos m.R_pos t.T_pos).ne'
+    (one_div_ne_zero hp.ne') hx
+  rw [one_div_one_div, one_div] at h
+  exact h
+
+/-- Exact error of the linear density approximation for a dimensioned molar state. -/
+theorem molarState_virial_error {m : VanDerWaalsFluid} (s : MolarState m) :
+    let c := (molarDensity s.v).value
+    s.zQ.value - (1 + vdwSecond m.a m.b (EquationOfState.gasConstant m) s.t.value * c) =
+      vdwThird m.b * c ^ 2 / (1 - m.b * c) := by
+  have hv : m.b < s.v.value := s.hv
+  rw [s.zQ_value, vdw_compressibility m ⟨_, s.ht⟩ s.v hv]
+  apply vdwRemainder_eq
+  change m.b * s.v.value⁻¹ < 1
+  rwa [← div_eq_mul_inv, div_lt_one (m.b_pos.trans hv)]
 
 end
 end FormalChem.Thermodynamics.VirialExpansion

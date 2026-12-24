@@ -1,3 +1,6 @@
+import Chemlib.Foundations.LinearTransportInterface
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.QuantityBridge
 import Chemlib.Electrochemistry.LimitingCurrent
 import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 import Mathlib.Analysis.Convex.Deriv
@@ -302,6 +305,32 @@ theorem worked_example : ModelAssumptions 1 1 1 1 π ∧
   refine ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, pi_pos⟩, ?_, ?_⟩
   · simp [cottrell_current 1 1 1 1 pi_pos (t := 1) zero_lt_one, pi_pos.ne']
   · simp [integrated_charge 1 1 1 1 pi_pos (t := 1) zero_le_one, pi_pos.ne']
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- At any positive time the Cottrell current is electrode area times the
+linear diffusion-film current density at complete surface depletion. -/
+theorem current_eq_film (film : DiffusionFilm) (bulk : PositiveConcentration)
+    (area : Quantity Area) (time : Quantity (base .time)) (ht : 0 < time.value)
+    (hδ : film.δ = effectiveThickness film.D time.value) :
+    let j : Quantity (base .current - Area) := ⟨J film bulk.c⟩
+    (Quantity.cast (by dim_eq) (area * j) : Quantity (base .current)).value =
+      current film.n film.F area.value bulk.c film.D time.value := by
+  change area.value * J film bulk.c = _
+  rw [film_limitingCurrent, hδ, current_eq_limitingCurrent _ _ _ _ film.D_pos ht]
+
+/-- At a time satisfying the Sand product, the Cottrell current density is
+2/π times the imposed constant current density. -/
+theorem current_at_sand_time {j τ : ℝ} (hD : 0 < D) (hτ : 0 < τ)
+    (hs : j * √τ = n * F * cb * √(π * D) / 2) :
+    current n F 1 cb D τ = 2 / π * j := by
+  apply mul_right_cancel₀ (Real.sqrt_pos.mpr hτ).ne'
+  rw [current_scaling _ _ _ _ hD hτ, mul_assoc (2 / π), hs, cottrellCoefficient,
+    Real.sqrt_mul pi_pos.le, mul_one]
+  have hπ := Real.sqrt_pos.mpr pi_pos
+  field_simp
+  rw [Real.sq_sqrt pi_pos.le]
 
 end
 end FormalChem.Electrochemistry.CottrellResponse

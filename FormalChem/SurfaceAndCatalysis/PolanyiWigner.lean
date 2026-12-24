@@ -1,3 +1,6 @@
+import Chemlib.Kinetics.ActivatedRateInterface
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.QuantityBridge
 import Chemlib.SurfaceAndCatalysis.ThermalDesorption
 import Chemlib.SurfaceAndCatalysis.EyringTST
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
@@ -97,6 +100,23 @@ theorem desorption_lattice_nonempty :
     simpa using (SimpleGraph.IsRegularOfDegree.top (V := Fin 2))
   refine ⟨hreg, fun k θ => ⟨multidentate_desorption_is_first_order (by decide) (by decide) k θ, ?_⟩⟩
   simpa using recombinative_desorption_is_second_order _ 1 hreg (by decide) k θ
+
+open Chemlib.Kinetics.ActivatedRateClass
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Desorption frequency per site for a molar activated step. -/
+def activatedFlux {X : Type*} [ActivatedRateLaw X] (step : X) (state : ThermalState)
+    (M m : ℕ) (θ : Quantity Dimensionless) : Quantity Frequency :=
+  let rt : Quantity MolarEnergy := Quantity.cast (by dim_eq)
+    ((⟨state.R⟩ : Quantity MolarEntropy) * (⟨state.T⟩ : Quantity (base .temperature)))
+  ⟨multidentateDesorptionRatePerSite M m (ActivatedRateLaw.rate step rt.value) θ.value⟩
+
+/-- The molecular event count cancels denticity even with an activated rate. -/
+theorem activatedFlux_eq {X : Type*} [ActivatedRateLaw X] (step : X) (state : ThermalState)
+    {M m : ℕ} (hM : 0 < M) (hm : 0 < m) (θ : Quantity Dimensionless) :
+    (activatedFlux step state M m θ).value =
+      ActivatedRateLaw.rate step (state.R * state.T) * θ.value :=
+  multidentate_desorption_is_first_order hM hm _ _
 
 end
 end FormalChem.SurfaceAndCatalysis.PolanyiWigner

@@ -1,3 +1,7 @@
+import Chemlib.Foundations.Premises
+import Chemlib.StatisticalMechanics.CanonicalInterface
+import Chemlib.StatisticalMechanics.CanonicalSystem
+import FormalChem.StatisticalMechanics.LatticeGas
 import Chemlib.StatisticalMechanics.MeanFieldMagnetization
 import Mathlib.Analysis.Calculus.Taylor
 
@@ -629,6 +633,20 @@ theorem weiss_equilibrium_heatCapacity_jump {k c : ℝ} (hk : 0 < k) (hc : 0 < c
       show deriv (fun t : ℝ => -k*log 2*t) = fun _ => -k*log 2 from
         funext fun t => by simp]
     simp
+
+open Chemlib.Foundations.Premises CanonicalSystem
+
+/-- With the independent lattice gas as reference, the ordered Landau minimum
+lowers its grand potential by a quadratic term in the undercooling. -/
+theorem lattice_ordered_minimum {V : Type*} [Fintype V] [LinearOrder V]
+    (G : LatticeGas.Bonds V) (state : ThermalState) (mu : ℝ) {a0 b c : ℝ}
+    (ha : 0 < a0) (hb : 0 < b) (ht : state.T < c) :
+    freeEnergy (CanonicalEnsemble.freeEnergy (LatticeGas.ensemble G state 0 mu))
+      (a0 * (state.T - c)) b 0 (magnetization a0 b c state.T) =
+        -(state.R * state.T) * (Fintype.card V * log (1 + exp (1 / (state.R * state.T) * mu))) -
+          a0 ^ 2 / (4 * b) * (c - state.T) ^ 2 := by
+  rw [(minimum_attained _ c state.T ha hb).2, minimumEnergy, ite_eq_left ht,
+    LatticeGas.independent_grandPotential]
 
 end
 end FormalChem.StatisticalMechanics.LandauTheory

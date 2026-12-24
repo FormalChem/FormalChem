@@ -1,3 +1,6 @@
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
+import Chemlib.SurfaceAndCatalysis.IsothermClass
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -179,6 +182,22 @@ theorem apparentOrder_tendsto_zero {K : ℝ} (hK : 0 < K) :
   apply (show Tendsto (fun p => (1 - coverage K p) / 2) atTop (𝓝 0) by
     simpa using h).congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp using (apparentOrder_eq hK hp).symm
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- The two-site apparent order measures half the fraction of vacant sites. -/
+@[chemlib_simp] theorem apparentOrder_vacancy (site : DissociativeLangmuir)
+    (p : PositivePressure) : apparentOrder site.K p.P = vacancy site p.P / 2 :=
+  apparentOrder_eq site.K_pos p.P_pos
+
+/-- At positive pressure the squared occupancy odds recover the molecular loading. -/
+theorem loading_eq_odds_sq (site : DissociativeLangmuir) (p : Quantity Pressure)
+    (hp : 0 < p.value) :
+    (Quantity.cast (by dim_eq) ((⟨site.K⟩ : Quantity InversePressure) * p) :
+      Quantity Dimensionless).value =
+      (AdsorptionIsotherm.coverage site p.value / vacancy site p.value) ^ 2 :=
+  (site.equilibrium hp).symm
 
 end
 end FormalChem.SurfaceAndCatalysis.DissociativeAdsorption

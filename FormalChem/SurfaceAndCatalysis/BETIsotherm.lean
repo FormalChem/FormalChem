@@ -1,3 +1,7 @@
+import Chemlib.Foundations.Premises
+import Chemlib.SurfaceAndCatalysis.IsothermInterface
+import Chemlib.SurfaceAndCatalysis.IsothermClass
+import Chemlib.Foundations.QuantityBridge
 import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -384,6 +388,33 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
       betOrdinate M.x (M.capacity * coverage M.c M.x) =
         1 / (M.capacity * M.c) + ((M.c - 1) / (M.capacity * M.c)) * M.x :=
   ⟨coverage_of_layer_balance M, betOrdinate_affine M.capacity_pos M.c_pos M.pressure⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- As the upper-layer weight vanishes, the mean number of layers approaches
+the occupied fraction of a single Langmuir layer at the same pressure. -/
+theorem monolayer_limit (site : LangmuirSite) (p : PositivePressure) :
+    Tendsto (meanLayers (site.K * p.P)) (𝓝[>] 0)
+      (𝓝 (AdsorptionIsotherm.coverage site p.P)) :=
+  (monolayer_langmuir_limit site.K_pos p.P_pos).2.1
+
+/-- Below saturation the fraction of columns with at least one adsorbate is
+Langmuir coverage at activity x/(1-x), where x is the relative pressure. -/
+theorem occupied_columns (site : LangmuirSite) (p sat : Quantity Pressure)
+    (hp : 0 < p.value) (hs : p.value < sat.value) :
+    let x := (Chemlib.Foundations.QuantityBridge.sameDimRatio p sat).value
+    (1 - x) * coverage site.K x = AdsorptionIsotherm.coverage site (x / (1 - x)) := by
+  let x := p.value / sat.value
+  have hx := div_pos hp (hp.trans hs)
+  have hd : 0 < 1 - x := sub_pos.mpr ((div_lt_one (hp.trans hs)).mpr hs)
+  change (1 - x) * coverage site.K x =
+    Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage site.K (x / (1 - x))
+  unfold coverage Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage
+  rw [show 1 + (site.K - 1) * x = 1 - x + site.K * x by ring]
+  have hK := site.K_pos
+  have hx' : 0 < x := hx
+  field_simp
 
 end
 end FormalChem.SurfaceAndCatalysis.BETIsotherm

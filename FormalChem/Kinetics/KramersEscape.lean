@@ -1,3 +1,6 @@
+import Chemlib.Kinetics.ActivatedRateInterface
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.QuantityBridge
 import Chemlib.Kinetics.DiffusionControlled
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -560,6 +563,29 @@ theorem escapeRate_turnover_gt_overdamped :
   refine ⟨m, ⟨peak, escapeRate_peak_gt_overdamped p peak⟩, ?_⟩
   rintro n ⟨hn, _⟩
   exact huniq n hn
+
+open Chemlib.Kinetics.ActivatedRateClass
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- The frictionless transition-state channel has a fixed well frequency.
+Both the barrier and the variable thermal energy are per particle. -/
+instance : ActivatedRateLaw Parameters where
+  prefactor m := m.ω₀ / (2 * Real.pi)
+  barrier m := m.ΔU
+  prefactor_pos m := div_pos m.well_pos (by positivity)
+  rate m e := m.ω₀ / (2 * Real.pi) * Real.exp (-m.ΔU / e)
+  rate_eq _ _ _ := rfl
+
+/-- At the specified thermal energy the activated rate is the TST limit. -/
+@[chemlib_simp] theorem activatedRate_eq_tst : ActivatedRateLaw.rate p p.kT = tst p := rfl
+
+/-- At positive friction the spatial rate is strictly below the activated frequency. -/
+theorem spatialRate_lt_activated (k : BoltzmannConstant) (t : PositiveTemperature)
+    (h : p.kT = k.kB * t.T) {γ : ℝ} (hg : 0 < γ) :
+    (⟨spatialRate p γ⟩ : Quantity Frequency) <
+      ⟨ActivatedRateLaw.rate p (k.kB * t.T)⟩ := by
+  rw [← h, activatedRate_eq_tst]
+  exact mul_lt_of_lt_one_left (tst_pos p) (transmission_bounds p hg).2
 
 end
 end FormalChem.Kinetics.KramersEscape
