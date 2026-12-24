@@ -1,6 +1,4 @@
-import FormalChem.Structure.AlkaneIsomers
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.RingTheory.PowerSeries.Expand
+import FormalChem.Structure.DegreeBoundedTrees.Inventories
 import Mathlib.Analysis.Subadditive
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -13,22 +11,8 @@ The planted and free series below count only nonempty trees.
 
 namespace FormalChem.Structure.DegreeBoundedTrees
 
-open AlkaneIsomers
-open scoped Polynomial PowerSeries
-
-/-- Labelled representatives with the degree bound imposed at every vertex. -/
-abbrev LabelledTree (n : ℕ) :=
-  {G : SimpleGraph (Fin n) // G.IsTree ∧ ∀ v, Nat.card (G.neighborSet v) ≤ 4}
-
-/-- Isomorphism classes of trees of order `n` and maximum degree four. -/
-def TreeIsoClass (n : ℕ) := Quotient (α := LabelledTree n) {
-  r := fun G H => Nonempty (G.val ≃g H.val)
-  iseqv := ⟨fun _ => ⟨RelIso.refl _⟩, fun ⟨f⟩ => ⟨f.symm⟩,
-    fun ⟨f⟩ ⟨g⟩ => ⟨f.trans g⟩⟩ }
-
-theorem finite_tree_iso_class (n : ℕ) : Finite (TreeIsoClass n) := by
-  unfold TreeIsoClass
-  infer_instance
+open AlkaneIsomers Filter
+open scoped Polynomial PowerSeries Topology
 
 noncomputable section
 
@@ -196,12 +180,6 @@ private abbrev PS := PowerSeries ℚ
 
 private def branches : PS := PowerSeries.mk fun n => (radical n : ℚ)
 
-/-- Nonempty planted trees, with up to three children at every vertex. -/
-def plantedSeries : PowerSeries ℚ := branches - 1
-
-/-- Free-tree inventory from the stabilized center decomposition. -/
-def freeSeries : PowerSeries ℚ := (PowerSeries.mk fun n => (alkane n : ℚ)) - 1
-
 local notation "sub2" => PowerSeries.expand (R := ℚ) 2 (by decide)
 local notation "sub3" => PowerSeries.expand (R := ℚ) 3 (by decide)
 local notation "sub4" => PowerSeries.expand (R := ℚ) 4 (by decide)
@@ -282,14 +260,13 @@ private theorem branches_eq : branches = 1 + PowerSeries.X * triple branches := 
   exact lhs.symm.trans (((matches_one n).add ((matches_X n).mul
     (height_matches n n le_rfl).indices.2.1)) n le_rfl)
 
-theorem planted_coeff (n : ℕ) :
-    PowerSeries.coeff (n+1) plantedSeries = (Nat.card (Planted (n+1)) : ℚ) := by
-  simp [plantedSeries, branches, PowerSeries.coeff_one, card_planted]
-
 private theorem triple_expand_one {A : Type*} [CommRing A] [Algebra ℚ A] (a b c : A) :
     (1/6 : ℚ) • ((1+a)^3 + 3*((1+a)*(1+b)) + 2*(1+c)) =
       1+a+(1/2 : ℚ) • (a^2+b)+(1/6 : ℚ) • (a^3+3*(a*b)+2*c) := by
   algebra with ℚ
+
+private theorem planted_as_triple : plantedSeries = PowerSeries.X * triple branches := by
+  exact sub_eq_of_eq_add (branches_eq.trans (add_comm _ _))
 
 /-- Pólya's equation, split according to the number of nonempty children. -/
 theorem planted_cycle_index :
@@ -297,11 +274,9 @@ theorem planted_cycle_index :
       (1/2 : ℚ) • (plantedSeries^2 + sub2 plantedSeries) +
       (1/6 : ℚ) • (plantedSeries^3 + 3 * (plantedSeries * sub2 plantedSeries) +
         2 * sub3 plantedSeries)) := by
-  have hb : branches = 1 + plantedSeries := by simp [plantedSeries]
+  have hb : branches = 1 + plantedSeries := by simp [plantedSeries, branches]
   calc
-    plantedSeries = PowerSeries.X * triple branches := by
-      unfold plantedSeries
-      exact sub_eq_of_eq_add (branches_eq.trans (add_comm _ _))
+    plantedSeries = PowerSeries.X * triple branches := planted_as_triple
     _ = _ := by
       rw [hb]
       congr 1
@@ -326,11 +301,7 @@ theorem vertex_cycle_index :
     vertexSeries = PowerSeries.X * ((1/24 : ℚ) • (a^4 + 6 * (a^2 * sub2 a) +
       3 * (sub2 a)^2 + 8 * (a * sub3 a) + 6 * sub4 a)) := by
   change vertexSeries = PowerSeries.X * quadruple (1 + plantedSeries)
-  simpa [plantedSeries] using vertex_as_quad
-
-theorem free_coeff (n : ℕ) :
-    PowerSeries.coeff (n+1) freeSeries = (centerInventory (n+1)).coeff (n+1) := by
-  simp [freeSeries, PowerSeries.coeff_one, alkane_eq_center_coeff (n+1) (n+1) le_rfl]
+  simpa [plantedSeries, branches] using vertex_as_quad
 
 /-- Otter's edge correction joins two nonempty planted halves. -/
 theorem otter_dissymmetry :
@@ -348,19 +319,6 @@ theorem otter_dissymmetry :
   unfold pair
   algebra with ℚ
 
-theorem planted_first_ten :
-    ((List.range 10).map fun n => PowerSeries.coeff (n+1) plantedSeries) =
-      [1,1,2,4,8,17,39,89,211,507] := by
-  simp_rw [planted_coeff, card_planted]
-  decide
-
-theorem free_first_ten :
-    ((List.range 10).map fun n => PowerSeries.coeff (n+1) freeSeries) =
-      [1,1,1,2,3,5,9,18,35,75] := by
-  simp only [freeSeries, map_sub, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false,
-    sub_zero, PowerSeries.coeff_mk]
-  decide
-
 /-- At order four there are four vertex-rooted shapes. The edge correction
 subtracts two, leaving the two butane skeletons. -/
 theorem butane_dissymmetry :
@@ -373,7 +331,7 @@ theorem butane_dissymmetry :
     rw [map_smul, map_sub, sq, PowerSeries.coeff_mul,
       show (4:ℕ) = 2*2 by decide, PowerSeries.coeff_expand_mul]
     rw [show Finset.antidiagonal (2*2:ℕ) = {(0,4),(1,3),(2,2),(3,1),(4,0)} by decide]
-    norm_num [plantedSeries, branches, PowerSeries.coeff_one, radical_zero,
+    norm_num [plantedSeries, PowerSeries.coeff_one, radical_zero,
       show radical 1 = 1 by decide, show radical 2 = 1 by decide, show radical 3 = 2 by decide]
   have eq := congrArg (PowerSeries.coeff 4) otter_dissymmetry
   rw [map_sub, ft, ct] at eq
@@ -459,97 +417,6 @@ private theorem radical_pos (n : ℕ) : 0 < radical n := by
     have h := planted_supermultiplicative n 0
     rw [radical_zero, mul_one, Nat.add_zero] at h
     omega
-
-private def positivePolynomials : Subsemiring ℚ[X] where
-  carrier := {p | ∀ n, 0 ≤ p.coeff n}
-  one_mem' n := by simp [Polynomial.coeff_one]; split <;> norm_num
-  zero_mem' n := by simp
-  add_mem' hp hq n := by simpa using add_nonneg (hp n) (hq n)
-  mul_mem' hp hq n := by
-    rw [Polynomial.coeff_mul]
-    exact Finset.sum_nonneg fun k _ => mul_nonneg (hp k.1) (hq k.2)
-
-private theorem height_positive (h : ℕ) : heightInventory h ∈ positivePolynomials := by
-  induction h with
-  | zero => exact positivePolynomials.one_mem
-  | succ h ih =>
-    have hx : Polynomial.X ∈ positivePolynomials := by
-      intro n
-      simp only [Polynomial.coeff_X]
-      split <;> norm_num
-    have hex (k : ℕ) (hk : 0 < k) : Polynomial.expand ℚ k (heightInventory h) ∈
-        positivePolynomials := by
-      intro n
-      rw [Polynomial.coeff_expand hk]
-      split <;> first | exact ih _ | exact le_rfl
-    apply positivePolynomials.add_mem positivePolynomials.one_mem
-    apply positivePolynomials.mul_mem hx
-    have mulNat (k : ℕ) {p : ℚ[X]} (hp : p ∈ positivePolynomials) :=
-      positivePolynomials.mul_mem (natCast_mem positivePolynomials k) hp
-    have hh := positivePolynomials.add_mem (positivePolynomials.add_mem
-      (positivePolynomials.pow_mem ih 3) (mulNat 3 (positivePolynomials.mul_mem ih
-        (hex 2 (by decide))))) (mulNat 2 (hex 3 (by decide)))
-    intro n
-    exact mul_nonneg (by norm_num : (0 : ℚ) ≤ 1/6) (hh n)
-
-private theorem height_eval_step (h : ℕ) (x : ℚ) :
-    (heightInventory (h+1)).eval x =
-      let f := fun r => (heightInventory h).eval r
-      1 + x * (1/6 * (f x ^ 3 + 3 * (f x * f (x^2)) + 2 * f (x^3))) := by
-  simp [heightInventory, symmetricTriple, Polynomial.expand_eval, mul_add]
-  ring
-
-private theorem height_eval_nonneg (h : ℕ) {x : ℚ} (hx : 0 ≤ x) :
-    0 ≤ (heightInventory h).eval x := by
-  rw [Polynomial.eval_eq_sum, Polynomial.sum]
-  exact Finset.sum_nonneg fun k _ => mul_nonneg (height_positive h k) (pow_nonneg hx _)
-
-private theorem height_eval_bounds (h : ℕ) :
-    (∀ x : ℚ, 0 ≤ x → x ≤ 1/10 → (heightInventory h).eval x ≤ 3/2) ∧
-    (∀ x : ℚ, 0 ≤ x → x ≤ 3/10 → (heightInventory h).eval x ≤ 2) := by
-  induction h with
-  | zero => constructor <;> intros <;> norm_num [heightInventory]
-  | succ h ih =>
-    have step (x A B : ℚ) (hx : 0 ≤ x) (hu : x ≤ 3/10)
-        (hA : (heightInventory h).eval x ≤ A) (hB : x ≤ B) :
-        (heightInventory (h+1)).eval x ≤ 1 + B*(1/6*(A^3 + 3*(A*(3/2))+2*(3/2))) := by
-      have hb : x^2 ≤ 1/10 := by nlinarith [mul_nonneg (sub_nonneg.mpr hu) (by linarith : 0 ≤ 3/10+x)]
-      have hc : x^3 ≤ 1/10 := by nlinarith [mul_nonneg (sq_nonneg x) (by linarith : 0 ≤ 1-x)]
-      have h2 := ih.1 _ (sq_nonneg x) hb
-      have h3 := ih.1 _ (pow_nonneg hx 3) hc
-      have ha := height_eval_nonneg h hx
-      have hb' := height_eval_nonneg h (sq_nonneg x)
-      have hc' := height_eval_nonneg h (pow_nonneg hx 3)
-      rw [height_eval_step]
-      dsimp only
-      gcongr <;> linarith
-    constructor
-    · intro x hx hu
-      exact (step x _ _ hx (by linarith) (ih.1 x hx hu) hu).trans (by norm_num)
-    · intro x hx hu
-      exact (step x _ _ hx hu (ih.2 x hx hu) hu).trans (by norm_num)
-
-/-- A uniform bound from the height recurrence evaluated at 3/10. -/
-theorem planted_exponential_bound (n : ℕ) : (radical n : ℚ) ≤ 2*(10/3 : ℚ)^n := by
-  let p := heightInventory n
-  have h : p.coeff n * (3/10 : ℚ)^n ≤ p.eval (3/10) := by
-    rw [Polynomial.eval_eq_sum, Polynomial.sum]
-    by_cases hn : n ∈ p.support
-    · exact Finset.single_le_sum (fun k _ => mul_nonneg (height_positive n k)
-        (pow_nonneg (by norm_num : (0:ℚ) ≤ 3/10) k)) hn
-    · rw [Polynomial.notMem_support_iff.mp hn, zero_mul]
-      exact Finset.sum_nonneg fun k _ => mul_nonneg (height_positive n k)
-        (pow_nonneg (by norm_num : (0:ℚ) ≤ 3/10) k)
-  have hh := h.trans ((height_eval_bounds n).2 _ (by norm_num) le_rfl)
-  change (heightInventory n).coeff n * _ ≤ _ at hh
-  rw [height_stabilizes n n le_rfl] at hh
-  calc
-    _ = (radical n * (3/10 : ℚ)^n) * (10/3 : ℚ)^n := by
-      rw [mul_assoc, ← mul_pow]; norm_num
-    _ ≤ _ := mul_le_mul_of_nonneg_right hh (by positivity)
-
-open Filter
-open scoped Topology
 
 private def logCost : ℕ → ℝ
   | 0 => 0
@@ -736,10 +603,6 @@ private theorem index_bounds (n : ℕ) :
   · linarith
   constructor <;> linarith
 
-private theorem planted_as_triple : plantedSeries = PowerSeries.X * triple branches := by
-  exact sub_eq_of_eq_add (branches_eq.trans (add_comm _ _))
-
-
 private theorem coeff_triple (n : ℕ) : PowerSeries.coeff n (triple branches) = radical (n+1) := by
   have h := planted_coeff n
   rw [planted_as_triple, PowerSeries.coeff_succ_X_mul, card_planted] at h
@@ -776,7 +639,7 @@ private theorem free_le_vertex (n : ℕ) :
   have hc (i : ℕ) : PowerSeries.coeff i plantedSeries = 0 ∨
       1 ≤ PowerSeries.coeff i plantedSeries := by
     cases i with
-    | zero => left; simp [plantedSeries, branches, radical_zero]
+    | zero => left; simp [plantedSeries, radical_zero]
     | succ i => right; rw [planted_coeff, card_planted]; exact_mod_cast radical_pos (i+1)
   have hn : NonnegSeries plantedSeries := by
     intro i
@@ -809,7 +672,7 @@ private theorem vertex_le_pointed (n : ℕ) :
   let D := PowerSeries.derivative (R := ℚ)
   have h := rooted_derivative D PowerSeries.X branches (sub2 branches) (sub3 branches)
     (sub4 branches) PowerSeries.derivative_X planted_as_triple
-  have he : sub2 plantedSeries = sub2 branches - 1 := by simp [plantedSeries]
+  have he : sub2 plantedSeries = sub2 branches - 1 := by simp [plantedSeries, branches]
   dsimp only at h
   change D (PowerSeries.X * quadruple branches - (1/2 : ℚ) •
     (plantedSeries ^ 2 - (sub2 branches - 1))) = quadruple branches + _ + _ at h
