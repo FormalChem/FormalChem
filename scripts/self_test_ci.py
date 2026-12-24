@@ -297,6 +297,30 @@ def check_profiles():
             code = profile.main(["--sample", "--max-files", "1", "--fail-on-regression"])
         if code != 1 or f"FAIL ({reason})" not in output.getvalue():
             raise ValueError(f"missed {reason} regression")
+    with tempfile.TemporaryDirectory() as tmp:
+        config = Path(tmp) / "budgets.json"
+        target = Path(profile.SAMPLE[0])
+        module = profile.module_name(target)
+        override = {"max_wall_seconds": 70.5, "max_decl_heartbeats": 300000, "reason": "fixture"}
+        for name, change in [(MODULE, {}), ("../FormalChem", {}), (module, {"reason": " "}),
+                             (module, {"max_decl_heartbeats": 0}), (module, {"max_wall_seconds": True}),
+                             (module, {"max_wall_seconds": float("inf")}), (module, {"typo": 1})]:
+            config.write_text(json.dumps(dict(limits, module_overrides={name: override | change})))
+            with rejected(f"invalid module override: {name!r}"):
+                profile.main(["--check-config", "--budget-file", str(config)])
+        config.write_text(json.dumps(dict(limits, module_overrides={module: override})))
+        diff = os.fsencode(profile.SAMPLE[1]) + b"\0" + os.fsencode(target) + b"\0"
+        for wall, peak, expected in [(70.5, 300000, 0), (71, 300000, 1), (70, 300001, 1)]:
+            output = io.StringIO()
+            with (patch.object(profile.subprocess, "check_output", return_value=diff),
+                  patch.object(profile, "measure", return_value=(wall, peak, 0)) as measure,
+                  redirect_stdout(output)):
+                code = profile.main(["--git-diff", "main", "--max-files", "1",
+                                     "--budget-file", str(config), "--fail-on-regression"])
+            measure.assert_called_once_with(target)
+            if code != expected or "profiled 1 of 2" not in output.getvalue():
+                raise ValueError("incorrect module override or truncation")
+    print("PASS module override validation, limits and diff priority", flush=True)
     print("PASS command profile parser, barrel exclusion and budget failures", flush=True)
 
 

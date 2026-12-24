@@ -610,7 +610,7 @@ def targets_axiom(target, namespace, names):
     return any(kind == "axiom" and name.endswith("." + target) for name, kind in names.items())
 
 
-def lean_findings(source, core, attribute_scopes, names):
+def lean_findings(source, core, attribute_scopes, names, forbid_bare_tactic):
     for parts, import_all, offset in lean_imports(source):
         line = source.count("\n", 0, offset) + 1
         if import_all:
@@ -619,7 +619,7 @@ def lean_findings(source, core, attribute_scopes, names):
             yield "core import", line
         if core and parts == ["Mathlib"]:
             yield "bare Mathlib import", line
-        if core and parts == ["Mathlib", "Tactic"]:
+        if core and forbid_bare_tactic and parts == ["Mathlib", "Tactic"]:
             yield "bare Mathlib.Tactic import", line
     if core:
         for match in re.finditer(r"\b(stage[123]_[a-z0-9_]+|KT[123]\b|CAT-[A-Z]+-\d+)\b", source):
@@ -662,10 +662,8 @@ def lean_findings(source, core, attribute_scopes, names):
             yield issue, source.count("\n", 0, offset) + 1
 
 
-def check_line_limits():
-    config = tomllib.loads((ROOT / "formalchem.toml").read_text())
-    limit = config["quality"]["hard_max_file_lines"]
-    require(limit == 800, "expected hard_max_file_lines = 800")
+def check_line_limits(limit):
+    require(type(limit) is int and limit > 0, "hard_max_file_lines must be a positive integer")
     for path in sorted((ROOT / "FormalChem").rglob("*.lean")):
         name = path.relative_to(ROOT).as_posix()
         with path.open(encoding="utf-8") as source:
@@ -691,7 +689,7 @@ def check_modules(entries=None):
             "FormalChem.lean must be an empty facade")
 
 
-def check_lean_sources(git_files, proved_files, registered):
+def check_lean_sources(git_files, proved_files, registered, forbid_bare_tactic):
     core = ROOT / "FormalChem"
     vendor = ROOT / "vendor/openai-math-persistence/lean"
     sources = {ROOT / p for p in git_files if p.suffix == ".lean" and p.parts[0] != "roadmap"}
@@ -720,7 +718,8 @@ def check_lean_sources(git_files, proved_files, registered):
         proof_source = (path in proved_files or core_source or path.is_relative_to(vendor)
                         or path.is_relative_to(mega))
         for token, line in lean_findings(path.read_text(encoding="utf-8"), core_source,
-                                         attribute_scopes.get(path), axioms | local_names.get(path, {})):
+                                         attribute_scopes.get(path), axioms | local_names.get(path, {}),
+                                         forbid_bare_tactic):
             if token in {"sorry", "admit"} and not proof_source:
                 continue
             print(f"[{token}] {path.relative_to(ROOT)}:{line}")
@@ -1113,9 +1112,13 @@ def main():
     entries, proved_files = validate_entries()
     check_expert_review_queue(entries)
     check_modules(entries)
-    check_line_limits()
+    with (ROOT / "formalchem.toml").open("rb") as stream:
+        quality = tomllib.load(stream)["quality"]
+    forbid_bare_tactic = quality["require_zero_bare_mathlib_tactic_import"]
+    require(type(forbid_bare_tactic) is bool, "require_zero_bare_mathlib_tactic_import must be boolean")
+    check_line_limits(quality["hard_max_file_lines"])
     print("Registry, metadata and toolchain passed.", flush=True)
-    if check_lean_sources(paths, proved_files, registered):
+    if check_lean_sources(paths, proved_files, registered, forbid_bare_tactic):
         print("Lean source scan passed.", flush=True)
     else:
         good = False

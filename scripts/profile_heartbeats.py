@@ -7,6 +7,7 @@ an individual declaration. Nested commands overlap and must not be summed.
 """
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -25,13 +26,30 @@ FLAGS = ["-j", "1", "-DElab.async=false", "-Dprofiler=true", "-Dprofiler.thresho
          "-Dtrace.profiler.output.pp=false"]
 
 
+def positive_number(value):
+    return (type(value) is int and value > 0
+            or type(value) is float and math.isfinite(value) and value > 0)
+
+
 def budgets(path):
     data = json.loads(path.read_text(encoding="utf-8"))
     keys = {"max_wall_seconds", "warn_decl_heartbeats", "max_decl_heartbeats"}
-    if (not isinstance(data, dict) or data.keys() != keys
-            or not all(type(v) is int and v > 0 for v in data.values())
-            or data["warn_decl_heartbeats"] >= data["max_decl_heartbeats"]):
+    if (not isinstance(data, dict) or data.keys() != keys | {"module_overrides"}
+            or not all(type(data[k]) is int and data[k] > 0 for k in keys)
+            or data["warn_decl_heartbeats"] >= data["max_decl_heartbeats"]
+            or not isinstance(data["module_overrides"], dict)):
         raise ValueError(f"invalid performance budgets in {path}")
+    root = Path("FormalChem").resolve()
+    for name, override in data["module_overrides"].items():
+        source = Path(name.replace(".", "/") + ".lean")
+        if (not re.fullmatch(r"FormalChem(?:\.\w+)+", name)
+                or not source.resolve().is_relative_to(root) or not source.is_file()
+                or not isinstance(override, dict)
+                or override.keys() != {"max_decl_heartbeats", "max_wall_seconds", "reason"}
+                or not positive_number(override["max_decl_heartbeats"])
+                or not positive_number(override["max_wall_seconds"])
+                or not isinstance(override["reason"], str) or not override["reason"].strip()):
+            raise ValueError(f"invalid module override: {name!r}")
     return data
 
 
@@ -77,6 +95,31 @@ def select_files(args):
     return list(dict.fromkeys(files))
 
 
+def module_name(path):
+    relative = path.resolve()
+    if relative.is_relative_to(Path.cwd()):
+        relative = relative.relative_to(Path.cwd())
+    else:
+        relative = Path(path.name)
+    module = ".".join(relative.with_suffix("").parts)
+    if not re.fullmatch(r"[\w.]+", module):
+        raise ValueError(f"invalid module name: {module!r}")
+    return module
+
+
+def prioritize(paths, limits):
+    # Newly raised Lean limits also need coverage before an override is approved.
+    heavy, other = [], []
+    for path in sorted(paths, key=module_name):
+        options = re.findall(r"(?m)^\s*set_option\s+maxHeartbeats\s+(\d+)", path.read_text(encoding="utf-8"))
+        if (module_name(path) in limits["module_overrides"]
+                or any(int(n) == 0 or int(n) > limits["max_decl_heartbeats"] for n in options)):
+            heavy.append(path)
+        else:
+            other.append(path)
+    return heavy + other, len(heavy)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
@@ -103,23 +146,23 @@ def main(argv=None):
              "|---|---:|---:|---|---:|---:|"]
     failed = False
     paths = select_files(args)
-    for path in paths[:args.max_files]:
+    count = args.max_files
+    if args.git_diff and len(paths) > count:
+        paths, required = prioritize(paths, limits)
+        if required > count:
+            print(f"Expanding --max-files from {count} to {required} to cover all heavy modules.")
+            count = required
+    for path in paths[:count]:
         if path.suffix != ".lean" or not path.is_file():
             raise ValueError(f"expected a Lean source: {path}")
-        relative = path.resolve()
-        if relative.is_relative_to(Path.cwd()):
-            relative = relative.relative_to(Path.cwd())
-        else:
-            relative = Path(path.name)
-        module = ".".join(relative.with_suffix("").parts)
-        if not re.fullmatch(r"[\w.]+", module):
-            raise ValueError(f"invalid module name: {module!r}")
+        module = module_name(path)
+        budget = limits["module_overrides"].get(module, limits)
         wall, peak, elapsed = measure(path)
-        left = limits["max_decl_heartbeats"] - peak
+        left = budget["max_decl_heartbeats"] - peak
         violations = []
         if left < 0:
             violations.append("heartbeats")
-        if wall > limits["max_wall_seconds"]:
+        if wall > budget["max_wall_seconds"]:
             violations.append("wall time")
         if violations:
             failed = True
@@ -128,9 +171,9 @@ def main(argv=None):
             status = "WARN" if peak >= limits["warn_decl_heartbeats"] else "OK"
         lines.append(f"| {module} | {wall:.3f} | {peak:.3f} | {status} | {elapsed:.6f} | {left:.3f} |")
     lines.extend(["", "Peak per command in Lean maxHeartbeats units, including generated declarations. "
-                  f"Limits: {limits['max_decl_heartbeats']} heartbeats and {limits['max_wall_seconds']} s."])
-    if len(paths) > args.max_files:
-        lines.append(f"Only the first {args.max_files} of {len(paths)} files were profiled.")
+                  f"Default limits: {limits['max_decl_heartbeats']} heartbeats and {limits['max_wall_seconds']} s."])
+    if len(paths) > count:
+        lines.append(f"Truncated by --max-files: profiled {count} of {len(paths)} files.")
     report = "\n".join(lines) + "\n"
     print(report, end="")
     if args.summary_md:

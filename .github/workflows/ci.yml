@@ -45,7 +45,7 @@ jobs:
       - name: Profile changed Lean modules
         if: github.event_name == 'pull_request'
         env:
-          BASE_REF: ${{ github.base_ref }}
+          BASE_REF: origin/${{ github.base_ref }}
         run: |
-          python3 -B scripts/profile_heartbeats.py --git-diff "origin/$BASE_REF" \
-            --max-files 40 --sample --github-summary --fail-on-regression
+          python3 -B scripts/profile_heartbeats.py --git-diff "$BASE_REF" \
+            --max-files 40 --fail-on-regression --sample --github-summary
