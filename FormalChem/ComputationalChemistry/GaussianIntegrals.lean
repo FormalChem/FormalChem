@@ -22,14 +22,12 @@ The primitives are unnormalised Cartesian Gaussians on three-dimensional Lebesgu
 space. Completing the square gives the product centre and a product of one-dimensional
 overlap moments. Applying the Cartesian Laplacian to the ket gives the kinetic matrix
 element. All polynomial moments are evaluated by a finite coefficient sum of Gamma values.
-
 For the Coulomb integral we integrate the half-line Gaussian representation of the
 kernel, use Fubini, and substitute `t = u / √(p + u²)`. In the six-dimensional ERI,
 the shear `(r,y) ↦ (r+y,y)` gives relative and electron coordinates with unit Jacobian.
 Mixed derivatives of the resulting Boys expression generate arbitrary Cartesian
 angular momenta. The derivative under the integral is justified by integrable
 exponential bounds. The nuclear attraction for charge `Z` includes a factor `-Z`.
-
 ## Cost of the angular recurrence
 
 In a unit-cost arithmetic model with all predecessor integrals available, a horizontal
@@ -43,7 +41,6 @@ The division-free Boys recurrence holds at every real argument. Its divided forw
 form requires `T ≠ 0`. At `T = 0` the integral gives `F₁(0) = 1/3`, while Lean's
 totalised quotient in that forward step is zero. Coulomb kernels use the inverse
 Euclidean distance away from coincidence. The coincidence set has measure zero.
-
 Reference: Helgaker, Jørgensen and Olsen, *Molecular Electronic-Structure Theory*
 (2000), Chapter 6.
 ## ModelAssumptions
@@ -60,42 +57,44 @@ noncomputable section
 open MeasureTheory Real Set Filter
 open Chemlib.QuantumChemistry.GaussianIntegrals (distanceSq reducedExponent boys_pos)
 open scoped BigOperators
-
+/-- Three-dimensional Gaussian center. -/
 abbrev Point := Fin 3 → ℝ
-
+/-- Squared separation between two centers. -/
 abbrev separationSq (A B : Point) : ℝ :=
   distanceSq A B
-
+/-- Unnormalized spherical Gaussian. -/
 def gaussian (a : ℝ) (A x : Point) : ℝ := exp (-a * separationSq x A)
-
+/-- Center of the product Gaussian. -/
 def productCenter (a b : ℝ) (A B : Point) : Point :=
   fun i => (a * A i + b * B i) / (a + b)
-
+/-- Reduced pair exponent. -/
 abbrev reduced (a b : ℝ) :=
   reducedExponent a b
-
+/-- Separation-dependent prefactor of a Gaussian product. -/
 def pairFactor (a b : ℝ) (A B : Point) := gaussian (reduced a b) A B
-
+/-- Integral of a centered spherical Gaussian. -/
 def mass (p : ℝ) := (√(π / p)) ^ 3
-
+/-- Boys auxiliary integral. -/
 abbrev boys (m : ℕ) (T : ℝ) :=
   Chemlib.QuantumChemistry.GaussianIntegrals.boys m T
 
-@[fun_prop] private theorem sep_cont : Continuous fun z : Point × Point => separationSq z.1 z.2 := by
+@[fun_prop] private theorem sep_cont : Continuous fun z : Point × Point => separationSq
+    z.1 z.2 := by
   unfold separationSq distanceSq
   fun_prop
 
 private theorem sep_zero {x A : Point} (hx : x ≠ A) : 0 < separationSq x A := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
-  exact Finset.sum_pos' (fun j _ => sq_nonneg _) ⟨i, Finset.mem_univ _, sq_pos_of_ne_zero (sub_ne_zero.mpr hi)⟩
-
+  exact Finset.sum_pos' (fun j _ => sq_nonneg _) ⟨i, Finset.mem_univ _, sq_pos_of_ne_zero
+    (sub_ne_zero.mpr hi)⟩
+/-- The product center lies between the original centers. -/
 theorem productCenter_on_segment {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Point) :
     ∃ t ∈ Ioo (0:ℝ) 1, ∀ i, productCenter a b A B i = (1-t)*A i + t*B i := by
   have hp := add_pos ha hb
   exact ⟨b/(a+b), ⟨div_pos hb hp, (div_lt_one hp).2 (by linarith)⟩,
     fun i => by unfold productCenter; field_simp; ring⟩
-
-theorem gaussian_product {a b : ℝ} (hp : a+b ≠ 0) (A B x : Point) :
+/-- Gaussian product identity. -/
+theorem gaussian_product {a b : ℝ} (hp : a + b ≠ 0) (A B x : Point) :
     gaussian a A x * gaussian b B x =
       pairFactor a b A B * gaussian (a+b) (productCenter a b A B) x := by
   unfold pairFactor gaussian separationSq distanceSq productCenter reduced reducedExponent
@@ -112,36 +111,35 @@ private theorem mass_eval (p : ℝ) (P : Point) : (∫ x, gaussian p P x) = mass
   rw [integral_fintype_prod_volume_eq_prod (fun i (t : ℝ) => exp (-p*(t-P i)^2))]
   simp_rw [integral_sub_right_eq_self (fun t : ℝ => exp (-p*t^2)), integral_gaussian]
   simp [mass]
-
+/-- Overlap integral of two spherical Gaussians. -/
 theorem overlap {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Point) :
     (∫ x, gaussian a A x * gaussian b B x) = pairFactor a b A B * mass (a+b) := by
   simp_rw [gaussian_product (add_pos ha hb).ne' A B]
   rw [integral_const_mul, mass_eval]
-
+/-- Gaussian with Cartesian polynomial prefactor. -/
 def cartesian (n : Fin 3 → ℕ) (a : ℝ) (A x : Point) : ℝ :=
   (∏ i, (x i - A i)^(n i)) * gaussian a A x
-
+/-- Gaussian moment for one coordinate. -/
 def moment (i j : ℕ) (a b A B : ℝ) :=
   ∫ x : ℝ, ((x-A)^i * exp (-a*(x-A)^2)) * ((x-B)^j * exp (-b*(x-B)^2))
-
 private theorem cart_eq (n : Fin 3 → ℕ) (a : ℝ) (A x : Point) :
     cartesian n a A x = ∏ i, (x i - A i)^n i * exp (-a*(x i-A i)^2) := by
-  simp only [cartesian, gaussian, separationSq, distanceSq, Finset.mul_sum, Real.exp_sum, Finset.prod_mul_distrib]
-
+  simp only [cartesian, gaussian, separationSq, distanceSq, Finset.mul_sum, Real.exp_sum,
+    Finset.prod_mul_distrib]
+/-- Value of the Boys integral at zero argument. -/
 theorem boys_zero (m : ℕ) : boys m 0 = 1 / (2*(m:ℝ)+1) :=
   Chemlib.QuantumChemistry.GaussianIntegrals.boys_zero m
-
+/-- Recurrence between adjacent Boys orders. -/
 theorem boys_recurrence (m : ℕ) (T : ℝ) :
     2*T*boys (m+1) T = (2*(m:ℝ)+1)*boys m T - exp (-T) :=
   Chemlib.QuantumChemistry.GaussianIntegrals.boys_recurrence m T
-
+/-- Laplace representation of the Coulomb kernel. -/
 theorem coulomb_laplace {s : ℝ} (hs : 0 < s) :
     (√s)⁻¹ = (2/√π) * ∫ u in Ioi (0:ℝ), exp (-s*u^2) := by
   rw [integral_gaussian_Ioi, Real.sqrt_div Real.pi_pos.le]
   field_simp
 
 private def laplaceMass (p d u : ℝ) := exp (-(reduced p (u^2))*d) * mass (p+u^2)
-
 private theorem laplaceMass_eval {p : ℝ} (hp : 0 < p) (d : ℝ) :
     (∫ u in Ioi (0:ℝ), laplaceMass p d u) = ((√π)^3/p)*boys 0 (p*d) := by
   let f := fun u : ℝ => u/√(p+u^2)
@@ -149,7 +147,8 @@ private theorem laplaceMass_eval {p : ℝ} (hp : 0 < p) (d : ℝ) :
   have hq (u : ℝ) : 0 < p+u^2 := by positivity
   have hs (u : ℝ) := Real.sqrt_pos.2 (hq u)
   have hd (u : ℝ) : HasDerivAt f (J u) u := by
-    have h := (hasDerivAt_id u).div ((((hasDerivAt_id u).pow 2).const_add p).sqrt (hq u).ne') (hs u).ne'
+    have h := (hasDerivAt_id u).div ((((hasDerivAt_id u).pow 2).const_add p).sqrt (hq u).ne')
+      (hs u).ne'
     convert h using 1
     · rfl
     · dsimp [J]
@@ -182,7 +181,8 @@ private theorem laplaceMass_eval {p : ℝ} (hp : 0 < p) (d : ℝ) :
   rw [H, ← integral_const_mul]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro u _
-  simp only [laplaceMass, J, f, abs_of_pos (hpos u), smul_eq_mul, mass, Real.sqrt_div Real.pi_pos.le]
+  simp only [laplaceMass, J, f, abs_of_pos (hpos u), smul_eq_mul, mass,
+    Real.sqrt_div Real.pi_pos.le]
   have hu := Real.sq_sqrt (hq u).le
   have he : -(reduced p (u^2))*d = -(p*d)*(u/√(p+u^2))^2 := by
     unfold reduced reducedExponent
@@ -190,15 +190,14 @@ private theorem laplaceMass_eval {p : ℝ} (hp : 0 < p) (d : ℝ) :
     ring
   rw [he]
   field_simp
-
+/-- Potential of a Gaussian charge distribution. -/
 def potential (p : ℝ) (P C : Point) :=
   (2*π/p) * boys 0 (p*separationSq C P)
-
+/-- Coulomb kernel at two points. -/
 def coulomb (x C : Point) : ℝ := (√(separationSq x C))⁻¹
 
 private theorem potential_pos {p : ℝ} (hp : 0 < p) (P C : Point) : 0 < potential p P C :=
   mul_pos (div_pos (mul_pos zero_lt_two pi_pos) hp) (boys_pos ..)
-
 private theorem potential_eval {p : ℝ} (hp : 0 < p) (P C : Point) :
     (∫ x, gaussian p P x * coulomb x C) = potential p P C := by
   let μ : Measure ℝ := volume.restrict (Ioi 0)
@@ -236,10 +235,11 @@ private theorem potential_eval {p : ℝ} (hp : 0 < p) (P C : Point) :
   have hs := Real.sq_sqrt Real.pi_pos.le
   field_simp
   linear_combination boys 0 (p * separationSq C P) * hs
-
+/-- Nuclear attraction integral in terms of the Boys function. -/
 theorem nuclear_attraction {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B C : Point) (Z : ℝ) :
     (∫ x, (-Z)*(gaussian a A x * gaussian b B x * coulomb x C)) =
-      (-Z)*pairFactor a b A B * ((2*π/(a+b))*boys 0 ((a+b)*separationSq C (productCenter a b A B))) := by
+      (-Z)*pairFactor a b A B * ((2*π/(a+b))*boys 0 ((a+b)*separationSq C
+        (productCenter a b A B))) := by
   simp_rw [gaussian_product (add_pos ha hb).ne' A B, mul_assoc]
   rw [integral_const_mul, integral_const_mul, potential_eval (add_pos ha hb)]
   rfl
@@ -287,22 +287,23 @@ private theorem twoBody_eval {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (P Q : Point)
         rw [hshift]; unfold coulomb gaussian; positivity
       simp only [Real.norm_eq_abs, abs_of_nonneg (hn _ _), hi]
       apply Integrable.const_mul
-      exact Integrable.of_integral_ne_zero ((potential_eval hred (P-Q) 0).trans_ne (potential_pos hred _ _).ne')
+      exact Integrable.of_integral_ne_zero ((potential_eval hred (P-Q) 0).trans_ne
+        (potential_pos hred _ _).ne')
   have hs := measurePreserving_add_prod (volume : Measure Point) (volume : Measure Point)
-  have he := integral_map (μ := (volume : Measure Point).prod volume) hs.measurable.aemeasurable (hmeas.aestronglyMeasurable (μ := _))
+  have he := integral_map (μ := (volume : Measure Point).prod volume) hs.measurable.aemeasurable
+    (hmeas.aestronglyMeasurable (μ := _))
   rw [hs.map_eq] at he
   change (∫ z, twoBody p q P Q z ∂volume.prod volume) = _
   rw [he, show (∫ z, twoBody p q P Q (z.1+z.2,z.2) ∂volume.prod volume) =
     ∫ r, ∫ y, k (r,y) from integral_prod k hint]
   simp_rw [hi, integral_const_mul, potential_eval hred]
-
+/-- Four-center electron repulsion integral. -/
 def eri (l m n o : Fin 3 → ℕ) (a b c d : ℝ) (A B C D : Point) :=
   ∫ z : Point × Point, (cartesian l a A z.1 * cartesian m b B z.1) *
     (cartesian n c C z.2 * cartesian o d D z.2) * coulomb z.1 z.2
-
 private theorem cart_zero (a : ℝ) (A x : Point) : cartesian 0 a A x = gaussian a A x := by
   simp [cartesian]
-
+/-- Reduction of four-center repulsion to a Boys integral. -/
 theorem four_center_eri {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (A B C D : Point) :
     eri 0 0 0 0 a b c d A B C D =
@@ -322,7 +323,8 @@ theorem four_center_eri {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     simp only [cart_zero, gaussian_product (add_pos ha hb).ne' A B,
       gaussian_product (add_pos hc hd).ne' C D, twoBody, P, Q]
     ring
-  simp only [eri, hz, integral_const_mul, twoBody_eval (add_pos ha hb) (add_pos hc hd), potential, hs]
+  simp only [eri, hz, integral_const_mul, twoBody_eval (add_pos ha hb) (add_pos hc hd),
+    potential, hs]
   dsimp [P,Q]
   ring
 
@@ -332,11 +334,10 @@ square absorbs the sources into translated primitive centres. -/
 
 private def stepSource {ι : Type*} [DecidableEq ι] (u : ι → ℝ) (i : ι) (t : ℝ) :=
   fun j => u j + if j = i then t else 0
-
+/-- Derivative inserting Cartesian angular factors. -/
 def angularDerivative {ι : Type*} [DecidableEq ι] : List ι → ((ι → ℝ) → ℝ) → (ι → ℝ) → ℝ
   | [], G, u => G u
   | i :: rest, G, u => deriv (fun t => angularDerivative rest G (stepSource u i t)) 0
-
 private def tilt {ι X : Type*} [Fintype ι] (v : ι → X → ℝ) (w : X → ℝ) (u : ι → ℝ) (z : X) :=
   w z * exp (∑ i, u i * v i z)
 
@@ -348,8 +349,7 @@ private theorem tilt_step {ι X : Type*} [Fintype ι] [DecidableEq ι] (v : ι �
     tilt v w (stepSource u i t) z = tilt v w u z * exp (t*v i z) := by
   simp only [tilt, stepSource, add_mul, Finset.sum_add_distrib, ite_mul, zero_mul,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, Real.exp_add, mul_assoc]
-
-private theorem exp_bound {t : ℝ} (ht : t ∈ Ioo (-1:ℝ) 1) (x : ℝ) :
+private theorem exp_bound {t : ℝ} (ht : t ∈ Ioo (-1 : ℝ) 1) (x : ℝ) :
     |x| * exp (t*x) ≤ exp (2*x) + exp (-2*x) := by
   have h : |x| ≤ exp |x| := by linarith [Real.add_one_le_exp |x|]
   calc
@@ -361,8 +361,10 @@ private theorem exp_bound {t : ℝ} (ht : t ∈ Ioo (-1:ℝ) 1) (x : ℝ) :
         exact (Real.exp_le_exp.2 (by nlinarith [mul_nonneg (sub_nonneg.2 ht.2.le) hx])).trans
           (le_add_of_nonneg_right (exp_pos _).le)
       · rw [abs_of_neg (lt_of_not_ge hx)]
-        have hn := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ t+1 by linarith [ht.1]) (lt_of_not_ge hx).le
-        exact (Real.exp_le_exp.2 (show -x+t*x ≤ -2*x by linarith only [by simpa [add_mul] using hn])).trans
+        have hn := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ t+1 by linarith [ht.1])
+          (lt_of_not_ge hx).le
+        exact (Real.exp_le_exp.2 (show -x+t*x ≤ -2*x by linarith only [by simpa [add_mul] using
+          hn])).trans
           (le_add_of_nonneg_left (exp_pos _).le)
 
 private theorem angular_integral {ι X : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace X]
@@ -390,7 +392,8 @@ private theorem angular_integral {ι X : Type*} [Fintype ι] [DecidableEq ι] [M
       (bound := fun z => ‖F 2 z‖ + ‖F (-2) z‖)
       (Eventually.of_forall fun z (t : ℝ) ht => by
         simp only [dF, F, Real.norm_eq_abs, abs_mul, abs_of_pos (exp_pos _)]
-        convert mul_le_mul_of_nonneg_left (exp_bound ht (v i z)) (abs_nonneg (f z)) using 1 <;> ring)
+        convert mul_le_mul_of_nonneg_left (exp_bound ht (v i z)) (abs_nonneg (f z)) using
+          1 <;> ring)
       ((hi 2).norm.add (hi (-2)).norm)
       (Eventually.of_forall fun z (t : ℝ) _ => by
         have h := (((hasDerivAt_id t).mul_const (v i z)).exp.const_mul (f z))
@@ -403,8 +406,9 @@ private theorem angular_integral {ι X : Type*} [Fintype ι] [DecidableEq ι] [M
     · simpa only [show dF 0 = _ from funext hcons] using hd.1
     · simp only [angularDerivative, (ih _).2, ← heq]
       exact hd.2.deriv.trans (integral_congr_ae (.of_forall hcons))
-
+/-- Center and coordinate index for a source. -/
 abbrev Axis (k : ℕ) := Fin k × Fin 3
+/-- Source parameters indexed by center and coordinate. -/
 abbrev Source (k : ℕ) := Axis k → ℝ
 
 private def disp {k : ℕ} {X : Type*} (x : Fin k → X → Point) (A : Fin k → Point) :
@@ -412,10 +416,10 @@ private def disp {k : ℕ} {X : Type*} (x : Fin k → X → Point) (A : Fin k �
 
 private def shellWeight {k : ℕ} {X : Type*} (x : Fin k → X → Point) (K : X → ℝ)
     (a : Fin k → ℝ) (A : Fin k → Point) (z : X) := (∏ j, gaussian (a j) (A j) (x j z)) * K z
-
+/-- Center displacement induced by the source. -/
 def shiftedCenter {k : ℕ} (a : Fin k → ℝ) (A : Fin k → Point) (u : Source k) (j : Fin k) :
     Point := fun i => A j i + u (j,i)/(2*a j)
-
+/-- Exponential prefactor from completing the square. -/
 def sourceFactor {k : ℕ} (a : Fin k → ℝ) (u : Source k) :=
   exp (∑ j, ∑ i, (u (j,i))^2/(4*a j))
 
@@ -439,16 +443,15 @@ private theorem tilt_shell {k : ℕ} {X : Type*} (x : Fin k → X → Point) (K 
   have he' := congrArg Real.exp he
   simp only [exp_add] at he'
   linear_combination K z * he'
-
+/-- Derivative indices with angular multiplicities. -/
 def indexList {k : ℕ} (N : Fin k → Fin 3 → ℕ) : List (Axis k) :=
   (List.ofFn fun j => (List.ofFn fun i => List.replicate (N j i) (j,i)).flatten).flatten
-
 private theorem insertion_index {k : ℕ} {X : Type*} (x : Fin k → X → Point) (A : Fin k → Point)
     (N : Fin k → Fin 3 → ℕ) (z : X) :
     insertion (disp x A) (indexList N) z = ∏ j, ∏ i, (x j z i-A j i)^(N j i) := by
-  simp [insertion, indexList, disp, List.map_flatten, List.map_ofFn, List.prod_flatten, List.prod_ofFn,
+  simp [insertion, indexList, disp, List.map_flatten, List.map_ofFn, List.prod_flatten,
+    List.prod_ofFn,
     List.map_replicate, List.prod_replicate, Fin.prod_univ_three, mul_assoc]
-
 private theorem shell_analytic {k : ℕ} {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (x : Fin k → X → Point) (hx : ∀ j i, Measurable fun z => x j z i)
     (K : X → ℝ) (a : Fin k → ℝ) (ha : ∀ j, 0 < a j)
@@ -471,22 +474,23 @@ private theorem shell_analytic {k : ℕ} {X : Type*} [MeasurableSpace X] (μ : M
   simp only [hfun, show (fun u => ∫ z, tilt (disp x A) (shellWeight x K a A) u z ∂μ) = _
     from funext hI] at H
   exact ⟨H.1, H.2.symm⟩
-
+/-- Nuclear attraction for two spherical Gaussians. -/
 def nuclearBase (a : Fin 2 → ℝ) (A : Fin 2 → Point) (C : Point) :=
   pairFactor (a 0) (a 1) (A 0) (A 1) * potential (a 0+a 1)
     (productCenter (a 0) (a 1) (A 0) (A 1)) C
-
+/-- Cartesian nuclear attraction by source differentiation. -/
 theorem cartesian_nuclear_attraction (a : Fin 2 → ℝ) (ha : ∀ j, 0 < a j)
     (A : Fin 2 → Point) (C : Point) (N : Fin 2 → Fin 3 → ℕ) :
     (∫ x, cartesian (N 0) (a 0) (A 0) x * cartesian (N 1) (a 1) (A 1) x * coulomb x C) =
-    angularDerivative (indexList N) (fun u => sourceFactor a u * nuclearBase a (shiftedCenter a A u) C) 0 := by
+    angularDerivative (indexList N) (fun u => sourceFactor a u * nuclearBase a
+      (shiftedCenter a A u) C) 0 := by
   have H := shell_analytic (k := 2) volume (fun _ (x : Point) => x) (fun _ _ => by fun_prop)
     (fun x => coulomb x C) a ha (fun A => nuclearBase a A C) (fun A => by
       simp only [shellWeight, Fin.prod_univ_two, gaussian_product (add_pos (ha 0) (ha 1)).ne',
         mul_assoc, integral_const_mul, potential_eval (add_pos (ha 0) (ha 1)), nuclearBase])
     (fun A => mul_pos (exp_pos _) (potential_pos (add_pos (ha 0) (ha 1)) _ _)) A N
   simpa only [Fin.prod_univ_two] using H.2
-
+/-- Electron repulsion for four spherical Gaussians. -/
 def eriBase (a : Fin 4 → ℝ) (A : Fin 4 → Point) :=
   let p := a 0 + a 1
   let q := a 2 + a 3
@@ -494,14 +498,13 @@ def eriBase (a : Fin 4 → ℝ) (A : Fin 4 → Point) :=
   let Q := productCenter (a 2) (a 3) (A 2) (A 3)
   pairFactor (a 0) (a 1) (A 0) (A 1) * pairFactor (a 2) (a 3) (A 2) (A 3) *
     mass (p+q) * (2*π/reduced p q) * boys 0 (reduced p q * separationSq P Q)
-
 private def electron (j : Fin 4) (z : Point × Point) : Point := if j.val < 2 then z.1 else z.2
-
 private theorem eri_shell (a : Fin 4 → ℝ) (ha : ∀ j, 0 < a j) (A : Fin 4 → Point)
     (N : Fin 4 → Fin 3 → ℕ) :
     Integrable (fun z => (∏ j, cartesian (N j) (a j) (A j) (electron j z)) * coulomb z.1 z.2) ∧
     (∫ z, (∏ j, cartesian (N j) (a j) (A j) (electron j z)) * coulomb z.1 z.2) =
-    angularDerivative (indexList N) (fun u => sourceFactor a u * eriBase a (shiftedCenter a A u)) 0 :=
+    angularDerivative (indexList N) (fun u => sourceFactor a u *
+      eriBase a (shiftedCenter a A u)) 0 :=
   shell_analytic volume electron
     (fun j i => by unfold electron; split <;> fun_prop) (fun z => coulomb z.1 z.2) a ha (eriBase a)
     (fun A => by
@@ -514,22 +517,22 @@ private theorem eri_shell (a : Fin 4 → ℝ) (ha : ∀ j, 0 < a j) (A : Fin 4 �
       unfold eriBase mass pairFactor gaussian
       apply mul_pos _ (boys_pos ..)
       positivity) A N
-
+/-- Cartesian electron repulsion by source differentiation. -/
 theorem cartesian_eri (a : Fin 4 → ℝ) (ha : ∀ j, 0 < a j) (A : Fin 4 → Point)
     (N : Fin 4 → Fin 3 → ℕ) :
     eri (N 0) (N 1) (N 2) (N 3) (a 0) (a 1) (a 2) (a 3) (A 0) (A 1) (A 2) (A 3) =
-    angularDerivative (indexList N) (fun u => sourceFactor a u * eriBase a (shiftedCenter a A u)) 0 := by
+    angularDerivative (indexList N) (fun u => sourceFactor a u *
+      eriBase a (shiftedCenter a A u)) 0 := by
   simpa [eri, Fin.prod_univ_four, electron, mul_assoc] using (eri_shell a ha A N).2
-
 open Polynomial
-
 /-- Unnormalised full-line Gaussian moment, including the odd-parity cancellation. -/
 def centeredMoment (n : ℕ) (p : ℝ) := (1+(-1:ℝ)^n) *
   (p^(-((n:ℝ)+1)/2) * (1/2) * Real.Gamma (((n:ℝ)+1)/2))
 
 private theorem monomial_int {p : ℝ} (hp : 0 < p) (n : ℕ) :
     Integrable (fun x : ℝ => x^n * exp (-p*x^2)) := by
-  simpa using integrable_rpow_mul_exp_neg_mul_sq (s := (n : ℝ)) hp (by linarith [Nat.cast_nonneg (α := ℝ) n])
+  simpa using integrable_rpow_mul_exp_neg_mul_sq (s :=
+    (n : ℝ)) hp (by linarith [Nat.cast_nonneg (α := ℝ) n])
 
 private theorem monomial_eval {p : ℝ} (hp : 0 < p) (n : ℕ) :
     (∫ x : ℝ, x^n * exp (-p*x^2)) = centeredMoment n p := by
@@ -546,13 +549,13 @@ private theorem monomial_eval {p : ℝ} (hp : 0 < p) (n : ℕ) :
       _ = ∫ x in Ioi 0, f (-x) := by rw [integral_comp_neg_Ioi, neg_zero]
       _ = _ := by simp_rw [he, integral_const_mul]
   change (∫ x, f x) = _
-  rw [← integral_add_compl (s := Ioi 0) measurableSet_Ioi (monomial_int hp n), compl_Ioi, negHalf, half]
+  rw [← integral_add_compl (s := Ioi 0) measurableSet_Ioi (monomial_int hp n), compl_Ioi,
+    negHalf, half]
   unfold centeredMoment
   ring
-
+/-- Integral moment functional on polynomials. -/
 def polynomialMoment (q : ℝ[X]) (p : ℝ) :=
   ∑ n ∈ Finset.range (q.natDegree+1), q.coeff n * centeredMoment n p
-
 private theorem poly_moment {p : ℝ} (hp : 0 < p) (q : ℝ[X]) :
     Integrable (fun x => q.eval x * exp (-p*x^2)) ∧
     (∫ x, q.eval x * exp (-p*x^2)) = polynomialMoment q p := by
@@ -564,14 +567,12 @@ private theorem poly_moment {p : ℝ} (hp : 0 < p) (q : ℝ[X]) :
   exact ⟨integrable_finsetSum _ (fun n _ => hi n), by
     rw [integral_finsetSum _ fun n _ => hi n]
     simp only [integral_const_mul, monomial_eval hp, polynomialMoment]⟩
-
 private def axisFunction (q : ℝ[X]) (b B t : ℝ) := q.eval (t-B) * exp (-b*(t-B)^2)
-
+/-- One-dimensional overlap functional for a polynomial pair. -/
 def axisPair (r s : ℝ[X]) (a b A B : ℝ) :=
   let P := (a*A+b*B)/(a+b)
   exp (-(reduced a b)*(B-A)^2) *
     polynomialMoment ((r.comp (X + C (P-A))) * (s.comp (X + C (P-B)))) (a+b)
-
 private theorem axis_pair_eval (r s : ℝ[X]) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     Integrable (fun t => axisFunction r a A t * axisFunction s b B t) ∧
     (∫ t, axisFunction r a A t * axisFunction s b B t) = axisPair r s a b A B := by
@@ -592,14 +593,12 @@ private theorem axis_pair_eval (r s : ℝ[X]) {a b : ℝ} (ha : 0 < a) (hb : 0 <
   exact ⟨(H.1.comp_sub_right P).const_mul _, by
     rw [integral_const_mul, integral_sub_right_eq_self g P, show (∫ x, g x) = _ from H.2]
     rfl⟩
-
+/-- Evaluation of the one-dimensional overlap moment. -/
 theorem moment_evaluation (n m : ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : ℝ) :
     moment n m a b A B = axisPair (X^n) (X^m) a b A B := by
   simpa [moment, axisFunction] using (axis_pair_eval (X^n) (X^m) ha hb A B).2
-
 /-- Polynomial multiplying a Gaussian after one Cartesian derivative. -/
 def axisDifferential (b : ℝ) (q : ℝ[X]) := q.derivative - C (2*b)*X*q
-
 private theorem axis_deriv (q : ℝ[X]) (b B t : ℝ) :
     HasDerivAt (axisFunction q b B) (axisFunction (axisDifferential b q) b B t) t := by
   have h := (hasDerivAt_id t).sub_const B
@@ -613,7 +612,8 @@ private def polyShell (q : Fin 3 → ℝ[X]) (b : ℝ) (B x : Point) :=
 
 private theorem shell_slice (q : Fin 3 → ℝ[X]) (b : ℝ) (B x : Point) (i : Fin 3) (t : ℝ) :
     polyShell q b B (Function.update x i t) =
-    (∏ j ∈ Finset.univ.erase i, axisFunction (q j) b (B j) (x j)) * axisFunction (q i) b (B i) t := by
+    (∏ j ∈ Finset.univ.erase i, axisFunction (q j) b (B j) (x j)) * axisFunction (q i) b
+      (B i) t := by
   unfold polyShell
   rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i), Function.update_self]
   congr 1
@@ -652,7 +652,7 @@ private theorem shell_pair (r s : Fin 3 → ℝ[X]) {a b : ℝ} (ha : 0 < a) (hb
   refine ⟨Integrable.fintype_prod (fun j => (axis_pair_eval (r j) (s j) ha hb (A j) (B j)).1), ?_⟩
   rw [integral_fintype_prod_volume_eq_prod f]
   exact Finset.prod_congr rfl (fun j _ => (axis_pair_eval (r j) (s j) ha hb (A j) (B j)).2)
-
+/-- Factorization of Cartesian overlap into coordinate integrals. -/
 theorem cartesian_overlap (l m : Fin 3 → ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Point) :
     Integrable (fun x => cartesian l a A x * cartesian m b B x) ∧
     (∫ x, cartesian l a A x * cartesian m b B x) = ∏ i, moment (l i) (m i) a b (A i) (B i) := by
@@ -660,8 +660,9 @@ theorem cartesian_overlap (l m : Fin 3 → ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0
   · simpa only [shell_cart] using (shell_pair (fun i => X^l i) (fun i => X^m i) ha hb A B).1
   simp only [cart_eq]
   conv_lhs => enter [2, x]; rw [← Finset.prod_mul_distrib]
-  exact integral_fintype_prod_volume_eq_prod (fun i x => ((x-A i)^l i * exp (-a*(x-A i)^2)) * ((x-B i)^m i * exp (-b*(x-B i)^2)))
-
+  exact integral_fintype_prod_volume_eq_prod (fun i x => ((x-A i)^l i * exp (-a*(x-A i)^2)) *
+    ((x-B i)^m i * exp (-b*(x-B i)^2)))
+/-- Cartesian kinetic integral via differentiated overlaps. -/
 theorem cartesian_kinetic (l m : Fin 3 → ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Point) :
     (∫ x : Point, (-1/2:ℝ) * (cartesian l a A x *
       ∑ i, deriv (deriv (fun t => cartesian m b B (Function.update x i t))) (x i))) =
@@ -673,7 +674,7 @@ theorem cartesian_kinetic (l m : Fin 3 → ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0
   simp_rw [shell_cart, shell_second, Finset.mul_sum]
   rw [integral_finsetSum _ (fun i _ => (shell_pair _ _ ha hb A B).1)]
   simp_rw [(shell_pair _ _ ha hb A B).2]
-
+/-- The derivative of a Boys function is the negative next order. -/
 theorem boys_derivative (m : ℕ) (T : ℝ) : HasDerivAt (boys m) (-boys (m+1) T) T := by
   let g := fun (n : ℕ) (s t : ℝ) => t^(2*n)*exp (-s*t^2)
   have hcont (n : ℕ) (s : ℝ) : Continuous (g n s) := by dsimp [g]; fun_prop
@@ -684,9 +685,11 @@ theorem boys_derivative (m : ℕ) (T : ℝ) : HasDerivAt (boys m) (-boys (m+1) T
     ((hcont _ T).neg.aestronglyMeasurable) (bound := g (m+1) (T-1))
     (Eventually.of_forall fun t ht s hs => by
       have ht' : 0 ≤ t := (show t ∈ Ioc (0:ℝ) 1 by simpa using ht).1.le
-      simp only [g, norm_neg, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg ht' _) (exp_pos _).le)]
+      simp only [g, norm_neg, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg ht' _)
+        (exp_pos _).le)]
       exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
-        (mul_le_mul_of_nonneg_right (neg_le_neg (show T-1 ≤ s from hs.le)) (sq_nonneg t))) (pow_nonneg ht' _))
+        (mul_le_mul_of_nonneg_right (neg_le_neg (show T-1 ≤ s from hs.le)) (sq_nonneg t)))
+          (pow_nonneg ht' _))
     ((hcont _ _).intervalIntegrable ..) (Eventually.of_forall fun t _ s _ => by
       have h := ((((hasDerivAt_id s).neg).mul_const (t^2)).exp).const_mul (t^(2*m))
       convert h using 1
@@ -695,21 +698,18 @@ theorem boys_derivative (m : ℕ) (T : ℝ) : HasDerivAt (boys m) (-boys (m+1) T
   change HasDerivAt (fun s : ℝ => ∫ t in (0:ℝ)..1, g m s t) (-(∫ t in (0:ℝ)..1, g (m+1) T t)) T
   rw [← intervalIntegral.integral_neg]
   exact H.2
-
 /-- Add one quantum of Cartesian angular momentum on a chosen primitive and axis. -/
 def raiseAxis (N : Fin 4 → Fin 3 → ℕ) (j : Fin 4) (i : Fin 3) :=
   fun k l => N k l + if k = j then (if l = i then 1 else 0) else 0
-
+/-- Electron repulsion component at fixed angular indices. -/
 def eriComponent (a : Fin 4 → ℝ) (A : Fin 4 → Point) (N : Fin 4 → Fin 3 → ℕ) :=
   eri (N 0) (N 1) (N 2) (N 3) (a 0) (a 1) (a 2) (a 3) (A 0) (A 1) (A 2) (A 3)
-
-private def density (a : Fin 4 → ℝ) (A : Fin 4 → Point) (N : Fin 4 → Fin 3 → ℕ) (z : Point × Point) :=
+private def density (a : Fin 4 → ℝ) (A : Fin 4 → Point)
+    (N : Fin 4 → Fin 3 → ℕ) (z : Point × Point) :=
   (∏ j, cartesian (N j) (a j) (A j) (electron j z)) * coulomb z.1 z.2
-
 private theorem density_eq (a : Fin 4 → ℝ) (A : Fin 4 → Point) (N : Fin 4 → Fin 3 → ℕ) :
     eriComponent a A N = ∫ z, density a A N z := by
   simp [eriComponent, eri, density, Fin.prod_univ_four, electron, mul_assoc]
-
 private theorem density_raise (a : Fin 4 → ℝ) (A : Fin 4 → Point) (N : Fin 4 → Fin 3 → ℕ)
     (j : Fin 4) (i : Fin 3) (z : Point × Point) :
     density a A (raiseAxis N j i) z = (electron j z i - A j i) * density a A N z := by
@@ -724,19 +724,18 @@ private theorem density_raise (a : Fin 4 → ℝ) (A : Fin 4 → Point) (N : Fin
     · have he : raiseAxis N j i k = N k := funext fun l => by simp [raiseAxis, hk]
       simp [he, hk]
   simp only [density, h, Finset.prod_mul_distrib, Fintype.prod_ite_eq', mul_assoc]
-
 private theorem transfer (a : Fin 4 → ℝ) (ha : ∀ j, 0 < a j) (A : Fin 4 → Point)
     (N : Fin 4 → Fin 3 → ℕ) (i : Fin 3) (j k : Fin 4) (hek : electron j = electron k) :
     eriComponent a A (raiseAxis N k i) = eriComponent a A (raiseAxis N j i) +
       (A j i-A k i)*eriComponent a A N := by
   simp only [density_eq]
   have hi (M) : Integrable (density a A M) := (eri_shell a ha A M).1
-  rw [← integral_const_mul, ← integral_add (hi (raiseAxis N j i)) ((hi N).const_mul (A j i - A k i))]
+  rw [← integral_const_mul, ← integral_add (hi (raiseAxis N j i)) ((hi N).const_mul
+    (A j i - A k i))]
   apply integral_congr_ae
   filter_upwards with z
   change density a A (raiseAxis N k i) z = density a A (raiseAxis N j i) z + _ * density a A N z
   rw [density_raise, density_raise, hek]; ring
-
 /-- Horizontal transfer in one electron coordinate, and the two-index update obtained
 by transferring one quantum in each electron coordinate. -/
 theorem eri_horizontal_recurrences (a : Fin 4 → ℝ) (ha : ∀ j, 0 < a j) (A : Fin 4 → Point)
@@ -795,6 +794,5 @@ theorem normalized_integrals {a b : ℝ} {R : Point} (s : ModelAssumptions a b R
   refine ⟨inv_pos.mpr (sqrt_pos.2 (sep_zero s.apart)), ?_, ?_⟩
   · rw [integral_div, overlap s.h.1 s.h.2]
   · simpa [potential, integral_div] using congrArg (·/_) (nuclear_attraction s.h.1 s.h.2 0 R 0 (-1))
-
 end
 end FormalChem.ComputationalChemistry.GaussianIntegrals

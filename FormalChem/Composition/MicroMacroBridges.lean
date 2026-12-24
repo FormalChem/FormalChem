@@ -45,6 +45,7 @@ def langmuirModelOfArrheniusSI (ν Ea Ed T nMax p p₀ : ℝ)
   let state := Chemlib.Foundations.Units.thermalStateOf T hT
   langmuirModelOfArrhenius ν Ea Ed state.R state.T nMax p p₀ hν hn hp hp₀
 
+/-- Agreement of the kinetic and single-site Boltzmann coverages. -/
 theorem langmuir_kinetic_eq_singleSite_boltzmann
     {ν Ea Ed R T p p₀ eps μ μ₀ : ℝ}
     (hν : 0 < ν) (hR : 0 < R) (hT : 0 < T) (hp : 0 < p) (hp₀ : 0 < p₀)
@@ -75,6 +76,7 @@ variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
 def complexEnergy (N : ReactionNetwork S C R) (E_S : S → ℝ) (c : C) : ℝ :=
   ∑ i : S, (N.complexVec c i : ℝ) * E_S i
 
+/-- Exponential form of a complex monomial. -/
 theorem monomial_exp_eq_exp_complexEnergy (N : ReactionNetwork S C R)
     (β : ℝ) (E_S : S → ℝ) (c : C) :
     monomial (N.complexVec c) (fun i => Real.exp (-(β * E_S i))) =
@@ -86,6 +88,7 @@ theorem monomial_exp_eq_exp_complexEnergy (N : ReactionNetwork S C R)
   intro i _
   ring
 
+/-- Stoichiometric energy differences imply detailed balance. -/
 theorem detailedBalance_of_stoichiometric_energies (N : ReactionNetwork S C R)
     (β : ℝ) (E_S : S → ℝ) (k : Rates R) (rev : R → R)
     (hinv : Function.Involutive rev)
@@ -118,6 +121,7 @@ theorem detailedBalance_of_eyring_saddle (N : ReactionNetwork S C R) {kB h R_gas
       -(1 / (R_gas * T) * b) := by ring
   rw [(div_eq_iff hpos.ne').mp hratio, mul_right_comm, ← Real.exp_add, hweight, mul_comm]
 
+/-- Boltzmann detailed balance for unit complexes. -/
 theorem detailedBalance_boltz_of_unitComplexes {S C R : Type*}
     [Fintype S] [Nonempty S] [Fintype C] [Fintype R]
     [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)
@@ -182,7 +186,8 @@ theorem finiteLattice_osmoticPressure_tendsto
 
 /-- Curvature at infinite dilution in mass-concentration coordinates. The cubic tail for
 positive concentrations is bounded by `OsmoticVirial.osmoticPressure_remainder_bound`. -/
-theorem osmoticPressure_secondDeriv_zero (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions) :
+theorem osmoticPressure_secondDeriv_zero
+    (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions) :
     HasDerivAt (deriv (osmoticPressure m)) (2 * m.R * m.T * secondVirial m) 0 := by
   let slope (x : ℝ) := -(m.R * m.T / m.V1) * (-m.vBar / (1 - m.vBar * x) +
     (1 - 1 / chainSites m) * m.vBar + 2 * m.χ * m.vBar ^ 2 * x)
@@ -225,6 +230,7 @@ theorem osmoticPressure_taylor_remainder_bound
 def solutePotential (N χ φ : ℝ) : ℝ :=
   Real.log φ + (1 - N) * (1 - φ) + N * χ * (1 - φ) ^ 2
 
+/-- Solute chemical potential in terms of free energy. -/
 theorem solutePotential_eq_freeEnergy_add {N χ φ : ℝ} (hN : 0 < N) (hφ : φ ∈ Ioo 0 1) :
     solutePotential N χ φ =
       N * mixingFreeEnergy N χ φ + N * (1 - φ) * deriv (mixingFreeEnergy N χ) φ := by
@@ -233,9 +239,11 @@ theorem solutePotential_eq_freeEnergy_add {N χ φ : ℝ} (hN : 0 < N) (hφ : φ
   field_simp [hN.ne']
   ring
 
+/-- Excess part of the solute chemical potential. -/
 def soluteExcessPotential (R T N χ φ : ℝ) : ℝ :=
   R * T * (solutePotential N χ φ - Real.log φ)
 
+/-- The excess potential vanishes at dilution. -/
 theorem soluteExcessPotential_tendsto_zero (R T N χ : ℝ) :
     Tendsto (fun φ => soluteExcessPotential R T N χ φ) (𝓝[>] 0)
       (𝓝 (R * T * (1 - N + N * χ))) := by
@@ -244,6 +252,7 @@ theorem soluteExcessPotential_tendsto_zero (R T N χ : ℝ) :
   simpa [soluteExcessPotential, solutePotential, add_assoc] using
     (h.continuousWithinAt (x := 0) (s := Ioi 0)).tendsto
 
+/-- Henry constant from the lattice excess term. -/
 theorem henryConstant_of_lattice_excess {R T pRef gas pureLiq liq N χ : ℝ}
     (hR : 0 < R) (hT : 0 < T)
     (hstd : liq - pureLiq = R * T * (1 - N + N * χ)) :

@@ -39,6 +39,7 @@ def molarPhotonEnergy (avogadro planck lightSpeed wavelength : ℝ) : ℝ :=
 /-- Energy retained per absorbed photon, divided by its incident energy. -/
 def conversionEfficiency (stored absorbed energy : ℝ) : ℝ := stored / (absorbed * energy)
 
+/-- Electron count for oxidation of water. -/
 theorem waterOxidation_electrons {o w p e : ℝ} (h : WaterOxidation o w p e) :
     e = 4 * o := by
   linarith only [h.oxygenBalance, h.hydrogenBalance, h.chargeBalance]
@@ -48,6 +49,7 @@ theorem carbonFixed_eq_oxygen {o w p e carbon : ℝ} (h : WaterOxidation o w p e
     (hc : e = 4 * carbon) : carbon = o := by
   linarith only [waterOxidation_electrons h, hc]
 
+/-- Photon budget for photosystems in series. -/
 theorem serialPhotonBudget_iff {e extra q : ℝ} :
     PhotonBudget e extra q ↔ 2 * e + extra ≤ q := by
   constructor
@@ -67,10 +69,12 @@ theorem oxygenPhotonMinimum {w p e : ℝ} (h : WaterOxidation 1 w p e) :
     have := serialPhotonBudget_iff.mp hq
     linarith
 
+/-- Photon requirement for carbon fixation. -/
 theorem carbonPhotonRequirement {e carbon extra q : ℝ} (hc : e = 4 * carbon)
     (hb : PhotonBudget e extra q) : 8 * carbon + extra ≤ q := by
   linarith only [hc, serialPhotonBudget_iff.mp hb]
 
+/-- Molar photon energy is positive. -/
 theorem molarPhotonEnergy_pos {a h c wavelength : ℝ}
     (ha : 0 < a) (hh : 0 < h) (hc : 0 < c) (hw : 0 < wavelength) :
     0 < molarPhotonEnergy a h c wavelength := by
@@ -82,6 +86,7 @@ theorem photonRequirement_perPair {g energy q : ℝ} (he : 0 < energy)
   apply (div_le_iff₀ he).2
   linarith
 
+/-- Photon requirement per oxygen molecule. -/
 theorem photonRequirement_perOxygen {g energy q : ℝ} (he : 0 < energy)
     (hb : 2 * g ≤ q * energy) : 2 * g / energy ≤ q :=
   (div_le_iff₀ he).2 hb
@@ -111,10 +116,12 @@ theorem eightPhotons_feasible_iff {w p e g energy : ℝ} (hw : WaterOxidation 1 
   · intro h
     exact ⟨(oxygenPhotonMinimum hw).1, by linarith⟩
 
+/-- Conversion efficiency is nonnegative. -/
 theorem conversionEfficiency_nonneg {stored q energy : ℝ} (hs : 0 ≤ stored)
     (hq : 0 < q) (he : 0 < energy) : 0 ≤ conversionEfficiency stored q energy :=
   div_nonneg hs (mul_pos hq he).le
 
+/-- Conversion efficiency cannot exceed unity. -/
 theorem conversionEfficiency_le_one {stored q energy : ℝ} (hq : 0 < q)
     (he : 0 < energy) (hb : stored ≤ q * energy) :
     conversionEfficiency stored q energy ≤ 1 :=
@@ -126,6 +133,7 @@ theorem conversionEfficiency_antitone {stored energy q r : ℝ} (hs : 0 ≤ stor
     conversionEfficiency stored r energy ≤ conversionEfficiency stored q energy :=
   div_le_div_of_nonneg_left hs (mul_pos hq he) (mul_le_mul_of_nonneg_right hqr he.le)
 
+/-- Efficiency bound from photon stoichiometry. -/
 theorem conversionEfficiency_le_stoichiometricCap {w p e extra q g energy : ℝ}
     (hw : WaterOxidation 1 w p e) (hb : PhotonBudget e extra q)
     (hx : 0 ≤ extra) (hg : 0 ≤ g) (he : 0 < energy) :
@@ -133,6 +141,7 @@ theorem conversionEfficiency_le_stoichiometricCap {w p e extra q g energy : ℝ}
   apply conversionEfficiency_antitone (by linarith) he (by linarith)
   linarith only [waterOxidation_electrons hw, serialPhotonBudget_iff.mp hb]
 
+/-- Joint efficiency bound under both constraints. -/
 theorem conversionEfficiency_le_jointCap {w p e extra q g energy : ℝ}
     (hw : WaterOxidation 1 w p e) (hb : PhotonBudget e extra q)
     (hx : 0 ≤ extra) (hg : 0 ≤ g) (he : 0 < energy) (henergy : 2 * g ≤ q * energy) :

@@ -39,6 +39,7 @@ theorem velocity_of_species_balance (c : Species) {Et kcat K S I Ki Ki' : ℝ}
     linear_combination -(1 + I / Ki) * hS
   exact (eq_div_iff hd.ne').2 (by linear_combination kcat * hactive)
 
+/-- The mixed-inhibition velocity agrees with the rate law. -/
 theorem mixedVelocity_eq_rate (P : MMParams) {S I a b : ℝ}
     (hs : 0 ≤ S) (hi : 0 ≤ I) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     mixedVelocity (vmax P) P.K_M S I a b = rate P S (I * a) (I * b) :=
@@ -53,18 +54,21 @@ theorem mixed_apparent_parameters (V K S I a b : ℝ) (hi : 0 ≤ I) (hb : 0 ≤
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_add' _ _ _ h.ne', div_div_div_cancel_right₀ h.ne']
   ring_nf
 
+/-- Effective parameters for uncompetitive inhibition. -/
 theorem uncompetitive_parameters (V K I b : ℝ) (hi : 0 ≤ I) (hb : 0 ≤ b) :
     ((1 + I * 0) / (1 + I * b)) * K = K / (1 + I * b) ∧
     (V / (1 + I * b)) / (K / (1 + I * b)) = V / K := by
   have h : 0 < 1 + I * b := by positivity
   exact ⟨by ring, div_div_div_cancel_right₀ h.ne' V K⟩
 
+/-- Competitive specialization of the mixed rate. -/
 theorem competitive_reduction (P : MMParams) {S I Ki : ℝ}
     (hs : 0 ≤ S) (hi : 0 ≤ I) (hk : 0 < Ki) :
     mixedVelocity (vmax P) P.K_M S I Ki⁻¹ 0 = rate P S (I / Ki) 0 := by
   rw [competitive_rate P hs hi hk]
   simp [mixedVelocity, div_eq_mul_inv]
 
+/-- Noncompetitive specialization of the mixed rate. -/
 theorem noncompetitive_reduction (P : MMParams) {S I Ki : ℝ}
     (hs : 0 ≤ S) (hi : 0 ≤ I) (hk : 0 < Ki) :
     mixedVelocity (vmax P) P.K_M S I Ki⁻¹ Ki⁻¹ =
@@ -72,11 +76,13 @@ theorem noncompetitive_reduction (P : MMParams) {S I Ki : ℝ}
   rw [← noncompetitive_rate P hs hi hk, div_eq_mul_inv I Ki]
   exact mixedVelocity_eq_rate P hs hi (inv_nonneg.mpr hk.le) (inv_nonneg.mpr hk.le)
 
+/-- Uncompetitive specialization of the mixed rate. -/
 theorem uncompetitive_reduction (P : MMParams) {S I Ki' : ℝ}
     (hs : 0 ≤ S) (hi : 0 ≤ I) (hk' : 0 < Ki') :
     mixedVelocity (vmax P) P.K_M S I 0 Ki'⁻¹ =
       (vmax P / (1 + I / Ki')) * S / (P.K_M / (1 + I / Ki') + S) := by
-  rw [← uncompetitive_rate P hs hi hk', mixedVelocity_eq_rate P hs hi le_rfl (inv_nonneg.mpr hk'.le)]
+  rw [← uncompetitive_rate P hs hi hk', mixedVelocity_eq_rate P hs hi le_rfl
+    (inv_nonneg.mpr hk'.le)]
   simp [div_eq_mul_inv]
 
 /-- Joint continuity in the two association constants, including absent sites. -/
@@ -97,6 +103,7 @@ private theorem tendsto_mixedVelocity {f g : ℝ → ℝ} {a b K S I : ℝ} (V :
     (((hf.const_mul I).const_add 1).const_mul K |>.add
       (((hg.const_mul I).const_add 1).const_mul S)) hd.ne'
 
+/-- Limiting velocity under competitive inhibition. -/
 theorem competitive_limit (P : MMParams) {S I Ki : ℝ}
     (hs : 0 ≤ S) (hi : 0 ≤ I) (hk : 0 < Ki) :
     Tendsto (fun Ki' : ℝ => mixedVelocity (vmax P) P.K_M S I Ki⁻¹ Ki'⁻¹)
@@ -105,6 +112,7 @@ theorem competitive_limit (P : MMParams) {S I Ki : ℝ}
   exact tendsto_mixedVelocity (f := fun _ => Ki⁻¹) (g := fun x => x⁻¹) (vmax P)
     tendsto_const_nhds tendsto_inv_atTop_zero P.K_M_pos hs hi (inv_nonneg.mpr hk.le) le_rfl
 
+/-- Limiting velocity under uncompetitive inhibition. -/
 theorem uncompetitive_limit (P : MMParams) {S I Ki' : ℝ}
     (hs : 0 ≤ S) (hi : 0 ≤ I) (hk' : 0 < Ki') :
     Tendsto (fun Ki : ℝ => mixedVelocity (vmax P) P.K_M S I Ki⁻¹ Ki'⁻¹)
@@ -123,6 +131,7 @@ theorem uncompetitive_lineweaver_burk (V K I b : ℝ) {S : ℝ} (hV : 0 < V) (hs
   simp only [one_div, inv_div, mul_zero, add_zero, mul_one]
   field_simp
 
+/-- The uncompetitive intercept increases strictly. -/
 theorem uncompetitive_intercept_strictMono {V b : ℝ} (hV : 0 < V) (hb : 0 < b) :
     StrictMono (fun I : ℝ => 1 / V + (b / V) * I) :=
   fun _ _ h => add_lt_add_right (mul_lt_mul_of_pos_left h (div_pos hb hV)) _
@@ -130,8 +139,10 @@ theorem uncompetitive_intercept_strictMono {V b : ℝ} (hV : 0 < V) (hb : 0 < b)
 /-- The two affine extrapolations, expressed to expose the substrate-dependent term. -/
 def dixonLine (V K S a b I : ℝ) : ℝ := (K / S * (1 + I * a) + (1 + I * b)) / V
 
+/-- Cornish–Bowden ordinate as a function of inhibitor concentration. -/
 def cornishBowdenLine (V K S a b I : ℝ) : ℝ := (K * (1 + I * a) + S * (1 + I * b)) / V
 
+/-- Coordinates of the inhibition plots. -/
 theorem plot_coordinates {V K S : ℝ} (hV : 0 < V) (hs : 0 < S) (I a b : ℝ) :
     1 / mixedVelocity V K S I a b = dixonLine V K S a b I ∧
     S / mixedVelocity V K S I a b = cornishBowdenLine V K S a b I := by
@@ -139,6 +150,7 @@ theorem plot_coordinates {V K S : ℝ} (hV : 0 < V) (hs : 0 < S) (I a b : ℝ) :
   simp only [div_div_eq_mul_div]
   constructor <;> field_simp
 
+/-- Affine equations of the inhibition plots. -/
 theorem plot_affine_forms (V K S a b I : ℝ) :
     dixonLine V K S a b I =
       reciprocalLine ((K / S * a + b) / V) ((K / S + 1) / V) I ∧
@@ -176,6 +188,7 @@ theorem dixon_parallel_iff {V K S T : ℝ} (hV : 0 < V) (hK : 0 < K)
   · rintro rfl
     simp
 
+/-- Criterion for parallel Cornish–Bowden lines. -/
 theorem cornishBowden_parallel_iff {V S T : ℝ} (hV : 0 < V)
     (hst : S ≠ T) (K a b : ℝ) :
     (∀ I, cornishBowdenLine V K S a b I ≠ cornishBowdenLine V K T a b I) ↔ b = 0 := by
@@ -203,11 +216,13 @@ theorem dixon_intersection {V K S T Ki : ℝ} (hV : 0 < V) (hK : 0 < K)
   · rintro ⟨rfl, rfl⟩
     exact ⟨hy _, hy _⟩
 
+/-- Common intersection of the Cornish–Bowden lines. -/
 theorem cornishBowden_intersection {V S T Ki' : ℝ} (hV : 0 < V) (hst : S ≠ T)
     (hk' : 0 < Ki') (K a I y : ℝ) :
     (cornishBowdenLine V K S a Ki'⁻¹ I = y ∧ cornishBowdenLine V K T a Ki'⁻¹ I = y) ↔
       (I = -Ki' ∧ y = (K / V) * (1 - Ki' * a)) := by
-  have hx := (cornishBowden_eq_iff hV hst K a Ki'⁻¹ I).trans (factor_zero_iff (inv_ne_zero hk'.ne') I)
+  have hx := (cornishBowden_eq_iff hV hst K a Ki'⁻¹ I).trans (factor_zero_iff
+    (inv_ne_zero hk'.ne') I)
   simp only [inv_inv] at hx
   have hy (U : ℝ) : cornishBowdenLine V K U a Ki'⁻¹ (-Ki') = (K / V) * (1 - Ki' * a) := by
     simp [cornishBowdenLine, hk'.ne', sub_eq_add_neg]
@@ -249,6 +264,7 @@ theorem observed_abscissae {V K S T : ℝ} (hV : 0 < V) (hK : 0 < K)
   · rintro ⟨rfl, rfl⟩
     simp
 
+/-- Classification of inhibition mechanisms. -/
 inductive Regime where
   | competitive | uncompetitive | noncompetitive | strictMixed
 

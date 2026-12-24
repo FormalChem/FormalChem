@@ -35,7 +35,9 @@ namespace FormalChem.ComputationalChemistry.NormalModesThermochemistry
 open Matrix Module
 open scoped BigOperators RealInnerProductSpace
 
+/-- Three-dimensional displacement vector. -/
 abbrev Vec := Fin 3 → ℝ
+/-- Cartesian displacements of all atoms. -/
 abbrev Cart (N : ℕ) := EuclideanSpace ℝ (Fin N × Fin 3)
 
 variable {N : ℕ}
@@ -66,6 +68,7 @@ def rigidMotion (r : Fin N → Vec) : Vec × Vec →ₗ[ℝ] Cart N where
 def weightedRigid (m : Fin N → ℝ) (r : Fin N → Vec) :=
   (scaleAtoms (fun i => Real.sqrt (m i))).comp (rigidMotion r)
 
+/-- Internal displacement subspace orthogonal to rigid motions. -/
 def internalSpace (m : Fin N → ℝ) (r : Fin N → Vec) :=
   (LinearMap.range (weightedRigid m r))ᗮ
 
@@ -75,6 +78,7 @@ private theorem parallel_to {u v : Vec} (hu : u ≠ 0) (h : crossProduct u v = 0
   exact (crossProduct_ne_zero_iff_linearIndependent.mpr
     ((LinearIndependent.pair_iff' hu).mpr hn)) h
 
+/-- The mass-weighted rigid-motion map is injective. -/
 theorem weightedRigid_injective {m : Fin N → ℝ} {r : Fin N → Vec}
     (hm : ∀ i, 0 < m i) (hr : Nonlinear r) : Function.Injective (weightedRigid m r) := by
   apply (LinearMap.ker_eq_bot.mp ?_)
@@ -98,12 +102,14 @@ theorem weightedRigid_injective {m : Fin N → ℝ} {r : Fin N → Vec}
   subst w
   simpa using rest i
 
+/-- Rigid motions span six dimensions. -/
 theorem rigid_rank_six {m : Fin N → ℝ} {r : Fin N → Vec}
     (hm : ∀ i, 0 < m i) (hr : Nonlinear r) :
     finrank ℝ (LinearMap.range (weightedRigid m r)) = 6 := by
   rw [LinearMap.finrank_range_of_inj (weightedRigid_injective hm hr), Module.finrank_prod]
   simp
 
+/-- Number of internal normal modes. -/
 theorem normal_mode_count {m : Fin N → ℝ} {r : Fin N → Vec}
     (hm : ∀ i, 0 < m i) (hr : Nonlinear r) :
     finrank ℝ (internalSpace m r) = 3 * N - 6 := by
@@ -126,6 +132,7 @@ private theorem scale_symmetric (s : Fin N → ℝ) : (scaleAtoms s).IsSymmetric
   change _ * (s _ * _) = (s _ * _) * _
   ring
 
+/-- Symmetry of the mass-weighted Hessian. -/
 theorem weightedHessian_symmetric (m : Fin N → ℝ) {K : Cart N →ₗ[ℝ] Cart N}
     (hK : K.IsSymmetric) : (weightedHessian m K).IsSymmetric := by
   intro x y
@@ -149,6 +156,7 @@ private theorem kernel_of_flat {K : Cart N →ₗ[ℝ] Cart N} (hs : K.IsSymmetr
   have hn : inner ℝ (K v) y = 0 := by nlinarith [sq_nonneg (inner ℝ (K v) y)]
   exact inner_self_eq_zero.mp hn
 
+/-- Rigid motions lie in the mass-weighted Hessian kernel. -/
 theorem weightedHessian_rigid_zero {m : Fin N → ℝ} {r : Fin N → Vec}
     {K : Cart N →ₗ[ℝ] Cart N} (hm : ∀ i, 0 < m i)
     (hzero : ∀ u, K (rigidMotion r u) = 0) (u : Vec × Vec) :
@@ -181,12 +189,14 @@ def create (v : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | n + 1 => Real.sqrt (n + 1) * v n
 
+/-- Oscillator lowering operator. -/
 def annihilate (v : ℕ → ℝ) (n : ℕ) := Real.sqrt (n + 1) * v (n + 1)
 
 /-- Symmetrized oscillator Hamiltonian on coefficient sequences. -/
 def oscillatorHamiltonian (w : ℝ) (v : ℕ → ℝ) (n : ℕ) :=
   w / 2 * (create (annihilate v) n + annihilate (create v) n)
 
+/-- Diagonal action of the oscillator Hamiltonian. -/
 theorem oscillator_diagonal (w : ℝ) (v : ℕ → ℝ) (n : ℕ) :
     oscillatorHamiltonian w v n = w * (n + 1 / 2) * v n := by
   cases n with
@@ -197,6 +207,7 @@ theorem oscillator_diagonal (w : ℝ) (v : ℕ → ℝ) (n : ℕ) :
       Real.mul_self_sqrt (by positivity : 0 ≤ (n : ℝ) + 1 + 1)]
     ring
 
+/-- Energy of one oscillator level. -/
 def level (w : ℝ) (n : ℕ) := oscillatorHamiltonian w (Pi.single n 1) n
 
 private theorem level_eq (w : ℝ) (n : ℕ) : level w n = w * (n + 1 / 2) := by
@@ -207,6 +218,7 @@ variable {d : ℕ}
 /-- Sum Hamiltonian of independent modes, evaluated on a joint occupation state. -/
 def vibEnergy (w : Fin d → ℝ) (n : Fin d → ℕ) := ∑ i, level (w i) (n i)
 
+/-- The ground level realizes the zero-point minimum. -/
 theorem zero_point_isLeast (w : Fin d → ℝ) (hw : ∀ i, 0 ≤ w i) :
     IsLeast (Set.range (vibEnergy w)) ((∑ i, w i) / 2) := by
   have ground : vibEnergy w 0 = (∑ i, w i) / 2 := by
@@ -218,8 +230,10 @@ theorem zero_point_isLeast (w : Fin d → ℝ) (hw : ∀ i, 0 ≤ w i) :
     simp only [Pi.zero_apply, level_eq, Nat.cast_zero, zero_add]
     exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (Nat.cast_nonneg _)) (hw i)
 
+/-- Boltzmann weight of a state. -/
 def weight {A : Type*} (b : ℝ) (E : A → ℝ) (a : A) := Real.exp (-(b * E a))
 
+/-- Canonical sum over the state space. -/
 def partition {A : Type*} (b : ℝ) (E : A → ℝ) := ∑' a, weight b E a
 
 private theorem level_weight (b w : ℝ) (n : ℕ) :
@@ -235,6 +249,7 @@ theorem oscillator_summable_iff (b w : ℝ) :
     summable_geometric_iff_norm_lt_one, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
     Real.exp_lt_one_iff, neg_lt_zero]
 
+/-- Sum of Boltzmann weights for one oscillator. -/
 theorem oscillator_hasSum {b w : ℝ} (hbw : 0 < b * w) :
     HasSum (weight b (level w)) (Real.exp (-(b * w) / 2) / (1 - Real.exp (-(b * w)))) := by
   rw [funext (level_weight b w), div_eq_mul_inv]
@@ -252,6 +267,7 @@ private theorem pair_hasSum {A B : Type*} {E : A → ℝ} {F : B → ℝ} {b x y
   funext p
   simp [weight, pairEnergy, mul_add, Real.exp_add, mul_comm]
 
+/-- Product formula for the vibrational sum. -/
 theorem vibrational_hasSum {b : ℝ} (hb : 0 < b) (w : Fin d → ℝ) (hw : ∀ i, 0 < w i) :
     HasSum (weight b (vibEnergy w)) (∏ i, partition b (level (w i))) := by
   induction d with
@@ -280,6 +296,7 @@ def molecularEnergy (t : T → ℝ) (r : R → ℝ) (w : Fin d → ℝ) (a : A �
     (p : ((T × R) × (Fin d → ℕ)) × A) :=
   t p.1.1.1 + r p.1.1.2 + vibEnergy w p.1.2 + a p.2
 
+/-- Factorization of the molecular partition function. -/
 theorem molecular_partition {b : ℝ} (hb : 0 < b) (t : T → ℝ) (r : R → ℝ)
     (w : Fin d → ℝ) (a : A → ℝ) (ht : Summable (weight b t)) (hr : Summable (weight b r))
     (hw : ∀ i, 0 < w i) :
@@ -294,6 +311,7 @@ theorem molecular_partition {b : ℝ} (hb : 0 < b) (t : T → ℝ) (r : R → �
 /-- Helmholtz energy as a function of temperature at fixed volume. -/
 def helmholtz {I : Type*} (E : I → ℝ) (temp : ℝ) := -temp * Real.log (partition temp⁻¹ E)
 
+/-- Free energies of the independent molecular sectors. -/
 def sectorFreeEnergies (t : T → ℝ) (r : R → ℝ) (w : Fin d → ℝ) (a : A → ℝ) :
     Fin 4 → ℝ → ℝ := ![helmholtz t, helmholtz r, helmholtz (vibEnergy w), helmholtz a]
 
@@ -303,6 +321,9 @@ private theorem partition_pos {I : Type*} [Nonempty I] {b : ℝ} {E : I → ℝ}
 
 variable [Nonempty T] [Nonempty R] [Nonempty A]
 
+-- Retain the Fintype parameter of the public theorem.
+set_option linter.unusedFintypeInType false in
+/-- Helmholtz free energy adds across independent sectors. -/
 theorem helmholtz_additive {temp : ℝ} (hp : 0 < temp) (t : T → ℝ) (r : R → ℝ)
     (w : Fin d → ℝ) (a : A → ℝ) (ht : Summable (weight temp⁻¹ t))
     (hr : Summable (weight temp⁻¹ r)) (hw : ∀ i, 0 < w i) :
@@ -340,7 +361,8 @@ private theorem helmholtz_analytic {I : Type*} [Nonempty I] (E : I → ℝ)
   have : Countable I := Set.countable_univ_iff.mp (by
     simpa [Function.support, weight, Real.exp_ne_zero] using h.self_of_nhds.countable_support)
   let X := fun i => -E i
-  have hint (b : ℝ) (hb : Summable (weight b E)) : Integrable (fun i => Real.exp (b * X i)) Measure.count := by
+  have hint (b : ℝ) (hb : Summable (weight b E)) : Integrable (fun i => Real.exp (b *
+    X i)) Measure.count := by
     apply integrable_count_iff.mpr
     simp only [X, mul_neg, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
     exact hb
@@ -354,6 +376,9 @@ private theorem helmholtz_analytic {I : Type*} [Nonempty I] (E : I → ℝ)
   exact analyticAt_id.neg.mul ((ha.log (partition_pos h.self_of_nhds)).comp
     (analyticAt_inv ht.ne'))
 
+-- Retain the Fintype parameter of the public theorem.
+set_option linter.unusedFintypeInType false in
+/-- Additivity of the thermal corrections. -/
 theorem thermalCorrections_additive {temp : ℝ} (hp : 0 < temp) (t : T → ℝ) (r : R → ℝ)
     (w : Fin d → ℝ) (a : A → ℝ) (ht : ∀ᶠ b in nhds temp⁻¹, Summable (weight b t))
     (hr : ∀ᶠ b in nhds temp⁻¹, Summable (weight b r)) (hw : ∀ i, 0 < w i) :
@@ -368,7 +393,8 @@ theorem thermalCorrections_additive {temp : ℝ} (hp : 0 < temp) (t : T → ℝ)
     · exact helmholtz_analytic r hr hp
     · exact helmholtz_analytic (vibEnergy w) ((lt_mem_nhds hb).mono fun _ h =>
         (vibrational_hasSum h w hw).summable) hp
-    · exact helmholtz_analytic a (Filter.Eventually.of_forall fun _ => (hasSum_fintype _).summable) hp
+    · exact helmholtz_analytic a (Filter.Eventually.of_forall fun _ => (hasSum_fintype
+        _).summable) hp
   have h : F =ᶠ[nhds temp] (fun x => ∑ i, f i x) := by
     filter_upwards [lt_mem_nhds hp, (continuousAt_inv₀ hp.ne').tendsto.eventually (ht.and hr)]
       with x hx hs
@@ -405,6 +431,7 @@ open Chemlib.Foundations.QuantityBridge Chemlib.StatisticalMechanics.CanonicalSy
 
 /-- A harmonic mode in a thermal bath, with ordinary Planck constant and angular frequency. -/
 structure ModelAssumptions extends ThermalState, PlanckConstant, BoltzmannConstant where
+  /-- Mode angular frequency. -/
   omega : Quantity Frequency
   omega_pos : 0 < omega.value
 
@@ -490,6 +517,8 @@ theorem rrho_partition (t : T → ℝ) (r : R → ℝ) (w : Fin d → Quantity F
   molecular_partition (inv_pos.mpr (thermalEnergy_pos s)) t r _ a ht hr
     (fun i => spacing_pos s (hw i))
 
+-- Retain the Fintype parameter of the public theorem.
+set_option linter.unusedFintypeInType false in
 /-- At fixed physical temperature the dimensional RRHO Helmholtz contributions add. -/
 theorem rrho_helmholtz (t : T → ℝ) (r : R → ℝ) (w : Fin d → Quantity Frequency) (a : A → ℝ)
     (ht : Summable (weight (thermalEnergy s).value⁻¹ t))

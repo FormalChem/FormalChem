@@ -57,6 +57,7 @@ theorem enthalpy_balance_iff {ι : Type*} [Fintype ι] (θ ν cp H₀ : ι → �
   field_simp [hC.ne']
   constructor <;> intro h <;> linarith
 
+/-- An exothermic reaction raises the temperature. -/
 theorem exothermic_rise {ΔH C : ℝ} (hH : ΔH < 0) (hC : 0 < C) :
     0 < adiabaticRise ΔH C ∧
       (∀ X : ℝ, adiabaticRise ΔH C * X = |ΔH| * X / C) ∧
@@ -65,10 +66,13 @@ theorem exothermic_rise {ΔH C : ℝ} (hH : ΔH < 0) (hC : 0 < C) :
   exact ⟨hp, fun X => by rw [abs_of_neg hH]; unfold adiabaticRise; ring,
     fun _ _ h => mul_lt_mul_of_pos_left h hp⟩
 
+/-- Endothermic temperature falls strictly with conversion. -/
 theorem endothermic_temperature_strictAnti {ΔH C : ℝ} (T₀ : ℝ) (hH : 0 < ΔH) (hC : 0 < C) :
     StrictAnti (fun X => T₀ + adiabaticRise ΔH C * X) :=
-  fun _ _ h => add_lt_add_right (mul_lt_mul_of_neg_left h (div_neg_of_neg_of_pos (by linarith) hC)) _
+  fun _ _ h => add_lt_add_right (mul_lt_mul_of_neg_left h (div_neg_of_neg_of_pos
+    (by linarith) hC)) _
 
+/-- Increasing heat capacity reduces the temperature rise. -/
 theorem rise_strictAnti_capacity {ΔH : ℝ} (hH : ΔH < 0) :
     StrictAntiOn (adiabaticRise ΔH) (Ioi 0) :=
   fun _ ha _ _ hab => div_lt_div_of_pos_left (neg_pos.mpr hH) ha hab
@@ -76,13 +80,16 @@ theorem rise_strictAnti_capacity {ΔH : ℝ} (hH : ΔH < 0) :
 /-- First-order material balance at the outlet temperature. -/
 def massConversion (τ k : ℝ) : ℝ := τ * k / (1 + τ * k)
 
+/-- The mass-balance conversion lies in the physical interval. -/
 theorem massConversion_mem {τ k : ℝ} (hτ : 0 < τ) (hk : 0 < k) :
     massConversion τ k ∈ Ioo 0 1 := by
   have hp := mul_pos hτ hk
   exact ⟨div_pos hp (by linarith), (div_lt_one (by linarith)).2 (by linarith)⟩
 
+/-- Residence time criterion for a given conversion. -/
 theorem residence_time_iff {τ k X : ℝ} (hτ : 0 < τ) (hk : 0 < k) (hX : X < 1) :
-    Chemlib.ChemicalEngineering.Reactors.tauCSTR (fun c => k * c) (1 - X) 1 = τ ↔ X = massConversion τ k := by
+    Chemlib.ChemicalEngineering.Reactors.tauCSTR (fun c => k * c) (1 - X) 1 = τ ↔ X =
+      massConversion τ k := by
   have hd : 0 < 1 + τ * k := by positivity
   simp only [Chemlib.ChemicalEngineering.Reactors.tauCSTR, sub_sub_cancel, massConversion]
   rw [div_eq_iff (mul_pos hk (sub_pos.mpr hX)).ne', eq_div_iff hd.ne']
@@ -92,6 +99,7 @@ theorem residence_time_iff {τ k X : ℝ} (hτ : 0 < τ) (hk : 0 < k) (hX : X < 
 def residual (k : ℝ → ℝ) (τ ΔH C T₀ T : ℝ) : ℝ :=
   (-ΔH) * massConversion τ (k T) - C * (T - T₀)
 
+/-- Intersections characterize steady operation. -/
 theorem intersection_iff {k : ℝ → ℝ} {τ ΔH C T₀ T : ℝ} (hH : ΔH < 0) (hC : 0 < C) :
     residual k τ ΔH C T₀ T = 0 ↔ massConversion τ (k T) = (T - T₀) / adiabaticRise ΔH C := by
   rw [eq_div_iff (exothermic_rise hH hC).1.ne']
@@ -108,7 +116,8 @@ theorem coupled_balances_iff {ι : Type*} [Fintype ι] (θ ν cp H₀ : ι → �
     (∃ X ∈ Ioo (0 : ℝ) 1,
       Chemlib.ChemicalEngineering.Reactors.tauCSTR (fun c => k T * c) (1 - X) 1 = τ ∧
       (∑ i, (θ i + X * ν i) * molarEnthalpy (fun _ => cp i) T₀ (H₀ i) T) -
-        ∑ i, θ i * H₀ i = 0) ↔ residual k τ (referenceEnthalpy H₀ ν) (feedCapacity θ cp) T₀ T = 0 := by
+        ∑ i, θ i * H₀ i = 0) ↔ residual k τ (referenceEnthalpy H₀ ν) (feedCapacity θ cp) T₀ T =
+          0 := by
   rw [intersection_iff hH hC, eq_div_iff (exothermic_rise hH hC).1.ne']
   constructor
   · rintro ⟨X, hX, hmass, henergy⟩
@@ -119,6 +128,7 @@ theorem coupled_balances_iff {ι : Type*} [Fintype ι] (θ ν cp H₀ : ι → �
     exact ⟨_, hX, (residence_time_iff hτ hk hX.2).mpr rfl,
       (enthalpy_balance_iff θ ν cp H₀ T₀ T _ hC hΔ).mpr (by linarith only [h])⟩
 
+/-- Bounds on the steady outlet temperature. -/
 theorem steady_temperature_bounds {k : ℝ → ℝ} {τ ΔH C T₀ T : ℝ}
     (hτ : 0 < τ) (hk : 0 < k T) (hH : ΔH < 0) (hC : 0 < C)
     (hs : residual k τ ΔH C T₀ T = 0) : T ∈ Ioo T₀ (T₀ + adiabaticRise ΔH C) := by
@@ -135,6 +145,7 @@ private theorem continuousOn_residual {k : ℝ → ℝ} {τ ΔH C T₀ : ℝ} {s
     (fun t ht => (show 0 < 1 + τ * k t by have := hk t ht; positivity).ne'))).sub
       (continuousOn_const.mul (continuousOn_id.sub continuousOn_const))
 
+/-- Existence of a steady operating point. -/
 theorem exists_steady {k : ℝ → ℝ} {τ ΔH C T₀ : ℝ} (hτ : 0 < τ) (hH : ΔH < 0) (hC : 0 < C)
     (hk : ∀ t ∈ Icc T₀ (T₀ + adiabaticRise ΔH C), 0 < k t)
     (hc : ContinuousOn k (Icc T₀ (T₀ + adiabaticRise ΔH C))) :
@@ -170,7 +181,8 @@ theorem unique_heat_intersection {G : ℝ → ℝ} {a b C : ℝ} (hab : a < b)
     from ⟨sub_neg.mpr hhi, by simpa [f] using hlo⟩)
   refine ⟨t, ⟨ht, sub_eq_zero.mp he⟩, ?_⟩
   rintro y ⟨hy, ey⟩
-  exact hm.injOn (Ioo_subset_Icc_self hy) (Ioo_subset_Icc_self ht) ((sub_eq_zero.mpr ey).trans he.symm)
+  exact hm.injOn (Ioo_subset_Icc_self hy) (Ioo_subset_Icc_self ht) ((sub_eq_zero.mpr
+    ey).trans he.symm)
 
 /-- The engineering uniqueness test in terms of the supremum of G′ over
 the open operating interval. -/
@@ -234,7 +246,8 @@ theorem first_steady_stable {G R : ℝ → ℝ} {a b g r : ℝ} (hab : a < b)
     (dg : HasDerivAt G g b) (dr : HasDerivAt R r b) (ht : g ≠ r) : g < r := by
   apply lt_of_not_ge
   intro h
-  obtain ⟨v, hv, hn⟩ := negative_left_of_positive_slope (f := fun t => G t - R t) hab (sub_eq_zero.mpr hb)
+  obtain ⟨v, hv, hn⟩ := negative_left_of_positive_slope (f :=
+    fun t => G t - R t) hab (sub_eq_zero.mpr hb)
     (dg.sub dr) (sub_pos.mpr (lt_of_le_of_ne h ht.symm))
   obtain ⟨t, hm, he⟩ := intermediate_value_Ioo' hv.1.le (hc.mono (Icc_subset_Icc_right hv.2.le))
     (show 0 ∈ Ioo (G v - R v) (G a - R a) from ⟨hn, sub_pos.mpr ha⟩)
@@ -313,7 +326,8 @@ private theorem no_four_intersections {B a b c d : ℝ} (ha : 1 < a) (hab : a < 
       (ep : (1+B)*p^2 - 3*B*p + 2*B = 0) (eq : (1+B)*q^2 - 3*B*q + 2*B = 0) :
       (1+B)*(q+p) = 3*B := by
     apply sub_eq_zero.mp
-    apply (mul_eq_zero.mp (show (q-p)*((1+B)*(q+p)-3*B) = 0 by linear_combination eq - ep)).resolve_left
+    apply (mul_eq_zero.mp (show (q-p)*((1+B)*(q+p)-3*B) = 0 by linear_combination eq -
+      ep)).resolve_left
     exact (sub_pos.mpr hpq).ne'
   have xy := hx.2.trans hy.1
   have yz := hy.2.trans hz.1
@@ -383,11 +397,17 @@ open Chemlib.ChemicalEngineering.Reactors
 
 /-- Inlet conditions and kinetic data at the trial outlet temperature. -/
 structure ModelAssumptions extends Chemlib.Foundations.Premises.ThermalState where
+  /-- Outlet temperature. -/
   outlet : Premises.PositiveTemperature
+  /-- Residence time. -/
   tau : Quantity (base .time)
+  /-- Temperature-dependent rate coefficient. -/
   k : ℝ → ℝ
+  /-- Reaction enthalpy. -/
   enthalpy : Quantity MolarEnergy
+  /-- Heat capacity. -/
   capacity : Quantity MolarEntropy
+  /-- Thermal inertia. -/
   inertia : ℝ
   tau_pos : 0 < tau.value
   rate_pos : 0 < k outlet.T

@@ -31,13 +31,21 @@ carries its positivity proof, so any inhabitant fixes a physically admissible
 parameter set without further side conditions. Actuator saturation is not modelled:
 the cooling coefficient enters the energy balance as an unconstrained linear input. -/
 structure CSTRRatParams where
+  /-- Dilution rate. -/
   dilution : ℚ
+  /-- Inlet concentration. -/
   cIn : ℚ
+  /-- Inlet temperature. -/
   tIn : ℚ
+  /-- Arrhenius prefactor. -/
   A : ℚ
+  /-- Activation energy. -/
   Ea : ℚ
+  /-- Gas constant. -/
   R : ℚ
+  /-- Reaction heating coefficient. -/
   heatCoeff : ℚ
+  /-- Cooling coefficient. -/
   coolCoeff : ℚ
   dilution_pos : 0 < dilution
   cIn_pos : 0 < cIn
@@ -50,13 +58,21 @@ structure CSTRRatParams where
 
 /-- Positive real coefficients for the material and heat balances. -/
 structure CSTRReactionInterface where
+  /-- Dilution rate. -/
   dilution : ℝ
+  /-- Inlet concentration. -/
   cIn : ℝ
+  /-- Inlet temperature. -/
   tIn : ℝ
+  /-- Arrhenius prefactor. -/
   A : ℝ
+  /-- Activation energy. -/
   Ea : ℝ
+  /-- Gas constant. -/
   R : ℝ
+  /-- Reaction heating coefficient. -/
   heatCoeff : ℝ
+  /-- Cooling coefficient. -/
   coolCoeff : ℝ
   dilution_pos : 0 < dilution
   cIn_pos : 0 < cIn
@@ -94,16 +110,19 @@ def cstrField (p : CSTRReactionInterface) (Tc : ℝ) (x : Fin 2 → ℝ) : Fin 2
   ![p.dilution * (p.cIn - x 0) - rate,
     p.dilution * (p.tIn - x 1) + p.heatCoeff * rate - p.coolCoeff * (x 1 - Tc)]
 
+/-- Mass-balance component of the stirred-tank vector field. -/
 theorem cstrField_mass (p : CSTRReactionInterface) (Tc : ℝ) (x : Fin 2 → ℝ) :
     cstrField p Tc x 0 =
       p.dilution * (p.cIn - x 0) - (p.A * Real.exp (-(p.Ea / (p.R * x 1)))) * x 0 := rfl
 
+/-- Thermal component of the stirred-tank vector field. -/
 theorem cstrField_thermal (p : CSTRReactionInterface) (Tc : ℝ) (x : Fin 2 → ℝ) :
     cstrField p Tc x 1 =
       p.dilution * (p.tIn - x 1) +
         p.heatCoeff * ((p.A * Real.exp (-(p.Ea / (p.R * x 1)))) * x 0) -
         p.coolCoeff * (x 1 - Tc) := rfl
 
+/-- Kinetic hypotheses induced by the reactor parameters. -/
 theorem cstr_kinetics_hypotheses (p : CSTRReactionInterface) {T : ℝ} (hT : 0 < T) :
     0 < arrhenius p.A p.Ea p.R T ∧
     arrhenius p.A p.Ea p.R T < p.A ∧
@@ -132,8 +151,10 @@ theorem cstr_box_faces_inward (p : CSTRReactionInterface)
     (hkHi : arrhenius p.A p.Ea p.R THi ≤ kHi)
     (hMassLo : 0 < p.dilution * (p.cIn - cLo) - kHi * cLo)
     (hMassHi : p.dilution * (p.cIn - cHi) - kLo * cHi < 0)
-    (hThermLo : 0 < p.dilution * (p.tIn - TLo) + p.heatCoeff * (kLo * cLo) - p.coolCoeff * (TLo - Tc))
-    (hThermHi : p.dilution * (p.tIn - THi) + p.heatCoeff * (kHi * cHi) - p.coolCoeff * (THi - Tc) < 0)
+    (hThermLo : 0 < p.dilution * (p.tIn - TLo) + p.heatCoeff * (kLo * cLo) - p.coolCoeff *
+      (TLo - Tc))
+    (hThermHi : p.dilution * (p.tIn - THi) + p.heatCoeff * (kHi * cHi) - p.coolCoeff *
+      (THi - Tc) < 0)
     (hkHi_nn : 0 ≤ kHi) :
     ∀ x : Fin 2 → ℝ, x 0 ∈ Set.Icc cLo cHi → x 1 ∈ Set.Icc TLo THi →
       (x 0 = cLo → 0 < cstrField p Tc x 0) ∧
@@ -186,6 +207,7 @@ def cstrExample : CSTRRatParams where
   heatCoeff_pos := by norm_num
   coolCoeff_pos := by norm_num
 
+/-- A realization of the stirred-tank reaction interface. -/
 theorem cstrReactionInterface_nonempty : Nonempty CSTRReactionInterface :=
   ⟨cstrExample.toReal⟩
 

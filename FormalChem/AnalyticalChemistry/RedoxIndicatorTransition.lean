@@ -50,8 +50,10 @@ noncomputable section
 
 /-- Formal reduction potential and positive thermodynamic parameters. -/
 structure ModelAssumptions extends ThermalState, FaradayConstant where
+  /-- Potential at equal oxidized and reduced activities. -/
   formalPotential : ℝ
 
+/-- The indicator assumptions are satisfiable. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one,
      F := 1, F_pos := zero_lt_one, formalPotential := 1 }⟩
@@ -115,15 +117,18 @@ theorem potential_strictMonoOn : StrictMonoOn (potential M n) (Ioi 0) := by
   exact add_lt_add_right (mul_lt_mul_of_pos_left (Real.log_lt_log hx hxy)
     (nernst_slope_pos M.R_pos M.T_pos (electron_pos n) M.F_pos)) _
 
+/-- Equal activities give the formal potential. -/
 theorem potential_at_equal_activities : potential M n 1 = M.formalPotential := by
   simp [potential, nernst]
 
+/-- Potential at the lower activity threshold. -/
 theorem lower_threshold_potential :
     potential M n (1 / 10) = M.formalPotential - decadeShift M n := by
   rw [potential_eq_log_ratio M n (by norm_num), one_div, Real.log_inv]
   unfold decadeShift
   ring
 
+/-- Potential at the upper activity threshold. -/
 theorem upper_threshold_potential :
     potential M n 10 = M.formalPotential + decadeShift M n := by
   rw [potential_eq_log_ratio M n (by norm_num)]
@@ -164,6 +169,7 @@ private theorem oxFraction_strictMono : StrictMono (oxFraction M n) := by
   exact add_lt_add_right (Real.exp_lt_exp.mpr
     (mul_lt_mul_of_neg_left (sub_lt_sub_right hxy _) (neg_lt_zero.mpr (inverseSlope_pos M n)))) _
 
+/-- Oxidized fraction expressed by the activity ratio. -/
 theorem oxFraction_of_ratio {r : ℝ} (hr : 0 < r) :
     oxFraction M n (potential M n r) = r / (1 + r) ∧
       1 - oxFraction M n (potential M n r) = 1 / (1 + r) := by
@@ -175,9 +181,11 @@ theorem oxFraction_of_ratio {r : ℝ} (hr : 0 < r) :
   rw [oxFraction, h, Real.exp_neg, Real.exp_log hr]
   constructor <;> field_simp <;> ring
 
+/-- Oxidized fraction at the formal potential. -/
 theorem oxFraction_at_formalPotential : oxFraction M n M.formalPotential = 1 / 2 := by
   norm_num [oxFraction]
 
+/-- Potential derivative of the oxidized fraction. -/
 theorem oxFraction_hasDerivAt (E : ℝ) :
     HasDerivAt (oxFraction M n) (((n : ℕ) * M.F / (M.R * M.T)) *
       oxFraction M n E * (1 - oxFraction M n E)) E := by
@@ -189,6 +197,7 @@ theorem oxFraction_hasDerivAt (E : ℝ) :
   field_simp
   ring
 
+/-- Criterion for maximal response slope. -/
 theorem oxFraction_max_slope_iff (E : ℝ) :
     deriv (oxFraction M n) E ≤ ((n : ℕ) * M.F / (M.R * M.T)) / 4 ∧
       (deriv (oxFraction M n) E = ((n : ℕ) * M.F / (M.R * M.T)) / 4 ↔ E = M.formalPotential) := by
@@ -204,6 +213,7 @@ theorem oxFraction_max_slope_iff (E : ℝ) :
     (oxFraction_strictMono M n).injective.eq_iff]
   exact ⟨mul_nonneg hk.le (sq_nonneg _), Iff.rfl⟩
 
+/-- Fraction criterion for membership in the transition range. -/
 theorem mem_transitionRange_iff_oxFraction (E : ℝ) :
     E ∈ transitionRange M n ↔ oxFraction M n E ∈ Icc (1 / 11 : ℝ) (10 / 11) := by
   have lo := (oxFraction_of_ratio M n (show (0 : ℝ) < 1 / 10 by norm_num)).1
@@ -213,31 +223,37 @@ theorem mem_transitionRange_iff_oxFraction (E : ℝ) :
     ← lo, ← hi, mem_Icc, mem_Icc, (oxFraction_strictMono M n).le_iff_le,
     (oxFraction_strictMono M n).le_iff_le]
 
+/-- Transition interval for a one-electron indicator. -/
 theorem one_electron_transitionRange :
     transitionRange M 1 = Icc (M.formalPotential - M.R * M.T * Real.log 10 / M.F)
       (M.formalPotential + M.R * M.T * Real.log 10 / M.F) := by
   simpa [decadeShift] using transitionRange_eq_interval M 1
 
+/-- The formal potential bisects the threshold interval. -/
 theorem threshold_midpoint :
     (potential M n (1 / 10) + potential M n 10) / 2 = M.formalPotential := by
   rw [lower_threshold_potential, upper_threshold_potential]
   ring
 
+/-- Transition width in terms of the decade shift. -/
 theorem transitionWidth_eq :
     transitionWidth M n = 2 * M.R * M.T * Real.log 10 / ((n : ℕ) * M.F) := by
   rw [transitionWidth, upper_threshold_potential, lower_threshold_potential]
   unfold decadeShift
   ring
 
+/-- The transition interval has positive width. -/
 theorem transitionWidth_pos : 0 < transitionWidth M n := by
   exact sub_pos.mpr (potential_strictMonoOn M n
     (by norm_num : (1 / 10 : ℝ) ∈ Ioi 0) (by norm_num : (10 : ℝ) ∈ Ioi 0) (by norm_num))
 
+/-- Width scales inversely with electron count. -/
 theorem transitionWidth_inverse_electron_count :
     transitionWidth M n = transitionWidth M 1 / (n : ℕ) := by
   simp [transitionWidth_eq, div_eq_mul_inv]
   ring
 
+/-- A two-electron transition halves the width. -/
 theorem two_electron_half_width : transitionWidth M 2 = transitionWidth M 1 / 2 := by
   simpa using transitionWidth_inverse_electron_count M 2
 
@@ -267,6 +283,7 @@ theorem endpoint_on_monotone_segment_iff {curve : ℝ → ℝ} {a b : ℝ} (hab 
   · rintro ⟨_, hE, v, hv, rfl⟩
     exact ⟨v, hv, hE⟩
 
+/-- Monotonicity, reference potential and range under the indicator assumptions. -/
 theorem modelAssumptions_bridge :
     StrictMonoOn (potential M n) (Ioi 0) ∧ potential M n 1 = M.formalPotential ∧
       transitionRange M n = Icc (M.formalPotential - decadeShift M n)

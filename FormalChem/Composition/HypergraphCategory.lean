@@ -37,6 +37,7 @@ structure SpecialCommFrobenius {C : Type u} [Category.{v} C] [MonoidalCategory C
 
 /-- A monoidally compatible choice of special commutative Frobenius structures. -/
 structure Hypergraph (C : Type u) [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C] where
+  /-- Frobenius algebra assigned to each object. -/
   algebra : ∀ X : C, SpecialCommFrobenius X
   mul_tensor (X Y : C) : (algebra (X ⊗ Y)).mul =
     tensorμ X Y X Y ≫ ((algebra X).mul ⊗ₘ (algebra Y).mul)
@@ -56,7 +57,8 @@ theorem unit_object_operations {C : Type u} [Category.{v} C] [MonoidalCategory C
     (H.algebra (𝟙_ C)).mul = (λ_ (𝟙_ C)).hom ∧ (H.algebra (𝟙_ C)).comul = (λ_ (𝟙_ C)).inv := by
   constructor
   · simpa only [H.one_unit, id_whiskerRight, Category.id_comp] using (H.algebra (𝟙_ C)).one_mul
-  · simpa only [H.counit_unit, id_whiskerRight, Category.comp_id] using (H.algebra (𝟙_ C)).counit_comul
+  · simpa only [H.counit_unit, id_whiskerRight, Category.comp_id] using
+      (H.algebra (𝟙_ C)).counit_comul
 
 /-- In a strict presentation all three structural isomorphisms are transports
 along equalities of objects. -/
@@ -76,6 +78,7 @@ structure HypergraphFunctor {C : Type u} {D : Type u'} [Category.{v} C] [Categor
     (H : Hypergraph C) (K : Hypergraph D) extends C ⥤ D where
   tensor_obj (X Y : C) : toFunctor.obj (X ⊗ Y) = toFunctor.obj X ⊗ toFunctor.obj Y
   unit_obj : toFunctor.obj (𝟙_ C) = 𝟙_ D
+  /-- Braiding preserved by the underlying functor. -/
   [braided : toFunctor.Braided]
   tensor_comparison (X Y : C) : Functor.LaxMonoidal.μ toFunctor X Y =
     eqToHom (tensor_obj X Y).symm
@@ -176,6 +179,7 @@ def split : (n : ℕ) → X ⟶ wires X n
 /-- Normal form for one spider, including spiders with no external legs. -/
 def spider (m n : ℕ) : wires X m ⟶ wires X n := merge A m ≫ split A n
 
+/-- Splitting into a positive number of wires and merging again gives the identity. -/
 theorem split_merge_positive (k : ℕ) : split A (k + 1) ≫ merge A (k + 1) = 𝟙 X := by
   induction k with
   | zero => exact Category.id_comp _
@@ -244,7 +248,8 @@ to the spider on the image object. -/
 theorem map_spider (m n : ℕ) :
     (wireComparison F X m).hom ≫ F.map (spider (H.algebra X) m n) ≫ (wireComparison F X n).inv =
       spider (K.algebra (F.obj X)) m n := by
-  rw [spider, Functor.map_comp, Category.assoc, preserveSplit, ← Category.assoc, preserveMerge, spider]
+  rw [spider, Functor.map_comp, Category.assoc, preserveSplit, ← Category.assoc, preserveMerge,
+    spider]
 
 end Functors
 
@@ -289,7 +294,8 @@ theorem diagram_eq_junction_iff {X Y : FinCospan} {P : Type} [Finite P]
   · rintro ⟨e, _, _⟩
     exact ⟨⟨e.symm ()⟩, ⟨fun x y => e.injective (Subsingleton.elim _ _)⟩⟩
   · rintro ⟨⟨p⟩, hp⟩
-    exact ⟨⟨fun _ => (), fun _ => p, fun x => hp.elim p x, fun _ => rfl⟩, fun _ => rfl, fun _ => rfl⟩
+    exact ⟨⟨fun _ => (), fun _ => p, fun x => hp.elim p x, fun _ => rfl⟩, fun _ => rfl,
+      fun _ => rfl⟩
 
 /-- A nonempty interface identifies the two apex points in the pushout, for
 any finite input and output feet (including empty external feet). -/
@@ -431,7 +437,8 @@ private theorem coords_cast (P Q : Chart) (h : P.size = Q.size) (f : P.obj.obj �
     inCoords P Q (graph f) = eqToHom (congrArg arity h) := by
   apply InducedCategory.hom_ext
   rw [cast_graph h]
-  change graph (X := ports P.size) (Y := P.obj) P.coord.symm ≫ graph f ≫ graph (Y := ports Q.size) Q.coord = _
+  change graph (X := ports P.size) (Y := P.obj) P.coord.symm ≫ graph f ≫ graph (Y :=
+    ports Q.size) Q.coord = _
   rw [graph_comp, graph_comp]
   apply congrArg (graph (X := ports P.size) (Y := ports Q.size))
   funext x
@@ -472,16 +479,13 @@ private def blockData : Monoidal.InducingFunctorData underlying where
   tensorHom_eq := by intros; rfl
   associator_eq X Y Z := by
     have h := congrArg InducedCategory.Hom.hom (coords_assoc (.std X) (.std Y) (.std Z)).symm
-    simp [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] at h ⊢
-    exact h
+    simpa [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] using! h
   leftUnitor_eq X := by
     have h := congrArg InducedCategory.Hom.hom (coords_left (.std X)).symm
-    simp [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] at h ⊢
-    exact h
+    simpa [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] using! h
   rightUnitor_eq X := by
     have h := congrArg InducedCategory.Hom.hom (coords_right (.std X)).symm
-    simp [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] at h ⊢
-    exact h
+    simpa [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] using! h
 
 instance : MonoidalCategory CospanPROP := Monoidal.induced underlying blockData
 private instance : underlying.Monoidal := Monoidal.fromInducedMonoidal underlying blockData
@@ -504,10 +508,12 @@ private def blockSwap (n m : CospanPROP) : n ⊗ m ≅ m ⊗ n :=
 
 private theorem swap_compatible (n m : CospanPROP) : Functor.LaxMonoidal.μ underlying n m ≫
     underlying.map (blockSwap n m).hom = (β_ _ _).hom ≫ Functor.LaxMonoidal.μ underlying m n := by
-  change (block n m).hom ≫ (block n m).inv ≫ (β_ _ _).hom ≫ (block m n).hom = (β_ _ _).hom ≫ (block m n).hom
+  change (block n m).hom ≫ (block n m).inv ≫ (β_ _ _).hom ≫ (block m n).hom = (β_ _ _).hom ≫
+    (block m n).hom
   simp
 
-instance : BraidedCategory CospanPROP := BraidedCategory.ofFaithful underlying blockSwap swap_compatible
+instance : BraidedCategory CospanPROP := BraidedCategory.ofFaithful underlying blockSwap
+    swap_compatible
 
 private instance : underlying.Braided where
   braided := swap_compatible
@@ -519,7 +525,8 @@ private theorem coords_braid (P Q : Chart) : inCoords (P.sum Q) (Q.sum P) (β_ P
   apply InducedCategory.hom_ext
   change (P.sum Q).iso.inv ≫ _ ≫ (Q.sum P).iso.hom =
     (block _ _).inv ≫ (β_ _ _).hom ≫ (block _ _).hom
-  simp [sum_iso, tensorIso_inv, tensorIso_hom, Category.assoc, BraidedCategory.braiding_naturality_assoc]
+  simp [sum_iso, tensorIso_inv, tensorIso_hom, Category.assoc,
+    BraidedCategory.braiding_naturality_assoc]
 
 private theorem post_diagram {X Y Z : FinCospan} {P : Type} [Finite P]
     (i : X.obj → P) (o : Y.obj → P) (e : Y.obj ≃ Z.obj) :
@@ -558,7 +565,8 @@ private theorem fold_coord (P : Chart) (x : Fin (P.size + P.size)) :
       foldPort (ports P.size) (finSumFinEquiv.symm x) := by
   obtain ⟨y, rfl⟩ := (P.sum P).coord.surjective x
   rw [Equiv.symm_apply_apply]
-  change _ = foldPort (ports P.size) (finSumFinEquiv.symm (finSumFinEquiv ((P.coord.sumCongr P.coord) y)))
+  change _ = foldPort (ports P.size) (finSumFinEquiv.symm (finSumFinEquiv
+    ((P.coord.sumCongr P.coord) y)))
   rw [Equiv.symm_apply_apply]
   cases y <;> rfl
 
@@ -617,7 +625,8 @@ private theorem repR {P Q : Chart} {f : P.obj ⟶ Q.obj} {g : arity P.size ⟶ a
 
 private theorem repShuffle (P Q R S : Chart) :
     Represents ((P.sum Q).sum (R.sum S)) ((P.sum R).sum (Q.sum S))
-      (tensorμ P.obj Q.obj R.obj S.obj) (tensorμ (arity P.size) (arity Q.size) (arity R.size) (arity S.size)) :=
+      (tensorμ P.obj Q.obj R.obj S.obj) (tensorμ (arity P.size) (arity Q.size) (arity R.size)
+        (arity S.size)) :=
   repComp (coords_assoc P Q (R.sum S)) <|
     repComp (repL P (coords_inverse (coords_assoc Q R S))) <|
     repComp (repL P (repR (coords_braid Q R) S)) <|
@@ -625,7 +634,8 @@ private theorem repShuffle (P Q R S : Chart) :
 
 private theorem repUnshuffle (P Q R S : Chart) :
     Represents ((P.sum R).sum (Q.sum S)) ((P.sum Q).sum (R.sum S))
-      (tensorδ P.obj Q.obj R.obj S.obj) (tensorδ (arity P.size) (arity Q.size) (arity R.size) (arity S.size)) :=
+      (tensorδ P.obj Q.obj R.obj S.obj) (tensorδ (arity P.size) (arity Q.size) (arity R.size)
+        (arity S.size)) :=
   repComp (coords_assoc P R (Q.sum S)) <|
     repComp (repL P (coords_inverse (coords_assoc R Q S))) <|
     repComp (repL P (repR (coords_inverse (coords_braid Q R)) S)) <|
@@ -642,7 +652,8 @@ private def portFrobenius (P : Chart) : SpecialCommFrobenius (arity P.size) wher
   counit := numberedCounit P.size
   one_mul := reindex_eq (repComp (repR (repOne P) P) (repMul P)) (coords_left P)
     ((finiteFrobenius P.obj).one_mul)
-  mul_one := reindex_eq (P := P.sum .empty) (Q := P) (repComp (repL P (repOne P)) (repMul P)) (coords_right P)
+  mul_one := reindex_eq (P := P.sum .empty) (Q := P) (repComp (repL P (repOne P)) (repMul P))
+    (coords_right P)
     ((finiteFrobenius P.obj).mul_one)
   mul_assoc := reindex_eq (repComp (repR (repMul P) P) (repMul P))
     (repComp (coords_assoc P P P) (repComp (repL P (repMul P)) (repMul P)))
@@ -651,19 +662,23 @@ private def portFrobenius (P : Chart) : SpecialCommFrobenius (arity P.size) wher
     (finiteFrobenius P.obj).mul_comm
   counit_comul := reindex_eq (repComp (repComul P) (repR (repCounit P) P))
     (coords_inverse (coords_left P)) (finiteFrobenius P.obj).counit_comul
-  comul_counit := reindex_eq (P := P) (Q := P.sum .empty) (repComp (repComul P) (repL P (repCounit P)))
-    (coords_inverse (P := P.sum .empty) (Q := P) (coords_right P)) (finiteFrobenius P.obj).comul_counit
+  comul_counit := reindex_eq (P := P) (Q := P.sum .empty) (repComp (repComul P) (repL P
+    (repCounit P)))
+    (coords_inverse (P := P.sum .empty) (Q :=
+      P) (coords_right P)) (finiteFrobenius P.obj).comul_counit
   comul_assoc := reindex_eq (repComp (repComul P) (repL P (repComul P)))
     (repComp (repComul P) (repComp (repR (repComul P) P) (coords_assoc P P P)))
     (finiteFrobenius P.obj).comul_assoc
   comul_comm := reindex_eq (repComp (repComul P) (coords_braid P P)) (repComul P)
     (finiteFrobenius P.obj).comul_comm
-  special := reindex_eq (repComp (repComul P) (repMul P)) (coords_id P) (finiteFrobenius P.obj).special
+  special := reindex_eq (repComp (repComul P) (repMul P)) (coords_id P) (finiteFrobenius
+    P.obj).special
   frobenius_left := reindex_eq
     (repComp (repR (repComul P) P) (repComp (coords_assoc P P P) (repL P (repMul P))))
     (repComp (repMul P) (repComul P)) (finiteFrobenius P.obj).frobenius_left
   frobenius_right := reindex_eq
-    (repComp (repL P (repComul P)) (repComp (coords_inverse (coords_assoc P P P)) (repR (repMul P) P)))
+    (repComp (repL P (repComul P)) (repComp (coords_inverse (coords_assoc P P P)) (repR
+      (repMul P) P)))
     (repComp (repMul P) (repComul P)) (finiteFrobenius P.obj).frobenius_right
 
 /-- The strict hypergraph category of finite cospans in block-order coordinates. -/
@@ -673,13 +688,16 @@ def strictFiniteCospan : StrictHypergraph CospanPROP where
     reindex_eq (repMul (P.sum Q)) (repComp (repShuffle P Q P Q) (repTensor (repMul P) (repMul Q)))
       (finiteCospanHypergraph.mul_tensor P.obj Q.obj)
   comul_tensor n m := let P := Chart.std n; let Q := Chart.std m
-    reindex_eq (repComul (P.sum Q)) (repComp (repTensor (repComul P) (repComul Q)) (repUnshuffle P Q P Q))
+    reindex_eq (repComul (P.sum Q)) (repComp (repTensor (repComul P) (repComul Q))
+      (repUnshuffle P Q P Q))
       (finiteCospanHypergraph.comul_tensor P.obj Q.obj)
   one_tensor n m := let P := Chart.std n; let Q := Chart.std m
-    reindex_eq (repOne (P.sum Q)) (repComp (coords_inverse (coords_left .empty)) (repTensor (repOne P) (repOne Q)))
+    reindex_eq (repOne (P.sum Q)) (repComp (coords_inverse (coords_left .empty)) (repTensor
+      (repOne P) (repOne Q)))
       (finiteCospanHypergraph.one_tensor P.obj Q.obj)
   counit_tensor n m := let P := Chart.std n; let Q := Chart.std m
-    reindex_eq (repCounit (P.sum Q)) (repComp (repTensor (repCounit P) (repCounit Q)) (coords_left .empty))
+    reindex_eq (repCounit (P.sum Q)) (repComp (repTensor (repCounit P) (repCounit Q))
+      (coords_left .empty))
       (finiteCospanHypergraph.counit_tensor P.obj Q.obj)
   one_unit := reindex_eq (repOne .empty) (coords_id .empty) finiteCospanHypergraph.one_unit
   counit_unit := reindex_eq (repCounit .empty) (coords_id .empty) finiteCospanHypergraph.counit_unit

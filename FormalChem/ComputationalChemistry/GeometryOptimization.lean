@@ -50,7 +50,6 @@ open scoped Topology BigOperators
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {f : E → ℝ} {g : E → E →L[ℝ] ℝ} {H : E →L[ℝ] E →L[ℝ] ℝ}
-
 /-- Uniform second-order remainder at a stationary geometry. -/
 private theorem taylor_bound (df : ∀ᶠ x in 𝓝 0, HasFDerivAt f (g x) x)
     (dg : HasFDerivAt g H 0) (stat : g 0 = 0) {c : ℝ} (hc : 0 < c) :
@@ -121,7 +120,6 @@ theorem curvature_nonnegative_on_minimum (df : ∀ᶠ x in 𝓝 0, HasFDerivAt f
     abs_of_pos htp] at hb
   nlinarith [show t ^ 2 * (c * ‖v‖ ^ 2) = t ^ 2 * (-H v v / 4) by rw [hc'],
     mul_neg_of_pos_of_neg (sq_pos_of_pos htp) hneg]
-
 /-- At a nondegenerate stationary geometry, a local minimum is equivalent
 to a positive definite Hessian, in arbitrary finite-dimensional coordinates. -/
 theorem minimum_iff_positive_definite_hessian [FiniteDimensional ℝ E]
@@ -170,7 +168,6 @@ theorem minimum_iff_positive_definite_hessian [FiniteDimensional ℝ E]
     · exact (hv h0).le
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-
 /-- Diagonal expression of the actual second derivative in normal coordinates. -/
 def InEigenCoordinates (A : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ) (lam : ι → ℝ) : Prop :=
   ∀ v, A v v = ∑ i, lam i * v i ^ 2
@@ -201,8 +198,11 @@ private theorem coercive_on_support {A : (ι → ℝ) →L[ℝ] (ι → ℝ) →
        _ ≤ _ := Finset.single_le_sum (f := fun i => lam i * v i ^ 2)
          (fun i _ => by rw [← he i]; positivity) (Finset.mem_univ _)
 
-variable {F : (ι → ℝ) → ℝ} {G : (ι → ℝ) → (ι → ℝ) →L[ℝ] ℝ} {A : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ} {lam : ι → ℝ}
+variable {F : (ι → ℝ) → ℝ} {G : (ι → ℝ) → (ι → ℝ) →L[ℝ] ℝ}
+  {A : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ} {lam : ι → ℝ}
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- The nondegenerate local minimum test, including necessity. -/
 theorem minimum_iff_positive_eigenvalues (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
     (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
@@ -228,7 +228,6 @@ omit [DecidableEq ι]
 
 /-- Number of strictly negative Hessian eigenvalues, counted with multiplicity. -/
 def morseIndex (lam : ι → ℝ) : ℕ := {i | lam i < 0}.ncard
-
 /-- Span of the normal modes with negative curvature. -/
 def negativeSpectralSubspace (lam : ι → ℝ) : Submodule ℝ (ι → ℝ) :=
   Pi.spanSubset ℝ {i | lam i < 0}
@@ -330,7 +329,6 @@ private theorem morseIndex_eq_iff_subspace (spec : InEigenCoordinates A lam)
     rw [Module.finrank_pi] at hi
     by_contra hne
     exact hprev (by omega) (realize (by omega) (by omega))
-
 /-- A nonsingular Hessian has Morse index `k` exactly when it is positive definite
 on some subspace of codimension `k` but on none of codimension `k - 1` for `k > 0`. -/
 theorem morseIndex_eq_iff_positive_definite_subspace (spec : InEigenCoordinates A lam)
@@ -379,7 +377,6 @@ private theorem frequently_of_subspace [FiniteDimensional ℝ E] {P : E → Prop
   intro hn
   obtain ⟨t, ht, hp, hnp⟩ := (hpos.and (ht.eventually (h.and hn))).exists
   exact hnp (hp (S.smul_mem t hv) (smul_ne_zero ht.ne' hne))
-
 /-- A stationary point of intermediate Morse index has both lower and higher
 energies in every neighborhood. -/
 theorem morseIndex_has_higher_and_lower (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
@@ -391,6 +388,7 @@ theorem morseIndex_has_higher_and_lower (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F 
   exact ⟨frequently_of_subspace _ (hdim.symm ▸ hlo) hd,
     frequently_of_subspace _ (adim.symm ▸ Nat.sub_pos_of_lt hhi) ha⟩
 
+set_option linter.unusedDecidableInType false in
 omit [Fintype ι] [Nonempty ι] in
 /-- The index-one tests retain the decidable equality instance of the coordinate API. -/
 private theorem morseIndex_eq_one_iff_unique_negative [DecidableEq ι] :
@@ -400,6 +398,8 @@ private theorem morseIndex_eq_one_iff_unique_negative [DecidableEq ι] :
 
 end MorseIndex
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- In dimension at least two, test an index-one saddle by a transverse
 hyperplane minimum and failure of the unrestricted minimum test. -/
 theorem index_one_iff_unique_negative [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
@@ -430,6 +430,8 @@ theorem index_one_iff_unique_negative [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, 
     refine ⟨⟨L, hL, heq ▸ hmin⟩, fun hm => hn zero_lt_one ⟨⊤, ?_, hm.isLocalMinOn univ⟩⟩
     rw [Submodule.finrank_quotient, finrank_top, Nat.sub_self, Nat.sub_self]
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- An index-one critical point has both higher and lower energies in every neighborhood. -/
 theorem index_one_has_higher_and_lower [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
     (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
@@ -437,7 +439,6 @@ theorem index_one_has_higher_and_lower [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0,
     (∃ᶠ v in 𝓝 (0 : ι → ℝ), F v < F 0) ∧ (∃ᶠ v in 𝓝 (0 : ι → ℝ), F 0 < F v) := by
   exact morseIndex_has_higher_and_lower df dg stat spec nz
     (morseIndex_eq_one_iff_unique_negative.mpr oneNeg) zero_lt_one Fintype.one_lt_card
-
 /-- A strict quartic minimum with zero gradient and zero Hessian. -/
 theorem quartic_degenerate_minimum :
     (∀ x : ℝ, x ≠ 0 → (0 : ℝ) ^ 4 < x ^ 4) ∧
@@ -453,7 +454,6 @@ variable {U : Type*} [AddCommGroup U] [Module ℝ U]
 
 /-- Positive definiteness of the quadratic form associated with a bilinear form. -/
 def Positive (B : LinearMap.BilinForm ℝ U) := ∀ v : U, v ≠ 0 → 0 < B v v
-
 /-- Direct Hessian BFGS update with displacement s and gradient change y. -/
 def bfgs (B : LinearMap.BilinForm ℝ U) (s : U) (y : Module.Dual ℝ U) :
     LinearMap.BilinForm ℝ U :=
@@ -464,6 +464,7 @@ private theorem bfgs_apply (B : LinearMap.BilinForm ℝ U) (s u v : U) (y : Modu
     bfgs B s y u v = B u v - B s u * B s v / B s s + y u * y v / y s := by
   simp [bfgs, div_eq_inv_mul]
 
+/-- The BFGS update satisfies the secant equation. -/
 theorem bfgs_secant {B : LinearMap.BilinForm ℝ U} {s : U} {y : Module.Dual ℝ U}
     (pd : Positive B) (curv : 0 < y s) : bfgs B s y s = y := by
   have hs : s ≠ 0 := by rintro rfl; simp at curv
@@ -472,11 +473,11 @@ theorem bfgs_secant {B : LinearMap.BilinForm ℝ U} {s : U} {y : Module.Dual ℝ
   field_simp [(pd s hs).ne', curv.ne']
   ring
 
+/-- The BFGS update preserves symmetry. -/
 theorem bfgs_symmetric {B : LinearMap.BilinForm ℝ U} (sym : B.IsSymm)
     (s : U) (y : Module.Dual ℝ U) : (bfgs B s y).IsSymm := by
   refine ⟨fun u v => ?_⟩
   rw [bfgs_apply, bfgs_apply, sym.eq u v, mul_comm (B s u), mul_comm (y u)]
-
 /-- Complete the square in the old metric. The secant curvature controls
 the only direction where the projected old form can vanish. -/
 theorem bfgs_positive_definite {B : LinearMap.BilinForm ℝ U} {s : U} {y : Module.Dual ℝ U}
@@ -516,16 +517,15 @@ theorem wolfe_positive_curvature {c1 c2 a b : ℝ} {g0 g1 : E →L[ℝ] ℝ} {s 
     (w : Wolfe c1 c2 a b (g0 s) (g1 s)) : 0 < (g1 - g0) s := by
   change 0 < g1 s - g0 s
   linarith [w.curvature, mul_pos (sub_pos.mpr w.curvatureConstant) (neg_pos.mpr w.descent)]
-
 /-- A uniform descent angle, a Lipschitz gradient along the steps and a
 lower energy bound force the full sequence of derivative norms to zero. -/
 theorem wolfe_gradient_tends_to_zero (f : E → ℝ) (x : ℕ → E) {c1 c2 L m : ℝ}
     (hL : 0 < L) (hm : 0 < m) (lower : BddBelow (range (f ∘ x)))
-    (lip : ∀ n, ‖fderiv ℝ f (x (n+1)) - fderiv ℝ f (x n)‖ ≤ L * ‖x (n+1) - x n‖)
-    (angle : ∀ n, m * ‖fderiv ℝ f (x n)‖ * ‖x (n+1) - x n‖ ≤
-      -(fderiv ℝ f (x n) (x (n+1) - x n)))
-    (wolfe : ∀ n, Wolfe c1 c2 (f (x n)) (f (x (n+1)))
-      (fderiv ℝ f (x n) (x (n+1) - x n)) (fderiv ℝ f (x (n+1)) (x (n+1) - x n))) :
+    (lip : ∀ n, ‖fderiv ℝ f (x (n + 1)) - fderiv ℝ f (x n)‖ ≤ L * ‖x (n + 1) - x n‖)
+    (angle : ∀ n, m * ‖fderiv ℝ f (x n)‖ * ‖x (n + 1) - x n‖ ≤
+      -(fderiv ℝ f (x n) (x (n + 1) - x n)))
+    (wolfe : ∀ n, Wolfe c1 c2 (f (x n)) (f (x (n + 1)))
+      (fderiv ℝ f (x n) (x (n + 1) - x n)) (fderiv ℝ f (x (n + 1)) (x (n + 1) - x n))) :
     Tendsto (fun n => ‖fderiv ℝ f (x n)‖) atTop (𝓝 0) := by
   let K := c1 * m * ((1 - c2) * m / L)
   have h1 := (wolfe 0).sufficient
@@ -570,7 +570,6 @@ theorem cluster_point_stationary (f : E → ℝ) (x : ℕ → E) {z : E} {k : �
     fderiv ℝ f z = 0 := by
   have hc : ContinuousAt (fderiv ℝ f) z := smooth.continuousAt_fderiv (by norm_num)
   exact norm_eq_zero.mp (tendsto_nhds_unique (hc.norm.tendsto.comp hx) (hg.comp hk.tendsto_atTop))
-
 /-- Full Newton steps have a uniform quadratic error bound on a convex
 neighborhood with Lipschitz Hessian and uniformly bounded inverse Hessian. -/
 theorem full_newton_quadratic_bound {D : Set E} (conv : Convex ℝ D)
@@ -628,7 +627,6 @@ private theorem harmonic_bounded (r : ℝ) : Bornology.IsBounded {v | harmonicEn
     linarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2), le_abs_self r]
 
 private def pathPoint (t e : ℝ) : Fin 3 → ℝ := ![1, 6*t, e*t]
-
 /-- A sum of three weighted squares in independent linear coordinates. The
 first coordinate compensates for the nonzero limiting gradient, while the
 other two give the required action on consecutive displacements. -/
@@ -685,7 +683,6 @@ private theorem path_step {t e : ℝ} (ht : 0 < t) (he : e = 1 ∨ e = -1) :
         simp [pathPoint]; field_simp [ht.ne']; ring
       · rw [harmonic_gradient, harmonic_gradient]
         constructor <;> norm_num [harmonicEnergy, pathPoint] <;> nlinarith [sq_pos_of_pos ht]
-
 /-- Positive definite Hessian approximations, even with the secant equation,
 can converge to a nonstationary point on a coercive analytic quadratic.
 The iterates are (1, 6 * 2^(-n), (-1/2)^n) and the accepted step
@@ -704,7 +701,8 @@ theorem wolfe_secant_nonstationary_limit :
              (fderiv ℝ harmonicEnergy (x n) s) (fderiv ℝ harmonicEnergy (x (n+1)) s) := by
   let t (n : ℕ) := (1/2 : ℝ)^n
   let e (n : ℕ) := (-1 : ℝ)^n
-  have hlim : Tendsto t atTop (𝓝 0) := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  have hlim : Tendsto t atTop (𝓝 0) := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num)
+    (by norm_num)
   refine ⟨harmonic_bounded, by unfold harmonicEnergy; fun_prop,
     fun n => pathPoint (t n) (e n), fun n => pathMetric (t n) (e n), ![1,0,0], ?_, ?_, ?_⟩
   · apply tendsto_pi_nhds.mpr
@@ -728,7 +726,6 @@ theorem wolfe_secant_nonstationary_limit :
     rw [hsucc, esucc]
     refine ⟨⟨fun u v => by rw [pathMetric_apply, pathMetric_apply]; ring⟩,
       pathMetric_pd ht.ne' (by rcases he with h | h <;> rw [h] <;> norm_num), path_step ht he⟩
-
 /-- On the unit quadratic BFGS retains the exact Hessian. Half Newton steps
 satisfy strong Wolfe and converge linearly from any positive starting point,
 with no eventual quadratic error constant. -/
@@ -755,7 +752,8 @@ theorem damped_newton_wolfe_not_quadratic (a : ℝ) (ha : 0 < a) :
       (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num : (1/2 : ℝ) < 1)).const_mul a
   rw [df]
   have min0 : IsLocalMin f 0 := Filter.Eventually.of_forall fun u => by
-    simp [f]; positivity
+    change (0 : ℝ) ^ 2 / 2 ≤ u ^ 2 / 2
+    exact div_le_div_of_nonneg_right (by simpa using sq_nonneg u) (by norm_num)
   refine ⟨min0, rfl, by simp, lim, fun n => ?_, ?_⟩
   · rw [step]; simp only [id_eq]
     refine ⟨by ring, ?_, ?_, ?_⟩
@@ -771,14 +769,14 @@ theorem damped_newton_wolfe_not_quadratic (a : ℝ) (ha : 0 < a) :
     constructor <;> norm_num [f] <;> nlinarith [sq_pos_of_pos (hx n)]
   · rintro ⟨C, hC⟩
     have small : ∀ᶠ n in atTop, C * x n < 1/2 :=
-      (show Tendsto (fun n => C * x n) atTop (𝓝 0) by simpa using lim.const_mul C).eventually_lt_const
-        (by norm_num)
+      (show Tendsto (fun n => C * x n) atTop (𝓝 0) by
+        simpa using lim.const_mul C).eventually_lt_const (by norm_num)
     obtain ⟨n, hn, hsmall⟩ := (hC.and small).exists
     rw [abs_of_pos (hx _), abs_of_pos (hx _), step] at hn
     nlinarith [mul_lt_mul_of_pos_right hsmall (hx n)]
-
 /-- A Cartesian Hessian with unrestricted off-diagonal couplings. -/
 structure ModelAssumptions (n : ℕ) where
+  /-- Hessian matrix in the chosen coordinates. -/
   matrix : Matrix (Fin n) (Fin n) ℝ
   symmetric : matrix.IsHermitian
 

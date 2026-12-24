@@ -27,7 +27,9 @@ noncomputable section
 open Module LinearMap
 open scoped Matrix InnerProductSpace RealInnerProductSpace
 
+/-- Euclidean space of finite observation vectors. -/
 abbrev VectorSpace (n : ℕ) := EuclideanSpace ℝ (Fin n)
+/-- Calibration design as a linear map from loadings to scores. -/
 abbrev Design (m n : ℕ) := VectorSpace n →ₗ[ℝ] VectorSpace m
 
 variable {m n : ℕ}
@@ -37,9 +39,11 @@ private theorem dimension : finrank ℝ (VectorSpace n) = n := by simp [VectorSp
 /-- Ordered scatter eigenvalues, extended by zero beyond the channel dimension. -/
 def eigenvalue (X : Design m n) (i : ℕ) : ℝ := X.singularValues i ^ 2
 
+/-- Principal directions of the scatter matrix. -/
 def loadings (X : Design m n) : OrthonormalBasis (Fin n) ℝ (VectorSpace n) :=
   X.isSymmetric_adjoint_comp_self.eigenvectorBasis dimension
 
+/-- Projection of the data onto a principal direction. -/
 def score (X : Design m n) (i : Fin n) := X (loadings X i)
 
 private theorem scatter_action (X : Design m n) (i : Fin n) :
@@ -50,9 +54,11 @@ private theorem scatter_action (X : Design m n) (i : Fin n) :
   rw [score, loadings, h]
   simp
 
+/-- Principal loadings form an orthonormal family. -/
 theorem loadings_orthonormal (X : Design m n) : Orthonormal ℝ (loadings X) :=
   (loadings X).orthonormal
 
+/-- Inner products between principal scores. -/
 theorem scores_inner (X : Design m n) (i j : Fin n) :
     ⟪score X i, score X j⟫_ℝ = if i = j then eigenvalue X j else 0 := by
   rw [score, ← X.adjoint_inner_right, scatter_action, real_inner_smul_right,
@@ -77,7 +83,8 @@ private theorem parseval (X : Design m n) (x : VectorSpace n) :
     ∑ i, ((loadings X).repr x i) ^ 2 = ‖x‖ ^ 2 := by
   rw [← EuclideanSpace.real_norm_sq_eq, LinearIsometryEquiv.norm_map]
 
-theorem first_component_maximises (X : Design m (n+1)) (x : VectorSpace (n+1)) (hx : ‖x‖ = 1) :
+/-- The first component maximizes projected variation. -/
+theorem first_component_maximises (X : Design m (n + 1)) (x : VectorSpace (n + 1)) (hx : ‖x‖ = 1) :
     ‖X x‖ ^ 2 ≤ ‖score X 0‖ ^ 2 ∧ ‖score X 0‖ ^ 2 = eigenvalue X 0 := by
   have he := scores_inner X 0 0
   simp only [real_inner_self_eq_norm_sq, ite_true, Fin.val_zero] at he
@@ -100,12 +107,14 @@ private theorem frobenius_spectrum (X : Design m n) :
   simp only [frobeniusSq, eigenvalue, X.sq_singularValues_fin dimension]
   exact X.isSymmetric_adjoint_comp_self.trace_eq_sum_eigenvalues dimension
 
+/-- Total scatter equals the sum of the eigenvalues. -/
 theorem scatter_trace_eq_sum (A : Matrix (Fin m) (Fin n) ℝ) :
     (Aᵀ * A).trace = ∑ i : Fin n, eigenvalue A.toEuclideanLin i := by
   rw [← frobenius_spectrum, frobeniusSq, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
     ← Matrix.toLpLin_mul_same, Matrix.toLpLin_eq_toLin, Matrix.trace_toLin_eq]
   rfl
 
+/-- Rank determines the number of positive components. -/
 theorem positive_components_iff_rank (X : Design m n) (i : ℕ) :
     0 < eigenvalue X i ↔ i < finrank ℝ (range X) := by
   rw [← X.singularValues_pos_iff_lt_finrank_range]
@@ -163,6 +172,7 @@ private theorem retained_card (k : ℕ) : (retained n k).card ≤ k := by
     rw [eqI, Fin.card_Iio]
   · exact (Finset.card_le_univ _).trans (by simpa using Nat.le_of_not_gt h)
 
+/-- Rank bound for the truncated reconstruction. -/
 theorem truncated_rank_le (X : Design m n) (k : ℕ) :
     finrank ℝ (range (truncated X k)) ≤ k := by
   have hp : range (projection X k) ≤ leadingSpace X (retained n k) := by
@@ -212,7 +222,8 @@ private theorem spectral_lower (X Y : Design m n) (k : ℕ) (hy : finrank ℝ (r
       apply Finset.sum_le_sum
       intro i _
       by_cases hi : i ∈ s
-      · exact mul_le_mul_of_nonneg_right (eig_antitone X (show i.val ≤ k from (Finset.mem_Iic.mp hi : i ≤ ⟨k,hk⟩))) (sq_nonneg _)
+      · exact mul_le_mul_of_nonneg_right (eig_antitone X (show i.val ≤ k from (Finset.mem_Iic.mp
+          hi : i ≤ ⟨k,hk⟩))) (sq_nonneg _)
       · rw [(leading_mem X s x).mp hs i hi]; simp
     have hop := (X - Y).toContinuousLinearMap.le_opNorm x
     change ‖X x - Y x‖ ≤ _ at hop
@@ -222,6 +233,7 @@ private theorem spectral_lower (X Y : Design m n) (k : ℕ) (hy : finrank ℝ (r
   · rw [X.singularValues_of_finrank_le (dimension.trans_le (Nat.le_of_not_gt hk))]
     exact norm_nonneg _
 
+/-- Optimal low-rank approximation in spectral norm. -/
 theorem spectral_best_approximation (X Y : Design m n) (k : ℕ) (hy : finrank ℝ (range Y) ≤ k) :
     ‖(X - truncated X k).toContinuousLinearMap‖ = X.singularValues k ∧
     ‖(X - truncated X k).toContinuousLinearMap‖ ≤ ‖(X - Y).toContinuousLinearMap‖ :=
@@ -250,11 +262,12 @@ private theorem sum_tail (f : ℕ → ℝ) (n k : ℕ) :
     rw [Finset.sum_range_add]
     simp [Finset.sum_eq_zero (s := Finset.range k) (f := fun i => if i < k then 0 else f i)
       (by intro i hi; simp [Finset.mem_range.mp hi])]
-  · simp [Nat.sub_eq_zero_of_le (by omega : n ≤ k)]
+  · rw [Nat.sub_eq_zero_of_le (by omega : n ≤ k), Finset.range_zero, Finset.sum_empty]
     apply Finset.sum_eq_zero
     intro i hi
     simp [lt_of_lt_of_le (Finset.mem_range.mp hi) (by omega : n ≤ k)]
 
+/-- Squared Frobenius error from the discarded components. -/
 theorem truncated_frobenius_error (X : Design m n) (k : ℕ) :
     frobeniusSq (X - truncated X k) = discarded X k := by
   rw [discarded, ← sum_tail, frobeniusSq, trace_eq_sum_inner _ (loadings X)]
@@ -267,6 +280,7 @@ theorem truncated_frobenius_error (X : Design m n) (k : ℕ) :
   · simp [h, score]
   · simpa [h, real_inner_self_eq_norm_sq] using scores_inner X i i
 
+/-- Optimal low-rank approximation in Frobenius norm. -/
 theorem frobenius_best_approximation (X Y : Design m n) (k : ℕ) (hy : finrank ℝ (range Y) ≤ k) :
     frobeniusSq (X - truncated X k) ≤ frobeniusSq (X - Y) := by
   rw [truncated_frobenius_error, discarded, frobenius_spectrum, Fin.sum_univ_eq_sum_range]
@@ -280,10 +294,13 @@ theorem frobenius_best_approximation (X Y : Design m n) (k : ℕ) (hy : finrank 
 /-- A finite response-noise law. The two projection moments express zero mean and
 a scalar covariance matrix without requiring Gaussian errors. -/
 structure NoiseLaw (m t : ℕ) where
+  /-- Weight assigned to each outcome. -/
   weight : Fin t → ℝ
   nonneg : ∀ a, 0 ≤ weight a
   normalized : ∑ a, weight a = 1
+  /-- Error vector for each outcome. -/
   error : Fin t → VectorSpace m
+  /-- Noise scale. -/
   sigma : ℝ
   centered : ∀ v, ∑ a, weight a * ⟪v, error a⟫_ℝ = 0
   isotropic : ∀ v, ∑ a, weight a * ⟪v, error a⟫_ℝ ^ 2 = sigma ^ 2 * ‖v‖ ^ 2
@@ -384,7 +401,6 @@ theorem calibration_dimensions (m n : ℕ) :
     | succ n =>
       exact ⟨fun _ => Nat.zero_lt_succ _, fun _ =>
         ⟨EuclideanSpace.basisFun (Fin (n+1)) ℝ 0, OrthonormalBasis.norm_eq_one _ _⟩⟩
-
   exact ⟨by rw [sub_pos]; norm_cast, unit_iff n, by simp,
     fun h => (Nat.lt_irrefl 0) ((unit_iff 0).mp h)⟩
 
@@ -408,8 +424,8 @@ private theorem covariance_quadratic (A : Matrix (Fin m) (Fin n) ℝ) (x : Vecto
     adjoint_inner_right, real_inner_self_eq_norm_sq, mul_comm, div_eq_mul_inv]
 
 /-- For column-centered data, the first loading maximises sample variance over unit loadings. -/
-theorem sample_variance_maximised (A : Matrix (Fin m) (Fin (n+1)) ℝ) (hm : 1 < m)
-    (centered : ∀ j, ∑ a, A a j = 0) (x : VectorSpace (n+1)) (hx : ‖x‖ = 1) :
+theorem sample_variance_maximised (A : Matrix (Fin m) (Fin (n + 1)) ℝ) (hm : 1 < m)
+    (centered : ∀ j, ∑ a, A a j = 0) (x : VectorSpace (n + 1)) (hx : ‖x‖ = 1) :
     let v := loadings A.toEuclideanLin 0
     let C := (sampleCovariance A).toEuclideanLin
     (∑ a, score A.toEuclideanLin 0 a = 0) ∧ ⟪x, C x⟫_ℝ ≤ ⟪v, C v⟫_ℝ ∧

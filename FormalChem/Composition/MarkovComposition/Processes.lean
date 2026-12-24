@@ -17,15 +17,20 @@ variable {A B C D X Y Z W U V : Type}
 /-- A representative of a generator-decorated cospan. The categorical interfaces
 are finite and the two boundary maps may identify ports. -/
 structure Process (X Y : Type) where
+  /-- Internal state type. -/
   State : Type
   [states : Fintype State]
+  /-- Input state map. -/
   input : X → State
+  /-- Output state map. -/
   output : Y → State
+  /-- Infinitesimal generator. -/
   Q : Matrix State State ℝ
   generator : IsGenerator Q
 
 attribute [instance] Process.states
 
+/-- The diagonal rate is determined by outgoing transitions. -/
 theorem diagonal_rate (M : Process X Y) (s : M.State) [DecidableEq M.State] :
     M.Q s s = -∑ t ∈ univ.erase s, M.Q s t := by
   have h := sum_erase_add (s := univ) (fun t => M.Q s t) (mem_univ s)
@@ -40,6 +45,7 @@ private theorem inc_pull [Fintype B] (k : A → B) (v : B → ℝ) :
     incidence k *ᵥ v = v ∘ k := by
   classical ext a; simp [incidence, mulVec, dotProduct, ite_mul]
 
+/-- Push weights along a state map. -/
 def push [Fintype A] (k : A → B) (u : A → ℝ) := u ᵥ* incidence k
 
 private theorem push_pair [Fintype A] [Fintype B] (k : A → B) (u : A → ℝ) (v : B → ℝ) :
@@ -83,9 +89,11 @@ private theorem add_generator [Fintype A] {Q R : Matrix A A ℝ}
   ⟨fun i => by simp [sum_add_distrib, h.row_sum, g.row_sum],
     fun e => add_nonneg (h.offDiag e) (g.offDiag e)⟩
 
+/-- Identifications imposed at the shared interface. -/
 inductive Seam (f : Y → A) (g : Y → B) : A ⊕ B → A ⊕ B → Prop
   | port (y : Y) : Seam f g (.inl (f y)) (.inr (g y))
 
+/-- State space after interface identification. -/
 abbrev Glued (f : Y → A) (g : Y → B) := Quot (Seam f g)
 instance (f : Y → A) (g : Y → B) [Finite A] [Finite B] : Finite (Glued f g) :=
   Finite.of_surjective (Quot.mk _) Quot.mk_surjective
@@ -93,15 +101,20 @@ instance (f : Y → A) (g : Y → B) [Finite A] [Finite B] : Finite (Glued f g) 
 instance (f : Y → A) (g : Y → B) [Finite A] [Finite B] : Fintype (Glued f g) :=
   Fintype.ofFinite _
 
+/-- Inclusion of the first state space. -/
 abbrev left (f : Y → A) (g : Y → B) (a : A) : Glued f g := Quot.mk _ (.inl a)
+/-- Inclusion of the second state space. -/
 abbrev right (f : Y → A) (g : Y → B) (b : B) : Glued f g := Quot.mk _ (.inr b)
 
+/-- Matching boundary states become equal. -/
 theorem identify (f : Y → A) (g : Y → B) (y : Y) : left f g (f y) = right f g (g y) :=
   Quot.sound (.port y)
 
+/-- Combine compatible state functions. -/
 def glue {f : Y → A} {g : Y → B} (u : A → C) (v : B → C) (h : ∀ y, u (f y) = v (g y)) :
     Glued f g → C := Quot.lift (Sum.elim u v) (by rintro _ _ ⟨y⟩; exact h y)
 
+/-- Uniqueness of the glued function. -/
 theorem glue_unique {f : Y → A} {g : Y → B} (u : A → C) (v : B → C)
     (h : ∀ y, u (f y) = v (g y)) (p : Glued f g → C)
     (hl : p ∘ left f g = u) (hr : p ∘ right f g = v) : p = glue u v h := by
@@ -123,6 +136,7 @@ abbrev parallel (M : Process X Y) (N : Process U V) : Process (X ⊕ U) (Y ⊕ V
     transport Sum.inl M.Q + transport Sum.inr N.Q,
     add_generator (transport_generator _ M.generator) (transport_generator _ N.generator)⟩
 
+/-- Identity process on a finite state space. -/
 abbrev identity [Fintype X] : Process X X := ⟨X, id, id, 0, ⟨by simp, by simp⟩⟩
 
 /-- Underlying arrow in the upstream finite-cospan hypergraph category. -/
@@ -149,23 +163,29 @@ private theorem two_actions {S : Type} [Fintype S] [Fintype A] [Fintype B]
       ((p ∘ l) ᵥ* Q) ⬝ᵥ (f ∘ l) + ((p ∘ r) ᵥ* T) ⬝ᵥ (f ∘ r) := by
   rw [vecMul_add, add_dotProduct, transport_action, transport_action]
 
+/-- Action of a serial composite. -/
 theorem serial_action (M : Process X Y) (N : Process Y Z) (p f : (serial M N).State → ℝ) :
     action (serial M N) p f = action M (p ∘ inLeft M N) (f ∘ inLeft M N) +
-      action N (p ∘ inRight M N) (f ∘ inRight M N) := two_actions (S := (serial M N).State) _ _ _ _ _ _
+      action N (p ∘ inRight M N) (f ∘ inRight M N) := two_actions (S :=
+        (serial M N).State) _ _ _ _ _ _
 
+/-- Action of a parallel composite. -/
 theorem parallel_action (M : Process X Y) (N : Process U V) (p f : (parallel M N).State → ℝ) :
     action (parallel M N) p f = action M (p ∘ Sum.inl) (f ∘ Sum.inl) +
       action N (p ∘ Sum.inr) (f ∘ Sum.inr) := two_actions (S := (parallel M N).State) _ _ _ _ _ _
 
+/-- Parallel composition preserves the generator conditions. -/
 theorem parallel_generator (M : Process X Y) (N : Process U V) :
     (parallel M N).Q = Matrix.fromBlocks M.Q 0 0 N.Q := by
   classical
   ext (s | t) (i | j) <;>
     simp [transport_entry, ite_and]
 
+/-- Steady-state balance with boundary currents. -/
 def Steady [Fintype X] [Fintype Y] (M : Process X Y) (p : M.State → ℝ)
     (I : X → ℝ) (O : Y → ℝ) : Prop := p ᵥ* M.Q + push M.input I - push M.output O = 0
 
+/-- Characterization of open steady states. -/
 theorem steady_iff [Fintype X] [Fintype Y] (M : Process X Y) (p : M.State → ℝ)
     (I : X → ℝ) (O : Y → ℝ) : Steady M p I O ↔ ∀ f,
     action M p f + I ⬝ᵥ (f ∘ M.input) - O ⬝ᵥ (f ∘ M.output) = 0 := by
@@ -189,7 +209,8 @@ private theorem interface_current [Fintype A] [Fintype B] [Fintype Y]
   classical
   let delta : ((A → ℝ) × (B → ℝ)) →ₗ[ℝ] (Y → ℝ) :=
     { toFun := fun t => t.1 ∘ o - t.2 ∘ i
-      map_add' := by intro x z; ext y; change (x.1 (o y) + z.1 (o y)) - (x.2 (i y) + z.2 (i y)) = _; simp; ring
+      map_add' := by intro x z; ext y; change (x.1 (o y) + z.1 (o y)) - (x.2 (i y) +
+        z.2 (i y)) = _; simp; ring
       map_smul' := by intro c x; ext y; exact (mul_sub c _ _).symm }
   let F := ((dotProductEquiv ℝ A a).coprod (dotProductEquiv ℝ B b))
   have hf : F ∈ (LinearMap.ker delta).dualAnnihilator := by
@@ -207,6 +228,7 @@ private theorem interface_current [Fintype A] [Fintype B] [Fintype Y]
   · simpa [Function.comp_def] using (eqn f 0).symm
   · simpa [Function.comp_def] using (eqn 0 g).symm
 
+/-- Steady states of a serial composite via a common current. -/
 theorem serial_steady_iff [Fintype X] [Fintype Y] [Fintype Z]
     (M : Process X Y) (N : Process Y Z) (p : (serial M N).State → ℝ) (I : X → ℝ)
     (O : Z → ℝ) : Steady (serial M N) p I O ↔
@@ -241,6 +263,7 @@ theorem serial_steady_iff [Fintype X] [Fintype Y] [Fintype Z]
     change _ + I ⬝ᵥ ((f ∘ inLeft M N) ∘ M.input) - O ⬝ᵥ ((f ∘ inRight M N) ∘ N.output) = 0
     linarith
 
+/-- Uniqueness of the glued steady state. -/
 theorem steady_glue_unique [Fintype X] [Fintype Y] [Fintype Z]
     (M : Process X Y) (N : Process Y Z) {p q I J O}
     (hm : Steady M p I J) (hn : Steady N q J O) (h : ∀ y, p (M.output y) = q (N.input y)) :
@@ -248,16 +271,21 @@ theorem steady_glue_unique [Fintype X] [Fintype Y] [Fintype Z]
   ⟨glue p q h, ⟨(serial_steady_iff ..).mpr ⟨J, hm, hn⟩, rfl, rfl⟩,
     fun t ht => glue_unique p q h t ht.2.1 ht.2.2⟩
 
+/-- Criterion for equilibrium of a closed composite. -/
 theorem closed_equilibrium_iff [Fintype X] [Fintype Y] [Fintype Z]
     (M : Process X Y) (N : Process Y Z) (p : (serial M N).State → ℝ) :
-    p ᵥ* (serial M N).Q = 0 ↔ ∃ J, Steady M (p ∘ inLeft M N) 0 J ∧ Steady N (p ∘ inRight M N) J 0 := by
+    p ᵥ* (serial M N).Q = 0 ↔ ∃ J, Steady M (p ∘ inLeft M N) 0 J ∧
+      Steady N (p ∘ inRight M N) J 0 := by
   simpa [Steady, push] using serial_steady_iff M N p 0 0
 
 /-- Layout of the population and current coordinates in a numbered signal bank. -/
 abbrev Layout (X : Type) (n : ℕ) := (X ⊕ X) ≃ Fin n
 
+/-- Boundary population component. -/
 def value {n} (a : Layout X n) (x : Fin n → ℝ) (i : X) := x (a (.inl i))
+/-- Boundary current component. -/
 def current {n} (a : Layout X n) (x : Fin n → ℝ) (i : X) := x (a (.inr i))
+/-- Pair boundary populations with currents. -/
 def pack {n} (a : Layout X n) (p j : X → ℝ) : Fin n → ℝ := Sum.elim p j ∘ a.symm
 
 private theorem value_pack {n} (a : Layout X n) (p j : X → ℝ) : value a (pack a p j) = p := by
@@ -265,6 +293,7 @@ private theorem value_pack {n} (a : Layout X n) (p j : X → ℝ) : value a (pac
 private theorem current_pack {n} (a : Layout X n) (p j : X → ℝ) : current a (pack a p j) = j := by
   ext; simp [current, pack]
 
+/-- Boundary relation obtained by eliminating internal states. -/
 def blackBox [Fintype X] [Fintype Y] {m n} (M : Process X Y) (a : Layout X m) (b : Layout Y n) :
     SignalFlowGraphs.LinRel ℝ m n where
   carrier := {t | ∃ p, p ∘ M.input = value a t.1 ∧ p ∘ M.output = value b t.2 ∧
@@ -285,11 +314,13 @@ def blackBox [Fintype X] [Fintype Y] {m n} (M : Process X Y) (a : Layout X m) (b
     change _ + ((c • current a x.1) ᵥ* _) - ((c • current b x.2) ᵥ* _) = 0
     simp only [smul_vecMul, ← smul_add, ← smul_sub, hs, smul_zero]
 
+/-- Criterion for membership in the boundary relation. -/
 theorem mem_blackBox [Fintype X] [Fintype Y] {m n} (M : Process X Y) (a : Layout X m)
     (b : Layout Y n) (x : Fin m → ℝ) (y : Fin n → ℝ) :
     (x,y) ∈ blackBox M a b ↔ ∃ p, p ∘ M.input = value a x ∧ p ∘ M.output = value b y ∧
       Steady M p (current a x) (current b y) := Iff.rfl
 
+/-- Serial composition becomes composition of relations. -/
 theorem blackBox_serial [Fintype X] [Fintype Y] [Fintype Z] {m n k}
     (M : Process X Y) (N : Process Y Z) (a : Layout X m) (b : Layout Y n) (c : Layout Z k) :
     blackBox (serial M N) a c = SignalFlowGraphs.comp (blackBox M a b) (blackBox N b c) := by
@@ -317,6 +348,7 @@ private theorem identity_steady [Fintype X] (p I O : X → ℝ) :
   change p ᵥ* (0 : Matrix X X ℝ) + push id I - push id O = 0 ↔ _
   simp [push_id, sub_eq_zero]
 
+/-- Identity process gives the equality relation. -/
 theorem blackBox_identity [Fintype X] {m} (a : Layout X m) :
     blackBox identity a a = SignalFlowGraphs.identity ℝ m := by
   ext ⟨x,y⟩
@@ -336,6 +368,7 @@ private theorem split_pair [Fintype A] [Fintype B] (p f : A ⊕ B → ℝ) :
     p ⬝ᵥ f = (p ∘ Sum.inl) ⬝ᵥ (f ∘ Sum.inl) + (p ∘ Sum.inr) ⬝ᵥ (f ∘ Sum.inr) :=
   Fintype.sum_sum_type _
 
+/-- Steady states of a parallel composite. -/
 theorem parallel_steady_iff [Fintype X] [Fintype Y] [Fintype U] [Fintype V]
     (M : Process X Y) (N : Process U V) (p : M.State ⊕ N.State → ℝ) (I : X ⊕ U → ℝ)
     (O : Y ⊕ V → ℝ) : Steady (parallel M N) p I O ↔
@@ -348,7 +381,8 @@ theorem parallel_steady_iff [Fintype X] [Fintype Y] [Fintype U] [Fintype V]
       (action M (p ∘ Sum.inl) (f ∘ Sum.inl) +
         (I ∘ Sum.inl) ⬝ᵥ ((f ∘ Sum.inl) ∘ M.input) - (O ∘ Sum.inl) ⬝ᵥ ((f ∘ Sum.inl) ∘ M.output)) +
       (action N (p ∘ Sum.inr) (f ∘ Sum.inr) +
-        (I ∘ Sum.inr) ⬝ᵥ ((f ∘ Sum.inr) ∘ N.input) - (O ∘ Sum.inr) ⬝ᵥ ((f ∘ Sum.inr) ∘ N.output)) := by
+        (I ∘ Sum.inr) ⬝ᵥ ((f ∘ Sum.inr) ∘ N.input) - (O ∘ Sum.inr) ⬝ᵥ ((f ∘ Sum.inr) ∘
+          N.output)) := by
     rw [parallel_action M N p f, split_pair I, split_pair O]
     dsimp [Function.comp_def, parallel]
     ring
@@ -362,6 +396,7 @@ theorem parallel_steady_iff [Fintype X] [Fintype Y] [Fintype U] [Fintype V]
       simpa [Function.comp_def, action] using h (Sum.elim 0 g)
   · rintro ⟨h,g⟩ f; rw [h, g, add_zero]
 
+/-- Arrangement of parallel boundary data. -/
 def tensorLayout {m n} (a : Layout X m) (b : Layout U n) : Layout (X ⊕ U) (m+n) :=
   ((Equiv.sumSumSumComm X U X U).trans (a.sumCongr b)).trans finSumFinEquiv
 
@@ -374,6 +409,7 @@ private theorem tensor_current {m n} (a : Layout X m) (b : Layout U n) (x : Fin 
       Sum.elim (current a x) (current b u) := by
   funext i; cases i <;> simp [current, tensorLayout, Equiv.sumSumSumComm]
 
+/-- Parallel composition becomes a product of relations. -/
 theorem blackBox_parallel [Fintype X] [Fintype Y] [Fintype U] [Fintype V] {m n k l}
     (M : Process X Y) (N : Process U V) (a : Layout X m) (b : Layout Y n)
     (c : Layout U k) (d : Layout V l) : blackBox (parallel M N) (tensorLayout a c)
@@ -387,7 +423,8 @@ theorem blackBox_parallel [Fintype X] [Fintype Y] [Fintype U] [Fintype V] {m n k
   simp only [tensor_value, tensor_current, parallel_steady_iff]
   constructor
   · rintro ⟨p,h,g,hm,hn⟩
-    exact ⟨⟨p ∘ Sum.inl, funext fun j => congrFun h (.inl j), funext fun j => congrFun g (.inl j), hm⟩,
+    exact ⟨⟨p ∘ Sum.inl, funext fun j => congrFun h (.inl j), funext fun j => congrFun g (.inl j),
+      hm⟩,
       ⟨p ∘ Sum.inr, funext fun j => congrFun h (.inr j), funext fun j => congrFun g (.inr j), hn⟩⟩
   · rintro ⟨⟨p,h,g,hm⟩, ⟨q,h',g',hn⟩⟩
     refine ⟨Sum.elim p q, ?_, ?_, hm, hn⟩

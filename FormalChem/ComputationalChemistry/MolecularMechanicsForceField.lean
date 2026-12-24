@@ -34,30 +34,41 @@ open scoped BigOperators Topology
 
 noncomputable section
 
+/-- Cartesian displacement vector. -/
 abbrev Vec := Fin 3 → ℝ
+/-- Atom pair. -/
 abbrev Pair (n : ℕ) := Fin n × Fin n
+/-- Three-atom angle index. -/
 abbrev Bend (n : ℕ) := Fin n × Fin n × Fin n
+/-- Four-atom torsion index. -/
 abbrev Torsion (n : ℕ) := Fin n × Fin n × Fin n × Fin n
 
 variable {n : ℕ}
 
+/-- Bonded atom pairs. -/
 def bonds (G : SimpleGraph (Fin n)) : Finset (Pair n) := by
   classical exact Finset.univ.filter fun (i, j) => i < j ∧ G.Adj i j
 
+/-- Bonded triples defining angles. -/
 def bends (G : SimpleGraph (Fin n)) : Finset (Bend n) := by
   classical exact Finset.univ.filter fun (i, j, k) => i < k ∧ G.Adj i j ∧ G.Adj j k
 
+/-- Bonded quadruples defining torsions. -/
 def torsions (G : SimpleGraph (Fin n)) : Finset (Torsion n) := by
   classical exact Finset.univ.filter fun (i, j, k, l) =>
     i < l ∧ i ≠ k ∧ j ≠ l ∧ G.Adj i j ∧ G.Adj j k ∧ G.Adj k l
 
+/-- Pairs included in the nonbonded interaction. -/
 def nonbonded (G : SimpleGraph (Fin n)) : Finset (Pair n) := by
   classical exact Finset.univ.filter fun (i, j) => i < j ∧ ¬ G.Adj i j
 
+/-- Euclidean length of a displacement. -/
 def length3 (v : Vec) : ℝ := Real.sqrt (v ⬝ᵥ v)
 
+/-- Distance between the two indexed atoms. -/
 def bondLength (r : Config (Fin n)) (p : Pair n) : ℝ := length3 (r p.2 - r p.1)
 
+/-- Angle between the two bonds. -/
 def bondAngle (r : Config (Fin n)) : Bend n → ℝ := fun (i, j, k) =>
   let u := r i - r j
   let v := r k - r j
@@ -71,8 +82,10 @@ def dihedral (r : Config (Fin n)) : Torsion n → ℝ := fun (i, j, k, l) =>
   let w := r l - r k
   Complex.arg ⟨crossProduct u v ⬝ᵥ crossProduct v w, length3 v * (u ⬝ᵥ crossProduct v w)⟩
 
+/-- Matrix type for Cartesian rotations. -/
 abbrev Rotation := Matrix (Fin 3) (Fin 3) ℝ
 
+/-- Rigid motion of the molecular coordinates. -/
 def rigid (Q : Rotation) (a : Vec) (r : Config (Fin n)) : Config (Fin n) :=
   translate a (applyOrth Q r)
 
@@ -97,60 +110,81 @@ private theorem rotation_triple (hQ : Q ∈ specialOrthogonalGroup (Fin 3) ℝ) 
   rw [triple_product_eq_det, he, det_mul, det_transpose,
     (mem_specialOrthogonalGroup_iff.mp hQ).2, mul_one, triple_product_eq_det]
 
+/-- Rigid motions preserve bond lengths. -/
 theorem bondLength_rigid (hQ : Q ∈ specialOrthogonalGroup (Fin 3) ℝ)
     (a : Vec) (r : Config (Fin n)) (p : Pair n) :
     bondLength (rigid Q a r) p = bondLength r p := by
   simp only [bondLength, rigid_sub, length3, rotation_dot hQ]
 
+/-- Rigid motions preserve bond angles. -/
 theorem bondAngle_rigid (hQ : Q ∈ specialOrthogonalGroup (Fin 3) ℝ)
     (a : Vec) (r : Config (Fin n)) (b : Bend n) :
     bondAngle (rigid Q a r) b = bondAngle r b := by
   obtain ⟨i,j,k⟩ := b
   simp only [bondAngle, rigid_sub, length3, rotation_dot hQ]
 
+/-- Rigid motions preserve dihedral angles. -/
 theorem dihedral_rigid (hQ : Q ∈ specialOrthogonalGroup (Fin 3) ℝ)
     (a : Vec) (r : Config (Fin n)) (d : Torsion n) :
     dihedral (rigid Q a r) d = dihedral r d := by
   obtain ⟨i,j,k,l⟩ := d
   simp only [dihedral, rigid_sub, length3, cross_dot_cross, rotation_dot hQ, rotation_triple hQ]
 
+/-- Connectivity and interaction parameters of the molecule. -/
 structure ForceField (n : ℕ) where
+  /-- Molecular connectivity. -/
   graph : SimpleGraph (Fin n)
+  /-- Stretching force constant. -/
   stretchK : Pair n → ℝ
+  /-- Equilibrium bond length. -/
   restLength : Pair n → ℝ
+  /-- Bending force constant. -/
   bendK : Bend n → ℝ
+  /-- Equilibrium bond angle. -/
   restAngle : Bend n → ℝ
+  /-- Torsion potential. -/
   torsional : Torsion n → ℝ → ℝ
+  /-- Van der Waals potential. -/
   vanDerWaals : Pair n → ℝ → ℝ
+  /-- Electrostatic potential. -/
   electrostatic : Pair n → ℝ → ℝ
 
+/-- Quadratic energy about an equilibrium value. -/
 def harmonic (k q₀ q : ℝ) : ℝ := k / 2 * (q - q₀) ^ 2
 
 variable (P : ForceField n)
 
+/-- Total bond stretching energy. -/
 def stretchEnergy (r : Config (Fin n)) : ℝ :=
   ∑ p ∈ bonds P.graph, harmonic (P.stretchK p) (P.restLength p) (bondLength r p)
 
+/-- Total angle bending energy. -/
 def bendEnergy (r : Config (Fin n)) : ℝ :=
   ∑ b ∈ bends P.graph, harmonic (P.bendK b) (P.restAngle b) (bondAngle r b)
 
+/-- Sum of torsional contributions. -/
 def torsionEnergy (r : Config (Fin n)) : ℝ :=
   ∑ d ∈ torsions P.graph, P.torsional d (dihedral r d)
 
+/-- Sum of van der Waals interactions. -/
 def vdwEnergy (r : Config (Fin n)) : ℝ :=
   ∑ p ∈ nonbonded P.graph, P.vanDerWaals p (bondLength r p)
 
+/-- Sum of electrostatic interactions. -/
 def electrostaticEnergy (r : Config (Fin n)) : ℝ :=
   ∑ p ∈ nonbonded P.graph, P.electrostatic p (bondLength r p)
 
+/-- Total molecular mechanics potential. -/
 def potential (r : Config (Fin n)) : ℝ :=
   stretchEnergy P r + bendEnergy P r + torsionEnergy P r + vdwEnergy P r + electrostaticEnergy P r
 
+/-- Rigid motions preserve the total potential. -/
 theorem potential_rigid (hQ : Q ∈ specialOrthogonalGroup (Fin 3) ℝ)
     (a : Vec) (r : Config (Fin n)) : potential P (rigid Q a r) = potential P r := by
   simp only [potential, stretchEnergy, bendEnergy, torsionEnergy, vdwEnergy, electrostaticEnergy,
     bondLength_rigid hQ, bondAngle_rigid hQ, dihedral_rigid hQ]
 
+/-- Translation invariance gives zero net force. -/
 theorem sum_force_eq_zero (r : Config (Fin n)) (hr : DifferentiableAt ℝ (potential P) r) :
     ∑ i, force (potential P) r i = 0 := by
   refine Equivariance.sum_force_eq_zero (V := potential P) (r := r) ?_ hr
@@ -159,6 +193,7 @@ theorem sum_force_eq_zero (r : Config (Fin n)) (hr : DifferentiableAt ℝ (poten
   rw [← he]
   exact potential_rigid P (specialOrthogonalGroup (Fin 3) ℝ).one_mem a s
 
+/-- Rotation invariance gives zero net torque. -/
 theorem sum_torque_eq_zero (r : Config (Fin n)) (hr : DifferentiableAt ℝ (potential P) r) :
     ∑ i, crossProduct (r i) (force (potential P) r i) = 0 := by
   refine sum_torque_eq_zero_of_SO3 (V := potential P) (r := r) ?_ hr
@@ -167,18 +202,22 @@ theorem sum_torque_eq_zero (r : Config (Fin n)) (hr : DifferentiableAt ℝ (pote
   rw [← he]
   exact potential_rigid P hR 0 s
 
+/-- Stretching energy is nonnegative. -/
 theorem stretchEnergy_nonneg (hk : ∀ p ∈ bonds P.graph, 0 ≤ P.stretchK p) (r : Config (Fin n)) :
     0 ≤ stretchEnergy P r :=
   Finset.sum_nonneg fun p hp => mul_nonneg (div_nonneg (hk p hp) (by norm_num)) (sq_nonneg _)
 
+/-- Bending energy is nonnegative. -/
 theorem bendEnergy_nonneg (hk : ∀ b ∈ bends P.graph, 0 ≤ P.bendK b) (r : Config (Fin n)) :
     0 ≤ bendEnergy P r :=
   Finset.sum_nonneg fun b hb => mul_nonneg (div_nonneg (hk b hb) (by norm_num)) (sq_nonneg _)
 
+/-- Geometry realizing equilibrium lengths and angles. -/
 structure AtRestGeometry (r : Config (Fin n)) : Prop where
   lengths : ∀ p ∈ bonds P.graph, bondLength r p = P.restLength p
   angles : ∀ b ∈ bends P.graph, bondAngle r b = P.restAngle b
 
+/-- The rest geometry minimizes the harmonic energy. -/
 theorem harmonic_equilibrium_global_min (r : Config (Fin n)) (h : AtRestGeometry P r)
     (hs : ∀ p ∈ bonds P.graph, 0 ≤ P.stretchK p) (hb : ∀ b ∈ bends P.graph, 0 ≤ P.bendK b) :
     stretchEnergy P r + bendEnergy P r = 0 ∧
@@ -258,6 +297,7 @@ structure RegularAt (r : Config (Fin n)) : Prop where
   vdw : ∀ p ∈ nonbonded P.graph, ContDiffAt ℝ ⊤ (P.vanDerWaals p) (bondLength r p)
   charge : ∀ p ∈ nonbonded P.graph, ContDiffAt ℝ ⊤ (P.electrostatic p) (bondLength r p)
 
+/-- Smoothness of the potential at a regular geometry. -/
 theorem potential_smoothAt (r : Config (Fin n)) (h : RegularAt P r) :
     ContDiffAt ℝ ⊤ (potential P) r := by
   have hs : ContDiffAt ℝ ⊤ (stretchEnergy P) r := ContDiffAt.sum fun p hp =>

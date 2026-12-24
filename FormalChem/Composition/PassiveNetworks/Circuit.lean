@@ -21,10 +21,12 @@ inductive Bank
 
 namespace Bank
 
+/-- Number of circuit ports. -/
 abbrev count : Bank → ℕ
   | .ports n => n
   | .pair a b => a.count + b.count
 
+/-- Dimension of the boundary representation. -/
 abbrev width : Bank → ℕ
   | .ports n => n + n
   | .pair a b => a.width + b.width
@@ -56,9 +58,12 @@ def coordinates (current : Bool) : (a : Bank) → Vec a.width →ₗ[ℝ] Vec a.
       (((coordinates current a).comp (first a.width b.width)).prod
        ((coordinates current b).comp (last a.width b.width)))
 
+/-- Voltage component of boundary data. -/
 def voltage := coordinates false
+/-- Flow component of boundary data. -/
 def flow := coordinates true
 
+/-- Power at a circuit boundary. -/
 def portPower (a : Bank) (x : Vec a.width) : ℝ := a.voltage x ⬝ᵥ a.flow x
 
 private theorem power_pair (a b : Bank) (x : Vec (a.pair b).width) :
@@ -92,7 +97,7 @@ private theorem work_append (X Y : Bank) (x u : Vec X.width) (y v : Vec Y.width)
   simp only [dot_append, first, last, LinearMap.coe_mk, AddHom.coe_mk,
     Function.comp_def, Fin.append_left, Fin.append_right, work]
 
-private theorem splitVec {m n : ℕ} (x : Vec (m+n)) :
+private theorem splitVec {m n : ℕ} (x : Vec (m + n)) :
     ∃ (a : Vec m) (b : Vec n), x = Fin.append a b :=
   ⟨first m n x,last m n x,Fin.append_castAdd_natAdd.symm⟩
 
@@ -189,11 +194,12 @@ def Operates : {X Y : Bank} → Circuit X Y → Vec X.width → Vec Y.width → 
       g.Operates (last _ _ x) (last _ _ y) q ∧ d = p + q
 
 private theorem mem_reindex {m n : ℕ} (h : m = n) (x : Vec m) (y : Vec n) :
-    (x,y) ∈ SignalFlowGraphs.castRel rfl h (SignalFlowGraphs.identity ℝ _) ↔
+    (x, y) ∈ SignalFlowGraphs.castRel rfl h (SignalFlowGraphs.identity ℝ _) ↔
       y = Bank.reindex h x := by subst n; rfl
 
+/-- Exact characterization of the circuit boundary relation. -/
 theorem blackBox_exact (f : Circuit X Y) (x : Vec X.width) (y : Vec Y.width) :
-    (x,y) ∈ f.blackBox ↔ ∃ d, f.Operates x y d := by
+    (x, y) ∈ f.blackBox ↔ ∃ d, f.Operates x y d := by
   induction f with
   | component N =>
     change (_, _) ∈ N.behavior ↔ _
@@ -213,17 +219,22 @@ theorem blackBox_exact (f : Circuit X Y) (x : Vec X.width) (y : Vec Y.width) :
     rw [hf,hg]
     exact ⟨fun ⟨⟨p,h⟩,q,j⟩ => ⟨_,p,q,h,j,rfl⟩, fun ⟨_,p,q,h,j,_⟩ => ⟨⟨p,h⟩,q,j⟩⟩
 
+/-- Boundary behavior of a wire. -/
 theorem blackBox_wire (X : Bank) : (wire X).blackBox = SignalFlowGraphs.identity ℝ X.width := rfl
 
+/-- Boundary behavior of a swap. -/
 theorem blackBox_swap (X Y : Bank) :
     (swap X Y).blackBox = SignalFlowGraphs.braiding ℝ X.width Y.width := rfl
 
+/-- Boundary behavior of circuits in series. -/
 theorem blackBox_series (f : Circuit X Y) (g : Circuit Y Z) :
     (f.series g).blackBox = SignalFlowGraphs.comp f.blackBox g.blackBox := rfl
 
+/-- Boundary behavior of circuits in parallel. -/
 theorem blackBox_tensor (f : Circuit X Y) (g : Circuit Z U) :
     (f.tensor g).blackBox = SignalFlowGraphs.tensor f.blackBox g.blackBox := rfl
 
+/-- Power balance across the circuit. -/
 theorem power_balance (f : Circuit X Y) {x : Vec X.width} {y : Vec Y.width} {d : ℝ}
     (h : f.Operates x y d) : d = X.portPower x - Y.portPower y ∧ 0 ≤ d := by
   induction f generalizing d with
@@ -253,8 +264,9 @@ theorem power_balance (f : Circuit X Y) {x : Vec X.width} {y : Vec Y.width} {d :
     obtain ⟨hq,hqn⟩ := hg j
     exact ⟨by rw [Bank.power_pair, Bank.power_pair, hp, hq]; ring, add_nonneg hpn hqn⟩
 
+/-- Passivity of the circuit boundary relation. -/
 theorem blackBox_passive (f : Circuit X Y) {x : Vec X.width} {y : Vec Y.width}
-    (h : (x,y) ∈ f.blackBox) : 0 ≤ X.portPower x - Y.portPower y := by
+    (h : (x, y) ∈ f.blackBox) : 0 ≤ X.portPower x - Y.portPower y := by
   obtain ⟨d,hd⟩ := (f.blackBox_exact x y).mp h
   exact (f.power_balance hd).1 ▸ (f.power_balance hd).2
 
@@ -288,7 +300,8 @@ private theorem width_eq (a : Bank) : a.width = a.count + a.count := by
 private theorem coords_append (j : Bool) (a b : Bank) (x : Vec a.width) (y : Vec b.width) :
     coordinates j (a.pair b) (Fin.append x y) =
       Fin.append (coordinates j a x) (coordinates j b y) := by
-  change Fin.append (coordinates j a (first _ _ (Fin.append x y))) (coordinates j b (last _ _ (Fin.append x y))) = _
+  change Fin.append (coordinates j a (first _ _ (Fin.append x y))) (coordinates j b
+    (last _ _ (Fin.append x y))) = _
   rw [first_append,last_append]
 
 private theorem phase_surjective (a : Bank) :
@@ -371,7 +384,7 @@ end Bank
 /-- A relation equals its symplectic orthogonal in the signed product of
 input and output phase spaces. -/
 def SelfOrthogonal (X Y : Bank) (R : Rel X.width Y.width) : Prop :=
-  ∀ x y, (x,y) ∈ R ↔ ∀ u v, (u,v) ∈ R → X.form x u = Y.form y v
+  ∀ x y, (x, y) ∈ R ↔ ∀ u v, (u,v) ∈ R → X.form x u = Y.form y v
 
 private theorem packed_form (x u : Vec X.width) (y v : Vec Y.width) :
     symplectic (voltages X Y (x,y), currents X Y (x,y))
@@ -381,7 +394,8 @@ private theorem packed_form (x u : Vec X.width) (y v : Vec Y.width) :
   rw [dot_append,dot_append, dotProduct_neg, neg_dotProduct, Bank.form_apply,Bank.form_apply]
   ring
 
-private theorem pack_surjective (X Y : Bank) (p : Vec (X.count + Y.count) × Vec (X.count + Y.count)) :
+private theorem pack_surjective (X Y : Bank)
+    (p : Vec (X.count + Y.count) × Vec (X.count + Y.count)) :
     ∃ x y, (voltages X Y (x,y),currents X Y (x,y)) = p := by
   obtain ⟨v,i⟩ := p
   obtain ⟨x,hx⟩ := X.phase_surjective (first _ _ v, first _ _ i)
@@ -469,6 +483,7 @@ private theorem tensor_orthogonal {R : Rel X.width Y.width} {S : Rel Z.width U.w
         (eq.trans (Bank.form_pair Y U y (Fin.append 0 v)))
       simpa only [first_append, last_append, map_zero, zero_add] using eh
 
+/-- The circuit relation equals its symplectic orthogonal. -/
 theorem Circuit.blackBox_selfOrthogonal (f : Circuit X Y) : SelfOrthogonal X Y f.blackBox := by
   induction f with
   | component N => exact component_orthogonal N
@@ -545,6 +560,7 @@ private theorem signed_injective (X Y : Bank) : Function.Injective (signedForm X
     have he := LinearMap.congr_fun eq (0,v)
     simpa [signedForm,LinearMap.coprod_apply] using he
 
+/-- Dimension of a self-orthogonal relation. -/
 theorem SelfOrthogonal.finrank_eq {R : Rel X.width Y.width} (h : SelfOrthogonal X Y R) :
     Module.finrank ℝ R = X.count + Y.count := by
   let a := LinearEquiv.ofInjectiveOfFinrankEq (signedForm X Y) (signed_injective X Y) (by simp)

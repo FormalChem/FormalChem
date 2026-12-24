@@ -54,6 +54,7 @@ structure ModelAssumptions (potential : ℝ → ℝ) (E₀ R T F : ℝ) (z : ℤ
   charge_ne : z ≠ 0
   balance : ∀ x, 0 < x → (z : ℝ) * F * (potential x - E₀) = R * T * Real.log x
 
+/-- The electrode assumptions are satisfiable. -/
 theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions Real.log 0 1 1 1 1) := by
   exact ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, by norm_num, fun _ _ => by simp⟩⟩
@@ -315,9 +316,12 @@ end IonExchange
 
 /-- Each interfering ion has the same charge sign as the primary ion. -/
 structure Interferent (z : ℤ) where
+  /-- Charge number of the interfering ion. -/
   charge : ℤ
   sameSign : 0 < (z : ℝ) / charge
+  /-- Activity of the interfering ion. -/
   activity : ℝ≥0
+  /-- Potentiometric selectivity coefficient. -/
   coefficient : ℝ≥0
 
 /-- Empirical activity contribution in primary-ion units. -/
@@ -326,6 +330,7 @@ def contribution {z : ℤ} (j : Interferent z) : ℝ :=
 
 variable {potential : ℝ → ℝ} {E₀ R T F : ℝ} {z : ℤ}
 
+/-- The assumptions give a nonzero Nernst factor and logarithmic response. -/
 theorem modelAssumptions_bridge (h : ModelAssumptions potential E₀ R T F z) :
     nernstFactor R T F z ≠ 0 ∧
       ∀ x, 0 < x → potential x = E₀ + nernstFactor R T F z * Real.log x := by

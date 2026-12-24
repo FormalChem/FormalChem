@@ -40,6 +40,7 @@ structure ModelAssumptions (μ : Measure Ω) (e : Fin n → Ω → ℝ) (σ : �
   independent : Pairwise fun i j => IndepFun (e i) (e j) μ
   common_variance : ∀ i, variance (e i) μ = σ ^ 2
 
+/-- A realization of the noise assumptions. -/
 theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions (Measure.pi fun _ : Fin 2 => gaussianReal 0 1)
       (fun i w => w i) 1) := by
@@ -62,6 +63,7 @@ def boxcar (n : ℕ) (_ : Fin n) : ℝ := 1 / n
 /-- Amplitude signal-to-noise ratio for a random output. -/
 def snr (μ : Measure Ω) (y : Ω → ℝ) : ℝ := |∫ ω, y ω ∂μ| / Real.sqrt (variance y μ)
 
+/-- Expectation of a linearly filtered signal. -/
 theorem filtered_expectation (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ) :
     ∫ ω, filtered w s e ω ∂μ = ∑ i, w i * s i := by
   have hi (i : Fin n) : Integrable (e i) μ := (h.square_integrable i).integrable (by norm_num)
@@ -70,6 +72,7 @@ theorem filtered_expectation (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ
     (fun i _ => ((integrable_const (s i)).add (hi i)).const_mul (w i))]
   simp [integral_const_mul, integral_add (integrable_const _) (hi _), h.centered]
 
+/-- Variance of a linearly filtered signal. -/
 theorem filtered_variance (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ) :
     variance (filtered w s e) μ = σ ^ 2 * energy w := by
   let X (i : Fin n) (ω : Ω) := w i * e i ω
@@ -85,6 +88,7 @@ theorem filtered_variance (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ) :
     exact (h.independent hij).comp (measurable_const.mul measurable_id)
       (measurable_const.mul measurable_id)
 
+/-- Normalized weights preserve a constant signal. -/
 theorem normalized_filter_preserves_dc (h : ModelAssumptions μ e σ) (w : Fin n → ℝ)
     (hw : ∑ i, w i = 1) (c : ℝ) :
     ∫ ω, filtered w (fun _ => c) e ω ∂μ = c := by
@@ -94,20 +98,24 @@ private lemma boxcar_normalized (hn : 0 < n) : ∑ i, boxcar n i = 1 := by
   have hn' : (n : ℝ) ≠ 0 := by positivity
   simp [boxcar, hn']
 
+/-- Expectation of the ensemble average. -/
 theorem ensemble_mean (h : ModelAssumptions μ e σ) (c : ℝ) :
     ∫ ω, filtered (boxcar n) (fun _ => c) e ω ∂μ = c :=
   normalized_filter_preserves_dc h _ (boxcar_normalized h.count_pos) c
 
+/-- Variance of the uniform average. -/
 theorem boxcar_variance (h : ModelAssumptions μ e σ) (s : Fin n → ℝ) :
     variance (filtered (boxcar n) s e) μ = σ ^ 2 / n := by
   rw [filtered_variance h]
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h.count_pos.ne'
   simp [energy, boxcar, div_eq_mul_inv, pow_two, hn]
 
+/-- Standard deviation of the ensemble average. -/
 theorem ensemble_standard_deviation (h : ModelAssumptions μ e σ) (c : ℝ) :
     Real.sqrt (variance (filtered (boxcar n) (fun _ => c) e) μ) = σ / Real.sqrt n := by
   rw [boxcar_variance h, Real.sqrt_div (sq_nonneg _), Real.sqrt_sq h.sigma_pos.le]
 
+/-- Signal-to-noise gain from ensemble averaging. -/
 theorem ensemble_snr_gain (h : ModelAssumptions μ e σ) (c : ℝ) :
     snr μ (filtered (boxcar n) (fun _ => c) e) = Real.sqrt n * (|c| / σ) := by
   rw [snr, ensemble_mean h, ensemble_standard_deviation h, div_div_eq_mul_div]
@@ -119,6 +127,7 @@ theorem normalized_energy_lower_bound (hn : 0 < n) (w : Fin n → ℝ) (hw : ∑
   apply (div_le_iff₀ (Nat.cast_pos.mpr hn)).2
   simpa [energy, hw] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ w (fun _ => (1 : ℝ))
 
+/-- Uniform weights minimize variance among normalized filters. -/
 theorem boxcar_minimizes_variance (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ)
     (hw : ∑ i, w i = 1) :
     variance (filtered (boxcar n) s e) μ ≤ variance (filtered w s e) μ := by
@@ -147,6 +156,7 @@ def convolutionSample (k s : Fin n → ℝ) (e : Fin n → Ω → ℝ) : Ω → 
 /-- The finite matched impulse response is the time reversal of the signal. -/
 def matchedKernel (s : Fin n → ℝ) (i : Fin n) : ℝ := s i.rev
 
+/-- Signal-to-noise ratio of the matched filter. -/
 theorem matched_filter_snr (h : ModelAssumptions μ e σ) (s : Fin n → ℝ) :
     snr μ (convolutionSample (matchedKernel s) s e) = Real.sqrt (energy s) / σ := by
   simp only [convolutionSample, matchedKernel, Fin.rev_rev, snr, filtered_expectation h,
@@ -160,6 +170,7 @@ theorem matched_filter_snr (h : ModelAssumptions μ e σ) (s : Fin n → ℝ) :
     field_simp [hp.ne', h.sigma_pos.ne']
     nlinarith [Real.sq_sqrt hE]
 
+/-- The matched filter maximizes the signal-to-noise ratio. -/
 theorem matched_filter_optimal (h : ModelAssumptions μ e σ) (k s : Fin n → ℝ) :
     snr μ (convolutionSample k s e) ≤ snr μ (convolutionSample (matchedKernel s) s e) := by
   rw [matched_filter_snr h, convolutionSample, snr, filtered_expectation h, filtered_variance h,
@@ -266,7 +277,8 @@ theorem lorentzian_resolution_loss {g a center : ℝ} (hg : 0 < g) (ha : 0 < a)
     center / (2 * r) = (g / r) * (center / (2 * g)) ∧
     center / (2 * r) < center / (2 * g) := by
   dsimp only
-  have hr : g < Real.sqrt (g ^ 2 + a ^ 2) := (Real.lt_sqrt hg.le).2 (by nlinarith [sq_pos_of_pos ha])
+  have hr : g < Real.sqrt (g ^ 2 + a ^ 2) :=
+    (Real.lt_sqrt hg.le).2 (by nlinarith [sq_pos_of_pos ha])
   refine ⟨?_, smoothedLine_half_max hg ha, by linarith, ?_, ?_⟩
   · intro x
     simp only [lorentzian, zero_pow (by decide : 2 ≠ 0), add_zero]
@@ -294,7 +306,8 @@ theorem modelAssumptions_bridge (h : ModelAssumptions μ e σ) (c : ℝ) (w : Fi
   intro i
   rw [ensemble_snr_gain h, snr, variance_const_add (h.square_integrable i).aestronglyMeasurable,
     h.common_variance, Real.sqrt_sq h.sigma_pos.le,
-    integral_add (integrable_const c) ((h.square_integrable i).integrable (by norm_num)), h.centered]
+    integral_add (integrable_const c) ((h.square_integrable i).integrable (by norm_num)),
+      h.centered]
   simp
 
 end

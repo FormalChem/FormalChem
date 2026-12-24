@@ -76,8 +76,11 @@ private theorem push_single (f : I → J) (i : I) :
 
 /-- A finite labelled network, bundled so that its label types may vary. -/
 structure Network where
+  /-- Species type. -/
   S : Type
+  /-- Complex type. -/
   C : Type
+  /-- Reaction type. -/
   R : Type
   [finiteS : Fintype S]
   [finiteC : Fintype C]
@@ -85,6 +88,7 @@ structure Network where
   [decS : DecidableEq S]
   [decC : DecidableEq C]
   [decR : DecidableEq R]
+  /-- Reaction network on these carriers. -/
   net : ReactionNetwork S C R
 
 attribute [instance] Network.finiteS Network.finiteC Network.finiteR
@@ -94,16 +98,21 @@ variable {A B D : Network}
 
 /-- Compatibility of labelled complexes and directed reaction endpoints. -/
 structure Hom (A B : Network) where
+  /-- Map of species. -/
   species : A.S → B.S
+  /-- Map of complexes. -/
   complex : A.C → B.C
+  /-- Map of reactions. -/
   reaction : A.R → B.R
   map_complex : ∀ c, fiberSum species (A.net.complexVec c) = B.net.complexVec (complex c)
   map_source : ∀ r, complex (A.net.source r) = B.net.source (reaction r)
   map_target : ∀ r, complex (A.net.target r) = B.net.target (reaction r)
 
+/-- Identity network morphism. -/
 def Hom.identity (A : Network) : Hom A A :=
   ⟨id, id, id, fun _ => fiberSum_id _, fun _ => rfl, fun _ => rfl⟩
 
+/-- Composition of network morphisms. -/
 def Hom.then (f : Hom A B) (g : Hom B D) : Hom A D where
   species := g.species ∘ f.species
   complex := g.complex ∘ f.complex
@@ -119,6 +128,7 @@ instance : CategoryTheory.Category Network where
 
 variable (f : Hom A B)
 
+/-- Complex formation commutes with pushforward. -/
 theorem complex_commutes (v : A.C → ℝ) :
     push f.species (A.net.complexMap v) = B.net.complexMap (push f.complex v) := by
   apply column_naturality
@@ -142,6 +152,7 @@ theorem incidence_commutes (v : A.R → ℝ) :
   intro r
   simp [incidenceColumn, push_single, f.map_target, f.map_source]
 
+/-- Stoichiometry commutes with pushforward. -/
 theorem stoichiometry_commutes (v : A.R → ℝ) :
     push f.species (A.net.complexMap (A.net.incidenceMap v)) =
       B.net.complexMap (B.net.incidenceMap (push f.reaction v)) := by
@@ -149,8 +160,10 @@ theorem stoichiometry_commutes (v : A.R → ℝ) :
 
 /-- Place invariants of the image give conserved pools in the source net. -/
 theorem pullback_placeInvariant (y : B.S → ℚ)
-    (hy : Chemlib.Composition.PlaceInvariants.IsLeftKernel (Chemlib.Composition.PetriNet.ofReactionNetwork B.net) y) :
-    Chemlib.Composition.PlaceInvariants.IsLeftKernel (Chemlib.Composition.PetriNet.ofReactionNetwork A.net) (y ∘ f.species) := by
+    (hy : Chemlib.Composition.PlaceInvariants.IsLeftKernel
+      (Chemlib.Composition.PetriNet.ofReactionNetwork B.net) y) :
+    Chemlib.Composition.PlaceInvariants.IsLeftKernel (Chemlib.Composition.PetriNet.ofReactionNetwork
+      A.net) (y ∘ f.species) := by
   funext r
   have pool (c : A.C) :
       (∑ j, y j * (B.net.complexVec (f.complex c) j : ℚ)) =
@@ -162,21 +175,28 @@ theorem pullback_placeInvariant (y : B.S → ℚ)
     simp only [fiberSum, Nat.cast_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i hi => by rw [(Finset.mem_filter.mp hi).2]
   have h := congrFun hy (f.reaction r)
-  simp only [Matrix.vecMul, dotProduct, Chemlib.Composition.PlaceInvariants.rationalIncidence, Matrix.map_apply,
-    Int.coe_castRingHom, Chemlib.Composition.PetriNet.incidence, Chemlib.Composition.PetriNet.ofReactionNetwork, Int.cast_sub,
+  simp only [Matrix.vecMul, dotProduct, Chemlib.Composition.PlaceInvariants.rationalIncidence,
+    Matrix.map_apply,
+    Int.coe_castRingHom, Chemlib.Composition.PetriNet.incidence,
+      Chemlib.Composition.PetriNet.ofReactionNetwork, Int.cast_sub,
     Int.cast_natCast, mul_sub, Finset.sum_sub_distrib, Pi.zero_apply, Function.comp_apply] at h ⊢
   rwa [← f.map_target, ← f.map_source, pool, pool] at h
 
+/-- Conservation along reachable markings. -/
 theorem conserved_on_reachable (y : B.S → ℚ)
-    (hy : Chemlib.Composition.PlaceInvariants.IsLeftKernel (Chemlib.Composition.PetriNet.ofReactionNetwork B.net) y)
-    {m n : Chemlib.Composition.PetriNet.Marking A.S} (h : Chemlib.Composition.PetriNet.Reachable (Chemlib.Composition.PetriNet.ofReactionNetwork A.net) m n) :
-    Chemlib.Composition.PlaceInvariants.weightedMass (y ∘ f.species) n = Chemlib.Composition.PlaceInvariants.weightedMass (y ∘ f.species) m :=
+    (hy : Chemlib.Composition.PlaceInvariants.IsLeftKernel
+      (Chemlib.Composition.PetriNet.ofReactionNetwork B.net) y)
+    {m n : Chemlib.Composition.PetriNet.Marking A.S} (h : Chemlib.Composition.PetriNet.Reachable
+      (Chemlib.Composition.PetriNet.ofReactionNetwork A.net) m n) :
+    Chemlib.Composition.PlaceInvariants.weightedMass (y ∘ f.species) n =
+      Chemlib.Composition.PlaceInvariants.weightedMass (y ∘ f.species) m :=
   Chemlib.Composition.PlaceInvariants.weightedMass_reachable (pullback_placeInvariant f y hy) h
 
 /-- The mass-action rate of each labelled reaction. -/
 def flux (A : Network) (k : Rates A.R) (x : A.S → ℝ) :=
   A.net.sourceFluxMap k (fun c => monomial (A.net.complexVec c) x)
 
+/-- Pullback formula for complex monomials. -/
 theorem monomial_pullback (x : B.S → ℝ) (c : A.C) :
     monomial (A.net.complexVec c) (x ∘ f.species) =
       monomial (B.net.complexVec (f.complex c)) x := by
@@ -188,6 +208,7 @@ theorem monomial_pullback (x : B.S → ℝ) (c : A.C) :
   simp only [fiberSum, ← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_congr rfl fun i hi => by simp [(Finset.mem_filter.mp hi).2]
 
+/-- Pullback formula for reaction flux. -/
 theorem flux_pullback (k : Rates A.R) (x : B.S → ℝ) :
     push f.reaction (flux A k (x ∘ f.species)) = flux B (push f.reaction k) x := by
   funext r
@@ -199,6 +220,7 @@ theorem flux_pullback (k : Rates A.R) (x : B.S → ℝ) :
   exact Finset.sum_congr rfl fun i hi => by
     rw [monomial_pullback, f.map_source, (Finset.mem_filter.mp hi).2]
 
+/-- Transport of the vector field under a flux identity. -/
 theorem vectorField_of_flux {k : Rates A.R} {l : Rates B.R} {x : A.S → ℝ} {z : B.S → ℝ}
     (h : push f.reaction (flux A k x) = flux B l z) :
     push f.species (A.net.massActionVF k x) = B.net.massActionVF l z := by
@@ -206,11 +228,13 @@ theorem vectorField_of_flux {k : Rates A.R} {l : Rates B.R} {x : A.S → ℝ} {z
   rw [stoichiometry_commutes, h]
   rfl
 
+/-- Vector field induced by flux pullback. -/
 theorem vectorField_pullback (k : Rates A.R) (x : B.S → ℝ) :
     push f.species (A.net.massActionVF k (x ∘ f.species)) =
       B.net.massActionVF (push f.reaction k) x :=
   vectorField_of_flux f (flux_pullback f k x)
 
+/-- Transport of complex balance under a flux identity. -/
 theorem complexBalanced_of_flux {k : Rates A.R} {l : Rates B.R} {x : A.S → ℝ} {z : B.S → ℝ}
     (hz : IsPos z) (h : push f.reaction (flux A k x) = flux B l z)
     (hx : A.net.IsComplexBalanced k x) : B.net.IsComplexBalanced l z := by
@@ -220,6 +244,7 @@ theorem complexBalanced_of_flux {k : Rates A.R} {l : Rates B.R} {x : A.S → ℝ
 
 /-- Mass-action systems with fixed channel rate constants. -/
 structure System extends Network where
+  /-- Rate constant of each reaction. -/
   rate : Rates toNetwork.R
 
 variable {P Q T : System}
@@ -247,6 +272,7 @@ instance : CategoryTheory.Category System where
 /-- The object part includes all zeros of the polynomial mass-action field. -/
 def SteadyStates (P : System) := {x : P.S → ℝ // P.net.massActionVF P.rate x = 0}
 
+/-- Induced map on steady states. -/
 def mapSteadyState (f : KineticHom P Q) (x : SteadyStates P) : SteadyStates Q :=
   ⟨push f.species x.val, by
     rw [← vectorField_of_flux f.toHom (f.map_flux x.val), x.property, map_zero]⟩
@@ -289,14 +315,18 @@ private theorem rank_on {E F : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDim
     Module.finrank ℝ (U.map L) + Module.finrank ℝ (LinearMap.ker L ⊓ U : Submodule ℝ E) =
       Module.finrank ℝ U := by
   have h := (L.domRestrict U).finrank_range_add_finrank_ker
-  rw [LinearMap.range_domRestrict, ← U.finrank_map_subtype_eq (LinearMap.ker (L.domRestrict U))] at h
+  rw [LinearMap.range_domRestrict, ← U.finrank_map_subtype_eq (LinearMap.ker
+    (L.domRestrict U))] at h
   have eqn : (LinearMap.ker (L.domRestrict U)).map U.subtype = LinearMap.ker L ⊓ U := by
     change ((LinearMap.ker L).comap U.subtype).map U.subtype = _
     rw [Submodule.map_comap_eq, Submodule.range_subtype, inf_comm]
   rwa [eqn] at h
 
+omit [DecidableEq I] [Fintype J] in
 private theorem push_surjective (f : I → J) (hf : Function.Surjective f) :
     Function.Surjective (push f) := by
+  classical
+  let _ := Fintype.ofSurjective f hf
   intro y
   obtain ⟨g, hg⟩ := hf.hasRightInverse
   exact ⟨push g y, by rw [← push_comp, show f ∘ g = id from funext hg, push_id]⟩
@@ -339,17 +369,20 @@ theorem deficiency_image_balance (hr : Function.Surjective f.reaction) :
   change Module.finrank ℝ (V.map B.net.complexMap) + stoichLoss f = _ at d
   omega
 
+/-- Criterion for equality of deficiencies. -/
 theorem deficiency_eq_iff (hr : Function.Surjective f.reaction) :
     A.net.deficiency = B.net.deficiency ↔ incidenceLoss f = stoichLoss f := by
   have := deficiency_image_balance f hr
   omega
 
+/-- Criterion for a deficiency inequality. -/
 theorem deficiency_le_iff (hr : Function.Surjective f.reaction) :
     B.net.deficiency ≤ A.net.deficiency ↔ stoichLoss f ≤ incidenceLoss f := by
   have := deficiency_image_balance f hr
   omega
 
 open CategoryTheory in
+/-- Deficiency is invariant under network isomorphism. -/
 theorem deficiency_iso (e : A ≅ B) : A.net.deficiency = B.net.deficiency := by
   have h := e.hom_inv_id
   have h' := e.inv_hom_id
@@ -381,6 +414,7 @@ abbrev mergedFork : Network where
   R := Fin 2
   net := ⟨fun c _ => c.val, fun _ => 0, Fin.succ⟩
 
+/-- Quotient morphism of a fork network. -/
 def forkQuotient : Hom splitFork mergedFork where
   species := fun _ => ()
   complex := id

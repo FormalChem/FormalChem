@@ -37,17 +37,23 @@ namespace FormalChem.AnalyticalChemistry.ConductometricTitration
 
 noncomputable section
 
+/-- Positive amounts, volumes and titrant concentration. -/
 structure ModelAssumptions where
+  /-- Initial amount of acid. -/
   acidMoles : ℝ
+  /-- Initial sample volume. -/
   initialVolume : ℝ
+  /-- Concentration of the base titrant. -/
   baseConcentration : ℝ
   acid_pos : 0 < acidMoles
   volume_pos : 0 < initialVolume
   base_pos : 0 < baseConcentration
 
+/-- The titration assumptions admit a realization. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
+/-- Acid dissociation regime before equivalence. -/
 inductive AcidForm where
   | strong
   | weak
@@ -57,16 +63,22 @@ def AcidForm.dissociated : AcidForm → ℝ
   | .strong => 1
   | .weak => 0
 
+/-- Molar conductivities of the four ionic species. -/
 structure MolarConductivities where
+  /-- Hydrogen ion conductivity. -/
   hydrogen : ℝ
+  /-- Acid anion conductivity. -/
   anion : ℝ
+  /-- Titrant cation conductivity. -/
   cation : ℝ
+  /-- Hydroxide ion conductivity. -/
   hydroxide : ℝ
 
 /-- Ion order: hydrogen, conjugate anion, titrant cation, hydroxide. -/
 def MolarConductivities.coefficients (m : MolarConductivities) : Fin 4 → ℝ :=
   ![m.hydrogen, m.anion, m.cation, m.hydroxide]
 
+/-- Conductivity computed from ionic amounts and solution volume. -/
 def conductivity {ι : Type*} [Fintype ι] (coeff amount : ι → ℝ) (volume : ℝ) : ℝ :=
   ∑ i, coeff i * (amount i / volume)
 
@@ -95,28 +107,35 @@ theorem extent_eq_min_iff (acid base extent : ℝ) :
 
 variable (s : ModelAssumptions) (m : MolarConductivities) (k : AcidForm)
 
+/-- Titrant volume required for exact neutralization. -/
 def equivalenceVolume : ℝ := s.acidMoles / s.baseConcentration
 
+/-- Stoichiometric balance characterizes equivalence. -/
 theorem stoichiometry_iff (v : ℝ) :
     s.baseConcentration * v = s.acidMoles ↔ v = equivalenceVolume s := by
   rw [equivalenceVolume, eq_div_iff s.base_pos.ne', mul_comm]
 
+/-- Ionic amounts as functions of the delivered volume. -/
 def ionAmounts (v : ℝ) : Fin 4 → ℝ :=
   let base := s.baseConcentration * v
   let extent := min s.acidMoles base
   let hydrogen := k.dissociated * (s.acidMoles - extent)
   ![hydrogen, extent + hydrogen, base, base - extent]
 
+/-- Conductivity corrected for dilution. -/
 def corrected (v : ℝ) : ℝ :=
   conductivity m.coefficients (ionAmounts s k v) (s.initialVolume + v) *
     ((s.initialVolume + v) / s.initialVolume)
 
+/-- Corrected conductivity at equivalence. -/
 def endpointSignal : ℝ := (m.anion + m.cation) * s.acidMoles / s.initialVolume
 
+/-- Slope of the corrected signal before equivalence. -/
 def beforeSlope : ℝ :=
   (m.anion + m.cation - k.dissociated * (m.hydrogen + m.anion)) *
     s.baseConcentration / s.initialVolume
 
+/-- Slope of the corrected signal after equivalence. -/
 def afterSlope : ℝ := (m.cation + m.hydroxide) * s.baseConcentration / s.initialVolume
 
 /-- Extrapolation through the endpoint with a specified volume slope. -/
@@ -127,6 +146,7 @@ private theorem corrected_inventory {v : ℝ} (hv : 0 ≤ v) :
       (∑ i, m.coefficients i * ionAmounts s k v i) / s.initialVolume :=
   dilution_correction _ _ (add_pos_of_pos_of_nonneg s.volume_pos hv)
 
+/-- Affine signal on the pre-equivalence branch. -/
 theorem corrected_before {v : ℝ} (hv : 0 ≤ v) (he : v ≤ equivalenceVolume s) :
     corrected s m k v = line s m (beforeSlope s m k) v := by
   have h := (le_div_iff₀ s.base_pos).mp he
@@ -137,6 +157,7 @@ theorem corrected_before {v : ℝ} (hv : 0 ≤ v) (he : v ≤ equivalenceVolume 
   field_simp [s.base_pos.ne', s.volume_pos.ne']
   ring
 
+/-- Affine signal on the post-equivalence branch. -/
 theorem corrected_after {v : ℝ} (he : equivalenceVolume s ≤ v) :
     corrected s m k v = line s m (afterSlope s m) v := by
   have hv := (div_pos s.acid_pos s.base_pos).le.trans he
@@ -148,6 +169,7 @@ theorem corrected_after {v : ℝ} (he : equivalenceVolume s ≤ v) :
   field_simp [s.base_pos.ne', s.volume_pos.ne']
   ring
 
+/-- Change in slope across equivalence. -/
 theorem slope_jump :
     afterSlope s m - beforeSlope s m k =
       (m.hydroxide - m.anion + k.dissociated * (m.hydrogen + m.anion)) *
@@ -155,16 +177,19 @@ theorem slope_jump :
   unfold afterSlope beforeSlope
   ring
 
+/-- Criterion for the two extrapolated lines to meet. -/
 theorem intersection_iff {v : ℝ} (h : beforeSlope s m k ≠ afterSlope s m) :
     line s m (beforeSlope s m k) v = line s m (afterSlope s m) v ↔
       v = equivalenceVolume s := by
   simp only [line, add_right_inj, mul_eq_mul_right_iff, sub_eq_zero, h, false_or]
 
+/-- Distinct slopes determine a unique intersection. -/
 theorem unique_intersection (h : beforeSlope s m k ≠ afterSlope s m) :
     ∃! v : ℝ, line s m (beforeSlope s m k) v = line s m (afterSlope s m) v :=
   ⟨equivalenceVolume s, (intersection_iff s m k h).2 rfl,
     fun _ he => (intersection_iff s m k h).1 he⟩
 
+/-- The strong-acid branch has negative initial slope. -/
 theorem strong_beforeSlope_neg (h : m.cation < m.hydrogen) :
     beforeSlope s m .strong < 0 := by
   apply div_neg_of_neg_of_pos _ s.volume_pos
@@ -172,6 +197,7 @@ theorem strong_beforeSlope_neg (h : m.cation < m.hydrogen) :
   simp only [AcidForm.dissociated, one_mul]
   linarith
 
+/-- The strong-acid signal falls before equivalence. -/
 theorem strong_decreases_before (h : m.cation < m.hydrogen) :
     StrictAntiOn (corrected s m .strong) (Set.Icc 0 (equivalenceVolume s)) := by
   intro x hx y hy hxy
@@ -179,6 +205,7 @@ theorem strong_decreases_before (h : m.cation < m.hydrogen) :
   exact add_lt_add_right (mul_lt_mul_of_neg_left (sub_lt_sub_right hxy _)
     (strong_beforeSlope_neg s m h)) _
 
+/-- Excess titrant increases the corrected signal. -/
 theorem increases_after (h : 0 < m.cation + m.hydroxide) :
     StrictMonoOn (corrected s m k) (Set.Ici (equivalenceVolume s)) := by
   intro x hx y hy hxy
@@ -186,6 +213,7 @@ theorem increases_after (h : 0 < m.cation + m.hydroxide) :
   exact add_lt_add_right (mul_lt_mul_of_pos_left (sub_lt_sub_right hxy _)
     (div_pos (mul_pos h s.base_pos) s.volume_pos)) _
 
+/-- Equivalence uniquely minimizes the strong-acid signal. -/
 theorem strong_unique_minimum (hH : m.cation < m.hydrogen) (hB : 0 < m.cation + m.hydroxide)
     {v : ℝ} (hv : 0 ≤ v) (hne : v ≠ equivalenceVolume s) :
     corrected s m .strong (equivalenceVolume s) < corrected s m .strong v := by
@@ -194,6 +222,7 @@ theorem strong_unique_minimum (hH : m.cation < m.hydrogen) (hB : 0 < m.cation + 
   · exact strong_decreases_before s m hH ⟨hv, h.le⟩ ⟨he, le_rfl⟩ h
   · exact increases_after s m .strong hB (Set.mem_Ici.mpr (le_refl _)) (Set.mem_Ici.mpr h.le) h
 
+/-- The weak-acid signal rises before equivalence. -/
 theorem weak_increases_before (h : 0 < m.anion + m.cation) :
     StrictMonoOn (corrected s m .weak) (Set.Icc 0 (equivalenceVolume s)) := by
   have hs : 0 < beforeSlope s m .weak := by
@@ -203,6 +232,7 @@ theorem weak_increases_before (h : 0 < m.anion + m.cation) :
   rw [corrected_before s m .weak hx.1 hx.2, corrected_before s m .weak hy.1 hy.2]
   exact add_lt_add_right (mul_lt_mul_of_pos_left (sub_lt_sub_right hxy _) hs) _
 
+/-- Conductivity criterion for steepening at a weak-acid endpoint. -/
 theorem weak_steepens_iff :
     beforeSlope s m .weak < afterSlope s m ↔ m.anion < m.hydroxide := by
   rw [← sub_pos, slope_jump]

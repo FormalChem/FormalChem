@@ -9,7 +9,8 @@ import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 ## ModelAssumptions
 
 Agents have a binary type and two named sites with optional binary states. Bonds form a
-matching on site endpoints: each site has at most one binding partner. An embedding preserves agent types, specified
+matching on site endpoints: each site has at most one binding partner. An embedding preserves
+agent types, specified
 states and present bonds. A state-edit rule retains its agents and bonds. The host may
 have additional agents, site information and bonds. Species are labelled graphs.
 
@@ -23,7 +24,6 @@ events; quotienting by pattern automorphisms forgets the labelling of an occurre
 namespace FormalChem.Composition.RuleSchemes
 
 noncomputable section
-open scoped Classical
 open Function
 
 variable {V W X Y : Type}
@@ -49,20 +49,24 @@ private def writeSite (u : Edit) (x : Option Bool) : Option Bool :=
   | none => x
   | some (_, b) => some b
 
+/-- Host graph after applying the specified site edits. -/
 def productAt (r : Rule V) (f : V ↪ W) (G : Graph W) : Graph W :=
   { G with state := fun j p => writeSite (spread f (fun i => r.edit i p) none j) (G.state j p) }
 
+/-- Sites outside the match are unchanged. -/
 theorem product_outside (r : Rule V) (f : V ↪ W) (G : Graph W) {j : W}
     (h : j ∉ Set.range f) : (productAt r f G).state j = G.state j := by
   funext p
   simp [productAt, spread_out _ _ _ h, writeSite]
 
+/-- Embedding of the product pattern into the rewritten graph. -/
 def productEmbedding {r : Rule V} {G : Graph W} (e : Embedding (lhs r) G) :
     Embedding (rhs r) (productAt r e.val G) := by
   refine ⟨e.val, e.property.1, e.property.2.1, fun i p => ?_⟩
   simp only [rhs, productAt, spread_at]
   cases r.edit i p <;> simp [SiteFits, writeSite]
 
+/-- Transport a rewrite to a larger host. -/
 def extendRewrite {r : Rule V} {G : Graph W} {H : Graph X} (e : Embedding (lhs r) G)
     (f : Embedding G H) :
     Embedding (productAt r e.val G) (productAt r (composeEmbedding e f).val H) := by
@@ -72,11 +76,13 @@ def extendRewrite {r : Rule V} {G : Graph W} {H : Graph X} (e : Embedding (lhs r
   | none => exact f.property.2.2 i p
   | some v => exact Or.inr rfl
 
+/-- Rewriting commutes with extension. -/
 theorem rewrite_commutes {r : Rule V} {G : Graph W} {H : Graph X} (e : Embedding (lhs r) G)
     (f : Embedding G H) :
     composeEmbedding (productEmbedding e) (extendRewrite e f) =
       productEmbedding (composeEmbedding e f) := Subtype.ext rfl
 
+/-- One application of a rule to a species. -/
 def Step (S : RuleScheme) (G H : Species S) : Prop :=
   ∃ r ∈ S.rules, ∃ e : Embedding (lhs r.2) G.2, (⟨G.1, productAt r.2 e.val G.2⟩ : Species S) = H
 
@@ -88,14 +94,17 @@ def expand (rules : RuleScheme) : Set (Species rules) →o Set (Species rules) w
     · exact Or.inl (h hH)
     · exact Or.inr ⟨G, h hG, step⟩
 
+/-- One-step expansion including the initial species. -/
 def seeded (rules : RuleScheme) (seed : Set (Species rules)) :
     Set (Species rules) →o Set (Species rules) where
   toFun S := seed ∪ expand rules S
   monotone' _ _ h := Set.union_subset_union_right _ ((expand rules).monotone h)
 
+/-- Closure of the seeds under rewriting. -/
 def reachable (rules : RuleScheme) (seed : Set (Species rules)) : Set (Species rules) :=
   (seeded rules seed).lfp
 
+/-- Reachability is the least closed set containing the seeds. -/
 theorem reachable_isLeast (rules : RuleScheme) (seed : Set (Species rules)) :
     IsLeast {S | seeded rules seed S = S} (reachable rules seed) :=
   ⟨(seeded rules seed).map_lfp, fun _ h => (seeded rules seed).lfp_le_fixed h⟩
@@ -124,6 +133,7 @@ theorem reachable_eq_finite (rules : RuleScheme) (seed : Set (Species rules)) :
       rw [Function.iterate_succ_apply']
       exact ((expand rules).monotone ih).trans (fun _ h => fixed ▸ Or.inr h)
 
+/-- Reachability is equivalent to a finite derivation. -/
 theorem reachable_iff_derivation (rules : RuleScheme) (seed : Set (Species rules))
     (H : Species rules) : H ∈ reachable rules seed ↔
       ∃ G ∈ seed, Relation.ReflTransGen (Step rules) G H := by
@@ -156,14 +166,17 @@ private def editAt (r : Rule V) (f : V ↪ W) (j : W) (p : Port) :=
 private def gluedKind (r : Rule V) (s : Rule W) (k : Overlap V W) (x : Carrier k) :=
   Sum.elim r.kind s.kind x.out
 
-private def mergedBond (r : Rule V) (s : Rule W) (k : Overlap V W) : SimpleGraph (Carrier k × Port) :=
+private def mergedBond (r : Rule V) (s : Rule W) (k : Overlap V W) : SimpleGraph
+    (Carrier k × Port) :=
   r.bond.map (ports (left k)) ⊔ s.bond.map (ports (right k))
 
+/-- Compatibility of types, edits and bonds on an overlap. -/
 def Admissible (r : Rule V) (s : Rule W) (k : Overlap V W) : Prop :=
   (∀ i j, left k i = right k j → r.kind i = s.kind j) ∧
     (∀ x p, compatible (editAt r (left k) x p) (editAt s (right k) x p)) ∧
     ∀ ⦃x y z⦄, (mergedBond r s k).Adj x y → (mergedBond r s k).Adj x z → y = z
 
+/-- Composite rule at an admissible overlap. -/
 def composite (r : Rule V) (s : Rule W) (k : Overlap V W)
     (h : Admissible r s k) : Rule (Carrier k) where
   kind := gluedKind r s k
@@ -262,19 +275,24 @@ private theorem product_composite (r : Rule V) (s : Rule W) (k : Overlap V W) (h
     exact local_product _ _ _
   · simp [spread_trans, spread_out _ _ _ h, writeSite]
 
+/-- Formal integer combination of graphs. -/
 abbrev Mixture (X : Type) := Graph X →₀ ℤ
+/-- Linear endomorphism of graph mixtures. -/
 abbrev Operator (X : Type) := Module.End ℤ (Mixture X)
 
+open scoped Classical in
 /-- The partial linear operator at a prescribed injective vertex map. -/
 def placed (r : Rule V) (f : V ↪ X) : Operator X :=
   Finsupp.lsum ℤ fun G => if Preserves (lhs r) G f then Finsupp.lsingle (productAt r f G) else 0
 
+open scoped Classical in
 private theorem placed_single (r : Rule V) (f : V ↪ X) (G : Graph X) (c : ℤ) :
     placed r f (Finsupp.single G c) =
       if Preserves (lhs r) G f then Finsupp.single (productAt r f G) c else 0 := by
   rw [placed, Finsupp.lsum_single]
   split <;> rfl
 
+open scoped Classical in
 private theorem placed_mul (r : Rule V) (s : Rule W) (k : Overlap V W) (f : Carrier k ↪ X) :
     placed s ((right k).trans f) * placed r ((left k).trans f) =
       if h : Admissible r s k then placed (composite r s k h) f else 0 := by
@@ -286,9 +304,12 @@ private theorem placed_mul (r : Rule V) (s : Rule W) (k : Overlap V W) (f : Carr
     by_cases hs : Preserves (lhs s) (productAt r ((left k).trans f) G) ((right k).trans f) <;>
     by_cases ha : Admissible r s k <;> simp_all [placed_single, product_composite]
 
+/-- Sum of the rewrite operators over all placements. -/
 def action [Fintype V] (X : Type) [Fintype X] (r : Rule V) : Operator X :=
   ∑ f : V ↪ X, placed r f
 
+open scoped Classical in
+/-- Action coefficient as a count of successful placements. -/
 theorem action_coefficient [Fintype V] [Fintype X] (r : Rule V) (G H : Graph X) :
     (action X r (Finsupp.single G 1)) H =
       ((Finset.univ.filter (fun f => Preserves (lhs r) G f ∧ productAt r f G = H)).card : ℤ) := by
@@ -298,6 +319,7 @@ theorem action_coefficient [Fintype V] [Fintype X] (r : Rule V) (G H : Graph X) 
   by_cases hm : Preserves (lhs r) G f <;> by_cases hp : productAt r f G = H <;>
     simp [placed_single, hm, hp]
 
+/-- A step exists exactly when its action coefficient is positive. -/
 theorem step_iff_positive_action (S : RuleScheme) (G H : Species S) :
     Step S G H ↔ ∃ r ∈ S.rules, ∃ K : Graph (Fin G.1.val), (⟨G.1, K⟩ : Species S) = H ∧
       0 < (action _ r.2 (Finsupp.single G.2 1)) K := by
@@ -309,6 +331,7 @@ theorem step_iff_positive_action (S : RuleScheme) (G H : Species S) :
   · rintro ⟨r, hr, K, rfl, f, hf, rfl⟩
     exact ⟨r, hr, ⟨f, hf⟩, rfl⟩
 
+open scoped Classical in
 /-- The sequential action decomposes over all admissible partial overlaps of the
 two finite patterns. Each labelled pair of placements is counted exactly once. -/
 theorem action_mul [Fintype V] [Fintype W] (X : Type) [Fintype X] (r : Rule V) (s : Rule W) :
@@ -331,8 +354,10 @@ theorem action_mul [Fintype V] [Fintype W] (X : Type) [Fintype X] (r : Rule V) (
 /-- A rule is represented simultaneously on every finite labelled carrier. -/
 abbrev OperatorFamily := ∀ n : ℕ, Operator (Fin n)
 
+/-- Rule action across all finite host sizes. -/
 def ruleFamily [Fintype V] (r : Rule V) : OperatorFamily := fun n => action (Fin n) r
 
+open scoped Classical in
 private theorem family_mul [Fintype V] [Fintype W] (r : Rule V) (s : Rule W) :
     ruleFamily s * ruleFamily r =
       ∑ k : Overlap V W, if h : Admissible r s k then ruleFamily (composite r s k h) else 0 := by
@@ -353,6 +378,7 @@ def ruleSpan := Submodule.span ℤ generators
 private theorem family_mem [Fintype V] (r : Rule V) : ruleFamily r ∈ ruleSpan :=
   Submodule.subset_span (Or.inr ⟨V, inferInstance, r, rfl⟩)
 
+open scoped Classical in
 private theorem span_mul {a b : OperatorFamily} (ha : a ∈ ruleSpan) (hb : b ∈ ruleSpan) :
     a * b ∈ ruleSpan := by
   induction ha using Submodule.span_induction with
@@ -381,8 +407,11 @@ The overlap formula proves closure of the linear span itself. -/
 def ruleAlgebra : Subalgebra ℤ OperatorFamily :=
   ruleSpan.toSubalgebra (Submodule.subset_span (Or.inl rfl)) (fun _ _ => span_mul)
 
+/-- Element of the rule algebra represented by one rule. -/
 def ruleAtom [Fintype V] (r : Rule V) : ruleAlgebra := ⟨ruleFamily r, family_mem r⟩
 
+open scoped Classical in
+/-- Expansion of a rule product over admissible overlaps. -/
 theorem basis_product [Fintype V] [Fintype W] (r : Rule V) (s : Rule W) :
     ruleAtom s * ruleAtom r =
       ∑ k : Overlap V W, if h : Admissible r s k then ruleAtom (composite r s k h) else 0 := by
@@ -394,15 +423,18 @@ theorem basis_product [Fintype V] [Fintype W] (r : Rule V) (s : Rule W) :
   intro k _
   split <;> rfl
 
+/-- Associativity of rule multiplication. -/
 theorem rule_mul_assoc (a b c : ruleAlgebra) : (a * b) * c = a * (b * c) := mul_assoc _ _ _
 
 /-- Evaluation at a host size is an integral algebra homomorphism. -/
 def represent (n : ℕ) : ruleAlgebra →ₐ[ℤ] Operator (Fin n) :=
   (Pi.evalAlgHom ℤ _ n).comp ruleAlgebra.val
 
+/-- Representation of a rule atom. -/
 theorem represent_atom [Fintype V] (n : ℕ) (r : Rule V) :
     represent n (ruleAtom r) = action (Fin n) r := rfl
 
+/-- The representation respects multiplication. -/
 theorem represent_mul (n : ℕ) (a b : ruleAlgebra) :
     represent n (a * b) = represent n a * represent n b := map_mul _ _ _
 
@@ -410,15 +442,19 @@ theorem represent_mul (n : ℕ) (a b : ruleAlgebra) :
 def ReactionInstance (r : Rule V) (G : Graph X) :=
   {z : (V ↪ X) × Graph X // Preserves (lhs r) G z.1 ∧ productAt r z.1 G = z.2}
 
+/-- Reaction instances correspond to embeddings of the reactant. -/
 def instanceEquiv (r : Rule V) (G : Graph X) : ReactionInstance r G ≃ Embedding (lhs r) G where
   toFun p := ⟨p.val.1, p.property.1⟩
   invFun e := ⟨(e.val, productAt r e.val G), e.property, rfl⟩
   left_inv p := Subtype.ext (Prod.ext rfl p.property.2)
   right_inv _ := rfl
 
+open scoped Classical in
 instance [Fintype V] [Fintype X] (r : Rule V) (G : Graph X) : Fintype (ReactionInstance r G) :=
   Fintype.ofEquiv _ (instanceEquiv r G).symm
 
+open scoped Classical in
+/-- Number of instances in terms of embeddings. -/
 theorem instance_count [Fintype V] [Fintype X] (r : Rule V) (G : Graph X) :
     Fintype.card (ReactionInstance r G) = Fintype.card (Embedding (lhs r) G) :=
   Fintype.card_congr (instanceEquiv r G)
@@ -478,13 +514,17 @@ def imageAutEquiv (P : Graph V) (G : Graph X) :
     obtain ⟨a, ha⟩ := Quotient.exact (s := imageRel P G) (Quotient.out_eq q)
     exact ⟨(q, a), ha⟩
 
+open scoped Classical in
+/-- Pattern automorphisms account for embedding multiplicity. -/
 theorem embedding_symmetry_factor [Fintype V] [Fintype X] (P : Graph V) (G : Graph X) :
-    Fintype.card (Embedding P G) = Fintype.card (ImageSubgraph P G) * Fintype.card (Automorphism P) := by
+    Fintype.card (Embedding P G) = Fintype.card (ImageSubgraph P G) * Fintype.card
+      (Automorphism P) := by
   rw [← Fintype.card_prod]
   exact Fintype.card_congr (imageAutEquiv P G).symm
 
 open FormalChem.Composition.StochasticPetri Chemlib.Composition.PetriNet
 
+open scoped Classical in
 /-- One monomolecular channel per labelled event consumes the host and produces
 the rewritten graph, including all the unmatched context. -/
 def instanceNetwork [Fintype V] [Fintype X] (r : Rule V) (G : Graph X) (k : ℝ) (hk : 0 ≤ k) :
@@ -494,6 +534,8 @@ def instanceNetwork [Fintype V] [Fintype X] (r : Rule V) (G : Graph X) (k : ℝ)
   rate _ := k
   rate_nonneg _ := hk
 
+open scoped Classical in
+/-- Activity from the multiplicity of reaction instances. -/
 theorem instance_activity [Fintype V] [Fintype X] (r : Rule V) (G : Graph X) (k : ℝ) (hk : 0 ≤ k)
     (x : Marking (Graph X)) :
     activity (instanceNetwork r G k hk) x = Fintype.card (Embedding (lhs r) G) * (k * x G) := by
@@ -503,7 +545,8 @@ theorem instance_activity [Fintype V] [Fintype X] (r : Rule V) (G : Graph X) (k 
   simp [activity, h, instance_count]
 
 /-- The shared true port would have two distinct partners, one from each dimer. -/
-theorem dimer_first_overlap_not_admissible : ¬ Admissible dimerRule dimerRule dimerFirstOverlap := by
+theorem dimer_first_overlap_not_admissible : ¬ Admissible dimerRule dimerRule
+    dimerFirstOverlap := by
   intro h
   let k := dimerFirstOverlap
   have shared : left k 0 = right k 0 := Quotient.sound rfl
@@ -532,6 +575,7 @@ private theorem kinase_at (j : Fin 2) (a b : Bool) :
     | false => exact Or.inr (congrArg some h.symm)
     | true => exact Or.inl rfl
 
+open scoped Classical in
 private theorem edit_atAgent (j i : X) (p : Port) :
     spread (atAgent j) (fun v => kinase.edit v p) none i =
       if i = j then kinase.edit 0 p else none := by
@@ -555,19 +599,23 @@ private theorem kinase_product (j : Fin 2) (a b : Bool) :
     rw [edit_atAgent]
     fin_cases i <;> cases p <;> norm_num [kinase, writeSite]
 
+/-- Kinase rule scheme for hosts of size at most two. -/
 def kinaseScheme : RuleScheme := ⟨2, {⟨1, kinase⟩}⟩
 
 private def onDimer (G : Graph (Fin 2)) : Species kinaseScheme := ⟨⟨2, by decide⟩, G⟩
 
+/-- Dimer species with two specified site states. -/
 def dimerSpecies (a b : Bool) : Species kinaseScheme := onDimer (dimer a b)
 
 private theorem kinase_step (j : Fin 2) (a b : Bool) (h : (if j = 0 then a else b) = false) :
-    Step kinaseScheme (dimerSpecies a b) (if j = 0 then dimerSpecies true b else dimerSpecies a true) := by
+    Step kinaseScheme (dimerSpecies a b) (if j = 0 then dimerSpecies true b else dimerSpecies
+      a true) := by
   refine ⟨⟨1, kinase⟩, Finset.mem_singleton_self _, ⟨atAgent j, (kinase_at j a b).mpr h⟩, ?_⟩
   change onDimer (productAt kinase (atAgent j) (dimer a b)) = _
   rw [kinase_product]
   split <;> rfl
 
+/-- Reachable states of the initially unmodified dimer. -/
 theorem dimer_reachability : reachable kinaseScheme {dimerSpecies false false} =
     Set.range (fun ab : Bool × Bool => dimerSpecies ab.1 ab.2) := by
   apply Set.Subset.antisymm
@@ -595,6 +643,7 @@ theorem dimer_reachability : reachable kinaseScheme {dimerSpecies false false} =
     · exact .single l
     · exact (Relation.ReflTransGen.single l).tail (r true)
 
+/-- Four labelled dimer states are reachable. -/
 theorem dimer_reachable_count : (reachable kinaseScheme {dimerSpecies false false}).ncard = 4 := by
   have h : Injective (fun ab : Bool × Bool => dimerSpecies ab.1 ab.2) := by
     rintro ⟨a, b⟩ ⟨c, d⟩ e
@@ -604,6 +653,8 @@ theorem dimer_reachable_count : (reachable kinaseScheme {dimerSpecies false fals
   rw [dimer_reachability, Set.ncard_range_of_injective h]
   simp [Nat.card_eq_fintype_card]
 
+open scoped Classical in
+/-- Number of kinase embeddings in the dimer. -/
 theorem dimer_embedding_count :
     Fintype.card (Embedding (lhs kinase) (dimer false false)) = 2 := by
   let e : Fin 2 ≃ Embedding (lhs kinase) (dimer false false) :=
@@ -613,25 +664,31 @@ theorem dimer_embedding_count :
       right_inv := fun f => Subtype.ext (Equiv.embeddingUnique.symm_apply_apply f.val) }
   exact (Fintype.card_congr e.symm).trans (Fintype.card_fin 2)
 
+/-- The dimer matches are proper. -/
 theorem dimer_matches_proper (e : Embedding (lhs kinase) (dimer false false)) :
     ¬ Surjective e.val := by
   intro h
   have := Fintype.card_le_of_surjective _ h
   simp at this
 
+/-- Number of dimer reaction instances. -/
 theorem dimer_instance_count : Fintype.card (ReactionInstance kinase (dimer false false)) = 2 := by
   rw [instance_count, dimer_embedding_count]
 
+/-- Total activity of the dimer reaction. -/
 theorem dimer_activity (k : ℝ) (hk : 0 ≤ k) (x : Marking (Graph (Fin 2))) :
-    activity (instanceNetwork kinase (dimer false false) k hk) x = 2 * (k * x (dimer false false)) := by
+    activity (instanceNetwork kinase (dimer false false) k hk) x = 2 *
+      (k * x (dimer false false)) := by
   rw [instance_activity, dimer_embedding_count]
   norm_num
 
+open scoped Classical in
 private theorem single_edit (f : Fin 1 ↪ X) (x : X) (p : Port) :
     editAt kinase f x p = if x = f 0 then kinase.edit 0 p else none := by
   obtain ⟨j, rfl⟩ := (Equiv.embeddingUnique (α := Fin 1) (β := X)).symm.surjective f
   exact edit_atAgent j x p
 
+/-- Admissibility criterion for kinase overlaps. -/
 theorem kinase_admissible (k : Overlap (Fin 1) (Fin 1)) :
     Admissible kinase kinase k ↔ k = disjointOverlap _ _ := by
   constructor
@@ -673,6 +730,7 @@ theorem kinase_admissible (k : Overlap (Fin 1) (Fin 1)) :
       split <;> split <;> simp_all [compatible, kinase]
     · simp [mergedBond, kinase]
 
+/-- Enumeration of kinase overlaps. -/
 theorem kinase_overlaps :
     ¬ Admissible kinase kinase coincidentOverlap ∧
       Admissible kinase kinase (disjointOverlap (Fin 1) (Fin 1)) := by
@@ -682,6 +740,7 @@ theorem kinase_overlaps :
   simp only [single_edit, he, ↓reduceIte] at bad
   exact Bool.noConfusion bad
 
+open scoped Classical in
 /-- The entire square is one disjoint composite rule in the algebra. -/
 theorem kinase_square :
     ruleAtom kinase * ruleAtom kinase =
@@ -696,7 +755,8 @@ private theorem kinase_action (a b : Bool) :
     action (Fin 2) kinase (Finsupp.single (dimer a b) 1) =
       (if a = false then Finsupp.single (dimer true b) 1 else 0) +
       (if b = false then Finsupp.single (dimer a true) 1 else 0) := by
-  rw [action, LinearMap.sum_apply, ← Equiv.sum_comp (Equiv.embeddingUnique (α := Fin 1) (β := Fin 2)).symm]
+  rw [action, LinearMap.sum_apply, ← Equiv.sum_comp (Equiv.embeddingUnique (α := Fin 1) (β :=
+    Fin 2)).symm]
   rw [Fin.sum_univ_two]
   change placed kinase (atAgent 0) _ + placed kinase (atAgent 1) _ = _
   simp [placed_single, kinase_at, kinase_product]
@@ -708,6 +768,7 @@ theorem dimer_composition :
       (dimer true true) = 2 := by
   simp [mul_apply_eq_comp, kinase_action]
 
+open scoped Classical in
 /-- Swapping the two agents fixes the basal bonded pattern. Its two labelled
 self-embeddings describe one unlabelled occurrence. -/
 theorem dimer_symmetry :

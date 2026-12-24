@@ -18,30 +18,39 @@ namespace FormalChem.ChemicalEngineering.MembraneSeparation
 open Set Filter Topology MeasureTheory
 noncomputable section
 
+/-- Henry-law solubility coefficient. -/
 def solubility (H : ℝ) : ℝ := 1 / H
 
+/-- Product of diffusivity and solubility. -/
 def permeability (D S : ℝ) : ℝ := D * S
 
+/-- Permeability per unit membrane thickness. -/
 def permeance (D S L : ℝ) : ℝ := permeability D S / L
 
+/-- Sorption relation from Henry’s law. -/
 theorem sorption_eq {R T pRef gas liq p c : ℝ} (hR : 0 < R) (hT : 0 < T)
     (href : 0 < pRef) (hp : 0 < p) (hc : 0 < c)
     (he : Chemlib.ChemicalEngineering.HenryLaw.Equilibrium R T pRef gas liq p c) :
     c = solubility (Chemlib.ChemicalEngineering.HenryLaw.henryConstant R T pRef gas liq) * p := by
-  rw [Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity hR hT href hp hc he, solubility]
+  rw [Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity hR hT href hp hc he,
+    solubility]
   field_simp [(Chemlib.ChemicalEngineering.HenryLaw.henryConstant_pos href).ne']
 
+/-- Ideal selectivity factors into diffusion and sorption ratios. -/
 theorem idealSelectivity_factorization (DA DB SA SB : ℝ) :
     permeability DA SA / permeability DB SB = (DA / DB) * (SA / SB) := by
   simp only [permeability, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Ratio of component permeances. -/
 theorem permeance_ratio {L : ℝ} (hL : 0 < L) (DA DB SA SB : ℝ) :
     permeance DA SA L / permeance DB SB L = permeability DA SA / permeability DB SB := by
   simp [permeance, div_div_div_cancel_right₀, hL.ne']
 
+/-- Fraction of feed passing through the membrane. -/
 def stageCut (P F : ℝ) : ℝ := P / F
 
+/-- Stage cut from the component balance. -/
 theorem stageCut_balance {F R P xF xR yP : ℝ} (hF : 0 < F) (ht : F = R + P)
     (hc : F * xF = R * xR + P * yP) :
     xF = (1 - stageCut P F) * xR + stageCut P F * yP := by
@@ -49,6 +58,7 @@ theorem stageCut_balance {F R P xF xR yP : ℝ} (hF : 0 < F) (ht : F = R + P)
   field_simp [hF.ne']
   linear_combination hc - xR * ht
 
+/-- Enrichment relation for the stage cut. -/
 theorem stageCut_enrichment {F R P xF xR yP : ℝ} (hF : 0 < F) (ht : F = R + P)
     (hc : F * xF = R * xR + P * yP) (hθ : stageCut P F ∈ Ioo 0 1) (hy : xR < yP) :
     xR < xF ∧ xF < yP := by
@@ -61,20 +71,24 @@ theorem stageCut_enrichment {F R P xF xR yP : ℝ} (hF : 0 < F) (ht : F = R + P)
 def cumulativeFraction (jA jB : ℝ → ℝ) (a b : ℝ) : ℝ :=
   (∫ z in a..b, jA z) / ((∫ z in a..b, jA z) + ∫ z in a..b, jB z)
 
+/-- Combined permeation flux. -/
 def totalFlux (jA jB : ℝ → ℝ) (z : ℝ) : ℝ := jA z + jB z
 
+/-- Local permeate composition. -/
 def localFraction (jA jB : ℝ → ℝ) (z : ℝ) : ℝ := jA z / totalFlux jA jB z
 
 section Collection
 
 variable {jA jB : ℝ → ℝ} {a b : ℝ}
 
+/-- Expression for cumulative permeate composition. -/
 theorem cumulativeFraction_eq (hA : IntervalIntegrable jA volume a b)
     (hB : IntervalIntegrable jB volume a b) :
     cumulativeFraction jA jB a b = (∫ z in a..b, jA z) / ∫ z in a..b, totalFlux jA jB z := by
   unfold cumulativeFraction totalFlux
   rw [intervalIntegral.integral_add hA hB]
 
+/-- Cumulative composition as a weighted mean. -/
 theorem cumulativeFraction_weighted (hA : IntervalIntegrable jA volume a b)
     (hB : IntervalIntegrable jB volume a b)
     (hw : ∀ z ∈ uIcc a b, 0 < totalFlux jA jB z) :
@@ -91,6 +105,7 @@ private theorem totalIntegral_pos (hab : a < b) (hw : ContinuousOn (totalFlux jA
     (f := fun _ => (0 : ℝ)) continuousOn_const hw (fun z hz => (hp z (Ioc_subset_Icc_self hz)).le)
     ⟨a, left_mem_Icc.mpr hab.le, hp a (left_mem_Icc.mpr hab.le)⟩
 
+/-- Bounds on cumulative composition. -/
 theorem cumulativeFraction_bounds (hab : a < b) (hA : ContinuousOn jA (Icc a b))
     (hB : ContinuousOn jB (Icc a b)) (hp : ∀ z ∈ Icc a b, 0 < totalFlux jA jB z) :
     cumulativeFraction jA jB a b ∈ Icc (sInf (localFraction jA jB '' Icc a b))
@@ -147,14 +162,17 @@ theorem cumulativeFraction_strictBounds (hab : a < b) (hA : ContinuousOn jA (Icc
 
 end Collection
 
+/-- Component odds for a binary mixture. -/
 def odds (x : ℝ) : ℝ := x / (1 - x)
 
+/-- Ratio of permeate to feed odds. -/
 def separationFactor (x y : ℝ) : ℝ := odds y / odds x
 
 /-- Flux-ratio form for a perfectly mixed binary stage, with φ = pHigh / pLow. -/
 def WellerSteiner (α φ x y : ℝ) : Prop :=
   odds y = α * (φ * x - y) / (φ * (1 - x) - (1 - y))
 
+/-- Weller–Steiner relation from the flux equations. -/
 theorem wellerSteiner_of_fluxes {pHigh pLow QA QB jA jB x y : ℝ}
     (hp : 0 < pLow) (hQ : 0 < QB) (hA : 0 ≤ jA) (hB : 0 < jB)
     (hAflux : jA = QA * (pHigh * x - pLow * y))
@@ -206,6 +224,7 @@ private theorem permeateDrop_pos {φ x y : ℝ} (hp : 1 < φ) (hx : x < 1) (hy :
     0 < φ * (1 - x) - (1 - y) := by
   nlinarith [mul_pos (sub_pos.mpr hp) (sub_pos.mpr hx)]
 
+/-- Equivalent quadratic form of the Weller–Steiner relation. -/
 theorem wellerSteiner_iff_quadratic {α φ x y : ℝ} (hp : 1 < φ) (hx : x < 1)
     (hy : y ∈ Ioo x 1) :
     WellerSteiner α φ x y ↔ (α - 1) * y ^ 2 -
@@ -222,6 +241,7 @@ private theorem stageMap_eq_iff {α φ x y : ℝ} (ha : 1 < α) (hp : 1 < φ)
   field_simp [(idealDen_pos ha hy.2.le).ne']
   constructor <;> intro h <;> linear_combination -h
 
+/-- Existence and uniqueness of a physical permeate fraction. -/
 theorem existsUnique_permeate {α φ x : ℝ} (ha : 1 < α) (hp : 1 < φ) (hx : x ∈ Ioo 0 1) :
     ∃! y, y ∈ Ioo x 1 ∧ WellerSteiner α φ x y := by
   have hl : stageMap α φ x < φ * x := by
@@ -247,6 +267,7 @@ theorem existsUnique_permeate {α φ x : ℝ} (ha : 1 < α) (hp : 1 < φ) (hx : 
 def permeateFraction (α x φ : ℝ) : ℝ :=
   Classical.epsilon fun y => y ∈ Ioo x 1 ∧ WellerSteiner α φ x y
 
+/-- The selected permeate fraction solves the physical equation. -/
 theorem permeateFraction_spec {α φ x : ℝ} (ha : 1 < α) (hp : 1 < φ) (hx : x ∈ Ioo 0 1) :
     permeateFraction α x φ ∈ Ioo x 1 ∧ WellerSteiner α φ x (permeateFraction α x φ) :=
   Classical.epsilon_spec (existsUnique_permeate ha hp hx).exists
@@ -259,6 +280,7 @@ private theorem inverseIdeal_lt_feed {α φ x y : ℝ} (ha : 1 < α) (hp : 1 < �
   by_contra! hn
   nlinarith [mul_nonneg (sub_nonneg.mpr hp.le) (sub_nonneg.mpr hn), hy.1]
 
+/-- Enrichment is below the pressure ratio. -/
 theorem enrichment_lt_pressureRatio {α φ x y : ℝ} (ha : 1 < α) (hp : 1 < φ)
     (hx : x ∈ Ioo 0 1) (hy : y ∈ Ioo x 1) (he : WellerSteiner α φ x y) : y / x < φ := by
   have h := (stageMap_eq_iff ha hp hx.2 hy).2 he
@@ -272,6 +294,7 @@ private theorem odds_mono : StrictMonoOn odds (Ioo 0 1) := by
   apply (div_lt_div_iff₀ (sub_pos.mpr hu.2) (sub_pos.mpr hv.2)).2
   nlinarith
 
+/-- Bounds on the separation factor. -/
 theorem separationFactor_bounds {α φ x y : ℝ} (ha : 1 < α) (hp : 1 < φ)
     (hx : x ∈ Ioo 0 1) (hy : y ∈ Ioo x 1) (he : WellerSteiner α φ x y) :
     1 < separationFactor x y ∧ separationFactor x y < α := by
@@ -291,6 +314,7 @@ theorem pressureRatio_counterexample :
     WellerSteiner 9 2 (1/2) (3/4) ∧ separationFactor (1/2) (3/4) = 3 ∧ (2 : ℝ) < 3 := by
   norm_num [WellerSteiner, odds, separationFactor]
 
+/-- Permeate fraction increases with pressure ratio. -/
 theorem permeateFraction_strictMonoOn {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo 0 1) :
     StrictMonoOn (permeateFraction α x) (Ioi 1) := by
   intro p hp q hq hpq
@@ -305,6 +329,7 @@ theorem permeateFraction_strictMonoOn {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo
   unfold stageMap at h ⊢
   nlinarith [mul_pos (sub_pos.mpr hpq) (sub_pos.mpr hi)]
 
+/-- Separation factor increases with pressure ratio. -/
 theorem separationFactor_strictMonoOn {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo 0 1) :
     StrictMonoOn (fun φ => separationFactor x (permeateFraction α x φ)) (Ioi 1) := by
   intro p hp q hq hpq
@@ -341,10 +366,12 @@ private theorem ideal_error_bounds {α φ x y : ℝ} (ha : 1 < α) (hp : 1 < φ)
     rw [herr]
     exact mul_nonneg (sub_nonneg.mpr ha.le) (mul_nonneg hy'.le (sub_nonneg.mpr hy.2.le))
 
+/-- Ideal permeate composition at infinite pressure ratio. -/
 theorem permeateFraction_tendsto_atTop {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo 0 1) :
     Tendsto (permeateFraction α x) atTop (𝓝 (idealFraction α x)) := by
   have hl := (tendsto_const_nhds (x := idealFraction α x)).sub
-    ((tendsto_id : Tendsto id atTop (atTop : Filter ℝ)) |>.const_div_atTop ((α - 1) / (1 + (α - 1) * x)))
+    ((tendsto_id : Tendsto id atTop (atTop : Filter ℝ)) |>.const_div_atTop ((α - 1) / (1 +
+      (α - 1) * x)))
   rw [sub_zero] at hl
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hl tendsto_const_nhds
   · filter_upwards [eventually_gt_atTop (1 : ℝ)] with φ hp
@@ -354,6 +381,7 @@ theorem permeateFraction_tendsto_atTop {α x : ℝ} (ha : 1 < α) (hx : x ∈ Io
     obtain ⟨hy, he⟩ := permeateFraction_spec ha hp hx
     exact (ideal_error_bounds ha hp hx hy he).2
 
+/-- Permeate composition approaches feed at unit pressure ratio. -/
 theorem permeateFraction_tendsto_one {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo 0 1) :
     Tendsto (permeateFraction α x) (𝓝[>] 1) (𝓝 x) := by
   have hr : Tendsto (fun φ : ℝ => φ * x) (𝓝[>] 1) (𝓝 x) := by
@@ -371,6 +399,7 @@ private theorem factor_tendsto {α x y : ℝ} {l : Filter ℝ} (hx : x ∈ Ioo 0
   (h.div (tendsto_const_nhds.sub h) (sub_pos.mpr hy).ne').div
     tendsto_const_nhds (div_pos hx.1 (sub_pos.mpr hx.2)).ne'
 
+/-- Separation approaches ideal selectivity at high pressure ratio. -/
 theorem separationFactor_tendsto_atTop {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo 0 1) :
     Tendsto (fun φ => separationFactor x (permeateFraction α x φ)) atTop (𝓝 α) := by
   have hd : 0 < 1 + (α - 1) * x := by linarith [mul_pos (sub_pos.mpr ha) hx.1]
@@ -383,6 +412,7 @@ theorem separationFactor_tendsto_atTop {α x : ℝ} (ha : 1 < α) (hx : x ∈ Io
     linear_combination hideal
   simpa only [he] using factor_tendsto hx hy (permeateFraction_tendsto_atTop ha hx)
 
+/-- Separation vanishes as the pressure ratio approaches one. -/
 theorem separationFactor_tendsto_one {α x : ℝ} (ha : 1 < α) (hx : x ∈ Ioo 0 1) :
     Tendsto (fun φ => separationFactor x (permeateFraction α x φ)) (𝓝[>] 1) (𝓝 1) := by
   have hox : 0 < odds x := div_pos hx.1 (sub_pos.mpr hx.2)

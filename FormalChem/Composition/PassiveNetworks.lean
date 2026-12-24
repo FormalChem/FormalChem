@@ -63,6 +63,7 @@ the terminal states uniquely determine the dissipation `d`. -/
 def CircuitEquiv (f g : Circuit X Y) : Prop :=
   ∀ x y d, f.Operates x y d ↔ g.Operates x y d
 
+/-- Boundary semantics respect circuit equivalence. -/
 theorem blackBox_respects {f g : Circuit X Y} :
     CircuitEquiv f g ↔ f.blackBox = g.blackBox := by
   constructor
@@ -81,6 +82,7 @@ theorem blackBox_respects {f g : Circuit X Y} :
 
 /-- A phase bank viewed as an object of the category of linear Lagrangian relations. -/
 structure LagRel where
+  /-- Space of boundary data. -/
   bank : Bank
 
 namespace LagRel
@@ -154,19 +156,22 @@ private def inducing : Monoidal.InducingFunctorData underlying where
     have coherence (a b c : SignalFlowGraphs.Arity ℝ) :
         (α_ a b c).hom = (𝟙 _ ≫ (𝟙 (a ⊗ b) ⊗ₘ 𝟙 c)) ≫
           (α_ a b c).hom ≫ ((𝟙 a ⊗ₘ 𝟙 (b ⊗ c)) ≫ 𝟙 _) := by simp
-    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K := ℝ) X.bank.width Y.bank.width Z.bank.width).1.symm).trans
+    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K :=
+      ℝ) X.bank.width Y.bank.width Z.bank.width).1.symm).trans
       (coherence _ _ _)
   leftUnitor_eq X := by
     apply (regroup_map (Bank.regroupLeft X.bank)).trans
     have coherence (a : SignalFlowGraphs.Arity ℝ) :
         (λ_ a).hom = (𝟙 _ ≫ (𝟙 (𝟙_ _) ⊗ₘ 𝟙 a)) ≫ (λ_ a).hom := by simp
-    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K := ℝ) X.bank.width X.bank.width X.bank.width).2.1.symm).trans
+    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K :=
+      ℝ) X.bank.width X.bank.width X.bank.width).2.1.symm).trans
       (coherence _)
   rightUnitor_eq X := by
     apply (regroup_map (Bank.regroupRight X.bank)).trans
     have coherence (a : SignalFlowGraphs.Arity ℝ) :
         (ρ_ a).hom = (𝟙 _ ≫ (𝟙 a ⊗ₘ 𝟙 (𝟙_ _))) ≫ (ρ_ a).hom := by simp
-    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K := ℝ) X.bank.width X.bank.width X.bank.width).2.2.symm).trans
+    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K :=
+      ℝ) X.bank.width X.bank.width X.bank.width).2.2.symm).trans
       (coherence _)
 
 instance : MonoidalCategory LagRel := Monoidal.induced underlying inducing
@@ -208,10 +213,13 @@ private def behaviorSetoid (X Y : Bank) : Setoid (Circuit X Y) :=
     fun h => blackBox_respects.mpr (blackBox_respects.mp h).symm,
     fun h j => blackBox_respects.mpr ((blackBox_respects.mp h).trans (blackBox_respects.mp j))⟩⟩
 
+/-- Circuit morphisms modulo equivalence. -/
 def Hom (X Y : Bank) := Quotient (behaviorSetoid X Y)
 
+/-- Morphism represented by a circuit. -/
 def ofCircuit (f : Circuit X Y) : Hom X Y := Quot.mk _ f
 
+/-- Boundary semantics on circuit classes. -/
 def blackBoxQuot : Hom X Y → Rel X.width Y.width := Quot.lift Circuit.blackBox
   (fun _ _ h => blackBox_respects.mp h)
 
@@ -222,7 +230,8 @@ private theorem faithful : Function.Injective (@blackBoxQuot X Y) := by
 
 private def compose (f : Hom X Y) (g : Hom Y Z) : Hom X Z :=
   Quotient.map₂ Circuit.series (fun a b hf c d hg => blackBox_respects.mpr (by
-    rw [Circuit.blackBox_series, Circuit.blackBox_series, blackBox_respects.mp (show CircuitEquiv a b from hf),
+    rw [Circuit.blackBox_series, Circuit.blackBox_series, blackBox_respects.mp
+      (show CircuitEquiv a b from hf),
       blackBox_respects.mp (show CircuitEquiv c d from hg)])) f g
 
 private def tensor (f : Hom X Y) (g : Hom Z U) : Hom (X.pair Z) (Y.pair U) :=
@@ -324,30 +333,34 @@ instance : blackBoxFunctor.Braided where
 
 instance : SymmetricCategory CircuitCat := SymmetricCategory.ofFaithful blackBoxFunctor
 
+/-- Identity law for quotient semantics. -/
 theorem blackBoxQuot_id (X : CircuitCat) :
     blackBoxQuot (𝟙 X) = SignalFlowGraphs.identity ℝ X.width := rfl
 
+/-- Composition law for quotient semantics. -/
 theorem blackBoxQuot_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
     blackBoxQuot (f ≫ g) = SignalFlowGraphs.comp (blackBoxQuot f) (blackBoxQuot g) :=
   map_compose f g
 
+/-- Tensor law for quotient semantics. -/
 theorem blackBoxQuot_tensor (f : X ⟶ Y) (g : Z ⟶ U) :
     blackBoxQuot (f ⊗ₘ g) = SignalFlowGraphs.tensor (blackBoxQuot f) (blackBoxQuot g) :=
   map_tensor f g
 
+/-- Braiding law for quotient semantics. -/
 theorem blackBoxQuot_braiding (X Y : CircuitCat) :
     blackBoxQuot (β_ X Y).hom = SignalFlowGraphs.braiding ℝ X.width Y.width := rfl
 
 /-- The image consists of passive, maximal Lagrangian linear relations. -/
 theorem image_lagrangian_passive (f : X ⟶ Y) :
     SelfOrthogonal X Y (blackBoxQuot f) ∧ Module.finrank ℝ (blackBoxQuot f) = X.count + Y.count ∧
-      ∀ x y, (x,y) ∈ blackBoxQuot f → 0 ≤ X.portPower x - Y.portPower y :=
+      ∀ x y, (x, y) ∈ blackBoxQuot f → 0 ≤ X.portPower x - Y.portPower y :=
   Quot.inductionOn f fun a => ⟨a.blackBox_lagrangian.1, a.blackBox_lagrangian.2,
     fun _ _ h => a.blackBox_passive h⟩
 
 /-- Each black-box morphism dissipates nonnegative power in its original bank coordinates. -/
 theorem image_passive (f : X ⟶ Y) {x : Vec X.width} {y : Vec Y.width}
-    (h : (x,y) ∈ (blackBoxFunctor.map f).val) : 0 ≤ X.portPower x - Y.portPower y :=
+    (h : (x, y) ∈ (blackBoxFunctor.map f).val) : 0 ≤ X.portPower x - Y.portPower y :=
   (image_lagrangian_passive f).2.2 x y h
 
 end CircuitCat
@@ -361,6 +374,7 @@ def branches (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) : ResistorGraph 2 0 e wh
   conductance := g
   nonneg := h
 
+/-- Voltage and current packed into a terminal vector. -/
 def terminal (v i : ℝ) : Vec (Bank.ports 1).width := ![v,i]
 
 private theorem terminal_eta (x : Vec (Bank.ports 1).width) : terminal (x 0) (x 1) = x := by
@@ -391,9 +405,11 @@ private theorem branches_current (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v :
     simp [G, branches, ResistorGraph.weightedIncidence, ResistorGraph.incidence,
       ← mul_assoc, Real.mul_self_sqrt (h a)]
 
+/-- Parallel connection of two devices. -/
 def parallelDevice (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) :
     Circuit (.ports 1) (.ports 1) := .component (branches g h).network
 
+/-- Boundary law for the parallel device. -/
 theorem parallelDevice_law (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v i w j : ℝ) :
     (terminal v i, terminal w j) ∈ (parallelDevice g h).blackBox ↔
       i = (∑ a, g a) * (v - w) ∧ j = i := by
@@ -420,6 +436,7 @@ theorem parallelDevice_law (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v i w j :
   · rintro ⟨rfl,rfl⟩
     exact ⟨0, Subsingleton.elim .., rfl⟩
 
+/-- Power of the parallel device. -/
 theorem parallelDevice_power (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v w : ℝ) :
     let i := (∑ a, g a) * (v - w)
     (parallelDevice g h).Operates (terminal v i) (terminal w i) ((∑ a, g a) * (v - w)^2) := by
@@ -433,9 +450,11 @@ theorem parallelDevice_power (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v w : �
   linarith only [eq, show v * ((∑ a, g a) * (v-w)) - w * ((∑ a, g a) * (v-w)) =
     (∑ a, g a) * (v-w)^2 by ring]
 
+/-- Resistor as a circuit device. -/
 def resistor (r : ℝ) (hr : 0 < r) : Circuit (.ports 1) (.ports 1) :=
   parallelDevice (e := 1) (fun _ => r⁻¹) (fun _ => inv_nonneg.mpr hr.le)
 
+/-- Resistor current–voltage law. -/
 theorem resistor_law {r : ℝ} (hr : 0 < r) (v i w j : ℝ) :
     (terminal v i, terminal w j) ∈ (resistor r hr).blackBox ↔ v - w = r * i ∧ j = i := by
   rw [resistor, parallelDevice_law]
@@ -446,6 +465,7 @@ theorem resistor_law {r : ℝ} (hr : 0 < r) (v i w j : ℝ) :
   · rintro ⟨h,rfl⟩
     exact ⟨by rw [h, ← mul_assoc, inv_mul_cancel₀ hr.ne', one_mul], rfl⟩
 
+/-- Effective resistance of a series connection. -/
 theorem series_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ) :
     (terminal v i, terminal w j) ∈ ((resistor r hr).series (resistor s hs)).blackBox ↔
       v - w = (r + s) * i ∧ j = i := by
@@ -461,6 +481,7 @@ theorem series_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ) 
     exact ⟨terminal (v - r*j) j, (resistor_law hr ..).mpr ⟨by ring,rfl⟩,
       (resistor_law hs ..).mpr ⟨by linarith,rfl⟩⟩
 
+/-- Effective resistance of a parallel connection. -/
 theorem parallel_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ) :
     let g : Fin 2 → ℝ := ![r⁻¹,s⁻¹]
     let h : ∀ a, 0 ≤ g a := by
@@ -485,6 +506,7 @@ theorem parallel_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ
 def rlBranch (r l w : ℝ) (hr : 0 < r) (_hl : 0 ≤ l) : ResistorGraph 2 0 1 :=
   branches (fun _ => (rlImpedance r l w)⁻¹.re) (fun _ => rl_passive hr.le l w)
 
+/-- Dirichlet representation of the RL device. -/
 theorem rl_dirichlet {r l : ℝ} (hr : 0 < r) (hl : 0 ≤ l) (w : ℝ) (v : Vec 2) :
     let N := (rlBranch r l w hr hl).network
     N.energy v 0 = (r / (r^2 + (w*l)^2)) * (v 0 - v 1)^2 / 2 ∧

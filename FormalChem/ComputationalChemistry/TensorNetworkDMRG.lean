@@ -33,25 +33,31 @@ variable {E F V : Type*}
   [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
   [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
 
+/-- Complex bond space of the specified dimension. -/
 abbrev Bond (χ : ℕ) := EuclideanSpace ℂ (Fin χ)
 
 /-- Right Schmidt basis, including the null space. -/
 def modes (T : E →ₗ[ℂ] F) := T.isSymmetric_adjoint_comp_self.eigenvectorBasis rfl
 
+/-- Squared Schmidt singular value. -/
 abbrev weight (T : E →ₗ[ℂ] F) (i : ℕ) := T.singularValues i ^ 2
 
 /-- A contracted open-boundary MPS, normalized by its total Schmidt weight. -/
 structure ModelAssumptions (E F : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [FiniteDimensional ℂ F] (χ : ℕ) where
+  /-- Left block of the cut. -/
   leftBlock : Bond χ →ₗ[ℂ] F
+  /-- Right block of the cut. -/
   rightBlock : E →ₗ[ℂ] Bond χ
   normalized : ∑ i ∈ (leftBlock.comp rightBlock).singularValues.support,
     weight (leftBlock.comp rightBlock) i = 1
 
+/-- Entropy of the Schmidt weights. -/
 def entropy (T : E →ₗ[ℂ] F) : ℝ :=
   ∑ i ∈ T.singularValues.support, -(weight T i * Real.log (weight T i))
 
+/-- Bond dimension bounds the Schmidt rank. -/
 theorem schmidtRank_le_bond {χ : ℕ} (L : Bond χ →ₗ[ℂ] F) (R : E →ₗ[ℂ] Bond χ) :
     (L.comp R).singularValues.support.card ≤ χ := by
   rw [card_support_singularValues]
@@ -61,6 +67,7 @@ theorem schmidtRank_le_bond {χ : ℕ} (L : Bond χ →ₗ[ℂ] F) (R : E →ₗ
     _ = χ := finrank_euclideanSpace_fin
 
 omit [FiniteDimensional ℂ F] in
+/-- Exact factorization through a bond space. -/
 theorem exact_bond_factorization (T : E →ₗ[ℂ] F) :
     ∃ (L : Bond (finrank ℂ T.range) →ₗᵢ[ℂ] F) (R : E →ₗ[ℂ] Bond (finrank ℂ T.range)),
       L.toLinearMap.comp R = T := by
@@ -91,7 +98,8 @@ theorem canonical_forms_equivalent (T : E →ₗ[ℂ] F) :
   let g := T.rangeRestrict.comp J.toLinearMap
   have hinj : Function.Injective D := by
     apply LinearMap.ker_eq_bot.mp
-    rw [← T.adjoint.rangeRestrict.orthogonal_range, range_rangeRestrict, Submodule.top_orthogonal_eq_bot]
+    rw [← T.adjoint.rangeRestrict.orthogonal_range, range_rangeRestrict,
+      Submodule.top_orthogonal_eq_bot]
   have hgr (x : E) : g (R x) = T.rangeRestrict x := by
     apply Subtype.ext
     exact (hDJ _).symm.trans (LinearMap.congr_fun hDR x)
@@ -105,6 +113,7 @@ theorem canonical_forms_equivalent (T : E →ₗ[ℂ] F) :
   · exact LinearMap.ext fun x => congrArg Subtype.val (hgr x)
 
 omit [FiniteDimensional ℂ E] [FiniteDimensional ℂ F] [FiniteDimensional ℂ V] in
+/-- Invariance under a bond gauge transformation. -/
 theorem gauge_invariance (L : V →ₗ[ℂ] F) (R : E →ₗ[ℂ] V) (G : V ≃ₗ[ℂ] V) :
     (L.comp G.symm.toLinearMap).comp (G.toLinearMap.comp R) = L.comp R := by
   ext x
@@ -130,6 +139,7 @@ private theorem entropy_bound (s : Finset ℕ) (p : ℕ → ℝ) (hp : ∀ i ∈
       sum_le_sum hterm
     _ = _ := by rw [sum_add_distrib, sum_sub_distrib, ← sum_mul, hn]; simp [hc.ne']
 
+/-- Entropy is bounded by the logarithm of the bond dimension. -/
 theorem entropy_le_log_bond {χ : ℕ} (m : ModelAssumptions E F χ) :
     entropy (m.leftBlock.comp m.rightBlock) ≤ Real.log χ := by
   let T := m.leftBlock.comp m.rightBlock
@@ -204,9 +214,11 @@ private theorem truncate_mode (T : E →ₗ[ℂ] F) (k : ℕ) (i : Fin (finrank 
     (modes T).toBasis.constr_basis ℂ
       (fun j : Fin (finrank ℂ E) => if j.val < k then T (modes T j) else 0) i
 
+/-- Weight in the discarded Schmidt tail. -/
 def discardedWeight (T : E →ₗ[ℂ] F) (k : ℕ) : ℝ :=
   ∑ i : Fin (finrank ℂ E), if i.val < k then 0 else weight T i
 
+/-- Squared truncation error equals the discarded weight. -/
 theorem truncation_error_eq_discardedWeight (T : E →ₗ[ℂ] F) (k : ℕ) :
     hsSq (modes T) (T - truncate T k) = discardedWeight T k := by
   unfold hsSq discardedWeight
@@ -225,6 +237,7 @@ private theorem kept_card (n k : ℕ) :
       filter_true_of_mem fun i _ => i.isLt.trans_le (Nat.le_of_not_gt h)
     simp [he, min_eq_right (Nat.le_of_not_gt h)]
 
+/-- Rank bound for the truncated operator. -/
 theorem truncation_rank_le (T : E →ₗ[ℂ] F) (k : ℕ) :
     finrank ℂ (truncate T k).range ≤ k := by
   classical
@@ -255,7 +268,7 @@ private theorem tail_le_weighted (T : E →ₗ[ℂ] F) (k : ℕ)
     by_cases hi : i.val < k
     · have ha : c ≤ weight T i := pow_le_pow_left₀ (T.singularValues_nonneg _)
           (T.singularValues_antitone hi.le) _
-      simp [t, hi]
+      simp only [t, hi, ↓reduceIte, zero_add, sub_zero]
       exact mul_le_mul_of_nonneg_right ha (hq i).1
     · have ha : weight T i ≤ c := pow_le_pow_left₀ (T.singularValues_nonneg _)
           (T.singularValues_antitone (Nat.le_of_not_gt hi)) _
@@ -311,6 +324,7 @@ theorem eckartYoung {ι : Type*} [Fintype ι] (coords : OrthonormalBasis ι ℂ 
     _ ≤ hsSq b (T - B) := bessel_columns u hu b _
     _ = _ := hsSq_basis_independent b coords _
 
+/-- Truncation at the Schmidt rank is exact. -/
 theorem exact_recovery_at_schmidtRank (T : E →ₗ[ℂ] F) (k : ℕ)
     (hk : finrank ℂ T.range ≤ k) : truncate T k = T := by
   apply (modes T).toBasis.ext
@@ -323,6 +337,8 @@ theorem exact_recovery_at_schmidtRank (T : E →ₗ[ℂ] F) (k : ℕ)
     rw [weight, hs, zero_pow (by decide : 2 ≠ 0)] at hn
     exact (norm_eq_zero.mp (sq_eq_zero_iff.mp hn)).symm
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- For any two physical block configurations, concatenate their ordered lists
 of site matrices and contract between the open boundary indices. -/
 theorem chain_cut_rank_le {α β : Type*} [Fintype β] [DecidableEq β] {χ : ℕ}
@@ -381,7 +397,8 @@ theorem entropy_controls_discardedWeight {χ : ℕ} (m : ModelAssumptions E F χ
 
 /-- Feasible states in a fixed-environment update are the normalized vectors
 in the image of the active tensor's linear embedding. -/
-def ExactLocalStep (H : {H : E →L[ℂ] E // H.IsSymmetric}) (S : Submodule ℂ E) (old new : E) : Prop :=
+def ExactLocalStep (H : {H : E →L[ℂ] E // H.IsSymmetric}) (S : Submodule ℂ E)
+    (old new : E) : Prop :=
   old ∈ S ∧ ‖old‖ = 1 ∧ new ∈ S ∧ ‖new‖ = 1 ∧
     ∀ x ∈ S, ‖x‖ = 1 → H.val.rayleighQuotient new ≤ H.val.rayleighQuotient x
 
@@ -438,9 +455,10 @@ theorem twoSite_minimizer_exists {l a s t b r : ℕ}
   local_minimizer_exists H (twoSiteMap L R) old ho
 
 omit [FiniteDimensional ℂ E] in
+/-- Local sweeps do not increase the Rayleigh quotient. -/
 theorem sweep_rayleigh_antitone (H : {H : E →L[ℂ] E // H.IsSymmetric})
     (S : ℕ → Submodule ℂ E) (ψ : ℕ → E)
-    (h : ∀ j, ExactLocalStep H (S j) (ψ j) (ψ (j+1))) :
+    (h : ∀ j, ExactLocalStep H (S j) (ψ j) (ψ (j + 1))) :
     Antitone (fun j => H.val.rayleighQuotient (ψ j)) :=
   antitone_nat_of_succ_le fun j => (h j).2.2.2.2 _ (h j).1 (h j).2.1
 
@@ -494,6 +512,7 @@ theorem model_exists : ∃ m : ModelAssumptions (Bond 2) (Bond 2) 2,
     norm_num
   · simpa only [id_comp] using hw
 
+/-- Rank, entropy and truncation bounds for the contracted state. -/
 theorem modelAssumptions_bridge {χ : ℕ} (m : ModelAssumptions E F χ) :
     let T := m.leftBlock.comp m.rightBlock
     T.singularValues.support.card ≤ χ ∧ entropy T ≤ Real.log χ ∧

@@ -53,16 +53,20 @@ private theorem separationRatio_gt_one (hB : 0 < xB) (hBD : xB < xD) (hD : xD < 
     1 < odds xD / odds xB :=
   (one_lt_div (odds_pos hB (hBD.trans hD))).2 (odds_lt hBD hD)
 
+/-- The minimum Fenske count is positive. -/
 theorem fenskeNmin_pos (hα : 1 < α) (hB : 0 < xB) (hBD : xB < xD) (hD : xD < 1) :
     0 < fenskeNmin α xB xD :=
   div_pos (Real.log_pos (separationRatio_gt_one hB hBD hD)) (Real.log_pos hα)
 
+/-- Defining relation for the minimum Fenske count. -/
 theorem fenskeNmin_spec (hα : 1 < α) (hB : 0 < xB) (hBD : xB < xD) (hD : xD < 1) :
     α ^ fenskeNmin α xB xD = (xD / (1 - xD)) / (xB / (1 - xB)) := by
-  rw [Real.rpow_def_of_pos (zero_lt_one.trans hα), fenskeNmin, mul_comm (Real.log α), div_mul_cancel₀ _
+  rw [Real.rpow_def_of_pos (zero_lt_one.trans hα), fenskeNmin, mul_comm (Real.log α),
+    div_mul_cancel₀ _
     (Real.log_pos hα).ne']
   exact Real.exp_log (zero_lt_one.trans (separationRatio_gt_one hB hBD hD))
 
+/-- Higher distillate purity increases the minimum count. -/
 theorem fenskeNmin_strictMono_xD (hα : 1 < α) (hB : 0 < xB) :
     StrictMonoOn (fun xD => fenskeNmin α xB xD) (Ioo xB 1) := by
   intro x hx y hy hxy
@@ -72,6 +76,7 @@ theorem fenskeNmin_strictMono_xD (hα : 1 < α) (hB : 0 < xB) :
     (div_pos (odds_pos (hB.trans hy.1) hy.2) hb)
   exact div_lt_div_of_pos_right (odds_lt hxy hy.2) hb
 
+/-- Higher bottoms fraction reduces the minimum count. -/
 theorem fenskeNmin_strictAnti_xB (hα : 1 < α) (hD : xD ∈ Set.Ioo 0 1) :
     StrictAntiOn (fun xB => fenskeNmin α xB xD) (Ioo 0 xD) := by
   intro x hx y hy hxy
@@ -82,12 +87,14 @@ theorem fenskeNmin_strictAnti_xB (hα : 1 < α) (hD : xD ∈ Set.Ioo 0 1) :
   apply Real.strictMonoOn_log (div_pos hd hy') (div_pos hd hx')
   exact div_lt_div_of_pos_left hd hx' (odds_lt hxy (hy.2.trans hD.2))
 
+/-- Higher relative volatility reduces the minimum count. -/
 theorem fenskeNmin_strictAnti_alpha (hB : 0 < xB) (hBD : xB < xD) (hD : xD < 1) :
     StrictAntiOn (fun α => fenskeNmin α xB xD) (Ioi 1) := by
   intro a ha b _ hab
   exact div_lt_div_of_pos_left (Real.log_pos (separationRatio_gt_one hB hBD hD))
     (Real.log_pos ha) (Real.log_lt_log (zero_lt_one.trans (show 1 < a from ha)) hab)
 
+/-- Characterization of the integer Fenske stage count. -/
 theorem fenskeStages_spec (α xB xD : ℝ) (n : ℕ) :
     ((n : ℝ) < fenskeNmin α xB xD ↔ n < fenskeStages α xB xD) ∧
       fenskeNmin α xB xD ≤ (fenskeStages α xB xD : ℝ) :=
@@ -100,6 +107,7 @@ def kremserRecovery (A : ℝ) (N : ℕ) : ℝ :=
 
 variable {A : ℝ}
 
+/-- Recovery expressed through the geometric sum. -/
 theorem kremserRecovery_eq_one_sub_inv_sum (hA : 0 < A) (N : ℕ) :
     kremserRecovery A N = 1 - 1 / (∑ k ∈ range (N + 1), A ^ k) := by
   unfold kremserRecovery
@@ -114,6 +122,7 @@ theorem kremserRecovery_eq_one_sub_inv_sum (hA : 0 < A) (N : ℕ) :
     field_simp [sub_ne_zero.mpr hpow, sub_ne_zero.mpr h]
     ring
 
+/-- Kremser recovery is nonnegative. -/
 theorem kremserRecovery_nonneg (hA : 0 < A) (N : ℕ) : 0 ≤ kremserRecovery A N := by
   have hsum : 1 ≤ ∑ k ∈ range (N + 1), A ^ k := by
     simpa using (single_le_sum (f := fun k => A ^ k) (fun k _ => (pow_pos hA k).le)
@@ -121,16 +130,20 @@ theorem kremserRecovery_nonneg (hA : 0 < A) (N : ℕ) : 0 ≤ kremserRecovery A 
   rw [kremserRecovery_eq_one_sub_inv_sum hA]
   exact sub_nonneg.mpr ((div_le_one (zero_lt_one.trans_le hsum)).mpr hsum)
 
+/-- Finite-stage recovery is below one. -/
 theorem kremserRecovery_lt_one (hA : 0 < A) (N : ℕ) : kremserRecovery A N < 1 := by
   rw [kremserRecovery_eq_one_sub_inv_sum hA]
   exact sub_lt_self _ (one_div_pos.mpr (geom_sum_pos hA.le (Nat.succ_ne_zero N)))
 
+/-- Zero stages give zero recovery. -/
 theorem kremserRecovery_zero_stages (hA : 0 < A) : kremserRecovery A 0 = 0 := by
   simp [kremserRecovery_eq_one_sub_inv_sum hA]
 
+/-- Recovery at unit absorption factor. -/
 theorem kremserRecovery_unit_factor (N : ℕ) : kremserRecovery 1 N = (N : ℝ) / (N + 1) := by
   simp [kremserRecovery]
 
+/-- Recovery increases strictly with stage count. -/
 theorem kremserRecovery_strictMono_nat (hA : 0 < A) : StrictMono (kremserRecovery A) := by
   apply strictMono_nat_of_lt_succ
   intro N
@@ -140,6 +153,7 @@ theorem kremserRecovery_strictMono_nat (hA : 0 < A) : StrictMono (kremserRecover
   rw [sum_range_succ (n := N + 1)]
   exact lt_add_of_pos_right _ (pow_pos hA _)
 
+/-- Recovery increases strictly with absorption factor. -/
 theorem kremserRecovery_strictMono_A {N : ℕ} (hN : 1 ≤ N) :
     StrictMonoOn (fun A => kremserRecovery A N) (Ioi 0) := by
   intro a ha b hb hab
@@ -150,6 +164,7 @@ theorem kremserRecovery_strictMono_A {N : ℕ} (hN : 1 ≤ N) :
   apply sum_lt_sum (fun k _ => pow_le_pow_left₀ (le_of_lt ha) hab.le k)
   exact ⟨1, mem_range.mpr (Nat.lt_succ_of_le hN), by simpa using hab⟩
 
+/-- Asymptotic complete recovery with many stages. -/
 theorem tendsto_kremserRecovery_atTop_one (hA : 1 ≤ A) :
     Tendsto (fun N => kremserRecovery A N) atTop (𝓝 1) := by
   have hsum : Tendsto (fun N : ℕ => ∑ k ∈ range (N + 1), A ^ k) atTop atTop := by
@@ -159,6 +174,7 @@ theorem tendsto_kremserRecovery_atTop_one (hA : 1 ≤ A) :
   simpa [kremserRecovery_eq_one_sub_inv_sum (zero_lt_one.trans_le hA), one_div] using
     (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_inv_atTop_zero.comp hsum)
 
+/-- Limiting recovery for a subunit absorption factor. -/
 theorem tendsto_kremserRecovery_atTop_self (hA : 0 < A) (hA' : A < 1) :
     Tendsto (fun N => kremserRecovery A N) atTop (𝓝 A) := by
   have hsum := (hasSum_geometric_of_lt_one hA.le hA').tendsto_sum_nat.comp
@@ -178,20 +194,24 @@ def eFactorActual (mProd mWaste Y : ℝ) : ℝ := (mWaste + (1 - Y) * mProd) / (
 
 variable {mProd mWaste Y : ℝ}
 
+/-- Atom economy is positive. -/
 theorem atomEconomy_pos (hp : 0 < mProd) (hw : 0 ≤ mWaste) :
     0 < atomEconomy mProd (mProd + mWaste) :=
   div_pos hp (add_pos_of_pos_of_nonneg hp hw)
 
+/-- Atom economy is bounded by one. -/
 theorem atomEconomy_le_one (hp : 0 < mProd) (hw : 0 ≤ mWaste) :
     atomEconomy mProd (mProd + mWaste) ≤ 1 :=
   (div_le_one (add_pos_of_pos_of_nonneg hp hw)).2 (le_add_of_nonneg_right hw)
 
+/-- Ideal E-factor in terms of atom economy. -/
 theorem eFactor_eq_atomEconomy_inv_sub_one (hp : 0 < mProd) (mWaste : ℝ) :
     eFactor mWaste mProd = (atomEconomy mProd (mProd + mWaste))⁻¹ - 1 := by
   rw [atomEconomy, inv_div, eFactor]
   field_simp
   ring
 
+/-- Excess of actual over ideal E-factor. -/
 theorem eFactorActual_sub_eq (hp : 0 < mProd) (hY : 0 < Y) (mWaste : ℝ) :
     eFactorActual mProd mWaste Y - (atomEconomy mProd (mProd + mWaste))⁻¹ + 1 =
       (1 - Y) * (mProd + mWaste) / (Y * mProd) := by
@@ -199,12 +219,14 @@ theorem eFactorActual_sub_eq (hp : 0 < mProd) (hY : 0 < Y) (mWaste : ℝ) :
   field_simp
   ring
 
+/-- The ideal E-factor bounds the actual value from below. -/
 theorem eFactorActual_ge (hp : 0 < mProd) (hw : 0 ≤ mWaste) (hY : 0 < Y) (hY' : Y ≤ 1) :
     (atomEconomy mProd (mProd + mWaste))⁻¹ - 1 ≤ eFactorActual mProd mWaste Y := by
   have h := eFactorActual_sub_eq hp hY mWaste
   linarith only [h, div_nonneg (mul_nonneg (sub_nonneg.mpr hY') (add_nonneg hp.le hw))
     (mul_pos hY hp).le]
 
+/-- Criterion for attaining the ideal E-factor. -/
 theorem eFactorActual_eq_iff (hp : 0 < mProd) (hw : 0 ≤ mWaste) (hY : 0 < Y) :
     eFactorActual mProd mWaste Y = (atomEconomy mProd (mProd + mWaste))⁻¹ - 1 ↔ Y = 1 := by
   have gap := eFactorActual_sub_eq hp hY mWaste

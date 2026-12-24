@@ -96,6 +96,7 @@ theorem radiativeAttenuation_unique {κ l : ℝ} {I : ℝ → ℝ} (hl : 0 ≤ l
 
 variable {W S : Type*} [Fintype W] [Fintype S]
 
+/-- Absorbance spectrum of a mixture at a fixed path length. -/
 def absorbance (l : ℝ) (E : Matrix W S ℝ) (c : S → ℝ) : W → ℝ :=
   (l • E) *ᵥ c
 
@@ -117,15 +118,19 @@ theorem radiativeAttenuation_absorbance {l : ℝ} (hl : 0 ≤ l) (E : Matrix W S
       smul_mulVec, Pi.smul_apply, smul_eq_mul]
     ring
 
+/-- Gram matrix of the species spectra. -/
 def gramMatrix (E : Matrix W S ℝ) : Matrix S S ℝ := Eᵀ * E
 
+/-- Concentrations inferred by a linear inverse calibration. -/
 def recoverConc (l : ℝ) (L : Matrix S W ℝ) (A : W → ℝ) : S → ℝ :=
   l⁻¹ • (L *ᵥ A)
 
 variable [DecidableEq S]
 
+/-- Ordinary least-squares inverse of the spectral matrix. -/
 def leftInvOLS (E : Matrix W S ℝ) : Matrix S W ℝ := (gramMatrix E)⁻¹ * Eᵀ
 
+/-- Spectral matrix acting between Euclidean spaces. -/
 def toEuclideanCLM (E : Matrix W S ℝ) : EuclideanSpace ℝ S →L[ℝ] EuclideanSpace ℝ W :=
   E.toEuclideanLin.toContinuousLinearMap
 
@@ -144,6 +149,7 @@ private theorem absorbance_injective {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
   simpa only [absorbance, smul_mulVec] using h
 
 omit [DecidableEq S] in
+/-- Equivalent criteria for identifying the concentrations. -/
 theorem identifiable_tfae {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ) :
     List.TFAE [Function.Injective (absorbance l E), Function.Injective E.mulVec,
       LinearMap.ker E.mulVecLin = ⊥, E.rank = Fintype.card S, (gramMatrix E).PosDef] := by
@@ -160,6 +166,7 @@ theorem identifiable_tfae {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ) :
     simp only [gramMatrix, ← mulVec_mulVec, hxy])
   tfae_finish
 
+/-- The least-squares inverse is a left inverse at full column rank. -/
 theorem leftInvOLS_mul_self (E : Matrix W S ℝ) (hE : Function.Injective E.mulVec) :
     leftInvOLS E * E = 1 := by
   rw [leftInvOLS, Matrix.mul_assoc]
@@ -170,6 +177,7 @@ private theorem recover_absorbance {l : ℝ} (hl : 0 < l) {E : Matrix W S ℝ}
     recoverConc l L (absorbance l E c) = c := by
   simp [absorbance, recoverConc, smul_mulVec, mulVec_smul, mulVec_mulVec, hL, smul_smul, hl.ne']
 
+/-- Exact spectra give exact least-squares concentrations. -/
 theorem recoverConc_leftInvOLS {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
     (hE : Function.Injective E.mulVec) (c : S → ℝ) :
     recoverConc l (leftInvOLS E) (absorbance l E c) = c :=
@@ -183,12 +191,14 @@ theorem radiativeAttenuation_recoverConc {l : ℝ} (hl : 0 < l) (E : Matrix W S 
     recoverConc l (leftInvOLS E) (fun w => Real.log (I₀ w / I w l)) = c := by
   rw [(radiativeAttenuation_absorbance hl.le E c I₀ I h₀ h).2, recoverConc_leftInvOLS hl E hE]
 
+/-- Exact propagation of additive spectral error. -/
 theorem error_propagation_exact {l : ℝ} (hl : 0 < l) {E : Matrix W S ℝ}
     {L : Matrix S W ℝ} (hL : L * E = 1) (c : S → ℝ) (δA : W → ℝ) :
     recoverConc l L (absorbance l E c + δA) - c = l⁻¹ • (L *ᵥ δA) := by
   simpa only [recoverConc, mulVec_add, smul_add, add_sub_cancel_left] using
     congrArg (fun z => (z + l⁻¹ • (L *ᵥ δA)) - c) (recover_absorbance hl hL c)
 
+/-- Operator-norm bound on the concentration error. -/
 theorem error_propagation_bound [DecidableEq W] {l : ℝ} (hl : 0 < l) {E : Matrix W S ℝ}
     {L : Matrix S W ℝ} (hL : L * E = 1) (c : S → ℝ) (δA : W → ℝ) :
     ‖WithLp.toLp 2 (recoverConc l L (absorbance l E c + δA) - c)‖ ≤
@@ -202,6 +212,7 @@ private theorem injective_of_leftInv {E : Matrix W S ℝ} {L : Matrix S W ℝ}
   intro x y hxy
   simpa only [mulVec_mulVec, hL, one_mulVec] using congrArg L.mulVec hxy
 
+/-- Orthogonal decomposition of the Gram matrix of a left inverse. -/
 theorem leftInv_gram_pythagoras {E : Matrix W S ℝ} {L : Matrix S W ℝ} (hL : L * E = 1) :
     L * Lᵀ = leftInvOLS E * (leftInvOLS E)ᵀ +
       (L - leftInvOLS E) * (L - leftInvOLS E)ᵀ := by
@@ -224,6 +235,7 @@ private theorem gram_quadratic_norm (M : Matrix S W ℝ) (v : S → ℝ) :
   rw [← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose, EuclideanSpace.real_norm_sq_eq]
   simp only [dotProduct, sq]
 
+/-- Gauss–Markov optimality of the least-squares inverse. -/
 theorem leftInvOLS_gauss_markov_optimal {E : Matrix W S ℝ} {L : Matrix S W ℝ}
     (hL : L * E = 1) (v : S → ℝ) :
     v ⬝ᵥ ((leftInvOLS E * (leftInvOLS E)ᵀ) *ᵥ v) ≤ v ⬝ᵥ ((L * Lᵀ) *ᵥ v) := by
@@ -231,6 +243,7 @@ theorem leftInvOLS_gauss_markov_optimal {E : Matrix W S ℝ} {L : Matrix S W ℝ
     gram_quadratic_norm]
   exact sq_nonneg _
 
+/-- Excess squared Frobenius norm of a left inverse. -/
 theorem leftInvOLS_frobenius_sq_eq {E : Matrix W S ℝ} {L : Matrix S W ℝ} (hL : L * E = 1) :
     (L * Lᵀ).trace = (leftInvOLS E * (leftInvOLS E)ᵀ).trace +
       ((L - leftInvOLS E) * (L - leftInvOLS E)ᵀ).trace := by
@@ -241,6 +254,7 @@ private theorem trace_mul_transpose_eq (M : Matrix S W ℝ) :
     (M * Mᵀ).trace = ∑ i, ∑ j, (M i j) ^ 2 := by
   simp [trace, diag, Matrix.mul_apply, sq]
 
+/-- Least squares minimizes the Frobenius norm among left inverses. -/
 theorem leftInvOLS_frobenius_le {E : Matrix W S ℝ} {L : Matrix S W ℝ} (hL : L * E = 1) :
     ∑ i, ∑ j, (leftInvOLS E i j) ^ 2 ≤ ∑ i, ∑ j, (L i j) ^ 2 := by
   rw [← trace_mul_transpose_eq, ← trace_mul_transpose_eq, leftInvOLS_frobenius_sq_eq hL,
@@ -253,7 +267,9 @@ private theorem norm_transpose [DecidableEq W] (M : Matrix S W ℝ) :
     toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_toContinuousLinearMap]
   exact ContinuousLinearMap.adjoint.norm_map _
 
-theorem leftInvOLS_opNorm_le [DecidableEq W] {E : Matrix W S ℝ} {L : Matrix S W ℝ} (hL : L * E = 1) :
+/-- Least squares minimizes the operator norm among left inverses. -/
+theorem leftInvOLS_opNorm_le [DecidableEq W] {E : Matrix W S ℝ} {L : Matrix S W ℝ}
+    (hL : L * E = 1) :
     ‖toEuclideanCLM (leftInvOLS E)‖ ≤ ‖toEuclideanCLM L‖ := by
   rw [← norm_transpose (leftInvOLS E), ← norm_transpose L]
   apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _)
@@ -273,6 +289,7 @@ private theorem normal_equations {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
   rw [mulVec_sub, absorbance, smul_mulVec, recoverConc, mulVec_smul E, smul_smul,
     mul_inv_cancel₀ hl.ne', one_smul, mulVec_mulVec A E, mulVec_mulVec, hnormal, sub_self]
 
+/-- The least-squares estimate minimizes the spectral residual. -/
 theorem recoverConc_leftInvOLS_min_residual {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
     (hE : Function.Injective E.mulVec) (A : W → ℝ) (c : S → ℝ) :
     let cStar := recoverConc l (leftInvOLS E) A
@@ -297,6 +314,7 @@ theorem recoverConc_leftInvOLS_min_residual {l : ℝ} (hl : 0 < l) (E : Matrix W
   apply norm_add_sq_eq_norm_sq_add_norm_sq_real
   simpa only [EuclideanSpace.inner_toLp_toLp, star_trivial] using horth
 
+/-- Equality in the residual bound characterizes the estimate. -/
 theorem recoverConc_leftInvOLS_min_residual_eq_iff {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
     (hE : Function.Injective E.mulVec) (A : W → ℝ) (c : S → ℝ) :
     let cStar := recoverConc l (leftInvOLS E) A
@@ -355,6 +373,7 @@ def recoverConcNNLS {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
   (exists_nonneg_projection hl E hE A).choose
 
 omit [DecidableEq S] in
+/-- The constrained estimate is nonnegative in every component. -/
 theorem recoverConcNNLS_nonneg {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
     (hE : Function.Injective E.mulVec) (A : W → ℝ) :
     0 ≤ recoverConcNNLS hl E hE A :=
@@ -407,6 +426,8 @@ theorem recoverConcNNLS_eq_leftInvOLS_iff {l : ℝ} (hl : 0 < l) (E : Matrix W S
   · rw [recoverConc_leftInvOLS_min_residual hl E hE A (recoverConcNNLS hl E hE A)]
     exact le_add_of_nonneg_right (sq_nonneg _)
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- Exact data recover every nonnegative concentration, including boundary points. -/
 theorem recoverConcNNLS_absorbance {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
     (hE : Function.Injective E.mulVec) (c : S → ℝ) (hc : 0 ≤ c) :

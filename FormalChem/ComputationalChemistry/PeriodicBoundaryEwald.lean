@@ -26,16 +26,22 @@ namespace FormalChem.ComputationalChemistry.PeriodicBoundaryEwald
 open Filter MeasureTheory Set Real
 open scoped Topology FourierTransform
 
+/-- Point in the periodic cell. -/
 abbrev Point := Fin 3 → ℝ
+/-- Integer lattice mode. -/
 abbrev Mode := ℤ × ℤ × ℤ
 
+/-- Periodic image indexed by a lattice shift. -/
 def image (x : Point) (n : Fin 3 → ℤ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (fun j => x j - (n j : ℝ))
 
+/-- Nearest integer translation. -/
 def nearest (x : Point) (j : Fin 3) := round (x j)
 
+/-- Minimum-image distance. -/
 def mic (x y : Point) := ‖image (x - y) (nearest (x - y))‖
 
+/-- Minimum-image distance is minimal over periodic images. -/
 theorem mic_nearest (x y : Point) (n : Fin 3 → ℤ) : mic x y ≤ ‖image (x - y) n‖ := by
   unfold mic
   rw [PiLp.norm_eq_of_L2, PiLp.norm_eq_of_L2]
@@ -44,6 +50,7 @@ theorem mic_nearest (x y : Point) (n : Fin 3 → ℤ) : mic x y ≤ ‖image (x 
   intro i _
   exact pow_le_pow_left₀ (abs_nonneg _) (round_le _ _) 2
 
+/-- Triangle inequality for minimum-image distances. -/
 theorem mic_triangle (x y z : Point) : mic x z ≤ mic x y + mic y z := by
   apply (mic_nearest x z (nearest (x-y) + nearest (y-z))).trans
   have h : image (x-z) (nearest (x-y) + nearest (y-z)) =
@@ -54,6 +61,7 @@ theorem mic_triangle (x y z : Point) : mic x z ≤ mic x y + mic y z := by
   rw [h]
   exact norm_add_le _ _
 
+/-- Periodic invariance of the minimum-image convention. -/
 theorem mic_periodic (x y : Point) (n m : Fin 3 → ℤ) :
     mic (x + fun i => (n i : ℝ)) (y + fun i => (m i : ℝ)) = mic x y := by
   unfold mic
@@ -99,6 +107,7 @@ theorem cutoff_unique_iff (R : ℝ) :
     have : m i < n i + 1 := by exact_mod_cast h₂
     omega
 
+/-- Squared radius of a lattice mode. -/
 def radiusSq (x : Point) (n : Mode) : ℝ :=
   (x 0 + n.1)^2 + (x 1 + n.2.1)^2 + (x 2 + n.2.2)^2
 
@@ -106,6 +115,7 @@ private theorem radius_nonneg (x : Point) (n : Mode) : 0 ≤ radiusSq x n := by
   unfold radiusSq
   positivity
 
+/-- Gaussian damping on the lattice. -/
 def gaussian (c : ℝ) (x : Point) (n : Mode) := exp (-c * radiusSq x n)
 
 private theorem sumGauss₁ {c : ℝ} (hc : 0 < c) (x : ℝ) :
@@ -120,7 +130,8 @@ private theorem sumGauss₁ {c : ℝ} (hc : 0 < c) (x : ℝ) :
       · apply summable_geometric_of_lt_one (exp_pos _).le
         simpa using hb
     simpa [summable_int_iff_summable_nat_and_neg] using And.intro hn hn
-  apply Summable.of_nonneg_of_le (fun _ => (exp_pos _).le) _ ((base (half_pos hc)).mul_left (exp (c*x^2)))
+  apply Summable.of_nonneg_of_le (fun _ => (exp_pos _).le) _ ((base (half_pos hc)).mul_left
+    (exp (c*x^2)))
   intro n
   rw [← exp_add, exp_le_exp]
   nlinarith [mul_nonneg hc.le (sq_nonneg ((n:ℝ) + 2*x))]
@@ -143,13 +154,16 @@ private theorem gauss_factor (c : ℝ) (x : Point) (n : Mode) :
   congr 1
   ring
 
+/-- Summability of a lattice Gaussian. -/
 theorem lattice_gaussian_summable {c : ℝ} (hc : 0 < c) (x : Point) : Summable (gaussian c x) := by
   have h (j : Fin 3) := sumGauss₁ hc (x j)
   change Summable (fun n => gaussian c x n)
   simpa only [gauss_factor, triple] using
     (h 0).mul_of_nonneg ((h 1).mul_of_nonneg (h 2) (fun _ => (exp_pos _).le)
-      (fun _ => (exp_pos _).le)) (fun _ => (exp_pos _).le) (fun _ => mul_nonneg (exp_pos _).le (exp_pos _).le)
+      (fun _ => (exp_pos _).le)) (fun _ => (exp_pos _).le) (fun _ => mul_nonneg (exp_pos _).le
+        (exp_pos _).le)
 
+/-- Phase of a reciprocal mode. -/
 def phase (x : Point) (k : Mode) : ℂ :=
   triple (fun n => fourier n (x 0 : UnitAddCircle))
     (fun n => fourier n (x 1 : UnitAddCircle)) (fun n => fourier n (x 2 : UnitAddCircle)) k
@@ -200,7 +214,8 @@ private theorem poisson₁ {a : ℝ} (ha : 0 < a) (x : ℝ) :
 private theorem wave_factor (a : ℝ) (x : Point) (k : Mode) :
     triple (wave a (x 0)) (wave a (x 1)) (wave a (x 2)) k =
       (gaussian (π/a^2) 0 k : ℂ) * phase x k := by
-  simp only [triple, wave, phase, gauss_factor, Pi.zero_apply, zero_add, Complex.ofReal_mul, neg_div]
+  simp only [triple, wave, phase, gauss_factor, Pi.zero_apply, zero_add, Complex.ofReal_mul,
+    neg_div]
   ring
 
 /-- The shifted, three-dimensional Poisson identity, including the zero mode. -/
@@ -222,14 +237,17 @@ theorem gaussian_poisson {a : ℝ} (ha : 0 < a) (x : Point) :
   have hs' := (hs.of_norm.mul_left ((a:ℂ)⁻¹^3))
   rw [← tsum_mul_left] at h
   have hr := congrArg Complex.re h
-  change Summable (fun k => (a:ℂ)⁻¹^3 * triple (wave a (x 0)) (wave a (x 1)) (wave a (x 2)) k) at hs'
+  change Summable (fun k => (a:ℂ)⁻¹^3 * triple (wave a (x 0)) (wave a (x 1)) (wave a
+    (x 2)) k) at hs'
   rw [Complex.re_tsum hs'] at hr
-  simpa only [Complex.ofReal_re, wave_factor, ← Complex.ofReal_inv, ← Complex.ofReal_pow, ← mul_assoc,
+  simpa only [Complex.ofReal_re, wave_factor, ← Complex.ofReal_inv, ← Complex.ofReal_pow,
+    ← mul_assoc,
     ← Complex.ofReal_mul, Complex.re_ofReal_mul] using hr
 
 /-- The positive-radius short-range kernel, with the factor 1/2 for ordered pairs. -/
 def screened (a d : ℝ) := ∫ t in Ioi a, exp (-(π*d)*t^2)
 
+/-- Real and reciprocal parts of the Coulomb kernel. -/
 theorem coulomb_split {r : ℝ} (hr : 0 < r) (a : ℝ) :
     (∫ t in (0:ℝ)..a, exp (-(π*r^2)*t^2)) + screened a (r^2) = 1/(2*r) := by
   have hi := integrable_exp_neg_mul_sq (mul_pos pi_pos (sq_pos_of_pos hr))
@@ -247,6 +265,7 @@ private theorem eventually_large (x : Point) : ∀ᶠ n : Mode in cofinite, 1 �
   filter_upwards [h.eventually_lt_const (exp_pos (-1))] with n hn
   simpa [gaussian] using (le_of_lt (Real.exp_lt_exp.mp hn))
 
+/-- Absolute convergence of the real-space contribution. -/
 theorem real_space_abs_summable {a : ℝ} (ha : 0 < a) (x : Point) :
     Summable (fun n => ‖realTerm x n a‖) := by
   let c := π*a^2/2
@@ -275,6 +294,7 @@ theorem real_space_abs_summable {a : ℝ} (ha : 0 < a) (x : Point) :
 def reciprocalTerm (x : Point) (k : Mode) (a : ℝ) :=
   if k = 0 then 0 else gaussian (π/a^2) 0 k / (2*π*radiusSq 0 k) * (phase x k).re
 
+/-- Absolute convergence of the reciprocal-space contribution. -/
 theorem reciprocal_space_abs_summable {a : ℝ} (ha : 0 < a) (x : Point) :
     Summable (fun k => ‖reciprocalTerm x k a‖) := by
   apply Summable.abs
@@ -291,7 +311,8 @@ theorem reciprocal_space_abs_summable {a : ℝ} (ha : 0 < a) (x : Point) :
     _ ≤ gaussian (π/a^2) 0 k / (2*π*radiusSq 0 k) * 1 := by gcongr
     _ ≤ _ := by
       rw [mul_one, mul_one_div]
-      exact div_le_div_of_nonneg_left hg (by positivity) (by nlinarith [mul_nonneg pi_pos.le (sub_nonneg.mpr hk)])
+      exact div_le_div_of_nonneg_left hg (by positivity) (by
+        nlinarith [mul_nonneg pi_pos.le (sub_nonneg.mpr hk)])
 
 private theorem realTerm_deriv (x : Point) (n : Mode) (a : ℝ) :
     HasDerivAt (realTerm x n) (-gaussian (π*a^2) x n) a := by
@@ -351,9 +372,11 @@ private theorem corrected_deriv {a : ℝ} (ha : 0 < a) (x : Point) (k : Mode) :
       (show HasDerivAt (fun t : ℝ => -(1/(2*t^2))) (a⁻¹^3) a by
         convert h using 1 <;> first | rfl | (dsimp; field_simp; ring))
   · have hd : radiusSq 0 k ≠ 0 := fun h => hz (origin_unique h)
-    have h := (((((hasDerivAt_const a (-π)).div ((hasDerivAt_id a).pow 2) (pow_ne_zero 2 ha.ne')).mul_const
+    have h := (((((hasDerivAt_const a (-π)).div ((hasDerivAt_id a).pow 2) (pow_ne_zero
+      2 ha.ne')).mul_const
       (radiusSq 0 k)).exp.div_const (2*π*radiusSq 0 k)).mul_const (phase x k).re)
-    simp only [corrected, ite_eq_right hz, add_zero, reciprocalTerm, waveDensity, gaussian, ← neg_div]
+    simp only [corrected, ite_eq_right hz, add_zero, reciprocalTerm, waveDensity, gaussian,
+      ← neg_div]
     convert h using 1 <;> first | rfl | (dsimp; field_simp [ha.ne', hd, pi_ne_zero]; ring)
 
 private theorem corrected_summable {a : ℝ} (ha : 0 < a) (x : Point) :
@@ -378,7 +401,7 @@ private theorem realSum_deriv {a : ℝ} (ha : 0 < a) (x : Point) :
   apply gaussian_antitone
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (le_of_lt ht) 2) pi_pos.le
 
-private theorem waveDensity_bound {a t : ℝ} (ha : 0 < a) (ht : t ∈ Ioo (a/2) (2*a))
+private theorem waveDensity_bound {a t : ℝ} (ha : 0 < a) (ht : t ∈ Ioo (a / 2) (2 * a))
     (x : Point) (k : Mode) :
     ‖waveDensity x k t‖ ≤ (a/2)⁻¹^3 * gaussian (π/(2*a)^2) 0 k := by
   have hhalf := half_pos ha
@@ -389,19 +412,22 @@ private theorem waveDensity_bound {a t : ℝ} (ha : 0 < a) (ht : t ∈ Ioo (a/2)
     (show π/(2*a)^2 ≤ π/t^2 from div_le_div_of_nonneg_left pi_pos.le (sq_pos_of_pos ht₀)
       (pow_le_pow_left₀ ht₀.le ht.2.le 2))
   have hp := (Complex.abs_re_le_norm (phase x k)).trans (norm_phase x k).le
-  simp only [waveDensity, Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg (inv_nonneg.mpr ht₀.le) 3),
+  simp only [waveDensity, Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg
+    (inv_nonneg.mpr ht₀.le) 3),
     abs_of_nonneg (show 0 ≤ gaussian _ 0 k from (exp_pos _).le)]
-  exact (mul_le_mul_of_nonneg_left hp (mul_nonneg (by positivity) (show 0 ≤ gaussian (π/t^2) 0 k from (exp_pos _).le))).trans
+  exact (mul_le_mul_of_nonneg_left hp (mul_nonneg (by positivity) (show 0 ≤ gaussian
+    (π/t^2) 0 k from (exp_pos _).le))).trans
     (by simpa only [mul_one] using mul_le_mul h₁ h₂ (exp_pos _).le (by positivity))
 
 private theorem correctedSum_deriv {a : ℝ} (ha : 0 < a) (x : Point) :
     HasDerivAt (fun t => ∑' k, corrected x k t) (∑' k, waveDensity x k a) a := by
-  have hmem : a ∈ Ioo (a/2) (2*a) := ⟨half_lt_self ha, by linarith⟩
-  apply hasDerivAt_tsum_of_isPreconnected (t := Ioo (a/2) (2*a))
+  have hmem : a ∈ Ioo (a / 2) (2 * a) := ⟨half_lt_self ha, by linarith⟩
+  apply hasDerivAt_tsum_of_isPreconnected (t := Ioo (a / 2) (2 * a))
     ((lattice_gaussian_summable (c := π/(2*a)^2) (by positivity) 0).mul_left ((a/2)⁻¹^3))
     isOpen_Ioo isPreconnected_Ioo (fun k t ht => corrected_deriv ((half_pos ha).trans ht.1) x k)
     (fun k t ht => waveDensity_bound ha ht x k) hmem (corrected_summable ha x) hmem
 
+/-- Ewald pair interaction. -/
 def pairEnergy (x : Point) (a : ℝ) := (∑' n, realTerm x n a) + ∑' k, reciprocalTerm x k a
 
 private theorem pair_corrected_deriv {a : ℝ} (ha : 0 < a) (x : Point) :
@@ -420,12 +446,14 @@ private theorem pair_shift {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (x : Point) :
   have h (t : ℝ) (ht : 0 < t) : f t = pairEnergy x t + uniformCorrection t := by
     unfold f pairEnergy corrected
     rw [((reciprocal_space_abs_summable ht x).of_norm).tsum_add
-      (hasSum_ite_eq 0 (uniformCorrection t)).summable, (hasSum_ite_eq 0 (uniformCorrection t)).tsum_eq]
+      (hasSum_ite_eq 0 (uniformCorrection t)).summable,
+        (hasSum_ite_eq 0 (uniformCorrection t)).tsum_eq]
     ring
   exact (h a ha).symm.trans (he.trans (h b hb))
 
 variable {ι : Type*} [Fintype ι]
 
+/-- Total periodic interaction energy. -/
 def totalEnergy (q : ι → ℝ) (p : ι → Point) (a : ℝ) :=
   ∑ i, ∑ j, q i * q j * pairEnergy (p i - p j) a
 
@@ -433,6 +461,7 @@ private theorem constant_pair_sum (q : ι → ℝ) (c : ℝ) :
     (∑ i, ∑ j, q i * q j * c) = (∑ i, q i)^2 * c := by
   simp only [← Finset.sum_mul, ← Finset.mul_sum, sq]
 
+/-- Zero-mode weight in terms of the total charge. -/
 theorem zero_mode_weight (q : ι → ℝ) (p : ι → Point) :
     (∑ i, ∑ j, q i * q j * (phase (p i-p j) 0).re) = (∑ i, q i)^2 := by
   simpa [phase, triple] using constant_pair_sum q 1
@@ -440,6 +469,7 @@ theorem zero_mode_weight (q : ι → ℝ) (p : ι → Point) :
 /-- A positive mass ε regularizes the zero-mode denominator |k|² + ε². -/
 def uniformEnergy (q : ι → ℝ) (ε : ℝ) := ((∑ i, q i)^2/(2*π)) * (ε⁻¹)^2
 
+/-- A nonneutral cell has divergent zero-mode energy. -/
 theorem nonneutral_zero_mode_diverges (q : ι → ℝ) (hq : ∑ i, q i ≠ 0) :
     Tendsto (uniformEnergy q) (𝓝[>] (0:ℝ)) atTop ∧
       ∀ (p : ι → Point) (a : ℝ), Tendsto (fun ε => totalEnergy q p a + uniformEnergy q ε)
@@ -449,6 +479,7 @@ theorem nonneutral_zero_mode_diverges (q : ι → ℝ) (hq : ∑ i, q i ≠ 0) :
       (div_pos (sq_pos_of_ne_zero hq) (by positivity))
   exact ⟨h, fun p a => tendsto_atTop_add_const_left _ _ h⟩
 
+/-- Neutrality characterizes finiteness of the zero mode. -/
 theorem neutrality_iff_finite_zero_mode (q : ι → ℝ) :
     (∃ L, Tendsto (uniformEnergy q) (𝓝[>] (0:ℝ)) (𝓝 L)) ↔ ∑ i, q i = 0 := by
   constructor
@@ -460,6 +491,7 @@ theorem neutrality_iff_finite_zero_mode (q : ι → ℝ) :
     change Tendsto (fun ε => uniformEnergy q ε) _ _
     simp [uniformEnergy, h]
 
+/-- The reciprocal sum excludes the zero mode. -/
 theorem reciprocal_zero_excluded (x : Point) (a : ℝ) :
     (∑' k, reciprocalTerm x k a) = ∑' k : {k : Mode // k ≠ 0}, reciprocalTerm x k a := by
   symm

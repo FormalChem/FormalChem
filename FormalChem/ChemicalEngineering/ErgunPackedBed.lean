@@ -26,51 +26,64 @@ open Chemlib.ChemicalEngineering
 open Filter Set
 open scoped Topology
 
+/-- Hydraulic diameter of the packed bed. -/
 def hydraulicDiameter (e d : ℝ) : ℝ := 4 * e / ((1 - e) * (6 / d))
 
+/-- Viscous contribution to pressure loss per unit length. -/
 def viscous (e d mu u : ℝ) : ℝ :=
   (200 / 3) * mu * (u / e) / hydraulicDiameter e d ^ 2
 
+/-- Inertial contribution to pressure loss per unit length. -/
 def inertial (e d rho u : ℝ) : ℝ :=
   (7 / 6) * rho * (u / e) ^ 2 / hydraulicDiameter e d
 
+/-- Total packed-bed pressure gradient. -/
 def gradient (e d mu rho u : ℝ) : ℝ := viscous e d mu u + inertial e d rho u
 
+/-- Particle Reynolds number corrected for porosity. -/
 def particleRe (e d mu rho u : ℝ) : ℝ := rho * u * d / (mu * (1 - e))
 
+/-- Dimensionless friction factor. -/
 def frictionFactor (e d mu rho u : ℝ) : ℝ :=
   gradient e d mu rho u * d * e ^ 3 / (rho * u ^ 2 * (1 - e))
 
+/-- Ergun friction law in Reynolds coordinates. -/
 def frictionLaw (r : ℝ) : ℝ := 150 / r + 7 / 4
 
+/-- Hydraulic diameter in terms of porosity and particle size. -/
 theorem hydraulicDiameter_eq (e d : ℝ) :
     hydraulicDiameter e d = 2 * e * d / (3 * (1 - e)) := by
   simp [hydraulicDiameter, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Blake–Kozeny form of viscous resistance. -/
 theorem blakeKozeny (e d mu u : ℝ) :
     viscous e d mu u = 150 * (1 - e)^2 * mu * u / (e^3 * d^2) := by
   rw [viscous, hydraulicDiameter_eq]
   simp only [div_eq_mul_inv, mul_inv_rev, inv_pow, inv_inv, mul_pow]
   ring
 
+/-- Burke–Plummer form of inertial resistance. -/
 theorem burkePlummer (e d rho u : ℝ) :
     inertial e d rho u = (7 / 4) * (1 - e) * rho * u^2 / (e^3 * d) := by
   rw [inertial, hydraulicDiameter_eq]
   simp only [div_eq_mul_inv, mul_inv_rev, inv_pow, inv_inv, mul_pow]
   ring
 
+/-- Ergun equation for the total pressure gradient. -/
 theorem ergunEquation (e d mu rho u : ℝ) :
     gradient e d mu rho u = 150 * (1 - e)^2 * mu * u / (e^3 * d^2) +
       (7 / 4) * (1 - e) * rho * u^2 / (e^3 * d) := by
   rw [gradient, blakeKozeny, burkePlummer]
 
+/-- The normalized pressure gradient obeys the friction law. -/
 theorem frictionFactor_eq {e d mu rho u : ℝ} (he : e ∈ Ioo 0 1)
     (hd : 0 < d) (hr : 0 < rho) (hu : 0 < u) :
     frictionFactor e d mu rho u = frictionLaw (particleRe e d mu rho u) := by
   rw [frictionFactor, ergunEquation, frictionLaw, particleRe]
   field_simp [he.1.ne', (sub_pos.mpr he.2).ne', hd.ne', hr.ne', hu.ne']
 
+/-- Ratio of inertial to viscous resistance. -/
 theorem resistanceRatio {e d mu rho u : ℝ} (he : e ∈ Ioo 0 1)
     (hd : 0 < d) (hm : 0 < mu) (hu : 0 < u) :
     inertial e d rho u / viscous e d mu u = particleRe e d mu rho u / (600 / 7) := by
@@ -85,12 +98,14 @@ private lemma viscous_pos {e d mu u : ℝ} (he : e ∈ Ioo 0 1)
   have := sub_pos.mpr he.2
   positivity
 
+/-- Reynolds number at equal resistance. -/
 theorem crossover {e d mu rho u : ℝ} (he : e ∈ Ioo 0 1)
     (hd : 0 < d) (hm : 0 < mu) (hu : 0 < u) :
     inertial e d rho u = viscous e d mu u ↔ particleRe e d mu rho u = 600 / 7 := by
   have hv := viscous_pos he hd hm hu
   rw [← div_eq_one_iff_eq hv.ne', resistanceRatio he hd hm hu, div_eq_one_iff_eq (by norm_num)]
 
+/-- Dominant resistance on each side of the crossover. -/
 theorem dominance {e d mu rho u : ℝ} (he : e ∈ Ioo 0 1)
     (hd : 0 < d) (hm : 0 < mu) (hu : 0 < u) :
     (inertial e d rho u < viscous e d mu u ↔ particleRe e d mu rho u < 600 / 7) ∧
@@ -99,10 +114,13 @@ theorem dominance {e d mu rho u : ℝ} (he : e ∈ Ioo 0 1)
   have h := resistanceRatio (rho := rho) he hd hm hu
   constructor
   · simpa [div_lt_one hv, div_lt_one (by norm_num : (0 : ℝ) < 600 / 7)] using
-      (show inertial e d rho u / viscous e d mu u < 1 ↔ particleRe e d mu rho u / (600 / 7) < 1 by rw [h])
+      (show inertial e d rho u / viscous e d mu u < 1 ↔ particleRe e d mu rho u /
+        (600 / 7) < 1 by rw [h])
   · simpa [one_lt_div hv, one_lt_div (by norm_num : (0 : ℝ) < 600 / 7)] using
-      (show 1 < inertial e d rho u / viscous e d mu u ↔ 1 < particleRe e d mu rho u / (600 / 7) by rw [h])
+      (show 1 < inertial e d rho u / viscous e d mu u ↔ 1 < particleRe e d mu rho u /
+        (600 / 7) by rw [h])
 
+/-- Low-Reynolds limit of the friction law. -/
 theorem lowRe_limit : Tendsto (fun r => r * frictionLaw r) (𝓝[>] 0) (𝓝 150) := by
   have h : Tendsto (fun r : ℝ => 150 + r * (7 / 4)) (𝓝[>] 0) (𝓝 (150 + 0 * (7 / 4))) :=
     tendsto_const_nhds.add (tendsto_nhdsWithin_of_tendsto_nhds tendsto_id |>.mul_const _)
@@ -111,12 +129,14 @@ theorem lowRe_limit : Tendsto (fun r => r * frictionLaw r) (𝓝[>] 0) (𝓝 150
   unfold frictionLaw
   field_simp
 
+/-- High-Reynolds limit of the friction law. -/
 theorem highRe_limit : Tendsto frictionLaw atTop (𝓝 (7 / 4)) := by
   change Tendsto (fun r : ℝ => 150 / r + 7 / 4) atTop (𝓝 (7 / 4))
   simp_rw [div_eq_mul_inv (150 : ℝ)]
   simpa only [mul_zero, zero_add] using
     ((tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul 150 |>.add_const ((7 : ℝ) / 4))
 
+/-- The pressure gradient is positive. -/
 theorem gradient_pos {e d mu rho u : ℝ} (he : e ∈ Ioo 0 1)
     (hd : 0 < d) (hm : 0 < mu) (hr : 0 < rho) (hu : 0 < u) :
     0 < gradient e d mu rho u := by
@@ -125,6 +145,7 @@ theorem gradient_pos {e d mu rho u : ℝ} (he : e ∈ Ioo 0 1)
   have := sub_pos.mpr he.2
   exact add_pos (viscous_pos he hd hm hu) (by positivity)
 
+/-- Pressure loss grows strictly with velocity. -/
 theorem gradient_strictMono_velocity {e d mu rho : ℝ} (he : e ∈ Ioo 0 1)
     (hd : 0 < d) (hm : 0 < mu) (hr : 0 < rho) :
     StrictMonoOn (gradient e d mu rho) (Ici 0) := by
@@ -137,6 +158,7 @@ theorem gradient_strictMono_velocity {e d mu rho : ℝ} (he : e ∈ Ioo 0 1)
   · gcongr
   · gcongr
 
+/-- Larger particles reduce pressure loss. -/
 theorem gradient_strictAnti_diameter {e mu rho u : ℝ} (he : e ∈ Ioo 0 1)
     (hm : 0 < mu) (hr : 0 < rho) (hu : 0 < u) :
     StrictAntiOn (fun d => gradient e d mu rho u) (Ioi 0) := by
@@ -147,6 +169,7 @@ theorem gradient_strictAnti_diameter {e mu rho u : ℝ} (he : e ∈ Ioo 0 1)
   simp only [ergunEquation]
   apply add_lt_add <;> gcongr
 
+/-- Greater porosity reduces pressure loss. -/
 theorem gradient_strictAnti_porosity {d mu rho u : ℝ} (hd : 0 < d)
     (hm : 0 < mu) (hr : 0 < rho) (hu : 0 < u) :
     StrictAntiOn (fun e => gradient e d mu rho u) (Ioo 0 1) := by
@@ -157,6 +180,7 @@ theorem gradient_strictAnti_porosity {d mu rho u : ℝ} (hd : 0 < d)
   simp only [ergunEquation]
   apply add_lt_add <;> gcongr
 
+/-- Strict convexity of pressure loss in velocity. -/
 theorem gradient_strictConvex_velocity {e d mu rho : ℝ} (he : e ∈ Ioo 0 1)
     (hd : 0 < d) (hr : 0 < rho) : StrictConvexOn ℝ (Ici 0) (gradient e d mu rho) := by
   refine ⟨convex_Ici _, ?_⟩
@@ -170,7 +194,8 @@ theorem gradient_strictConvex_velocity {e d mu rho : ℝ} (he : e ∈ Ioo 0 1)
   apply sub_pos.mp
   convert hgap using 1
   dsimp [k]
-  linear_combination (norm := ring) (-((7 / 4 : ℝ) * (1 - e) * rho / (e^3 * d)) * (a * x^2 + b * y^2)) * hab
+  linear_combination (norm := ring) (-((7 / 4 : ℝ) * (1 - e) * rho / (e^3 * d)) *
+    (a * x^2 + b * y^2)) * hab
 
 private theorem hydraulicDiameter_pos {e d : ℝ} (he : e ∈ Ioo 0 1) (hd : 0 < d) :
     0 < hydraulicDiameter e d := by
@@ -179,6 +204,7 @@ private theorem hydraulicDiameter_pos {e d : ℝ} (he : e ∈ Ioo 0 1) (hd : 0 <
   have := sub_pos.mpr he.2
   positivity
 
+/-- Kozeny–Carman relation from capillary flow. -/
 theorem kozenyCarman_of_hagenPoiseuille {e d mu L τ dp u : ℝ}
     (he : e ∈ Ioo 0 1) (hd : 0 < d) (hmu : 0 < mu) (hL : 0 < L) (hτ : 0 < τ)
     (hv : HagenPoiseuille.meanVelocity dp mu (τ * L) (hydraulicDiameter e d / 2) = u / e) :
@@ -187,6 +213,7 @@ theorem kozenyCarman_of_hagenPoiseuille {e d mu L τ dp u : ℝ}
   field_simp [(hydraulicDiameter_pos he hd).ne']
   ring
 
+/-- Viscous pressure loss from the Poiseuille law. -/
 theorem viscous_of_hagenPoiseuille {e d mu L dp u : ℝ}
     (he : e ∈ Ioo 0 1) (hd : 0 < d) (hmu : 0 < mu) (hL : 0 < L)
     (hv : HagenPoiseuille.meanVelocity dp mu ((25 / 12) * L) (hydraulicDiameter e d / 2) =
@@ -222,6 +249,7 @@ theorem viscous_of_radialStokes {e d mu L dp u : ℝ} {v_ax g : ℝ → ℝ}
   rw [hint] at hmean
   exact viscous_of_hagenPoiseuille he hd hmu hL hmean
 
+/-- Ergun law from viscous and kinetic contributions. -/
 theorem ergun_of_poiseuille_and_kinetic {e d mu L dp_v dp_i rho u : ℝ}
     (he : e ∈ Ioo 0 1) (hd : 0 < d) (hmu : 0 < mu) (hL : 0 < L)
     (hv : HagenPoiseuille.meanVelocity dp_v mu ((25 / 12) * L)

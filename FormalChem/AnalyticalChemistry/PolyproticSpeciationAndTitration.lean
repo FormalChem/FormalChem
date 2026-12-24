@@ -39,6 +39,7 @@ namespace FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration
 open Finset Set
 noncomputable section
 
+/-- Positivity assumptions for successive acid dissociation equilibria. -/
 structure ModelAssumptions (n : ℕ) (K : ℕ → ℝ) (Ca Kw : ℝ) : Prop where
   protic : 0 < n
   constants_pos : ∀ i < n, 0 < K i
@@ -50,10 +51,15 @@ def coeff (K : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | i + 1 => coeff K i / K i
 
+/-- Unnormalized weight of a protonation state. -/
 def weight (K : ℕ → ℝ) (h : ℝ) (i : ℕ) := coeff K i * h ^ i
+/-- Sum of the protonation weights. -/
 def partition (n : ℕ) (K : ℕ → ℝ) (h : ℝ) := ∑ i ∈ range (n+1), weight K h i
+/-- Normalized species fraction. -/
 def alpha (n : ℕ) (K : ℕ → ℝ) (i : ℕ) (h : ℝ) := weight K h i / partition n K h
+/-- Mean number of bound protons in the chosen indexing. -/
 def mean (n : ℕ) (K : ℕ → ℝ) (h : ℝ) := ∑ i ∈ range (n+1), (i : ℝ) * alpha n K i h
+/-- Variance of the protonation index. -/
 def variance (n : ℕ) (K : ℕ → ℝ) (h : ℝ) :=
   ∑ i ∈ range (n+1), ((i : ℝ) - mean n K h)^2 * alpha n K i h
 
@@ -76,9 +82,11 @@ private theorem zpos (hk : ∀ i < n, 0 < K i) (hh : 0 < h) : 0 < partition n K 
   sum_pos' (fun i hi => (wpos hk hh (Nat.le_of_lt_succ (mem_range.mp hi))).le)
     ⟨0, mem_range.mpr (by omega), wpos hk hh (Nat.zero_le _)⟩
 
+/-- Every admissible species has positive fraction. -/
 theorem alpha_pos (hk : ∀ i < n, 0 < K i) (hh : 0 < h) {i : ℕ} (hi : i ≤ n) :
     0 < alpha n K i h := div_pos (wpos hk hh hi) (zpos hk hh)
 
+/-- The species fractions sum to one. -/
 theorem sum_alpha (hk : ∀ i < n, 0 < K i) (hh : 0 < h) :
     ∑ i ∈ range (n+1), alpha n K i h = 1 := by
   simp only [alpha, ← sum_div]
@@ -119,6 +127,7 @@ theorem equilibrium_iff (hk : ∀ i < n, 0 < K i) (hh : 0 < h) (x : ℕ → ℝ)
       unfold alpha
       linear_combination Ca / partition n K h * weight_step (h := h) hk hi
 
+/-- Crossover condition for adjacent protonation states. -/
 theorem adjacent_crossover (hk : ∀ i < n, 0 < K i) (hh : 0 < h) {i : ℕ} (hi : i < n) :
     alpha n K (i+1) h = alpha n K i h ↔ h = K i := by
   have hs := weight_step (h := h) hk hi
@@ -181,6 +190,7 @@ private theorem mean_pos (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : 0 < mea
   · refine ⟨1, mem_range.mpr (by have := m.protic; omega), ?_⟩
     simpa using alpha_pos m.constants_pos hh m.protic
 
+/-- The protonation index has positive variance. -/
 theorem variance_pos (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : 0 < variance n K h := by
   apply sum_pos'
   · intro i hi
@@ -188,6 +198,7 @@ theorem variance_pos (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : 0 < varianc
   · refine ⟨0, by simp, mul_pos ?_ (alpha_pos m.constants_pos hh (Nat.zero_le _))⟩
     simpa using sq_pos_of_pos (mean_pos m hh)
 
+/-- The mean index increases strictly with hydrogen concentration. -/
 theorem mean_strictMonoOn (m : ModelAssumptions n K Ca Kw) : StrictMonoOn (mean n K) (Ioi 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioi _)
     (fun _ hx => (mean_hasDerivAt m.constants_pos hx).continuousAt.continuousWithinAt)
@@ -201,7 +212,8 @@ private theorem mean_lt (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : mean n K
     apply sum_pos'
     · intro i hi
       have hi' : i ≤ n := by simpa using hi
-      exact mul_nonneg (sub_nonneg.mpr (by exact_mod_cast hi')) (alpha_pos m.constants_pos hh hi').le
+      exact mul_nonneg (sub_nonneg.mpr (by exact_mod_cast hi')) (alpha_pos m.constants_pos
+        hh hi').le
     · refine ⟨0, by simp, mul_pos ?_ (alpha_pos m.constants_pos hh (Nat.zero_le _))⟩
       simpa using (Nat.cast_pos (α := ℝ)).mpr m.protic
   simpa only [sub_mul, sum_sub_distrib, ← mul_sum, sum_alpha m.constants_pos hh, mul_one,
@@ -249,7 +261,8 @@ private theorem mean_hits (m : ModelAssumptions n K Ca Kw) {k : ℕ} (hk : 0 < k
   have hc : Continuous P := by unfold P; fun_prop
   obtain ⟨t, ht, he⟩ := intermediate_value_Ioo (zero_le_one : (0:ℝ) ≤ 1) hc.continuousOn
     (show (0:ℝ) ∈ Ioo (P 0) (P 1) from ⟨by rw [p0]; exact neg_neg_of_pos (by exact_mod_cast hk),
-      by rw [p1]; exact mul_pos (sub_pos.mpr (by exact_mod_cast hkn)) (coeff_pos m.constants_pos le_rfl)⟩)
+      by rw [p1]; exact mul_pos (sub_pos.mpr (by exact_mod_cast hkn)) (coeff_pos m.constants_pos
+        le_rfl)⟩)
   have hb := sub_pos.mpr ht.2
   let h := t / (1-t)
   have hh : 0 < h := div_pos ht.1 hb
@@ -291,14 +304,17 @@ theorem intermediate_fraction_unimodal (m : ModelAssumptions n K Ca Kw) {i : ℕ
     rw [interior_Ici] at hx
     have hh := ha.trans hx
     rw [(alpha_deriv m.constants_pos hh i).deriv]
-    exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (sub_neg.mpr (he ▸ mean_strictMonoOn m ha hh hx))
+    exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (sub_neg.mpr (he ▸ mean_strictMonoOn
+      m ha hh hx))
       (alpha_pos m.constants_pos hh hin.le)) hh
   · intro b hb
     exact (mean_strictMonoOn m).injOn hb.1 ha (hb.2.1.trans he.symm)
 
+/-- Derivative of the mean index with respect to log concentration. -/
 theorem mean_log_h_hasDerivAt (m : ModelAssumptions n K Ca Kw) (u : ℝ) :
     HasDerivAt (fun v => mean n K (Real.exp v)) (variance n K (Real.exp u)) u := by
-  apply ((mean_hasDerivAt m.constants_pos (Real.exp_pos u)).comp u (Real.hasDerivAt_exp u)).congr_deriv
+  apply ((mean_hasDerivAt m.constants_pos (Real.exp_pos u)).comp u (Real.hasDerivAt_exp
+    u)).congr_deriv
   exact div_mul_cancel₀ _ (Real.exp_pos u).ne'
 
 /-- Strong-base equivalents required by electroneutrality. -/
@@ -333,6 +349,7 @@ private theorem balance_iff (Cb : ℝ) :
   unfold ChargeBalance baseOfH
   constructor <;> intro he <;> linarith
 
+/-- Charge balance has a unique positive solution. -/
 theorem chargeBalance_existsUnique (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :
     ∃! h, 0 < h ∧ ChargeBalance n K Ca Kw Cb h := by
   let b := max 1 (Kw + Ca*n - Cb + 1)
@@ -352,7 +369,8 @@ theorem chargeBalance_existsUnique (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :
     fun _ hx => (base_deriv m hx).continuousAt.continuousWithinAt
   obtain ⟨x, hx, he⟩ := isPreconnected_Ioi.intermediate_value (s := Ioi (0:ℝ))
     (show b ∈ Set.Ioi (0:ℝ) from hb) (show a ∈ Set.Ioi (0:ℝ) from ha) hc
-    (show Cb ∈ Set.Icc (baseOfH n K Ca Kw b) (baseOfH n K Ca Kw a) from ⟨by unfold baseOfH; nlinarith [mul_pos m.acid_pos (mean_pos m hb)],
+    (show Cb ∈ Set.Icc (baseOfH n K Ca Kw b) (baseOfH n K Ca Kw a) from
+      ⟨by unfold baseOfH; nlinarith [mul_pos m.acid_pos (mean_pos m hb)],
       by unfold baseOfH; rw [hwa]; linarith [mul_pos m.acid_pos (sub_pos.mpr (mean_lt m ha))]⟩)
   refine ⟨x, ⟨hx, (balance_iff Cb).mpr he⟩, ?_⟩
   intro y hy
@@ -366,9 +384,11 @@ private theorem hydrogen_spec (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :
     0 < hydrogen m Cb ∧ ChargeBalance n K Ca Kw Cb (hydrogen m Cb) :=
   (chargeBalance_existsUnique m Cb).exists.choose_spec
 
+/-- pH obtained from the charge-balance solution. -/
 def titrationPH (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :=
   -Real.log (hydrogen m Cb) / Real.log 10
 
+/-- Adding base strictly increases the titration pH. -/
 theorem titrationPH_strictMono (m : ModelAssumptions n K Ca Kw) : StrictMono (titrationPH m) := by
   intro a b hab
   obtain ⟨ha, hea⟩ := hydrogen_spec m a
@@ -400,6 +420,7 @@ theorem bufferCapacity_hasDerivAt_pos (m : ModelAssumptions n K Ca Kw) (p : ℝ)
   · exact mul_pos (Real.log_pos (by norm_num))
       (add_pos (add_pos hh (div_pos m.water_pos hh)) (mul_pos m.acid_pos (variance_pos m hh)))
 
+/-- An explicit realization of the dissociation assumptions. -/
 theorem modelAssumptions_satisfiable {n : ℕ} (hn : 0 < n) :
     ∃ K Ca Kw, ModelAssumptions n K Ca Kw :=
   ⟨fun _ => 1, 1, 1, hn, fun _ _ => zero_lt_one, zero_lt_one, zero_lt_one⟩
@@ -414,12 +435,14 @@ theorem modelAssumptions_bridge (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
       Real.log 10 * (h + Kw/h) < capacity n K Ca Kw h := by
   have hw := div_pos m.water_pos hh
   have ha := mul_pos m.acid_pos (variance_pos m hh)
-  refine ⟨?_, hw, ha, mul_lt_mul_of_pos_left (lt_add_of_pos_right _ ha) (Real.log_pos (by norm_num))⟩
+  refine ⟨?_, hw, ha, mul_lt_mul_of_pos_left (lt_add_of_pos_right _ ha) (Real.log_pos
+    (by norm_num))⟩
   calc
     _ = Ca * ∑ i ∈ range (n+1), ((n : ℝ) - i) * alpha n K i h := by
       rw [mul_sum]
       exact sum_congr rfl fun _ _ => by ring
-    _ = _ := by simp only [sub_mul, sum_sub_distrib, ← mul_sum, sum_alpha m.constants_pos hh, mul_one, mean]
+    _ = _ := by simp only [sub_mul, sum_sub_distrib, ← mul_sum, sum_alpha m.constants_pos hh,
+      mul_one, mean]
 
 private def thirdMoment (n : ℕ) (K : ℕ → ℝ) (h : ℝ) :=
   ∑ i ∈ range (n+1), ((i : ℝ) - mean n K h)^3 * alpha n K i h

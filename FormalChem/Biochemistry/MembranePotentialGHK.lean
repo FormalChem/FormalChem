@@ -74,6 +74,7 @@ theorem zeroField_flux {c : ℝ → ℝ} {P J : ℝ} (h : SteadyFlux c P 0 J) :
 /-- Dimensionless GHK field factor with its zero-field value. -/
 def fieldFactor (k : ℝ) : ℝ := if k = 0 then 1 else k / (1 - Real.exp (-k))
 
+/-- Constant-field molar flux across the membrane. -/
 def goldmanFlux (P k inside outside : ℝ) : ℝ :=
   P * fieldFactor k * (inside - outside * Real.exp (-k))
 
@@ -99,6 +100,7 @@ def NernstPlanck (c φ : ℝ → ℝ) (P z T J : ℝ) : Prop :=
   ∀ x ∈ Icc (0 : ℝ) 1, ∃ dc dφ, HasDerivAt c dc x ∧ HasDerivAt φ dφ x ∧
     J = -P * (dc + z * c x * dφ / T)
 
+/-- Affine potential profile through the membrane. -/
 def affinePotential (outside V : ℝ) : ℝ → ℝ := fun x => outside + V * (1 - x)
 
 private theorem affine_derivative (outside V x : ℝ) :
@@ -125,21 +127,29 @@ theorem singleIon_current {c : ℝ → ℝ} {outside P z F V T J : ℝ}
 
 /-- A positive-valence species is a monovalent cation; the other case is a monovalent anion. -/
 structure Ion where
+  /-- Whether the ion is positively charged. -/
   cation : Bool
+  /-- Intracellular concentration. -/
   inside : ℝ
+  /-- Extracellular concentration. -/
   outside : ℝ
   inside_pos : 0 < inside
   outside_pos : 0 < outside
 
+/-- Signed monovalent charge number. -/
 def Ion.z (a : Ion) : ℝ := if a.cation then 1 else -1
+/-- Concentration entering the Goldman numerator. -/
 def Ion.num (a : Ion) : ℝ := if a.cation then a.outside else a.inside
+/-- Concentration entering the Goldman denominator. -/
 def Ion.den (a : Ion) : ℝ := if a.cation then a.inside else a.outside
+/-- Single-ion Nernst potential. -/
 def Ion.nernst (a : Ion) (T : ℝ) : ℝ := T / a.z * Real.log (a.outside / a.inside)
 
 private theorem nernst_oriented (a : Ion) (T : ℝ) :
     a.nernst T = T * Real.log (a.num / a.den) := by
   cases h : a.cation <;> simp [Ion.nernst, Ion.z, Ion.num, Ion.den, h,
-    Real.log_div a.inside_pos.ne' a.outside_pos.ne', Real.log_div a.outside_pos.ne' a.inside_pos.ne']
+    Real.log_div a.inside_pos.ne' a.outside_pos.ne', Real.log_div a.outside_pos.ne'
+      a.inside_pos.ne']
   ring
 
 private theorem num_pos (a : Ion) : 0 < a.num := by
@@ -166,24 +176,29 @@ private theorem factor_reflect (u : ℝ) : fieldFactor u = Real.exp u * fieldFac
   field_simp [sub_ne_zero.mpr he.symm, sub_ne_zero.mpr he, Real.exp_ne_zero]
   ring
 
+/-- Electrical current contributed by one ion. -/
 def Ion.current (a : Ion) (P F u : ℝ) : ℝ :=
   a.z * F * goldmanFlux P (a.z * u) a.inside a.outside
 
 /-- Both valence signs share one positive field factor in the electrical current. -/
 theorem monovalent_current (a : Ion) (P F u : ℝ) :
     a.current P F u = F * fieldFactor (-u) * P * (Real.exp u * a.den - a.num) := by
-  cases ha : a.cation <;> simp [Ion.current, Ion.z, Ion.num, Ion.den, ha, goldmanFlux]
+  cases ha : a.cation <;> simp only [Ion.current, Ion.z, Ion.num, Ion.den, ha, goldmanFlux,
+    Bool.false_eq_true, ↓reduceIte, one_mul, neg_mul, neg_neg]
   · ring
   · rw [factor_reflect u, Real.exp_neg]
     field_simp
 
 variable {ι : Type*}
 
+/-- Permeability-weighted concentration sum. -/
 def weighted (s : Finset ι) (P q : ι → ℝ) : ℝ := ∑ i ∈ s, P i * q i
 
+/-- Goldman voltage for the ion mixture. -/
 def voltage (s : Finset ι) (a : ι → Ion) (P : ι → ℝ) (T : ℝ) : ℝ :=
   T * Real.log (weighted s P (fun i => (a i).num) / weighted s P (fun i => (a i).den))
 
+/-- Total membrane current. -/
 def netCurrent (s : Finset ι) (a : ι → Ion) (P : ι → ℝ) (F u : ℝ) : ℝ :=
   ∑ i ∈ s, (a i).current (P i) F u
 
@@ -261,7 +276,8 @@ private theorem scaledLog_lt {T x y : ℝ} (ht : 0 < T) (hx : 0 < x) (hy : 0 < y
 
 private theorem mix_pos {s : Finset ι} (a : ι → Ion) {P : ι → ℝ} (hs : s.Nonempty)
     (hp : ∀ i ∈ s, 0 < P i) : 0 < mixRatio s a P :=
-  div_pos (weighted_pos hs hp (fun i => num_pos (a i))) (weighted_pos hs hp (fun i => den_pos (a i)))
+  div_pos (weighted_pos hs hp (fun i => num_pos (a i))) (weighted_pos hs hp (fun i => den_pos
+    (a i)))
 
 /-- A weighted comparison with a reference ratio. Keeping its denominator positive also
 allows strict comparisons to be read off from a single strictly displaced permeant ion. -/

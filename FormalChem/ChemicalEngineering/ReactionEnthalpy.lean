@@ -372,7 +372,7 @@ theorem heatPerConversion_strictAnti (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0 : 
     StrictAntiOn (fun T => heatPerConversion Cp T0 H0 nu T) (Set.Icc T1 T2) := by
   intro a ha b hb hab
   have h := reactionEnthalpy_strictMono Cp T0 H0 nu T1 T2 hcont hpos ha hb hab
-  show heatPerConversion Cp T0 H0 nu b < heatPerConversion Cp T0 H0 nu a
+  change heatPerConversion Cp T0 H0 nu b < heatPerConversion Cp T0 H0 nu a
   simp only [heatPerConversion]
   exact neg_lt_neg_iff.mpr h
 
@@ -380,9 +380,12 @@ open Chemlib.Foundations Chemlib.Thermodynamics
 
 /-- A feed and fractional conversion referenced to a consumed species. -/
 structure ModelAssumptions (S : Type*) extends Chemlib.Foundations.Premises.PositiveAmount where
+  /-- Signed stoichiometric coefficients. -/
   nu : S → ℝ
+  /-- Reference reactant. -/
   reactant : S
   consumed : nu reactant < 0
+  /-- Reactant conversion. -/
   X : ℝ
   fraction : X ∈ Set.Icc (0 : ℝ) 1
 

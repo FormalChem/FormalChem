@@ -56,6 +56,7 @@ theorem cstr_from_balance {V v : ℝ} {C D : ℝ → ℝ} (hV : 0 < V) (hv : 0 <
   field_simp [Real.exp_ne_zero] at ⊢
   linear_combination V * h + hinit
 
+/-- Cumulative residence-time law of a mixed tank. -/
 theorem cstr_cumulative {τ : ℝ} {t : ℝ} (ht : 0 ≤ t) :
     (∫ s in (0 : ℝ)..t, cstrDensity τ s) = 1 - Real.exp (-t / τ) := by
   have hd (x : ℝ) : HasDerivAt (fun s : ℝ => -Real.exp (-s / τ)) (cstrDensity τ x) x := by
@@ -71,8 +72,10 @@ theorem pfr_delay (τ : ℝ) (inlet : ℝ → ℝ) (t : ℝ) :
       (∫ s, inlet (t - s) ∂Measure.dirac τ) = inlet (t - τ) := by
   simp [Measure.map_dirac]
 
+/-- Mean residence time in plug flow. -/
 theorem pfr_mean (τ : ℝ) : (∫ t, t ∂Measure.dirac τ) = τ := integral_dirac _ _
 
+/-- Plug flow has zero residence-time variance. -/
 theorem pfr_variance (τ : ℝ) : variance id (Measure.dirac τ) = 0 := by
   simp [variance_eq_integral (X := (id : ℝ → ℝ)) measurable_id.aemeasurable]
 
@@ -106,6 +109,7 @@ private theorem convolution_formula (r : ℝ) (k : ℕ) (t : ℝ) :
     simp only [div_eq_mul_inv, mul_inv_rev]
     ring
 
+/-- Erlang density for tanks in series. -/
 theorem series_erlang {n : ℕ} (hn : 1 ≤ n) (τ t : ℝ) :
     seriesDensity τ n t =
       (n / τ) ^ n * t ^ (n - 1) * Real.exp (-(n * t) / τ) / (n - 1).factorial := by
@@ -113,6 +117,7 @@ theorem series_erlang {n : ℕ} (hn : 1 ≤ n) (τ t : ℝ) :
   rw [convolution_formula, Nat.sub_add_cancel hn, show -((n / τ) * t) = -(n * t) / τ by ring]
   ring
 
+/-- A single stage gives the mixed-tank density. -/
 theorem series_one_eq_cstr (τ : ℝ) : seriesDensity τ 1 = cstrDensity τ := by
   funext t
   rw [series_erlang (by decide)]
@@ -157,6 +162,7 @@ private theorem integral_density (d : ℝ → ℝ) (hm : Measurable d)
     (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
   exact setIntegral_congr_fun measurableSet_Ioi fun t ht => by simp [hp t ht]
 
+/-- The series density integrates to one. -/
 theorem series_normalization {τ : ℝ} (hτ : 0 < τ) {n : ℕ} (hn : 1 ≤ n) :
     (∫ t in Ioi 0, seriesDensity τ n t) = 1 ∧
       IsProbabilityMeasure (residenceMeasure (seriesDensity τ n)) := by
@@ -179,6 +185,7 @@ private theorem series_moment {τ : ℝ} (hτ : 0 < τ) (k j : ℕ) :
   simpa only [seriesDensity, Nat.add_sub_cancel, Nat.cast_succ] using
     convolution_moment (r := ((k : ℝ) + 1) / τ) (by positivity) k j
 
+/-- Mean residence time for tanks in series. -/
 theorem series_mean {τ : ℝ} (hτ : 0 < τ) {n : ℕ} (hn : 1 ≤ n) :
     (∫ t, t ∂residenceMeasure (seriesDensity τ n)) = τ := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
@@ -198,6 +205,7 @@ private theorem variance_from_moments {μ : Measure ℝ} [IsProbabilityMeasure �
   change (∫ t, t ^ 2 ∂μ) - (∫ t, t ∂μ) ^ 2 = _
   rw [h1, h2]
 
+/-- Residence-time variance for tanks in series. -/
 theorem series_variance {τ : ℝ} (hτ : 0 < τ) {n : ℕ} (hn : 1 ≤ n) :
     variance id (residenceMeasure (seriesDensity τ n)) = τ ^ 2 / n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
@@ -209,18 +217,23 @@ theorem series_variance {τ : ℝ} (hτ : 0 < τ) {n : ℕ} (hn : 1 ≤ n) :
   field_simp
   ring
 
+/-- The mixed-tank density defines a probability measure. -/
 theorem cstr_normalization {τ : ℝ} (hτ : 0 < τ) :
-    (∫ t in Ioi 0, cstrDensity τ t) = 1 ∧ IsProbabilityMeasure (residenceMeasure (cstrDensity τ)) := by
+    (∫ t in Ioi 0, cstrDensity τ t) = 1 ∧ IsProbabilityMeasure (residenceMeasure
+      (cstrDensity τ)) := by
   simpa only [series_one_eq_cstr] using series_normalization hτ (n := 1) le_rfl
 
+/-- Mean residence time of a mixed tank. -/
 theorem cstr_mean {τ : ℝ} (hτ : 0 < τ) :
     (∫ t, t ∂residenceMeasure (cstrDensity τ)) = τ := by
   simpa only [series_one_eq_cstr] using series_mean hτ (n := 1) le_rfl
 
+/-- Residence-time variance of a mixed tank. -/
 theorem cstr_variance {τ : ℝ} (hτ : 0 < τ) :
     variance id (residenceMeasure (cstrDensity τ)) = τ ^ 2 := by
   simpa [series_one_eq_cstr] using series_variance hτ (n := 1) le_rfl
 
+/-- Additional stages strictly reduce the variance. -/
 theorem series_variance_strictAnti {τ : ℝ} (hτ : 0 < τ) :
     StrictAntiOn (fun n : ℕ => variance id (residenceMeasure (seriesDensity τ n))) (Ici 1) := by
   intro m hm n hn hmn
@@ -228,6 +241,7 @@ theorem series_variance_strictAnti {τ : ℝ} (hτ : 0 < τ) :
   rw [series_variance hτ hm, series_variance hτ hn]
   exact div_lt_div_of_pos_left (by positivity) (by exact_mod_cast hm.out) (by exact_mod_cast hmn)
 
+/-- The variance tends to zero with increasing stage count. -/
 theorem series_variance_tendsto {τ : ℝ} (hτ : 0 < τ) :
     Tendsto (fun n : ℕ => variance id (residenceMeasure (seriesDensity τ n))) atTop (𝓝 0) := by
   apply (tendsto_const_div_atTop_nhds_zero_nat (τ ^ 2)).congr'
