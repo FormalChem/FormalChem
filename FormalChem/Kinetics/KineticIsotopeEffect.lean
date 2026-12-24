@@ -37,6 +37,7 @@ def oscillator (u : ℝ) : ℝ := u / (2 * Real.sinh (u / 2))
 private theorem excDen_pos {u : ℝ} (hu : 0 < u) : 0 < 1 - Real.exp (-u) :=
   sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hu))
 
+/-- Hyperbolic sine form of the vibrational partition function. -/
 theorem qVib_eq_inv_sinh {u : ℝ} (hu : 0 < u) :
     qVib u = 1 / (2 * Real.sinh (u / 2)) := by
   have hs := Real.sinh_pos_iff.mpr (half_pos hu)
@@ -53,22 +54,32 @@ private theorem oscillator_eq (u : ℝ) (hu : 0 < u) : oscillator u = u * qVib u
 /-- The real modes and translational/rotational partition weight at one geometry.
 Common temperature-dependent powers in external isotope ratios can be suppressed. -/
 structure State (n : ℕ) where
+  /-- Real vibrational frequencies. -/
   freq : Fin n → ℝ
   freq_pos : ∀ i, 0 < freq i
+  /-- External partition factor. -/
   external : ℝ
   external_pos : 0 < external
 
+/-- Reactant and transition states with the unstable mode of an isotopologue. -/
 structure Isotopologue (r s : ℕ) where
+  /-- Reactant state. -/
   reactant : State r
+  /-- Transition state on the dividing surface. -/
   surface : State s
+  /-- Magnitude of the imaginary frequency. -/
   imaginary : ℝ
   imaginary_pos : 0 < imaginary
 
 /-- Shared physical constants and electronic barrier per molecule. -/
 structure Conditions where
+  /-- Boltzmann constant. -/
   kB : ℝ
+  /-- Planck constant. -/
   planck : ℝ
+  /-- Molar gas constant. -/
   gasConstant : ℝ
+  /-- Activation barrier. -/
   barrier : ℝ
   kB_pos : 0 < kB
   planck_pos : 0 < planck
@@ -76,12 +87,16 @@ structure Conditions where
 
 variable {n r s : ℕ}
 
+/-- Planck constant divided by thermal energy. -/
 def scale (C : Conditions) (T : ℝ) := C.planck / (C.kB * T)
 
+/-- State partition function including external and vibrational factors. -/
 def partition (S : State n) (b : ℝ) := S.external * ∏ i, qVib (b * S.freq i)
 
+/-- Product of the vibrational frequencies. -/
 def frequencies (S : State n) := ∏ i, S.freq i
 
+/-- Product of reduced oscillator factors. -/
 def reduced (S : State n) (b : ℝ) := ∏ i, oscillator (b * S.freq i)
 
 /-- Zero-point energy in units of Planck's constant. -/
@@ -98,6 +113,7 @@ def population (S : State n) (b : ℝ) :=
 /-- Heavy/light Bigeleisen–Mayer reduced partition-function ratio. -/
 def rpfr (light heavy : State n) (b : ℝ) := reduced heavy b / reduced light b
 
+/-- Transition state rate for an isotopologue. -/
 def rate (C : Conditions) (T : ℝ) (A : Isotopologue r s) :=
   let b := scale C T
   let surface := Real.exp (-C.barrier / (C.kB * T)) * partition A.surface b
@@ -213,10 +229,12 @@ private theorem rate_pos (C : Conditions) {T : ℝ} (hT : 0 < T) (A : Isotopolog
   exact mul_pos (mul_pos (mul_pos (div_pos C.kB_pos C.planck_pos) hT) (Real.exp_pos _))
     (div_pos (partition_pos _ (scale_pos C hT)) (partition_pos _ (scale_pos C hT)))
 
+/-- Exchanging the isotopologues gives the reciprocal rate ratio. -/
 theorem rateRatio_swap (C : Conditions) {T : ℝ} (hT : 0 < T) (A B : Isotopologue r s) :
     (rate C T A / rate C T B) * (rate C T B / rate C T A) = 1 := by
   field_simp [(rate_pos C hT A).ne', (rate_pos C hT B).ne']
 
+/-- The isotope rate ratio of a species with itself is one. -/
 theorem rateRatio_self (C : Conditions) {T : ℝ} (hT : 0 < T) (A : Isotopologue r s) :
     rate C T A / rate C T A = 1 := div_self (rate_pos C hT A).ne'
 
@@ -228,6 +246,7 @@ def massInertia (A B : Isotopologue r s) :=
 def gap (A B : Isotopologue r s) :=
   (zeroPoint A.reactant - zeroPoint B.reactant) - (zeroPoint A.surface - zeroPoint B.surface)
 
+/-- Ratio of thermal population corrections between isotopologues. -/
 def thermalRatio (A B : Isotopologue r s) (b : ℝ) :=
   (population A.surface b / population B.surface b) /
     (population A.reactant b / population B.reactant b)
@@ -291,8 +310,10 @@ theorem oscillator_tendsto_one : Tendsto oscillator (𝓝[>] 0) (𝓝 1) := by
 private theorem reduced_limit (S : State n) : Tendsto (reduced S) (𝓝[>] 0) (𝓝 1) := by
   change Tendsto (fun b => reduced S b) _ _
   simpa [reduced, Function.comp_def] using
-    tendsto_finsetProd Finset.univ (fun i _ => oscillator_tendsto_one.comp (mul_right_zero (S.freq_pos i)))
+    tendsto_finsetProd Finset.univ (fun i _ => oscillator_tendsto_one.comp
+        (mul_right_zero (S.freq_pos i)))
 
+/-- The zero-point factor tends to one at high temperature. -/
 theorem zpe_tendsto_one (A B : Isotopologue r s) :
     Tendsto (fun b => Real.exp (b * gap A B)) (𝓝[>] 0) (𝓝 1) := by
   simpa using ((tendsto_id.mono_left (nhdsWithin_le_nhds (a := (0 : ℝ)) (s := Set.Ioi 0))).mul_const
@@ -301,7 +322,8 @@ theorem zpe_tendsto_one (A B : Isotopologue r s) :
 /-- Each classical-normalized excitation product tends to one. -/
 theorem excitation_tendsto_one (S : State n) : Tendsto (excitation S) (𝓝[>] 0) (𝓝 1) := by
   have hz : Tendsto (fun b : ℝ => Real.exp (-b * zeroPoint S)) (𝓝[>] 0) (𝓝 1) := by
-    simpa using ((tendsto_id.mono_left (nhdsWithin_le_nhds (a := (0 : ℝ)) (s := Set.Ioi 0))).neg.mul_const
+    simpa using ((tendsto_id.mono_left (nhdsWithin_le_nhds (a := (0 : ℝ))
+        (s := Set.Ioi 0))).neg.mul_const
       (zeroPoint S)).rexp
   have h := (reduced_limit S).div hz one_ne_zero
   rw [div_one] at h
@@ -345,7 +367,8 @@ theorem normal_of_gap (C : Conditions) {T : ℝ} (hT : 0 < T) (A B : Isotopologu
 
 private theorem population_limit (S : State n) : Tendsto (population S) atTop (𝓝 1) := by
   have h (i : Fin n) : Tendsto (fun b : ℝ => Real.exp (-(b * S.freq i))) atTop (𝓝 0) :=
-    Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_mul_const (S.freq_pos i)))
+    Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_mul_const
+        (S.freq_pos i)))
   have hh (i : Fin n) := ((h i).const_sub 1).inv₀ (by norm_num)
   change Tendsto (fun b => population S b) _ _
   simpa [population] using tendsto_finsetProd Finset.univ (fun i _ => hh i)
@@ -377,6 +400,7 @@ def reducedExcitationRatio (A B : Isotopologue r s) (b : ℝ) :=
   (excitation A.surface b / excitation B.surface b) /
     (excitation A.reactant b / excitation B.reactant b)
 
+/-- The reduced excitation ratio tends to one at high temperature. -/
 theorem reducedExcitationRatio_tendsto_one (A B : Isotopologue r s) :
     Tendsto (reducedExcitationRatio A B) (𝓝[>] 0) (𝓝 1) := by
   change Tendsto ((excitation A.surface / excitation B.surface) /

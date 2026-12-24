@@ -65,8 +65,10 @@ def parameterQuadratic (α w : ℝ) (q : QuadPair) : QuadPair :=
   (⟨coeff (·.1.xx),coeff (·.1.xy),coeff (·.1.yy)⟩,
    ⟨coeff (·.2.xx),coeff (·.2.xy),coeff (·.2.yy)⟩)
 
+/-- Linear field combining radial growth and rotation. -/
 def linearPart (α w : ℝ) (z : Plane) := α • z + rotation w z
 
+/-- The parameter-dependent quadratic change solves the homological equation. -/
 theorem parameter_quadratic_homological (α w : ℝ) (hw : w ≠ 0) (q : QuadPair) (z : Plane) :
     let h := parameterQuadratic α w q
     let H := quadraticField h.1 h.2
@@ -74,10 +76,12 @@ theorem parameter_quadratic_homological (α w : ℝ) (hw : w ≠ 0) (q : QuadPai
   have d₁ : 0 < α^2+w^2 := by positivity
   have d₃ : 0 < α^2+9*w^2 := by positivity
   dsimp only
-  rw [HopfBifurcation.quadraticField_deriv,HopfBifurcation.quadratic_deriv,HopfBifurcation.quadratic_deriv]
+  rw [HopfBifurcation.quadraticField_deriv, HopfBifurcation.quadratic_deriv,
+      HopfBifurcation.quadratic_deriv]
   apply Prod.ext <;>
     simp only [parameterQuadratic,quadRotation,quadraticField,Quadratic.eval,rotation,linearPart,
-      Prod.smul_fst,Prod.smul_snd,Prod.fst_add,Prod.snd_add,Prod.fst_sub,Prod.snd_sub,smul_eq_mul] <;>
+      Prod.smul_fst, Prod.smul_snd, Prod.fst_add, Prod.snd_add, Prod.fst_sub,
+          Prod.snd_sub, smul_eq_mul] <;>
     field_simp [d₁.ne',d₃.ne'] <;> ring
 
 private def nonresonant (p : CubicPair) : CubicPair :=
@@ -104,7 +108,8 @@ private theorem cube_characteristic (p : CubicPair) :
     ∀ z, cubicField (l (l (l (l q)))).1 (l (l (l (l q)))).2 z +
       (20:ℝ) • cubicField (l (l q)).1 (l (l q)).2 z + (64:ℝ) • cubicField q.1 q.2 z = 0 := by
   intro q l z
-  ext <;> dsimp [l,q,cubeRotation,nonresonant,cubicField,Cubic.eval,radialCoefficient,angularCoefficient] <;> ring
+  ext <;> dsimp [l, q, cubeRotation, nonresonant, cubicField, Cubic.eval,
+      radialCoefficient, angularCoefficient] <;> ring
 
 private theorem cubic_action (q : CubicPair) (α w : ℝ) (z : Plane) :
     fderiv ℝ (cubicField q.1 q.2) z (linearPart α w z) - linearPart α w (cubicField q.1 q.2 z) =
@@ -112,10 +117,12 @@ private theorem cubic_action (q : CubicPair) (α w : ℝ) (z : Plane) :
   rw [HopfBifurcation.cubicField_deriv,HopfBifurcation.cubic_deriv,HopfBifurcation.cubic_deriv]
   ext <;> dsimp [linearPart,rotation,cubicField,Cubic.eval,cubeRotation] <;> ring
 
+/-- The cubic change leaves the parameter-dependent resonant term. -/
 theorem parameter_cubic_homological (α w : ℝ) (hw : w ≠ 0) (p : CubicPair) (z : Plane) :
     let h := parameterCubic α w p
     fderiv ℝ (cubicField h.1 h.2) z (linearPart α w z) - linearPart α w (cubicField h.1 h.2 z) +
-      resonant (radialCoefficient p.1 p.2) (angularCoefficient p.1 p.2) z = cubicField p.1 p.2 z := by
+      resonant (radialCoefficient p.1 p.2) (angularCoefficient p.1 p.2) z =
+          cubicField p.1 p.2 z := by
   let q := nonresonant p
   let L := cubeRotation
   let β := 2*α
@@ -129,7 +136,8 @@ theorem parameter_cubic_homological (α w : ℝ) (hw : w ≠ 0) (p : CubicPair) 
     ext <;> dsimp only [h,V,parameterCubic,cubicField,Cubic.eval,coeff,D,β,L,q,Prod.smul_fst,
       Prod.smul_snd,Prod.fst_sub,Prod.snd_sub,Prod.fst_add,Prod.snd_add,smul_eq_mul] <;> ring
   have lval : V (L h) = coeff (V (L q)) (V (L (L q))) (V (L (L (L q)))) (V (L (L (L (L q))))) := by
-    ext <;> dsimp only [h,V,parameterCubic,cubicField,Cubic.eval,coeff,D,β,L,q,cubeRotation,Prod.smul_fst,
+    ext <;> dsimp only [h, V, parameterCubic, cubicField, Cubic.eval, coeff, D, β,
+        L, q, cubeRotation, Prod.smul_fst,
       Prod.smul_snd,Prod.fst_sub,Prod.snd_sub,Prod.fst_add,Prod.snd_add,smul_eq_mul] <;> ring
   have annih := cube_characteristic p z
   change V (L (L (L (L q)))) + (20:ℝ) • V (L (L q)) + (64:ℝ) • V q = 0 at annih
@@ -179,7 +187,8 @@ theorem weighted_normal_form :
   have e := V ν z r
   change B - _ - _ = _ at e
   rw [e]
-  change r • (HopfBifurcation.rotationMap M.w (z-r • (J M).H₂ z-r^2 • (J M).H₃ z)+_) = HopfBifurcation.rotationMap M.w
+  change r • (HopfBifurcation.rotationMap M.w (z-r • (J M).H₂ z-r^2 • (J M).H₃ z)+_) =
+      HopfBifurcation.rotationMap M.w
     (r • z-(J M).H₂ (r • z)-(J M).H₃ (r • z)) + _
   rw [h₂,h₃]
   simp only [map_smul,map_sub]
@@ -233,7 +242,8 @@ theorem periodic_reduction [CompleteSpace X] [CompleteSpace Y] (rates : RateAssu
         z.2 = h z.1 ∧ reducedFlow M g T z.1 = z.1 := by
   obtain ⟨h,hl,g⟩ := exists_centerGraph M
   refine ⟨h,g,hl,fun {T} hT z => ⟨fun ret => ?_,fun ⟨eqn,ret⟩ => ?_⟩⟩
-  · have gap : 0 < rates.α-2*(rates.L : ℝ) := by linarith only [rates.small,show 0 ≤ (rates.L : ℝ) from rates.L.2]
+  · have gap : 0 < rates.α-2*(rates.L : ℝ) := by
+      linarith only [rates.small, show 0 ≤ (rates.L : ℝ) from rates.L.2]
     have H := exponential_attraction rates g hl z T hT.le
     rw [ret] at H
     have decay : Real.exp (-(rates.α-2*(rates.L : ℝ))*T) < 1 :=
@@ -275,13 +285,14 @@ private theorem orbit_tracking [FiniteDimensional ℝ X] (rates : RateAssumption
         (mul_le_mul_of_nonneg_left init (Real.exp_pos _).le)
     have Hx : dist v.1 x ≤ dist v.2 (h v.1) := H t ht
     change max (dist v.1 x) (dist v.2 (h x)) ≤ A*(4*D)
-    apply max_le <;> linarith [show 0 ≤ dist v.1 x from dist_nonneg,dist_triangle v.2 (h v.1) (h x),lip v.1 x]
+    apply max_le <;> linarith [show 0 ≤ dist v.1 x from dist_nonneg,
+        dist_triangle v.2 (h v.1) (h x), lip v.1 x]
 
 private theorem tracking_reduction {A B : Type*} [PseudoMetricSpace A] [PseudoMetricSpace B]
     (R : Flow ℝ A) (Φ : Flow ℝ B) (j : A → B) (iso : Isometry j)
     (law : ∀ t x, Φ t (j x) = j (R t x)) {β : ℝ} (gap : 0 < β)
-    (tracking : ∀ z k, ∃ b, dist b k ≤ 3*dist z (j k) ∧ ∀ t ≥ (0:ℝ),
-      dist (Φ t z) (j (R t b)) ≤ Real.exp (-β*t)*(4*dist z (j k))) (K : Set A) :
+    (tracking : ∀ z k, ∃ b, dist b k ≤ 3 * dist z (j k) ∧ ∀ t ≥ (0 : ℝ),
+      dist (Φ t z) (j (R t b)) ≤ Real.exp (-β * t) * (4 * dist z (j k))) (K : Set A) :
     (OrbitallyStable Φ (j '' K) ↔ OrbitallyStable R K) ∧
     (OrbitallyAttracting Φ (j '' K) ↔ OrbitallyAttracting R K) := by
   have near (t : ℝ) (z : A) (ε : ℝ) :
@@ -333,7 +344,8 @@ set are separately equivalent to the corresponding reduced properties. -/
 theorem orbital_stability_reduction [FiniteDimensional ℝ X] (rates : RateAssumptions M)
     {h : X → Y} (g : CenterGraph M h) (hl : LipschitzWith 1 h) (K : Set X) :
     (OrbitallyStable M.flow ((fun x => (x,h x)) '' K) ↔ OrbitallyStable (reducedFlow M g) K) ∧
-    (OrbitallyAttracting M.flow ((fun x => (x,h x)) '' K) ↔ OrbitallyAttracting (reducedFlow M g) K) := by
+    (OrbitallyAttracting M.flow ((fun x => (x, h x)) '' K) ↔
+        OrbitallyAttracting (reducedFlow M g) K) := by
   exact tracking_reduction _ _ (liftGraph h) (Isometry.of_dist_eq (graph_dist hl))
     (flow_lift g) (by linarith only [rates.small,show 0 ≤ (rates.L : ℝ) from rates.L.2])
     (orbit_tracking rates g hl) K
@@ -342,7 +354,8 @@ theorem orbital_stability_reduction [FiniteDimensional ℝ X] (rates : RateAssum
 def levelFlow {V : Type*} [TopologicalSpace V] (Φ : Flow ℝ V) (π : V → ℝ) (μ : ℝ)
     (frozen : ∀ t z, π (Φ t z) = π z) : Flow ℝ {z : V // π z = μ} where
   toFun t z := ⟨Φ t z.val,(frozen t z.val).trans z.property⟩
-  cont' := (Φ.cont'.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))).subtype_mk _
+  cont' := (Φ.cont'.comp (continuous_fst.prodMk (continuous_subtype_val.comp
+      continuous_snd))).subtype_mk _
   map_zero' _ := Subtype.ext (Φ.map_zero_apply _)
   map_add' _ _ _ := Subtype.ext (Φ.map_add ..)
 
@@ -361,7 +374,8 @@ theorem fiber_stability_reduction [FiniteDimensional ℝ X] (rates : RateAssumpt
     (OrbitallyStable Φ (j '' K) ↔ OrbitallyStable R K) ∧
     (OrbitallyAttracting Φ (j '' K) ↔ OrbitallyAttracting R K) := by
   intro R Φ j
-  have gap : 0 < rates.α-2*(rates.L : ℝ) := by linarith only [rates.small,show 0 ≤ (rates.L : ℝ) from rates.L.2]
+  have gap : 0 < rates.α-2*(rates.L : ℝ) := by
+      linarith only [rates.small, show 0 ≤ (rates.L : ℝ) from rates.L.2]
   apply tracking_reduction R Φ j (Isometry.of_dist_eq fun x y => graph_dist hl x.val y.val)
     (fun t x => Subtype.ext (flow_lift g t x.val)) gap _ K
   intro z k
@@ -369,12 +383,14 @@ theorem fiber_stability_reduction [FiniteDimensional ℝ X] (rates : RateAssumpt
   have blevel : π b = μ := by
     let C := ‖π‖*(4*dist z.val (liftGraph h k.val))
     have lim : Tendsto (fun t : ℝ => Real.exp (-(rates.α-2*rates.L)*t)*C) atTop (𝓝 0) := by
-      simpa using (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr gap))).mul_const C
+      simpa using (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg
+          (neg_lt_zero.mpr gap))).mul_const C
     have bd : dist μ (π b) ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds lim (by
       filter_upwards [eventually_ge_atTop (0:ℝ)] with t ht
       have hs : dist (M.flow t z.val).1 (reducedFlow M g t b) ≤
           dist (M.flow t z.val) (liftGraph h (reducedFlow M g t b)) := le_max_left ..
-      have H := (π.dist_le_opNorm _ _).trans (mul_le_mul_of_nonneg_left (hs.trans (tr t ht)) (norm_nonneg π))
+      have H := (π.dist_le_opNorm _ _).trans (mul_le_mul_of_nonneg_left (hs.trans
+          (tr t ht)) (norm_nonneg π))
       rw [frozen,reduced_frozen g π frozen,z.property] at H
       exact H.trans_eq (by dsimp [C]; ring))
     exact (dist_le_zero.mp bd).symm
@@ -398,7 +414,7 @@ theorem center_manifold_hopf (M : CenterManifold.ModelAssumptions X Y) (rates : 
     (C : X ≃L[ℝ] (ℝ × Plane))
     (reduced : ∀ (h : X →ᵇ Y), CenterGraph M h → LipschitzWith 1 h →
       ∃ F : ℝ → Plane → Plane, Nonempty (HopfBifurcation.ModelAssumptions F) ∧
-        ∀ x, C (velocity M (x,h x)).1 = (0,F (C x).1 (C x).2)) :
+        ∀ x, C (velocity M (x, h x)).1 = (0, F (C x).1 (C x).2)) :
     ∃ (h : X →ᵇ Y) (g : CenterGraph M h) (F : ℝ → Plane → Plane)
       (N : HopfBifurcation.ModelAssumptions F) (B : HopfBranch F N.toPlanarJet),
       LipschitzWith 1 h ∧
@@ -421,7 +437,8 @@ theorem center_manifold_hopf (M : CenterManifold.ModelAssumptions X Y) (rates : 
     have hd := C.symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t
       ((hasDerivAt_const t μ).prodMk (hr.2.trajectory t))
     have eqv := congrArg C.symm (eqn (p t))
-    simp only [ContinuousLinearEquiv.symm_apply_apply,p,ContinuousLinearEquiv.apply_symm_apply] at eqv
+    simp only [ContinuousLinearEquiv.symm_apply_apply, p,
+        ContinuousLinearEquiv.apply_symm_apply] at eqv
     exact eqv.symm ▸ hd
   have dl (t : ℝ) : HasDerivAt lift (velocity M (lift t)) t := by
     have dh := ((g.regular.differentiable one_ne_zero _).hasFDerivAt).comp_hasDerivAt t (dp t)
@@ -483,7 +500,8 @@ private def sliceEquiv (C : X ≃L[ℝ] (ℝ × Plane)) (μ : ℝ) :
     exact Prod.ext x.property.symm rfl
   uniformContinuous_toFun := (C.symm.toContinuousLinearMap.lipschitzWith.uniformContinuous.comp
     (uniformContinuous_const.prodMk uniformContinuous_id)).subtype_mk (fun z => by simp)
-  uniformContinuous_invFun := uniformContinuous_snd.comp (C.toContinuousLinearMap.lipschitzWith.uniformContinuous.comp uniformContinuous_subtype_val)
+  uniformContinuous_invFun := uniformContinuous_snd.comp
+      (C.toContinuousLinearMap.lipschitzWith.uniformContinuous.comp uniformContinuous_subtype_val)
 
 /-- The phase point in the full parameter fiber above a planar point. -/
 def fiberGraphPoint (C : X ≃L[ℝ] (ℝ × Plane)) (h : X → Y) (μ : ℝ) (z : Plane) :
@@ -496,7 +514,7 @@ private theorem graph_branch_stability [FiniteDimensional ℝ X]
     (frozen : ∀ t z, (C (M.flow t z).1).1 = (C z.1).1)
     {F : ℝ → Plane → Plane} (N : HopfBifurcation.ModelAssumptions F)
     (h : X →ᵇ Y) (g : CenterGraph M h) (hl : LipschitzWith 1 h)
-    (reduced : ∀ x, C (velocity M (x,h x)).1 = (0,F (C x).1 (C x).2)) :
+    (reduced : ∀ x, C (velocity M (x, h x)).1 = (0, F (C x).1 (C x).2)) :
     ∃ B : HopfBranch F N.toPlanarJet,
       ∀ᶠ r in 𝓝[>] (0:ℝ), let μ := r^2*B.q r
         let Φ := levelFlow M.flow (fun p => (C p.1).1) μ frozen
@@ -515,14 +533,16 @@ private theorem graph_branch_stability [FiniteDimensional ℝ X]
   let e := sliceEquiv C μ
   let Ψ : Flow ℝ Plane := {
     toFun t x := e.symm (R t (e x))
-    cont' := e.symm.continuous.comp (R.cont'.comp (continuous_fst.prodMk (e.continuous.comp continuous_snd)))
+    cont' := e.symm.continuous.comp (R.cont'.comp (continuous_fst.prodMk
+        (e.continuous.comp continuous_snd)))
     map_zero' x := by rw [R.map_zero_apply,e.symm_apply_apply]
     map_add' a b x := by rw [R.map_add,e.apply_symm_apply] }
   have law (t : ℝ) (x : Plane) : R t (e x) = e (Ψ t x) := (e.apply_symm_apply _).symm
   have ode (z : Plane) (t : ℝ) : HasDerivAt (Ψ · z) (F μ (Ψ t z)) t := by
     let x := (e z).val
     let y := reducedFlow M g t x
-    have d := (ContinuousLinearMap.snd ℝ ℝ Plane ∘L C.toContinuousLinearMap).hasFDerivAt.comp_hasDerivAt t
+    have d := (ContinuousLinearMap.snd ℝ ℝ Plane ∘L
+        C.toContinuousLinearMap).hasFDerivAt.comp_hasDerivAt t
       (reducedFlow_solves M g x t)
     change HasDerivAt (Ψ · z) (C (velocity M (y,h y)).1).2 t at d
     rw [reduced] at d
@@ -554,7 +574,8 @@ private theorem graph_branch_stability [FiniteDimensional ℝ X]
       have d := C.symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt s
         ((hasDerivAt_const s μ).prodMk (cyc.2.trajectory s))
       have v := congrArg C.symm (reduced (p s))
-      simp only [p,ContinuousLinearEquiv.symm_apply_apply,ContinuousLinearEquiv.apply_symm_apply] at v
+      simp only [p, ContinuousLinearEquiv.symm_apply_apply,
+          ContinuousLinearEquiv.apply_symm_apply] at v
       exact v.symm ▸ d
     have dl (s : ℝ) : HasDerivAt lift (velocity M (lift s)) s := by
       have dh := (g.regular.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt s (dp s)
@@ -562,12 +583,15 @@ private theorem graph_branch_stability [FiniteDimensional ℝ X]
       rw [g.equation] at dh
       exact (dp s).prodMk dh
     have lip := (M.center.prodMap M.stable).lipschitzWith.add rates.lip
-    exact Subtype.ext (congrFun (ODE_solution_unique_univ (s := fun _ => univ) (v := fun _ => velocity M)
+    exact Subtype.ext (congrFun (ODE_solution_unique_univ (s := fun _ =>
+        univ) (v := fun _ => velocity M)
       (t₀ := 0) (f := (M.flow · (lift 0))) (g := lift) (fun _ => lip.lipschitzOnWith)
       (fun s => ⟨M.ode _ s,trivial⟩) (fun s => ⟨dl s,trivial⟩) (M.flow.map_zero_apply _)) t)
   · obtain ⟨s,t,ne⟩ := cyc.2.nonconstant
     refine ⟨s,t,fun eqn => ne ?_⟩
-    exact (by simpa [γ,curve,fiberGraphPoint] using congrArg (fun p : {z : X × Y // (C z.1).1 = μ} => (C p.val.1).2) eqn)
+    exact (by
+        simpa [γ, curve, fiberGraphPoint] using congrArg (fun p : {z : X × Y //
+          (C z.1).1 = μ} => (C p.val.1).2) eqn)
   · intro ha
     exact ⟨transfer.1.mpr (positive.1 (stable.1 ha).1),transfer.2.mpr (positive.2 (stable.1 ha).2)⟩
   · intro ha S
@@ -580,7 +604,7 @@ theorem center_manifold_hopf_stability [FiniteDimensional ℝ X]
     (frozen : ∀ t z, (C (M.flow t z).1).1 = (C z.1).1)
     (reduced : ∀ (h : X →ᵇ Y), CenterGraph M h → LipschitzWith 1 h →
       ∃ F : ℝ → Plane → Plane, Nonempty (HopfBifurcation.ModelAssumptions F) ∧
-        ∀ x, C (velocity M (x,h x)).1 = (0,F (C x).1 (C x).2)) :
+        ∀ x, C (velocity M (x, h x)).1 = (0, F (C x).1 (C x).2)) :
     ∃ (h : X →ᵇ Y) (_ : CenterGraph M h) (F : ℝ → Plane → Plane)
       (N : HopfBifurcation.ModelAssumptions F) (B : HopfBranch F N.toPlanarJet),
       LipschitzWith 1 h ∧ (∀ x, C (velocity M (x,h x)).1 = (0,F (C x).1 (C x).2)) ∧

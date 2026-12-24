@@ -67,7 +67,8 @@ private theorem integral_gronwall {g : ℝ → ℝ} {a L T : ℝ} (ha : 0 ≤ a)
     exact continuousOn_const.add (continuousOn_const.mul this)
   have d (t : ℝ) (ht : t ∈ Ico 0 T) : HasDerivWithinAt u (L*g t) (Ici t) t := by
     have hd := intervalIntegral.integral_hasDerivWithinAt_right
-      (s := Ici t) (hi t ⟨ht.1, ht.2.le⟩) hm.stronglyMeasurableAtFilter ((hc t ht).mono Ioi_subset_Ici_self)
+      (s := Ici t) (hi t ⟨ht.1, ht.2.le⟩) hm.stronglyMeasurableAtFilter
+          ((hc t ht).mono Ioi_subset_Ici_self)
     exact (hd.const_mul L).const_add a
   have b (t : ℝ) (ht : t ∈ Ico 0 T) : ‖L*g t‖ ≤ L * ‖u t‖ + 0 := by
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hL (hg _)), Real.norm_eq_abs,
@@ -86,14 +87,14 @@ private theorem integral_gronwall {g : ℝ → ℝ} {a L T : ℝ} (ha : 0 ≤ a)
 /-- Stability for two integral equations driven by the same drift, where the
 first equation also contains the compensated reaction noise. -/
 theorem jump_path_bound {X c M : ℝ → E} {F : E → E} {L T : ℝ}
-    (hL : 0 ≤ L) (hT : 0 ≤ T) (lip : ∀ x y, ‖F x - F y‖ ≤ L * ‖x-y‖)
+    (hL : 0 ≤ L) (hT : 0 ≤ T) (lip : ∀ x y, ‖F x - F y‖ ≤ L * ‖x - y‖)
     (hX : ∀ t ∈ Icc 0 T, X t = X 0 + (∫ s in 0..t, F (X s)) + M t)
     (hc : ∀ t ∈ Icc 0 T, c t = c 0 + ∫ s in 0..t, F (c s))
     (hI : ∀ t ∈ Icc 0 T, IntervalIntegrable (fun s => F (X s)) volume 0 t ∧
       IntervalIntegrable (fun s => F (c s)) volume 0 t ∧
-      IntervalIntegrable (fun s => ‖X s-c s‖) volume 0 t)
-    (hm : AEStronglyMeasurable (fun s => ‖X s-c s‖) volume)
-    (hr : ∀ s ∈ Ico 0 T, ContinuousWithinAt (fun t => ‖X t-c t‖) (Ici s) s)
+      IntervalIntegrable (fun s => ‖X s - c s‖) volume 0 t)
+    (hm : AEStronglyMeasurable (fun s => ‖X s - c s‖) volume)
+    (hr : ∀ s ∈ Ico 0 T, ContinuousWithinAt (fun t => ‖X t - c t‖) (Ici s) s)
     (hb : BddAbove ((fun s => ‖M s‖) '' Icc 0 T)) :
     pathSup T (fun s => X s-c s) ≤ Real.exp (L*T) * (‖X 0-c 0‖ + pathSup T M) := by
   apply csSup_le ((nonempty_Icc.mpr hT).image _)
@@ -118,12 +119,12 @@ omit [IsProbabilityMeasure μ] [NormedSpace ℝ E] in
 of the pathwise Grönwall estimate. -/
 theorem uniform_mean_square {X : Ω → ℝ → E} {c : ℝ → E} {M : Ω → ℝ → E}
     {L T C V : ℝ} (hT : 0 ≤ T)
-    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s-c s‖) '' Icc 0 T))
+    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s - c s‖) '' Icc 0 T))
     (_hM : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖M ω s‖) '' Icc 0 T))
-    (herror : Integrable (fun ω => pathSup T (fun s => X ω s-c s)^2) μ)
-    (hpath : ∀ᵐ ω ∂μ, pathSup T (fun s => X ω s-c s) ≤ Real.exp (L*T) * pathSup T (M ω))
+    (herror : Integrable (fun ω => pathSup T (fun s => X ω s - c s) ^ 2) μ)
+    (hpath : ∀ᵐ ω ∂μ, pathSup T (fun s => X ω s - c s) ≤ Real.exp (L * T) * pathSup T (M ω))
     (hi : Integrable (fun ω => pathSup T (M ω) ^ 2) μ)
-    (hC : (∫ ω, pathSup T (M ω)^2 ∂μ) ≤ C / V) :
+    (hC : (∫ ω, pathSup T (M ω) ^ 2 ∂μ) ≤ C / V) :
     (∫ ω, pathSup T (fun s => X ω s-c s)^2 ∂μ) ≤ Real.exp (2*L*T)*C/V := by
   have he : Real.exp (2*L*T) = Real.exp (L*T)^2 := by
     rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
@@ -136,14 +137,15 @@ theorem uniform_mean_square {X : Ω → ℝ → E} {c : ℝ → E} {M : Ω → �
   exact pow_le_pow_left₀ (sup_nonneg hT hbounded) hω 2
 
 omit [NormedSpace ℝ E] in
+/-- Uniform mean square bound including the initial error. -/
 theorem uniform_mean_square_initial {X : Ω → ℝ → E} {c : ℝ → E} {M : Ω → ℝ → E}
     {a L T C V : ℝ} (hT : 0 ≤ T)
-    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s-c s‖) '' Icc 0 T))
+    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s - c s‖) '' Icc 0 T))
     (_hM : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖M ω s‖) '' Icc 0 T))
-    (herror : Integrable (fun ω => pathSup T (fun s => X ω s-c s)^2) μ)
-    (hpath : ∀ᵐ ω ∂μ, pathSup T (fun s => X ω s-c s) ≤ Real.exp (L*T) * (a + pathSup T (M ω)))
+    (herror : Integrable (fun ω => pathSup T (fun s => X ω s - c s) ^ 2) μ)
+    (hpath : ∀ᵐ ω ∂μ, pathSup T (fun s => X ω s - c s) ≤ Real.exp (L * T) * (a + pathSup T (M ω)))
     (hi : Integrable (fun ω => pathSup T (M ω) ^ 2) μ)
-    (hC : (∫ ω, pathSup T (M ω)^2 ∂μ) ≤ C / V) :
+    (hC : (∫ ω, pathSup T (M ω) ^ 2 ∂μ) ≤ C / V) :
     (∫ ω, pathSup T (fun s => X ω s-c s)^2 ∂μ) ≤ 2*Real.exp (2*L*T)*(a^2+C/V) := by
   have he : Real.exp (2*L*T) = Real.exp (L*T)^2 := by
     rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
@@ -162,21 +164,23 @@ theorem uniform_mean_square_initial {X : Ω → ℝ → E} {c : ℝ → E} {M : 
   nlinarith [mul_nonneg (sq_nonneg (Real.exp (L*T))) (sq_nonneg (a-pathSup T (M ω)))]
 
 omit [NormedSpace ℝ E] [IsProbabilityMeasure μ] in
+/-- Probability bound for the maximal trajectory deviation. -/
 theorem kurtz_probability_bound {X : Ω → ℝ → E} {c : ℝ → E} {T C V ε : ℝ}
     (hT : 0 ≤ T) (hε : 0 < ε)
-    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s-c s‖) '' Icc 0 T))
-    (hi : Integrable (fun ω => pathSup T (fun s => X ω s-c s)^2) μ)
-    (h : (∫ ω, pathSup T (fun s => X ω s-c s)^2 ∂μ) ≤ C / V) :
+    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s - c s‖) '' Icc 0 T))
+    (hi : Integrable (fun ω => pathSup T (fun s => X ω s - c s) ^ 2) μ)
+    (h : (∫ ω, pathSup T (fun s => X ω s - c s) ^ 2 ∂μ) ≤ C / V) :
     μ.real {ω | ε ≤ pathSup T (fun s => X ω s-c s)} ≤ C / (ε^2 * V) := by
   apply (square_tail_ae (hb.mono fun _ hω => sup_nonneg hT hω) hi hε).trans
   exact (div_le_div_of_nonneg_right h (sq_nonneg _)).trans_eq (by ring)
 
 omit [NormedSpace ℝ E] [IsProbabilityMeasure μ] in
+/-- The uniform root mean square error is of inverse square root order in volume. -/
 theorem uniform_rms_rate {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C : ℝ}
     (_hT : 0 ≤ T) (hC : 0 ≤ C)
-    (_hb : ∀ V : ℕ, 0 < V → ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X V ω s-c s‖) '' Icc 0 T))
-    (_hi : ∀ V : ℕ, 0 < V → Integrable (fun ω => pathSup T (fun s => X V ω s-c s)^2) μ)
-    (h : ∀ V : ℕ, 0 < V → (∫ ω, pathSup T (fun t => X V ω t-c t)^2 ∂μ) ≤ C / V) :
+    (_hb : ∀ V : ℕ, 0 < V → ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X V ω s - c s‖) '' Icc 0 T))
+    (_hi : ∀ V : ℕ, 0 < V → Integrable (fun ω => pathSup T (fun s => X V ω s - c s) ^ 2) μ)
+    (h : ∀ V : ℕ, 0 < V → (∫ ω, pathSup T (fun t => X V ω t - c t) ^ 2 ∂μ) ≤ C / V) :
     (fun V : ℕ => Real.sqrt (∫ ω, pathSup T (fun t => X V ω t-c t)^2 ∂μ)) =O[atTop]
       (fun V : ℕ => (Real.sqrt V)⁻¹) := by
   apply Asymptotics.isBigO_iff.mpr
@@ -187,11 +191,12 @@ theorem uniform_rms_rate {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C : �
   simpa [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), div_eq_mul_inv] using bound
 
 omit [NormedSpace ℝ E] [IsProbabilityMeasure μ] in
+/-- The density process converges uniformly in probability. -/
 theorem kurtz_uniform_lln {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C ε : ℝ}
     (hT : 0 ≤ T) (hε : 0 < ε)
-    (hb : ∀ V : ℕ, 0 < V → ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X V ω s-c s‖) '' Icc 0 T))
-    (hi : ∀ V, Integrable (fun ω => pathSup T (fun s => X V ω s-c s)^2) μ)
-    (h : ∀ V : ℕ, 0 < V → (∫ ω, pathSup T (fun s => X V ω s-c s)^2 ∂μ) ≤ C / V) :
+    (hb : ∀ V : ℕ, 0 < V → ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X V ω s - c s‖) '' Icc 0 T))
+    (hi : ∀ V, Integrable (fun ω => pathSup T (fun s => X V ω s - c s) ^ 2) μ)
+    (h : ∀ V : ℕ, 0 < V → (∫ ω, pathSup T (fun s => X V ω s - c s) ^ 2 ∂μ) ≤ C / V) :
     Tendsto (fun V : ℕ => μ.real {ω | ε ≤ pathSup T (fun s => X V ω s-c s)})
       atTop (𝓝 0) := by
   have hh := (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop :
@@ -245,7 +250,7 @@ private theorem finite_doob (hM : Martingale M ℱ μ) (h₂ : ∀ t, MemLp (M t
       let K := Y a ⊔ H
       have ha : a ≤ T := hu a (Finset.mem_insert_self ..)
       have hprev := ih (fun b hb => hu b (Finset.mem_insert_of_mem hb))
-      obtain ⟨hH,mH,nH⟩ := gridMax_data hM h₂ u a (fun b hb => (hlt b hb).le)
+      obtain ⟨hH,mH,_nH⟩ := gridMax_data hM h₂ u a (fun b hb => (hlt b hb).le)
       have hK : MemLp K 2 μ := (h₂ a).norm.sup hH
       let d := K - H
       have hd : MemLp d 2 μ := hK.sub hH
@@ -386,14 +391,17 @@ theorem doob_path_square (hM : Martingale M ℱ μ) (h₂ : ∀ t, MemLp (M t) 2
   have hC : 0 ≤ C := mul_nonneg (by norm_num) (integral_nonneg (fun _ => sq_nonneg _))
   have bound : (∫⁻ ω, ENNReal.ofReal (S ω ^ 2) ∂μ) ≤ ENNReal.ofReal C := by
     have hs : ∀ᵐ ω ∂μ, Tendsto (fun n => ENNReal.ofReal (H n ω ^ 2)) atTop
-        (𝓝 (ENNReal.ofReal (S ω ^ 2))) := ls.mono fun _ h => ENNReal.continuous_ofReal.continuousAt.tendsto.comp h
+        (𝓝 (ENNReal.ofReal (S ω ^ 2))) := ls.mono fun _ h =>
+            ENNReal.continuous_ofReal.continuousAt.tendsto.comp h
     calc
       _ = ∫⁻ ω, atTop.liminf (fun n => ENNReal.ofReal (H n ω ^ 2)) ∂μ :=
         lintegral_congr_ae (hs.mono fun _ h => h.liminf_eq.symm)
       _ ≤ _ := lintegral_liminf_le' (fun n => (hi n).aemeasurable.ennreal_ofReal)
       _ ≤ _ := liminf_le_of_frequently_le' (Frequently.of_forall (fun n => by
-        rw [← ofReal_integral_eq_lintegral_ofReal (hi n) (Eventually.of_forall (fun _ => sq_nonneg _))]
-        exact ENNReal.ofReal_le_ofReal (finite_doob hM h₂ _ T (fun i h => (timeGrid_mem hT n i h).2))))
+        rw [← ofReal_integral_eq_lintegral_ofReal (hi n) (Eventually.of_forall (fun _ =>
+            sq_nonneg _))]
+        exact ENNReal.ofReal_le_ofReal (finite_doob hM h₂ _ T (fun i h =>
+            (timeGrid_mem hT n i h).2))))
   have int := integrable_toReal_of_lintegral_ne_top ms.aemeasurable.ennreal_ofReal
     (bound.trans_lt ENNReal.ofReal_lt_top).ne
   refine ⟨by simpa [ENNReal.toReal_ofReal (sq_nonneg _)] using int, ?_⟩
@@ -406,13 +414,14 @@ section JumpVariance
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype R]
 
+/-- Maximal mean square bound for the jump noise. -/
 theorem jump_noise_bound [CompleteSpace E] {V T C : ℝ} (hV : 0 < V) (hT : 0 ≤ T)
     {ν : R → E} {rate : ℝ → Ω → R → ℝ} {M : ℝ → Ω → E} {ℱ : Filtration ℝ ‹MeasurableSpace Ω›}
     (law : CompensatedJumpLaw V ν rate M ℱ μ) (hm : Martingale M ℱ μ)
     (h₀ : ∀ᵐ ω ∂μ, M 0 ω = 0) (h₂ : ∀ t, MemLp (M t) 2 μ)
     (hc : ∀ᵐ ω ∂μ, IsCadlag (fun t => M t ω))
-    (hi : Integrable (fun ω => ∫ s in 0..T, ∑ r, rate s ω r * ‖ν r‖^2) μ)
-    (hb : (∫ ω, (∫ s in 0..T, ∑ r, rate s ω r * ‖ν r‖^2) ∂μ) ≤ C) :
+    (hi : Integrable (fun ω => ∫ s in 0..T, ∑ r, rate s ω r * ‖ν r‖ ^ 2) μ)
+    (hb : (∫ ω, (∫ s in 0..T, ∑ r, rate s ω r * ‖ν r‖ ^ 2) ∂μ) ≤ C) :
     Integrable (fun ω => pathSup T (fun t => M t ω)^2) μ ∧
       (∫ ω, pathSup T (fun t => M t ω)^2 ∂μ) ≤ 4*C/V := by
   obtain ⟨int, h⟩ := doob_path_square hm h₂ hc hT
@@ -429,7 +438,8 @@ private theorem cadlag_integrable {B : Type*} [NormedAddCommGroup B] [SecondCoun
   obtain ⟨b,hb⟩ := (isBounded_image_of_isCadlag_of_isCompact
     (hf.continuous_comp continuous_norm) (s := uIcc 0 t) isCompact_uIcc).bddAbove
   rw [intervalIntegrable_iff']
-  apply IntegrableOn.of_bound (isCompact_uIcc.measure_lt_top) hf.isRightContinuous.measurable.aestronglyMeasurable b
+  apply IntegrableOn.of_bound (isCompact_uIcc.measure_lt_top)
+      hf.isRightContinuous.measurable.aestronglyMeasurable b
   filter_upwards [ae_restrict_mem measurableSet_uIcc] with s hs
   exact hb ⟨s, hs, rfl⟩
 
@@ -448,8 +458,8 @@ theorem kurtz_jump_estimates [CompleteSpace E] [SecondCountableTopology E]
       X t ω = c 0 + (∫ s in 0..t, ∑ r, (rate (X s ω) r : ℝ) • ν r) + M t ω)
     (cc : Continuous c) (ode : ∀ t ∈ Icc 0 T,
       c t = c 0 + ∫ s in 0..t, ∑ r, (rate (c s) r : ℝ) • ν r)
-    (hi : Integrable (fun ω => ∫ s in 0..T, ∑ r, (rate (X s ω) r : ℝ) * ‖ν r‖^2) μ)
-    (hb : (∫ ω, (∫ s in 0..T, ∑ r, (rate (X s ω) r : ℝ) * ‖ν r‖^2) ∂μ) ≤ C) :
+    (hi : Integrable (fun ω => ∫ s in 0..T, ∑ r, (rate (X s ω) r : ℝ) * ‖ν r‖ ^ 2) μ)
+    (hb : (∫ ω, (∫ s in 0..T, ∑ r, (rate (X s ω) r : ℝ) * ‖ν r‖ ^ 2) ∂μ) ≤ C) :
     let U := fun ω => pathSup T (fun t => X t ω - c t)
     (∫ ω, U ω ^ 2 ∂μ) ≤ (Real.exp (2*(L:ℝ)*T)*(4*C))/V ∧
       μ.real {ω | ε ≤ U ω} ≤ (Real.exp (2*(L:ℝ)*T)*(4*C))/(ε^2*V) := by
@@ -477,7 +487,8 @@ theorem kurtz_jump_estimates [CompleteSpace E] [SecondCountableTopology E]
     simpa [ez] using hh
   have errorBound : ∀ᵐ ω ∂μ, BddAbove ((fun t => ‖X t ω - c t‖) '' Icc 0 T) :=
     hX.mono fun _ xw =>
-      (isBounded_image_of_isCadlag_of_isCompact ((xw.sub cc.isCadlag).continuous_comp continuous_norm)
+      (isBounded_image_of_isCadlag_of_isCompact ((xw.sub cc.isCadlag).continuous_comp
+          continuous_norm)
         (s := Icc 0 T) isCompact_Icc).bddAbove
   have ms := pathSup_measurable (fun t ω => X t ω-c t)
     (fun t => (hx t).sub aestronglyMeasurable_const) (hX.mono fun _ h => h.sub cc.isCadlag) hT

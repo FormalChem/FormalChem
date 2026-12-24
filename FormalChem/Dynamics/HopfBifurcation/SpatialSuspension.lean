@@ -30,7 +30,7 @@ def spatialReduced (a μ : ℝ) (z : Plane) : Plane :=
 
 private theorem gain_smooth : ContDiff ℝ ∞ radialGain := by
   unfold radialGain radiusSq
-  have c : ContDiff ℝ ∞ smoothTransition := smoothTransition.contDiff
+  have _c : ContDiff ℝ ∞ smoothTransition := smoothTransition.contDiff
   fun_prop
 
 private theorem forcing_smooth : ContDiff ℝ ∞ radialForcing :=
@@ -137,6 +137,7 @@ private theorem spatial_center_flow (a : ℝ) :
   exact ⟨⟨φ,sm.continuous,law,init⟩,sm,der⟩
 
 
+/-- The reduced spatial family has radial coefficient `-a`. -/
 protected theorem spatial_reduced_model {a : ℝ} (ha : 0 < a) :
     ∃ N : HopfBifurcation.ModelAssumptions (spatialReduced a), N.toPlanarJet.a = -a := by
   let M := radialFamily_model a (-a) 0 frequency 0 ha.ne' (neg_ne_zero.mpr ha.ne')

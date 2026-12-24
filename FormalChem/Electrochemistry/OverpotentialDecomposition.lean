@@ -51,8 +51,11 @@ open Filter Topology Chemlib.Electrochemistry.TafelKinetics
 
 /-- Exchange current, transfer coefficient and inverse thermal voltage. -/
 structure Kinetics where
+  /-- Exchange current density. -/
   i0 : ℝ
+  /-- Charge transfer coefficient. -/
   alpha : ℝ
+  /-- Inverse thermal voltage factor. -/
   f : ℝ
   i0_pos : 0 < i0
   alpha_pos : 0 < alpha
@@ -80,18 +83,23 @@ private def currentIso (K : Kinetics) : ℝ ≃o ℝ := by
       unfold current bvCurrent Chemlib.Electrochemistry.bvForward Chemlib.Electrochemistry.bvReverse
       fun_prop
     apply hc.surjective
-    · have hf := (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hp)).const_mul_atTop K.i0_pos
+    · have hf := (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hp)).const_mul_atTop
+        K.i0_pos
       have hr := (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hq)).const_mul K.i0
       exact (show Tendsto (fun x : ℝ => K.i0 * Real.exp (p*x) - K.i0 * Real.exp (q*x))
         atTop atTop by simpa [Function.comp_def, sub_eq_add_neg] using hf.atTop_add hr.neg)
     · have hf := (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atBot hp)).const_mul K.i0
-      have hr := (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg hq)).const_mul_atTop K.i0_pos
+      have hr := (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg
+          hq)).const_mul_atTop K.i0_pos
       exact (show Tendsto (fun x : ℝ => K.i0 * Real.exp (p*x) - K.i0 * Real.exp (q*x))
-        atBot atBot by simpa [Function.comp_def, sub_eq_add_neg] using hf.add_atBot (tendsto_neg_atTop_atBot.comp hr))
+        atBot atBot by
+            simpa [Function.comp_def, sub_eq_add_neg] using hf.add_atBot
+              (tendsto_neg_atTop_atBot.comp hr))
 
 /-- Activation voltage is obtained by inverting the measured net current law. -/
 def activation (K : Kinetics) (i : ℝ) : ℝ := (currentIso K).symm i
 
+/-- Activation overpotential inverts the kinetic current relation. -/
 theorem activation_inverse (K : Kinetics) (i eta : ℝ) :
     bvCurrent K.i0 K.alpha K.f (activation K i) = i ∧
       activation K (bvCurrent K.i0 K.alpha K.f eta) = eta :=
@@ -101,6 +109,7 @@ private theorem activation_zero (K : Kinetics) : activation K 0 = 0 := by
   have h : activation K (current K 0) = 0 := (activation_inverse K 0 0).2
   rwa [current_zero] at h
 
+/-- Characterization of nonnegative activation overpotential. -/
 theorem activation_nonneg_iff (K : Kinetics) (i : ℝ) : 0 ≤ activation K i ↔ 0 ≤ i := by
   calc
     0 ≤ activation K i ↔ activation K 0 ≤ activation K i := by rw [activation_zero]
@@ -109,6 +118,7 @@ theorem activation_nonneg_iff (K : Kinetics) (i : ℝ) : 0 ≤ activation K i �
 /-- Local equilibrium potential at dimensionless product activity a. -/
 def equilibrium (standard scale a : ℝ) := standard + scale * Real.log a
 
+/-- The concentration drop equals a logarithmic activity ratio. -/
 theorem concentration_drop_eq_log_ratio (standard scale : ℝ) {surface bulk : ℝ}
     (hs : 0 < surface) (hb : 0 < bulk) :
     equilibrium standard scale surface - equilibrium standard scale bulk =
@@ -195,6 +205,7 @@ private theorem uniform_field_integral (i κ L : ℝ) :
   rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   ring
 
+/-- The potential profile gives the ohmic voltage drop. -/
 theorem ohmic_drop_of_potentialProfile {i κ L : ℝ} {φ : ℝ → ℝ}
     (hκ : 0 < κ) (hL : 0 < L) (h : OhmicPotentialProfile i κ L φ) :
     φ 0 - φ L = i * (L / κ) :=
@@ -325,12 +336,14 @@ theorem voltage_decomposition_of_faraday_transport [Fintype ι] (K : Kinetics)
 
 end ProductTransport
 
+/-- The diffusion layer fixes the surface concentration. -/
 theorem diffusionLayer_surface_eq {D δ bulk flux : ℝ} {c : ℝ → ℝ}
     (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (h : SteadyDiffusionLayer D δ bulk flux c) :
     c 0 = bulk * (1 - flux / limitingFlux D bulk δ) :=
   diffusionLayers_surface_eq (D := fun _ : Unit => D) (bulk := fun _ => bulk)
     (flux := fun _ => flux) (c := fun _ => c) (fun _ => hD) hδ (fun _ => hb) (fun _ => h) ()
 
+/-- Diffusion determines the concentration overpotential. -/
 theorem concentration_overpotential_of_diffusionLayer (standard scale : ℝ)
     {D δ bulk flux : ℝ} {c : ℝ → ℝ} (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk)
     (h : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ) :
@@ -381,6 +394,7 @@ theorem voltage_decomposition_of_singleProduct_faraday_transport (K : Kinetics)
       (metal := metal) K layer (fun _ => by simpa only [one_mul] using hf) hL (ho.toVariable hκ)
       (by simpa [multiProductEquilibrium, equilibrium] using hkin)
 
+/-- The driven voltage losses are nonnegative. -/
 theorem driven_losses_nonneg (K : Kinetics) {i scale surface bulk R : ℝ}
     (hi : 0 ≤ i) (hb : 0 < bulk) (hs : bulk ≤ surface) (hbScale : 0 ≤ scale) (hR : 0 ≤ R) :
     0 ≤ activation K i ∧ 0 ≤ scale * Real.log (surface / bulk) ∧ 0 ≤ i * R :=
@@ -434,6 +448,7 @@ theorem driven_cell_voltage_decomposition (anode cathode : Kinetics)
   exact ⟨by linarith, sub_nonneg.mpr (hc'.trans ha), sub_nonneg.mpr (hcc.trans hca), hr,
     by linarith, by linarith⟩
 
+/-- An interior optimum balances marginal losses. -/
 theorem interior_min_marginal_balance {a c : ℝ → ℝ} {R i : ℝ}
     (ha : DifferentiableAt ℝ a i) (hc : DifferentiableAt ℝ c i)
     (hm : IsLocalMin (fun j => a j + c j + j * R) i) :
@@ -447,8 +462,10 @@ private def differentialConductance (K : Kinetics) (eta : ℝ) : ℝ :=
     Chemlib.Electrochemistry.bvReverse K.i0 K.alpha K.f eta * ((1 - K.alpha) * K.f)
 
 private theorem conductance_pos (K : Kinetics) (eta : ℝ) : 0 < differentialConductance K eta :=
-  add_pos (mul_pos (Chemlib.Electrochemistry.bvForward_pos K.i0_pos _ _ _) (mul_pos K.alpha_pos K.f_pos))
-    (mul_pos (Chemlib.Electrochemistry.bvReverse_pos K.i0_pos _ _ _) (mul_pos (sub_pos.mpr K.alpha_lt_one) K.f_pos))
+  add_pos (mul_pos (Chemlib.Electrochemistry.bvForward_pos K.i0_pos _ _ _)
+      (mul_pos K.alpha_pos K.f_pos))
+    (mul_pos (Chemlib.Electrochemistry.bvReverse_pos K.i0_pos _ _ _) (mul_pos
+        (sub_pos.mpr K.alpha_lt_one) K.f_pos))
 
 private theorem activation_derivative (K : Kinetics) (i : ℝ) :
     HasDerivAt (activation K) (differentialConductance K (activation K i))⁻¹ i := by
@@ -459,7 +476,8 @@ private theorem activation_derivative (K : Kinetics) (i : ℝ) :
   have hj : HasDerivAt (current K) (differentialConductance K eta) eta := by
     convert (branch (K.alpha * K.f)).sub (branch (-(1 - K.alpha) * K.f)) using 1
     · rfl
-    · unfold differentialConductance Chemlib.Electrochemistry.bvForward Chemlib.Electrochemistry.bvReverse
+    · unfold differentialConductance Chemlib.Electrochemistry.bvForward
+        Chemlib.Electrochemistry.bvReverse
       ring
   exact HasDerivAt.of_local_left_inverse (currentIso K).symm.continuous.continuousAt hj
     (conductance_pos K eta).ne' (.of_forall fun j => (activation_inverse K j 0).1)
@@ -469,7 +487,8 @@ private theorem activation_derivative_zero (K : Kinetics) :
   have h := activation_derivative K 0
   rw [activation_zero] at h
   convert h using 1
-  simp [differentialConductance, Chemlib.Electrochemistry.bvForward, Chemlib.Electrochemistry.bvReverse]
+  simp [differentialConductance, Chemlib.Electrochemistry.bvForward,
+      Chemlib.Electrochemistry.bvReverse]
   ring
 
 /-- The passive cell with constant composition minimizes its loss at zero on
@@ -480,7 +499,8 @@ theorem constrained_min_counterexample (K : Kinetics) {R : ℝ} (hR : 0 < R) (j 
     IsMinOn (fun i => activation K i + i * R) ({j} : Set ℝ) j ∧
     0 < deriv (fun i => activation K i + i * R) j := by
   refine ⟨isMinOn_iff.mpr (fun i hi => ?_), isMinOn_iff.mpr (fun i hi => ?_), ?_⟩
-  · simpa [activation_zero] using add_nonneg ((activation_nonneg_iff K i).2 hi) (mul_nonneg hi hR.le)
+  · simpa [activation_zero] using add_nonneg ((activation_nonneg_iff K i).2 hi)
+      (mul_nonneg hi hR.le)
   · obtain rfl := Set.mem_singleton_iff.mp hi
     exact le_rfl
   · have hd : HasDerivAt (fun i => activation K i + i * R)
@@ -489,16 +509,20 @@ theorem constrained_min_counterexample (K : Kinetics) {R : ℝ} (hR : 0 < R) (j 
     rw [hd.deriv, one_mul]
     exact add_pos (inv_pos.mpr (conductance_pos K _)) hR
 
+/-- The low-current activation slope follows from the kinetic response. -/
 theorem low_current_activation_slope (K : Kinetics) :
     Tendsto (fun i => activation K i / i) (𝓝[>] 0) (𝓝 (K.i0 * K.f)⁻¹) := by
-  simpa [activation_zero, div_eq_inv_mul] using (activation_derivative_zero K).tendsto_slope_zero_right
+  simpa [activation_zero, div_eq_inv_mul] using (activation_derivative_zero
+      K).tendsto_slope_zero_right
 
+/-- Criterion for activation losses to dominate at low current. -/
 theorem low_current_activation_dominates (K : Kinetics) {R : ℝ} (h : R < (K.i0 * K.f)⁻¹) :
     ∀ᶠ i in 𝓝[>] 0, i * R < activation K i := by
   filter_upwards [(low_current_activation_slope K) (lt_mem_nhds h),
     self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with i hi hp
   simpa [mul_comm] using (lt_div_iff₀ hp).mp hi
 
+/-- Criterion for ohmic losses to dominate at low current. -/
 theorem low_current_ohmic_dominates (K : Kinetics) {R : ℝ} (h : (K.i0 * K.f)⁻¹ < R) :
     ∀ᶠ i in 𝓝[>] 0, activation K i < i * R := by
   filter_upwards [(low_current_activation_slope K) (gt_mem_nhds h),
@@ -511,20 +535,24 @@ theorem high_current_tafel_limit (K : Kinetics) :
     Tendsto (fun i => activation K i - Real.log (i / K.i0) / (K.alpha * K.f)) atTop (𝓝 0) := by
   have ht := (bvCurrent_ratio_tendsto_one (alpha := K.alpha) K.i0_pos K.f_pos).comp
     (currentIso K).symm.tendsto_atTop
-  have hratio : Tendsto (fun i => i / Chemlib.Electrochemistry.bvForward K.i0 K.alpha K.f (activation K i)) atTop (𝓝 1) := by
+  have hratio : Tendsto (fun i => i / Chemlib.Electrochemistry.bvForward K.i0 K.alpha K.f
+      (activation K i)) atTop (𝓝 1) := by
     convert ht using 1
     funext i
-    exact congrArg (fun j => j / Chemlib.Electrochemistry.bvForward K.i0 K.alpha K.f (activation K i))
+    exact congrArg (fun j => j / Chemlib.Electrochemistry.bvForward K.i0 K.alpha K.f
+        (activation K i))
       (activation_inverse K i 0).1.symm
   have hlog := (hratio.log one_ne_zero).neg.div_const (K.alpha * K.f)
   simp only [Real.log_one, neg_zero, zero_div] at hlog
   apply hlog.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with i hi
-  rw [Real.log_div hi.ne' (Chemlib.Electrochemistry.bvForward_pos K.i0_pos _ _ _).ne', Chemlib.Electrochemistry.bvForward,
+  rw [Real.log_div hi.ne' (Chemlib.Electrochemistry.bvForward_pos K.i0_pos _ _ _).ne',
+      Chemlib.Electrochemistry.bvForward,
     Real.log_mul K.i0_pos.ne' (Real.exp_ne_zero _), Real.log_exp, Real.log_div hi.ne' K.i0_pos.ne']
   field_simp [K.alpha_pos.ne', K.f_pos.ne']
   ring
 
+/-- The activation to ohmic loss ratio vanishes at high current. -/
 theorem high_current_activation_to_ohmic_ratio (K : Kinetics) {R : ℝ} (hR : 0 < R) :
     Tendsto (fun i => activation K i / (i * R)) atTop (𝓝 0) := by
   have he := (high_current_tafel_limit K).div_atTop (tendsto_id.atTop_mul_const hR)
@@ -538,6 +566,7 @@ theorem high_current_activation_to_ohmic_ratio (K : Kinetics) {R : ℝ} (hR : 0 
   simp only [Real.log_div hi.ne' K.i0_pos.ne', id_eq]
   ring
 
+/-- Ohmic losses eventually dominate at high current. -/
 theorem high_current_ohmic_dominates (K : Kinetics) {R : ℝ} (hR : 0 < R) :
     ∀ᶠ i in atTop, activation K i < i * R := by
   have h : ∀ᶠ i : ℝ in atTop, activation K i / (i * R) < 1 :=

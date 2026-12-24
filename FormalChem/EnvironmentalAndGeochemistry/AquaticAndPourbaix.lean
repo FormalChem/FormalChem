@@ -52,16 +52,20 @@ namespace FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix
 
 noncomputable section
 
+/-- Affine Gibbs energy as a function of electrode potential and pH. -/
 def pourbaixG (a b c : ℝ) (x : ℝ × ℝ) : ℝ := a + b * x.1 + c * x.2
 
 variable {ι : Type*}
 
+/-- Points at which a species minimizes the Gibbs energy. -/
 def predominanceDomain [Fintype ι] [Nonempty ι] (g : ι → ℝ × ℝ → ℝ) (s : ι) : Set (ℝ × ℝ) :=
   {x | ∀ t, g s x ≤ g t x}
 
+/-- Predominance region for a family of affine Gibbs energies. -/
 def predominanceDomainAffine [Fintype ι] [Nonempty ι] (a b c : ι → ℝ) (s : ι) : Set (ℝ × ℝ) :=
   predominanceDomain (fun t => pourbaixG (a t) (b t) (c t)) s
 
+/-- Affine Pourbaix energy varies continuously. -/
 theorem pourbaix_continuous (a b c : ℝ) : Continuous (pourbaixG a b c) := by
   unfold pourbaixG
   fun_prop
@@ -72,6 +76,7 @@ private theorem energy_combo (a b c u v : ℝ) (x y : ℝ × ℝ) (huv : u + v =
   unfold pourbaixG
   linear_combination -a * huv
 
+/-- Affine predominance domains are closed. -/
 theorem predominanceDomain_closed [Fintype ι] [Nonempty ι] (a b c : ι → ℝ) (s : ι) :
     IsClosed (predominanceDomainAffine a b c s) := by
   let g := fun t => pourbaixG (a t) (b t) (c t)
@@ -81,6 +86,7 @@ theorem predominanceDomain_closed [Fintype ι] [Nonempty ι] (a b c : ι → ℝ
   rw [h]
   exact isClosed_iInter fun t => isClosed_le (pourbaix_continuous ..) (pourbaix_continuous ..)
 
+/-- Affine predominance domains are convex. -/
 theorem predominanceDomain_convex [Fintype ι] [Nonempty ι] (a b c : ι → ℝ) (s : ι) :
     Convex ℝ (predominanceDomainAffine a b c s) := by
   intro x hx y hy u v hu hv huv t
@@ -88,6 +94,7 @@ theorem predominanceDomain_convex [Fintype ι] [Nonempty ι] (a b c : ι → ℝ
   rw [energy_combo _ _ _ _ _ _ _ huv, energy_combo _ _ _ _ _ _ _ huv]
   exact add_le_add (mul_le_mul_of_nonneg_left (hx t) hu) (mul_le_mul_of_nonneg_left (hy t) hv)
 
+/-- The predominance domains of a nonempty finite family cover the plane. -/
 theorem predominanceDomain_cover [Fintype ι] [Nonempty ι] (g : ι → ℝ × ℝ → ℝ) :
     (⋃ s, predominanceDomain g s) = Set.univ := by
   apply Set.eq_univ_of_forall
@@ -95,6 +102,7 @@ theorem predominanceDomain_cover [Fintype ι] [Nonempty ι] (g : ι → ℝ × �
   obtain ⟨s, _, hs⟩ := Finset.univ.exists_min_image (fun t => g t x) Finset.univ_nonempty
   exact Set.mem_iUnion.mpr ⟨s, fun t => hs t (Finset.mem_univ t)⟩
 
+/-- A species can have an empty predominance domain. -/
 theorem predominanceDomain_can_be_empty :
     predominanceDomainAffine (fun s : Bool => if s then 1 else 0) (fun _ => 0)
       (fun _ => 0) true = ∅ := by
@@ -119,8 +127,11 @@ theorem predominanceDomain_unbounded :
   simp only [Real.dist_eq, sub_zero] at hp
   linarith [le_abs_self M, le_abs_self (|M| + 1)]
 
+/-- Hydrogen evolution boundary as a function of pH. -/
 def EH2 (e0 s0 pH : ℝ) : ℝ := e0 - s0 * pH
+/-- Oxygen evolution boundary as a function of pH. -/
 def EO2 (eO2 s0 pH : ℝ) : ℝ := eO2 - s0 * pH
+/-- Potential difference between the two water stability boundaries. -/
 def waterWidth (eO2 e0 : ℝ) : ℝ := eO2 - e0
 
 /-- The magnitude of the Nernst slope is positive for positive physical parameters. -/
@@ -133,6 +144,7 @@ theorem EH2_lt_EO2 {e0 eO2 : ℝ} (he : e0 < eO2) (s0 pH : ℝ) :
     EH2 e0 s0 pH < EO2 eO2 s0 pH :=
   sub_lt_sub_right he (s0 * pH)
 
+/-- The open water stability window is convex. -/
 theorem waterWindow_conv (e0 eO2 s0 : ℝ) :
     Convex ℝ {x : ℝ × ℝ | EH2 e0 s0 x.2 < x.1 ∧ x.1 < EO2 eO2 s0 x.2} := by
   let potential := LinearMap.fst ℝ ℝ ℝ + s0 • LinearMap.snd ℝ ℝ ℝ
@@ -143,6 +155,7 @@ theorem waterWindow_conv (e0 eO2 s0 : ℝ) :
   unfold EH2 EO2
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
 
+/-- Parallel water boundaries have a positive width independent of pH. -/
 theorem waterWindow_width {e0 eO2 : ℝ} (he : e0 < eO2) (s0 : ℝ) :
     (∀ pH, EO2 eO2 s0 pH - EH2 e0 s0 pH = waterWidth eO2 e0) ∧ 0 < waterWidth eO2 e0 := by
   exact ⟨fun _ => by unfold EO2 EH2 waterWidth; ring, sub_pos.mpr he⟩
@@ -170,6 +183,7 @@ theorem triplePoint_unique (a b c : ι → ℝ) (s t u : ι) {x y : ℝ × ℝ}
   · linear_combination (c s - c u) * (hxt - hyt) - (c s - c t) * (hxu - hyu)
   · linear_combination (b s - b t) * (hxu - hyu) - (b s - b u) * (hxt - hyt)
 
+/-- Stable triple coexistence requires global minimality of the common energy. -/
 theorem triplePoint_stable_requires_global_lowest [Fintype ι] [Nonempty ι]
     (a b c : ι → ℝ) (s t u : ι) (x : ℝ × ℝ) :
     (x ∈ predominanceDomainAffine a b c s ∧ x ∈ predominanceDomainAffine a b c t ∧
@@ -183,15 +197,23 @@ theorem triplePoint_stable_requires_global_lowest [Fintype ι] [Nonempty ι]
   · rintro ⟨hst, hsu, hs⟩
     exact ⟨hs, fun k => hst.ge.trans (hs k), fun k => hsu.ge.trans (hs k)⟩
 
+/-- Common denominator of the carbonate distribution fractions. -/
 def carbDenom (K1 K2 h : ℝ) : ℝ := h ^ 2 + K1 * h + K1 * K2
+/-- Fraction of dissolved inorganic carbon as dissolved carbon dioxide. -/
 def alpha0 (K1 K2 h : ℝ) : ℝ := h ^ 2 / carbDenom K1 K2 h
+/-- Bicarbonate fraction of dissolved inorganic carbon. -/
 def alpha1 (K1 K2 h : ℝ) : ℝ := K1 * h / carbDenom K1 K2 h
+/-- Carbonate fraction of dissolved inorganic carbon. -/
 def alpha2 (K1 K2 h : ℝ) : ℝ := K1 * K2 / carbDenom K1 K2 h
 
+/-- Alkalinity contributed by bicarbonate and carbonate. -/
 def carbAlk (K1 K2 h CT : ℝ) : ℝ := CT * (alpha1 K1 K2 h + 2 * alpha2 K1 K2 h)
+/-- Total inorganic carbon at fixed carbonate alkalinity. -/
 def fixedAlkCT (K1 K2 L h : ℝ) : ℝ := L / (alpha1 K1 K2 h + 2 * alpha2 K1 K2 h)
+/-- Dissolved carbon dioxide at fixed carbonate alkalinity. -/
 def fixedAlkCO2 (K1 K2 L h : ℝ) : ℝ := fixedAlkCT K1 K2 L h * alpha0 K1 K2 h
 
+/-- Relative carbon dioxide response to total carbon at fixed alkalinity. -/
 def revelleFactor (K1 K2 h : ℝ) : ℝ :=
   1 + K1 * (h + 2 * K2) ^ 2 / (h * (h ^ 2 + 4 * K2 * h + K1 * K2))
 
@@ -201,11 +223,13 @@ private theorem denom_pos (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) : 0 < carbDen
   unfold carbDenom
   positivity
 
+/-- All three carbonate fractions are positive. -/
 theorem alpha_pos (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
     0 < alpha0 K1 K2 h ∧ 0 < alpha1 K1 K2 h ∧ 0 < alpha2 K1 K2 h := by
   have hd := denom_pos hk hj hh
   exact ⟨div_pos (sq_pos_of_pos hh) hd, div_pos (mul_pos hk hh) hd, div_pos (mul_pos hk hj) hd⟩
 
+/-- The carbonate fractions sum to one. -/
 theorem alpha_sum_one (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
     alpha0 K1 K2 h + alpha1 K1 K2 h + alpha2 K1 K2 h = 1 := by
   rw [alpha0, alpha1, alpha2, ← add_div, ← add_div]
@@ -214,6 +238,7 @@ theorem alpha_sum_one (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
 private theorem hydrogen_order {p q : ℝ} (hpq : p < q) :
     (10 : ℝ) ^ (-q) < 10 ^ (-p) := Real.rpow_lt_rpow_of_exponent_lt (by norm_num) (neg_lt_neg hpq)
 
+/-- The dissolved carbon dioxide fraction decreases with pH. -/
 theorem alpha0_strictAnti_pH (hk : 0 < K1) (hj : 0 < K2) :
     StrictAnti (fun p : ℝ => alpha0 K1 K2 (10 ^ (-p))) := by
   intro p q hpq
@@ -229,6 +254,7 @@ theorem alpha0_strictAnti_pH (hk : 0 < K1) (hj : 0 < K2) :
   unfold carbDenom
   linarith only [hdiff]
 
+/-- The carbonate fraction increases with pH. -/
 theorem alpha2_strictMono_pH (hk : 0 < K1) (hj : 0 < K2) :
     StrictMono (fun p : ℝ => alpha2 K1 K2 (10 ^ (-p))) := by
   intro p q hpq
@@ -264,6 +290,7 @@ theorem alpha1_max_iff (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
       rw [heq]
       linarith only [gap]
 
+/-- Adjacent carbonate fractions coincide at their dissociation thresholds. -/
 theorem alpha_crossovers (K1 K2 : ℝ) :
     alpha0 K1 K2 K1 = alpha1 K1 K2 K1 ∧ alpha1 K1 K2 K2 = alpha2 K1 K2 K2 := by
   simp [alpha0, alpha1, alpha2, pow_two]
@@ -273,6 +300,7 @@ theorem alpha_crossovers_of_pos (_hk : 0 < K1) (_hj : 0 < K2) :
     alpha0 K1 K2 K1 = alpha1 K1 K2 K1 ∧ alpha1 K1 K2 K2 = alpha2 K1 K2 K2 :=
   alpha_crossovers K1 K2
 
+/-- The fixed-alkalinity carbon concentration is positive and recovers the target. -/
 theorem carbAlk_fixedAlkCT (hk : 0 < K1) (hj : 0 < K2) (hl : 0 < L) (hh : 0 < h) :
     carbAlk K1 K2 h (fixedAlkCT K1 K2 L h) = L ∧ 0 < fixedAlkCT K1 K2 L h := by
   obtain ⟨_, h₁, h₂⟩ := alpha_pos hk hj hh
@@ -294,6 +322,7 @@ private theorem alkDen_hasDerivAt (K1 K2 h : ℝ) :
     HasDerivAt (fun z => K1 * (z + 2 * K2)) K1 h := by
   simpa using (((hasDerivAt_id h).add_const (2 * K2)).const_mul K1)
 
+/-- Total carbon has positive derivative in proton concentration at fixed alkalinity. -/
 theorem fixedAlkCT_hasDerivAt (hk : 0 < K1) (hj : 0 < K2) (hl : 0 < L) (hh : 0 < h) :
     HasDerivAt (fixedAlkCT K1 K2 L)
       (L * (h ^ 2 + 4 * K2 * h + K1 * K2) / (K1 * (h + 2 * K2) ^ 2)) h ∧
@@ -327,10 +356,12 @@ private theorem co2_hasDerivAt (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
     ring
   · filter_upwards [lt_mem_nhds hh] with z hz using co2_ratio hk hj hz
 
+/-- Explicit rational expression for the Revelle factor. -/
 theorem revelleFactor_eq_closed (K1 K2 h : ℝ) :
     revelleFactor K1 K2 h =
       1 + K1 * (h + 2 * K2) ^ 2 / (h * (h ^ 2 + 4 * K2 * h + K1 * K2)) := rfl
 
+/-- The Revelle factor equals the ratio of relative concentration derivatives. -/
 theorem revelleFactor_eq_implicit (hk : 0 < K1) (hj : 0 < K2) (hl : 0 < L) (hh : 0 < h) :
     (fixedAlkCT K1 K2 L h / fixedAlkCO2 K1 K2 L h) *
       (deriv (fixedAlkCO2 K1 K2 L) h / deriv (fixedAlkCT K1 K2 L) h) = revelleFactor K1 K2 h := by
@@ -342,6 +373,7 @@ theorem revelleFactor_eq_implicit (hk : 0 < K1) (hj : 0 < K2) (hl : 0 < L) (hh :
   field_simp
   ring
 
+/-- The Revelle factor exceeds one. -/
 theorem revelle_gt_one (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
     1 < revelleFactor K1 K2 h := by
   rw [revelleFactor_eq_closed, lt_add_iff_pos_right]
@@ -349,12 +381,14 @@ theorem revelle_gt_one (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
 
 open Chemlib.Thermodynamics Chemlib.Electrochemistry
 
+/-- The proton chemical potential is affine in pH. -/
 theorem proton_chemicalPotential_pH (muH0 R T pH : ℝ) :
     ChemicalPotential.chemicalPotential muH0 R T ((10 : ℝ) ^ (-pH)) =
       muH0 - R * T * Real.log 10 * pH := by
   rw [ChemicalPotential.chemicalPotential, Real.log_rpow (by norm_num : (0 : ℝ) < 10)]
   ring
 
+/-- Electrochemical reaction energy yields the affine Pourbaix expression. -/
 theorem pourbaixG_of_electrochem_reaction
     {muProd0 muReact0 muH0 R T aProd aReact n m F muE phiAlpha phiBeta pH : ℝ}
     (hProd : 0 < aProd) (hReact : 0 < aReact) :
@@ -370,6 +404,7 @@ theorem pourbaixG_of_electrochem_reaction
   dsimp
   ring
 
+/-- Hydrogen balance gives the lower water stability boundary. -/
 theorem waterBoundary_of_electrochem_balance
     {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+}
     (hR : 0 < R) (hT : 0 < T) (hF : 0 < F)
@@ -392,6 +427,7 @@ theorem waterBoundary_of_electrochem_balance
   congr 1
   field_simp
 
+/-- Oxygen balance gives the upper water stability boundary. -/
 theorem waterBoundary_EO2_of_electrochem_balance
     {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+}
     (hR : 0 < R) (hT : 0 < T) (hF : 0 < F)
@@ -407,6 +443,7 @@ theorem waterBoundary_EO2_of_electrochem_balance
   exact waterBoundary_of_electrochem_balance (n := n) (muH0 := muH0)
     (R := R) (T := T) (pH := pH) (muE := muE) hR hT hF hbal
 
+/-- Equal Gibbs energies determine the affine phase boundary. -/
 theorem predominance_boundary_of_equal_gibbs
     {a₁ a₂ b₁ b₂ c₁ c₂ E pH : ℝ} (hb : b₁ ≠ b₂)
     (heq : pourbaixG a₁ b₁ c₁ (E, pH) = pourbaixG a₂ b₂ c₂ (E, pH)) :
@@ -416,6 +453,7 @@ theorem predominance_boundary_of_equal_gibbs
   field_simp
   linear_combination heq
 
+/-- The dissociation equilibria yield the Bjerrum species fractions. -/
 theorem bjerrum_of_dissociation_equilibria
     {K1 K2 h co2 bicarb carb CT : ℝ} (hk1 : 0 < K1) (hk2 : 0 < K2) (hh : 0 < h)
     (h1 : h * bicarb = K1 * co2) (h2 : h * carb = K2 * bicarb)
@@ -434,6 +472,7 @@ theorem bjerrum_of_dissociation_equilibria
   rw [h2, hb, alpha1, alpha2]
   ring
 
+/-- Chemical potential balance gives the carbon dioxide dissociation law. -/
 theorem dissociation_of_chemicalPotential_eq
     {muCO2 muH muBicarb R T h co2 bicarb : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hh : 0 < h) (hco2 : 0 < co2) (hb : 0 < bicarb)

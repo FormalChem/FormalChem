@@ -54,6 +54,7 @@ theorem hallCondition {M : Matrix n n ℝ} {s : ℝ} (hs : 0 < s)
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ A)
       (fun i _ _ => sum_nonneg fun j _ => hM.1 i j)
 
+set_option linter.unusedDecidableInType false in
 /-- A finite matching saturating every row is a permutation. -/
 theorem existsPositivePermutation {M : Matrix n n ℝ} {s : ℝ} (hs : 0 < s)
     (hM : HasMargins M s) : ∃ σ : Equiv.Perm n, ∀ i, 0 < M i (σ i) := by
@@ -103,7 +104,7 @@ theorem scaledPermutationDecomposition (M : Matrix n n ℝ) (s : ℝ)
       ext i j
       exact (sum_eq_zero_iff_of_nonneg (fun k _ => hM.1 i k)).mp (hM.2.1 i) j (mem_univ j)
     exact ⟨0, by simp, by simp, by simp [hzero]⟩
-  obtain ⟨σ, t, ht, hts, hres, hsize⟩ := existsMatchingSubtraction hpos hM
+  obtain ⟨σ, t, ht, hts, hres, _hsize⟩ := existsMatchingSubtraction hpos hM
   obtain ⟨w, hw, hsum, hrepr⟩ := scaledPermutationDecomposition
     (M - t • σ.permMatrix ℝ) (s - t) (sub_nonneg.mpr hts) hres
   refine ⟨fun τ => w τ + if τ = σ then t else 0, fun τ => add_nonneg (hw τ) ?_, ?_, ?_⟩

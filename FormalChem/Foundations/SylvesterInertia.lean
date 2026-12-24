@@ -26,7 +26,8 @@ variable {A B P : Matrix ι ι ℝ}
 
 /-- Positive index, negative index, and nullity, in that order. -/
 def inertia (A : Matrix ι ι ℝ) : ℕ × ℕ × ℕ :=
-  (sigPos A.toQuadraticForm', sigNeg A.toQuadraticForm', Module.finrank ℝ A.toQuadraticForm'.radical)
+  (sigPos A.toQuadraticForm', sigNeg A.toQuadraticForm',
+      Module.finrank ℝ A.toQuadraticForm'.radical)
 
 /-- Counts with multiplicity for a real list of diagonal entries or eigenvalues. -/
 def signCounts (w : ι → ℝ) : ℕ × ℕ × ℕ :=
@@ -46,7 +47,8 @@ private theorem congruence_equivalent (A : Matrix ι ι ℝ) (hP : IsUnit P) :
     Equivalent (Pᵀ * A * P).toQuadraticForm' A.toQuadraticForm' :=
   ⟨⟨P.toLinearEquiv' hP.invertible, fun x => (quadraticForm_congruence A P x).symm⟩⟩
 
-/-- A positive subspace attains the positive index and all others have smaller or equal dimension. -/
+/-- A positive subspace attains the positive index and all others have smaller or equal
+dimension. -/
 theorem positiveIndex_isGreatest (A : Matrix ι ι ℝ) :
     IsGreatest {r | ∃ V : Submodule ℝ (ι → ℝ), Module.finrank ℝ V = r ∧
       (A.toQuadraticForm'.restrict V).PosDef} (inertia A).1 :=

@@ -89,7 +89,8 @@ private theorem smooth_cutoff {f : P → P} (hf : ContDiffAt ℝ 1 f 0)
     exact mul_le_mul_of_nonneg_left (hcut x).le (k/L).2
   refine ⟨ofNormedAddCommGroup (f ∘ cut) cs.continuous _ nb,lip,cs,?_⟩
   have t : Tendsto (fun x : P => a⁻¹ • x) (𝓝 0) (𝓝 0) := by
-    simpa using ((continuous_const_smul (a⁻¹ : ℝ) : Continuous (fun x : P => a⁻¹ • x)).tendsto (0:P))
+    simpa using ((continuous_const_smul (a⁻¹ : ℝ) : Continuous (fun x : P =>
+        a⁻¹ • x)).tendsto (0:P))
   filter_upwards [t.eventually b.eventuallyEq_one] with x hx
   change f x = f (a • (b (a⁻¹ • x) • (a⁻¹ • x)))
   change b (a⁻¹ • x) = 1 at hx
@@ -190,7 +191,8 @@ theorem stableUnstableManifolds [FiniteDimensional ℝ E] [FiniteDimensional ℝ
     (∃ (p : F →ᵇ E) (r q : ℝ), StablePatch (fun z => (T.symm z.swap).swap) p r q) := by
   obtain ⟨hz,hc,hd⟩ := inverse_germ T (A.prodCongr U) fixed smooth dT
   let H := ContinuousLinearEquiv.prodComm ℝ F E
-  have hd' : HasFDerivAt T.symm (A.prodCongr U).symm.toContinuousLinearMap (H 0) := by rwa [H.map_zero]
+  have hd' : HasFDerivAt T.symm (A.prodCongr U).symm.toContinuousLinearMap
+      (H 0) := by rwa [H.map_zero]
   have hc' : ContDiffAt ℝ 1 T.symm (H 0) := by rwa [H.map_zero]
   have d := H.symm.toContinuousLinearMap.hasFDerivAt.comp (0 : F × E)
     (hd'.comp (0 : F × E) H.toContinuousLinearMap.hasFDerivAt)
@@ -334,7 +336,8 @@ private theorem patch_flow [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
 private def reverseSwap (Φ : Flow ℝ (E × F)) : Flow ℝ (F × E) where
   toFun t z := (Φ (-t) z.swap).swap
-  cont' := continuous_swap.comp (Φ.cont'.comp (continuous_fst.neg.prodMk (continuous_swap.comp continuous_snd)))
+  cont' := continuous_swap.comp (Φ.cont'.comp (continuous_fst.neg.prodMk
+      (continuous_swap.comp continuous_snd)))
   map_zero' z := by simp
   map_add' s t z := by rw [neg_add_rev, add_comm,Φ.map_add]; rfl
 
@@ -363,14 +366,16 @@ open HartmanGrobman
 open scoped Matrix Matrix.Norms.Operator
 
 /-- Linear time-one equivalence of a matrix flow; its inverse is time minus one. -/
-def matrixBlock {i : Type*} [Fintype i] [DecidableEq i] (A : Matrix i i ℝ) : (i → ℝ) ≃L[ℝ] (i → ℝ) :=
+def matrixBlock {i : Type*} [Fintype i] [DecidableEq i] (A : Matrix i i ℝ) : (i →
+    ℝ) ≃L[ℝ] (i → ℝ) :=
   { (matrixFlow A).toHomeomorph 1 with
     map_add' := Matrix.mulVec_add _
     map_smul' := fun c x => Matrix.mulVec_smul _ c x }
 
 /-- The exponential estimates of the upstream hyperbolic splitting give
 the two norm bounds for the time-one graph transform. -/
-theorem hyperbolicFlowManifolds {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+theorem hyperbolicFlowManifolds {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
+    [DecidableEq n]
     (A : Matrix m m ℝ) (B : Matrix n n ℝ) (split : HyperbolicSplitting A B)
     (Φ : Flow ℝ ((m → ℝ) × (n → ℝ))) (fixed : ∀ t, Φ t 0 = 0)
     (smooth : ContDiff ℝ 1 (uncurry Φ))
@@ -393,7 +398,8 @@ theorem hyperbolicFlowManifolds {m n : Type*} [Fintype m] [DecidableEq m] [Finty
 remainder vanishing to first order. Grönwall's inequality on the unit
 interval identifies the derivative of the return map with the matrix
 exponential before the graph transform is applied. -/
-theorem odeStableUnstableManifolds {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+theorem odeStableUnstableManifolds {m n : Type*} [Fintype m] [DecidableEq m]
+    [Fintype n] [DecidableEq n]
     (A : Matrix m m ℝ) (B : Matrix n n ℝ) (split : HyperbolicSplitting A B)
     (Φ : Flow ℝ ((m → ℝ) × (n → ℝ))) (fixed : ∀ t, Φ t 0 = 0)
     (smooth : ContDiff ℝ 1 (uncurry Φ))
@@ -406,7 +412,8 @@ theorem odeStableUnstableManifolds {m n : Type*} [Fintype m] [DecidableEq m] [Fi
   let L := splitGenerator A B
   let Ψ := productFlow (matrixFlow A) (matrixFlow B)
   have lin (z : (m → ℝ) × (n → ℝ)) (t : ℝ) : HasDerivAt (Ψ · z) (L (Ψ t z)) t :=
-    (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt A z.1 t).prodMk (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt B z.2 t)
+    (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt A z.1 t).prodMk
+        (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt B z.2 t)
   obtain ⟨M,hM,hflow⟩ := between_times Φ smooth fixed
   have hM' := zero_lt_one.trans_le hM
   let K := ‖L‖+1
@@ -523,7 +530,8 @@ theorem tangentGraph_flow_invariant (Φ : Flow ℝ (E × F)) (p : E →ᵇ F)
     · rw [abs_of_nonpos ht]
       have back := run (-t) (neg_nonneg.mpr ht) (fun s => (Φ (-s) w).2)
         (fun s => -(B (Φ (-s) w).2 + f (Φ (-s) w)))
-        (fun s => by simpa [Function.comp_def,add_comm] using (ode w (-s)).scomp s (hasDerivAt_neg s))
+        (fun s => by
+        simpa [Function.comp_def, add_comm] using (ode w (-s)).scomp s (hasDerivAt_neg s))
         (fun s => by simpa only [norm_neg] using bound (-s)) (by simpa [w] using hM n)
       simpa using back
   intro t z
@@ -573,7 +581,8 @@ theorem saddle_exact_manifolds (x y : ℝ) :
     have he : Tendsto (fun _ : ℝ => y-x^2/3) atTop (𝓝 0) := by
       convert h₃ using 1
       · funext t
-        change _ = Real.exp (-t)*((Real.exp t*(y-x^2/3)+(Real.exp (-t)*x)^2/3)-(Real.exp (-t)*x)^2/3)
+        change _ = Real.exp (-t)*((Real.exp t*(y-x^2/3)+(Real.exp (-t)*x)^2/3)-(Real.exp
+            (-t)*x)^2/3)
         rw [add_sub_cancel_right,← mul_assoc,cancel,one_mul]
       · norm_num
     exact sub_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds he)
@@ -591,7 +600,8 @@ theorem saddle_exact_manifolds (x y : ℝ) :
     exact tendsto_nhds_unique tendsto_const_nhds he
   · rintro rfl
     simpa [saddleFlow] using!
-      (tendsto_const_nhds (x := (0:ℝ)) (f := atBot)).prodMk_nhds (Real.tendsto_exp_atBot.mul_const y)
+      (tendsto_const_nhds (x := (0:ℝ)) (f := atBot)).prodMk_nhds
+          (Real.tendsto_exp_atBot.mul_const y)
   · rw [show deriv (fun b : ℝ => b^2/3) = fun a => 2*a/3 from funext fun a => (c a).deriv]
     simp
 
@@ -640,7 +650,8 @@ theorem saddle_instantiates :
     simpa only [add_zero] using! L.hasFDerivAt.add df
   have smooth : ContDiff ℝ 1 (uncurry saddleFlow) := by unfold uncurry saddleFlow; fun_prop
   have fixed (t : ℝ) : saddleFlow t 0 = 0 := by ext <;> simp [saddleFlow]
-  obtain ⟨⟨p,hp⟩,⟨v,hv⟩⟩ := flowStableUnstableManifolds U A saddleFlow fixed smooth dT op op small small
+  obtain ⟨⟨p, hp⟩, ⟨v, hv⟩⟩ := flowStableUnstableManifolds U A saddleFlow fixed
+      smooth dT op op small small
   obtain ⟨δ,r,M,a,hδ,_,_,_,_,hs⟩ := hp.2.2.2
   obtain ⟨ε,r',M',a',hε,_,_,_,_,hu⟩ := hv.2.2.2
   refine ⟨p,v,hp,hv,?_,?_⟩

@@ -39,21 +39,31 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 The backward time-one remainder and its gap are in adapted coordinates. -/
 structure DominatedModel (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] where
+  /-- Complete flow of the cutoff system. -/
   flow : Flow ℝ (E × F)
   fixed : ∀ t, flow t 0 = 0
+  /-- Linear generator on the base. -/
   center : E →L[ℝ] E
+  /-- Linear generator on the normal space. -/
   stable : F →L[ℝ] F
+  /-- Bounded nonlinear perturbation. -/
   forcing : (E × F) →ᵇ (E × F)
   forcing_zero : forcing 0 = 0
   forcing_flat : HasFDerivAt forcing (0 : (E × F) →L[ℝ] (E × F)) 0
   ode : ∀ z t, HasDerivAt (flow · z)
     ((center (flow t z).1, stable (flow t z).2) + forcing (flow t z)) t
+  /-- Base block of the backward time-one linear map. -/
   baseBlock : E →L[ℝ] E
+  /-- Invertible normal block of the backward time-one linear map. -/
   normalBlock : F ≃L[ℝ] F
+  /-- Nonlinear remainder of the backward time-one map. -/
   remainder : (E × F) →ᵇ (E × F)
   backward : flow (-1) = splitMap baseBlock normalBlock remainder
+  /-- Upper bound on the base operator norm. -/
   s : ℝ≥0
+  /-- Upper bound on the inverse normal operator norm. -/
   u : ℝ≥0
+  /-- Lipschitz bound for the time-one remainder. -/
   k : ℝ≥0
   base_bound : ‖baseBlock‖ ≤ s
   normal_bound : ‖normalBlock.symm.toContinuousLinearMap‖ ≤ u
@@ -83,26 +93,37 @@ backward evolution is supplied together with its generator and endpoint
 blocks. The last two inequalities are scalar smallness conditions. -/
 structure DominatedODE (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] where
+  /-- Complete flow of the cutoff system. -/
   flow : Flow ℝ (E × F)
   fixed : ∀ t, flow t 0 = 0
   smooth : ContDiff ℝ 1 (flow (-1))
+  /-- Linear generator on the base. -/
   center : E →L[ℝ] E
+  /-- Linear generator on the normal space. -/
   stable : F →L[ℝ] F
+  /-- Bounded nonlinear perturbation. -/
   forcing : (E × F) →ᵇ (E × F)
   forcing_zero : forcing 0 = 0
   forcing_flat : HasFDerivAt forcing (0 : (E × F) →L[ℝ] (E × F)) 0
+  /-- Lipschitz bound for the forcing. -/
   L : ℝ≥0
   lip : LipschitzWith L forcing
   ode : ∀ z t, HasDerivAt (flow · z)
     ((center.prodMap stable) (flow t z) + forcing (flow t z)) t
+  /-- Backward evolution of the linearized system. -/
   linearBack : ℝ → (E × F) →L[ℝ] (E × F)
   linear_zero : ∀ z, linearBack 0 z = z
   linear_ode : ∀ z t, HasDerivAt (linearBack · z) (-((center.prodMap stable) (linearBack t z))) t
+  /-- Base block of the backward time-one linear map. -/
   baseBlock : E →L[ℝ] E
+  /-- Invertible normal block of the backward time-one linear map. -/
   normalBlock : F ≃L[ℝ] F
   endpoint : linearBack 1 = baseBlock.prodMap normalBlock.toContinuousLinearMap
+  /-- Upper bound on the base operator norm. -/
   s : ℝ≥0
+  /-- Upper bound on the inverse normal operator norm. -/
   u : ℝ≥0
+  /-- Lipschitz bound for the time-one remainder. -/
   k : ℝ≥0
   base_bound : ‖baseBlock‖ ≤ s
   normal_bound : ‖normalBlock.symm.toContinuousLinearMap‖ ≤ u
@@ -155,7 +176,7 @@ private theorem separation (x y : E × F) {t : ℝ} (ht : t ∈ Icc 0 1) :
     (mul_le_of_le_one_right (by dsimp [K]; positivity) ht.2)) (norm_nonneg _))
 
 private theorem error_bound (x y : E × F) (D : ℝ)
-    (bound : ∀ t ∈ Icc (0:ℝ) 1, ‖o.forcing (orbit o x t)-o.forcing (orbit o y t)‖ ≤ D) :
+    (bound : ∀ t ∈ Icc (0 : ℝ) 1, ‖o.forcing (orbit o x t) - o.forcing (orbit o y t)‖ ≤ D) :
     ‖error o x 1-error o y 1‖ ≤ gain o*D := by
   let w (t : ℝ) := error o x t-error o y t
   let d (t : ℝ) := -(A o (w t) + (o.forcing (orbit o x t)-o.forcing (orbit o y t)))
@@ -197,7 +218,8 @@ def model : DominatedModel E F := by
     change ‖error o x 1-error o y 1‖ ≤ _
     apply (error_bound o x y ((o.L : ℝ)*(amplification o*‖x-y‖)) (fun t ht => ?_)).trans
     · rw [← mul_assoc,← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (by simpa only [mul_assoc] using o.perturbation_size : gain o * o.L * amplification o ≤ o.k) (norm_nonneg _)
+      exact mul_le_mul_of_nonneg_right (by simpa only [mul_assoc] using o.perturbation_size
+          : gain o * o.L * amplification o ≤ o.k) (norm_nonneg _)
     · have H := o.lip.dist_le_mul (orbit o x t) (orbit o y t)
       simp only [dist_eq_norm] at H
       exact H.trans (mul_le_mul_of_nonneg_left (separation o x y ht) o.L.2)
@@ -216,10 +238,12 @@ def model : DominatedModel E F := by
         simpa only [orbit,o.fixed,sub_zero] using separation o z 0 ht
       have inside := bd.trans_lt (by simpa [mul_comm] using (lt_div_iff₀ amp).mp hz)
       simpa only [orbit,o.fixed,o.forcing_zero,sub_zero] using
-        (near (by simpa only [dist_zero_right] using inside)).trans (mul_le_mul_of_nonneg_left bd hε.le))
+        (near (by simpa only [dist_zero_right] using inside)).trans
+            (mul_le_mul_of_nonneg_left bd hε.le))
     change ‖error o z 1-error o 0 1-(0 : (E × F) →L[ℝ] (E × F)) (z-0)‖ ≤ η*‖z-0‖
     simp only [zero_apply,sub_zero]
-    exact H.trans_eq (by unfold ε; field_simp [gp.ne',amp.ne',(sub_pos.mpr (Real.one_lt_exp_iff.mpr bp)).ne'])
+    exact H.trans_eq (by
+        unfold ε; field_simp [gp.ne', amp.ne', (sub_pos.mpr (Real.one_lt_exp_iff.mpr bp)).ne'])
   refine { flow := o.flow, fixed := o.fixed, center := o.center, stable := o.stable,
            forcing := o.forcing, forcing_zero := o.forcing_zero, forcing_flat := o.forcing_flat,
            ode := o.ode, baseBlock := o.baseBlock, normalBlock := o.normalBlock, remainder := R,
@@ -262,7 +286,9 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 The center generator is energy-neutral and the normal generator dissipates
 energy at rate at least α. The cutoff Lipschitz constant is L. -/
 structure RateAssumptions (M : ModelAssumptions X Y) where
+  /-- Normal dissipation rate. -/
   α : ℝ
+  /-- Lipschitz bound for the forcing. -/
   L : ℝ≥0
   neutral : ∀ x, ⟪x,M.center x⟫ = 0
   dissipative : ∀ v, ⟪v,M.stable v⟫ ≤ -α * ‖v‖^2
@@ -292,7 +318,8 @@ theorem center_positive_multiplier {E : Type*} [NormedAddCommGroup E] [NormedSpa
     rw [iter,norm_smul,Real.norm_eq_abs,abs_of_pos (pow_pos (zero_lt_one.trans ha) n),
       mul_le_mul_iff_left₀ (norm_pos_iff.mpr hv)] at e
     have repr : a = Real.exp ε * Real.exp ε := by
-      rw [← Real.exp_add,show ε+ε = Real.log a by dsimp [ε]; ring,Real.exp_log (zero_lt_one.trans ha)]
+      rw [← Real.exp_add, show ε+ε = Real.log a by dsimp [ε]; ring,
+          Real.exp_log (zero_lt_one.trans ha)]
     rw [repr,mul_pow, mul_comm ε (n:ℝ), Real.exp_nat_mul] at e
     exact hn.not_ge ((mul_le_mul_iff_left₀ (pow_pos (Real.exp_pos _) n)).mp e)
   rcases lt_trichotomy μ 1 with h | eq | h
@@ -321,7 +348,8 @@ def linearExample : ODEAssumptions ℝ ℝ := by
            linearBack := fun t => I.prodMap (Real.exp t • I),
            linear_zero := ?_, linear_ode := ?_, baseBlock := I, normalBlock := N,
            endpoint := ?_, s := 1, u := ⟨Real.exp (-1), (Real.exp_pos _).le⟩, k := 0,
-           base_bound := ?_, normal_bound := ?_, center_growth := ?_, perturbation_size := by simp, gap := ?_ }
+           base_bound := ?_, normal_bound := ?_, center_growth := ?_,
+               perturbation_size := by simp, gap := ?_ }
   · change ContDiff ℝ 1 (fun z : ℝ × ℝ => (z.1, Real.exp (-(-1)) * z.2))
     fun_prop
   · intro z t
@@ -342,11 +370,14 @@ def linearExample : ODEAssumptions ℝ ℝ := by
     simp [Real.exp_neg, norm_mul, mul_comm]
   · constructor
     · change Real.exp (-1) * (1 + 2*(0:ℝ)) < 1
-      simpa only [mul_zero,add_zero,mul_one] using Real.exp_lt_one_iff.mpr (show (-1:ℝ) < 0 by norm_num)
+      simpa only [mul_zero, add_zero, mul_one] using Real.exp_lt_one_iff.mpr
+          (show (-1:ℝ) < 0 by norm_num)
     · change Real.exp (-1) * (1 + 3*(0:ℝ)) < 1
-      simpa only [mul_zero,add_zero,mul_one] using Real.exp_lt_one_iff.mpr (show (-1:ℝ) < 0 by norm_num)
+      simpa only [mul_zero, add_zero, mul_one] using Real.exp_lt_one_iff.mpr
+          (show (-1:ℝ) < 0 by norm_num)
   · refine ⟨ContinuousLinearEquiv.refl ℝ ℝ,rfl,fun ε hε => ⟨1,zero_lt_one,fun n x => ?_⟩⟩
-    have bound := mul_le_mul_of_nonneg_right (Real.one_le_exp (mul_nonneg hε.le (Nat.cast_nonneg n))) (norm_nonneg x)
+    have bound := mul_le_mul_of_nonneg_right (Real.one_le_exp (mul_nonneg hε.le
+        (Nat.cast_nonneg n))) (norm_nonneg x)
     simpa using And.intro bound bound
 
 /-- Dissipation and spectral gap for the linear example. -/
@@ -362,6 +393,7 @@ def linearExampleRates : RateAssumptions linearExample.model where
 theorem dominatedModel_nonempty : Nonempty (DominatedModel ℝ ℝ) :=
   ⟨linearExample.model.toDominatedModel⟩
 
+/-- A linear example realizes the center manifold assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℝ ℝ) :=
   ⟨linearExample.model⟩
 

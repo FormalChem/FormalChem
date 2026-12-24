@@ -14,6 +14,7 @@ namespace FormalChem.Kinetics.OscillatoryInstability
 open Chemlib.Dynamics FormalChem.Dynamics Brusselator Set Filter Topology
 open scoped NNReal
 
+/-- Parameter assumptions for the Brusselator. -/
 abbrev ModelAssumptions := Brusselator.ModelAssumptions
 
 /-- The positive steady state is the unique zero, and its concentration
@@ -29,6 +30,7 @@ theorem positive_equilibrium_jacobian (m : ModelAssumptions) :
 def dimensional (k₁ k₂ k₃ k₄ A B x y : ℝ) : ℝ × ℝ :=
   (k₁*A - (k₂*B + k₄)*x + k₃*x^2*y, k₂*B*x - k₃*x^2*y)
 
+/-- Positive equilibrium concentrations in dimensional variables. -/
 theorem dimensional_equilibrium {k₁ k₂ k₃ k₄ A B : ℝ}
     (h₁ : 0 < k₁) (h₂ : 0 < k₂) (h₃ : 0 < k₃) (h₄ : 0 < k₄)
     (hA : 0 < A) (hB : 0 < B) (x y : ℝ) :
@@ -62,6 +64,7 @@ theorem nondimensionalization {k₄ k₃ : ℝ} (h₄ : 0 < k₄) (h₃ : 0 < k�
   fin_cases i <;> simp [field, dimensional] <;> field_simp <;>
     first | linear_combination x^2*y*hs | linear_combination -x^2*y*hs
 
+/-- Dimensional form of the instability threshold. -/
 theorem dimensional_threshold {k₂ k₃ k₄ : ℝ} (h₂ : 0 < k₂) (h₃ : 0 < k₃)
     (h₄ : 0 < k₄) (k₁ A B : ℝ) :
     k₂*B/k₄ - (1 + (Real.sqrt (k₃/k₄)*k₁*A/k₄)^2) =
@@ -79,6 +82,7 @@ theorem autocatalytic_slice (m : Autocatalysis.ModelAssumptions) (A x : ℝ) :
   simp [field, Autocatalysis.field, Autocatalysis.feed]
   ring
 
+/-- Linear stability changes across the homogeneous threshold. -/
 theorem homogeneous_threshold {A : ℝ} (hA : 0 < A) (B : ℝ) :
     (jacobian A B).trace = B - (1 + A^2) ∧ (jacobian A B).det = A^2 ∧
     0 < (jacobian A B).det ∧ 1 + A^2 < (1 + A)^2 ∧
@@ -87,6 +91,7 @@ theorem homogeneous_threshold {A : ℝ} (hA : 0 < A) (B : ℝ) :
   ⟨jacobian_trace .., jacobian_det .., by rw [jacobian_det]; positivity, by nlinarith,
     linearized_asymptoticallyStable_iff hA B, linearized_unstable hA⟩
 
+/-- Critical eigenvalues and their real crossing speeds. -/
 theorem critical_spectrum {A : ℝ} (hA : 0 < A) :
     (∀ z : ℂ, Module.End.HasEigenvalue
       (LinearSystems.complexify (jacobian A (1+A^2))).toLin' z ↔
@@ -95,8 +100,9 @@ theorem critical_spectrum {A : ℝ} (hA : 0 < A) :
     HasDerivAt (fun B => (eigenMinus A B).re) (1/2) (1+A^2) :=
   ⟨(onset_spectrum hA).2.2, (onset_transversality hA).2⟩
 
+/-- The eigenvalues form a complex conjugate pair in the focus interval. -/
 theorem focus_interval {A B : ℝ} (hA : 0 < A)
-    (hl : (A-1)^2 < B) (hr : B < (A+1)^2) :
+    (hl : (A - 1) ^ 2 < B) (hr : B < (A + 1) ^ 2) :
     (B-1-A^2)^2 - 4*A^2 < 0 ∧
     eigenPlus A B = (halfTrace A B : ℂ) + Real.sqrt (-discriminant A B) * Complex.I ∧
     eigenMinus A B = (halfTrace A B : ℂ) - Real.sqrt (-discriminant A B) * Complex.I ∧
@@ -118,13 +124,16 @@ theorem translated_field {A : ℝ} (hA : 0 < A) (u v : ℝ) :
 def correction (A p q : ℝ) : ℝ :=
   (1/A - A)*p^2 - 2*p*q - p^3 - (1/A)*p^2*q
 
+/-- Rotation coordinates at the critical parameter. -/
 theorem rotation_coordinates {A : ℝ} (hA : 0 < A) (p q : ℝ) :
     let B := 1+A^2
     let w := field A B ![A+p,B/A+(-p-q/A)]
     (w 0, -A*(w 0+w 1)) = (-A*q + correction A p q, A*p) := by
   apply Prod.ext <;> simp [field, correction] <;> field_simp <;> ring
 
+/-- Partial derivative in the first coordinate. -/
 def dx (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := deriv (fun u => f u y) x
+/-- Partial derivative in the second coordinate. -/
 def dy (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ := deriv (fun v => f x v) y
 
 /-- Real planar cubic radial coefficient for nonlinear components f,g
@@ -136,6 +145,7 @@ def planarCoefficient (w : ℝ) (f g : ℝ → ℝ → ℝ) : ℝ :=
    dx (dy g) 0 0 * (dx (dx g) 0 0 + dy (dy g) 0 0) -
    dx (dx f) 0 0 * dx (dx g) 0 0 + dy (dy f) 0 0 * dy (dy g) 0 0)/(16*w)
 
+/-- First Lyapunov coefficient of the planar Brusselator. -/
 def firstLyapunov (A : ℝ) : ℝ := planarCoefficient A (correction A) (fun _ _ => 0)
 
 private theorem correction_dx (A : ℝ) : dx (correction A) =
@@ -156,6 +166,7 @@ private theorem correction_dy (A : ℝ) : dy (correction A) =
   funext p q
   simp (disch := fun_prop) [dy, correction, deriv_fun_sub, deriv_fun_mul]
 
+/-- Explicit formula for the first Lyapunov coefficient. -/
 theorem firstLyapunov_value {A : ℝ} (hA : 0 < A) :
     firstLyapunov A = -(2+A^2)/(8*A^2) := by
   simp only [firstLyapunov, planarCoefficient, correction_dxx, correction_dy]
@@ -172,6 +183,7 @@ theorem coefficient_normalization {A : ℝ} (hA : 0 < A) :
   field_simp
   norm_num
 
+/-- The eigenvalue crossing is transverse and the Lyapunov coefficient negative. -/
 theorem supercritical_crossing {A : ℝ} (hA : 0 < A) :
     HasDerivAt (fun B => (eigenPlus A B).re) (1/2) (1+A^2) ∧ firstLyapunov A < 0 := by
   refine ⟨(onset_transversality hA).2.1, ?_⟩
@@ -182,6 +194,7 @@ theorem supercritical_crossing {A : ℝ} (hA : 0 < A) :
 def velocity (A B : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (field A B ![z.1,z.2] 0, field A B ![z.1,z.2] 1)
 
+/-- The homogeneous equilibrium is the unique zero of the velocity. -/
 theorem velocity_zero_iff {A : ℝ} (hA : 0 < A) (B : ℝ) (z : ℝ × ℝ) :
     velocity A B z = 0 ↔ z = (A,B/A) := by
   have h := steadyState_iff hA B ![z.1,z.2]
@@ -200,9 +213,11 @@ variable {A B : ℝ}
 /-- Radius dynamics and angular velocity A specify the polar cubic truncation. -/
 def radial (A B r : ℝ) : ℝ := r*(halfTrace A B + firstLyapunov A*r^2)
 
+/-- Radius of the periodic orbit in the cubic normal form. -/
 def cycleRadius (A B : ℝ) : ℝ := Real.sqrt ((B-(1+A^2))/(2*(-firstLyapunov A)))
 
-theorem cycleRadius_scaling (hA : 0 < A) (hB : 1+A^2 < B) :
+/-- Square root scaling and uniqueness of the positive stationary radius. -/
+theorem cycleRadius_scaling (hA : 0 < A) (hB : 1 + A ^ 2 < B) :
     0 < cycleRadius A B ∧
     cycleRadius A B = (Real.sqrt (2*(-firstLyapunov A)))⁻¹ * Real.sqrt (B-(1+A^2)) ∧
     ∀ r > (0 : ℝ), radial A B r = 0 ↔ r = cycleRadius A B := by
@@ -229,7 +244,8 @@ open LogisticGrowth
 def radialSolution (A B r₀ t : ℝ) : ℝ :=
   Real.sqrt (logistic (cycleRadius A B ^ 2) (B-(1+A^2)) (r₀^2) t)
 
-theorem radialSolution_solves (hA : 0 < A) (hB : 1+A^2 < B) {r₀ : ℝ} (hi : 0 < r₀) :
+/-- The explicit radial solution satisfies the normal form equation. -/
+theorem radialSolution_solves (hA : 0 < A) (hB : 1 + A ^ 2 < B) {r₀ : ℝ} (hi : 0 < r₀) :
     radialSolution A B r₀ 0 = r₀ ∧ ∀ t ≥ 0,
     HasDerivAt (radialSolution A B r₀) (radial A B (radialSolution A B r₀ t)) t := by
   let R := cycleRadius A B
@@ -258,7 +274,7 @@ private theorem radial_smooth (A B : ℝ) : ContDiffOn ℝ 1 (radial A B) univ :
 
 /-- Every positive solution has an exponential error bound, with an initial-data
 dependent prefactor and decay exponent B minus its critical value. -/
-theorem radial_exponential_attraction (hA : 0 < A) (hB : 1+A^2 < B)
+theorem radial_exponential_attraction (hA : 0 < A) (hB : 1 + A ^ 2 < B)
     {r : ℝ → ℝ} (hi : 0 < r 0) (sol : ScalarFlows.SolvesOn (radial A B) r (Ici 0)) :
     ∃ C ≥ (0 : ℝ), ∀ t ≥ 0, |r t - cycleRadius A B| ≤ C*Real.exp (-(B-(1+A^2))*t) := by
   let R := cycleRadius A B
@@ -303,7 +319,8 @@ theorem radial_exponential_attraction (hA : 0 < A) (hB : 1+A^2 < B)
       exact le_add_of_nonneg_left (Real.sqrt_nonneg L)
     _ = _ := by linarith only [ha]
 
-theorem periodic_radius_unique (hA : 0 < A) (hB : 1+A^2 < B) {r : ℝ → ℝ} {T : ℝ}
+/-- A positive periodic radius must equal the cycle radius. -/
+theorem periodic_radius_unique (hA : 0 < A) (hB : 1 + A ^ 2 < B) {r : ℝ → ℝ} {T : ℝ}
     (hi : 0 < r 0) (sol : ∀ t, HasDerivAt r (radial A B (r t)) t)
     (hp : 0 < T) (per : Function.Periodic r T) : ∀ t, r t = cycleRadius A B := by
   have h := ScalarFlows.periodic_trajectory_constant convex_univ (radial_smooth A B)
@@ -312,6 +329,7 @@ theorem periodic_radius_unique (hA : 0 < A) (hB : 1+A^2 < B) {r : ℝ → ℝ} {
   have hz := (sol 0).unique (show HasDerivAt r 0 0 from he.symm ▸ hasDerivAt_const (0 : ℝ) (r 0))
   exact fun t => (h t).trans (((cycleRadius_scaling hA hB).2.2 _ hi).mp hz)
 
+/-- Critical data for unit feed concentration. -/
 theorem unit_feed_example :
     (jacobian 1 2).trace = 0 ∧ (jacobian 1 2).det = 1 ∧
     eigenPlus 1 2 = Complex.I ∧ HasDerivAt (fun B => (eigenPlus 1 B).re) (1/2) 2 ∧
@@ -328,10 +346,12 @@ def normalField (A B : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   let g := halfTrace A B + firstLyapunov A*(z.1^2+z.2^2)
   (g*z.1-A*z.2, A*z.1+g*z.2)
 
+/-- Circular solution of the normal form. -/
 def cycle (A B t : ℝ) : ℝ × ℝ :=
   (cycleRadius A B * Real.cos (A*t), cycleRadius A B * Real.sin (A*t))
 
-theorem normal_cycle (hA : 0 < A) (hB : 1+A^2 < B) :
+/-- The circular trajectory is a periodic orbit of the normal form. -/
+theorem normal_cycle (hA : 0 < A) (hB : 1 + A ^ 2 < B) :
     IsPeriodicOrbit (normalField A B) (cycle A B) (2*Real.pi/A) := by
   let R := cycleRadius A B
   have hr : 0 < R := (cycleRadius_scaling hA hB).1
@@ -365,13 +385,15 @@ private theorem square_radial_ode {γ : ℝ → ℝ × ℝ} {t : ℝ}
   dsimp [squareRadial,normalField,radiusSq]
   ring
 
-theorem normal_cycle_unique (hA : 0 < A) (hB : 1+A^2 < B) {γ : ℝ → ℝ × ℝ} {T : ℝ}
+/-- Every normal form cycle traces the same circle. -/
+theorem normal_cycle_unique (hA : 0 < A) (hB : 1 + A ^ 2 < B) {γ : ℝ → ℝ × ℝ} {T : ℝ}
     (per : IsPeriodicOrbit (normalField A B) γ T) :
     range γ = {z | radiusSq z = cycleRadius A B ^ 2} := by
   let s := fun t => radiusSq (γ t)
   have d (t : ℝ) := square_radial_ode (per.trajectory t)
   have const := ScalarFlows.periodic_trajectory_constant (f := squareRadial A B) convex_univ
-    (by unfold squareRadial; fun_prop) d (fun _ => trivial) per.positive (per.periodic.comp radiusSq)
+    (by unfold squareRadial; fun_prop) d (fun _ => trivial) per.positive
+        (per.periodic.comp radiusSq)
   have sz : s 0 ≠ 0 := by
     intro hz
     have vanish (t : ℝ) : γ t = 0 := by
@@ -429,7 +451,8 @@ theorem spectrum_sides (hA : 0 < A) {z : ℂ}
   ⟨fun h => (LinearSystems.asymptoticallyStable_iff_spectrum _).1
     ((linearized_asymptoticallyStable_iff hA B).2 h) z hz, fun h => eigenvalue_re_pos hA h hz⟩
 
-theorem normal_radial_stability (hA : 0 < A) (hB : 1+A^2 < B) :
+/-- The positive stationary radius is asymptotically stable. -/
+theorem normal_radial_stability (hA : 0 < A) (hB : 1 + A ^ 2 < B) :
     LocallyAsymptoticallyStableWithin univ (ScalarFlows.scalarField (radial A B))
       (fun _ => cycleRadius A B) := by
   let R := cycleRadius A B

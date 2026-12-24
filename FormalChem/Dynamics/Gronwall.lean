@@ -25,7 +25,8 @@ carries the source offset. For a superlinear quadratic rate law the Bihari compa
 an explicit upper bound valid up to a finite blow-up time, both for the differential inequality and
 for its integrated form. A subsolution of a one-sided Lipschitz rate field, whose own
 derivative stays below the rate field evaluated along it, stays below any given comparison
-solution of that rate field that starts at or above it. Everything is stated for continuous real-valued or Banach-valued trajectories on a compact
+solution of that rate field that starts at or above it. Everything is stated for continuous
+real-valued or Banach-valued trajectories on a compact
 time interval and builds directly on the Mathlib Gronwall development; discrete stochastic analogues
 and blow-up classification beyond the stated comparison bound are not treated.
 -/
@@ -78,8 +79,7 @@ private theorem gronwallBound_le_affine_exp {δ K ε t : ℝ} (hε : 0 ≤ ε) (
 
 /-- Comparison-solution uniqueness: a continuously differentiable trajectory of the affine
 first-order rate law with initial concentration `delta` agrees with the Gronwall comparison
-solution at
-every time. -/
+solution at every time. -/
 theorem comparisonSolution_unique {y : ℝ → ℝ} {δ K ε T : ℝ} (hT : 0 ≤ T)
     (hy : ∀ t ∈ Icc (0 : ℝ) T, HasDerivAt y (K * y t + ε) t) (h0 : y 0 = δ) :
     ∀ t ∈ Icc (0 : ℝ) T, y t = gronwallBound δ K ε t := by
@@ -98,9 +98,10 @@ theorem comparisonSolution_unique {y : ℝ → ℝ} {δ K ε T : ℝ} (hT : 0 �
     (h0.trans (gronwallBound_x0 δ K ε).symm) ht
 
 /-- Nonautonomous first-order kinetics: a continuous concentration whose rate equals a
-time-dependent coefficient times itself is the initial concentration multiplied by the exponential of
-the integrated coefficient. The concentration is required to be continuous on the whole interval, so
-step-function candidates with a right-derivative law at every interior time are excluded. -/
+time-dependent coefficient times itself is the initial concentration multiplied by the
+exponential of the integrated coefficient. The concentration is required to be continuous on
+the whole interval, so step-function candidates with a right-derivative law at every interior
+time are excluded. -/
 theorem nonautonomous_rate_solution {u κ : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hκ : ContinuousOn κ (Icc 0 T)) (huc : ContinuousOn u (Icc 0 T))
     (hu : ∀ t ∈ Ico 0 T, HasDerivWithinAt u (κ t * u t) (Ici t) t) :
@@ -117,7 +118,8 @@ theorem nonautonomous_rate_solution {u κ : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T
     ring
   intro t ht
   have heq := constant_of_has_deriv_right_zero hcont hzero t ht
-  simp [G, Real.exp_neg, ← div_eq_mul_inv] at heq
+  simp only [Real.exp_neg, ← div_eq_mul_inv, intervalIntegral.integral_same, neg_zero,
+      Real.exp_zero, mul_one, G] at heq
   exact (div_eq_iff (Real.exp_pos _).ne').mp heq
 
 /-- Strictly damped approach to the steady state: a trajectory whose rate is a constant source minus
@@ -136,7 +138,8 @@ theorem damped_trajectory_steadyState_bound {y : ℝ → ℝ} {K ε y0 T : ℝ} 
     ring
   have hw := nonautonomous_rate_solution (ht.1.trans ht.2) (κ := fun _ => -K)
     continuousOn_const (hy.sub continuousOn_const) hw' t ht
-  simp [h0, mul_comm t K] at hw
+  simp only [Pi.sub_apply, h0, intervalIntegral.integral_neg, intervalIntegral.integral_const,
+      sub_zero, smul_eq_mul, mul_comm t K] at hw
   rw [hw, abs_mul, abs_of_pos (Real.exp_pos _)]
 
 /-- Perturbation stability: two trajectories of the same affine first-order rate law whose initial
@@ -190,8 +193,10 @@ theorem nonautonomous_comparison {u v a b : ℝ → ℝ} {T u0 v0 : ℝ} (hT : 0
       ((hb.mono hsub).intervalIntegrable_of_Icc ht.1)
       ((ha.mono hsub).intervalIntegrable_of_Icc ht.1) (fun x hx => hle x (hsub hx))
   calc v0 * Real.exp (∫ s in (0 : ℝ)..t, b s)
-      ≤ u0 * Real.exp (∫ s in (0 : ℝ)..t, b s) := mul_le_mul_of_nonneg_right hv0u (Real.exp_pos _).le
-    _ ≤ u0 * Real.exp (∫ s in (0 : ℝ)..t, a s) := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hint) hu0
+      ≤ u0 * Real.exp (∫ s in (0 : ℝ)..t, b s) := mul_le_mul_of_nonneg_right hv0u
+          (Real.exp_pos _).le
+    _ ≤ u0 * Real.exp (∫ s in (0 : ℝ)..t, a s) := mul_le_mul_of_nonneg_left
+        (Real.exp_le_exp.mpr hint) hu0
 
 private theorem integral_envelope_bound {f : ℝ → ℝ} {δ K ε T : ℝ}
     (hf : ContinuousOn f (Icc 0 T))
@@ -292,6 +297,7 @@ theorem subsolution_le_comparison {u v du : ℝ → ℝ} {g : ℝ → ℝ → �
     (fun x hx => ((hu' x hx).sub (hv' x hx)).hasDerivWithinAt) (sub_nonpos.mpr h0)
     (fun x hx hpos => (sub_le_sub_right (hdu x hx) _).trans (hlip x _ _ (sub_nonneg.mp hpos))) t ht
 
+/-- The quadratic comparison function takes the prescribed initial value. -/
 theorem biharyQuadratic_init (c0 Cq : ℝ) : biharyQuadratic c0 Cq 0 = c0 := by
   simp [biharyQuadratic]
 
@@ -313,6 +319,7 @@ theorem biharyQuadratic_hasDerivAt {c0 Cq t : ℝ} (hc0 : 0 < c0) (hCq : 0 < Cq)
   · simp only [Pi.sub_apply, id_eq, zero_sub, mul_one, zero_mul, div_pow]
     ring
 
+/-- The quadratic comparison function is positive before blowup. -/
 theorem biharyQuadratic_pos {c0 Cq t : ℝ} (hc0 : 0 < c0) (hCq : 0 < Cq) (ht0 : 0 ≤ t)
     (htT : t < blowUpTime c0 Cq) :
     0 < biharyQuadratic c0 Cq t := by
@@ -320,6 +327,7 @@ theorem biharyQuadratic_pos {c0 Cq t : ℝ} (hc0 : 0 < c0) (hCq : 0 < Cq) (ht0 :
   have _ := ht0
   exact div_pos hc0 (denominator_pos hc0 hCq htT)
 
+/-- The quadratic blowup time is positive. -/
 theorem blowUpTime_pos {c0 Cq : ℝ} (hc0 : 0 < c0) (hCq : 0 < Cq) : 0 < blowUpTime c0 Cq := by
   exact one_div_pos.mpr (mul_pos hCq hc0)
 

@@ -13,8 +13,8 @@ The feeds and rate constants are positive and constant. Both species share a
 well-mixed compartment. The steady-state Jacobian has trace zero at
 `B = 1 + A²`. The squared sum `(1 + A)²` is the upper boundary of the
 complex-eigenvalue interval. The diffusion-mode expression
-`(1 + A √(Dₓ/Dᵧ))²` has this squared-sum form at equal diffusivities, where diffusion shifts both eigenvalues
-to the left and cannot destabilize a stable homogeneous state.
+`(1 + A √(Dₓ/Dᵧ))²` has this squared-sum form at equal diffusivities, where diffusion shifts
+both eigenvalues to the left and cannot destabilize a stable homogeneous state.
 
 In the real rotation coordinates used below the first Lyapunov coefficient is
 the cubic radial coefficient in the original dimensionless time. The exact
@@ -43,6 +43,7 @@ total-concentration displacement. -/
 def energyForm (A τ u v : ℝ) : ℝ :=
   u^2 + τ*u*v + (A^2+τ^2/2)*v^2
 
+/-- Local energy in coordinates centered at the homogeneous equilibrium. -/
 def localEnergy (A B : ℝ) (z : ℝ × ℝ) : ℝ :=
   energyForm A (B-(1+A^2)) (z.1-A) (z.1+z.2-(A+B/A))
 
@@ -51,6 +52,7 @@ private theorem energy_lower (A τ u v : ℝ) :
   unfold energyForm
   nlinarith [sq_nonneg (u+τ*v)]
 
+/-- Local energy vanishes exactly at the equilibrium. -/
 theorem energy_zero_iff (hA : 0 < A) (B : ℝ) (z : ℝ × ℝ) :
     localEnergy A B z = 0 ↔ z = (A,B/A) := by
   constructor
@@ -62,7 +64,8 @@ theorem energy_zero_iff (hA : 0 < A) (B : ℝ) (z : ℝ × ℝ) :
     have := mul_nonneg (sq_nonneg A) (sq_nonneg (x+y-(A+B/A)))
     have hx : x = A := by nlinarith [sq_nonneg (x-A)]
     subst x
-    simp only [sub_self, zero_pow (by decide : 2 ≠ 0), zero_div, zero_add, add_sub_add_left_eq_sub] at lb
+    simp only [sub_self, zero_pow (by decide : 2 ≠ 0), zero_div, zero_add,
+        add_sub_add_left_eq_sub] at lb
     have := nonpos_of_mul_nonpos_right lb (sq_pos_of_pos hA)
     exact Prod.ext rfl (by dsimp; nlinarith [sq_nonneg (y-B/A)])
   · rintro rfl
@@ -76,6 +79,7 @@ theorem displacement_velocity (hA : 0 < A) (B : ℝ) (z : ℝ × ℝ) :
     (w.1, w.1+w.2) = (damping A B z.1 * (z.1-A) + z.1^2*(z.1+z.2-(A+B/A)), -(z.1-A)) := by
   apply Prod.ext <;> simp [velocity, field, damping] <;> field_simp <;> ring
 
+/-- Polynomial giving the time derivative of the local energy. -/
 def energyRate (A B x u v : ℝ) : ℝ :=
   let τ := B-(1+A^2)
   (2*damping A B x-τ)*u^2 + (2*x^2+τ*damping A B x-2*A^2-τ^2)*u*v + τ*x^2*v^2
@@ -97,14 +101,14 @@ private theorem energy_derivative (hA : 0 < A) {z : ℝ → ℝ × ℝ} {t : ℝ
   dsimp [energyRate, τ]
   ring
 
-private theorem quadratic_nonneg {a b d : ℝ} (ha : 0 < a) (h : 0 ≤ 4*a*d-b^2) (u v : ℝ) :
+private theorem quadratic_nonneg {a b d : ℝ} (ha : 0 < a) (h : 0 ≤ 4 * a * d - b ^ 2) (u v : ℝ) :
     0 ≤ a*u^2+b*u*v+d*v^2 := by
   apply nonneg_of_mul_nonneg_right (a := 4*a) _ (by positivity)
   linarith only [sq_nonneg (2*a*u+b*v), mul_nonneg h (sq_nonneg v)]
 
 /-- On a small energy sublevel the nonlinear source (sign +1) has exponential
 energy growth, and the nonlinear sink (sign -1) has exponential decay. -/
-theorem nonlinear_energy_estimate (hA : 0 < A) {σ : ℝ} (hσ : 0 < σ*(B-(1+A^2))) :
+theorem nonlinear_energy_estimate (hA : 0 < A) {σ : ℝ} (hσ : 0 < σ * (B - (1 + A ^ 2))) :
     ∃ c > (0 : ℝ), ∃ k > (0 : ℝ), ∀ z : ℝ × ℝ, localEnergy A B z ≤ c →
       k * localEnergy A B z ≤ σ * energyRate A B z.1 (z.1-A) (z.1+z.2-(A+B/A)) := by
   let τ := B-(1+A^2)
@@ -164,7 +168,7 @@ private theorem level_barrier {f : ℝ → ℝ} {c T : ℝ} (hc : ContinuousOn f
 
 /-- Subcritical equilibria attract nearby trajectories of the full mass-action
 system exponentially in a positive definite quadratic energy. -/
-theorem nonlinear_sink (hA : 0 < A) (hB : B < 1+A^2) :
+theorem nonlinear_sink (hA : 0 < A) (hB : B < 1 + A ^ 2) :
     ∃ c > (0 : ℝ), ∃ k > (0 : ℝ), ∀ {T : ℝ} {z : ℝ → ℝ × ℝ},
     FirstIntegrals.IsTrajectoryOn (velocity A B) z (Icc 0 T) → localEnergy A B (z 0) ≤ c →
     ∀ t ∈ Icc 0 T, localEnergy A B (z t) ≤ localEnergy A B (z 0)*Real.exp (-k*t) := by
@@ -188,7 +192,8 @@ theorem nonlinear_sink (hA : 0 < A) (hB : B < 1+A^2) :
     (fun t ht => (de t (interior_subset ht)).differentiableWithinAt.mono interior_subset) (by
     intro t ht
     rw [interior_Icc] at ht
-    apply le_trans (le_of_eq ((de t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)).deriv)
+    apply le_trans (le_of_eq ((de t (Ioo_subset_Icc_self ht)).hasDerivAt
+        (Icc_mem_nhds ht.1 ht.2)).deriv)
     dsimp
     have e := est (z t) (neg_le_neg_iff.mp (stay t (Ioo_subset_Icc_self ht)))
     have bound := mul_nonpos_of_nonpos_of_nonneg (show energyRate A B (z t).1 ((z t).1-A)
@@ -204,8 +209,8 @@ open PoincareBendixson LaSalle BendixsonDulac
 
 /-- A compact polygon with a small open energy ellipse removed confines every
 supercritical trajectory starting in it. The enclosed source is excluded. -/
-theorem source_trapping_annulus (hA : 0 < A) (hB : 1+A^2 < B) (P : Polygon A B)
-    {z₀ : ℝ × ℝ} (hz₀ : z₀ ∈ trappingPolygon P) (hne : z₀ ≠ (A,B/A)) :
+theorem source_trapping_annulus (hA : 0 < A) (hB : 1 + A ^ 2 < B) (P : Polygon A B)
+    {z₀ : ℝ × ℝ} (hz₀ : z₀ ∈ trappingPolygon P) (hne : z₀ ≠ (A, B / A)) :
     ∃ K : Set (ℝ × ℝ), (∃ j > (0:ℝ), K = trappingPolygon P ∩ (localEnergy A B ⁻¹' Ici j)) ∧
     IsCompact K ∧ z₀ ∈ K ∧ K ⊆ trappingPolygon P ∧
     (∀ p ∈ K, velocity A B p ≠ 0) ∧ ∀ {T : ℝ} {z : ℝ → ℝ × ℝ},
@@ -217,8 +222,10 @@ theorem source_trapping_annulus (hA : 0 < A) (hB : 1+A^2 < B) (P : Polygon A B)
   let j := min c (localEnergy A B z₀)
   have hj : 0 < j := lt_min hc pos
   let K := trappingPolygon P ∩ (localEnergy A B ⁻¹' Ici j)
-  refine ⟨K,⟨j,hj,rfl⟩,(compact_polygon P).inter_right (isClosed_Ici.preimage (continuous_energy A B)),
-    ⟨hz₀,show j ≤ localEnergy A B z₀ from min_le_right ..⟩,inter_subset_left,fun p hp hz => ?_, fun {T} {z} hi sol => ?_⟩
+  refine ⟨K, ⟨j, hj, rfl⟩, (compact_polygon P).inter_right (isClosed_Ici.preimage
+      (continuous_energy A B)),
+    ⟨hz₀, show j ≤ localEnergy A B z₀ from min_le_right ..⟩, inter_subset_left,
+        fun p hp hz => ?_, fun {T} {z} hi sol => ?_⟩
   · have eq := (energy_zero_iff hA B p).mpr ((velocity_zero_iff hA B p).mp hz)
     exact hj.not_ge (hp.2.trans_eq eq)
   · have outer := polygon_invariant P sol hi.1
@@ -236,13 +243,14 @@ theorem source_trapping_annulus (hA : 0 < A) (hB : 1+A^2 < B) (P : Polygon A B)
 /-- For every supercritical pair of feeds the original two kinetic equations
 have a nonconstant positive periodic solution. The proof uses the two
 successive crossings of x=A and a fixed point of the scalar return map. -/
-theorem supercritical_periodic_orbit (hA : 0 < A) (hB : 1+A^2 < B) :
+theorem supercritical_periodic_orbit (hA : 0 < A) (hB : 1 + A ^ 2 < B) :
     ∃ γ T, IsPeriodicOrbit (velocity A B) γ T ∧
       ∀ t, 0 < (γ t).1 ∧ 0 < (γ t).2 := by
   have bp : 0 < B := by linarith [sq_nonneg A]
   let P := positiveTrap hA bp
   have sl : P.left < A := by nlinarith [P.feed_in, mul_pos bp P.left_pos]
-  have su : B/A < P.top := (div_lt_iff₀ hA).2 (by nlinarith [P.top_in, mul_pos (sub_pos.mpr sl) P.top_pos])
+  have su : B/A < P.top := (div_lt_iff₀ hA).2 (by
+      nlinarith [P.top_in, mul_pos (sub_pos.mpr sl) P.top_pos])
   have mid := interior_subset (steadyState_interior hA bp P)
   have high : (A,P.top) ∈ trappingPolygon P := ⟨sl.le,mid.2.1.trans su.le,le_rfl,P.cap_in.le⟩
   have ne : (A,P.top) ≠ (A,B/A) := fun h => su.ne' (congrArg Prod.snd h)
@@ -264,12 +272,14 @@ theorem supercritical_periodic_orbit (hA : 0 < A) (hB : 1+A^2 < B) :
       exact ⟨by nlinarith [sq_nonneg (y-B/A-d)],hp.2.2.1⟩
     · rintro ⟨lo,hi⟩
       have p : d ≤ y-B/A := by linarith
-      refine ⟨⟨⟨sl.le,mid.2.1.trans (by dsimp; linarith),hi,by dsimp; linarith [P.cap_in]⟩,?_⟩,by linarith⟩
+      refine ⟨⟨⟨sl.le, mid.2.1.trans (by dsimp; linarith), hi, by dsimp; linarith [P.cap_in]⟩,
+          ?_⟩, by linarith⟩
       change j ≤ localEnergy A B (A,y)
       rw [en,← sqd,mul_comm (d^2)]
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hd.le p 2) hS.le
   have lh := ((sec P.top).1 ⟨htop,su⟩).1
-  obtain ⟨γ,T,per,rng⟩ := cycle_of_section hA m lip.continuous hK (invariant_for_extension m P sub eq inv)
+  obtain ⟨γ, T, per, rng⟩ := cycle_of_section hA m lip.continuous hK
+      (invariant_for_extension m P sub eq inv)
     (fun z hz => eq (sub hz) ▸ reg z hz) (eq.mono sub) lh (fun y => (sec y).symm)
   refine ⟨γ,T,per,fun t => ?_⟩
   have h := sub (rng ⟨t,rfl⟩)
@@ -278,12 +288,14 @@ theorem supercritical_periodic_orbit (hA : 0 < A) (hB : 1+A^2 < B) :
 private def tangentVelocity (B : ℝ) (z w : ℝ × ℝ) : ℝ × ℝ :=
   ((-(B+1)+2*z.1*z.2)*w.1+z.1^2*w.2,(B-2*z.1*z.2)*w.1-z.1^2*w.2)
 
-private theorem velocity_along {z : ℝ → ℝ × ℝ} {w : ℝ × ℝ} {t : ℝ} (hd : HasDerivAt z w t) (A B : ℝ) :
+private theorem velocity_along {z : ℝ → ℝ × ℝ} {w : ℝ × ℝ} {t : ℝ} (hd : HasDerivAt z w t)
+    (A B : ℝ) :
     HasDerivAt (fun s => velocity A B (z s)) (tangentVelocity B (z t) w) t := by
   have x := (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t hd
   have y := (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t hd
   have q := (x.pow 2).mul y
-  apply ((((hasDerivAt_const t A).sub (x.const_mul (B+1))).add q).prodMk ((x.const_mul B).sub q)).congr_deriv
+  apply ((((hasDerivAt_const t A).sub (x.const_mul (B+1))).add q).prodMk
+      ((x.const_mul B).sub q)).congr_deriv
   apply Prod.ext <;> dsimp [tangentVelocity] <;> ring
 
 private theorem tangent_is_derivative (A B : ℝ) (z w : ℝ × ℝ) :
@@ -317,7 +329,8 @@ theorem transverse_variation_after_period {γ η : ℝ → ℝ × ℝ} {T : ℝ}
       (((y _).comp_hasDerivAt t v).mul ((x _).comp_hasDerivAt t w))).congr_deriv
     dsimp [W,D,orientedArea,divergenceAt,tangentVelocity]
     ring
-  have cont : Continuous γ := continuous_iff_continuousAt.mpr (fun t => (per.trajectory t).continuousAt)
+  have cont : Continuous γ := continuous_iff_continuousAt.mpr (fun t =>
+      (per.trajectory t).continuousAt)
   have cd : Continuous D := by unfold D divergenceAt; fun_prop
   let I := fun t => ∫ s in (0:ℝ)..t, D s
   have dI (t : ℝ) : HasDerivAt I (D t) t := intervalIntegral.integral_hasDerivAt_right
@@ -325,7 +338,8 @@ theorem transverse_variation_after_period {γ η : ℝ → ℝ × ℝ} {T : ℝ}
   let ratio := fun t => W t / Real.exp (I t)
   have dr (t : ℝ) : HasDerivAt ratio 0 t :=
     ((dW t).div (dI t).exp (Real.exp_pos _).ne').congr_deriv (by ring)
-  have eq := is_const_of_deriv_eq_zero (fun t => (dr t).differentiableAt) (fun t => (dr t).deriv) T 0
+  have eq := is_const_of_deriv_eq_zero (fun t => (dr t).differentiableAt) (fun t =>
+      (dr t).deriv) T 0
   change W T / Real.exp (I T) = W 0 / Real.exp (I 0) at eq
   rw [show I 0 = 0 by simp [I],Real.exp_zero,div_one,div_eq_iff (Real.exp_pos _).ne'] at eq
   rw [mul_comm]
@@ -354,7 +368,7 @@ private theorem energy_controls_distance (hA : 0 < A) (B : ℝ) {ε : ℝ} (hε 
 /-- Lyapunov stability for every finite nonlinear solution and attraction
 for every forward solution starting in a common neighborhood. Existence of
 a global forward solution holds throughout that neighborhood. -/
-theorem nonlinear_asymptotic_stability (hA : 0 < A) (hB : 0 < B) (below : B < 1+A^2) :
+theorem nonlinear_asymptotic_stability (hA : 0 < A) (hB : 0 < B) (below : B < 1 + A ^ 2) :
     let p := (A,B/A)
     (∀ ε > (0 : ℝ), ∃ U ∈ 𝓝 p, ∀ {T : ℝ} {z : ℝ → ℝ × ℝ}, z 0 ∈ U →
       FirstIntegrals.IsTrajectoryOn (velocity A B) z (Icc 0 T) →
@@ -396,7 +410,7 @@ theorem nonlinear_asymptotic_stability (hA : 0 < A) (hB : 0 < B) (below : B < 1+
 
 /-- A fixed neighborhood is left by every forward trajectory other than
 the steady state, even for initial concentrations arbitrarily close to it. -/
-theorem nonlinear_source_escape (hA : 0 < A) (above : 1+A^2 < B) :
+theorem nonlinear_source_escape (hA : 0 < A) (above : 1 + A ^ 2 < B) :
     ∃ U ∈ 𝓝 (A,B/A), ∀ {z : ℝ → ℝ × ℝ}, z 0 ≠ (A,B/A) →
       FirstIntegrals.IsTrajectoryOn (velocity A B) z (Ici 0) → ∃ t ≥ (0 : ℝ), z t ∉ U := by
   obtain ⟨c,hc,k,hk,est⟩ := nonlinear_energy_estimate hA (σ := 1) (by linarith)
@@ -409,7 +423,8 @@ theorem nonlinear_source_escape (hA : 0 < A) (above : 1+A^2 < B) :
   have lb (t : ℝ) : 0 ≤ E t := le_trans (by positivity)
     (energy_lower A (B-(1+A^2)) ((z t).1-A) ((z t).1+(z t).2-(A+B/A)))
   have epos : 0 < E 0 := lt_of_le_of_ne (lb 0) (fun eq => hne ((energy_zero_iff hA B _).1 eq.symm))
-  have rate (t : ℝ) (ht : 0 ≤ t) : k*E t ≤ energyRate A B (z t).1 ((z t).1-A) ((z t).1+(z t).2-(A+B/A)) := by
+  have rate (t : ℝ) (ht : 0 ≤ t) : k*E t ≤ energyRate A B (z t).1 ((z t).1-A)
+      ((z t).1+(z t).2-(A+B/A)) := by
     simpa using est (z t) (show E t < c from hall t ht).le
   have ce : ContinuousOn E (Ici 0) := fun t ht => (deriv t ht).continuousWithinAt
   have mono : MonotoneOn E (Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici _) ce
@@ -419,13 +434,15 @@ theorem nonlinear_source_escape (hA : 0 < A) (above : 1+A^2 < B) :
       exact (mul_nonneg hk.le (lb t)).trans ((rate t ht.le).trans_eq
         ((deriv t ht.le).hasDerivAt (Ici_mem_nhds ht)).deriv.symm))
   let g := fun t => E t-t*(k*E 0)
-  have dg (t : ℝ) (ht : 0 ≤ t) := (deriv t ht).sub (((hasDerivAt_id t).mul_const (k*E 0)).hasDerivWithinAt)
+  have dg (t : ℝ) (ht : 0 ≤ t) := (deriv t ht).sub (((hasDerivAt_id t).mul_const
+      (k*E 0)).hasDerivWithinAt)
   have mg : MonotoneOn g (Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici _) (ce.sub (by fun_prop))
     (fun t ht => (dg t (interior_subset ht)).differentiableWithinAt.mono interior_subset) (by
       intro t ht
       rw [interior_Ici] at ht
       apply le_trans _ (le_of_eq ((dg t ht.le).hasDerivAt (Ici_mem_nhds ht)).deriv.symm)
-      linarith only [rate t ht.le,mul_le_mul_of_nonneg_left (mono (a := 0) (b := t) self_mem_Ici (show 0 ≤ t from ht.le) ht.le) hk.le])
+      linarith only [rate t ht.le, mul_le_mul_of_nonneg_left (mono (a := 0)
+          (b := t) self_mem_Ici (show 0 ≤ t from ht.le) ht.le) hk.le])
   let t := c/(k*E 0)
   have ht : 0 ≤ t := (div_pos hc (mul_pos hk epos)).le
   have h := mg self_mem_Ici ht ht

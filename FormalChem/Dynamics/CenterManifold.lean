@@ -52,6 +52,7 @@ namespace FormalChem.Dynamics.CenterManifold
 /-- Smooth scalar velocities with opposite radial signs. -/
 def flatVelocity (a x : ℝ) := (a*x) * expNegInvGlue (x^2)
 
+/-- The velocity is smooth and all its derivatives vanish at the origin. -/
 theorem flatVelocity_flat (a : ℝ) :
     ContDiff ℝ ∞ (flatVelocity a) ∧ ∀ n, iteratedDeriv n (flatVelocity a) 0 = 0 := by
   have jets (n : ℕ) (p : Polynomial ℝ) :
@@ -100,7 +101,7 @@ private theorem symmetric_gronwall {V : Type*} [NormedAddCommGroup V] [NormedSpa
 
 
 private theorem leading_fixed {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V) {k : ℕ}
-    (hk : 2 ≤ k) {c : ℝ} (approx : (fun x => V x-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1)))
+    (hk : 2 ≤ k) {c : ℝ} (approx : (fun x => V x - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1)))
     (t : ℝ) : m.flow t 0 = 0 := by
   obtain ⟨K,hK,err⟩ := isBigO_iff'.mp approx
   have near : ∀ᶠ x in 𝓝 (0:ℝ), ‖V x‖ ≤ (K+|c|)*‖x‖ := by
@@ -155,13 +156,13 @@ private theorem fence {u d : ℝ → ℝ} (du : ∀ t, HasDerivAt u (d t) t)
   fun _ ht => image_le_of_deriv_right_lt_deriv_boundary (HasDerivAt.continuousOn fun t _ => du t)
     (fun t _ => (du t).hasDerivWithinAt) init (fun t => hasDerivAt_const t b) bd ht
 
-private theorem phase_limit {σ x : ℝ} (unit : σ*σ = 1) {l : ℝ}
-    (lim : Tendsto (fun t => σ*m.flow t x) atTop (𝓝 l)) : V (σ*l) = 0 := by
+private theorem phase_limit {σ x : ℝ} (unit : σ * σ = 1) {l : ℝ}
+    (lim : Tendsto (fun t => σ * m.flow t x) atTop (𝓝 l)) : V (σ*l) = 0 := by
   apply limit_equilibrium m
   simpa [← mul_assoc,unit] using lim.const_mul σ
 
 private theorem phase_positive (fixed : ∀ t, m.flow t 0 = 0) {σ x : ℝ}
-    (hx : 0 < σ*x) (t : ℝ) (ht : 0 ≤ t) : 0 < σ*m.flow t x := by
+    (hx : 0 < σ * x) (t : ℝ) (ht : 0 ≤ t) : 0 < σ*m.flow t x := by
   by_contra! bad
   let u := fun s => σ*m.flow s x
   have hu : Continuous u := continuous_const.mul (continuous_iff_continuousAt.mpr
@@ -173,9 +174,9 @@ private theorem phase_positive (fixed : ∀ t, m.flow t 0 = 0) {σ x : ℝ}
   · have zero := (m.flow.toHomeomorph s).injective (h.trans (fixed s).symm)
     simp [zero] at hx
 
-private theorem phase_inward (fixed : ∀ t, m.flow t 0 = 0) {σ R : ℝ} (unit : σ*σ = 1)
-    (sign : ∀ y, 0 < σ*y → σ*y ≤ R → σ*V y < 0) (x : ℝ)
-    (hx : 0 < σ*x) (hr : σ*x ≤ R) :
+private theorem phase_inward (fixed : ∀ t, m.flow t 0 = 0) {σ R : ℝ} (unit : σ * σ = 1)
+    (sign : ∀ y, 0 < σ * y → σ * y ≤ R → σ * V y < 0) (x : ℝ)
+    (hx : 0 < σ * x) (hr : σ * x ≤ R) :
     (∀ t ≥ 0, σ*m.flow t x ≤ σ*x) ∧ Tendsto (m.flow · x) atTop (𝓝 0) := by
   let u := fun t => σ*m.flow t x
   have d (t : ℝ) := (m.solves x t).const_mul σ
@@ -206,9 +207,9 @@ private theorem phase_inward (fixed : ∀ t, m.flow t 0 = 0) {σ R : ℝ} (unit 
   refine ⟨trapped,?_⟩
   simpa [u,← mul_assoc,unit,zero] using lim.const_mul σ
 
-private theorem phase_escape {σ R x : ℝ} (unit : σ*σ = 1)
-    (sign : ∀ y, 0 < σ*y → σ*y ≤ R → 0 < σ*V y)
-    (hx : 0 < σ*x) (hr : σ*x < R) : ∃ t ≥ 0, R ≤ σ*m.flow t x := by
+private theorem phase_escape {σ R x : ℝ} (unit : σ * σ = 1)
+    (sign : ∀ y, 0 < σ * y → σ * y ≤ R → 0 < σ * V y)
+    (hx : 0 < σ * x) (hr : σ * x < R) : ∃ t ≥ 0, R ≤ σ*m.flow t x := by
   by_contra! bounded
   let u := fun t => σ*m.flow t x
   have d (t : ℝ) := (m.solves x t).const_mul σ
@@ -239,8 +240,8 @@ private theorem phase_escape {σ R x : ℝ} (unit : σ*σ = 1)
   exact lt_irrefl _ pos
 
 private theorem inward_stable (fixed : ∀ t, m.flow t 0 = 0) {R : ℝ} (hR : 0 < R)
-    (inward : ∀ σ : ℝ, σ*σ = 1 → ∀ x, 0 < σ*x → σ*x ≤ R →
-      (∀ t ≥ 0, σ*m.flow t x ≤ σ*x) ∧ Tendsto (m.flow · x) atTop (𝓝 0)) :
+    (inward : ∀ σ : ℝ, σ * σ = 1 → ∀ x, 0 < σ * x → σ * x ≤ R →
+      (∀ t ≥ 0, σ * m.flow t x ≤ σ * x) ∧ Tendsto (m.flow · x) atTop (𝓝 0)) :
     AsymptoticallyStable m.flow := by
   have result (x : ℝ) (small : |x| ≤ R) :
       (∀ t ≥ 0, |m.flow t x| ≤ |x|) ∧ Tendsto (m.flow · x) atTop (𝓝 0) := by
@@ -263,8 +264,8 @@ private theorem inward_stable (fixed : ∀ t, m.flow t 0 = 0) {R : ℝ} (hR : 0 
     exact ((result x hx.2.le).1 t ht).trans_lt hx.1
   · exact ⟨R,hR,fun x hx => (result x hx.le).2⟩
 
-private theorem outward_unstable {R σ : ℝ} (hR : 0 < R) (unit : σ*σ = 1)
-    (escape : ∀ x, 0 < σ*x → σ*x < R → ∃ t ≥ 0, R ≤ σ*m.flow t x) :
+private theorem outward_unstable {R σ : ℝ} (hR : 0 < R) (unit : σ * σ = 1)
+    (escape : ∀ x, 0 < σ * x → σ * x < R → ∃ t ≥ 0, R ≤ σ * m.flow t x) :
     ¬ Chemlib.Dynamics.LaSalle.StableAt m.flow 0 := by
   intro stable
   obtain ⟨δ,hδ,bd⟩ := stable R hR
@@ -285,7 +286,7 @@ end Scalar
 /-- On each half-axis the first nonzero monomial has the same sign as
 the true velocity throughout a punctured neighborhood. -/
 private theorem leading_sign {V : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) {k : ℕ}
-    (approx : (fun x => V x-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1))) :
+    (approx : (fun x => V x - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1))) :
     ∃ R > (0:ℝ), ∀ x, 0 < |x| → |x| ≤ R → |V x-c*x^k| < |c*x^k| := by
   obtain ⟨K,hK,err⟩ := isBigO_iff'.mp approx
   obtain ⟨δ,hδ,bd⟩ := Metric.eventually_nhds_iff.mp err
@@ -306,7 +307,7 @@ private theorem leading_sign {V : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) {k : ℕ
 to zero or finite escape to the boundary of a fixed neighborhood. -/
 theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
     {k : ℕ} (hk : 2 ≤ k) {c : ℝ} (hc : c ≠ 0)
-    (approx : (fun x => V x-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1))) :
+    (approx : (fun x => V x - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1))) :
     ∃ R > (0:ℝ), ∀ σ : ℝ, σ*σ = 1 →
       (σ*c*σ^k < 0 → ∀ x, 0 < σ*x → σ*x ≤ R →
         (∀ t ≥ 0, σ*m.flow t x ≤ σ*x) ∧ Tendsto (m.flow · x) atTop (𝓝 0)) ∧
@@ -342,7 +343,7 @@ theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.Mo
 /-- Classification of scalar equilibria by the first nonzero term. -/
 theorem leadingOrder_stability {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
     {k : ℕ} (hk : 2 ≤ k) {c : ℝ} (hc : c ≠ 0)
-    (approx : (fun x => V x-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1))) :
+    (approx : (fun x => V x - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1))) :
     (Odd k → c < 0 → AsymptoticallyStable m.flow) ∧
     ((0 < c ∨ Even k) → ¬ Chemlib.Dynamics.LaSalle.StableAt m.flow 0) := by
   have fixed := leading_fixed m hk approx
@@ -367,8 +368,8 @@ theorem carr_finiteDeterminacy {Y : Type*} [NormedAddCommGroup Y] [InnerProductS
     [FiniteDimensional ℝ Y] {M : ModelAssumptions ℝ Y} (r : RateAssumptions M)
     (φ : ℝ → Y) (reg : ContDiff ℝ 1 φ) (φ0 : φ 0 = 0)
     (flat : HasFDerivAt φ (0 : ℝ →L[ℝ] Y) 0) {k : ℕ} (hk : 2 ≤ k)
-    {c : ℝ} (hc : c ≠ 0) (defect : graphResidual M φ =O[𝓝 0] (fun x => ‖x‖^(k+1)))
-    (leading : (fun x => (velocity M (x,φ x)).1-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1))) :
+    {c : ℝ} (hc : c ≠ 0) (defect : graphResidual M φ =O[𝓝 0] (fun x => ‖x‖ ^ (k + 1)))
+    (leading : (fun x => (velocity M (x, φ x)).1 - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1))) :
     (Odd k → c < 0 → AsymptoticallyStable M.flow) ∧
     ((0 < c ∨ Even k) → ¬ Chemlib.Dynamics.LaSalle.StableAt M.flow 0) := by
   obtain ⟨h,hl,g⟩ := exists_centerGraph M
@@ -410,7 +411,7 @@ private theorem time_lower {f d : ℝ → ℝ} {T a : ℝ}
   linarith
 
 private theorem quadratic_growth {p : ℝ → ℝ × ℝ} {x T : ℝ} (hx : 0 < x)
-    (init : p 0 = (x,x^2)) (sol : ∀ t ∈ Icc 0 T, HasDerivAt p (quadraticField (p t)) t) :
+    (init : p 0 = (x, x ^ 2)) (sol : ∀ t ∈ Icc 0 T, HasDerivAt p (quadraticField (p t)) t) :
     ∀ t ∈ Icc 0 T, x+(x^3/2)*t ≤ (p t).1 := by
   let X := fun t => (p t).1
   let Y := fun t => (p t).2
@@ -439,7 +440,7 @@ private theorem quadratic_growth {p : ℝ → ℝ × ℝ} {x T : ℝ} (hx : 0 < 
     apply image_le_of_deriv_right_lt_deriv_boundary
       (HasDerivAt.continuousOn (fun s hs => (dy s hs).neg))
       (fun s hs => (dy s (Ico_subset_Icc_self hs)).neg.hasDerivWithinAt)
-      (by simp [Y,init]; positivity : -(Y 0) ≤ -(x^2/2))
+      (by simp only [init, neg_le_neg_iff, half_le_self_iff, Y]; positivity : -(Y 0) ≤ -(x^2/2))
         (fun s => hasDerivAt_const s (-(x^2/2))) _ ht
     intro s hs he
     have h := xb s (Ico_subset_Icc_self hs)
@@ -454,8 +455,8 @@ private theorem quadratic_growth {p : ℝ → ℝ × ℝ} {x T : ℝ} (hx : 0 < 
 /-- Any original solution defined through this time has left the open ball
 by then. The bound uses y ≥ x₀²/2 and x ≥ x₀. -/
 theorem quadratic_solution_escape {p : ℝ → ℝ × ℝ} {x ε : ℝ} (hx : 0 < x) (hε : 0 < ε)
-    (init : p 0 = (x,x^2))
-    (sol : ∀ t ∈ Icc 0 (2*ε/x^3), HasDerivAt p (quadraticField (p t)) t) :
+    (init : p 0 = (x, x ^ 2))
+    (sol : ∀ t ∈ Icc 0 (2 * ε / x ^ 3), HasDerivAt p (quadraticField (p t)) t) :
     ε < ‖p (2*ε/x^3)‖ := by
   have h := quadratic_growth hx init sol _ (right_mem_Icc.mpr (by positivity))
   have e : x^3/2*(2*ε/x^3) = ε := by field_simp [hx.ne']
@@ -476,7 +477,7 @@ private theorem bounded_segment {P : Type*} [NormedAddCommGroup P] [NormedSpace 
 
 /-- From every indicated initial point there exists an original polynomial
 solution up to its first exit, where its norm equals the prescribed radius. -/
-theorem quadratic_firstExit {x ε : ℝ} (hx : 0 < x) (small : ‖(x,x^2)‖ < ε) :
+theorem quadratic_firstExit {x ε : ℝ} (hx : 0 < x) (small : ‖(x, x ^ 2)‖ < ε) :
     ∃ (p : ℝ → ℝ × ℝ) (T : ℝ), 0 < T ∧ p 0 = (x,x^2) ∧
       (∀ t ∈ Icc 0 T, HasDerivAt p (quadraticField (p t)) t) ∧
       (∀ t ∈ Ico 0 T, ‖p t‖ < ε) ∧ ‖p T‖ = ε := by
@@ -583,7 +584,7 @@ private theorem quadratic_eqOn {p q : ℝ → ℝ × ℝ} {T : ℝ} (init : p 0 
 /-- Every solution germ from the indicated initial point agrees with the
 escaping solution on their common interval, including the first exit time
 whenever its domain reaches that time. -/
-theorem quadratic_escape_continuation {x ε : ℝ} (hx : 0 < x) (small : ‖(x,x^2)‖ < ε) :
+theorem quadratic_escape_continuation {x ε : ℝ} (hx : 0 < x) (small : ‖(x, x ^ 2)‖ < ε) :
     ∃ (p : ℝ → ℝ × ℝ) (T : ℝ), 0 < T ∧ p 0 = (x,x^2) ∧
       (∀ t ∈ Icc 0 T, HasDerivAt p (quadraticField (p t)) t) ∧
       (∀ t ∈ Ico 0 T, ‖p t‖ < ε) ∧ ‖p T‖ = ε ∧

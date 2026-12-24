@@ -34,10 +34,15 @@ noncomputable section
 /-- Frequencies at the well and barrier, barrier height, thermal energy
 `kT = k_B T`, and action at the barrier energy. -/
 structure Parameters where
+  /-- Well frequency. -/
   ω₀ : ℝ
+  /-- Barrier frequency magnitude. -/
   ωb : ℝ
+  /-- Barrier height. -/
   ΔU : ℝ
+  /-- Thermal energy. -/
   kT : ℝ
+  /-- Action at the barrier. -/
   action : ℝ
   well_pos : 0 < ω₀
   barrier_pos : 0 < ωb
@@ -70,6 +75,7 @@ theorem langevin_mode_iff (γ z : ℝ) :
   · intro h
     exact ⟨1, z, Or.inl one_ne_zero, by ring, by nlinarith only [h]⟩
 
+/-- The barrier mode is the unique positive root of the characteristic equation. -/
 theorem unstableMode_unique (γ : ℝ) :
     (0 < unstableMode p γ ∧ (unstableMode p γ) ^ 2 + γ * unstableMode p γ - p.ωb ^ 2 = 0) ∧
     ∀ z > 0, z ^ 2 + γ * z - p.ωb ^ 2 = 0 → z = unstableMode p γ := by
@@ -93,8 +99,10 @@ theorem unstableMode_unique (γ : ℝ) :
   · linarith
   · nlinarith only [h, he, hb, mul_pos hx hp, congrArg (x * ·) h]
 
+/-- Transmission coefficient relative to the barrier frequency. -/
 def transmission (γ : ℝ) : ℝ := unstableMode p γ / p.ωb
 
+/-- Explicit friction dependence of the transmission coefficient. -/
 theorem transmission_formula (γ : ℝ) :
     transmission p γ = Real.sqrt ((γ / (2 * p.ωb)) ^ 2 + 1) - γ / (2 * p.ωb) := by
   have h : (γ / (2 * p.ωb)) ^ 2 + 1 = (γ ^ 2 / 4 + p.ωb ^ 2) / p.ωb ^ 2 := by
@@ -137,6 +145,7 @@ private lemma transmission_conjugate (γ : ℝ) (hg : 0 ≤ γ) :
 private lemma transmission_zero : transmission p 0 = 1 := by
   simp [transmission_formula]
 
+/-- Transmission decreases strictly with nonnegative friction. -/
 theorem transmission_strictAnti : StrictAntiOn (transmission p) (Ici 0) := by
   intro x hx y hy hxy
   rw [transmission_conjugate p x hx, transmission_conjugate p y hy]
@@ -145,16 +154,20 @@ theorem transmission_strictAnti : StrictAntiOn (transmission p) (Ici 0) := by
   apply add_lt_add_of_le_of_lt _ hxy
   exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (y - x), mul_nonneg hx (sub_nonneg.mpr hxy.le)])
 
+/-- Positive friction gives transmission strictly between zero and one. -/
 theorem transmission_bounds {γ : ℝ} (hg : 0 < γ) :
     0 < transmission p γ ∧ transmission p γ < 1 :=
   ⟨div_pos (unstableMode_unique p γ).1.1 p.barrier_pos,
-   transmission_zero p ▸ transmission_strictAnti p (show (0:ℝ) ∈ Ici 0 from Set.mem_Ici.mpr le_rfl) hg.le hg⟩
+   transmission_zero p ▸ transmission_strictAnti p
+       (show (0:ℝ) ∈ Ici 0 from Set.mem_Ici.mpr le_rfl) hg.le hg⟩
 
+/-- Escape rate in the spatial diffusion regime. -/
 def spatialRate (γ : ℝ) : ℝ := transmission p γ * tst p
 
 private lemma spatial_pos {γ : ℝ} (hg : 0 < γ) : 0 < spatialRate p γ :=
   mul_pos (transmission_bounds p hg).1 (tst_pos p)
 
+/-- The spatial rate tends to the transition state rate at weak friction. -/
 theorem spatialRate_weak_limit : Tendsto (spatialRate p) (𝓝[>] 0) (𝓝 (tst p)) := by
   have hc : Continuous (spatialRate p) := by
     unfold spatialRate transmission unstableMode
@@ -169,6 +182,7 @@ private lemma transmission_vanishes : Tendsto (transmission p) atTop (𝓝 0) :=
   apply (inf.const_div_atTop (2 * p.ωb)).congr'
   filter_upwards [eventually_ge_atTop (0:ℝ)] with γ hg using (transmission_conjugate p γ hg).symm
 
+/-- Leading inverse friction coefficient of the spatial rate. -/
 theorem spatialRate_strong_limit :
     Tendsto (fun γ => γ * spatialRate p γ) atTop (𝓝 (p.ωb * tst p)) := by
   have lim := (((transmission_vanishes p).pow 2).const_sub 1).const_mul p.ωb
@@ -180,6 +194,7 @@ theorem spatialRate_strong_limit :
   field_simp [p.barrier_pos.ne']
   linear_combination -tst p * eqn
 
+/-- The spatial rate is asymptotic to the overdamped expression. -/
 theorem spatialRate_overdamped_ratio :
     Tendsto (fun γ => spatialRate p γ / (p.ωb * tst p / γ)) atTop (𝓝 1) := by
   have h := (spatialRate_strong_limit p).div_const (p.ωb * tst p)
@@ -198,7 +213,7 @@ theorem spatialRate_to_smoluchowski {R bulk : ℝ} {c g : ℝ → ℝ}
       Chemlib.Kinetics.DiffusionControlled.uptakeRate R (p.kT / γ) bulk g) atTop
       (𝓝 (p.ωb * tst p / (4 * Real.pi * R * p.kT))) := by
   apply ((spatialRate_strong_limit p).div_const _).congr'
-  filter_upwards [eventually_gt_atTop (0:ℝ)] with γ hg
+  filter_upwards [eventually_gt_atTop (0:ℝ)] with γ _hg
   rw [Chemlib.Kinetics.DiffusionControlled.smoluchowski_rate steady hR hb absorb]
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
@@ -206,22 +221,27 @@ theorem spatialRate_to_smoluchowski {R bulk : ℝ} {c g : ℝ → ℝ}
 /-- Energy loss per unit friction in thermal units, times the TST rate. -/
 def energySlope : ℝ := p.action / p.kT * tst p
 
+/-- Energy diffusion rate linear in friction. -/
 def energyRate (γ : ℝ) : ℝ := γ * energySlope p
 
 private lemma slope_pos : 0 < energySlope p :=
   mul_pos (div_pos p.action_pos p.thermal_pos) (tst_pos p)
 
+/-- Scaling friction scales the energy rate by the same factor. -/
 theorem energyRate_linear (a γ : ℝ) : energyRate p (a * γ) = a * energyRate p γ := by
   simp [energyRate, mul_assoc]
 
+/-- The energy rate has constant friction derivative. -/
 theorem energyRate_hasDerivAt (γ : ℝ) : HasDerivAt (energyRate p) (energySlope p) γ := by
   have h : HasDerivAt (energyRate p) (1 * energySlope p) γ :=
     (hasDerivAt_id γ).mul_const (energySlope p)
   simpa using h
 
+/-- The energy rate increases strictly with friction. -/
 theorem energyRate_strictMono : StrictMono (energyRate p) :=
   fun _ _ h => mul_lt_mul_of_pos_right h (slope_pos p)
 
+/-- The energy rate vanishes at weak friction. -/
 theorem energyRate_weak_limit : Tendsto (energyRate p) (𝓝[>] 0) (𝓝 0) := by
   unfold energyRate
   simpa using
@@ -235,6 +255,7 @@ private def series (a : ℝ) (r : ℝ → ℝ) (γ : ℝ) := a * γ / (1 + a * �
 private def spatialResistance (γ : ℝ) :=
   (radius (2 * p.ωb) γ + γ) / (2 * p.ωb * tst p)
 
+/-- Escape rate combining energy and spatial diffusion in series. -/
 def escapeRate := series (energySlope p) (spatialResistance p)
 
 private lemma resistance_eq {γ : ℝ} (hg : 0 ≤ γ) :
@@ -259,11 +280,13 @@ private lemma harmonic_bounds {e s : ℝ} (he : 0 < e) (hs : 0 < s) :
   · nlinarith [sq_pos_of_pos he]
   · nlinarith [sq_pos_of_pos hs]
 
+/-- The combined rate equals the product of the rates divided by their sum. -/
 theorem escapeRate_product {γ : ℝ} (hg : 0 < γ) :
     escapeRate p γ = energyRate p γ * spatialRate p γ / (energyRate p γ + spatialRate p γ) := by
   simpa [escapeRate, energyRate, mul_comm (energySlope p) γ] using
     series_product (a := energySlope p) (spatial_pos p hg) (resistance_eq p hg.le)
 
+/-- The reciprocal escape rate is the sum of the two resistances. -/
 theorem escapeRate_resistances {γ : ℝ} (hg : 0 < γ) :
     1 / escapeRate p γ = 1 / energyRate p γ + 1 / spatialRate p γ := by
   have he : 0 < energyRate p γ := mul_pos hg (slope_pos p)
@@ -272,13 +295,17 @@ theorem escapeRate_resistances {γ : ℝ} (hg : 0 < γ) :
   field_simp [he.ne', hs.ne', (add_pos he hs).ne']
   ring
 
+/-- The combined rate is bounded by both rates and the transition state rate. -/
 theorem escapeRate_bounds {γ : ℝ} (hg : 0 < γ) :
     0 < escapeRate p γ ∧ escapeRate p γ < min (energyRate p γ) (spatialRate p γ) ∧
       min (energyRate p γ) (spatialRate p γ) < tst p := by
-  have h := harmonic_bounds (show 0 < energyRate p γ from mul_pos hg (slope_pos p)) (spatial_pos p hg)
+  have h := harmonic_bounds (show 0 < energyRate p γ from mul_pos hg (slope_pos p))
+      (spatial_pos p hg)
   rw [escapeRate_product p hg]
   exact ⟨h.1, h.2, (min_le_right ..).trans_lt
-    (by simpa only [spatialRate, one_mul] using mul_lt_mul_of_pos_right (transmission_bounds p hg).2 (tst_pos p))⟩
+    (by
+      simpa only [spatialRate, one_mul] using
+        mul_lt_mul_of_pos_right (transmission_bounds p hg).2 (tst_pos p))⟩
 
 private lemma series_weak {a : ℝ} {r : ℝ → ℝ} (ha : 0 < a) (hc : ContinuousAt r 0) :
     Tendsto (fun γ => series a r γ / (a * γ)) (𝓝[>] 0) (𝓝 1) ∧
@@ -318,12 +345,14 @@ private lemma series_strong {a : ℝ} {r s : ℝ → ℝ} (ha : 0 < a)
     Tendsto (fun γ => series a r γ / s γ * s γ) atTop (𝓝 0)).congr'
   filter_upwards [eventually_gt_atTop (0:ℝ)] with γ hg using div_mul_cancel₀ _ (hs γ hg).ne'
 
+/-- At weak friction the escape rate vanishes like the energy rate. -/
 theorem escapeRate_weak_limits :
     Tendsto (fun γ => escapeRate p γ / energyRate p γ) (𝓝[>] 0) (𝓝 1) ∧
     Tendsto (escapeRate p) (𝓝[>] 0) (𝓝 0) := by
   have hc : ContinuousAt (spatialResistance p) 0 := by unfold spatialResistance radius; fun_prop
   simpa [escapeRate, energyRate, mul_comm _ (energySlope p)] using series_weak (slope_pos p) hc
 
+/-- At strong friction the escape rate vanishes like the spatial rate. -/
 theorem escapeRate_strong_limits :
     Tendsto (fun γ => escapeRate p γ / spatialRate p γ) atTop (𝓝 1) ∧
     Tendsto (escapeRate p) atTop (𝓝 0) := by
@@ -334,11 +363,13 @@ theorem escapeRate_strong_limits :
 /-- Series interpolation with the spatial rate replaced by its asymptote c₂ / γ. -/
 def overdampedBridge (c₁ c₂ : ℝ) := series c₁ (fun γ => γ / c₂)
 
+/-- Reciprocal rates add in the overdamped interpolation. -/
 theorem overdampedBridge_resistances {a b γ : ℝ} (ha : 0 < a) (hb : 0 < b) (hg : 0 < γ) :
     1 / overdampedBridge a b γ = 1 / (a * γ) + γ / b := by
   unfold overdampedBridge series
   field_simp [ha.ne', hb.ne', hg.ne', (by positivity : 1 + a * γ * (γ / b) ≠ 0)]
 
+/-- The overdamped interpolation lies below both component rates. -/
 theorem overdampedBridge_product_bounds {a b γ : ℝ} (ha : 0 < a) (hb : 0 < b) (hg : 0 < γ) :
     overdampedBridge a b γ = (a * γ) * (b / γ) / (a * γ + b / γ) ∧
     0 < overdampedBridge a b γ ∧ overdampedBridge a b γ < min (a * γ) (b / γ) := by
@@ -346,6 +377,7 @@ theorem overdampedBridge_product_bounds {a b γ : ℝ} (ha : 0 < a) (hb : 0 < b)
     series_product (div_pos hb hg) (by simp)
   exact ⟨h, h ▸ harmonic_bounds (mul_pos ha hg) (div_pos hb hg)⟩
 
+/-- Weak and strong friction limits of the overdamped interpolation. -/
 theorem overdampedBridge_limits {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (Tendsto (fun γ => overdampedBridge a b γ / (a * γ)) (𝓝[>] 0) (𝓝 1) ∧
       Tendsto (overdampedBridge a b) (𝓝[>] 0) (𝓝 0)) ∧
@@ -381,7 +413,8 @@ private lemma turnover_of_crossing {a m : ℝ} {r d : ℝ → ℝ}
   have D (x : ℝ) (hx : 0 < x) := series_deriv (hd x hx)
     (by have := hr x hx; positivity : 1 + a * x * r x ≠ 0)
   have rise : StrictMonoOn (series a r) (Ioc 0 m) := by
-    apply strictMonoOn_of_deriv_pos (convex_Ioc ..) (fun x hx => (D x hx.1).continuousAt.continuousWithinAt)
+    apply strictMonoOn_of_deriv_pos (convex_Ioc ..) (fun x hx =>
+        (D x hx.1).continuousAt.continuousWithinAt)
     intro x hx
     rw [interior_Ioc] at hx
     rw [(D x hx.1).deriv]
@@ -409,6 +442,7 @@ private lemma turnover_of_crossing {a m : ℝ} {r d : ℝ → ℝ}
   · exact rise ⟨hx, lt.le⟩ ⟨hm, le_rfl⟩ lt
   · exact fall (mem_Ici.mpr le_rfl) (mem_Ici.mpr gt.le) gt
 
+/-- A turnover point is unique. -/
 theorem turnoverAt_unique {f : ℝ → ℝ} {m n : ℝ} (hm : TurnoverAt f m) (hn : TurnoverAt f n) :
     m = n := by
   by_contra h
@@ -457,7 +491,8 @@ theorem escapeRate_turnover : ∃! m, TurnoverAt (escapeRate p) m := by
     have dxy : d x ≤ d y := by
       exact div_le_div_of_nonneg_right
         (add_le_add_left ((normalizedFriction_mono hb hxy).le) 1) hB.le
-    exact (mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left ((sq_lt_sq₀ hx hy).2 hxy) ha) dx).trans_le
+    exact (mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left ((sq_lt_sq₀ hx hy).2
+        hxy) ha) dx).trans_le
       (mul_le_mul_of_nonneg_left dxy (mul_nonneg ha.le (sq_nonneg y)))
   have hc : Continuous F := by
     dsimp [F, d]
@@ -486,6 +521,7 @@ spatial rate with its Smoluchowski asymptote `ωb · k_TST / γ` puts the turnov
 at `√(ωb · k_TST / energySlope)`, matching `overdampedBridge_turnover`. -/
 def overdampedPeak : ℝ := Real.sqrt (p.ωb * tst p / energySlope p)
 
+/-- Explicit friction at the peak of the overdamped interpolation. -/
 theorem overdampedPeak_eq :
     overdampedPeak p =
       Real.sqrt (p.ωb * tst p / energySlope p) := rfl
@@ -526,7 +562,8 @@ theorem escapeRate_peak_gt_overdamped {m : ℝ} (hm : TurnoverAt (escapeRate p) 
     have dxy : d x ≤ d y := by
       have hmon := (normalizedFriction_mono hb hxy).le
       exact div_le_div_of_nonneg_right (by linarith) hB.le
-    exact (mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left ((sq_lt_sq₀ hx hy).2 hxy) ha) dx).trans_le
+    exact (mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left ((sq_lt_sq₀ hx hy).2
+        hxy) ha) dx).trans_le
       (mul_le_mul_of_nonneg_left dxy (mul_nonneg ha.le (sq_nonneg y)))
   have hXnn : 0 ≤ p.ωb * tst p / energySlope p :=
     div_nonneg (mul_nonneg p.barrier_pos.le (tst_pos p).le) ha.le
@@ -544,7 +581,7 @@ theorem escapeRate_peak_gt_overdamped {m : ℝ} (hm : TurnoverAt (escapeRate p) 
   have hFs : F (overdampedPeak p) < 1 := by
     have hval : F (overdampedPeak p)
         = (overdampedPeak p / radius (2 * p.ωb) (overdampedPeak p) + 1) / 2 := by
-      show energySlope p * overdampedPeak p ^ 2 *
+      change energySlope p * overdampedPeak p ^ 2 *
           ((overdampedPeak p / radius (2 * p.ωb) (overdampedPeak p) + 1) /
             (2 * p.ωb * tst p)) = _
       rw [haB, show (2 * p.ωb * tst p) = 2 * (p.ωb * tst p) from by ring]

@@ -59,12 +59,14 @@ open Chemlib.Foundations.Units Chemlib.PolymerAndSoftMatter.StokesEinstein
 /-- Unsigned drift mobility of an ion with charge magnitude `|z| * e`. -/
 def electricalMobility (z e eta a : ℝ) : ℝ := |z| * e * mobility eta a
 
+/-- Electric force and Stokes drag determine ionic mobility. -/
 theorem electricalMobility_of_force_balance {z e E eta a v : ℝ}
     (heta : 0 < eta) (ha : 0 < a) (hE : 0 < E) (hbal : stokesDrag eta a v = |z| * e * E) :
     v / E = electricalMobility z e eta a := by
   rw [terminalVelocity_eq_mobility_mul_force heta ha hbal, div_eq_iff hE.ne', electricalMobility]
   ring
 
+/-- The Nernst–Einstein relation expresses mobility through diffusivity. -/
 theorem nernstEinstein_mobility_eq {z e kB T eta a kappa : ℝ}
     (hkB : 0 < kB) (hT : 0 < T) (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa) :
     electricalMobility z e eta a =
@@ -72,6 +74,7 @@ theorem nernstEinstein_mobility_eq {z e kB T eta a kappa : ℝ}
   rw [stokesEinstein hkappa, electricalMobility, mobility, dragCoefficient]
   field_simp
 
+/-- Ionic conductivity in terms of diffusivity and squared charge number. -/
 theorem nernstEinstein_ionConductivity {z T eta a kappa : ℝ}
     (hT : 0 < T) (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa) :
     ionConductivity faradayConstant.value z (electricalMobility z elementaryCharge.value eta a) =
@@ -81,9 +84,11 @@ theorem nernstEinstein_ionConductivity {z T eta a kappa : ℝ}
     gasConstant_value_eq, faradayConstant_value_eq, ← sq_abs z]
   field_simp [avogadroConstant_pos, boltzmannConstant_pos]
 
+/-- The molar conductivity is a weighted sum of ionic diffusivities. -/
 theorem nernstEinstein_molarSum {T eta kappa : ℝ}
     (hT : 0 < T) (heta : 0 < eta) (hkappa : 0 < kappa) (z ν a : ι → ℝ) (ha : ∀ i, 0 < a i) :
-    molarSum faradayConstant.value z ν (fun i => electricalMobility (z i) elementaryCharge.value eta (a i)) =
+    molarSum faradayConstant.value z ν (fun i =>
+        electricalMobility (z i) elementaryCharge.value eta (a i)) =
       (faradayConstant.value ^ 2 / (gasConstant.value * T)) *
         ∑ i, ν i * z i ^ 2 * diffusionCoefficient boltzmannConstant.value T eta (a i) kappa := by
   rw [molarSum, Finset.mul_sum]
@@ -106,6 +111,7 @@ theorem walden_product_invariant (F e : ℝ) (z ν a : ι → ℝ) {eta : ℝ}
 
 end
 
+/-- Dividing conductivity by concentration gives the molar sum. -/
 theorem conductivity_div_concentration (F : ℝ) (z ν u : ι → ℝ) {c : ℝ} (hc : c ≠ 0) :
     conductivity F z (fun i => ν i * c) u / c = molarSum F z ν u := by
   apply (div_eq_iff hc).2
@@ -124,8 +130,10 @@ theorem independent_migration (F : ℝ) (z ν u₀ : ι → ℝ) (u : ℝ → ι
   filter_upwards [self_mem_nhdsWithin] with c hc
   exact (conductivity_div_concentration F z ν (u c) (Set.mem_Ioi.mp hc).ne').symm
 
+/-- Limiting molar conductivity of a binary electrolyte. -/
 def binaryLimit (νp νm lamPlus lamMinus : ℝ) : ℝ := νp * lamPlus + νm * lamMinus
 
+/-- Independent ionic migration gives the binary dilution limit. -/
 theorem binary_independent_migration (F : ℝ) (z ν u₀ : Fin 2 → ℝ) (u : ℝ → Fin 2 → ℝ)
     (hu : ∀ i, Tendsto (fun c => u c i) (𝓝[>] 0) (𝓝 (u₀ i))) :
     Tendsto (fun c => conductivity F z (fun i => ν i * c) (u c) / c) (𝓝[>] 0)
@@ -155,8 +163,10 @@ theorem transport_number_tendsto (F : ℝ) (z ν u₀ : ι → ℝ) (u : ℝ →
   ring
 
 /-- Binary limiting transport numbers sum to one whenever the total is nonzero. -/
-theorem limiting_transport_numbers_sum {νp νm lamPlus lamMinus : ℝ} (h : binaryLimit νp νm lamPlus lamMinus ≠ 0) :
-    νp * lamPlus / binaryLimit νp νm lamPlus lamMinus + νm * lamMinus / binaryLimit νp νm lamPlus lamMinus = 1 := by
+theorem limiting_transport_numbers_sum {νp νm lamPlus lamMinus : ℝ}
+    (h : binaryLimit νp νm lamPlus lamMinus ≠ 0) :
+    νp * lamPlus / binaryLimit νp νm lamPlus lamMinus + νm *
+        lamMinus / binaryLimit νp νm lamPlus lamMinus = 1 := by
   rw [← add_div]
   exact div_self h
 
@@ -165,6 +175,7 @@ are number densities per unit molar concentration (they include the unit convers
 def screeningFactor (eps thermal e : ℝ) (z n : ι → ℝ) : ℝ :=
   screeningScale eps thermal e * Real.sqrt (ionicStrength z n)
 
+/-- The inverse screening length scales with the square root of concentration. -/
 theorem screening_along_dilution {eps thermal : ℝ} (heps : 0 < eps) (ht : 0 < thermal)
     (e : ℝ) (z n : ι → ℝ) {c : ℝ} (hc : 0 ≤ c) :
     inverseDebyeLength eps thermal e z (fun i => c * n i) =
@@ -178,7 +189,9 @@ theorem screening_along_dilution {eps thermal : ℝ} (heps : 0 < eps) (ht : 0 < 
 opposing field acts on free-ion drift; solvent backflow is an additive speed
 loss per unit applied field. Products of the two perturbations are higher order. -/
 structure FirstOrderResponse (u u₀ a : ι → ℝ) (b k : ℝ) where
+  /-- Fraction of the applied field opposed by ionic relaxation. -/
   opposingFieldFraction : ℝ
+  /-- Solvent backflow correction. -/
   backflow : ι → ℝ
   relaxation : opposingFieldFraction = b * k
   electrophoresis : ∀ i, backflow i = a i * k
@@ -199,6 +212,7 @@ theorem molarSum_corrected (F b k : ℝ) (z ν u u₀ a : ι → ℝ)
 /-- Square-root concentration coordinate of the limiting law. -/
 def onsagerLine (L A B x : ℝ) : ℝ := L - (A + B * L) * x
 
+/-- Onsager molar conductivity as a function of concentration. -/
 def onsagerConductivity (L A B c : ℝ) : ℝ := onsagerLine L A B (Real.sqrt c)
 
 /-- From the actual ionic currents to the Onsager line. The two coefficients
@@ -217,17 +231,20 @@ theorem debye_huckel_onsager {eps thermal c : ℝ} (heps : 0 < eps) (ht : 0 < th
     screening_along_dilution heps ht _ _ _ hc.le, onsagerConductivity, onsagerLine]
   ring
 
+/-- Slope of the Onsager line in square root coordinates. -/
 theorem onsagerLine_hasDerivAt (L A B x : ℝ) :
     HasDerivAt (onsagerLine L A B) (-(A + B * L)) x := by
   unfold onsagerLine
   simpa only [id_eq, mul_one] using (((hasDerivAt_id x).const_mul (A + B * L)).const_sub L)
 
+/-- Derivative of Onsager conductivity at positive concentration. -/
 theorem onsagerConductivity_hasDerivAt (L A B : ℝ) {c : ℝ} (hc : 0 < c) :
     HasDerivAt (onsagerConductivity L A B) (-(A + B * L) / (2 * Real.sqrt c)) c := by
   unfold onsagerConductivity
   simpa only [Function.comp_def, div_eq_mul_inv, one_mul] using
     (onsagerLine_hasDerivAt L A B (Real.sqrt c)).comp c (Real.hasDerivAt_sqrt hc.ne')
 
+/-- Both concentration parametrizations have negative slopes. -/
 theorem onsager_slopes_neg {L A B c : ℝ} (hL : 0 < L) (hA : 0 < A) (hB : 0 ≤ B)
     (hc : 0 < c) :
     deriv (onsagerLine L A B) (Real.sqrt c) < 0 ∧ deriv (onsagerConductivity L A B) c < 0 := by
@@ -263,16 +280,19 @@ theorem onsager_physical_bounds {L A B c : ℝ} (hL : 0 < L) (hs : 0 < A + B * L
   rw [and_iff_left (sub_lt_self _ (mul_pos hs (Real.sqrt_pos.2 hc))), sub_pos,
     mul_comm (A + B * L), ← lt_div_iff₀ hs, Real.sqrt_lt' (div_pos hL hs)]
 
+/-- The Onsager line decreases strictly over its physical interval. -/
 theorem onsagerLine_strictAntiOn {L A B : ℝ} (hs : 0 < A + B * L) :
     StrictAntiOn (onsagerLine L A B) (Set.Ioo 0 (L / (A + B * L))) := by
   intro x _ y _ hxy
   exact sub_lt_sub_left (mul_lt_mul_of_pos_left hxy hs) L
 
+/-- Onsager conductivity decreases strictly over its physical interval. -/
 theorem onsagerConductivity_strictAntiOn {L A B : ℝ} (hs : 0 < A + B * L) :
     StrictAntiOn (onsagerConductivity L A B) (Set.Ioo 0 ((L / (A + B * L)) ^ 2)) := by
   intro x hx y _ hxy
   exact sub_lt_sub_left (mul_lt_mul_of_pos_left (Real.sqrt_lt_sqrt hx.1.le hxy) hs) L
 
+/-- Normalized conductivity tends to one at infinite dilution. -/
 theorem onsager_ratio_tendsto {L : ℝ} (A B : ℝ) (hL : L ≠ 0) :
     Tendsto (fun c => onsagerConductivity L A B c / L) (𝓝[>] 0) (𝓝 1) := by
   have h : Continuous (fun c => onsagerConductivity L A B c / L) := by
@@ -281,6 +301,7 @@ theorem onsager_ratio_tendsto {L : ℝ} (A B : ℝ) (hL : L ≠ 0) :
   simpa [onsagerConductivity, onsagerLine, hL] using
     (h.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
 
+/-- The normalized conductivity decrement obeys the square root law. -/
 theorem onsager_normalized_decrement {L c : ℝ} (A B : ℝ) (hL : L ≠ 0) (hc : 0 < c) :
     (1 - onsagerConductivity L A B c / L) / Real.sqrt c = A / L + B := by
   unfold onsagerConductivity onsagerLine

@@ -29,19 +29,28 @@ open Chemlib.ChemicalEngineering
 
 noncomputable section
 
+/-- Dimension of absolute temperature. -/
 abbrev Temperature : Dimension := base .temperature
+/-- Dimension of amount of substance. -/
 abbrev Amount : Dimension := base .amount
+/-- Dimension of a pure number. -/
 def Dimensionless : Dimension := Units.Dimensionless
+/-- Dimension of pressure. -/
 def Pressure : Dimension := Units.Pressure
+/-- Dimension of reciprocal pressure. -/
 def InversePressure : Dimension := Units.InversePressure
+/-- Dimension of frequency. -/
 def Frequency : Dimension := Units.Frequency
+/-- Dimension of volume per mole. -/
 def MolarVolume : Dimension := Units.MolarVolume
+/-- Dimension of an adsorption rate constant. -/
 def AdsorptionRateConst : Dimension := Units.AdsorptionRateConst
 
 /-- Thermal energy per mole, in J/mol. -/
 def molarThermalEnergy (T : Quantity Temperature) : Quantity MolarEnergy :=
   DimensionalLaws.molarThermalEnergy T
 
+/-- Molar activation energy divided by molar thermal energy. -/
 def molarActivationRatio (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
     Quantity Dimensionless :=
   DimensionalLaws.molarActivationRatio Ea T
@@ -50,19 +59,23 @@ def molarActivationRatio (Ea : Quantity MolarEnergy) (T : Quantity Temperature) 
 def particleEnergy (Ea : Quantity MolarEnergy) : Quantity Energy :=
   DimensionalLaws.particleEnergy Ea
 
+/-- Activation energy per particle divided by particle thermal energy. -/
 def particleActivationRatio (Ea : Quantity Energy) (T : Quantity Temperature) :
     Quantity Dimensionless :=
   DimensionalLaws.particleActivationRatio Ea T
 
+/-- Molar and particle conventions give the same activation ratio. -/
 theorem molarActivationRatio_eq_particle (Ea : Quantity MolarEnergy) (T : Quantity Temperature)
     (hT : 0 < T.value) :
     molarActivationRatio Ea T = particleActivationRatio (particleEnergy Ea) T :=
   DimensionalLaws.molarActivationRatio_eq_particleEnergy Ea T hT
 
+/-- Arrhenius rate with frequency units. -/
 def arrheniusRate (A : Quantity Frequency) (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
     Quantity Frequency :=
   DimensionalLaws.arrheniusRate A Ea T
 
+/-- The value of the dimensional rate is the scalar Arrhenius law. -/
 theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (T : Quantity Temperature) (hA : 0 < A.value) (hT : 0 < T.value) :
     (arrheniusRate A Ea T).value =
@@ -73,10 +86,12 @@ theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
 def thermalPotential (T : Quantity Temperature) : Quantity ElectricPotential :=
   DimensionalLaws.thermalPotential T
 
+/-- Nernst potential with explicit electric potential units. -/
 def nernstPotential (E0 : Quantity ElectricPotential) (T : Quantity Temperature)
     (nElec Q : Quantity Dimensionless) : Quantity ElectricPotential :=
   DimensionalLaws.nernstPotential E0 T nElec Q
 
+/-- Scalar Nernst equation for the dimensional potential. -/
 theorem nernstPotential_value (E0 : Quantity ElectricPotential) (T : Quantity Temperature)
     (nElec Q : Quantity Dimensionless) (hT : 0 < T.value) (hn : 0 < nElec.value)
     (hQ : 0 < Q.value) :
@@ -85,23 +100,28 @@ theorem nernstPotential_value (E0 : Quantity ElectricPotential) (T : Quantity Te
         Q.value :=
   DimensionalLaws.nernstPotential_value E0 T nElec Q hT hn hQ
 
+/-- Langmuir equilibrium constant from adsorption and desorption rates. -/
 def langmuirKOfRates (ka : Quantity AdsorptionRateConst) (kd : Quantity Frequency) :
     Quantity InversePressure :=
   DimensionalLaws.langmuirKOfRates ka kd
 
+/-- Dimensionless Langmuir coverage. -/
 def langmuirCoverage (K : Quantity InversePressure) (p : Quantity Pressure) :
     Quantity Dimensionless :=
   DimensionalLaws.langmuirCoverage K p
 
+/-- Amount adsorbed at the specified pressure. -/
 def langmuirAdsorbed (nMax : Quantity Amount) (K : Quantity InversePressure)
     (p : Quantity Pressure) : Quantity Amount :=
   DimensionalLaws.langmuirAdsorbed nMax K p
 
+/-- The coverage value agrees with the scalar isotherm. -/
 theorem langmuirCoverage_value (K : Quantity InversePressure) (p : Quantity Pressure)
     (hK : 0 ≤ K.value) (hp : 0 ≤ p.value) :
     (langmuirCoverage K p).value = LangmuirIsotherm.coverage K.value p.value :=
   DimensionalLaws.langmuirCoverage_value K p hK hp
 
+/-- The adsorbed amount agrees with the scalar isotherm. -/
 theorem langmuirAdsorbed_value (nMax : Quantity Amount) (K : Quantity InversePressure)
     (p : Quantity Pressure) (hnMax : 0 < nMax.value) (hK : 0 ≤ K.value) (hp : 0 ≤ p.value) :
     (langmuirAdsorbed nMax K p).value =
@@ -113,9 +133,11 @@ def henryConstantQ (T : Quantity Temperature) (pRef : Quantity Pressure)
     (gas liq : Quantity MolarEnergy) : Quantity Pressure :=
   DimensionalLaws.henryConstantQ T pRef gas liq
 
+/-- Partial pressure from the Henry constant and mole fraction. -/
 def henryPressure (H : Quantity Pressure) (x : Quantity Dimensionless) : Quantity Pressure :=
   DimensionalLaws.henryPressure H x
 
+/-- Scalar expression for the dimensional Henry constant. -/
 theorem henryConstantQ_value (T : Quantity Temperature) (pRef : Quantity Pressure)
     (gas liq : Quantity MolarEnergy) (hT : 0 < T.value) (hpRef : 0 < pRef.value) :
     (henryConstantQ T pRef gas liq).value =
@@ -131,6 +153,7 @@ theorem henryPressure_of_equilibrium {T : Quantity Temperature} {pRef p : Quanti
     p = henryPressure (henryConstantQ T pRef gas liq) x :=
   Quantity.ext (HenryLaw.pressure_eq_henry_mul_activity gasConstant_pos hT hpRef hp hx heq)
 
+/-- Total volume from amount and molar volume. -/
 def totalVolume (n : Quantity Amount) (Vm : Quantity MolarVolume) : Quantity Volume :=
   DimensionalLaws.totalVolume n Vm
 
@@ -139,11 +162,13 @@ def IdealGasQ (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity Amount
     (T : Quantity Temperature) : Prop :=
   DimensionalLaws.IdealGas P V n T
 
+/-- The dimensional ideal gas law is equivalent to the scalar equation. -/
 theorem idealGasQ_iff (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity Amount)
     (T : Quantity Temperature) :
     IdealGasQ P V n T ↔ P.value * V.value = n.value * gasConstant.value * T.value :=
   DimensionalLaws.idealGas_iff P V n T
 
+/-- Molar form of the ideal gas law. -/
 theorem idealGasQ_iff_molar (P : Quantity Pressure) (Vm : Quantity MolarVolume)
     (n : Quantity Amount) (T : Quantity Temperature) (hn : n.value ≠ 0) :
     IdealGasQ P (totalVolume n Vm) n T ↔ P.value * Vm.value = gasConstant.value * T.value :=
@@ -157,14 +182,17 @@ private theorem gasConstant_exact : gasConstant.value = 8.31446261815324 := by
 private theorem faradayConstant_exact : faradayConstant.value = 96485.3321233100184 := by
   norm_num [faradayConstant_value_eq, avogadroConstant, elementaryCharge]
 
+/-- Numerical bounds for the gas constant in SI units. -/
 theorem gasConstant_si_bounds :
     8.31446 < gasConstant.value ∧ gasConstant.value < 8.31447 := by
   norm_num [gasConstant_exact]
 
+/-- Numerical bounds for the Faraday constant in SI units. -/
 theorem faradayConstant_si_bounds :
     96485.33 < faradayConstant.value ∧ faradayConstant.value < 96485.34 := by
   norm_num [faradayConstant_exact]
 
+/-- Thermal voltage bounds at 298.15 kelvin. -/
 theorem thermalPotential_298_15K_bounds :
     0.025692 < (thermalPotential ⟨298.15⟩).value ∧
       (thermalPotential ⟨298.15⟩).value < 0.025693 := by
@@ -183,11 +211,13 @@ theorem nernst_decade_drop_298_15K_bounds :
   exact ⟨lt_trans (by norm_num) (mul_lt_mul_of_pos hlo hl (by norm_num) hpos),
     lt_trans (mul_lt_mul_of_pos' hhi hu hpos (by norm_num)) (by norm_num)⟩
 
+/-- Ideal gas molar volume bounds at 273.15 kelvin and one atmosphere. -/
 theorem idealGas_molarVolume_273_15K_101325Pa_bounds :
     0.022413 < (molarThermalEnergy ⟨273.15⟩).value / 101325 ∧
       (molarThermalEnergy ⟨273.15⟩).value / 101325 < 0.022415 := by
   norm_num [molarThermalEnergy, DimensionalLaws.molarThermalEnergy, gasConstant_exact]
 
+/-- Rate ratio bounds from 298 to 308 kelvin at 50 kilojoules per mole. -/
 theorem arrhenius_ratio_298K_308K_50kJ_bounds (A : Quantity Frequency) (hA : 0 < A.value) :
     1.9255 < (arrheniusRate A ⟨50000⟩ ⟨308⟩).value /
         (arrheniusRate A ⟨50000⟩ ⟨298⟩).value ∧
@@ -204,14 +234,17 @@ theorem arrhenius_ratio_298K_308K_50kJ_bounds (A : Quantity Frequency) (hA : 0 <
     lt_of_le_of_lt (sub_le_iff_le_add.mp hu) ?_⟩ <;>
       norm_num [x, gasConstant_exact, Finset.sum_range_succ, Nat.factorial]
 
+/-- The two dimensional formulations of the ideal gas law agree. -/
 theorem idealGasQ_iff_dimensionalLaws (P : Quantity Pressure) (V : Quantity Volume)
     (n : Quantity Amount) (T : Quantity Temperature) :
     IdealGasQ P V n T ↔ DimensionalLaws.IdealGas P V n T := Iff.rfl
 
+/-- The Nernst potential agrees with the dimensional laws formulation. -/
 theorem nernstPotential_eq_dimensionalLaws (E0 : Quantity ElectricPotential)
     (T : Quantity Temperature) (nElec Q : Quantity Dimensionless) :
     nernstPotential E0 T nElec Q = DimensionalLaws.nernstPotential E0 T nElec Q := rfl
 
+/-- Conversion to scalar values preserves the molar and particle activation identity. -/
 theorem toUnits_molarActivationRatio (u : UnitSystems.UnitScale)
     (Ea : Quantity MolarEnergy) (T : Quantity Temperature) (hT : 0 < T.value) :
     UnitSystems.toUnits u (molarActivationRatio Ea T) =

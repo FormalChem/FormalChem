@@ -37,14 +37,17 @@ structure OrientedDeparture (f : ℝ → ℝ) (b : ℝ) : Prop where
 private theorem positive_after {f : ℝ → ℝ} {b : ℝ} (h : OrientedDeparture f b)
     (hc : ContinuousOn f (Ioi b)) {t : ℝ} (ht : b < t) : 0 < f t := by
   by_contra! hn
-  obtain ⟨s,hs,hpos⟩ := (Filter.Eventually.and (p := fun s => s ∈ Ioo b t) (Ioo_mem_nhdsGT ht) h.outgoing).exists
+  obtain ⟨s, hs, hpos⟩ := (Filter.Eventually.and (p := fun s =>
+      s ∈ Ioo b t) (Ioo_mem_nhdsGT ht) h.outgoing).exists
   have cont : ContinuousOn f (Icc s t) := hc.mono fun _ hx => hs.1.trans_le hx.1
   let Z := Icc s t ∩ f ⁻¹' {0}
   have compact : IsCompact Z := isCompact_Icc.of_isClosed_subset
     (cont.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton) inter_subset_left
-  obtain ⟨j,hj,hzero⟩ := intermediate_value_Icc' hs.2.le cont (show 0 ∈ Icc (f t) (f s) from ⟨hn,hpos.le⟩)
+  obtain ⟨j, hj, hzero⟩ := intermediate_value_Icc' hs.2.le cont (show 0 ∈ Icc (f t)
+      (f s) from ⟨hn, hpos.le⟩)
   obtain ⟨c,hc,hmin⟩ := compact.exists_isLeast ⟨j,hj,hzero⟩
-  have hsc : s < c := lt_of_le_of_ne hc.1.1 (fun e => hpos.ne' (congrArg f e |>.trans (hc.2 : f c = 0)))
+  have hsc : s < c := lt_of_le_of_ne hc.1.1 (fun e => hpos.ne' (congrArg f e |>.trans
+      (hc.2 : f c = 0)))
   obtain ⟨k,hk,hneg⟩ := ((h.incoming c (hs.1.trans hsc) hc.2).and_eventually
     (Ioo_mem_nhdsLT hsc)).exists
   have hkc : k ≤ t := hneg.2.le.trans hc.1.2
@@ -130,6 +133,7 @@ private theorem omega_subset {f : Flow ℝ Plane} {K : Set Plane}
     (hK : IsClosed K) (hx : ∀ᶠ t in atTop, f t x ∈ K) : omega f x ⊆ K :=
   fun p hp => hK.mem_of_mapClusterPt ((omega_cluster f x p).1 hp) hx
 
+/-- A compactly trapped orbit has a nonempty compact connected invariant omega limit. -/
 theorem omega_properties {f : Flow ℝ Plane} {K : Set Plane}
     (hK : IsCompact K) (hx : ∀ t ≥ 0, f t x ∈ K) :
     (omega f x).Nonempty ∧ IsCompact (omega f x) ∧
@@ -212,7 +216,8 @@ private theorem tube_mem {f : Flow ℝ Plane} {e : OpenPartialHomeomorph Plane P
     (he : (e : Plane → Plane) = sweep f p v) {u : ℝ} (hs : (0, u) ∈ e.source)
     {J : Set ℝ} (hJ : J ∈ 𝓝 u) :
     sweep f p v '' (Ioo (-1 : ℝ) 1 ×ˢ J) ∈ 𝓝 (p + u • v) := by
-  have h := e.image_mem_nhds hs (prod_mem_nhds (Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num) (show (0 : ℝ) < 1 by norm_num)) hJ)
+  have h := e.image_mem_nhds hs (prod_mem_nhds (Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num)
+      (show (0 : ℝ) < 1 by norm_num)) hJ)
   simpa [he, sweep] using h
 
 private theorem late_hit {f : Flow ℝ Plane} {y : Plane} {e : OpenPartialHomeomorph Plane Plane}
@@ -242,7 +247,8 @@ theorem transversal_unique {f : Flow ℝ Plane} {e : OpenPartialHomeomorph Plane
   obtain ⟨c, hc, i, hi, hci⟩ := hl b
   have hkl : k < l := lt_trans hk.2 hl'.2
   exact (transversal_monotonicity h ha.le hb hc hk.1 hl'.1 hi.1 hak hbl hci hkl.ne).not_ge
-    (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (lt_trans hi.2 hl'.2).le) (sub_nonneg.mpr hkl.le))
+    (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (lt_trans hi.2 hl'.2).le)
+        (sub_nonneg.mpr hkl.le))
 
 /-- A neighbourhood in which the limit set is carried by the single local orbit
 through its centre; orbits accumulating there hit the centre exactly if they
@@ -288,7 +294,8 @@ private theorem isolated_compact {f : Flow ℝ Plane} {S : Set Plane}
   have hfr : frontier K ⊆ K := hK.isClosed.frontier_subset
   have avoid : ∀ᶠ t in atTop, f t x ∉ frontier K := by
     by_contra hf
-    obtain ⟨q,hq,hc⟩ := (hK.of_isClosed_subset isClosed_frontier hfr).exists_mapClusterPt_of_frequently
+    obtain ⟨q, hq, hc⟩ := (hK.of_isClosed_subset isClosed_frontier
+        hfr).exists_mapClusterPt_of_frequently
       (show ∃ᶠ t in atTop, f t x ∈ frontier K from hf)
     exact hq.2 (hSK (hin (hfr hq) ((omega_cluster ..).2 hc)))
   obtain ⟨T,hT⟩ := eventually_atTop.1 avoid
@@ -331,7 +338,8 @@ private theorem orbit_conclusion (hC : ContDiff ℝ 1 (Function.uncurry m.flow))
     rintro _ ⟨s,rfl⟩
     exact omega_invariant f x s hp
   refine ⟨⟨m.solves p,hT,per,nc⟩, isolated_compact
-    (per.compact_of_continuous hT.ne' (continuous_id.flow f continuous_const)) (range_nonempty _) sub ?_⟩
+    (per.compact_of_continuous hT.ne' (continuous_id.flow f continuous_const))
+        (range_nonempty _) sub ?_⟩
   rintro _ ⟨s,rfl⟩
   have inv : Continuous (f (-s)) := continuous_const.flow f continuous_id
   have eq : f (-s) (f s p) = p := by simp [← f.map_add]
@@ -382,19 +390,21 @@ theorem poincare_bendixson (hC : ContDiff ℝ 1 (Function.uncurry m.flow))
   exact ⟨p, b-a, orbit_conclusion hC h hpL (sub_pos.mpr hb) ret⟩
 
 /-- Suppose the compact positively invariant region K excludes equilibria and
-`SeparatedAt m x p` holds at every regular point p of K. Entry into K implies approach to a periodic orbit in that region, in every open neighbourhood. -/
+`SeparatedAt m x p` holds at every regular point p of K. Entry into K implies approach to a
+periodic orbit in that region, in every open neighbourhood. -/
 theorem trapping_annulus (hC : ContDiff ℝ 1 (Function.uncurry m.flow))
     {K : Set Plane} (hc : IsCompact K) (hi : IsForwardInvariant m.flow K)
     {a : ℝ} (ha : m.flow a x ∈ K) (hreg : ∀ p ∈ K, F p ≠ 0)
     (hJ : ∀ p ∈ K, F p ≠ 0 → SeparatedAt m x p) :
     ∃ p T, IsPeriodicOrbit F (fun t => m.flow t p) T ∧
       omega m.flow x = range (fun t => m.flow t p) ∧ range (fun t => m.flow t p) ⊆ K ∧
-      ∀ U : Set Plane, IsOpen U → range (fun t => m.flow t p) ⊆ U → ∀ᶠ t in atTop, m.flow t x ∈ U := by
+      ∀ U : Set Plane, IsOpen U → range (fun t => m.flow t p) ⊆ U → ∀ᶠ t in atTop,
+          m.flow t x ∈ U := by
   have late : ∀ᶠ t in atTop, m.flow t x ∈ K := by
     filter_upwards [eventually_ge_atTop a] with t ht
     simpa [← m.flow.map_add] using hi (sub_nonneg.mpr ht) ha
   have sub := omega_subset hc.isClosed late
-  obtain ⟨p,hp,hω⟩ := hc.exists_mapClusterPt_of_frequently late.frequently
+  obtain ⟨p,_hp,hω⟩ := hc.exists_mapClusterPt_of_frequently late.frequently
   obtain ⟨q,T,hper,he⟩ := poincare_bendixson hC (fun z hz => hJ z (sub hz))
     ⟨p,(omega_cluster ..).2 hω⟩ (hc.of_isClosed_subset (isClosed_omegaLimit ..) sub)
     (fun z hz => hreg z (sub hz))
@@ -413,23 +423,27 @@ theorem strict_divergence_excludes_cycle {U : Set Plane} (hU : PlanarRegionGreen
 /-- Euclidean squared radius in the product plane (whose default norm is the sup norm). -/
 def radiusSq (z : Plane) : ℝ := z.1 ^ 2 + z.2 ^ 2
 
+/-- Unit circle traversed at unit angular speed. -/
 def unitCycle (t : ℝ) : Plane := (Real.cos t, Real.sin t)
 
+/-- Planar Hopf field with unit angular speed and cubic radial damping. -/
 def hopfField (z : Plane) : Plane :=
   ((1 - radiusSq z) * z.1 - z.2, (1 - radiusSq z) * z.2 + z.1)
 
 /-- In polar coordinates the radial solution is parametrized by A = r₀⁻² − 1. -/
 def hopfRadius (A t : ℝ) : ℝ := (Real.sqrt (1 + A * Real.exp (-2 * t)))⁻¹
 
+/-- Hopf trajectory with specified radial parameter and initial phase. -/
 def hopfPath (A phase t : ℝ) : Plane := hopfRadius A t • unitCycle (phase + t)
 
+/-- Closed annulus of radii one half and two. -/
 def hopfAnnulus : Set Plane := {z | 1 / 4 ≤ radiusSq z ∧ radiusSq z ≤ 4}
 
 private theorem radiusSq_polar (r a : ℝ) : radiusSq (r • unitCycle a) = r ^ 2 := by
   simp only [radiusSq, unitCycle, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, mul_pow,
     ← mul_add, Real.cos_sq_add_sin_sq, mul_one]
 
-private theorem denom_bounds {A t : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (ht : 0 ≤ t) :
+private theorem denom_bounds {A t : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) (ht : 0 ≤ t) :
     1 / 4 ≤ 1 + A * Real.exp (-2*t) ∧ 1 + A * Real.exp (-2*t) ≤ 4 := by
   have h1 : Real.exp (-2*t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
   have h0 := (Real.exp_pos (-2*t)).le
@@ -437,11 +451,13 @@ private theorem denom_bounds {A t : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (ht : 0 ≤
   · nlinarith only [mul_le_mul_of_nonneg_right hA.1 h0, h1]
   · nlinarith only [mul_le_mul_of_nonneg_right hA.2 h0, h1]
 
-theorem hopf_radial_ode {A t : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (ht : 0 ≤ t) :
+/-- The explicit radius solves the cubic radial equation. -/
+theorem hopf_radial_ode {A t : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) (ht : 0 ≤ t) :
     HasDerivAt (hopfRadius A) (hopfRadius A t * (1 - hopfRadius A t ^ 2)) t := by
   have h : 0 < 1 + A * Real.exp (-2*t) := by linarith [(denom_bounds hA ht).1]
   have hs := Real.sqrt_pos.mpr h
-  have hd := (((((hasDerivAt_id t).const_mul (-2)).exp.const_mul A).const_add 1).sqrt h.ne').inv hs.ne'
+  have hd := (((((hasDerivAt_id t).const_mul (-2)).exp.const_mul A).const_add 1).sqrt
+      h.ne').inv hs.ne'
   apply hd.congr_deriv
   let e := Real.exp (-2*t)
   let d := Real.sqrt (1 + A*e)
@@ -458,7 +474,7 @@ private theorem phase_deriv (a t : ℝ) :
     ((Real.hasDerivAt_sin (a+t)).comp t h))
 
 /-- The polar formula solves the Cartesian cubic field on the entire forward half-line. -/
-theorem hopf_trajectory {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (a : ℝ) :
+theorem hopf_trajectory {A : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) (a : ℝ) :
     IsTrajectoryOn hopfField (hopfPath A a) (Ici 0) := by
   intro t ht
   have h := (hopf_radial_ode hA ht).smul (phase_deriv a t)
@@ -469,7 +485,7 @@ theorem hopf_trajectory {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (a : ℝ) :
   ext <;> simp [unitCycle] <;> ring
 
 /-- All initial radii in [1/2,2] are covered by the chosen parameter interval. -/
-theorem hopf_initial {r : ℝ} (hr : r ∈ Icc (1/2) 2) (a : ℝ) :
+theorem hopf_initial {r : ℝ} (hr : r ∈ Icc (1 / 2) 2) (a : ℝ) :
     r⁻¹ ^ 2 - 1 ∈ Icc (-(3/4) : ℝ) 3 ∧ hopfPath (r⁻¹ ^ 2 - 1) a 0 = r • unitCycle a := by
   have hp : 0 < r := by linarith [hr.1]
   have hlo : 1/2 ≤ 1/r := (le_div_iff₀ hp).mpr (by linarith [hr.2])
@@ -480,7 +496,8 @@ theorem hopf_initial {r : ℝ} (hr : r ∈ Icc (1/2) 2) (a : ℝ) :
   · nlinarith [mul_nonneg (sub_nonneg.mpr hhi) (show 0 ≤ 2+r⁻¹ by positivity)]
   · simp [hopfPath, hopfRadius, Real.sqrt_sq hp.le]
 
-theorem hopf_annulus_invariant {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (a : ℝ) {t : ℝ} (ht : 0 ≤ t) :
+/-- Admissible Hopf paths remain in the annulus for forward time. -/
+theorem hopf_annulus_invariant {A : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) (a : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     hopfPath A a t ∈ hopfAnnulus := by
   change radiusSq (hopfRadius A t • unitCycle (a+t)) ∈ Icc (1/4) 4
   rw [radiusSq_polar]
@@ -489,6 +506,7 @@ theorem hopf_annulus_invariant {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (a : ℝ) {
   rw [hopfRadius, inv_pow, Real.sq_sqrt hp.le, ← one_div]
   exact ⟨(le_div_iff₀ hp).mpr (by linarith [h.2]), (div_le_iff₀ hp).mpr (by linarith [h.1])⟩
 
+/-- The Hopf field has no zero in the annulus. -/
 theorem hopf_annulus_regular {z : Plane} (hz : z ∈ hopfAnnulus) : hopfField z ≠ 0 := by
   intro h
   have h1 := congrArg Prod.fst h
@@ -498,13 +516,15 @@ theorem hopf_annulus_regular {z : Plane} (hz : z ∈ hopfAnnulus) : hopfField z 
   have he : radiusSq z = 0 := by unfold radiusSq; linear_combination z.1*h2-z.2*h1
   linarith [hz.1]
 
+/-- The unit circle is a periodic orbit of the Hopf field. -/
 theorem hopf_cycle_periodic : IsPeriodicOrbit hopfField unitCycle (2 * Real.pi) := by
   refine ⟨?_,by positivity,fun t => Prod.ext (Real.cos_periodic t) (Real.sin_periodic t),?_,⟩
   · intro t
     have hr : radiusSq (unitCycle t) = 1 := by simpa using radiusSq_polar 1 t
     rw [hopfField, hr]
     unfold unitCycle
-    simpa only [sub_self,zero_mul,zero_sub,zero_add] using (Real.hasDerivAt_cos t).prodMk (Real.hasDerivAt_sin t)
+    simpa only [sub_self, zero_mul, zero_sub, zero_add] using (Real.hasDerivAt_cos t).prodMk
+        (Real.hasDerivAt_sin t)
   · exact ⟨0,Real.pi,fun h => by have hh := congrArg Prod.fst h; norm_num [unitCycle] at hh⟩
 
 /-- The radial section is transverse at every one of its positive-radius points. -/
@@ -515,6 +535,7 @@ theorem hopf_transverse {r : ℝ} (hr : 0 < r) (a : ℝ) :
   simp [hopfField,unitCycle,radiusSq]
   linear_combination r * Real.cos_sq_add_sin_sq a
 
+/-- The closed Hopf annulus is compact. -/
 theorem hopf_annulus_compact : IsCompact hopfAnnulus := by
   have hc : Continuous radiusSq := by unfold radiusSq; fun_prop
   apply (isCompact_Icc (a := ((-2,-2) : Plane)) (b := (2,2))).of_isClosed_subset

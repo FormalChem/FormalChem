@@ -45,7 +45,8 @@ theorem exists_projection_normal (hc : Convex ℝ K) (hk : IsClosed K) (hne : K.
     rw [hdist, dist_eq_norm, dist_eq_norm,
       show x - ((1 - t) • p + t • y) = (x - p) - t • (y - p) by module] at hmin
     have hsq := pow_le_pow_left₀ (norm_nonneg _) hmin 2
-    rw [norm_sub_sq_real (x - p) (t • (y - p)), real_inner_smul_right, norm_smul, Real.norm_of_nonneg ht.le] at hsq
+    rw [norm_sub_sq_real (x - p) (t • (y - p)), real_inner_smul_right, norm_smul,
+        Real.norm_of_nonneg ht.le] at hsq
     nlinarith only [hsq, mul_lt_mul_of_pos_right hstep ht, mul_pos hpos ht]
   · rw [← inner_sub_right, real_inner_self_eq_norm_sq]
 

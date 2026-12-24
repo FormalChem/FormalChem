@@ -32,6 +32,7 @@ def peakTime (D x : ℝ) : ℝ := x ^ 2 / (2 * D)
 
 variable {M D x t : ℝ}
 
+/-- The diffusion profile is positive. -/
 theorem concentration_pos (hM : 0 < M) (hD : 0 < D) (ht : 0 < t) :
     0 < concentration M D x t := by unfold concentration; positivity
 
@@ -41,6 +42,7 @@ private theorem split_time (M x t : ℝ) (hD : 0 < D) :
   rw [concentration, Real.sqrt_mul (mul_nonneg pi_pos.le hD.le)]
   ring
 
+/-- Spatial derivative of the diffusion profile. -/
 theorem hasDerivAt_space (M D x t : ℝ) :
     HasDerivAt (fun y => concentration M D y t)
       ((-x / (2 * D * t)) * concentration M D x t) x := by
@@ -49,6 +51,7 @@ theorem hasDerivAt_space (M D x t : ℝ) :
   dsimp
   ring
 
+/-- Time derivative of the diffusion profile. -/
 theorem hasDerivAt_time (M x : ℝ) (hD : 0 < D) (ht : 0 < t) :
     HasDerivAt (concentration M D x)
       (concentration M D x t * (x ^ 2 - 2 * D * t) / (4 * D * t ^ 2)) t := by
@@ -63,6 +66,7 @@ theorem hasDerivAt_time (M x : ℝ) (hD : 0 < D) (ht : 0 < t) :
   simp only [Real.sq_sqrt ht.le]
   ring
 
+/-- Second spatial derivative of the diffusion profile. -/
 theorem hasDerivAt_space_second (M D x t : ℝ) :
     HasDerivAt (fun y => deriv (fun z => concentration M D z t) y)
       ((x ^ 2 - 2 * D * t) / (4 * D ^ 2 * t ^ 2) * concentration M D x t) x := by
@@ -88,7 +92,8 @@ theorem slabFlux_tendsto (M x t : ℝ) (hD : 0 < D) :
       (𝓝[>] 0) (𝓝 (-D * ((-x / (2 * D * t)) * concentration M D x t))) := by
   apply ((hasDerivAt_space M D x t).tendsto_slope_zero_right.const_mul (-D)).congr'
   filter_upwards [self_mem_nhdsWithin] with L hL
-  have hs := steadyFlux_eq (affineSolution (a := concentration M D x t - concentration M D (x + L) t)
+  have hs := steadyFlux_eq (affineSolution (a := concentration M D x t -
+      concentration M D (x + L) t)
     (b := 0) hD hL) (left_mem_Icc.mpr (le_of_lt hL))
   dsimp at hs ⊢
   rw [sub_zero] at hs
@@ -109,6 +114,7 @@ private theorem integrable_moment (M : ℝ) (hD : 0 < D) (ht : 0 < t) (n : ℕ) 
   rw [concentration, exponent_eq]
   ring
 
+/-- The profile conserves total mass. -/
 theorem mass_conservation (M : ℝ) (hD : 0 < D) (ht : 0 < t) :
     (∫ x, concentration M D x t) = M := by
   simp_rw [concentration, exponent_eq]
@@ -117,6 +123,7 @@ theorem mass_conservation (M : ℝ) (hD : 0 < D) (ht : 0 < t) :
     show √(4 : ℝ) = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   field_simp
 
+/-- First spatial moment of the diffusion profile. -/
 theorem first_moment (M D t : ℝ) : (∫ x, x * concentration M D x t) = 0 := by
   unfold concentration
   have h := integral_neg_eq_self (fun x => x * concentration M D x t) volume
@@ -143,14 +150,17 @@ theorem second_moment (M : ℝ) (hD : 0 < D) (ht : 0 < t) :
   field_simp at hi
   linarith
 
+/-- The variance grows linearly in time. -/
 theorem variance_growth (hM : 0 < M) (hD : 0 < D) (ht : 0 < t) :
     (1 / M) * (∫ x, x ^ 2 * concentration M D x t) = 2 * D * t := by
   rw [second_moment M hD ht]
   field_simp
 
+/-- Concentration at the release point. -/
 theorem concentration_origin (M D t : ℝ) :
     concentration M D 0 t = M / (2 * √(π * D * t)) := by simp [concentration]
 
+/-- Short-time concentration limit at the origin. -/
 theorem tendsto_origin (hM : 0 < M) (hD : 0 < D) :
     Tendsto (concentration M D 0) (𝓝[>] 0) atTop := by
   have h := Real.tendsto_sqrt_atTop.comp (tendsto_inv_nhdsGT_zero (𝕜 := ℝ))
@@ -158,6 +168,7 @@ theorem tendsto_origin (hM : 0 < M) (hD : 0 < D) :
   intro t
   simp [split_time M 0 t hD, Real.sqrt_inv]
 
+/-- Short-time concentration limit away from the origin. -/
 theorem tendsto_off_origin (M : ℝ) (hD : 0 < D) (hx : x ≠ 0) :
     Tendsto (concentration M D x) (𝓝[>] 0) (𝓝 0) := by
   have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (1 / 2) (x ^ 2 / (4 * D))
@@ -214,15 +225,18 @@ theorem tendsto_local_mass (hM : 0 < M) (hD : 0 < D) {ε : ℝ} (hε : 0 < ε) :
   rw [mass_conservation M hD ht] at he
   linarith
 
+/-- The peak time is positive away from the source. -/
 theorem peakTime_pos (hD : 0 < D) (hx : x ≠ 0) : 0 < peakTime D x :=
   div_pos (sq_pos_of_ne_zero hx) (by positivity)
 
+/-- The time derivative is positive before the peak. -/
 theorem time_deriv_pos (hM : 0 < M) (hD : 0 < D) (ht : 0 < t) (hp : t < peakTime D x) :
     0 < deriv (concentration M D x) t := by
   rw [(hasDerivAt_time M x hD ht).deriv]
   have h := (lt_div_iff₀ (show 0 < 2 * D by positivity)).mp hp
   exact div_pos (mul_pos (concentration_pos hM hD ht) (by linarith)) (by positivity)
 
+/-- The time derivative vanishes exactly at the peak. -/
 theorem time_deriv_zero_iff (hM : 0 < M) (hD : 0 < D) (ht : 0 < t) :
     deriv (concentration M D x) t = 0 ↔ t = peakTime D x := by
   rw [(hasDerivAt_time M x hD ht).deriv, div_eq_zero_iff, mul_eq_zero,
@@ -233,6 +247,7 @@ theorem time_deriv_zero_iff (hM : 0 < M) (hD : 0 < D) (ht : 0 < t) :
   · rcases h with (h | h) | h <;> linarith
   · left; right; linarith
 
+/-- The time derivative is negative after the peak. -/
 theorem time_deriv_neg (hM : 0 < M) (hD : 0 < D) (ht : 0 < t) (hp : peakTime D x < t) :
     deriv (concentration M D x) t < 0 := by
   rw [(hasDerivAt_time M x hD ht).deriv]
@@ -240,6 +255,7 @@ theorem time_deriv_neg (hM : 0 < M) (hD : 0 < D) (ht : 0 < t) (hp : peakTime D x
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (concentration_pos hM hD ht)
     (by linarith)) (by positivity)
 
+/-- Concentration increases strictly before its peak. -/
 theorem strictMonoOn_before_peak (hM : 0 < M) (hD : 0 < D) (x : ℝ) :
     StrictMonoOn (concentration M D x) (Ioc 0 (peakTime D x)) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioc ..)
@@ -248,14 +264,17 @@ theorem strictMonoOn_before_peak (hM : 0 < M) (hD : 0 < D) (x : ℝ) :
   rw [interior_Ioc] at ht
   exact time_deriv_pos hM hD ht.1 ht.2
 
+/-- Concentration decreases strictly after its peak. -/
 theorem strictAntiOn_after_peak (hM : 0 < M) (hD : 0 < D) (hx : x ≠ 0) :
     StrictAntiOn (concentration M D x) (Ici (peakTime D x)) := by
   apply strictAntiOn_of_deriv_neg (convex_Ici _)
-    (fun t ht => (hasDerivAt_time M x hD ((peakTime_pos hD hx).trans_le ht)).continuousAt.continuousWithinAt)
+    (fun t ht => (hasDerivAt_time M x hD ((peakTime_pos hD hx).trans_le
+        ht)).continuousAt.continuousWithinAt)
   intro t ht
   rw [interior_Ici] at ht
   exact time_deriv_neg hM hD ((peakTime_pos hD hx).trans ht) ht
 
+/-- The peak time uniquely maximizes concentration. -/
 theorem unique_peak (hM : 0 < M) (hD : 0 < D) (hx : x ≠ 0) (ht : 0 < t)
     (hne : t ≠ peakTime D x) :
     concentration M D x t < concentration M D x (peakTime D x) := by
@@ -263,6 +282,7 @@ theorem unique_peak (hM : 0 < M) (hD : 0 < D) (hx : x ≠ 0) (ht : 0 < t)
   · exact strictMonoOn_before_peak hM hD x ⟨ht, h.le⟩ ⟨peakTime_pos hD hx, le_rfl⟩ h
   · exact strictAntiOn_after_peak hM hD hx (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr h.le) h
 
+/-- Concentration attained at the peak time. -/
 theorem peak_height (M : ℝ) (hD : 0 < D) (hx : x ≠ 0) :
     concentration M D x (peakTime D x) = M / (|x| * √(2 * π * exp 1)) := by
   rw [concentration, peakTime,
@@ -278,6 +298,7 @@ theorem peak_height (M : ℝ) (hD : 0 < D) (hx : x ≠ 0) :
   rw [hs]
   ring
 
+/-- Concentration vanishes at large times. -/
 theorem tendsto_at_infty (M x : ℝ) (hD : 0 < D) :
     Tendsto (concentration M D x) atTop (𝓝 0) := by
   have hs := tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop

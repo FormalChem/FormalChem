@@ -93,8 +93,10 @@ theorem weyl_lower (i j : I) (h : d - 1 ≤ i.val + j.val) :
 /-- Every ordered eigenvalue shifts by at least the smallest and at most the largest
 eigenvalue of the perturbation. -/
 theorem weyl_perturbation_bounds (k : I) :
-    hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨d - 1, by have := k.isLt; omega⟩ ≤ (hA.add hB).eigenvalues₀ k ∧
-    (hA.add hB).eigenvalues₀ k ≤ hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨0, by have := k.isLt; omega⟩ := by
+    hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨d - 1, by have := k.isLt; omega⟩ ≤
+        (hA.add hB).eigenvalues₀ k ∧
+    (hA.add hB).eigenvalues₀ k ≤ hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨0, by
+        have := k.isLt; omega⟩ := by
   constructor
   · simpa using weyl_lower hA hB k ⟨d - 1, by have := k.isLt; omega⟩ (by dsimp; omega)
   · simpa using weyl_upper hA hB k ⟨0, by have := k.isLt; omega⟩ (by dsimp; omega)
@@ -198,7 +200,8 @@ private theorem frame_le {k : ℕ} (hk : k ≤ d) (u : Fin k → E) (hu : Orthon
   apply Finset.sum_le_sum
   intro i _
   let j := (finCongr (Fintype.card_fin k).symm) i
-  have hc := compression_interlacing hA P hP (show d = Fintype.card (Fin k) + (d - k) by rw [Fintype.card_fin]; omega) j.rev
+  have hc := compression_interlacing hA P hP (show d = Fintype.card (Fin k) +
+      (d - k) by rw [Fintype.card_fin]; omega) j.rev
   simpa only [ascendingEigenvalue, Fin.rev_rev] using hc.2.trans_eq
     (congrArg hA.eigenvalues₀ (show (⟨j.rev.val + (d - k), _⟩ : I).rev = i.castLE hk by
       apply Fin.ext
@@ -316,7 +319,8 @@ theorem wielandt_sum_le (s : Finset I) :
     simp
   have hk : s.card ≤ d := by simpa using s.card_le_univ
   have hk0 := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
-  -- Cap the spectrum at the smallest of the top s.card eigenvalues. The excess has nonnegative spectrum.
+  -- Cap the spectrum at the smallest of the top s.card eigenvalues. The excess has nonnegative
+  -- spectrum.
   let t := hB.eigenvalues₀ ⟨s.card - 1, by omega⟩
   obtain ⟨P, R, hP, hR, split, pos, cap, htrace⟩ := spectral_split hB t
   let μ := (hA.add hP).eigenvalues₀

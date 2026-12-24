@@ -19,36 +19,51 @@ open Chemlib.Dynamics
 open Filter Set Function
 open scoped Topology ContDiff
 
+/-- Real plane in rotation coordinates. -/
 abbrev Plane := ℝ × ℝ
 
 /-- Homogeneous quadratic in the monomial basis x², xy, y². -/
 structure Quadratic where
+  /-- Coefficient of x². -/
   xx : ℝ
+  /-- Coefficient of xy. -/
   xy : ℝ
+  /-- Coefficient of y². -/
   yy : ℝ
 
 /-- Homogeneous cubic in the monomial basis x³, x²y, xy², y³. -/
 structure Cubic where
+  /-- Coefficient of x³. -/
   xxx : ℝ
+  /-- Coefficient of x²y. -/
   xxy : ℝ
+  /-- Coefficient of xy². -/
   xyy : ℝ
+  /-- Coefficient of y³. -/
   yyy : ℝ
 
+/-- Evaluate a homogeneous quadratic at a point. -/
 def Quadratic.eval (q : Quadratic) (p : Plane) : ℝ :=
   q.xx * p.1^2 + q.xy * p.1*p.2 + q.yy * p.2^2
 
+/-- Evaluate a homogeneous cubic at a point. -/
 def Cubic.eval (k : Cubic) (p : Plane) : ℝ :=
   k.xxx*p.1^3 + k.xxy*p.1^2*p.2 + k.xyy*p.1*p.2^2 + k.yyy*p.2^3
 
+/-- Infinitesimal rotation with angular velocity `w`. -/
 def rotation (w : ℝ) (p : Plane) : Plane := (-w*p.2, w*p.1)
 
+/-- Resonant cubic with radial and angular coefficients `a` and `c`. -/
 def resonant (a c : ℝ) (p : Plane) : Plane :=
   ((p.1^2+p.2^2)*(a*p.1-c*p.2), (p.1^2+p.2^2)*(c*p.1+a*p.2))
 
+/-- Planar field with two homogeneous quadratic components. -/
 def quadraticField (f g : Quadratic) (p : Plane) : Plane := (f.eval p, g.eval p)
 
+/-- Planar field with two homogeneous cubic components. -/
 def cubicField (f g : Cubic) (p : Plane) : Plane := (f.eval p, g.eval p)
 
+/-- Directional derivative of a homogeneous quadratic. -/
 protected theorem quadratic_deriv (q : Quadratic) (p v : Plane) :
     fderiv ℝ q.eval p v = (2*q.xx*p.1 + q.xy*p.2)*v.1 +
       (q.xy*p.1 + 2*q.yy*p.2)*v.2 := by
@@ -63,6 +78,7 @@ protected theorem quadratic_deriv (q : Quadratic) (p v : Plane) :
   simp [x,y]
   ring
 
+/-- Directional derivative of a homogeneous cubic. -/
 protected theorem cubic_deriv (k : Cubic) (p v : Plane) :
     fderiv ℝ k.eval p v =
       (3*k.xxx*p.1^2+2*k.xxy*p.1*p.2+k.xyy*p.2^2)*v.1 +
@@ -78,12 +94,14 @@ protected theorem cubic_deriv (k : Cubic) (p v : Plane) :
   simp [x,y]
   ring
 
+/-- Differentiate the quadratic field componentwise. -/
 protected theorem quadraticField_deriv (f g : Quadratic) (p v : Plane) :
     fderiv ℝ (quadraticField f g) p v = (fderiv ℝ f.eval p v,fderiv ℝ g.eval p v) := by
   have h (q : Quadratic) : DifferentiableAt ℝ q.eval p := by unfold Quadratic.eval; fun_prop
   exact congrArg (fun (L : Plane →L[ℝ] Plane) => L v)
     (((h f).hasFDerivAt.prodMk (h g).hasFDerivAt).fderiv)
 
+/-- Differentiate the cubic field componentwise. -/
 protected theorem cubicField_deriv (f g : Cubic) (p v : Plane) :
     fderiv ℝ (cubicField f g) p v = (fderiv ℝ f.eval p v,fderiv ℝ g.eval p v) := by
   have h (q : Cubic) : DifferentiableAt ℝ q.eval p := by unfold Cubic.eval; fun_prop
@@ -97,12 +115,14 @@ def quadraticChange (w : ℝ) (f g : Quadratic) : Quadratic × Quadratic :=
    ⟨(f.xx+2*f.yy-g.xy)/(3*w), (-f.xy+2*g.xx-2*g.yy)/(3*w),
      (2*f.xx+f.yy+g.xy)/(3*w)⟩)
 
+/-- The quadratic change solves the homological equation for nonzero frequency. -/
 theorem quadratic_homological {w : ℝ} (hw : w ≠ 0) (f g : Quadratic) (p : Plane) :
     let H := quadraticChange w f g
     let h := quadraticField H.1 H.2
     fderiv ℝ h p (rotation w p) - rotation w (h p) = quadraticField f g p := by
   dsimp only
-  rw [HopfBifurcation.quadraticField_deriv,HopfBifurcation.quadratic_deriv,HopfBifurcation.quadratic_deriv]
+  rw [HopfBifurcation.quadraticField_deriv, HopfBifurcation.quadratic_deriv,
+      HopfBifurcation.quadratic_deriv]
   ext <;> simp [quadraticChange,quadraticField,Quadratic.eval,rotation] <;> field_simp <;> ring
 
 /-- Cubic coefficients of k + Dq · (h₁,h₂) after eliminating the quadratic field. -/
@@ -112,6 +132,7 @@ def correctedCubic (k : Cubic) (q h₁ h₂ : Quadratic) : Cubic :=
    k.xyy+2*q.xx*h₁.yy+q.xy*h₁.xy+q.xy*h₂.yy+2*q.yy*h₂.xy,
    k.yyy+q.xy*h₁.yy+2*q.yy*h₂.yy⟩
 
+/-- The cubic correction adds the directional derivative of the quadratic. -/
 theorem correctedCubic_eval (k : Cubic) (q h₁ h₂ : Quadratic) (p : Plane) :
     (correctedCubic k q h₁ h₂).eval p =
       k.eval p + fderiv ℝ q.eval p (quadraticField h₁ h₂ p) := by
@@ -119,8 +140,10 @@ theorem correctedCubic_eval (k : Cubic) (q h₁ h₂ : Quadratic) (p : Plane) :
   simp [correctedCubic,Cubic.eval,quadraticField,Quadratic.eval]
   ring
 
+/-- Radial coefficient of the resonant cubic. -/
 def radialCoefficient (u v : Cubic) : ℝ := (3*u.xxx+u.xyy+v.xxy+3*v.yyy)/8
 
+/-- Angular coefficient of the resonant cubic. -/
 def angularCoefficient (u v : Cubic) : ℝ := (-u.xxy-3*u.yyy+3*v.xxx+v.xyy)/8
 
 /-- Solution of the cubic homological equation with both x³ change coefficients zero. -/
@@ -130,6 +153,7 @@ def cubicChange (w : ℝ) (u v : Cubic) : Cubic × Cubic :=
    ⟨0,(u.xxy+3*u.yyy+5*v.xxx-v.xyy)/(8*w),(u.xxx-u.xyy+3*v.xxy-3*v.yyy)/(8*w),
     (u.xxy+u.yyy+v.xxx+v.xyy)/(4*w)⟩)
 
+/-- The cubic homological equation separates the resonant component. -/
 theorem cubic_homological {w : ℝ} (hw : w ≠ 0) (u v : Cubic) (p : Plane) :
     let H := cubicChange w u v
     let h := cubicField H.1 H.2
@@ -146,6 +170,7 @@ def firstLyapunov (w fxx fxy fyy gxx gxy gyy fxxx fxyy gxxy gyyy : ℝ) : ℝ :=
   (fxxx+fxyy+gxxy+gyyy)/16 +
     (fxy*(fxx+fyy)-gxy*(gxx+gyy)-fxx*gxx+fyy*gyy)/(16*w)
 
+/-- The first Lyapunov coefficient equals the resonant radial coefficient. -/
 theorem firstLyapunov_eq_resonant {w : ℝ} (hw : w ≠ 0) (f g : Quadratic) (u v : Cubic) :
     let H := quadraticChange w f g
     radialCoefficient (correctedCubic u f H.1 H.2) (correctedCubic v g H.1 H.2) =
@@ -159,20 +184,32 @@ theorem firstLyapunov_eq_resonant {w : ℝ} (hw : w ≠ 0) (f g : Quadratic) (u 
 derivatives of the eigenvalue with positive imaginary part are d and b.
 Quadratic and cubic coefficients include their Taylor factorials. -/
 structure PlanarJet where
+  /-- Angular frequency at the crossing. -/
   w : ℝ
+  /-- Parameter derivative of the real eigenvalue part. -/
   d : ℝ
+  /-- Parameter derivative of the imaginary eigenvalue part. -/
   b : ℝ
+  /-- Quadratic part of the first component. -/
   f : Quadratic
+  /-- Quadratic part of the second component. -/
   g : Quadratic
+  /-- Cubic part of the first component. -/
   u : Cubic
+  /-- Cubic part of the second component. -/
   v : Cubic
+  /-- Diagonal entry of the traceless symmetric variation. -/
   diagonalShear : ℝ := 0
+  /-- Off-diagonal entry of the symmetric variation. -/
   offDiagonalShear : ℝ := 0
 
 namespace PlanarJet
 
+/-- Quadratic part of the planar jet. -/
 def Q (J : PlanarJet) := quadraticField J.f J.g
+/-- Cubic part of the planar jet. -/
 def C (J : PlanarJet) := cubicField J.u J.v
+/-- First parameter variation of the linear field. -/
 def linearVariation (J : PlanarJet) (z : Plane) := J.d • z + rotation J.b z +
   (J.diagonalShear*z.1+J.offDiagonalShear*z.2,J.offDiagonalShear*z.1-J.diagonalShear*z.2)
 
@@ -182,20 +219,26 @@ def H₂ (J : PlanarJet) := let h := quadraticChange J.w J.f J.g; quadraticField
 
 private def negQuad (q : Quadratic) : Quadratic := ⟨-q.xx,-q.xy,-q.yy⟩
 
+/-- Cubic coefficients after eliminating the quadratic terms. -/
 def transformedCubic (J : PlanarJet) : Cubic × Cubic :=
   let H := quadraticChange J.w J.f J.g
   (correctedCubic J.u (negQuad H.1) J.f J.g, correctedCubic J.v (negQuad H.2) J.f J.g)
 
+/-- Radial coefficient in normal coordinates. -/
 def a (J : PlanarJet) := radialCoefficient J.transformedCubic.1 J.transformedCubic.2
+/-- Angular coefficient in normal coordinates. -/
 def c (J : PlanarJet) := angularCoefficient J.transformedCubic.1 J.transformedCubic.2
 
+/-- Cubic correction to the coordinate map. -/
 def H₃ (J : PlanarJet) :=
   let B := J.transformedCubic
   let h := cubicChange J.w B.1 B.2
   cubicField h.1 h.2
 
+/-- Normal coordinates through cubic order. -/
 def coordinates (J : PlanarJet) (z : Plane) := z-J.H₂ z-J.H₃ z
 
+/-- The radial coefficient agrees with the derivative formula for the Lyapunov coefficient. -/
 theorem coefficient_formula (J : PlanarJet) (hw : J.w ≠ 0) :
     J.a = firstLyapunov J.w (2*J.f.xx) J.f.xy (2*J.f.yy) (2*J.g.xx) J.g.xy (2*J.g.yy)
       (6*J.u.xxx) (2*J.u.xyy) (2*J.v.xxy) (6*J.v.yyy) := by
@@ -203,10 +246,12 @@ theorem coefficient_formula (J : PlanarJet) (hw : J.w ≠ 0) :
   field_simp
   ring
 
+/-- The transformed cubic consists of the resonant terms. -/
 protected theorem cubic_identity (J : PlanarJet) (hw : J.w ≠ 0) (z : Plane) :
     J.C z - fderiv ℝ J.H₂ z (J.Q z) - fderiv ℝ J.H₃ z (rotation J.w z) +
       rotation J.w (J.H₃ z) = resonant J.a J.c z := by
-  have eqn : J.C z - fderiv ℝ J.H₂ z (J.Q z) = cubicField J.transformedCubic.1 J.transformedCubic.2 z := by
+  have eqn : J.C z - fderiv ℝ J.H₂ z (J.Q z) =
+      cubicField J.transformedCubic.1 J.transformedCubic.2 z := by
     simp only [C,H₂,HopfBifurcation.quadraticField_deriv,transformedCubic,cubicField,Prod.sub_def,
       correctedCubic_eval,HopfBifurcation.quadratic_deriv,negQuad,Q]
     ext <;> dsimp <;> ring
@@ -217,15 +262,19 @@ protected theorem cubic_identity (J : PlanarJet) (hw : J.w ≠ 0) (z : Plane) :
   change _ - _ + _ - _ + _ = _
   abel
 
+/-- The quadratic field is smooth. -/
 protected theorem q_smooth (f g : Quadratic) : ContDiff ℝ ∞ (quadraticField f g) := by
   unfold quadraticField Quadratic.eval; fun_prop
 
 private theorem c_smooth (u v : Cubic) : ContDiff ℝ ∞ (cubicField u v) := by
   unfold cubicField Cubic.eval; fun_prop
 
+/-- The quadratic coordinate correction is smooth. -/
 protected theorem H₂_smooth (J : PlanarJet) : ContDiff ℝ ∞ J.H₂ := PlanarJet.q_smooth ..
+/-- The cubic coordinate correction is smooth. -/
 protected theorem H₃_smooth (J : PlanarJet) : ContDiff ℝ ∞ J.H₃ := c_smooth ..
 
+/-- The coordinate change is tangent to the identity at zero. -/
 theorem coordinates_tangent (J : PlanarJet) :
     HasFDerivAt J.coordinates (ContinuousLinearMap.id ℝ Plane) 0 := by
   have h₂ : fderiv ℝ J.H₂ 0 = 0 := by
@@ -241,12 +290,14 @@ theorem coordinates_tangent (J : PlanarJet) :
     ((PlanarJet.H₂_smooth J).differentiable (by simp) 0).hasFDerivAt).sub
     ((PlanarJet.H₃_smooth J).differentiable (by simp) 0).hasFDerivAt
 
+/-- Scaling laws for both coordinate corrections and their derivatives. -/
 protected theorem homogeneity (J : PlanarJet) (r : ℝ) (z v : Plane) :
     J.H₂ (r • z) = r^2 • J.H₂ z ∧ J.H₃ (r • z) = r^3 • J.H₃ z ∧
     fderiv ℝ J.H₂ (r • z) v = r • fderiv ℝ J.H₂ z v ∧
     fderiv ℝ J.H₃ (r • z) v = r^2 • fderiv ℝ J.H₃ z v := by
   refine ⟨?_,?_,?_,?_⟩ <;>
-    simp only [H₂,H₃,HopfBifurcation.quadraticField_deriv,HopfBifurcation.cubicField_deriv,HopfBifurcation.quadratic_deriv,HopfBifurcation.cubic_deriv,
+    simp only [H₂, H₃, HopfBifurcation.quadraticField_deriv, HopfBifurcation.cubicField_deriv,
+        HopfBifurcation.quadratic_deriv, HopfBifurcation.cubic_deriv,
       quadraticField,cubicField,Quadratic.eval,Cubic.eval] <;>
     apply Prod.ext <;> dsimp <;> ring
 
@@ -258,11 +309,11 @@ linearization along the equilibrium branch. -/
 theorem velocity_jet_of_derivatives (J : PlanarJet) (V : ℝ × Plane → Plane)
     (smooth : ContDiff ℝ ∞ V) (zero : V 0 = 0)
     (linear : ∀ h : ℝ × Plane, fderiv ℝ V 0 h = rotation J.w h.2)
-    (quadratic : ∀ z, iteratedFDeriv ℝ 2 V 0 (fun _ => (0,z)) = (2:ℝ) • J.Q z)
+    (quadratic : ∀ z, iteratedFDeriv ℝ 2 V 0 (fun _ => (0, z)) = (2 : ℝ) • J.Q z)
     (mixed : ∀ (k : ℝ) (z : Plane),
-      iteratedFDeriv ℝ 2 V 0 ![(k,0),(0,z)] = k • J.linearVariation z ∧
-      iteratedFDeriv ℝ 2 V 0 ![(0,z),(k,0)] = k • J.linearVariation z)
-    (cubic : ∀ z, iteratedFDeriv ℝ 3 V 0 (fun _ => (0,z)) = (6:ℝ) • J.C z) (ν : ℝ) (z : Plane) :
+      iteratedFDeriv ℝ 2 V 0 ![(k, 0), (0, z)] = k • J.linearVariation z ∧
+      iteratedFDeriv ℝ 2 V 0 ![(0, z), (k, 0)] = k • J.linearVariation z)
+    (cubic : ∀ z, iteratedFDeriv ℝ 3 V 0 (fun _ => (0, z)) = (6 : ℝ) • J.C z) (ν : ℝ) (z : Plane) :
     Tendsto (fun r : ℝ => (r^3)⁻¹ • (V (r^2*ν,r • z)-r • rotation J.w z-r^2 • J.Q z))
       (𝓝[>] 0) (𝓝 (J.C z+ν • J.linearVariation z)) := by
   let p (r : ℝ) : ℝ × Plane := (r^2*ν,r • z)
@@ -270,7 +321,8 @@ theorem velocity_jet_of_derivatives (J : PlanarJet) (V : ℝ × Plane → Plane)
   let p'' : ℝ × Plane := (2*ν,0)
   have cp : ContDiff ℝ ∞ p := by unfold p; fun_prop
   have d₁ (r : ℝ) : HasDerivAt p (p' r) r := by
-    convert ((((hasDerivAt_id r).pow 2).mul_const ν).prodMk ((hasDerivAt_id r).smul_const z)) using 1
+    convert ((((hasDerivAt_id r).pow 2).mul_const ν).prodMk ((hasDerivAt_id
+        r).smul_const z)) using 1
     · rfl
     · simp [p']
   have d₂ (r : ℝ) : HasDerivAt p' p'' r := by
@@ -292,21 +344,24 @@ theorem velocity_jet_of_derivatives (J : PlanarJet) (V : ℝ × Plane → Plane)
       at0,dp,p2,quadratic,linear]
     simp [p'',rotation]
   have cf : iteratedDeriv 3 f 0 = (6:ℝ) • (J.C z+ν • J.linearVariation z) := by
-    rw [iteratedDeriv_vcomp_three (smooth.of_le (by simp)).contDiffAt (cp.of_le (by simp)).contDiffAt,
+    rw [iteratedDeriv_vcomp_three (smooth.of_le (by simp)).contDiffAt (cp.of_le
+        (by simp)).contDiffAt,
       at0,dp,p2,p3,cubic,(mixed (2*ν) z).1,(mixed (2*ν) z).2]
     simp only [Pi.zero_apply,map_zero,add_zero,two_smul]
     module
   have rem := (taylor_isLittleO_univ (x₀ := 0) cft).tendsto_inv_smul_nhds_zero
   have expand (r : ℝ) : taylorWithinEval f 3 univ 0 r =
       r • rotation J.w z+r^2 • J.Q z+r^3 • (J.C z+ν • J.linearVariation z) := by
-    rw [show (3:ℕ) = 2+1 by decide,taylorWithinEval_succ,taylorWithinEval_succ,taylorWithinEval_succ,
+    rw [show (3:ℕ) = 2+1 by decide, taylorWithinEval_succ, taylorWithinEval_succ,
+        taylorWithinEval_succ,
       taylor_within_zero_eval]
     simp only [iteratedDerivWithin_univ,qf,cf,
       show f 0 = 0 by change V (p 0) = _; rw [at0,zero],sub_zero]
     norm_num [Nat.factorial,iteratedDeriv_one,df]
     module
   simp only [sub_zero,expand] at rem
-  have sum := (rem.mono_left (nhdsWithin_le_nhds (s := Ioi (0:ℝ)))).add_const (J.C z+ν • J.linearVariation z)
+  have sum := (rem.mono_left (nhdsWithin_le_nhds (s := Ioi (0:ℝ)))).add_const
+      (J.C z+ν • J.linearVariation z)
   rw [zero_add] at sum
   apply sum.congr'
   filter_upwards [self_mem_nhdsWithin] with r hr
@@ -322,6 +377,7 @@ def stableGraphQuadratic (γ w : ℝ) (g : Quadratic) : Quadratic :=
     (2*w*g.xx+γ*g.xy-2*w*g.yy)/(γ^2+4*w^2),
     (2*w^2*g.xx+γ*w*g.xy+(γ^2+2*w^2)*g.yy)/D⟩
 
+/-- Positive decay determines a unique quadratic stable graph. -/
 theorem stableGraphQuadratic_unique {γ w : ℝ} (hγ : 0 < γ) (g h : Quadratic) :
     (∀ z, fderiv ℝ h.eval z (rotation w z) + γ*h.eval z = g.eval z) ↔
       h = stableGraphQuadratic γ w g := by
@@ -360,17 +416,20 @@ private theorem graphRay_derivatives {h : Plane → Y} (ch : ContDiff ℝ 3 h)
   have line (r : ℝ) : HasDerivAt (fun s : ℝ => s • z) z r := by
     simpa using (hasDerivAt_id r).smul_const z
   have DA (r : ℝ) : HasDerivAt A (fderiv ℝ (fderiv ℝ h) (r • z) z) r :=
-    ((ch.fderiv_right (m := 2) (by norm_num)).differentiable (by norm_num) _).hasFDerivAt.comp_hasDerivAt r (line r)
+    ((ch.fderiv_right (m := 2) (by norm_num)).differentiable
+        (by norm_num) _).hasFDerivAt.comp_hasDerivAt r (line r)
   have first (r : ℝ) : deriv (graphRay h z) r = (z,A r z) :=
-    ((line r).prodMk ((ch.differentiable (by norm_num) _).hasFDerivAt.comp_hasDerivAt r (line r))).deriv
+    ((line r).prodMk ((ch.differentiable (by norm_num) _).hasFDerivAt.comp_hasDerivAt r
+        (line r))).deriv
   have second (r : ℝ) : iteratedDeriv 2 (graphRay h z) r =
       (0,fderiv ℝ (fderiv ℝ h) (r • z) z z) := by
     rw [iteratedDeriv_succ,iteratedDeriv_one,funext first]
     simpa using ((hasDerivAt_const r z).prodMk ((DA r).clm_apply (hasDerivAt_const r z))).deriv
   refine ⟨by simp only [graphRay,zero_smul,h0]; rfl,by simp [first,A,flat],by simp [second],?_⟩
   rw [iteratedDeriv_succ,funext second]
-  have cd : Differentiable ℝ (fderiv ℝ (fderiv ℝ h)) :=
-    (((ch.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero)
+  have _cd : Differentiable ℝ (fderiv ℝ (fderiv ℝ h)) :=
+    (((ch.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1)
+        (by norm_num)).differentiable one_ne_zero)
   have HH : DifferentiableAt ℝ (fun r : ℝ => fderiv ℝ (fderiv ℝ h) (r • z) z z) 0 := by fun_prop
   exact congrArg Prod.fst ((hasDerivAt_const (0:ℝ) (0:Plane)).prodMk HH.hasDerivAt).deriv
 
@@ -423,11 +482,11 @@ theorem centerGraph_quadratic_homological {γ w : ℝ} (hγ : 0 < γ)
     (f : Plane × Y → Plane) (g : Plane × Y → Y) (h : Plane → Y) (gxx gxy gyy : Y)
     (cf : ContDiff ℝ 2 f) (cg : ContDiff ℝ 2 g) (ch : ContDiff ℝ 3 h)
     (h₀ : h 0 = 0) (tangent : fderiv ℝ h 0 = 0) (f₀ : f 0 = 0)
-    (df : ∀ z, fderiv ℝ f 0 (z,0) = rotation w z)
+    (df : ∀ z, fderiv ℝ f 0 (z, 0) = rotation w z)
     (dg : ∀ p, fderiv ℝ g 0 p = (-γ) • p.2)
-    (forcing : ∀ z, iteratedFDeriv ℝ 2 g 0 (fun _ => (z,0)) = (2:ℝ) •
-      (z.1^2 • gxx + (z.1*z.2) • gxy + z.2^2 • gyy))
-    (inv : ∀ᶠ z in 𝓝 0, fderiv ℝ h z (f (z,h z)) = g (z,h z)) :
+    (forcing : ∀ z, iteratedFDeriv ℝ 2 g 0 (fun _ => (z, 0)) = (2 : ℝ) •
+      (z.1 ^ 2 • gxx + (z.1 * z.2) • gxy + z.2 ^ 2 • gyy))
+    (inv : ∀ᶠ z in 𝓝 0, fderiv ℝ h z (f (z, h z)) = g (z, h z)) :
     ∀ ℓ : Y →L[ℝ] ℝ, graphTaylorQuadratic (ℓ ∘ h) =
       stableGraphQuadratic γ w ⟨ℓ gxx,ℓ gxy,ℓ gyy⟩ := by
   intro ℓ
@@ -436,7 +495,8 @@ theorem centerGraph_quadratic_homological {γ w : ℝ} (hγ : 0 < γ)
   let p := graphRay h z
   let A (r : ℝ) := fderiv ℝ h (r • z)
   have cp : ContDiff ℝ 3 p := by change ContDiff ℝ 3 (fun r : ℝ => (r • z,h (r • z))); fun_prop
-  have line : HasDerivAt (fun r : ℝ => r • z) z 0 := by simpa using (hasDerivAt_id (0:ℝ)).smul_const z
+  have line : HasDerivAt (fun r : ℝ => r • z) z 0 := by
+      simpa using (hasDerivAt_id (0:ℝ)).smul_const z
   obtain ⟨p₀,p₁,p₂,_⟩ := graphRay_derivatives ch h₀ tangent z
   change p 0 = 0 at p₀
   change deriv p 0 = _ at p₁
@@ -450,7 +510,8 @@ theorem centerGraph_quadratic_homological {γ w : ℝ} (hγ : 0 < γ)
       (cp.differentiable (by norm_num) _).hasDerivAt).deriv,p₀,p₁,df]
   have cA : ContDiff ℝ 2 A := cD.comp (by fun_prop : ContDiff ℝ 2 (fun r : ℝ => r • z))
   have eqn : (fun r => A r ((f ∘ p) r)) =ᶠ[𝓝 0] g ∘ p :=
-    (show Tendsto (fun r : ℝ => r • z) (𝓝 0) (𝓝 0) by simpa using line.continuousAt.tendsto).eventually inv
+    (show Tendsto (fun r : ℝ =>
+        r • z) (𝓝 0) (𝓝 0) by simpa using line.continuousAt.tendsto).eventually inv
   have hh := eqn.iteratedDeriv_eq (n := 2)
   rw [second_pairing cA (cf.comp (cp.of_le (by norm_num))) (by simp [A,tangent])
     (by simp [comp_apply,p₀,f₀]),DA,DV,iteratedDeriv_vcomp_two cg.contDiffAt
@@ -482,14 +543,14 @@ theorem highDim_reduced_firstLyapunov (J : PlanarJet) (hw : 0 < J.w)
     (cf : ContDiff ℝ 3 f) (ch : ContDiff ℝ 3 h) (h₀ : h 0 = 0)
     (tangent : fderiv ℝ h 0 = 0) (f₀ : f 0 = 0) (cg : ContDiff ℝ 2 g)
     (dg : ∀ p, fderiv ℝ g 0 p = (-γ) • p.2)
-    (forcing : ∀ z, iteratedFDeriv ℝ 2 g 0 (fun _ => (z,0)) = (2:ℝ) •
-      (z.1^2 • gxx + (z.1*z.2) • gxy + z.2^2 • gyy))
-    (inv : ∀ᶠ z in 𝓝 0, fderiv ℝ h z (f (z,h z)) = g (z,h z))
+    (forcing : ∀ z, iteratedFDeriv ℝ 2 g 0 (fun _ => (z, 0)) = (2 : ℝ) •
+      (z.1 ^ 2 • gxx + (z.1 * z.2) • gxy + z.2 ^ 2 • gyy))
+    (inv : ∀ᶠ z in 𝓝 0, fderiv ℝ h z (f (z, h z)) = g (z, h z))
     (df : ∀ p, fderiv ℝ f 0 p = rotation J.w p.1)
-    (quad : ∀ z, iteratedFDeriv ℝ 2 f 0 (fun _ => (z,0)) = (2:ℝ) • J.Q z)
-    (mixed : ∀ z s, fderiv ℝ (fderiv ℝ f) 0 (z,0) (0,s) =
-      (z.1*ux s+z.2*uy s,z.1*vx s+z.2*vy s))
-    (cube : ∀ z, iteratedFDeriv ℝ 3 f 0 (fun _ => (z,0)) = (6:ℝ) • J.C z) :
+    (quad : ∀ z, iteratedFDeriv ℝ 2 f 0 (fun _ => (z, 0)) = (2 : ℝ) • J.Q z)
+    (mixed : ∀ z s, fderiv ℝ (fderiv ℝ f) 0 (z, 0) (0, s) =
+      (z.1 * ux s + z.2 * uy s, z.1 * vx s + z.2 * vy s))
+    (cube : ∀ z, iteratedFDeriv ℝ 3 f 0 (fun _ => (z, 0)) = (6 : ℝ) • J.C z) :
     let q := fun ℓ : Y →L[ℝ] ℝ => stableGraphQuadratic γ J.w ⟨ℓ gxx,ℓ gxy,ℓ gyy⟩
     let R := coupledPlanarJet J (q ux) (q uy) (q vx) (q vy)
     (∀ z, let v := fun r : ℝ => f (r • z,h (r • z))
@@ -498,9 +559,11 @@ theorem highDim_reduced_firstLyapunov (J : PlanarJet) (hw : 0 < J.w)
     R.a = J.a + (3*(q ux).xx + (q ux).yy + (q uy).xy +
       (q vx).xy + (q vy).xx + 3*(q vy).yy)/8 := by
   intro q R
-  have projected (ℓ : Y →L[ℝ] ℝ) (z : Plane) : ℓ (fderiv ℝ (fderiv ℝ h) 0 z z) = 2*(q ℓ).eval z := by
+  have projected (ℓ : Y →L[ℝ] ℝ) (z : Plane) : ℓ (fderiv ℝ (fderiv ℝ h) 0 z z) =
+      2*(q ℓ).eval z := by
     rw [← projected_hessian ℓ ch,graphTaylor_diag (ℓ.contDiff.comp ch),
-      centerGraph_quadratic_homological hγ f g h gxx gxy gyy (cf.of_le (by norm_num)) cg ch h₀ tangent f₀
+      centerGraph_quadratic_homological hγ f g h gxx gxy gyy (cf.of_le (by norm_num))
+          cg ch h₀ tangent f₀
         (fun z => df (z,0)) dg forcing inv]
   constructor
   · intro z
@@ -515,7 +578,8 @@ theorem highDim_reduced_firstLyapunov (J : PlanarJet) (hw : 0 < J.w)
     refine ⟨?_,?_,?_⟩
     · rw [((cf.differentiable (by norm_num) _).hasFDerivAt.comp_hasDerivAt 0
         (cp.differentiable (by norm_num) _).hasDerivAt).deriv,p₀,p₁,df]
-    · rw [iteratedDeriv_vcomp_two (cf.of_le (by norm_num)).contDiffAt (cp.of_le (by norm_num)).contDiffAt,
+    · rw [iteratedDeriv_vcomp_two (cf.of_le (by norm_num)).contDiffAt (cp.of_le
+        (by norm_num)).contDiffAt,
         p₀,p₁,p₂,quad,df]
       simp [rotation,R,coupledPlanarJet,PlanarJet.Q]
     · rw [iteratedDeriv_vcomp_three cf.contDiffAt cp.contDiffAt,p₀,p₁,p₂,cube,df,p₃]
@@ -540,13 +604,16 @@ def radialFamily (d a b w c μ : ℝ) (z : Plane) : Plane :=
   let W := w+c*s
   (R*z.1-W*z.2,W*z.1+R*z.2)
 
+/-- Circular path of radius parameter `r` and angular velocity `W`. -/
 def circle (r W t : ℝ) : Plane := (r*Real.cos (W*t),r*Real.sin (W*t))
 
+/-- The squared radius is constant on the circular path. -/
 protected theorem circle_radius (r W t : ℝ) : radiusSq (circle r W t) = r^2 := by
   unfold radiusSq circle
   dsimp
   rw [mul_pow,mul_pow,← mul_add,Real.cos_sq_add_sin_sq,mul_one]
 
+/-- The circular path follows the rotation field. -/
 protected theorem circle_derivative (r W t : ℝ) :
     HasDerivAt (circle r W) (rotation W (circle r W t)) t := by
   have h := (hasDerivAt_id t).const_mul W
@@ -554,12 +621,13 @@ protected theorem circle_derivative (r W t : ℝ) :
   · rfl
   · apply Prod.ext <;> dsimp [rotation,circle] <;> ring
 
+/-- Parameter at which the radial equation admits the prescribed radius. -/
 def branchParameter (d a b r : ℝ) : ℝ := -(a*r^2+b*r^4)/d
 
 /-- A nonconstant periodic solution of the complete quintic field, including
 the cubic truncation when b = 0. -/
 theorem radialFamily_cycle {d r : ℝ} (hd : d ≠ 0) (hr : 0 < r) (a b w c : ℝ)
-    (hW : 0 < w+c*r^2) :
+    (hW : 0 < w + c * r ^ 2) :
     BendixsonDulac.IsPeriodicOrbit (radialFamily d a b w c (branchParameter d a b r))
       (circle r (w+c*r^2)) (2*Real.pi/(w+c*r^2)) := by
   let W := w+c*r^2
@@ -617,7 +685,8 @@ theorem radialFamily_variation {d : ℝ} (hd : d ≠ 0) (a b r : ℝ) :
     let μ := branchParameter d a b r
     let rate := 2*a*r^2+4*b*r^4
     HasDerivAt (fun x : ℝ => x*(d*μ+a*x^2+b*x^4)) rate r ∧
-    Real.exp (rate*0) = 1 ∧ ∀ t, HasDerivAt (fun s => Real.exp (rate*s)) (rate*Real.exp (rate*t)) t := by
+    Real.exp (rate*0) = 1 ∧ ∀ t, HasDerivAt (fun s => Real.exp (rate*s))
+        (rate*Real.exp (rate*t)) t := by
   dsimp only
   constructor
   · have h := hasDerivAt_id r
@@ -632,12 +701,15 @@ theorem radialFamily_variation {d : ℝ} (hd : d ≠ 0) (a b r : ℝ) :
     · rfl
     · dsimp; ring
 
+/-- A positive parameter gives a periodic orbit with contracting radial multiplier. -/
 theorem supercritical_example {r : ℝ} (hr : 0 < r) :
     BendixsonDulac.IsPeriodicOrbit (radialFamily 1 (-1) 0 1 0 (r^2)) (circle r 1) (2*Real.pi) ∧
     0 < r^2 ∧ Real.exp ((-2*r^2)*(2*Real.pi)) < 1 := by
-  refine ⟨?_,sq_pos_of_pos hr,Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (by nlinarith [sq_pos_of_pos hr]) (by positivity))⟩
+  refine ⟨?_, sq_pos_of_pos hr, Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos
+      (by nlinarith [sq_pos_of_pos hr]) (by positivity))⟩
   simpa [branchParameter] using radialFamily_cycle one_ne_zero hr (-1) 0 1 0 (by simp)
 
+/-- A negative parameter gives a periodic orbit with expanding radial multiplier. -/
 theorem subcritical_example {r : ℝ} (hr : 0 < r) :
     BendixsonDulac.IsPeriodicOrbit (radialFamily 1 1 0 1 0 (-r^2)) (circle r 1) (2*Real.pi) ∧
     -r^2 < 0 ∧ 1 < Real.exp ((2*r^2)*(2*Real.pi)) := by
@@ -650,6 +722,7 @@ def spatialFamily (d a b w c μ κ γ : ℝ) (p : Plane × ℝ) : Plane × ℝ :
   let F := radialFamily d a b w c μ p.1
   (F, 2*κ*(p.1.1*F.1+p.1.2*F.2) - γ*(p.2-κ*radiusSq p.1))
 
+/-- The deviation from the spatial invariant graph evolves exponentially. -/
 theorem spatialFamily_normal {d a b w c μ κ γ : ℝ} {p : ℝ → Plane × ℝ}
     (sol : ∀ t, HasDerivAt p (spatialFamily d a b w c μ κ γ (p t)) t) (t : ℝ) :
     (p t).2-κ*radiusSq (p t).1 = Real.exp (-γ*t)*((p 0).2-κ*radiusSq (p 0).1) := by
@@ -677,8 +750,9 @@ theorem spatialFamily_normal {d a b w c μ κ γ : ℝ} {p : ℝ → Plane × �
   change e t = _*e 0
   rw [← eqn,← mul_assoc,← Real.exp_add,show -γ*t+γ*t = 0 by ring,Real.exp_zero,one_mul]
 
+/-- Lifting the circular orbit gives a periodic orbit of the spatial family. -/
 theorem spatialFamily_cycle {d r : ℝ} (hd : d ≠ 0) (hr : 0 < r) (a b w c κ γ : ℝ)
-    (hW : 0 < w+c*r^2) :
+    (hW : 0 < w + c * r ^ 2) :
     let μ := branchParameter d a b r
     let W := w+c*r^2
     let p := fun t => (circle r W t,κ*r^2)
@@ -689,7 +763,9 @@ theorem spatialFamily_cycle {d r : ℝ} (hd : d ≠ 0) (hr : 0 < r) (a b w c κ 
   have R : d*branchParameter d a b r+a*r^2+b*(r^2)^2 = 0 := by
     unfold branchParameter; field_simp; ring
   convert (sol t).prodMk (hasDerivAt_const t (κ*r^2)) using 1
-  simp [spatialFamily,radialFamily,HopfBifurcation.circle_radius,R]
+  simp only [spatialFamily, radialFamily, HopfBifurcation.circle_radius, R, zero_mul,
+      zero_sub, add_zero, mul_neg, sub_self, mul_zero, sub_zero, Prod.mk.injEq,
+      mul_eq_zero, OfNat.ofNat_ne_zero, false_or, true_and]
   right
   ring
 

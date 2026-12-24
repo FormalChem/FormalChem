@@ -37,16 +37,20 @@ open Chemlib.Kinetics.ArrheniusLaw
 /-- The ratio of the aqueous reaction quotient to its equilibrium value. -/
 def saturationRatio (Q K : ℝ) : ℝ := Q / K
 
+/-- Gibbs energy change for the dissolution reaction. -/
 def reactionGibbs (R T Q K : ℝ) : ℝ := R * T * Real.log (saturationRatio Q K)
 
+/-- Chemical affinity of the dissolution reaction. -/
 def affinity (R T Q K : ℝ) : ℝ := -reactionGibbs R T Q K
 
+/-- Affinity as a logarithm of the saturation ratio. -/
 theorem affinity_eq_log {Q K : ℝ} (hQ : 0 < Q) (hK : 0 < K) (R T : ℝ) :
     affinity R T Q K = R * T * Real.log (K / Q) := by
   simp only [affinity, reactionGibbs, saturationRatio, Real.log_div hQ.ne' hK.ne',
     Real.log_div hK.ne' hQ.ne']
   ring
 
+/-- Saturation ratio as an exponential of the affinity. -/
 theorem saturationRatio_eq_exp {R T Q K : ℝ} (hu : 0 < R * T) (hQ : 0 < Q) (hK : 0 < K) :
     saturationRatio Q K = Real.exp (-(affinity R T Q K) / (R * T)) := by
   simp [affinity, reactionGibbs, mul_div_cancel_left₀ _ hu.ne',
@@ -62,10 +66,12 @@ structure ModelAssumptions (kf kr K : ℝ) : Prop where
   equilibrium_pos : 0 < K
   balance : kf = kr * K
 
+/-- Detailed balance gives a positive reverse rate constant. -/
 theorem reverse_pos_of_balance {kf kr K : ℝ} (hf : 0 < kf) (hK : 0 < K)
     (hb : kf = kr * K) : 0 < kr :=
   pos_of_mul_pos_left (hf.trans_eq hb) hK.le
 
+/-- Construct the kinetic assumptions from the forward and equilibrium constants. -/
 theorem ModelAssumptions.of_forward_equilibrium {kf kr K : ℝ} (hf : 0 < kf)
     (hK : 0 < K) (hb : kf = kr * K) : ModelAssumptions kf kr K :=
   ⟨hf, reverse_pos_of_balance hf hK hb, hK, hb⟩
@@ -103,6 +109,7 @@ theorem netRate_eq_saturation {kf kr K : ℝ} (m : ModelAssumptions kf kr K) (Q 
 /-- In saturation units the equilibrium quotient is one, so both rate constants equal k. -/
 def affinityRate (k u A : ℝ) : ℝ := netRate k k (Real.exp (-A / u))
 
+/-- Affinity form of the dissolution rate. -/
 theorem affinityRate_eq (k u A : ℝ) :
     affinityRate k u A = k * (1 - Real.exp (-A / u)) := by
   simp only [affinityRate, netRate]
@@ -114,6 +121,7 @@ theorem netRate_eq_affinityRate {kf kr K R T Q : ℝ} (m : ModelAssumptions kf k
     netRate kf kr Q = affinityRate kf (R * T) (affinity R T Q K) := by
   rw [netRate_eq_saturation m, affinityRate_eq, saturationRatio_eq_exp hu hQ m.equilibrium_pos]
 
+/-- The net dissolution rate agrees with the Lasaga expression. -/
 theorem netRate_eq_lasaga {kf kr K R T Q : ℝ} (m : ModelAssumptions kf kr K)
     (hu : 0 < R * T) (hQ : 0 < Q) :
     netRate kf kr Q = kf * (1 - Real.exp (-(affinity R T Q K) / (R * T))) := by
@@ -123,6 +131,7 @@ private theorem exp_hasDerivAt (u A : ℝ) :
     HasDerivAt (fun a : ℝ => Real.exp (-a / u)) (Real.exp (-A / u) * (-1 / u)) A := by
   simpa using (((hasDerivAt_id A).neg.div_const u).exp)
 
+/-- Derivative of dissolution rate with respect to affinity. -/
 theorem affinityRate_hasDerivAt (k u A : ℝ) :
     HasDerivAt (affinityRate k u) (k / u * Real.exp (-A / u)) A := by
   simp_rw [show affinityRate k u = fun a => k * (1 - Real.exp (-a / u)) from
@@ -130,15 +139,18 @@ theorem affinityRate_hasDerivAt (k u A : ℝ) :
   apply (((exp_hasDerivAt u A).const_sub 1).const_mul k).congr_deriv
   ring
 
+/-- The affinity derivative is positive. -/
 theorem affinityRate_deriv_pos {k u : ℝ} (hk : 0 < k) (hu : 0 < u) (A : ℝ) :
     0 < deriv (affinityRate k u) A := by
   rw [(affinityRate_hasDerivAt k u A).deriv]
   positivity
 
+/-- Dissolution rate increases strictly with affinity. -/
 theorem affinityRate_strictMono {k u : ℝ} (hk : 0 < k) (hu : 0 < u) :
     StrictMono (affinityRate k u) :=
   strictMono_of_deriv_pos (affinityRate_deriv_pos hk hu)
 
+/-- The second affinity derivative is negative. -/
 theorem affinityRate_deriv2_neg {k u : ℝ} (hk : 0 < k) (hu : 0 < u) (A : ℝ) :
     deriv (deriv (affinityRate k u)) A < 0 := by
   rw [show deriv (affinityRate k u) = fun a => k / u * Real.exp (-a / u) from
@@ -147,6 +159,7 @@ theorem affinityRate_deriv2_neg {k u : ℝ} (hk : 0 < k) (hu : 0 < u) (A : ℝ) 
   exact mul_neg_of_pos_of_neg (div_pos hk hu)
     (mul_neg_of_pos_of_neg (Real.exp_pos _) (div_neg_of_neg_of_pos (by norm_num) hu))
 
+/-- Dissolution rate is strictly concave in affinity. -/
 theorem affinityRate_strictConcaveOn {k u : ℝ} (hk : 0 < k) (hu : 0 < u) :
     StrictConcaveOn ℝ Set.univ (affinityRate k u) :=
   strictConcaveOn_univ_of_deriv2_neg
@@ -167,10 +180,12 @@ theorem netRate_sign {kf kr K R T Q : ℝ} (m : ModelAssumptions kf kr K)
     by simpa only [hz] using hm.lt_iff_lt (a := 0) (b := affinity R T Q K),
     by simpa only [hz] using hm.lt_iff_lt (a := affinity R T Q K) (b := 0)⟩
 
+/-- Slope of the dissolution law at equilibrium. -/
 theorem equilibrium_hasDerivAt (k u : ℝ) :
     HasDerivAt (affinityRate k u) (k / u) 0 := by
   simpa using affinityRate_hasDerivAt k u 0
 
+/-- Limiting ratio of rate to affinity near equilibrium. -/
 theorem nearEquilibrium_ratio {k u : ℝ} (hk : 0 < k) (hu : 0 < u) :
     Tendsto (fun A => affinityRate k u A / (k * A / u)) (𝓝[≠] 0) (𝓝 1) := by
   have hs := (equilibrium_hasDerivAt k u).tendsto_slope_zero.div_const (k / u)
@@ -180,6 +195,7 @@ theorem nearEquilibrium_ratio {k u : ℝ} (hk : 0 < k) (hu : 0 < u) :
     mul_zero, sub_zero, smul_eq_mul]
   simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
 
+/-- The tangent at equilibrium bounds the dissolution rate from above. -/
 theorem affinityRate_le_linear {k : ℝ} (hk : 0 < k) (u A : ℝ) :
     affinityRate k u A ≤ k * A / u := by
   rw [affinityRate_eq, mul_div_assoc]
@@ -187,14 +203,17 @@ theorem affinityRate_le_linear {k : ℝ} (hk : 0 < k) (u A : ℝ) :
   rw [neg_div]
   linarith only [Real.add_one_le_exp (-(A / u))]
 
+/-- The dissolution rate stays below the forward rate. -/
 theorem affinityRate_lt_forward {k : ℝ} (hk : 0 < k) (u A : ℝ) :
     affinityRate k u A < k := by
   rw [affinityRate_eq]
   exact mul_lt_of_lt_one_right hk (by linarith [Real.exp_pos (-A / u)])
 
+/-- The rate approaches the forward plateau at large affinity. -/
 theorem farFromEquilibrium_plateau (k : ℝ) {u : ℝ} (hu : 0 < u) :
     Tendsto (affinityRate k u) atTop (𝓝 k) := by
-  have he := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const hu))
+  have he := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
+      (tendsto_id.atTop_div_const hu))
   change Tendsto (fun a => k - k * Real.exp (-a / u)) atTop (𝓝 k)
   simpa [Function.comp_def, ← neg_div] using
     (tendsto_const_nhds (x := k)).sub (he.const_mul k)
@@ -223,6 +242,7 @@ theorem fixedAffinity_hasDerivAt {C R T : ℝ} (hC : 0 < C) (hR : 0 < R) (hT : 0
   field_simp
   ring
 
+/-- Criterion for a positive temperature derivative at fixed affinity. -/
 theorem fixedAffinity_deriv_pos_iff {C R T A : ℝ} (hC : 0 < C) (hR : 0 < R)
     (hT : 0 < T) (hA : 0 < A) (E : ℝ) :
     0 < deriv (fun t => affinityRate (arrhenius C E R t) (R * t) A) T ↔
@@ -232,6 +252,7 @@ theorem fixedAffinity_deriv_pos_iff {C R T A : ℝ} (hC : 0 < C) (hR : 0 < R)
     (div_pos (mul_pos (arrhenius_pos hC) (Real.exp_pos _)) (mul_pos hR (sq_pos_of_pos hT))),
     sub_pos, div_lt_iff₀ hd]
 
+/-- A thermal energy bound ensures positive temperature response. -/
 theorem fixedAffinity_deriv_pos_of_thermalEnergy_le {C R T A E : ℝ} (hC : 0 < C)
     (hR : 0 < R) (hT : 0 < T) (hA : 0 < A) (hE : R * T ≤ E) :
     0 < deriv (fun t => affinityRate (arrhenius C E R t) (R * t) A) T := by
@@ -254,13 +275,15 @@ theorem fixedAffinity_deriv_pos_eventually {C R T E : ℝ} (hC : 0 < C) (hR : 0 
   filter_upwards [hlim.eventually_gt_atTop (R * T / E), eventually_gt_atTop (0 : ℝ)] with A h hA
   have hx := div_pos hA hu
   simp only [Function.comp_apply, id_eq, one_mul, pow_one, ← sub_eq_add_neg] at h
-  rw [fixedAffinity_deriv_pos_iff hC hR hT hA, div_lt_iff₀ (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx))]
+  rw [fixedAffinity_deriv_pos_iff hC hR hT hA,
+      div_lt_iff₀ (sub_pos.mpr (Real.one_lt_exp_iff.mpr hx))]
   have h' := (lt_div_iff₀ hx).mp h
   rw [show R * T / E * (A / (R * T)) = A / E by field_simp] at h'
   simpa only [mul_comm E] using (div_lt_iff₀ hE).mp h'
 
 end
 
+/-- The dissolution assumptions admit a realization. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1) :=
   ⟨⟨one_pos, one_pos, one_pos, (one_mul 1).symm⟩⟩
 

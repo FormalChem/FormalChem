@@ -36,11 +36,13 @@ theorem overlap_doublyStochastic (U V : unitary (Matrix n n K)) :
   apply mem_doublyStochastic_iff_sum.mpr
   refine ⟨fun _ _ => sq_nonneg _, fun i => ?_, fun j => ?_⟩
   · have h := congrArg (fun X : Mat => RCLike.re (X i i)) (Unitary.coe_mul_star_self W)
-    simpa only [overlap, W, Unitary.coe_star, star_eq_conjTranspose, Matrix.mul_apply, conjTranspose_apply,
+    simpa only [overlap, W, Unitary.coe_star, star_eq_conjTranspose, Matrix.mul_apply,
+        conjTranspose_apply,
       RCLike.star_def, RCLike.mul_conj, ← RCLike.ofReal_pow, map_sum, RCLike.ofReal_re,
       Matrix.one_apply_eq, RCLike.one_re] using h
   · have h := congrArg (fun X : Mat => RCLike.re (X j j)) (Unitary.coe_star_mul_self W)
-    simpa only [overlap, W, Unitary.coe_star, star_eq_conjTranspose, Matrix.mul_apply, conjTranspose_apply,
+    simpa only [overlap, W, Unitary.coe_star, star_eq_conjTranspose, Matrix.mul_apply,
+        conjTranspose_apply,
       RCLike.star_def, RCLike.conj_mul, ← RCLike.ofReal_pow, map_sum, RCLike.ofReal_re,
       Matrix.one_apply_eq, RCLike.one_re] using h
 
@@ -61,7 +63,8 @@ private theorem trace_pair (X Y : Mat) (U V : unitary Mat) :
   simp only [P, Q, conjTranspose_mul, hs]
   calc
     _ = (((U : Mat) * (star U : Mat)) * (X * Yᴴ)).trace := by rw [hU, one_mul]
-    _ = (((star U : Mat) * (X * Yᴴ)) * U).trace := by rw [trace_mul_cycle (star U : Mat) _ (U : Mat)]
+    _ = (((star U : Mat) * (X * Yᴴ)) * U).trace := by
+        rw [trace_mul_cycle (star U : Mat) _ (U : Mat)]
     _ = _ := by simp only [Matrix.mul_assoc, ← Matrix.mul_assoc (V : Mat) (V : Mat)ᴴ,
       hV, one_mul]
 
@@ -69,7 +72,8 @@ variable {A B : Matrix n n K} (hA : A.IsHermitian) (hB : B.IsHermitian)
 
 private theorem mixed_left (V : unitary Mat) :
     (star hA.eigenvectorUnitary : Mat) * A * V =
-      diagonal ((RCLike.ofReal : ℝ → K) ∘ hA.eigenvalues) * ((star hA.eigenvectorUnitary : Mat) * V) := by
+      diagonal ((RCLike.ofReal : ℝ → K) ∘ hA.eigenvalues) *
+          ((star hA.eigenvectorUnitary : Mat) * V) := by
   rw [← hA.conjStarAlgAut_star_eigenvectorUnitary, Unitary.conjStarAlgAut_star_apply]
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc (hA.eigenvectorUnitary : Mat) (star hA.eigenvectorUnitary : Mat),
@@ -78,7 +82,8 @@ private theorem mixed_left (V : unitary Mat) :
 
 private theorem mixed_right (U : unitary Mat) :
     (star U : Mat) * B * hB.eigenvectorUnitary =
-      ((star U : Mat) * hB.eigenvectorUnitary) * diagonal ((RCLike.ofReal : ℝ → K) ∘ hB.eigenvalues) := by
+      ((star U : Mat) * hB.eigenvectorUnitary) * diagonal ((RCLike.ofReal : ℝ →
+          K) ∘ hB.eigenvalues) := by
   rw [← hB.conjStarAlgAut_star_eigenvectorUnitary, Unitary.conjStarAlgAut_star_apply]
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc (hB.eigenvectorUnitary : Mat) (star hB.eigenvectorUnitary : Mat),

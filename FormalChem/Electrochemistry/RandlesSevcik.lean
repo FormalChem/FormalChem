@@ -19,7 +19,8 @@ or |r| on the whole line for the even integrand.
 
 The exact forward coefficient is the maximum of the Abel trace divided by
 sqrt(pi). The decimal 0.4463 describes its usual numerical approximation.
-A scan ending at or before -log(10) has coefficient at most 1/10, strictly below the current coefficient reached by z = 0.
+A scan ending at or before -log(10) has coefficient at most 1/10, strictly below the current
+coefficient reached by z = 0.
 A full peak must be in the acquired window. For a triangular sweep the return
 branch retains the forward history. Comparing rates requires the same reduced
 switching potential and branch windows, with corresponding extrema selected.
@@ -27,11 +28,50 @@ No universal peak separation for arbitrary switching protocols is asserted.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: temperature `T` (`K`, `T_pos : 0 < T`), molar gas constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), and Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`). Local fields: electron number `n` (dimensionless, `n_pos : 0 < n`), planar electrode area `A` (`m²`, `A_pos : 0 < A`), common diffusivity `D` (`m²·s⁻¹`, `D_pos : 0 < D`), and bulk concentration `C` (`mol·m⁻³`, `C_pos : 0 < C`). Potential scan rate `v` (`V·s⁻¹`) and monolayer surface excess `G` (`mol·m⁻²`) enter theorem signatures independently.
-- **Model choices**: Semi-infinite one-dimensional planar Fick diffusion (`stepResponse`, `planar_step_diffusion`, `planar_step_limits`) of a Nernstian (infinitely fast) redox couple with equal oxidized/reduced diffusivities and constant total concentration under a linear or triangular potential sweep prepared from `z → -∞` (`nernst_linear_ramp`, `abel_current_similarity`, `triangular_scan_extrema`), contrasted with a reversible adsorbed monolayer (`surfaceCharge`, `adsorption_peak_current`). Quasi-reversible or irreversible electron-transfer kinetics, unequal diffusivities, uncompensated ohmic drop, capacitive current, migration, convection, and non-planar edge diffusion are excluded.
-- **Validity window**: Controlled by the dimensionless potential `z = (E0 - E) / (R * T / (n * F))` and positive scan rate `v > 0`. The forward wave attains its global Randles–Ševčík peak (`randles_sevcik_peak_current`, `peak_current_scan_rate_ratio`, scaling as `n ^ (3 / 2) * A * √D * C * √v`) on a window `W` if and only if `W` contains a global maximizer of `trace loading` (`window_attains_peak_iff`, whereas a scan truncated at `z ≤ -Real.log 10` stays below `1 / 10 < 0.4463` and below `trace loading 0` by `truncated_scan_counterexample`); for triangular sweeps on `[a, s]` and `[s, e]`, forward/return peak potentials and their separation scale with `thermal m = R * T / (n * F)` independently of `v > 0` for fixed reduced vertex `s` (`peak_potentials_scan_rate_independent`), and comparing two positive scan rates distinguishes diffusion (`√(w / v)`) from adsorption (`w / v`) if and only if `w ≠ v` (`scan_rate_discrimination`).
-- **Failure modes**: Violating any positivity field in `ModelAssumptions` or taking `v ≤ 0` (or `G ≤ 0` in `scan_rate_discrimination`, which additionally requires `0 < G`) removes the hypotheses of `abel_current_similarity`, `randles_sevcik_peak_current`, `peak_current_scan_rate_ratio`, `peak_potentials_scan_rate_independent`, `scan_rate_discrimination`, and `modelAssumptions_bridge` (at `v = 0` or `thermal m = 0`, Lean's `x / 0 = 0` collapses `scanTime` and `amplitude` to `0`); a scan window `W` fails to attain the global peak if and only if `W` contains no global maximizer of `trace loading` (`window_attains_peak_iff`—merely omitting the chosen `peakCoordinate` does not itself rule out another global maximizer, whereas stopping at `z ≤ -Real.log 10` stays strictly below the peak by `truncated_scan_counterexample`); and varying the reduced switching potential `s` across scan rates breaks `peak_potentials_scan_rate_independent`. Outside `ModelAssumptions`, `nernst_coverage_bounds` (for `0 < z`), `universal_peak_exists`, `truncated_scan_counterexample` (for `z ≤ -Real.log 10`), and `triangular_scan_extrema` (for `a ≤ s ≤ e`) hold purely from the dimensionless Nernst occupancy and Abel kernel, while `planar_step_diffusion` (for `0 < D`, `0 < t`) and `planar_step_limits` (for `0 < D`) hold for any semi-infinite 1D step-diffusion problem independently of voltammetry.
-- **Prerequisite structure**: `ModelAssumptions` (8 local fields; `extends ThermalState, FaradayConstant`).
+- **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: temperature
+  `T` (`K`, `T_pos : 0 < T`), molar gas constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), and
+  Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`). Local fields: electron number `n`
+  (dimensionless, `n_pos : 0 < n`), planar electrode area `A` (`m²`, `A_pos : 0 < A`), common
+  diffusivity `D` (`m²·s⁻¹`, `D_pos : 0 < D`), and bulk concentration `C` (`mol·m⁻³`, `C_pos : 0
+  < C`). Potential scan rate `v` (`V·s⁻¹`) and monolayer surface excess `G` (`mol·m⁻²`) enter
+  theorem signatures independently.
+- **Model choices**: Semi-infinite one-dimensional planar Fick diffusion (`stepResponse`,
+  `planar_step_diffusion`, `planar_step_limits`) of a Nernstian (infinitely fast) redox couple
+  with equal oxidized/reduced diffusivities and constant total concentration under a linear or
+  triangular potential sweep prepared from `z → -∞` (`nernst_linear_ramp`,
+  `abel_current_similarity`, `triangular_scan_extrema`), contrasted with a reversible adsorbed
+  monolayer (`surfaceCharge`, `adsorption_peak_current`). Quasi-reversible or irreversible
+  electron-transfer kinetics, unequal diffusivities, uncompensated ohmic drop, capacitive
+  current, migration, convection, and non-planar edge diffusion are excluded.
+- **Validity window**: Controlled by the dimensionless potential `z = (E0 - E) / (R * T / (n *
+  F))` and positive scan rate `v > 0`. The forward wave attains its global Randles–Ševčík peak
+  (`randles_sevcik_peak_current`, `peak_current_scan_rate_ratio`, scaling as `n ^ (3 / 2) * A *
+  √D * C * √v`) on a window `W` if and only if `W` contains a global maximizer of `trace loading`
+  (`window_attains_peak_iff`, whereas a scan truncated at `z ≤ -Real.log 10` stays below `1 / 10
+  < 0.4463` and below `trace loading 0` by `truncated_scan_counterexample`); for triangular
+  sweeps on `[a, s]` and `[s, e]`, forward/return peak potentials and their separation scale with
+  `thermal m = R * T / (n * F)` independently of `v > 0` for fixed reduced vertex `s`
+  (`peak_potentials_scan_rate_independent`), and comparing two positive scan rates distinguishes
+  diffusion (`√(w / v)`) from adsorption (`w / v`) if and only if `w ≠ v`
+  (`scan_rate_discrimination`).
+- **Failure modes**: Violating any positivity field in `ModelAssumptions` or taking `v ≤ 0` (or
+  `G ≤ 0` in `scan_rate_discrimination`, which additionally requires `0 < G`) removes the
+  hypotheses of `abel_current_similarity`, `randles_sevcik_peak_current`,
+  `peak_current_scan_rate_ratio`, `peak_potentials_scan_rate_independent`,
+  `scan_rate_discrimination`, and `modelAssumptions_bridge` (at `v = 0` or `thermal m = 0`,
+  Lean's `x / 0 = 0` collapses `scanTime` and `amplitude` to `0`); a scan window `W` fails to
+  attain the global peak if and only if `W` contains no global maximizer of `trace loading`
+  (`window_attains_peak_iff`—merely omitting the chosen `peakCoordinate` does not itself rule out
+  another global maximizer, whereas stopping at `z ≤ -Real.log 10` stays strictly below the peak
+  by `truncated_scan_counterexample`); and varying the reduced switching potential `s` across
+  scan rates breaks `peak_potentials_scan_rate_independent`. Outside `ModelAssumptions`,
+  `nernst_coverage_bounds` (for `0 < z`), `universal_peak_exists`,
+  `truncated_scan_counterexample` (for `z ≤ -Real.log 10`), and `triangular_scan_extrema` (for `a
+  ≤ s ≤ e`) hold purely from the dimensionless Nernst occupancy and Abel kernel, while
+  `planar_step_diffusion` (for `0 < D`, `0 < t`) and `planar_step_limits` (for `0 < D`) hold for
+  any semi-infinite 1D step-diffusion problem independently of voltammetry.
+- **Prerequisite structure**: `ModelAssumptions` (8 local fields; `extends ThermalState,
+  FaradayConstant`).
 -/
 
 namespace FormalChem.Electrochemistry.RandlesSevcik
@@ -45,34 +85,44 @@ noncomputable section
 
 /-- Positive bulk and thermodynamic data; scan rate is varied independently. -/
 structure ModelAssumptions extends ThermalState, FaradayConstant where
+  /-- Electron transfer number. -/
   n : ℝ
+  /-- Electrode area. -/
   A : ℝ
+  /-- Diffusion coefficient. -/
   D : ℝ
+  /-- Bulk reactant concentration. -/
   C : ℝ
   n_pos : 0 < n
   A_pos : 0 < A
   D_pos : 0 < D
   C_pos : 0 < C
 
-def thermal (m : ModelAssumptions) := Chemlib.Electrochemistry.NernstEquation.nernstSlope m.R m.T m.n m.F
+/-- Thermal voltage for the electrode reaction. -/
+def thermal (m : ModelAssumptions) := Chemlib.Electrochemistry.NernstEquation.nernstSlope
+    m.R m.T m.n m.F
 
 private theorem thermal_pos (m : ModelAssumptions) : 0 < thermal m :=
   Chemlib.Electrochemistry.NernstEquation.nernst_slope_pos m.R_pos m.T_pos m.n_pos m.F_pos
 
+/-- Equilibrium occupancy at dimensionless potential `z`. -/
 def occupancy (z : ℝ) := exp z / (1 + exp z)
 
+/-- Derivative of the logistic occupancy. -/
 def loading (z : ℝ) := exp z / (1 + exp z) ^ 2
 
 private theorem loading_pos (z : ℝ) : 0 < loading z := by unfold loading; positivity
 
+/-- The linear potential ramp gives the Nernst occupancy. -/
 theorem nernst_linear_ramp (m : ModelAssumptions) (E0 v t : ℝ) :
     let z := v / thermal m * t
-    Chemlib.Electrochemistry.NernstEquation.nernst E0 m.R m.T m.n m.F (occupancy z / (1 - occupancy z)) =
+    Chemlib.Electrochemistry.NernstEquation.nernst E0 m.R m.T m.n m.F (occupancy z / (1 -
+        occupancy z)) =
       E0 - v * t := by
   dsimp only
   have hq (z : ℝ) : occupancy z / (1 - occupancy z) = exp z := by
     unfold occupancy
-    have hp : 0 < 1 + exp z := by positivity
+    have _hp : 0 < 1 + exp z := by positivity
     have he : 1 - exp z / (1 + exp z) = 1 / (1 + exp z) := by field_simp; ring
     rw [he]
     field_simp
@@ -92,12 +142,13 @@ theorem nernst_coverage_bounds {z : ℝ} (hz : 0 < z) :
     unfold occupancy
     rw [show z = z / 2 + z / 2 by ring, Real.exp_add]
     simp only [add_halves]
-    have he := Real.exp_pos (z / 2)
+    have _he := Real.exp_pos (z / 2)
     field_simp
     ring
   rw [h]
   exact ⟨mul_pos hp (Chemlib.ChemicalEngineering.Transport.etaSlab_pos hp),
-    by simpa using mul_lt_mul_of_pos_left (Chemlib.ChemicalEngineering.Transport.etaSlab_lt_one hp) hp⟩
+    by simpa using mul_lt_mul_of_pos_left
+        (Chemlib.ChemicalEngineering.Transport.etaSlab_lt_one hp) hp⟩
 
 private theorem occupancy_deriv (z : ℝ) : HasDerivAt occupancy (loading z) z := by
   apply ((Real.hasDerivAt_exp z).fun_div ((Real.hasDerivAt_exp z).const_add 1)
@@ -117,6 +168,7 @@ private theorem tail_deriv (y : ℝ) :
   unfold tail
   simpa only [neg_mul] using ((hd.const_mul (2 / √π)).const_sub 1)
 
+/-- Planar diffusion response to a unit boundary step. -/
 def stepResponse (D x t : ℝ) := tail (x / (2 * √D * √t))
 
 private theorem step_dx (D x t : ℝ) :
@@ -131,9 +183,9 @@ theorem planar_step_diffusion {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : ℝ) :
         D * deriv (fun y => deriv (fun w => stepResponse D w t) y) x ∧
     stepResponse D 0 t = 1 ∧
     -D * deriv (fun y => stepResponse D y t) 0 = √D / (√π * √t) := by
-  have ha := Real.sqrt_pos.2 hD
-  have hb := Real.sqrt_pos.2 ht
-  have hc := Real.sqrt_pos.2 Real.pi_pos
+  have _ha := Real.sqrt_pos.2 hD
+  have _hb := Real.sqrt_pos.2 ht
+  have _hc := Real.sqrt_pos.2 Real.pi_pos
   let k := 2 * √D * √t
   have hk : 0 < k := by dsimp [k]; positivity
   have hs := (Real.hasDerivAt_sqrt ht.ne').const_mul (2 * √D)
@@ -155,10 +207,12 @@ theorem planar_step_diffusion {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : ℝ) :
     field_simp
     nlinarith [Real.sq_sqrt hD.le]
 
+/-- The step response vanishes in the bulk and initially away from the boundary. -/
 theorem planar_step_limits {D : ℝ} (hD : 0 < D) :
     (∀ t > 0, Tendsto (fun x => stepResponse D x t) atTop (𝓝 0)) ∧
     (∀ x > 0, Tendsto (stepResponse D x) (𝓝[>] 0) (𝓝 0)) := by
-  have gi : Integrable gauss := by unfold gauss; simpa using integrable_exp_neg_mul_sq (b := 1) one_pos
+  have gi : Integrable gauss := by
+      unfold gauss; simpa using integrable_exp_neg_mul_sq (b := 1) one_pos
   have h := intervalIntegral_tendsto_integral_Ioi 0 gi.integrableOn tendsto_id
   have hv : (∫ u in Ioi (0 : ℝ), gauss u) = √π / 2 := by
     simpa [gauss] using integral_gaussian_Ioi 1
@@ -194,6 +248,7 @@ def current (m : ModelAssumptions) (b : ℝ → ℝ) (v t : ℝ) :=
     (-m.D * deriv (fun x => stepResponse m.D x (r ^ 2)) 0) *
       (v / thermal m * b (v / thermal m * (t - r ^ 2))) * |r|
 
+/-- Current scale for a linear potential scan. -/
 def amplitude (m : ModelAssumptions) (v : ℝ) :=
   m.n * m.F * m.A * m.C * √m.D * √(v / thermal m) / √π
 
@@ -202,13 +257,14 @@ private theorem amplitude_pos (m : ModelAssumptions) {v : ℝ} (hv : 0 < v) : 0 
     (Real.sqrt_pos.2 m.D_pos)) (Real.sqrt_pos.2 (div_pos hv (thermal_pos m))))
     (Real.sqrt_pos.2 Real.pi_pos)
 
+/-- The Abel current separates into an amplitude and a universal trace. -/
 theorem abel_current_similarity (m : ModelAssumptions) (b : ℝ → ℝ) {v : ℝ}
     (hv : 0 < v) (t : ℝ) :
     current m b v t = amplitude m v * trace b (v / thermal m * t) := by
   let a := v / thermal m
   have ha : 0 < a := div_pos hv (thermal_pos m)
   have hs := Real.sqrt_pos.2 ha
-  have hp := Real.sqrt_pos.2 Real.pi_pos
+  have _hp := Real.sqrt_pos.2 Real.pi_pos
   let g (r : ℝ) := b (a * t - r ^ 2)
   have hi : current m b v t = m.n * m.F * m.A * m.C *
       ∫ r : ℝ, (√m.D / √π * a) * g (√a * r) := by
@@ -234,7 +290,7 @@ private theorem loading_le_exp (z : ℝ) : loading z ≤ exp z := by
 
 private theorem loading_even (z : ℝ) : loading (-z) = loading z := by
   rw [loading, loading, Real.exp_neg]
-  have hp := Real.exp_pos z
+  have _hp := Real.exp_pos z
   field_simp
   ring
 
@@ -253,7 +309,8 @@ private theorem loading_cont : Continuous loading := by
     fun z => by positivity
 
 private theorem trace_integrable (z : ℝ) : Integrable (fun r : ℝ => loading (z - r ^ 2)) :=
-  (gauss_integrable.const_mul (exp z)).mono' (loading_cont.comp (continuous_const.sub (continuous_id.pow 2))).aestronglyMeasurable
+  (gauss_integrable.const_mul (exp z)).mono' (loading_cont.comp (continuous_const.sub
+      (continuous_id.pow 2))).aestronglyMeasurable
     (ae_of_all _ fun r => by
       rw [Real.norm_eq_abs, abs_of_pos (loading_pos _)]
       exact gaussian_bound le_rfl r)
@@ -289,7 +346,8 @@ private theorem trace_late_bound {y : ℝ} (hy : 0 < y) : trace loading (y ^ 2) 
   let bound (r : ℝ) := g (y * (r - y))
   have hb : (∫ r : ℝ, bound r) = 2 / y := by
     change (∫ r : ℝ, (fun u => g (y * u)) (r - y)) = _
-    rw [integral_sub_right_eq_self (fun u : ℝ => g (y * u)) y, Measure.integral_comp_mul_left, abs_of_pos (inv_pos.2 hy),
+    rw [integral_sub_right_eq_self (fun u : ℝ => g (y * u)) y, Measure.integral_comp_mul_left,
+        abs_of_pos (inv_pos.2 hy),
       smul_eq_mul, hg]
     ring
   have hbi : Integrable bound := Integrable.of_integral_ne_zero (by rw [hb]; positivity)
@@ -308,7 +366,8 @@ private theorem trace_late_bound {y : ℝ} (hy : 0 < y) : trace loading (y ^ 2) 
     simp only [sq_abs] at h
     exact h
   have H := (setIntegral_mono_on (trace_integrable _).integrableOn hbi.integrableOn
-    measurableSet_Ioi hdom).trans (setIntegral_le_integral hbi (ae_of_all _ fun _ => (Real.exp_pos _).le))
+    measurableSet_Ioi hdom).trans (setIntegral_le_integral hbi (ae_of_all _ fun _ =>
+        (Real.exp_pos _).le))
   rw [heven]
   rw [hb] at H
   calc
@@ -316,7 +375,8 @@ private theorem trace_late_bound {y : ℝ} (hy : 0 < y) : trace loading (y ^ 2) 
     _ = _ := by ring
 
 /-- The complete forward trace attains its positive maximum at a finite reduced potential. -/
-theorem universal_peak_exists : ∃ p : ℝ, 0 < trace loading p ∧ ∀ z, trace loading z ≤ trace loading p := by
+theorem universal_peak_exists : ∃ p : ℝ, 0 < trace loading p ∧ ∀ z, trace loading z ≤
+    trace loading p := by
   have h0 := trace_pos 0
   have hpi := Real.sqrt_pos.2 Real.pi_pos
   let L := min 0 (Real.log (trace loading 0 / √π))
@@ -324,7 +384,7 @@ theorem universal_peak_exists : ∃ p : ℝ, 0 < trace loading p ∧ ∀ z, trac
   have hY : 0 < Y := by dsimp [Y]; positivity
   have hL : L ≤ 0 := min_le_left _ _
   have hR : 0 ≤ Y ^ 2 := sq_nonneg _
-  obtain ⟨p, hp, hm⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr (hL.trans hR))
+  obtain ⟨p, _hp, hm⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr (hL.trans hR))
     trace_cont.continuousOn
   have hc := isMaxOn_iff.mp hm 0 ⟨hL, hR⟩
   refine ⟨p, trace_pos p, fun z => ?_⟩
@@ -368,7 +428,8 @@ private theorem trace_at_zero_lower : (1 : ℝ) / 4 ≤ trace loading 0 := by
     _ ≤ ∫ r in W, loading (0 - r ^ 2) :=
       setIntegral_mono_on hi (trace_integrable 0).integrableOn measurableSet_Icc hl
     _ ≤ trace loading 0 :=
-      setIntegral_le_integral (trace_integrable 0) (ae_of_all _ fun r => (loading_pos (0 - r ^ 2)).le)
+      setIntegral_le_integral (trace_integrable 0) (ae_of_all _ fun r =>
+          (loading_pos (0 - r ^ 2)).le)
 
 /-- An early acquisition window cannot yield the tabulated peak coefficient. -/
 theorem truncated_scan_counterexample {z : ℝ} (hz : z ≤ -Real.log 10) :
@@ -382,13 +443,16 @@ theorem truncated_scan_counterexample {z : ℝ} (hz : z ≤ -Real.log 10) :
     (div_le_iff₀ (Real.sqrt_pos.2 Real.pi_pos)).mp (H.trans (by linarith))
   exact ⟨by linarith, by linarith, by linarith only [hs, hb, trace_at_zero_lower]⟩
 
+/-- A dimensionless scan coordinate attaining the peak. -/
 def peakCoordinate : ℝ := Classical.choose universal_peak_exists
 
 private theorem peak_max (z : ℝ) : trace loading z ≤ trace loading peakCoordinate :=
   (Classical.choose_spec universal_peak_exists).2 z
 
+/-- Universal dimensionless peak current coefficient. -/
 def peakCoefficient := trace loading peakCoordinate / √π
 
+/-- Time at which a linear scan reaches a given coordinate. -/
 def scanTime (m : ModelAssumptions) (v z : ℝ) := z / (v / thermal m)
 
 private theorem current_at_coordinate (m : ModelAssumptions) (b : ℝ → ℝ) {v : ℝ}
@@ -423,12 +487,14 @@ theorem randles_sevcik_peak_current (m : ModelAssumptions) {v : ℝ} (hv : 0 < v
   · intro t
     rw [abel_current_similarity m loading hv]
     exact mul_le_mul_of_nonneg_left (peak_max _) (amplitude_pos m hv).le
-  · simp only [amplitude, thermal, Chemlib.Electrochemistry.NernstEquation.nernstSlope, peakCoefficient,
+  · simp only [amplitude, thermal, Chemlib.Electrochemistry.NernstEquation.nernstSlope,
+      peakCoefficient,
       Real.sqrt_div hv.le, Real.sqrt_div (mul_pos m.R_pos m.T_pos).le,
       Real.sqrt_mul m.R_pos.le, Real.sqrt_mul m.n_pos.le]
     simp only [div_eq_mul_inv, mul_inv, inv_inv]
     ring
 
+/-- Peak currents scale as the square root of the scan rate. -/
 theorem peak_current_scan_rate_ratio (m : ModelAssumptions) {v w : ℝ} (hv : 0 < v) (hw : 0 < w) :
     current m loading w (scanTime m w peakCoordinate) /
       current m loading v (scanTime m v peakCoordinate) = √(w / v) := by
@@ -450,6 +516,7 @@ theorem peak_current_scan_rate_ratio (m : ModelAssumptions) {v w : ℝ} (hv : 0 
 /-- The reduced clock keeps increasing after the vertex; the potential reverses. -/
 def triangle (s u : ℝ) := if u ≤ s then u else 2 * s - u
 
+/-- Signed loading before and after a scan reversal. -/
 def cyclicLoading (s u : ℝ) := if u ≤ s then loading u else -loading (2 * s - u)
 
 private theorem cyclic_occupancy_deriv (s u : ℝ) (h : u ≠ s) :
@@ -495,12 +562,14 @@ private theorem cyclic_trace_cont (s : ℝ) : Continuous (trace (cyclicLoading s
       · exact h₂ (by rw [abs_of_neg hr, neg_neg])
     have hc : ContinuousAt (cyclicLoading s) (z - r ^ 2) := by
       rcases lt_or_gt_of_ne hne with h | h
-      · apply (continuousAt_congr (f := cyclicLoading s) (g := loading) ?_).mpr loading_cont.continuousAt
+      · apply (continuousAt_congr (f := cyclicLoading s) (g := loading) ?_).mpr
+          loading_cont.continuousAt
         filter_upwards [gt_mem_nhds h] with u hu
         simp [cyclicLoading, hu.le]
       · have hret : Continuous (fun u : ℝ => -loading (2 * s - u)) :=
           (loading_cont.comp (continuous_const.sub continuous_id)).neg
-        apply (continuousAt_congr (f := cyclicLoading s) (g := fun u => -loading (2 * s - u)) ?_).mpr
+        apply (continuousAt_congr (f := cyclicLoading s) (g := fun u => -loading (2 *
+            s - u)) ?_).mpr
           hret.continuousAt
         filter_upwards [lt_mem_nhds h] with u hu
         simp [cyclicLoading, hu.not_ge]
@@ -519,6 +588,7 @@ theorem triangular_scan_extrema {a s e : ℝ} (ha : a ≤ s) (he : s ≤ e) :
     (cyclic_trace_cont s).continuousOn
   exact ⟨cyclic_occupancy_deriv s, p, hp, q, hq, hmax, hmin⟩
 
+/-- Electrode potential along the triangular scan. -/
 def cyclicPotential (m : ModelAssumptions) (E0 s v t : ℝ) :=
   E0 - thermal m * triangle s (v / thermal m * t)
 
@@ -535,13 +605,15 @@ theorem peak_potentials_scan_rate_independent (m : ModelAssumptions) (E0 : ℝ)
         thermal m * (p + q - 2 * s) := by
   obtain ⟨p, hp, q, hq, hm, hn⟩ := (triangular_scan_extrema ha he).2
   refine ⟨p, hp, q, hq, fun v hv => ?_⟩
-  have hpot (z : ℝ) : cyclicPotential m E0 s v (scanTime m v z) = E0 - thermal m * triangle s z := by
+  have hpot (z : ℝ) : cyclicPotential m E0 s v (scanTime m v z) = E0 - thermal m *
+      triangle s z := by
     rw [cyclicPotential, scanTime, mul_div_cancel₀ _ (div_pos hv (thermal_pos m)).ne']
   have hq' : triangle s q = 2 * s - q := by
     rcases eq_or_lt_of_le hq.1 with rfl | h
     · simp [triangle]; ring
     · simp [triangle, h.not_ge]
-  simp only [current_at_coordinate m _ hv, hpot, hq', show triangle s p = p by simp [triangle, hp.2]]
+  simp only [current_at_coordinate m _ hv, hpot, hq', show triangle s p =
+      p by simp [triangle, hp.2]]
   exact ⟨isMaxOn_iff.mpr fun z hz => mul_le_mul_of_nonneg_left (isMaxOn_iff.mp hm z hz)
       (amplitude_pos m hv).le,
     isMinOn_iff.mpr fun z hz => mul_le_mul_of_nonneg_left (isMinOn_iff.mp hn z hz)
@@ -551,6 +623,7 @@ theorem peak_potentials_scan_rate_independent (m : ModelAssumptions) (E0 : ℝ)
 def surfaceCharge (m : ModelAssumptions) (G v t : ℝ) :=
   m.n * m.F * m.A * G * occupancy (v / thermal m * t)
 
+/-- The adsorption current peaks at the midpoint of the transition. -/
 theorem adsorption_peak_current (m : ModelAssumptions) {G v : ℝ} (hG : 0 < G) (hv : 0 < v) :
     IsMaxOn (deriv (surfaceCharge m G v)) univ 0 ∧
     deriv (surfaceCharge m G v) 0 = m.n * m.F * m.A * G / (4 * thermal m) * v := by
@@ -599,11 +672,13 @@ theorem scan_rate_discrimination (m : ModelAssumptions) {G v w : ℝ}
   · rintro rfl
     simp [hv.ne']
 
+/-- The scan model admits positive parameters. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ R := 1, T := 1, F := 1, n := 1, A := 1, D := 1, C := 1,
      R_pos := one_pos, T_pos := one_pos, F_pos := one_pos, n_pos := one_pos,
      A_pos := one_pos, D_pos := one_pos, C_pos := one_pos }⟩
 
+/-- Positive model parameters yield positive thermal voltage and peak currents. -/
 theorem modelAssumptions_bridge (m : ModelAssumptions) {v G : ℝ} (hv : 0 < v) (hG : 0 < G) :
     0 < thermal m ∧
     0 < current m loading v (scanTime m v peakCoordinate) ∧

@@ -22,10 +22,12 @@ noncomputable section
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] (G : Graph V E)
 
 omit [Fintype V] in
+/-- The graph Laplacian is positive semidefinite. -/
 theorem laplacian_posSemidef : G.laplacian.PosSemidef := by
   simpa only [Graph.laplacian, conjTranspose_eq_transpose_of_trivial] using
     posSemidef_self_mul_conjTranspose G.incidence
 
+/-- The constant vector belongs to the Laplacian kernel. -/
 theorem laplacian_one : G.laplacian *ᵥ (1 : V → ℝ) = 0 :=
   (laplacian_kernel_iff G _).2 fun _ => rfl
 
@@ -36,6 +38,7 @@ theorem laplacian_energy (x : V → ℝ) :
   rw [laplacian_quadratic_form, eq_div_iff (by norm_num), sum_mul]
   exact sum_congr rfl fun _ _ => by ring
 
+/-- The multiplicity of zero counts the connected components. -/
 theorem zero_multiplicity :
     Module.finrank ℝ (LinearMap.ker G.laplacian.mulVecLin) = Nat.card G.Component :=
   kernel_finrank G
@@ -103,6 +106,7 @@ private theorem coeff_one (i : Fin (Fintype.card V)) (hi : spectrumAt G i ≠ 0)
 
 variable [Nontrivial V]
 
+/-- Zero is a Laplacian eigenvalue. -/
 theorem zero_is_eigenvalue : Module.End.HasEigenvalue G.laplacian.mulVecLin 0 :=
   Module.End.hasEigenvalue_of_hasEigenvector (x := (1 : V → ℝ))
     ⟨by
@@ -157,6 +161,7 @@ private theorem gap_term_nonneg {x : V → ℝ} (hx : ∑ v, x v = 0) (i) :
     · exact sub_nonneg.mpr ((le_of_not_gt (fun hp => h ⟨hi,hp⟩)).trans (spectrum_nonneg G i))
     · exact sub_nonneg.mpr (above_second G hi)
 
+/-- Algebraic connectivity bounds the energy of a mean-zero vector from below. -/
 theorem poincare {x : V → ℝ} (hx : ∑ v, x v = 0) :
     lambdaTwo G * (x ⬝ᵥ x) ≤ x ⬝ᵥ (G.laplacian *ᵥ x) := by
   exact sub_nonneg.mp (gap_expansion G x ▸ sum_nonneg fun i _ => gap_term_nonneg G hx i)
@@ -187,6 +192,7 @@ is a repeated eigenvalue. -/
 def IsFiedler (x : V → ℝ) : Prop :=
   x ≠ 0 ∧ ∑ v, x v = 0 ∧ G.laplacian *ᵥ x = lambdaTwo G • x
 
+/-- A Fiedler vector exists. -/
 theorem exists_fiedler : ∃ x, IsFiedler G x := by
   let k := second V
   let j := lastIdx V
@@ -217,17 +223,21 @@ theorem exists_fiedler : ∃ x, IsFiedler G x := by
   · have hk0 : spectrumAt G k = 0 := hz
     simp [x, mulVec_sub, mulVec_smul, basis_eigen, hk0, hj, hz]
 
+/-- Rayleigh quotient of the graph Laplacian. -/
 def rayleigh (x : V → ℝ) := (x ⬝ᵥ (G.laplacian *ᵥ x)) / (x ⬝ᵥ x)
 
+/-- A Fiedler vector attains the second eigenvalue in the Rayleigh quotient. -/
 theorem rayleigh_fiedler {x : V → ℝ} (hx : IsFiedler G x) :
     rayleigh G x = lambdaTwo G := by
   rw [rayleigh, hx.2.2, dotProduct_smul, smul_eq_mul, mul_div_cancel_right₀ _ (norm_pos hx.1).ne']
 
+/-- Equality in the Rayleigh bound characterizes Fiedler vectors. -/
 theorem rayleigh_eq_iff_fiedler {x : V → ℝ} (hn : x ≠ 0) (hs : ∑ v, x v = 0) :
     rayleigh G x = lambdaTwo G ↔ IsFiedler G x :=
   ⟨fun h => ⟨hn, hs, equality_eigen G hs ((div_eq_iff (norm_pos hn).ne').1 h)⟩,
     rayleigh_fiedler G⟩
 
+/-- The second eigenvalue minimizes the quotient over nonzero mean-zero vectors. -/
 theorem rayleigh_minimum : IsLeast
     {r | ∃ x : V → ℝ, x ≠ 0 ∧ ∑ v, x v = 0 ∧ rayleigh G x = r} (lambdaTwo G) := by
   obtain ⟨x, hx⟩ := exists_fiedler G
@@ -235,10 +245,12 @@ theorem rayleigh_minimum : IsLeast
   rintro _ ⟨y, hy, hs, rfl⟩
   exact (le_div_iff₀ (norm_pos hy)).2 (poincare G hs)
 
+/-- Algebraic connectivity is the infimum of the mean-zero Rayleigh quotients. -/
 theorem lambdaTwo_eq_inf : lambdaTwo G = sInf
     {r | ∃ x : V → ℝ, x ≠ 0 ∧ ∑ v, x v = 0 ∧ rayleigh G x = r} :=
   (rayleigh_minimum G).csInf_eq.symm
 
+/-- A graph is connected exactly when its algebraic connectivity is positive. -/
 theorem connected_iff_lambdaTwo_pos : G.Connected ↔ 0 < lambdaTwo G := by
   constructor
   · intro hc
@@ -294,6 +306,7 @@ theorem lambdaTwo_mono {F : Type*} [Fintype F] (H : Graph V F) (ι : E ↪ F)
            rcases h e with ⟨ht,hh⟩|⟨ht,hh⟩ <;> simp [w,ht,hh]; ring
        _ ≤ ∑ e, w e := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => sq_nonneg _
 
+/-- Number of edges crossing the cut defined by a vertex subset. -/
 def cutSize (s : Finset V) : ℕ :=
   (univ.filter fun e => ¬ (G.tail e ∈ s ↔ G.head e ∈ s)).card
 
@@ -303,6 +316,7 @@ private theorem two_values_sum (s : Finset V) (a b : ℝ) :
   rw [← sum_add_sum_compl s]
   simp [sum_ite, filter_true_of_mem, filter_false_of_mem]
 
+/-- A cut yields an upper bound on algebraic connectivity. -/
 theorem spectral_cut_bound (s : Finset V) (hs : s.Nonempty) (ht : sᶜ.Nonempty) :
     lambdaTwo G ≤ Fintype.card V / ((s.card : ℝ) * sᶜ.card) * cutSize G s := by
   let a : ℝ := s.card
@@ -357,10 +371,11 @@ private theorem bilinear_energy (w x : V → ℝ) :
   rw [Graph.laplacian, ← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose]
   simp [dotProduct, incidence_transpose_mulVec]
 
-omit [DecidableEq V] in
-private theorem exists_shift (x : V → ℝ) :
+omit [Fintype V] [DecidableEq V] in
+private theorem exists_shift [Finite V] (x : V → ℝ) :
     ∃ t : ℝ, 0 < t ∧ ∀ v, x v < 0 → x v + t ≤ 0 := by
   classical
+  let := Fintype.ofFinite V
   let d (v : V) := if x v < 0 then -x v else 1
   let s := univ.image d
   have hs : s.Nonempty := univ_nonempty.image d
@@ -472,7 +487,8 @@ private theorem nodal_connected (hc : G.Connected) {x : V → ℝ} (hx : IsFiedl
 theorem fiedler_nodal_domains (hc : G.Connected) {x : V → ℝ} (hx : IsFiedler G x) :
     (induced G fun v => 0 ≤ x v).Connected ∧ (induced G fun v => x v ≤ 0).Connected := by
   have hn : IsFiedler G (-x) :=
-    ⟨neg_ne_zero.mpr hx.1, by simpa using congrArg Neg.neg hx.2.1, by rw [mulVec_neg, hx.2.2, smul_neg]⟩
+    ⟨neg_ne_zero.mpr hx.1, by simpa using congrArg Neg.neg hx.2.1, by
+        rw [mulVec_neg, hx.2.2, smul_neg]⟩
   exact ⟨nodal_connected G hc hx _ (fun _ => Iff.rfl),
     nodal_connected G hc hn _ (fun _ => by simp)⟩
 
@@ -486,6 +502,7 @@ theorem isFiedler_of_eigen (hc : G.Connected) {x : V → ℝ} (hx : x ≠ 0)
 /-- The three-vertex path, with its edges oriented in increasing order. -/
 def pathThree : Graph (Fin 3) (Fin 2) := ⟨Fin.castSucc, Fin.succ⟩
 
+/-- Antisymmetric test vector on the three-vertex path. -/
 def pathVector : Fin 3 → ℝ := ![1,0,-1]
 
 private theorem path_energy (x : Fin 3 → ℝ) : x ⬝ᵥ (pathThree.laplacian *ᵥ x) =
@@ -493,6 +510,7 @@ private theorem path_energy (x : Fin 3 → ℝ) : x ⬝ᵥ (pathThree.laplacian 
   rw [laplacian_quadratic_form]
   simp [pathThree, Fin.sum_univ_two]
 
+/-- The three-vertex path has algebraic connectivity one. -/
 theorem pathThree_lambdaTwo : lambdaTwo pathThree = 1 := by
   apply le_antisymm
   · have h := poincare pathThree (x := pathVector) (by norm_num [pathVector, Fin.sum_univ_three])
@@ -505,19 +523,23 @@ theorem pathThree_lambdaTwo : lambdaTwo pathThree = 1 := by
     simp only [dotProduct, Fin.sum_univ_three, one_mul] at hs ⊢
     nlinarith [sq_nonneg (x 1), show (x 0 + x 1 + x 2) * x 1 = 0 by rw [hs, zero_mul]]
 
+/-- The antisymmetric Fiedler vector vanishes at the middle vertex. -/
 theorem pathThree_fiedler_zero : IsFiedler pathThree pathVector ∧ pathVector 1 = 0 := by
-  refine ⟨⟨fun h => one_ne_zero (congrFun h 0), by norm_num [pathVector, Fin.sum_univ_three], ?_⟩, rfl⟩
+  refine ⟨⟨fun h => one_ne_zero (congrFun h 0), by
+      norm_num [pathVector, Fin.sum_univ_three], ?_⟩, rfl⟩
   rw [pathThree_lambdaTwo, one_smul, Graph.laplacian, ← mulVec_mulVec]
   funext i
   fin_cases i <;>
     norm_num [mulVec, dotProduct, Graph.incidence, pathThree, pathVector,
       Fin.sum_univ_two, Fin.sum_univ_three]
 
+/-- Every Fiedler vector of the three-vertex path vanishes in the middle. -/
 theorem pathThree_middle_zero {x : Fin 3 → ℝ} (hx : IsFiedler pathThree x) : x 1 = 0 := by
   have he := hx.2.2
   rw [pathThree_lambdaTwo, one_smul, Graph.laplacian, ← mulVec_mulVec] at he
   have h := congrFun he 1
-  norm_num [mulVec, dotProduct, Graph.incidence, pathThree, Fin.sum_univ_two, Fin.sum_univ_three] at h
+  norm_num [mulVec, dotProduct, Graph.incidence, pathThree, Fin.sum_univ_two,
+      Fin.sum_univ_three] at h
   have hs := hx.2.1
   rw [Fin.sum_univ_three] at hs
   linarith

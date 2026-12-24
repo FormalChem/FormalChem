@@ -37,13 +37,16 @@ total hazard to avoid dividing by it. -/
 def IsMeanChainLength (kp m kt r n : ℝ) : Prop :=
   (kp * m + 2 * kt * r) * n = kp * m * (1 + n)
 
+/-- Steady state is equivalent to initiation and termination flux balance. -/
 theorem steadyState_iff_flux_balance {ri kt r : ℝ} :
     IsSteadyState ri kt r ↔ ri = (2 * kt) * r ^ 2 := by
   simp [IsSteadyState, sub_eq_zero, mul_assoc]
 
+/-- The steady radical concentration obeys the square root law. -/
 theorem steadyState_radical_eq_sqrt {ri kt r : ℝ} (ht : 0 < kt) (hr : 0 ≤ r)
     (hs : IsSteadyState ri kt r) : r = Real.sqrt (ri / (2 * kt)) := by
-  rw [steadyState_iff_flux_balance.mp hs, mul_comm (2 * kt), mul_div_cancel_right₀ _ (by positivity),
+  rw [steadyState_iff_flux_balance.mp hs, mul_comm (2 * kt),
+      mul_div_cancel_right₀ _ (by positivity),
     Real.sqrt_sq hr]
 
 /-- With the event constant in the denominator, the proposed root already
@@ -56,6 +59,7 @@ private theorem event_constant_counterexample :
   rw [← h] at hs
   norm_num at hs
 
+/-- The radical balance has a unique steady state under positive termination. -/
 theorem existsUnique_steadyState {ri kt : ℝ} (hi : 0 ≤ ri) (ht : 0 < kt) :
     ∃! r, 0 ≤ r ∧ IsSteadyState ri kt r := by
   refine ⟨Real.sqrt (ri / (2 * kt)), ⟨Real.sqrt_nonneg _, ?_⟩,
@@ -63,14 +67,17 @@ theorem existsUnique_steadyState {ri kt : ℝ} (hi : 0 ≤ ri) (ht : 0 < kt) :
   rw [steadyState_iff_flux_balance, Real.sq_sqrt (by positivity)]
   field_simp
 
+/-- Zero steady radical concentration is equivalent to zero initiation. -/
 theorem steadyState_zero_iff_zero_initiation {ri kt r : ℝ} (ht : 0 < kt)
     (hs : IsSteadyState ri kt r) : r = 0 ↔ ri = 0 := by
   rw [steadyState_iff_flux_balance.mp hs]
   simp [ht.ne']
 
+/-- Criterion for a steady state without termination. -/
 theorem zero_termination_steadyState_iff {ri r : ℝ} :
     IsSteadyState ri 0 r ↔ ri = 0 := by simp [IsSteadyState]
 
+/-- Mass action form of the steady radical balance. -/
 theorem steadyState_radical_massAction {f kd kt i r : ℝ} (hf : 0 ≤ f) (hd : 0 ≤ kd)
     (ht : 0 < kt) (hr : 0 ≤ r) (hs : IsSteadyState (initiationRate f kd i) kt r) :
     r = Real.sqrt (f * kd / kt) * Real.sqrt i := by
@@ -79,6 +86,7 @@ theorem steadyState_radical_massAction {f kd kt i r : ℝ} (hf : 0 ≤ f) (hd : 
   unfold initiationRate
   ring
 
+/-- Propagation rate law at steady radical concentration. -/
 theorem propagation_rate_law {f kd kp kt i m r : ℝ} (hf : 0 ≤ f) (hd : 0 ≤ kd)
     (ht : 0 < kt) (hr : 0 ≤ r) (hs : IsSteadyState (initiationRate f kd i) kt r) :
     propagationRate kp m r = (kp * Real.sqrt (f * kd / kt)) * m * Real.sqrt i := by
@@ -86,6 +94,7 @@ theorem propagation_rate_law {f kd kp kt i m r : ℝ} (hf : 0 ≤ f) (hd : 0 ≤
   rw [steadyState_radical_massAction hf hd ht hr hs]
   ring
 
+/-- Propagation scales with the square root of initiator concentration. -/
 theorem propagation_scales_with_initiator {f kd kp kt i m r s a : ℝ} (hf : 0 ≤ f)
     (hd : 0 ≤ kd) (ht : 0 < kt) (ha : 0 ≤ a) (hr : 0 ≤ r) (hs : 0 ≤ s)
     (h₁ : IsSteadyState (initiationRate f kd i) kt r)
@@ -95,17 +104,20 @@ theorem propagation_scales_with_initiator {f kd kp kt i m r s a : ℝ} (hf : 0 �
     Real.sqrt_mul ha]
   ring
 
+/-- Chain length is characterized by the hazard balance. -/
 theorem chainLength_iff_hazard_balance {kp m kt r n : ℝ} :
     IsMeanChainLength kp m kt r n ↔ (2 * kt * r) * n = kp * m := by
   unfold IsMeanChainLength
   constructor <;> intro h <;> linarith only [h]
 
+/-- Existence and uniqueness of the kinetic chain length. -/
 theorem existsUnique_chainLength {kp m kt r : ℝ} (ht : 0 < kt) (hr : 0 < r) :
     ∃! n, IsMeanChainLength kp m kt r n := by
   have h : 2 * kt * r ≠ 0 := by positivity
   simp only [chainLength_iff_hazard_balance, mul_comm (2 * kt * r), ← eq_div_iff h]
   exact existsUnique_eq
 
+/-- Chain length equals the ratio of propagation to initiation rates. -/
 theorem chainLength_eq_rate_ratio {ri kp m kt r n : ℝ} (hi : 0 < ri)
     (hs : IsSteadyState ri kt r) (hn : IsMeanChainLength kp m kt r n) :
     n = propagationRate kp m r / ri := by
@@ -119,6 +131,7 @@ private theorem radical_pos {ri kt r : ℝ} (hi : 0 < ri) (ht : 0 < kt) (hr : 0 
     (hs : IsSteadyState ri kt r) : 0 < r :=
   lt_of_le_of_ne hr (fun h => hi.ne' ((steadyState_zero_iff_zero_initiation ht hs).mp h.symm))
 
+/-- Inverse square root law for kinetic chain length. -/
 theorem chainLength_inverse_sqrt_law {f kd kp kt i m r n : ℝ} (hf : 0 < f) (hd : 0 < kd)
     (ht : 0 < kt) (hi : 0 < i) (hr : 0 ≤ r)
     (hs : IsSteadyState (initiationRate f kd i) kt r) (hn : IsMeanChainLength kp m kt r n) :
@@ -134,6 +147,7 @@ theorem chainLength_inverse_sqrt_law {f kd kp kt i m r n : ℝ} (hf : 0 < f) (hd
   nth_rw 1 [← ht'] at h
   linear_combination h
 
+/-- Chain length scales inversely with the square root of initiator concentration. -/
 theorem chainLength_scales_with_initiator {f kd kp kt i m r s n v a : ℝ} (hf : 0 < f)
     (hd : 0 < kd) (ht : 0 < kt) (hi : 0 < i) (ha : 0 < a) (hr : 0 ≤ r) (hs : 0 ≤ s)
     (h₁ : IsSteadyState (initiationRate f kd i) kt r)
@@ -144,6 +158,7 @@ theorem chainLength_scales_with_initiator {f kd kp kt i m r s n v a : ℝ} (hf :
     chainLength_inverse_sqrt_law hf hd ht hi hr h₁ hn, Real.sqrt_mul ha.le]
   ring
 
+/-- At zero initiation the stated balance has no finite chain length. -/
 theorem no_finite_chainLength_at_zero_initiation {kp m kt r : ℝ} (hp : 0 < kp * m)
     (ht : 0 < kt) (hs : IsSteadyState 0 kt r) :
     ¬ ∃ n, IsMeanChainLength kp m kt r n := by
@@ -155,8 +170,10 @@ from three elementary Arrhenius laws at the same temperature. -/
 theorem propagation_arrhenius_coefficient {f Ad Ap At Ed Ep Et R T : ℝ}
     (hf : 0 ≤ f) (hd : 0 ≤ Ad) (ht : 0 < At) :
     Chemlib.Kinetics.ArrheniusLaw.arrhenius Ap Ep R T *
-        Real.sqrt (f * Chemlib.Kinetics.ArrheniusLaw.arrhenius Ad Ed R T / Chemlib.Kinetics.ArrheniusLaw.arrhenius At Et R T) =
-      Chemlib.Kinetics.ArrheniusLaw.arrhenius (Ap * Real.sqrt (f * Ad / At)) (Ep + (Ed - Et) / 2) R T := by
+        Real.sqrt (f * Chemlib.Kinetics.ArrheniusLaw.arrhenius Ad Ed R T /
+            Chemlib.Kinetics.ArrheniusLaw.arrhenius At Et R T) =
+      Chemlib.Kinetics.ArrheniusLaw.arrhenius (Ap * Real.sqrt (f * Ad / At)) (Ep +
+          (Ed - Et) / 2) R T := by
   unfold Chemlib.Kinetics.ArrheniusLaw.arrhenius
   rw [show f * (Ad * Real.exp (-(Ed / (R * T)))) / (At * Real.exp (-(Et / (R * T)))) =
     (f * Ad / At) * Real.exp (-(Ed / (R * T)) - -(Et / (R * T))) by

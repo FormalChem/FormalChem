@@ -20,8 +20,11 @@ noncomputable section
 
 /-- Temperature, its depth gradient, and the upward component of the heat flux. -/
 structure Fields where
+  /-- Temperature as a function of depth. -/
   temperature : ℝ → ℝ
+  /-- Temperature gradient along the depth coordinate. -/
   gradient : ℝ → ℝ
+  /-- Conductive heat flux. -/
   flux : ℝ → ℝ
 
 /-- The differential and constitutive laws are required only in the layer. -/

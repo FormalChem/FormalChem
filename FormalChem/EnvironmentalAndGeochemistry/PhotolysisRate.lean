@@ -41,6 +41,7 @@ structure BandBalance (a b : ℝ) (sigma yield flux events : ℝ → ℝ) : Prop
 
 variable {a b c k J : ℝ} {sigma yield flux events : ℝ → ℝ}
 
+/-- The photolysis frequency is the integrated spectral contribution. -/
 theorem frequency_eq_integral (h : BandBalance a b sigma yield flux events) :
     bandFrequency events a b = ∫ w in a..b, sigma w * yield w * flux w := by
   apply Eq.symm
@@ -49,11 +50,13 @@ theorem frequency_eq_integral (h : BandBalance a b sigma yield flux events) :
   obtain ⟨_, rfl, hd⟩ := h.local_balance w hw
   simpa only [mul_left_comm, mul_assoc] using hd
 
+/-- Photolysis frequency for a constant spectral band. -/
 theorem frequency_constant_band {s q : ℝ}
     (h : BandBalance a b (fun _ => s) (fun _ => q) flux events) :
     bandFrequency events a b = (s * q) * ∫ w in a..b, flux w := by
   rw [frequency_eq_integral h, intervalIntegral.integral_const_mul]
 
+/-- Frequency for a spectrum with two bands. -/
 theorem frequency_two_bands {s₁ s₂ q₁ q₂ : ℝ}
     (h₁ : BandBalance a b (fun _ => s₁) (fun _ => q₁) flux events)
     (h₂ : BandBalance b c (fun _ => s₂) (fun _ => q₂) flux events) :
@@ -63,6 +66,7 @@ theorem frequency_two_bands {s₁ s₂ q₁ q₂ : ℝ}
   unfold bandFrequency
   ring
 
+/-- Nonnegative spectral contributions give nonnegative frequency. -/
 theorem frequency_nonneg (h : BandBalance a b sigma yield flux events)
     (hs : ∀ w ∈ Icc a b, 0 ≤ sigma w) (hq : ∀ w ∈ Icc a b, 0 ≤ yield w)
     (hf : ∀ w ∈ Icc a b, 0 ≤ flux w) : 0 ≤ bandFrequency events a b := by
@@ -87,15 +91,18 @@ theorem tripletFrequency_le_nonradiative {s q kr kic kisc kq Q : ℝ}
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hy hs)
     (intervalIntegral.integral_nonneg h.ordered hf)
 
+/-- Photolysis frequency vanishes in darkness. -/
 theorem frequency_dark (h : BandBalance a b sigma yield (fun _ => 0) events) :
     bandFrequency events a b = 0 := by simp [frequency_eq_integral h]
 
+/-- Scaling the actinic flux scales the frequency. -/
 theorem frequency_scale {scaled : ℝ → ℝ} (h : BandBalance a b sigma yield flux events)
     (hk : BandBalance a b sigma yield (fun w => k * flux w) scaled) :
     bandFrequency scaled a b = k * bandFrequency events a b := by
   rw [frequency_eq_integral hk, frequency_eq_integral h, ← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun w _ => by ring
 
+/-- Frequencies add under superposition of actinic fluxes. -/
 theorem frequency_add {flux₂ events₂ combined : ℝ → ℝ}
     (h₁ : BandBalance a b sigma yield flux events)
     (h₂ : BandBalance a b sigma yield flux₂ events₂)
@@ -122,18 +129,21 @@ private theorem solve_loss {f : ℝ → ℝ} (h : FirstOrderLoss k f) {t : ℝ} 
     dsimp [factor]
     ring
   have hc : ContinuousOn (fun v => f v * factor v) (Icc 0 t) :=
-    (h.continuous.mono (show Icc 0 t ⊆ Ici 0 from fun _ hv => hv.1)).mul (fun u _ => (hd u).continuousAt.continuousWithinAt)
+    (h.continuous.mono (show Icc 0 t ⊆ Ici 0 from fun _ hv => hv.1)).mul (fun u _ =>
+        (hd u).continuousAt.continuousWithinAt)
   have he := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hc hz
     (intervalIntegrable_const (c := (0 : ℝ)))
   simp [factor] at he
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
   linarith
 
+/-- Atmospheric attenuation determines the actinic flux at depth. -/
 theorem actinicFlux_at_depth {light : ℝ → ℝ → ℝ} {depth w : ℝ}
     (h : FirstOrderLoss 1 (fun d => light d w)) (hd : 0 ≤ depth) :
     light depth w = Real.exp (-depth) * light 0 w := by
   simpa [mul_comm] using solve_loss h hd
 
+/-- Frequency under the attenuated spectrum. -/
 theorem frequency_at_depth {light : ℝ → ℝ → ℝ} {depth : ℝ} {atDepth : ℝ → ℝ}
     (h₀ : BandBalance a b sigma yield (light 0) events)
     (h : BandBalance a b sigma yield (light depth) atDepth)
@@ -144,6 +154,7 @@ theorem frequency_at_depth {light : ℝ → ℝ → ℝ} {depth : ℝ} {atDepth 
   rw [shape] at h
   exact frequency_scale h₀ h
 
+/-- Attenuation reduces the frequency below its surface value. -/
 theorem frequency_lt_surface {light : ℝ → ℝ → ℝ} {depth : ℝ} {atDepth : ℝ → ℝ}
     (h₀ : BandBalance a b sigma yield (light 0) events)
     (h : BandBalance a b sigma yield (light depth) atDepth)
@@ -154,12 +165,15 @@ theorem frequency_lt_surface {light : ℝ → ℝ → ℝ} {depth : ℝ} {atDept
 
 variable {amount : ℝ → ℝ} {t : ℝ}
 
+/-- The first-order photolysis balance yields exponential decay. -/
 theorem concentration_eq_exponential (h : FirstOrderLoss J amount) (ht : 0 ≤ t) :
     amount t = amount 0 * Real.exp (-J * t) := solve_loss h ht
 
+/-- Concentration stays constant in darkness. -/
 theorem concentration_constant_in_dark (h : FirstOrderLoss 0 amount) (ht : 0 ≤ t) :
     amount t = amount 0 := by simp [concentration_eq_exponential h ht]
 
+/-- Characterization of the photolysis e-folding time. -/
 theorem eFoldingTime_iff (h : FirstOrderLoss J amount) (h₀ : 0 < amount 0) (hj : 0 < J)
     (ht : 0 ≤ t) : amount t = amount 0 * Real.exp (-1) ↔ t = 1 / J := by
   rw [concentration_eq_exponential h ht, mul_right_inj' h₀.ne', Real.exp_injective.eq_iff,

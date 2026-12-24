@@ -33,38 +33,52 @@ def IsLimiting (rate : ι → ℝ≥0 → ℝ≥0) (s : ι → ℝ≥0) (i : ι)
 variable [Fintype ι] [Nonempty ι]
 variable (rate : ι → ℝ≥0 → ℝ≥0) (s : ι → ℝ≥0)
 
+/-- Feasible growth rates are bounded by the smallest resource capacity. -/
 theorem feasible_iff_le_minimum (g : ℝ≥0) :
     Feasible rate s g ↔ g ≤ Finset.univ.inf' Finset.univ_nonempty (fun i => rate i (s i)) := by
   constructor
   · exact fun h => Finset.le_inf' _ _ (fun i _ => h i)
   · exact fun h i => h.trans (Finset.inf'_le _ (Finset.mem_univ i))
 
+/-- Growth equals the minimum resource capacity. -/
 theorem growth_eq_minimum :
     growth rate s = Finset.univ.inf' Finset.univ_nonempty (fun i => rate i (s i)) := by
   apply IsGreatest.csSup_eq
   exact ⟨(feasible_iff_le_minimum rate s _).2 le_rfl,
     fun _ hg => (feasible_iff_le_minimum rate s _).1 hg⟩
 
-private theorem growth_feasible : Feasible rate s (growth rate s) :=
-  (feasible_iff_le_minimum rate s _).2 (growth_eq_minimum rate s).le
+omit [Fintype ι] in
+private theorem growth_feasible [Finite ι] : Feasible rate s (growth rate s) := by
+  let := Fintype.ofFinite ι
+  exact (feasible_iff_le_minimum rate s _).2 (growth_eq_minimum rate s).le
 
-private theorem feasible_le_growth {g : ℝ≥0} (hg : Feasible rate s g) : g ≤ growth rate s := by
+omit [Fintype ι] in
+private theorem feasible_le_growth [Finite ι] {g : ℝ≥0} (hg : Feasible rate s g) : g ≤
+    growth rate s := by
+  let := Fintype.ofFinite ι
   rw [growth_eq_minimum]
   exact (feasible_iff_le_minimum rate s g).1 hg
 
-private theorem growth_at {i : ι} (hi : IsLimiting rate s i) :
+omit [Fintype ι] in
+private theorem growth_at [Finite ι] {i : ι} (hi : IsLimiting rate s i) :
     growth rate s = rate i (s i) :=
   le_antisymm (growth_feasible rate s i) (feasible_le_growth rate s hi)
 
+set_option linter.unusedFintypeInType false in
+/-- Some resource attains the limiting capacity. -/
 theorem exists_limiting_resource : ∃ i, IsLimiting rate s i ∧ growth rate s = rate i (s i) := by
   obtain ⟨i, _, he⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (fun j => rate j (s j))
   have h : growth rate s = rate i (s i) := (growth_eq_minimum rate s).trans he
   exact ⟨i, fun j => h ▸ growth_feasible rate s j, h⟩
 
+set_option linter.unusedFintypeInType false in
+/-- Increasing every capacity cannot reduce growth. -/
 theorem growth_mono {t : ι → ℝ≥0} (h : ∀ i, rate i (s i) ≤ rate i (t i)) :
     growth rate s ≤ growth rate t :=
   feasible_le_growth rate t (fun i => (growth_feasible rate s i).trans (h i))
 
+set_option linter.unusedFintypeInType false in
+/-- Scale invariance of each capacity implies scale invariance of growth. -/
 theorem growth_scale_invariant_of_individual
     (h : ∀ i c x, 0 < c → rate i (c * x) = rate i x) (c : ℝ≥0) (hc : 0 < c) :
     growth rate (fun i => c * s i) = growth rate s := by
@@ -79,6 +93,7 @@ private theorem cappedPair_limiting (t : Bool → ℝ≥0) : IsLimiting cappedPa
   intro j
   cases j <;> simp [cappedPair]
 
+/-- Scale invariant growth need not imply scale invariant capacities. -/
 theorem scale_invariance_converse_counterexample :
     ∃ r : Bool → ℝ≥0 → ℝ≥0,
       (∀ (c : ℝ≥0), 0 < c → ∀ t : Bool → ℝ≥0, growth r (fun i => c * t i) = growth r t) ∧
@@ -92,8 +107,10 @@ section Enrichment
 
 variable [DecidableEq ι]
 
-private theorem update_mono (i : ι) (y : ℝ≥0) (hy : rate i (s i) ≤ rate i y) :
+omit [Fintype ι] in
+private theorem update_mono [Finite ι] (i : ι) (y : ℝ≥0) (hy : rate i (s i) ≤ rate i y) :
     growth rate s ≤ growth rate (Function.update s i y) := by
+  let := Fintype.ofFinite ι
   apply growth_mono
   intro j
   by_cases hj : j = i
@@ -101,13 +118,17 @@ private theorem update_mono (i : ι) (y : ℝ≥0) (hy : rate i (s i) ≤ rate i
     simpa using hy
   · simp [Function.update_of_ne hj]
 
-private theorem unchanged_of_other_limit {i j : ι} (hji : j ≠ i) (hj : IsLimiting rate s j)
+omit [Fintype ι] in
+private theorem unchanged_of_other_limit [Finite ι] {i j : ι} (hji : j ≠ i)
+    (hj : IsLimiting rate s j)
     (y : ℝ≥0) (hy : rate i (s i) ≤ rate i y) :
     growth rate (Function.update s i y) = growth rate s := by
   apply le_antisymm _ (update_mono rate s i y hy)
   rw [growth_at rate s hj]
   simpa [Function.update_of_ne hji] using growth_feasible rate (Function.update s i y) j
 
+set_option linter.unusedFintypeInType false in
+/-- Enriching a nonlimiting resource leaves growth unchanged. -/
 theorem nonlimiting_enrichment_eq (i : ι) (hi : growth rate s < rate i (s i))
     (y : ℝ≥0) (hy : rate i (s i) ≤ rate i y) :
     growth rate (Function.update s i y) = growth rate s := by
@@ -117,6 +138,7 @@ theorem nonlimiting_enrichment_eq (i : ι) (hi : growth rate s < rate i (s i))
     exact hi.ne he
   exact unchanged_of_other_limit rate s hji hj y hy
 
+set_option linter.unusedFintypeInType false in
 /-- Every positive forward difference quotient vanishes for a nonlimiting resource
 with nondecreasing response. The subtraction here is in the reals. -/
 theorem nonlimiting_marginal_zero (i : ι) (hi : growth rate s < rate i (s i))
@@ -126,17 +148,23 @@ theorem nonlimiting_marginal_zero (i : ι) (hi : growth rate s < rate i (s i))
   rw [nonlimiting_enrichment_eq rate s i hi y (hm hy.le)]
   simp
 
+set_option linter.unusedFintypeInType false in
+/-- Growth increment when a limiting resource is enriched. -/
 theorem limiting_growth_increment (i : ι) (y : ℝ≥0) (hi : IsLimiting rate s i)
     (hy : IsLimiting rate (Function.update s i y) i) :
     (growth rate (Function.update s i y) : ℝ) - (growth rate s : ℝ) =
       (rate i y : ℝ) - (rate i (s i) : ℝ) := by
   simp [growth_at rate s hi, growth_at rate _ hy]
 
+set_option linter.unusedFintypeInType false in
+/-- Criterion for enrichment of a limiting resource to increase growth. -/
 theorem limiting_enrichment_strict_iff (i : ι) (y : ℝ≥0) (hi : IsLimiting rate s i)
     (hy : IsLimiting rate (Function.update s i y) i) :
     growth rate s < growth rate (Function.update s i y) ↔ rate i (s i) < rate i y := by
   simp [growth_at rate s hi, growth_at rate _ hy]
 
+set_option linter.unusedFintypeInType false in
+/-- An unchanged tied resource prevents any growth increase. -/
 theorem tied_enrichment_eq {i j : ι} (hji : j ≠ i) (hj : IsLimiting rate s j)
     (htie : rate i (s i) = rate j (s j)) (y : ℝ≥0) (hy : rate j (s j) ≤ rate i y) :
     growth rate (Function.update s i y) = growth rate s :=
@@ -159,6 +187,7 @@ theorem limiting_plateau_counterexample :
     cases j <;> norm_num [cappedPair, Function.update] at *
   · simp only [growth_at _ _ (cappedPair_limiting _), cappedPair]
 
+set_option linter.unusedFintypeInType false in
 /-- A bottleneck may switch. Strict improvement requires every unchanged capacity
 to exceed the old output, as well as the new capacity of the enriched resource. -/
 theorem enrichment_strict_iff (i : ι) (y : ℝ≥0) :
@@ -190,10 +219,12 @@ private theorem budget_eq_growth (q : ι → ℝ≥0) (hq : ∀ i, 0 < q i) :
   ext g
   exact forall_congr' (fun i => (le_div_iff₀ (hq i)).symm)
 
+/-- The smallest supply to quota ratio determines growth under fixed quotas. -/
 theorem budget_growth_eq_minimum (q : ι → ℝ≥0) (hq : ∀ i, 0 < q i) :
     budgetGrowth q s = Finset.univ.inf' Finset.univ_nonempty (fun i => s i / q i) :=
   (budget_eq_growth s q hq).trans (growth_eq_minimum _ _)
 
+set_option linter.unusedFintypeInType false in
 /-- Fixed quotas make growth homogeneous of degree one, including at zero supply. -/
 theorem budget_growth_scales (q : ι → ℝ≥0) (hq : ∀ i, 0 < q i) (c : ℝ≥0) :
     budgetGrowth q (fun i => c * s i) = c * budgetGrowth q s := by

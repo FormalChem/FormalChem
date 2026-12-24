@@ -50,6 +50,7 @@ theorem tendsto_measure (A : R) :
   simpa [funext (slope_def_field (fun h : ℝ => ‖1 + h • A‖) 0), measure] using
     (hasDerivWithinAt_iff_tendsto_slope' (by simp)).mp hd
 
+/-- The absolute logarithmic norm is bounded by the norm. -/
 theorem abs_measure_le (A : R) : |measure A| ≤ ‖A‖ := by
   apply le_of_tendsto (tendsto_measure A).abs
   filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
@@ -57,12 +58,15 @@ theorem abs_measure_le (A : R) : |measure A| ≤ ‖A‖ := by
   have hb := abs_norm_sub_norm_le (1 + h • A) (1 : R)
   simpa [norm_smul, abs_of_pos hh, mul_comm] using hb
 
+/-- The logarithmic norm is positively homogeneous. -/
 theorem measure_smul (A : R) {a : ℝ} (ha : 0 ≤ a) : measure (a • A) = a * measure A := by
   rcases ha.eq_or_lt with rfl | ha
   · simp [measure]
   have ht : Tendsto (fun h : ℝ => h * a) (𝓝[>] 0) (𝓝[>] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨by simpa using ((tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))).mul_const a, ?_⟩
+    refine ⟨by
+        simpa using ((tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0)).mono_left
+          (nhdsWithin_le_nhds (s := Ioi 0))).mul_const a, ?_⟩
     filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
     exact mul_pos hh ha
   apply tendsto_nhds_unique (tendsto_measure _)
@@ -71,6 +75,7 @@ theorem measure_smul (A : R) {a : ℝ} (ha : 0 ≤ a) : measure (a • A) = a * 
   simp only [Function.comp_apply, smul_smul]
   field_simp
 
+/-- The logarithmic norm is subadditive. -/
 theorem measure_add_le (A B : R) : measure (A + B) ≤ measure A + measure B := by
   have hhalf : measure ((1/2 : ℝ) • (A+B)) ≤ (measure A + measure B) / 2 := by
     apply le_of_tendsto_of_tendsto (tendsto_measure _) (((tendsto_measure A).add
@@ -86,11 +91,13 @@ theorem measure_add_le (A B : R) : measure (A + B) ≤ measure A + measure B := 
   rw [measure_smul _ (by norm_num)] at hhalf
   linarith
 
+/-- The logarithmic norm of a scalar identity equals that scalar. -/
 theorem measure_scalar_one (c : ℝ) : measure (c • (1 : R)) = c := by
   apply tendsto_nhds_unique (tendsto_measure _)
   apply tendsto_const_nhds.congr'
   have ht : Tendsto (fun h : ℝ => 1 + h * c) (𝓝[>] 0) (𝓝 (1 : ℝ)) := by
-    simpa using (((tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))).mul_const c).const_add 1
+    simpa using (((tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0)).mono_left (nhdsWithin_le_nhds
+        (s := Ioi 0))).mul_const c).const_add 1
   filter_upwards [self_mem_nhdsWithin, ht.eventually (lt_mem_nhds zero_lt_one)]
     with h (hh : 0 < h) (hc : 0 < 1 + h*c)
   rw [smul_smul]
@@ -99,6 +106,7 @@ theorem measure_scalar_one (c : ℝ) : measure (c • (1 : R)) = c := by
   field_simp
   ring
 
+/-- A scalar identity shifts the logarithmic norm by the scalar. -/
 theorem measure_add_scalar_one (A : R) (c : ℝ) :
     measure (A + c • 1) = measure A + c := by
   have hu := measure_add_le A (c • 1)
@@ -127,7 +135,8 @@ private theorem growth (A : R) {x v : ℝ → E} {t : ℝ} (ht : 0 ≤ t)
   have hlim (s : ℝ) (hs : s ∈ Ico 0 t) (r : ℝ) (hr : measure A * ‖x s‖ < r) :
       ∃ᶠ z in 𝓝[>] s, (z-s)⁻¹ * (‖x z‖ - ‖x s‖) < r := by
     have hs' : Icc 0 t ∈ 𝓝[>] s := by
-      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hs.2)] with z (hz : s < z) hz'
+      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+          (gt_mem_nhds hs.2)] with z (hz : s < z) hz'
       exact ⟨hs.1.trans hz.le, hz'.le⟩
     have he := hasDerivWithinAt_iff_tendsto.mp ((hd s ⟨hs.1,hs.2.le⟩).mono_of_mem_nhdsWithin hs')
     have hu : Tendsto (fun z => z - s) (𝓝[>] s) (𝓝[>] 0) := by
@@ -185,11 +194,13 @@ theorem norm_exp_le [CompleteSpace R] (A : R) {t : ℝ} (ht : 0 ≤ t) :
       simpa only [add_mul, one_mul, smul_mul_assoc] using norm_mul_le (1 + h • A) (x s))
   simpa [x] using hb
 
+/-- Negative logarithmic norm gives a strict exponential contraction. -/
 theorem strict_contraction [CompleteSpace R] (A : R) (hA : measure A < 0)
     {t : ℝ} (ht : 0 < t) :
     ‖NormedSpace.exp (t • A)‖ ≤ Real.exp (t * measure A) ∧ Real.exp (t * measure A) < 1 :=
   ⟨norm_exp_le A ht.le, Real.exp_lt_one_iff.mpr (mul_neg_of_pos_of_neg ht hA)⟩
 
+/-- Solutions with negative logarithmic norm converge to zero. -/
 theorem solution_tendsto_zero [Nontrivial E] (A : E →L[ℝ] E) (hA : measure A < 0)
     {x : ℝ → E} (hd : ∀ s ∈ Ici 0, HasDerivWithinAt x (A (x s)) (Ici 0) s) :
     Tendsto x atTop (𝓝 0) := by
@@ -334,7 +345,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
 theorem measure_linfty (A : Matrix n n ℝ) :
     measure A = ⨆ i, (A i i + ∑ j ∈ Finset.univ.erase i, |A i j|) := by
   set rowSum : n → ℝ := fun i => A i i + ∑ j ∈ Finset.univ.erase i, |A i j| with hrow
-  set M : ℝ := ⨆ i, rowSum i with hM
+  set M : ℝ := ⨆ i, rowSum i with _hM
   have hsup : Finset.univ.sup' Finset.univ_nonempty rowSum = M := by
     have h1 : IsGreatest (Set.range rowSum)
         (Finset.univ.sup' Finset.univ_nonempty rowSum) := by

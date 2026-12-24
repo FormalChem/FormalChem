@@ -166,7 +166,7 @@ private theorem aligned_chain (x y : Fin n → ℝ) (hy : Antitone y)
         linarith
       · exact False.elim (hi' (lt_trans hij hj'))
       · simpa [hi', hj', prefixSum, first] using hp k
-    have hsmall : (mismatch z y).card < (mismatch x y).card := by
+    have _hsmall : (mismatch z y).card < (mismatch x y).card := by
       apply card_lt_card
       apply Finset.ssubset_iff_subset_ne.mpr
       constructor

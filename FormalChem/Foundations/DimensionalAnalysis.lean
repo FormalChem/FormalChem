@@ -1,31 +1,33 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Dimensional analysis and the Buckingham pi theorem
 
-A physical relation among finitely many quantities is encoded by a dimension matrix whose columns
-are the rational exponent vectors of the quantities over a fixed finite set of base dimensions. A
-dimensionless group is an exponent combination annihilated by the dimension matrix, so the
-dimensionless groups form the kernel of the matrix acting on exponent space, and the rank-nullity theorem
-fixes the number of independent groups as the number of quantities minus the rank of the
-dimension matrix, which is the number of base dimensions when the matrix has full row rank. The
-reparametrisation is carried out against one fixed maximal family of dimensionless groups: its
-exponent vectors are linearly independent and span the whole kernel, so every dimensionless exponent
-vector is a unique rational combination of that fixed family, and the coordinates of the combination
-are the Buckingham group coordinates. A monomial law whose exponent vector is written in those
-coordinates has a log response equal to the same combination of the group responses. A law on rational log-quantity coordinates `x` that is invariant under every simultaneous
-rescaling of the base units is invariant under the unit-rescaling shifts `Dᵀ lam`; those shifts
-are exactly the fiber directions (`ker B = im Dᵀ`) of the dimensionless group coordinates `B x`,
-so any such invariant law is constant on each fiber of `B` and therefore factors through `B x`
-alone (an arbitrary invariant law, such as a constant law, may also admit additional translation
-symmetries). The exponent matrix of such a maximal family has rank equal to the number of independent
-groups, and the rational kernel is saturated, so a nonzero rational multiple of an exponent vector
-is dimensionless only if the vector itself is. A monomial rate law is invariant under a
-simultaneous rescaling of all base units with rational exponents exactly when its exponent vector
-lies in the kernel of the dimension matrix. The quantities carry rational exponent dimension vectors
-over a fixed finite base; logarithmic or trigonometric functions of dimensioned arguments and
-continuum dimensional anomalies are outside the model.
+A physical relation among finitely many quantities is encoded by a dimension matrix whose
+columns are the rational exponent vectors of the quantities over a fixed finite set of base
+dimensions. A dimensionless group is an exponent combination annihilated by the dimension
+matrix, so the dimensionless groups form the kernel of the matrix acting on exponent space, and
+the rank-nullity theorem fixes the number of independent groups as the number of quantities
+minus the rank of the dimension matrix, which is the number of base dimensions when the matrix
+has full row rank. The reparametrisation is carried out against one fixed maximal family of
+dimensionless groups: its exponent vectors are linearly independent and span the whole kernel,
+so every dimensionless exponent vector is a unique rational combination of that fixed family,
+and the coordinates of the combination are the Buckingham group coordinates. A monomial law
+whose exponent vector is written in those coordinates has a log response equal to the same
+combination of the group responses. A law on rational log-quantity coordinates `x` that is
+invariant under every simultaneous rescaling of the base units is invariant under the
+unit-rescaling shifts `Dᵀ lam`; those shifts are exactly the fiber directions (`ker B = im Dᵀ`)
+of the dimensionless group coordinates `B x`, so any such invariant law is constant on each
+fiber of `B` and therefore factors through `B x` alone (an arbitrary invariant law, such as a
+constant law, may also admit additional translation symmetries). The exponent matrix of such a
+maximal family has rank equal to the number of independent groups, and the rational kernel is
+saturated, so a nonzero rational multiple of an exponent vector is dimensionless only if the
+vector itself is. A monomial rate law is invariant under a simultaneous rescaling of all base
+units with rational exponents exactly when its exponent vector lies in the kernel of the
+dimension matrix. The quantities carry rational exponent dimension vectors over a fixed finite
+base; logarithmic or trigonometric functions of dimensioned arguments and continuum dimensional
+anomalies are outside the model.
 -/
 
 namespace FormalChem.Foundations.DimensionalAnalysis
@@ -55,10 +57,10 @@ def rescaleShift {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) (lam : Fin k → �
 /-- Change in the logarithm of a monomial law of exponent vector `w` under a quantity shift. -/
 def lawLogResponse {n : ℕ} (w shift : Fin n → ℚ) : ℚ := ∑ j, w j * shift j
 
-/-- A law on rational log-quantity coordinates `x` (distinct from a fixed monomial exponent vector
-`w`) is unit-change homogeneous when its value is unchanged after shifting `x` by `rescaleShift D lam`
-(the product of the transpose of `D` with `lam`) for every simultaneous rational rescaling `lam` of
-the base units. -/
+/-- A law on rational log-quantity coordinates `x` (distinct from a fixed monomial exponent
+vector `w`) is unit-change homogeneous when its value is unchanged after shifting `x` by
+`rescaleShift D lam` (the product of the transpose of `D` with `lam`) for every simultaneous
+rational rescaling `lam` of the base units. -/
 def IsHomogeneousLaw {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) (Φ : (Fin n → ℚ) → ℝ) : Prop :=
   ∀ x lam, Φ (x + rescaleShift D lam) = Φ x
 
@@ -71,6 +73,7 @@ def RowsDimensionless {k n m : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) (B : Matrix
     Prop :=
   ∀ i, IsDimensionless D (B i)
 
+/-- The zero exponent vector is dimensionless. -/
 theorem zero_isDimensionless {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) :
     IsDimensionless D 0 := by
   exact (dimensionlessSpace D).zero_mem
@@ -86,16 +89,19 @@ theorem isDimensionless_iff_mem_span {k n m : ℕ} {D : Matrix (Fin k) (Fin n) �
   exact (Submodule.mem_span_range_iff_exists_fun ℚ (v := B)).trans
     (exists_congr fun _ => eq_comm)
 
+/-- Dimensionless exponent vectors are closed under addition. -/
 theorem isDimensionless_add {k n : ℕ} {D : Matrix (Fin k) (Fin n) ℚ} {w₁ w₂ : Fin n → ℚ}
     (h₁ : IsDimensionless D w₁) (h₂ : IsDimensionless D w₂) :
     IsDimensionless D (w₁ + w₂) := by
   exact (dimensionlessSpace D).add_mem h₁ h₂
 
+/-- Scaling a dimensionless exponent vector preserves its dimension. -/
 theorem isDimensionless_smul {k n : ℕ} {D : Matrix (Fin k) (Fin n) ℚ} {w : Fin n → ℚ} (c : ℚ)
     (h : IsDimensionless D w) :
     IsDimensionless D (c • w) := by
   exact (dimensionlessSpace D).smul_mem c h
 
+/-- Rank and nullity of the dimension map sum to the number of variables. -/
 theorem rankNullity {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) :
     D.rank + piGroupCount D = n := by
   change Module.finrank ℚ (LinearMap.range D.mulVecLin) +
@@ -103,6 +109,7 @@ theorem rankNullity {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) :
   simpa only [Module.finrank_fin_fun] using
     LinearMap.finrank_range_add_finrank_ker D.mulVecLin
 
+/-- The dimension map determines the number of independent dimensionless groups. -/
 theorem piGroupCount_eq {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) :
     piGroupCount D = n - D.rank := by
   have h := rankNullity D
@@ -207,14 +214,14 @@ private theorem ker_mulVecLin_eq_range_vecMulLinear {k n m : ℕ} {D : Matrix (F
     ext i l
     have h : ∑ j, D l j * B i j = 0 := by
       simpa [Matrix.mulVec, dotProduct] using congrFun (hB i) l
-    show ∑ j, B i j * D l j = 0
+    change ∑ j, B i j * D l j = 0
     calc ∑ j, B i j * D l j = ∑ j, D l j * B i j :=
           Finset.sum_congr rfl fun j _ => mul_comm _ _
       _ = 0 := h
   have htrans : D.vecMulLinear = Dᵀ.mulVecLin := by
     refine LinearMap.ext fun lam => ?_
     ext j
-    show (∑ i, lam i * D i j) = ∑ i, D i j * lam i
+    change (∑ i, lam i * D i j) = ∑ i, D i j * lam i
     exact Finset.sum_congr rfl fun i _ => mul_comm (lam i) (D i j)
   have hle : LinearMap.range D.vecMulLinear ≤ LinearMap.ker B.mulVecLin := by
     rintro v ⟨lam, rfl⟩
@@ -239,7 +246,7 @@ private theorem ker_mulVecLin_eq_range_vecMulLinear {k n m : ℕ} {D : Matrix (F
     have hd : Module.finrank ℚ (Fin n → ℚ) = n := by simp
     have htr : Module.finrank ℚ (LinearMap.range D.vecMulLinear) = D.rank := by
       rw [htrans]
-      show Dᵀ.rank = D.rank
+      change Dᵀ.rank = D.rank
       exact Matrix.rank_transpose D
     omega
   exact (Submodule.eq_of_le_of_finrank_eq hle (hrankD.trans hkerB.symm)).symm

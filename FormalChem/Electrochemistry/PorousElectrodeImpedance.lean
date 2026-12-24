@@ -30,10 +30,15 @@ open Chemlib.Electrochemistry
 open Filter Set Complex
 open scoped Topology
 
+/-- Cylindrical pore geometry and electrical parameters. -/
 structure Pore where
+  /-- Internal pore radius. -/
   radius : ℝ
+  /-- Distance from the mouth to the blocking end. -/
   length : ℝ
+  /-- Electrolyte resistivity. -/
   rho : ℝ
+  /-- Double-layer capacitance per unit wall area. -/
   cdl : ℝ
   radius_pos : 0 < radius
   length_pos : 0 < length
@@ -42,8 +47,11 @@ structure Pore where
 
 variable (p : Pore)
 
+/-- Axial electrolyte resistance per unit length. -/
 def resistance : ℝ := p.rho / (Real.pi * p.radius ^ 2)
+/-- Double-layer capacitance per unit length. -/
 def capacitance : ℝ := 2 * Real.pi * p.radius * p.cdl
+/-- Double-layer capacitance of the entire pore wall. -/
 def totalCapacitance : ℝ := (2 * Real.pi * p.radius * p.length) * p.cdl
 
 private theorem res_pos : 0 < resistance p :=
@@ -62,10 +70,15 @@ private def rate (w : ℝ) : ℝ := scale p * √w
 private theorem rate_pos {w : ℝ} (hw : 0 < w) : 0 < rate p w :=
   mul_pos (scale_pos p) (Real.sqrt_pos.2 hw)
 
+/-- Complex propagation constant of the transmission line. -/
 def gamma (w : ℝ) : ℂ := (rate p w : ℂ) * (1 + I)
+/-- Characteristic impedance of the pore. -/
 def characteristic (w : ℝ) : ℂ := resistance p / gamma p w
+/-- Complex hyperbolic cotangent. -/
 def coth (z : ℂ) : ℂ := cosh z / sinh z
+/-- Input impedance of the finite blocking pore. -/
 def impedance (w : ℝ) : ℂ := characteristic p w * coth (gamma p w * p.length)
+/-- Inverse spatial attenuation rate. -/
 def penetrationDepth (w : ℝ) : ℝ := 1 / (gamma p w).re
 
 private theorem gamma_re (w : ℝ) : (gamma p w).re = rate p w := by simp [gamma]
@@ -74,10 +87,12 @@ private theorem gamma_ne {w : ℝ} (hw : 0 < w) : gamma p w ≠ 0 := by
   intro h
   exact (rate_pos p hw).ne' (by simpa [gamma_re] using congrArg re h)
 
+/-- The distributed RC product simplifies in terms of the pore radius. -/
 theorem line_product : resistance p * capacitance p = 2 * (p.rho * p.cdl / p.radius) := by
   unfold resistance capacitance
   field_simp [p.radius_pos.ne', Real.pi_ne_zero]
 
+/-- The propagation constant satisfies the transmission line dispersion relation. -/
 theorem gamma_sq {w : ℝ} (hw : 0 < w) :
     gamma p w ^ 2 = I * w * resistance p * capacitance p := by
   have hs : rate p w ^ 2 = (p.rho * p.cdl / p.radius) * w := by
@@ -109,6 +124,7 @@ private theorem characteristic_ray {w : ℝ} (hw : 0 < w) :
   simp [I_sq]
   ring
 
+/-- Propagation constant in terms of pore geometry and material properties. -/
 theorem gamma_closed_form {w : ℝ} (hw : 0 < w) :
     gamma p w = Complex.sqrt (2 * I * w * p.rho * p.cdl / p.radius) := by
   apply sqrt_of_sq_re_pos _ (by rw [gamma_re]; exact rate_pos p hw)
@@ -116,6 +132,7 @@ theorem gamma_closed_form {w : ℝ} (hw : 0 < w) :
   push_cast
   ring
 
+/-- Characteristic impedance in terms of pore geometry and material properties. -/
 theorem characteristic_closed_form {w : ℝ} (hw : 0 < w) :
     characteristic p w = Complex.sqrt ((p.rho : ℂ) /
       (2 * (Real.pi : ℂ)^2 * (p.radius : ℂ)^3 * I * w * p.cdl)) := by
@@ -128,6 +145,7 @@ theorem characteristic_closed_form {w : ℝ} (hw : 0 < w) :
   · rw [characteristic_ray p hw, re_ofReal_mul]
     simpa using div_pos (res_pos p) (mul_pos two_pos (rate_pos p hw))
 
+/-- Explicit impedance of a cylindrical pore. -/
 theorem impedance_closed_form {w : ℝ} (hw : 0 < w) :
     impedance p w = Complex.sqrt ((p.rho : ℂ) /
       (2 * (Real.pi : ℂ)^2 * (p.radius : ℂ)^3 * I * w * p.cdl)) *
@@ -142,11 +160,13 @@ def atBias (q : GouyChapman.Parameters) (bias : ℝ) : Pore :=
       rw [GouyChapman.differentialCapacitance_eq]
       exact mul_pos (mul_pos q.ε_pos (GouyChapman.kappa_pos q)) (Real.cosh_pos _) }
 
+/-- Bias dependence of the total Gouy–Chapman capacitance. -/
 theorem totalCapacitance_at_bias (q : GouyChapman.Parameters) (bias : ℝ) :
     totalCapacitance (atBias p q bias) = (2 * Real.pi * p.radius * p.length) *
       (q.ε * GouyChapman.kappa q * Real.cosh (q.z * q.F * bias / (2 * q.R * q.T))) := by
   simp [totalCapacitance, atBias, GouyChapman.differentialCapacitance_eq]
 
+/-- Total Gouy–Chapman capacitance at zero bias. -/
 theorem totalCapacitance_zero_bias (q : GouyChapman.Parameters) :
     totalCapacitance (atBias p q 0) = (2 * Real.pi * p.radius * p.length) *
       (q.ε * GouyChapman.kappa q) := by
@@ -176,6 +196,7 @@ def potential (w : ℝ) (v : ℂ) (x : ℝ) : ℂ :=
 private def slope (w : ℝ) (v : ℂ) (x : ℝ) : ℂ :=
   -(v / cosh (gamma p w * p.length)) * gamma p w * sinh (gamma p w * (p.length - (x : ℂ)))
 
+/-- Axial current obtained from the gradient of the potential. -/
 def current (w : ℝ) (v : ℂ) (x : ℝ) : ℂ := -deriv (potential p w v) x / resistance p
 
 private theorem kernel_derivs (g : ℂ) (a x : ℝ) :
@@ -238,6 +259,7 @@ structure Solves (w : ℝ) (v : ℂ) (f : ℝ → ℂ) : Prop where
   mouth : f 0 = v
   bottom : deriv f p.length = 0
 
+/-- The potential solves the transmission line boundary problem. -/
 theorem potential_solves {w : ℝ} (hw : 0 < w) (v : ℂ) :
     Solves p w v (potential p w v) := by
   have hd := funext fun t => (voltage_deriv p w v t).deriv
@@ -274,9 +296,11 @@ theorem potential_unique {w : ℝ} (hw : 0 < w) {v : ℂ} {f : ℝ → ℂ}
   rw [fromBottom x hx, potential, h0]
   simp [g, (mouth_ne p hw).1]
 
+/-- No current flows through the pore bottom. -/
 theorem bottom_current (w : ℝ) (v : ℂ) : current p w v p.length = 0 := by
   simp [current, (voltage_deriv p w v p.length).deriv, slope]
 
+/-- The voltage to current ratio at the mouth equals the input impedance. -/
 theorem mouth_impedance {w : ℝ} (hw : 0 < w) {v : ℂ} (hv : v ≠ 0) :
     potential p w v 0 / current p w v 0 = impedance p w := by
   rw [(potential_solves p hw v).mouth, current, (voltage_deriv p w v 0).deriv]
@@ -307,9 +331,11 @@ private theorem coth_regular :
   have hp := expRemainder_zero.comp hz
   have hm := expRemainder_zero.comp (show Tendsto (fun z : ℂ => -z) (𝓝[≠] 0) (𝓝 0) by
     simpa using hz.neg)
-  have ha : Tendsto A (𝓝[≠] 0) (𝓝 0) := by simpa [A, Function.comp_def] using (hp.sub hm).div_const 2
+  have ha : Tendsto A (𝓝[≠] 0) (𝓝 0) := by simpa [A,
+      Function.comp_def] using (hp.sub hm).div_const 2
   have hb : Tendsto B (𝓝[≠] 0) (𝓝 (1 / 6)) := by
-    simpa only [B, Function.comp_apply, add_zero, zero_div] using ((hp.add hm).div_const 2).const_add (1 / 6)
+    simpa only [B, Function.comp_apply, add_zero,
+        zero_div] using ((hp.add hm).div_const 2).const_add (1 / 6)
   have hd : Tendsto (fun z => 1 + z^2 * B z) (𝓝[≠] 0) (𝓝 1) := by
     simpa using (((hz.pow 2).mul hb).const_add 1)
   have hn : Tendsto (fun z => 1 / 2 + z * A z - B z) (𝓝[≠] 0) (𝓝 (1 / 2 - 1 / 6)) := by
@@ -363,8 +389,10 @@ theorem low_frequency_regular :
   field_simp [hg, hr, hc, hl, hw', I_ne_zero]
   linear_combination hsq
 
+/-- The limiting real impedance is one third of the pore resistance. -/
 theorem low_frequency_real :
-    Tendsto (fun w => (impedance p w).re) (𝓝[>] 0) (𝓝 (p.rho * p.length / (3 * Real.pi * p.radius^2))) := by
+    Tendsto (fun w => (impedance p w).re) (𝓝[>] 0) (𝓝 (p.rho * p.length / (3 *
+        Real.pi * p.radius^2))) := by
   have h := (continuous_re.tendsto _).comp (low_frequency_regular p)
   convert h using 1
   · ext w
@@ -374,11 +402,13 @@ theorem low_frequency_real :
     unfold resistance
     ring
 
+/-- The low-frequency response recovers the total capacitance. -/
 theorem low_frequency_capacitance :
     Tendsto (fun w : ℝ => I * w * impedance p w) (𝓝[>] 0) (𝓝 (1 / (totalCapacitance p : ℂ))) := by
   have hw0 : Tendsto (fun w : ℝ => (w : ℂ)) (𝓝[>] 0) (𝓝 0) := by
     simpa using (continuous_ofReal.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-  have h := ((hw0.const_mul I).mul (low_frequency_regular p)).add_const (1 / (totalCapacitance p : ℂ))
+  have h := ((hw0.const_mul I).mul (low_frequency_regular p)).add_const
+      (1 / (totalCapacitance p : ℂ))
   simp only [mul_zero, zero_mul, zero_add] at h
   apply h.congr'
   filter_upwards [self_mem_nhdsWithin] with w hw
@@ -388,10 +418,12 @@ theorem low_frequency_capacitance :
   field_simp [I_ne_zero, hw', ht]
   ring
 
+/-- The low-frequency limit incorporates the bias-dependent diffuse capacitance. -/
 theorem low_frequency_gouyChapman (q : GouyChapman.Parameters) (bias : ℝ) :
     Tendsto (fun w : ℝ => I * w * impedance (atBias p q bias) w) (𝓝[>] 0)
       (𝓝 (1 / (((2 * Real.pi * p.radius * p.length) *
-        (q.ε * GouyChapman.kappa q * Real.cosh (q.z * q.F * bias / (2 * q.R * q.T))) : ℝ) : ℂ))) := by
+        (q.ε * GouyChapman.kappa q * Real.cosh (q.z * q.F * bias / (2 * q.R *
+            q.T))) : ℝ) : ℂ))) := by
   rw [← totalCapacitance_at_bias]
   exact low_frequency_capacitance _
 
@@ -421,11 +453,13 @@ private theorem reflection_zero {a : ℝ} (ha : 0 < a) :
   simpa [Function.comp_def, mul_re, gamma_re, mul_assoc, mul_left_comm, mul_comm] using
     (tendsto_neg_atTop_atBot.comp ((rate_atTop p).const_mul_atTop (mul_pos two_pos ha)))
 
+/-- The finite-length correction tends to one at high frequency. -/
 theorem high_frequency_coth :
     Tendsto (fun w => coth (gamma p w * p.length)) atTop (𝓝 1) := by
   have h := reflection_zero p p.length_pos
   simpa [coth_reflection, Pi.div_def] using (h.const_add 1).div (h.const_sub 1) (by norm_num)
 
+/-- The impedance approaches the characteristic impedance in relative terms. -/
 theorem high_frequency_normalized :
     Tendsto (fun w => impedance p w / characteristic p w) atTop (𝓝 1) := by
   apply (high_frequency_coth p).congr'
@@ -443,6 +477,7 @@ private theorem impedance_ray {w : ℝ} (hw : 0 < w) :
     impedance p w = ((resistance p / (2 * rate p w) : ℝ) : ℂ) * direction p w := by
   rw [impedance, characteristic_ray p hw, direction, mul_assoc]
 
+/-- Real and negative imaginary components become asymptotically equal. -/
 theorem high_frequency_components :
     Tendsto (fun w => (impedance p w).re / -(impedance p w).im) atTop (𝓝 1) := by
   have h := direction_limit p
@@ -455,6 +490,7 @@ theorem high_frequency_components :
   rw [impedance_ray p hw, re_ofReal_mul, im_ofReal_mul, ← mul_neg]
   exact (mul_div_mul_left _ _ (div_pos (res_pos p) (mul_pos two_pos (rate_pos p hw))).ne').symm
 
+/-- Principal square root of the imaginary unit. -/
 theorem sqrt_imaginary_unit : Complex.sqrt I = (1 + I) / (√2 : ℝ) := by
   rw [Complex.sqrt_I, Real.sqrt_inv, ofReal_inv, div_eq_mul_inv, mul_comm]
 
@@ -464,6 +500,7 @@ private theorem ray_arg : arg (1 - I) = -(Real.pi / 4) := by
     (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
   simp [tan_arg, Real.tan_pi_div_four]
 
+/-- The high-frequency phase approaches minus one eighth of a turn. -/
 theorem high_frequency_phase :
     Tendsto (fun w => arg (impedance p w)) atTop (𝓝 (-(Real.pi / 4))) := by
   rw [← ray_arg]
@@ -472,24 +509,28 @@ theorem high_frequency_phase :
   rw [impedance_ray p hw, arg_real_mul _ (div_pos (res_pos p) (mul_pos two_pos (rate_pos p hw)))]
   rfl
 
+/-- Penetration depth follows an inverse square root law. -/
 theorem penetration_inverse_sqrt (w : ℝ) :
     penetrationDepth p w = √(p.radius / (p.rho * p.cdl)) / √w := by
   rw [penetrationDepth, gamma_re, rate, scale,
     show p.radius / (p.rho * p.cdl) = (p.rho * p.cdl / p.radius)⁻¹ by rw [inv_div], Real.sqrt_inv]
   ring
 
+/-- Penetration depth in terms of frequency and pore parameters. -/
 theorem penetration_closed_form {w : ℝ} (hw : 0 < w) :
     penetrationDepth p w = √(p.radius / (w * p.rho * p.cdl)) := by
   rw [penetration_inverse_sqrt, ← Real.sqrt_div' _ hw.le]
   congr 1
   ring
 
+/-- Penetration depth decreases strictly with positive frequency. -/
 theorem penetration_strictAnti : StrictAntiOn (penetrationDepth p) (Ioi 0) := by
-  intro a ha b hb hab
+  intro a ha b _hb hab
   rw [penetrationDepth, penetrationDepth, gamma_re, gamma_re]
   exact one_div_lt_one_div_of_lt (rate_pos p ha)
     (mul_lt_mul_of_pos_left (Real.sqrt_lt_sqrt ha.le hab) (scale_pos p))
 
+/-- Penetration depth vanishes at high frequency. -/
 theorem penetration_tendsto_zero : Tendsto (penetrationDepth p) atTop (𝓝 0) := by
   unfold penetrationDepth
   simpa [gamma_re] using
@@ -529,10 +570,12 @@ theorem high_frequency_voltage (v : ℂ) {x : ℝ} (_hx : 0 ≤ x) (hxL : x < p.
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with w hw
   exact (reflected_voltage p hw v x).symm
 
+/-- High-frequency limit of the rescaled potential at the pore bottom. -/
 theorem high_frequency_at_bottom (v : ℂ) :
     Tendsto (fun w => exp (gamma p w * p.length) * potential p w v p.length)
       atTop (𝓝 (2 * v)) := by
-  have h := (tendsto_const_nhds (x := 2 * v)).div ((reflection_zero p p.length_pos).const_add 1) (by simp)
+  have h := (tendsto_const_nhds (x := 2 * v)).div ((reflection_zero p p.length_pos).const_add 1)
+      (by simp)
   simp only [add_zero, div_one] at h
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with w hw
@@ -541,9 +584,10 @@ theorem high_frequency_at_bottom (v : ℂ) :
 
 /-- The voltage magnitude has envelope |v| exp(-x/λ) at high frequency. -/
 theorem voltage_exponential_depth (v : ℂ) {x : ℝ} (hx : 0 ≤ x) (hxL : x < p.length) :
-    Tendsto (fun w => ‖potential p w v x‖ / Real.exp (-x / penetrationDepth p w)) atTop (𝓝 ‖v‖) := by
+    Tendsto (fun w => ‖potential p w v x‖ / Real.exp (-x / penetrationDepth p w)) atTop
+        (𝓝 ‖v‖) := by
   apply (high_frequency_voltage p v hx hxL).norm.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with w hw
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with w _hw
   simp only [norm_mul, norm_exp, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero,
     penetrationDepth, div_div_eq_mul_div, div_one, neg_mul, Real.exp_neg, div_inv_eq_mul]
   rw [mul_comm (gamma p w).re x, mul_comm]

@@ -19,9 +19,13 @@ noncomputable section
 
 /-- The four enzyme species E, ES, EI, ESI. -/
 structure Species where
+  /-- Free enzyme concentration. -/
   e : ℝ
+  /-- Enzyme–substrate complex concentration. -/
   es : ℝ
+  /-- Enzyme–inhibitor complex concentration. -/
   ei : ℝ
+  /-- Ternary complex concentration. -/
   esi : ℝ
 
 /-- Enzyme conservation, the substrate nullcline, and the two rapid binding equilibria.
@@ -34,8 +38,10 @@ structure AtEquilibrium (P : MMParams) (S r r' : ℝ) (c : Species) : Prop where
 
 variable (P : MMParams)
 
+/-- Maximum enzyme turnover rate. -/
 def vmax : ℝ := P.k2 * P.e0
 
+/-- Reaction velocity under the specified inhibition factors. -/
 def velocity (c : Species) : ℝ := P.k2 * c.es
 
 private theorem first_order_trajectory {k : ℝ} {x : ℝ → ℝ}
@@ -86,6 +92,7 @@ def populations (S r r' : ℝ) : Species :=
   let e := P.e0 / ((1 + r) + q * (1 + r'))
   ⟨e, e * q, e * r, e * q * r'⟩
 
+/-- The explicit enzyme populations satisfy the equilibrium balances. -/
 theorem populations_equilibrium {S r r' : ℝ} (hs : 0 ≤ S) (hr : 0 ≤ r) (hr' : 0 ≤ r') :
     AtEquilibrium P S r r' (populations P S r r') := by
   let q := S / P.K_M
@@ -103,6 +110,7 @@ theorem populations_equilibrium {S r r' : ℝ} (hs : 0 ≤ S) (hr : 0 ≤ r) (hr
 /-- Assay velocity is catalytic turnover of the active population. -/
 def rate (S r r' : ℝ) : ℝ := velocity P (populations P S r r')
 
+/-- The equilibrium turnover agrees with the inhibited rate formula. -/
 theorem rate_eq {S r r' : ℝ} (hs : 0 ≤ S) (hr : 0 ≤ r) (hr' : 0 ≤ r') :
     rate P S r r' = vmax P * S / (P.K_M * (1 + r) + S * (1 + r')) := by
   rw [rate, velocity, active_complex_eq P (populations_equilibrium P hs hr hr') hs hr hr', vmax]
@@ -115,6 +123,7 @@ theorem mixed_rate {S I Ki Ki' : ℝ} (hs : 0 ≤ S) (hi : 0 ≤ I)
       vmax P * S / (P.K_M * (1 + I / Ki) + S * (1 + I / Ki')) :=
   rate_eq P hs (div_nonneg hi hK.le) (div_nonneg hi hK'.le)
 
+/-- Competitive inhibition conserves the total enzyme concentration. -/
 theorem competitive_conservation {S r : ℝ} {c : Species} (h : AtEquilibrium P S r 0 c) :
     c.esi = 0 ∧ c.e + c.es + c.ei = P.e0 := by
   have hz : c.esi = 0 := by simpa using h.complexBinding
@@ -146,7 +155,7 @@ theorem uncompetitive_rate {S I Ki' : ℝ} (hs : 0 ≤ S) (hi : 0 ≤ I) (hK' : 
 apparent maximal velocity is precisely the uninhibited Michaelis constant. -/
 theorem noncompetitive_half_saturation_iff {S I Ki : ℝ} (hs : 0 ≤ S) (hi : 0 ≤ I) (hK : 0 < Ki) :
     rate P S (I / Ki) (I / Ki) = (vmax P / (1 + I / Ki)) / 2 ↔ S = P.K_M := by
-  have hr := div_nonneg hi hK.le
+  have _hr := div_nonneg hi hK.le
   have hv := div_pos (show 0 < vmax P from mul_pos P.hk2 P.he0)
     (show 0 < 1 + I / Ki by positivity)
   rw [noncompetitive_rate P hs hi hK, div_eq_div_iff (add_pos_of_pos_of_nonneg P.K_M_pos hs).ne'
@@ -163,13 +172,15 @@ private theorem saturation_limit (V K : ℝ) (hK : 0 < K) :
   field_simp [(add_pos_of_pos_of_nonneg hK hs).ne']
   ring
 
+/-- Saturation limit under competitive inhibition. -/
 theorem competitive_saturation {I Ki : ℝ} (hi : 0 ≤ I) (hK : 0 < Ki) :
     Tendsto (fun S => rate P S (I / Ki) 0) atTop (𝓝 (vmax P)) := by
-  have hr := div_nonneg hi hK.le
+  have _hr := div_nonneg hi hK.le
   apply (saturation_limit (vmax P) _ (mul_pos P.K_M_pos (show 0 < 1 + I / Ki by positivity))).congr'
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with S hs
   exact (competitive_rate P hs hi hK).symm
 
+/-- Saturation limit under noncompetitive inhibition. -/
 theorem noncompetitive_saturation {I Ki : ℝ} (hi : 0 ≤ I) (hK : 0 < Ki) :
     Tendsto (fun S => rate P S (I / Ki) (I / Ki)) atTop (𝓝 (vmax P / (1 + I / Ki))) := by
   apply (saturation_limit _ _ P.K_M_pos).congr'
@@ -178,6 +189,7 @@ theorem noncompetitive_saturation {I Ki : ℝ} (hi : 0 ≤ I) (hK : 0 < Ki) :
 
 private theorem vmax_pos : 0 < vmax P := mul_pos P.hk2 P.he0
 
+/-- The competitive rate decreases with inhibitor concentration. -/
 theorem competitive_strictAntiOn {S Ki : ℝ} (hs : 0 < S) (hK : 0 < Ki) :
     StrictAntiOn (fun I => rate P S (I / Ki) 0) (Set.Ici 0) := by
   intro I hi J hj hij
@@ -192,6 +204,7 @@ theorem competitive_strictAntiOn {S Ki : ℝ} (hs : 0 < S) (hK : 0 < Ki) :
 /-- The reciprocal line as a function of x = 1/S, including its extrapolated intercepts. -/
 def reciprocalLine (slope intercept x : ℝ) : ℝ := slope * x + intercept
 
+/-- Reciprocal rate law for competitive inhibition. -/
 theorem competitive_lineweaver_burk {S I Ki : ℝ} (hs : 0 < S) (hi : 0 ≤ I) (hK : 0 < Ki) :
     1 / rate P S (I / Ki) 0 =
       reciprocalLine ((1 + I / Ki) * (P.K_M / vmax P)) (1 / vmax P) (1 / S) := by
@@ -207,16 +220,18 @@ theorem competitive_slope_and_intercept {I Ki : ℝ} (hi : 0 < I) (hK : 0 < Ki) 
   rw [add_mul, one_mul]
   exact lt_add_of_pos_right _ (mul_pos (div_pos hi hK) (div_pos P.K_M_pos (vmax_pos P)))
 
+/-- Reciprocal rate law for noncompetitive inhibition. -/
 theorem noncompetitive_lineweaver_burk {S I Ki : ℝ} (hs : 0 < S) (hi : 0 ≤ I) (hK : 0 < Ki) :
     1 / rate P S (I / Ki) (I / Ki) =
       reciprocalLine ((1 + I / Ki) * (P.K_M / vmax P)) ((1 + I / Ki) * (1 / vmax P)) (1 / S) := by
   rw [mixed_rate P hs.le hi hK hK, reciprocalLine]
   field_simp [(vmax_pos P).ne', hs.ne']
 
+/-- Horizontal intercept of the noncompetitive reciprocal plot. -/
 theorem noncompetitive_x_intercept {I Ki : ℝ} (hi : 0 ≤ I) (hK : 0 < Ki) (x : ℝ) :
     reciprocalLine ((1 + I / Ki) * (P.K_M / vmax P)) ((1 + I / Ki) * (1 / vmax P)) x = 0 ↔
       x = -1 / P.K_M := by
-  have hr := div_nonneg hi hK.le
+  have _hr := div_nonneg hi hK.le
   have ha : 0 < 1 + I / Ki := by positivity
   have he : reciprocalLine ((1 + I / Ki) * (P.K_M / vmax P)) ((1 + I / Ki) * (1 / vmax P)) x =
       ((1 + I / Ki) / vmax P) * (P.K_M * x + 1) := by unfold reciprocalLine; ring
@@ -273,6 +288,7 @@ theorem competitive_ic50 {S Ki : ℝ} (hs : 0 < S) (hK : 0 < Ki) :
   rw [competitive_rate P hs.le hi hK]
   ring
 
+/-- The competitive half-inhibition concentration exceeds the inhibition constant. -/
 theorem competitive_ic50_gt_ki {S Ki : ℝ} (hs : 0 < S) (hK : 0 < Ki) :
     Ki < ic50 (fun I => rate P S (I / Ki) 0) := by
   rw [(competitive_ic50 P hs hK).2, mul_add, mul_one]

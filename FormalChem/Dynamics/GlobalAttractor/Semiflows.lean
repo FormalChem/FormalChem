@@ -22,6 +22,7 @@ variable (S : Semiflow X)
 /-- Limit states reached from a set at arbitrarily late times. -/
 abbrev setOmega (B : Set X) := omegaLimit atTop S B
 
+/-- The omega limit is the intersection of the closed forward tails. -/
 theorem setOmega_eq (B : Set X) :
     setOmega S B = ⋂ s : ℝ≥0, closure (image2 (⇑S) (Ici s) B) := by
   apply Subset.antisymm
@@ -41,8 +42,10 @@ def AttractsBounded (A : Set X) : Prop :=
   ∀ B : Set X, Bornology.IsBounded B → ∀ ε : ℝ, 0 < ε →
     ∀ᶠ t in atTop, MapsTo (S t) B (Metric.thickening ε A)
 
+/-- Every time map sends the set onto itself. -/
 def StrictlyInvariant (A : Set X) : Prop := ∀ t, S t '' A = A
 
+/-- A compact strictly invariant set attracting every bounded set. -/
 def IsGlobalAttractor (A : Set X) : Prop :=
   IsCompact A ∧ StrictlyInvariant S A ∧ AttractsBounded S A
 
@@ -53,7 +56,8 @@ private theorem shift_subset {B K : Set X} {T : ℝ≥0} (h : MapsTo (S T) B K) 
   apply (iInter_subset _ (s + T)).trans
   apply closure_mono
   rintro _ ⟨t, ht, x, hx, rfl⟩
-  refine ⟨t - T, show s ≤ t - T from le_tsub_of_add_le_right (show s + T ≤ t from ht), S T x, h hx, ?_⟩
+  refine ⟨t - T, show s ≤ t - T from le_tsub_of_add_le_right (show s + T ≤ t from ht),
+      S T x, h hx, ?_⟩
   rw [← S.map_add, tsub_add_cancel_of_le (le_add_self.trans ht)]
 
 private theorem confined {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
@@ -62,6 +66,7 @@ private theorem confined {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
   exact (omegaLimit_subset_closure_image2 _ _ _ (Ici_mem_atTop T)).trans
     (closure_minimal (image2_subset_iff.mpr fun t ht _ hx => hT t ht hx) hc.isClosed)
 
+/-- A compact absorbing set has a nonempty omega limit in a nonempty space. -/
 theorem attractor_nonempty [Nonempty X] {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
     (setOmega S K).Nonempty := by
   obtain ⟨x⟩ := ‹Nonempty X›
@@ -71,6 +76,7 @@ theorem attractor_nonempty [Nonempty X] {K : Set X} (hc : IsCompact K) (ha : Abs
     ⟨_, h, closure_minimal (image2_subset_iff.mpr fun _ hs => hs) hc.isClosed⟩
     ⟨S t x, ht (mem_singleton x)⟩
 
+/-- The omega limit of a compact absorbing set is compact. -/
 theorem attractor_compact {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
     IsCompact (setOmega S K) :=
   hc.of_isClosed_subset (isClosed_omegaLimit ..) (confined S hc ha)
@@ -85,6 +91,7 @@ private theorem mem_setOmega_of_tendsto {B : Set X} {t : ℕ → ℝ≥0} {x : �
   filter_upwards [ht.eventually_ge_atTop a] with n hn
   exact subset_closure ⟨_, hn, _, hx n, rfl⟩
 
+/-- The omega limit of a compact absorbing set attracts every bounded set. -/
 theorem attractor_attracts {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
     AttractsBounded S (setOmega S K) := by
   intro B hB ε hε
@@ -106,6 +113,7 @@ theorem attractor_attracts {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
   obtain ⟨n, hn⟩ := (hp.eventually hopen).exists
   exact havoid (φ n) hn
 
+/-- The omega limit of a compact absorbing set is strictly invariant. -/
 theorem attractor_invariant {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
     StrictlyInvariant S (setOmega S K) := by
   intro d
@@ -141,6 +149,7 @@ theorem attractor_invariant {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) 
     change S d (S (t (φ n) - d) (x (φ n))) = S (t (φ n)) (x (φ n))
     rw [← S.map_add, add_tsub_cancel_of_le (le_add_self.trans (ht _))]
 
+/-- A compact absorbing set generates a global attractor. -/
 theorem globalAttractor {K : Set X} (hc : IsCompact K) (ha : Absorbing S K) :
     IsGlobalAttractor S (setOmega S K) :=
   ⟨attractor_compact S hc ha, attractor_invariant S hc ha, attractor_attracts S hc ha⟩
@@ -157,6 +166,7 @@ private theorem invariant_subset {A B : Set X} (hc : IsClosed A) (ha : AttractsB
   obtain ⟨z, hz, rfl⟩ := hx'
   exact Metric.mem_thickening_iff.mp (ht hz)
 
+/-- Two global attractors of the same semiflow coincide. -/
 theorem globalAttractor_unique {A B : Set X} (hA : IsGlobalAttractor S A)
     (hB : IsGlobalAttractor S B) : A = B :=
   Subset.antisymm (invariant_subset S hB.1.isClosed hB.2.2 hA.1.isBounded hA.2.1)
@@ -173,6 +183,7 @@ theorem setOmega_absorbing_eq {K B : Set X} (hc : IsCompact K) (ha : Absorbing S
 def CompleteTrajectory (g : ℝ → X) : Prop :=
   ∀ s : ℝ, ∀ t : ℝ≥0, S t (g s) = g (s + t)
 
+/-- A trajectory defined for all real times with bounded range. -/
 def CompleteBoundedTrajectory (g : ℝ → X) : Prop :=
   CompleteTrajectory S g ∧ Bornology.IsBounded (range g)
 
@@ -233,6 +244,7 @@ theorem exists_completeTrajectory {A : Set X} (hi : StrictlyInvariant S A) {x : 
   · rw [eval 0 (n := 0) (by simp)]
     simp [v, p]
 
+/-- The attractor consists of points on complete bounded trajectories. -/
 theorem attractor_eq_completeBounded {A : Set X} (hA : IsGlobalAttractor S A) :
     A = {x | ∃ g, CompleteBoundedTrajectory S g ∧ g 0 = x} := by
   ext x
@@ -256,6 +268,7 @@ structure StrictLyapunov (V : X → ℝ) : Prop where
 forward limit sets use the filters at minus and plus infinity respectively. -/
 def trajectoryLimit (l : Filter ℝ) (g : ℝ → X) : Set X := {x | MapClusterPt x l g}
 
+/-- Points with a bounded past whose backward limit points lie in the given set. -/
 def unstableSet (E : Set X) : Set X :=
   {x | ∃ g, CompleteTrajectory S g ∧ Bornology.IsBounded (g '' Iic 0) ∧
     trajectoryLimit atBot g ⊆ E ∧ g 0 = x}
@@ -277,6 +290,7 @@ private theorem limit_equilibria {V : X → ℝ} (hV : StrictLyapunov S V) {g : 
     simpa only [Function.comp_def, hg _ _] using hshift
   exact ht.ne (he'.trans he.symm)
 
+/-- Both limit sets of a complete bounded gradient trajectory consist of equilibria. -/
 theorem gradient_trajectory_limits {A : Set X} (hA : IsGlobalAttractor S A)
     {V : X → ℝ} (hV : StrictLyapunov S V) {g : ℝ → X} (hg : CompleteBoundedTrajectory S g) :
     trajectoryLimit atBot g ⊆ equilibria S ∧ trajectoryLimit atTop g ⊆ equilibria S := by
@@ -306,6 +320,7 @@ private theorem bounded_of_bounded_past {K : Set X} (hc : IsCompact K) (ha : Abs
   have hm := hT t (le_max_left ..) (mem_image_of_mem g (show s - t ∈ Iic 0 from sub_nonpos.mpr hs))
   simpa only [hg (s - t) t, sub_add_cancel] using hm
 
+/-- The gradient attractor is the unstable set of the equilibria. -/
 theorem gradient_attractor_eq_unstable {K : Set X} (hc : IsCompact K) (ha : Absorbing S K)
     {V : X → ℝ} (hV : StrictLyapunov S V) :
     setOmega S K = unstableSet S (equilibria S) := by
@@ -352,6 +367,7 @@ def decayModel : Chemlib.Dynamics.LaSalle.ModelAssumptions (fun x : ℝ => -x) w
     change HasDerivAt (fun u : ℝ => Real.exp (-u) * x) (-(Real.exp (-t) * x)) t
     simpa using (((hasDerivAt_id t).neg.exp).mul_const x)
 
+/-- Forward semiflow of the decay equation. -/
 abbrev decaySemiflow := forwardSemiflow decayModel
 
 private theorem decay_uniform {B : Set ℝ} (hb : Bornology.IsBounded B) {ε : ℝ} (hε : 0 < ε) :
@@ -366,10 +382,12 @@ private theorem decay_uniform {B : Set ℝ} (hb : Bornology.IsBounded B) {ε : �
   rw [Real.dist_eq, sub_zero, abs_mul, abs_of_pos (Real.exp_pos _)]
   exact (mul_le_mul_of_nonneg_left hx' (Real.exp_pos _).le).trans_lt ht
 
+/-- The closed unit ball absorbs bounded sets under decay. -/
 theorem decay_absorbing : Absorbing decaySemiflow (Metric.closedBall 0 1) := by
   intro B hb
   exact (decay_uniform hb zero_lt_one).mono fun _ h => h.mono_right Metric.ball_subset_closedBall
 
+/-- The origin is the only equilibrium of the decay semiflow. -/
 theorem decay_equilibria : equilibria decaySemiflow = {0} := by
   ext x
   constructor
@@ -386,7 +404,8 @@ theorem decay_equilibria : equilibria decaySemiflow = {0} := by
     exact mul_zero _
 
 private theorem decay_lyapunov : StrictLyapunov decaySemiflow (fun x => x ^ 2) := by
-  refine ⟨by fun_prop, laSalle_nonincreasing decayModel (V := fun x : ℝ => x ^ 2) (by fun_prop) ?_, ?_⟩
+  refine ⟨by fun_prop, laSalle_nonincreasing decayModel (V := fun x : ℝ =>
+      x ^ 2) (by fun_prop) ?_, ?_⟩
   · intro x
     have hd : HasDerivAt (fun y : ℝ => y ^ 2) (2 * x) x := by
       simpa using (hasDerivAt_pow 2 x)

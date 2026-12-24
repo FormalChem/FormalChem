@@ -15,7 +15,7 @@ open scoped Topology ContDiff
 private def returnRadius (D : Plane → ℝ) (μ r : ℝ) := r+r^3*D (r,μ/r^2)
 
 private theorem return_derivative (D : Plane → ℝ) {r ν : ℝ} (hr : r ≠ 0)
-    (reg : DifferentiableAt ℝ D (r,ν)) (root : D (r,ν) = 0) :
+    (reg : DifferentiableAt ℝ D (r, ν)) (root : D (r, ν) = 0) :
     let L := fderiv ℝ D (r,ν)
     HasDerivAt (returnRadius D (r^2*ν))
       (1+r^2*(r*L (1,0)-2*ν*L (0,1))) r := by
@@ -43,9 +43,10 @@ private theorem return_derivative (D : Plane → ℝ) {r ν : ℝ} (hr : r ≠ 0
 holds the physical parameter fixed, so the scaled parameter changes with
 the starting radius. This produces the factor two in the radial multiplier. -/
 private theorem section_multiplier (D : Plane → ℝ) {a d w : ℝ} (hw : 0 < w) (hd : d ≠ 0)
-    (regD : ContDiffAt ℝ 1 D (0,-a/d))
-    (partial₂ : fderiv ℝ D (0,-a/d) (0,1) = (2*Real.pi/w)*d) {q : ℝ → ℝ} (hq : Tendsto q (𝓝 0) (𝓝 (-a/d)))
-    (root : ∀ᶠ r in 𝓝 0, D (r,q r) = 0) :
+    (regD : ContDiffAt ℝ 1 D (0, -a / d))
+    (partial₂ : fderiv ℝ D (0, -a / d) (0, 1) = (2 * Real.pi / w) * d) {q : ℝ →
+        ℝ} (hq : Tendsto q (𝓝 0) (𝓝 (-a / d)))
+    (root : ∀ᶠ r in 𝓝 0, D (r, q r) = 0) :
     let multiplier := fun r => deriv (returnRadius D (r^2*q r)) r
     Tendsto (fun r => (multiplier r-1)/r^2) (𝓝[>] 0)
       (𝓝 (4*Real.pi/w*a)) ∧
@@ -72,9 +73,11 @@ private theorem section_multiplier (D : Plane → ℝ) {a d w : ℝ} (hw : 0 < w
   have near : ∀ᶠ r in 𝓝[>] (0:ℝ), mult r = 1+r^2*C r := by
     have nd := lim.eventually (regD.eventually (by decide : (1:ℕ∞ω) ≠ ∞))
     filter_upwards [(nd.and root).filter_mono nhdsWithin_le_nhds,self_mem_nhdsWithin] with r h hr
-    exact (return_derivative D (ne_of_gt (show 0 < r from hr)) (h.1.differentiableAt one_ne_zero) h.2).deriv
+    exact (return_derivative D (ne_of_gt (show 0 < r from hr)) (h.1.differentiableAt
+        one_ne_zero) h.2).deriv
   have limMult : Tendsto mult (𝓝[>] 0) (𝓝 1) := by
-    have h := ((tendsto_id.mono_left nhdsWithin_le_nhds : Tendsto id (𝓝[>] (0:ℝ)) (𝓝 0)).pow 2).mul limC
+    have h := ((tendsto_id.mono_left nhdsWithin_le_nhds : Tendsto id (𝓝[>] (0:ℝ))
+        (𝓝 0)).pow 2).mul limC
     simpa only [zero_pow (by decide : 2 ≠ 0),zero_mul,add_zero] using
       (h.const_add 1).congr' (near.mono fun _ e => e.symm)
   refine ⟨limC.congr' ?_,fun ha => ?_,fun ha => ?_⟩
@@ -83,10 +86,12 @@ private theorem section_multiplier (D : Plane → ℝ) {a d w : ℝ} (hw : 0 < w
     rw [h]; field_simp [(ne_of_gt (show 0 < r from hr))]
     ring
   · have neg : C₀ < 0 := mul_neg_of_pos_of_neg (div_pos (by positivity) hw) ha
-    filter_upwards [near,limC.eventually_lt_const neg,limMult.eventually_const_lt (by norm_num : (-1:ℝ)<1),
+    filter_upwards [near, limC.eventually_lt_const neg, limMult.eventually_const_lt
+        (by norm_num : (-1:ℝ)<1),
       self_mem_nhdsWithin] with r h hc hm hr
     change |mult r| < 1
-    exact abs_lt.mpr ⟨hm,by rw [h]; linarith [mul_neg_of_pos_of_neg (sq_pos_of_pos (show 0 < r from hr)) hc]⟩
+    exact abs_lt.mpr ⟨hm, by
+        rw [h]; linarith [mul_neg_of_pos_of_neg (sq_pos_of_pos (show 0 < r from hr)) hc]⟩
   · have pos : 0 < C₀ := mul_pos (div_pos (by positivity) hw) ha
     filter_upwards [near,limC.eventually_const_lt pos,self_mem_nhdsWithin] with r h hc hr
     change 1 < mult r
@@ -141,7 +146,7 @@ private theorem smoothSlope_zero (f : P × ℝ → V) (p : P) :
     smoothSlope f (p,0) = fderiv ℝ f (p,0) (0,1) := by simp [smoothSlope,average]
 
 private theorem divide_power (n : ℕ) (f : P × ℝ → V) (hf : ContDiff ℝ ∞ f) (v : P → V)
-    (jet : ∀ p, Tendsto (fun r : ℝ => (r^n)⁻¹ • f (p,r)) (𝓝[>] 0) (𝓝 (v p))) :
+    (jet : ∀ p, Tendsto (fun r : ℝ => (r ^ n)⁻¹ • f (p, r)) (𝓝[>] 0) (𝓝 (v p))) :
     ∃ G : P × ℝ → V, ContDiff ℝ ∞ G ∧ (∀ p r, f (p,r) = r^n • G (p,r)) ∧
       ∀ p, G (p,0) = v p := by
   induction n generalizing f with
@@ -197,6 +202,7 @@ private theorem field_expansion :
   obtain ⟨G,cG,H,Z⟩ := divide_power 3 f hf _ (fun p => M.jet p.1 p.2)
   exact ⟨G,cG,fun ν z r => by rw [← H]; dsimp [f]; abel,fun ν z => Z (ν,z)⟩
 
+/-- The rotation generator as a continuous linear map. -/
 protected def rotationMap (w : ℝ) : Plane →L[ℝ] Plane :=
   ((-w) • ContinuousLinearMap.snd ℝ ℝ ℝ).prod (w • ContinuousLinearMap.fst ℝ ℝ ℝ)
 
@@ -223,8 +229,10 @@ private theorem scaled_initial (ν r : ℝ) : scaledOrbit M ((ν,0),r) = (1,0) :
   rcases eq_or_ne r 0 with rfl | hr
   · have lim := ((scaled_smooth M).continuous.comp
       (show Continuous (fun x : ℝ => ((ν,(0:ℝ)),x)) by fun_prop)).continuousAt (x := 0)
-    exact tendsto_nhds_unique_of_eventuallyEq (lim.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0)))
-      tendsto_const_nhds (by filter_upwards [self_mem_nhdsWithin] with x hx; exact at_pos x (ne_of_gt hx))
+    exact tendsto_nhds_unique_of_eventuallyEq (lim.tendsto.mono_left (nhdsWithin_le_nhds
+        (s := Ioi 0)))
+      tendsto_const_nhds (by
+          filter_upwards [self_mem_nhdsWithin] with x hx; exact at_pos x (ne_of_gt hx))
   · exact at_pos r hr
 
 private def timeDerivative (Y : Plane × ℝ → Plane) (p : Plane × ℝ) : Plane :=
@@ -236,7 +244,8 @@ private theorem time_deriv {Y : Plane × ℝ → Plane} (cY : ContDiff ℝ ∞ Y
     (((hasDerivAt_const t ν).prodMk (hasDerivAt_id t)).prodMk (hasDerivAt_const t r))
 
 private theorem scaled_ode {G : (ℝ × Plane) × ℝ → Plane} (cG : ContDiff ℝ ∞ G)
-    (H : ∀ ν z r, F (r^2*ν) (r • z) = r • rotation M.w z+r^2 • (J M).Q z+r^3 • G ((ν,z),r))
+    (H : ∀ ν z r, F (r ^ 2 * ν) (r • z) = r • rotation M.w z + r ^ 2 • (J M).Q z +
+        r ^ 3 • G ((ν, z), r))
     (ν t r : ℝ) :
     let z := scaledOrbit M ((ν,t),r)
     HasDerivAt (fun s => scaledOrbit M ((ν,s),r))
@@ -266,7 +275,8 @@ private theorem scaled_ode {G : (ℝ × Plane) × ℝ → Plane} (cG : ContDiff 
         change Continuous (fun x => (_,_) + x • quadraticField M.f M.g (z x) + x^2 • G ((ν,z x),x))
         fun_prop (disch := exact cG.continuous)
       exact tendsto_nhds_unique_of_eventuallyEq
-        ((cD.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))) ((cB.tendsto 0).mono_left nhdsWithin_le_nhds)
+        ((cD.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0)))
+            ((cB.tendsto 0).mono_left nhdsWithin_le_nhds)
         (by filter_upwards [self_mem_nhdsWithin] with x hx; exact eqn x (ne_of_gt hx))
     · exact eqn r hr
   change HasDerivAt _ (B r) t
@@ -275,10 +285,12 @@ private theorem scaled_ode {G : (ℝ × Plane) × ℝ → Plane} (cG : ContDiff 
 
 private theorem linear_orbit (ν t : ℝ) : scaledOrbit M ((ν,t),0) = circle 1 M.w t := by
   obtain ⟨G,cG,H,_⟩ := field_expansion M
-  have same := ODE_solution_unique_univ (v := fun _ => HopfBifurcation.rotationMap M.w) (s := fun _ => univ)
+  have same := ODE_solution_unique_univ (v := fun _ => HopfBifurcation.rotationMap M.w)
+      (s := fun _ => univ)
     (fun _ => (HopfBifurcation.rotationMap M.w).lipschitzWith.lipschitzOnWith)
     (f := fun s => scaledOrbit M ((ν,s),0)) (g := circle 1 M.w)
-    (fun s => ⟨by simpa [HopfBifurcation.rotationMap,rotation] using scaled_ode M cG H ν s 0,mem_univ _⟩)
+    (fun s => ⟨by
+        simpa [HopfBifurcation.rotationMap, rotation] using scaled_ode M cG H ν s 0, mem_univ _⟩)
     (fun s => ⟨HopfBifurcation.circle_derivative 1 M.w s,mem_univ _⟩)
     (show scaledOrbit M ((ν,0),0) = circle 1 M.w 0 by simp [scaled_initial,circle])
   exact congrFun same t
@@ -326,12 +338,14 @@ private theorem section_time :
     apply ContinuousLinearMap.IsInvertible.of_inverse (g := M.w⁻¹ • ContinuousLinearMap.id ℝ ℝ)
     all_goals ext; simp [elem,M.positive_frequency.ne']
   let T := cD.implicitFunction one_ne_zero inv
-  refine ⟨T,cD.implicitFunction_apply_self one_ne_zero inv,cD.contDiffAt_implicitFunction one_ne_zero inv,
+  refine ⟨T, cD.implicitFunction_apply_self one_ne_zero inv,
+      cD.contDiffAt_implicitFunction one_ne_zero inv,
     ?_,?_⟩
   · simpa only [val] using cD.eventually_apply_implicitFunction one_ne_zero inv
   · have lim : Tendsto (fun ν : ℝ => (((0:ℝ),ν),t₀)) (𝓝 (criticalParameter M)) (𝓝 (p₀,t₀)) :=
       (tendsto_const_nhds.prodMk_nhds tendsto_id).prodMk_nhds tendsto_const_nhds
-    filter_upwards [lim.eventually (cD.eventually_apply_eq_iff_implicitFunction one_ne_zero inv)] with ν eqn
+    filter_upwards [lim.eventually (cD.eventually_apply_eq_iff_implicitFunction
+        one_ne_zero inv)] with ν eqn
     exact eqn.mp ((congrArg Prod.snd (linear_return M ν)).trans val.symm)
 
 private def normalizedPoint (z : Plane) (r : ℝ) : Plane := z-r • (J M).H₂ z-r^2 • (J M).H₃ z
@@ -358,14 +372,14 @@ private theorem normalRemainder_smooth {G : (ℝ × Plane) × ℝ → Plane} (cG
     ((contDiff_snd.pow 2).smul (c₃.clm_apply cG))
 
 private theorem normalRemainder_zero {G : (ℝ × Plane) × ℝ → Plane}
-    (Z : ∀ ν z, G ((ν,z),0) = (J M).C z+ν • (J M).linearVariation z) (ν : ℝ) (z : Plane) :
+    (Z : ∀ ν z, G ((ν, z), 0) = (J M).C z + ν • (J M).linearVariation z) (ν : ℝ) (z : Plane) :
     normalRemainder M G ((ν,z),0) = resonant (J M).a (J M).c z + ν • (J M).linearVariation z := by
   simp only [normalRemainder,Z,zero_smul,zero_pow (by decide : 2 ≠ 0),sub_zero]
   rw [← (J M).cubic_identity M.positive_frequency.ne' z]
   abel
 
 private theorem transform_velocity {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L A B : E →L[ℝ] E) (z h k Q U : E) (r : ℝ) (hom : A (L z)-L h = Q) :
+    (L A B : E →L[ℝ] E) (z h k Q U : E) (r : ℝ) (hom : A (L z) - L h = Q) :
     let v := L z+r • Q+r^2 • U
     v-r • A v-r^2 • B v = L (z-r • h-r^2 • k)+r^2 •
       (U-A Q-B (L z)+L k-r • (A U+B Q)-r^2 • B U) := by
@@ -400,7 +414,7 @@ private theorem dot_rotation (z : Plane) (w : ℝ) : dot z (rotation w z) = 0 :=
   simp [dot,rotation]; ring
 
 private theorem energy_density_zero {G : (ℝ × Plane) × ℝ → Plane}
-    (Z : ∀ ν z, G ((ν,z),0) = (J M).C z+ν • (J M).linearVariation z) (ν t : ℝ) :
+    (Z : ∀ ν z, G ((ν, z), 0) = (J M).C z + ν • (J M).linearVariation z) (ν t : ℝ) :
     let z := scaledOrbit M ((ν,t),0)
     dot (normalizedPoint M z 0) (normalRemainder M G ((ν,z),0)) = (J M).a+ν*(M.d+
       M.diagonalShear*((circle 1 M.w t).1^2-(circle 1 M.w t).2^2)+
@@ -410,8 +424,10 @@ private theorem energy_density_zero {G : (ℝ × Plane) × ℝ → Plane}
   let v := circle 1 M.w t
   have unit : v.1^2+v.2^2 = 1 := by simpa [radiusSq] using HopfBifurcation.circle_radius 1 M.w t
   change dot (normalizedPoint M v 0) (resonant _ _ v + ν • (J M).linearVariation v) = _
-  simp only [normalizedPoint,zero_smul,zero_pow (by decide : (2:ℕ) ≠ 0),sub_zero,resonant,unit,one_mul,
-    dot,PlanarJet.linearVariation,rotation,Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
+  simp only [normalizedPoint, zero_smul, zero_pow (by decide : (2:ℕ) ≠ 0), sub_zero,
+      resonant, unit, one_mul,
+    dot, PlanarJet.linearVariation, rotation, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
+        Prod.smul_snd, smul_eq_mul]
   change _ = (J M).a+ν*((J M).d+(J M).diagonalShear*(v.1^2-v.2^2)+
     2*(J M).offDiagonalShear*v.1*v.2)
   linear_combination ((J M).a+ν*(J M).d)*unit
@@ -442,7 +458,7 @@ private theorem energyIntegral_smooth {G : (ℝ × Plane) × ℝ → Plane} (cG 
     (show ContDiff ℝ ∞ (fun q : (Plane × ℝ) × ℝ => (q.1.1,q.2*q.1.2)) by fun_prop)))
 
 private theorem energyIntegral_zero {G : (ℝ × Plane) × ℝ → Plane}
-    (Z : ∀ ν z, G ((ν,z),0) = (J M).C z+ν • (J M).linearVariation z) (ν : ℝ) :
+    (Z : ∀ ν z, G ((ν, z), 0) = (J M).C z + ν • (J M).linearVariation z) (ν : ℝ) :
     energyIntegral M G ((0,ν),linearPeriod M) = linearPeriod M*(2*((J M).a+ν*M.d)) := by
   let T := linearPeriod M
   let x (s : ℝ) := Real.cos (M.w*(s*T))
@@ -454,7 +470,8 @@ private theorem energyIntegral_zero {G : (ℝ × Plane) × ℝ → Plane}
     have dx := du.cos
     have dy := du.sin
     have dh := (((hasDerivAt_id s).const_mul (((J M).a+ν*M.d)*T)).add
-      (((((dx.const_mul M.diagonalShear).mul dy).add ((dy.pow 2).const_mul M.offDiagonalShear)).const_mul ν).div_const M.w)).const_mul 2
+      (((((dx.const_mul M.diagonalShear).mul dy).add ((dy.pow 2).const_mul
+          M.offDiagonalShear)).const_mul ν).div_const M.w)).const_mul 2
     convert dh using 1
     · rfl
     · dsimp only [energyDensity,sectionPosition]
@@ -463,7 +480,7 @@ private theorem energyIntegral_zero {G : (ℝ × Plane) × ℝ → Plane}
       field_simp [M.positive_frequency.ne']
       ring
   have cont : Continuous (fun s => T*energyDensity M G ((0,ν),s*T)) := by
-    have eqn (s : ℝ) := energy_density_zero M Z ν (s*T)
+    have _eqn (s : ℝ) := energy_density_zero M Z ν (s*T)
     simp only [energyDensity,sectionPosition,energy_density_zero M Z,circle]
     fun_prop
   have e := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1) (fun s _ => de s)
@@ -475,7 +492,8 @@ private theorem energyIntegral_zero {G : (ℝ × Plane) × ℝ → Plane}
   ring
 
 private theorem energy_change {G : (ℝ × Plane) × ℝ → Plane} (cG : ContDiff ℝ ∞ G)
-    (H : ∀ ν z r, F (r^2*ν) (r • z) = r • rotation M.w z+r^2 • (J M).Q z+r^3 • G ((ν,z),r))
+    (H : ∀ ν z r, F (r ^ 2 * ν) (r • z) = r • rotation M.w z + r ^ 2 • (J M).Q z +
+        r ^ 3 • G ((ν, z), r))
     (ν r T : ℝ) :
     radiusSq (normalizedPoint M (sectionPosition M ((r,ν),T)) r) -
       radiusSq (normalizedPoint M (1,0) r) = r^2*energyIntegral M G ((r,ν),T) := by
@@ -484,8 +502,10 @@ private theorem energy_change {G : (ℝ × Plane) × ℝ → Plane} (cG : ContDi
   let S (s : ℝ) := normalRemainder M G ((ν,z s),r)
   have hW (s : ℝ) : HasDerivAt W (rotation M.w (W s)+r^2 • S s) s := by
     have dz := scaled_ode M cG H ν s r
-    have dh := (dz.sub (((PlanarJet.H₂_smooth (J M)).differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt s dz
-      |>.const_smul r)).sub (((PlanarJet.H₃_smooth (J M)).differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt s dz
+    have dh := (dz.sub (((PlanarJet.H₂_smooth (J M)).differentiable
+        (by simp) _).hasFDerivAt.comp_hasDerivAt s dz
+      |>.const_smul r)).sub (((PlanarJet.H₃_smooth (J M)).differentiable
+          (by simp) _).hasFDerivAt.comp_hasDerivAt s dz
       |>.const_smul (r^2))
     rw [← normalized_velocity M G ν r (z s)]
     exact dh
@@ -551,10 +571,12 @@ private theorem cartesian_section :
   let D (p : Plane) := E p / A p
   have xb : X p₀ = (1,0) := by dsimp [X,p₀]; rw [t₀]; exact linear_return M _
   have a₀ : A p₀ = 2 := by dsimp only [A,b]; rw [xb]; simpa [p₀] using axis_slope M
-  have cX : ContDiffAt ℝ 1 X p₀ := (((section_smooth M).of_le (by simp : (1:ℕ∞ω) ≤ ∞)).contDiffAt).comp p₀
+  have cX : ContDiffAt ℝ 1 X p₀ := (((section_smooth M).of_le (by simp : (1:ℕ∞ω) ≤
+      ∞)).contDiffAt).comp p₀
     (contDiffAt_id.prodMk cT)
   have cA : ContDiffAt ℝ 1 A p₀ := (((smoothSlope_smooth _ (axisEnergy_smooth M)).of_le
-    (by simp : (1:ℕ∞ω) ≤ ∞)).contDiffAt).comp p₀ (contDiffAt_fst.prodMk (cX.fst.sub contDiffAt_const))
+    (by simp : (1:ℕ∞ω) ≤ ∞)).contDiffAt).comp p₀ (contDiffAt_fst.prodMk
+        (cX.fst.sub contDiffAt_const))
   have cE : ContDiffAt ℝ 1 E p₀ := (((energyIntegral_smooth M cG).of_le
     (by simp : (1:ℕ∞ω) ≤ ∞)).contDiffAt).comp p₀ (contDiffAt_id.prodMk cT)
   refine ⟨T,D,t₀,cT,cE.div cA (by rw [a₀]; norm_num),?_,?_⟩
@@ -564,7 +586,8 @@ private theorem cartesian_section :
     rw [hv,energyIntegral_zero M Z,xν]
     simp only [sub_self,axis_slope]
     ring
-  · filter_upwards [hit,cA.continuousAt.eventually_ne (show A p₀ ≠ 0 by rw [a₀]; norm_num)] with p hp hn
+  · filter_upwards [hit, cA.continuousAt.eventually_ne (show A p₀ ≠ 0 by
+      rw [a₀]; norm_num)] with p hp hn
     have x : X p = (b p,0) := Prod.ext rfl hp
     have changeE := energy_change M cG H p.2 p.1 (T p)
     change radiusSq (normalizedPoint M (X p) p.1) - _ = p.1^2*E p at changeE
@@ -613,19 +636,22 @@ protected theorem FlowAssumptions.returnMap :
     have h' := h.congr_of_eventuallyEq (slice.mono fun _ e => e.symm)
     exact h'.unique (by simpa using ((((hasDerivAt_id ν₀).mul_const M.d).const_add
       ((J M).a)).const_mul T₀))
-  obtain ⟨q,hq,cq,root⟩ := HopfBifurcation.scalar_implicit cD (mul_ne_zero pos.ne' M.crossing) base partial₂
+  obtain ⟨q, hq, cq, root⟩ := HopfBifurcation.scalar_implicit cD
+      (mul_ne_zero pos.ne' M.crossing) base partial₂
   have qlim : Tendsto q (𝓝 0) (𝓝 ν₀) := by simpa only [hq] using cq.continuousAt.tendsto
   have lim : Tendsto (fun r : ℝ => (r,q r)) (𝓝 0) (𝓝 (0,ν₀)) := tendsto_id.prodMk_nhds qlim
   have tlim : Tendsto (fun r => T (r,q r)) (𝓝 0) (𝓝 T₀) := by
     simpa only [comp_def,hT,T₀] using cT.continuousAt.tendsto.comp lim
-  refine ⟨q,T,returnRadius D,hq,cq,hT,cT,tlim,?_,?_,section_multiplier D M.positive_frequency M.crossing
+  refine ⟨q, T, returnRadius D, hq, cq, hT, cT, tlim, ?_, ?_,
+      section_multiplier D M.positive_frequency M.crossing
     cD partial₂ qlim root⟩
   · filter_upwards [hit] with p hp
     intro hr
     simpa only [returnRadius,mul_div_cancel_left₀ _ (pow_ne_zero 2 hr),Prod.mk.eta] using hp
   · let halfT := Real.pi/M.w
     have halfPhase : M.w*halfT = Real.pi := by unfold halfT; field_simp [M.positive_frequency.ne']
-    have halfValue : (scaledOrbit M ((ν₀,halfT),0)).1 = -1 := by simp [linear_orbit,circle,halfPhase]
+    have halfValue : (scaledOrbit M ((ν₀, halfT), 0)).1 = -1 := by
+        simp [linear_orbit, circle, halfPhase]
     have turnlim : Tendsto (fun r => (scaledOrbit M ((q r,halfT),r)).1) (𝓝 0) (𝓝 (-1)) := by
       rw [← halfValue]
       exact (scaled_smooth M).continuous.fst.continuousAt.tendsto.comp
@@ -634,7 +660,8 @@ protected theorem FlowAssumptions.returnMap :
       (turnlim.eventually_lt_const (by norm_num : (-1:ℝ) < 0)))
     filter_upwards [near.filter_mono nhdsWithin_le_nhds,self_mem_nhdsWithin] with r h hr
     have hr' : 0 < r := hr
-    have ret : M.flow (r^2*q r) (T (r,q r)) (r,0) = (r,0) := by simpa only [h.1.2,mul_zero,add_zero] using h.1.1
+    have ret : M.flow (r^2*q r) (T (r, q r)) (r, 0) = (r, 0) := by
+        simpa only [h.1.2, mul_zero, add_zero] using h.1.1
     refine ⟨by simp [returnRadius,mul_div_cancel_left₀ _ (pow_ne_zero 2 hr'.ne'),h.1.2],
       M.ode _ _,h.2.1,fun t => by rw [Flow.map_add,ret],halfT,0,?_⟩
     rw [Flow.map_zero_apply,orbit_scale]
@@ -645,14 +672,15 @@ protected theorem FlowAssumptions.returnMap :
 
 end Cartesian
 
+/-- Small cycles have a unique intersection with the positive horizontal section. -/
 protected theorem cycle_axis_unique {F : ℝ → Plane → Plane} (M : FlowAssumptions F)
-    (B : HopfBranch F M.toPlanarJet) (flow : ∀ μ r t, B.trajectory μ r t = M.flow μ t (r,0)) :
+    (B : HopfBranch F M.toPlanarJet) (flow : ∀ μ r t, B.trajectory μ r t = M.flow μ t (r, 0)) :
     ∀ᶠ r in 𝓝[>] (0:ℝ), ∀ t, let p := B.trajectory (r^2*B.q r) r t
       0 ≤ p.1 → p.2 = 0 → p = (r,0) := by
   let T₀ := 2*Real.pi/M.w
   have hT₀ : 0 < T₀ := div_pos (by positivity) M.positive_frequency
   let b := (3/4:ℝ)*T₀
-  have hb : 0 < b := mul_pos (by norm_num) hT₀
+  have _hb : 0 < b := mul_pos (by norm_num) hT₀
   let Y (p : Plane × ℝ) := scaledOrbit M ((p.1.1,p.2),p.1.2)
   let D (p : Plane × ℝ) := (Y p).2
   let L := smoothSlope D
@@ -680,7 +708,8 @@ protected theorem cycle_axis_unique {F : ℝ → Plane → Plane} (M : FlowAssum
     simp only [Y,D,linear_orbit,circle,one_mul]
     by_cases hs : Real.sin (M.w*t) = 0
     · rcases Real.sin_eq_zero_iff_cos_eq.mp hs with hc | hc
-      · have W : M.w*b = (3/2:ℝ)*Real.pi := by dsimp [b,T₀]; field_simp [M.positive_frequency.ne']; ring
+      · have W : M.w*b = (3/2:ℝ)*Real.pi := by
+          dsimp [b, T₀]; field_simp [M.positive_frequency.ne']; ring
         have phase := (Real.cos_eq_one_iff_of_lt_of_lt
           (show -(2*Real.pi) < M.w*t by
             have := mul_le_mul_of_nonneg_left ht.1 M.positive_frequency.le
@@ -694,7 +723,8 @@ protected theorem cycle_axis_unique {F : ℝ → Plane → Plane} (M : FlowAssum
     · exact Or.inr (Or.inl hs)
   have qlim := B.regular.continuousAt.tendsto.prodMk_nhds (tendsto_id (α := ℝ) (x := 𝓝 0))
   have half_bound := B.period_limit.eventually_lt_const (show T₀ < 2*b by dsimp [b]; linarith)
-  filter_upwards [(qlim.eventually cover).filter_mono nhdsWithin_le_nhds,half_bound.filter_mono nhdsWithin_le_nhds,
+  filter_upwards [(qlim.eventually cover).filter_mono nhdsWithin_le_nhds,
+      half_bound.filter_mono nhdsWithin_le_nhds,
     B.cycle,self_mem_nhdsWithin] with r hu hT hc hr
   have pos : 0 < r := hr
   let T := B.time (r,B.q r)
@@ -706,7 +736,8 @@ protected theorem cycle_axis_unique {F : ℝ → Plane → Plane} (M : FlowAssum
     change T < 2*b at hT
     constructor <;> linarith [mem.1,mem.2]
   let μ := r^2*B.q r
-  have periodic : B.trajectory μ r u = B.trajectory μ r t := hc.2.periodic.sub_zsmul_eq (toIcoDiv hc.2.positive (-T/2) t)
+  have periodic : B.trajectory μ r u = B.trajectory μ r t := hc.2.periodic.sub_zsmul_eq
+      (toIcoDiv hc.2.positive (-T/2) t)
   rw [← periodic]
   have scale : B.trajectory μ r u = r • Y ((B.q r,r),u) := (flow ..).trans (orbit_scale M ..)
   dsimp only
