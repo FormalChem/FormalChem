@@ -113,12 +113,15 @@ def substantive(value):
     return isinstance(value, str) and len(value.strip()) >= MIN_TEXT_LEN
 
 
+def is_active_local(entry):
+    return entry["status"] == "proved" and (
+        entry["path"].startswith("FormalChem/")
+        or entry.get("proof_path", "").startswith("FormalChem/")
+        or entry["path"] == "FormalChem.lean")
+
+
 def active_local(entries):
-    return {key for key, entry in entries.items()
-            if entry["status"] == "proved"
-            and (entry["path"].startswith("FormalChem/")
-                 or entry.get("proof_path", "").startswith("FormalChem/")
-                 or entry["path"] == "FormalChem.lean")}
+    return {key for key, entry in entries.items() if is_active_local(entry)}
 
 
 def check_semantic_metadata(entries, rows, pre_audit=False):
@@ -292,6 +295,8 @@ def validate_entries():
     proved_files = set()
     proved_decls = set()
     core_paths = set()
+    support_files = set()
+    primary_files = set()
     for entry in data["entries"]:
         require(isinstance(entry, dict), "invalid entry")
         fields = ("id", "title", "domain", "kind", "path", "status", "axioms")
@@ -313,6 +318,21 @@ def validate_entries():
         if "proof_path" in entry:
             require(status == "proved" and path.is_file(),
                     "proof_path requires a proved statement file")
+            proof_path = entry_path(entry["proof_path"])
+            require(proof_path.is_file(), "expected proof_path to name a Lean file")
+            primary_files.add(proof_path.resolve())
+        primary_files.add(path.resolve())
+        support = entry.get("support_paths", [])
+        require(isinstance(support, list), f"invalid support_paths: {key}")
+        if support:
+            require(is_active_local(entry), f"support_paths require a local proved entry: {key}")
+        for name in support:
+            helper = entry_path(name)
+            require(name.startswith("FormalChem/") and helper.suffix == ".lean"
+                    and helper.is_file() and helper.resolve() == helper,
+                    f"invalid support path: {name}")
+            require(helper not in support_files, f"duplicate support path: {name}")
+            support_files.add(helper)
         if status not in {"proved", "statement_audited"}:
             continue
         if status == "proved":
@@ -325,10 +345,9 @@ def validate_entries():
         if status == "proved":
             proved_files.update(files)
             if "proof_path" in entry:
-                proof_path = entry_path(entry["proof_path"])
-                require(proof_path.is_file(), "expected proof_path to name a Lean file")
                 files = lean_files(proof_path)
                 proved_files.update(files)
+            files.update(ROOT / name for name in support)
         groups = entry.get(field)
         require(isinstance(groups, list) and groups, f"empty {field}")
         seen = set()
@@ -345,7 +364,10 @@ def validate_entries():
                 require(proved_decls.isdisjoint(names),
                         f"duplicate verified declaration across entries: {key}")
                 proved_decls.update(names)
-    return entries, proved_files
+    for helper in support_files:
+        require(helper not in primary_files and primary_files.isdisjoint(helper.parents),
+                f"support path overlaps entry: {helper.relative_to(ROOT)}")
+    return entries, proved_files | support_files
 
 
 def table_rows(path, header):
@@ -667,6 +689,7 @@ def check_modules(entries=None):
     require(upstream.is_dir(), "missing chemlib dependency, run lake resolve-deps")
     registered = {entry["path"] for entry in entries.values()}
     registered.update(entry["proof_path"] for entry in entries.values() if "proof_path" in entry)
+    registered.update(name for entry in entries.values() for name in entry.get("support_paths", []))
     for path in sorted(local.rglob("*.lean")):
         relative = path.relative_to(local)
         require(not (upstream / relative).exists(), f"duplicate module: {relative}")

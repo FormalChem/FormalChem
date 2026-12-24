@@ -17,6 +17,7 @@ from unittest.mock import patch
 import yaml
 
 import audit
+import profile_heartbeats as profile
 from audit import internal_imports
 from check_repo import EXPR_AST, FINGERPRINT_LOCK, read_fingerprints
 from docs_build import result_type, witness_result
@@ -161,6 +162,11 @@ def check_static(root, env):
     orphan = PROOF.with_name("Orphan.lean")
     (root / orphan).write_text("import Init\n")
     expect(root, env, CHECK, "unregistered module", f"[audit] unregistered module: {orphan}", reject=True)
+    catalog = root / "formalization.yaml"
+    original = catalog.read_text()
+    catalog.write_text(original.replace(f"path: {PROOF}", f"path: {PROOF}\n    support_paths: [{orphan}]"))
+    expect(root, env, CHECK, "registered helper", "Lean source scan passed.", reject=False)
+    catalog.write_text(original)
     (root / orphan).unlink()
     collision = root / ".lake/packages/chemlib/Chemlib/Example/Probe.lean"
     collision.parent.mkdir()
@@ -268,6 +274,29 @@ def check_static(root, env):
         target.write_text(contents)
         expect(root, env, CHECK, case, diagnostic, reject=True)
         target.write_bytes(original)
+
+
+def check_profiles():
+    trace = "[Elab.command] [12345.000] a\n[Elab.command] [2500.000] b"
+    summary = "cumulative profiling times:\n\telaboration 25ms"
+    if profile.parse_profile(trace, summary) != (12.345, 0.025):
+        raise ValueError("incorrect heartbeat peak or elapsed time")
+    with rejected("invalid Elab.command heartbeat count"):
+        profile.parse_profile("[Elab.command] [?] a", summary)
+    args = argparse.Namespace(files=None, git_diff="main", sample=False)
+    with patch.object(profile.subprocess, "check_output",
+                      return_value=b"FormalChem.lean\0FormalChem/Example/Probe.lean\0"):
+        if profile.select_files(args) != [PROOF]:
+            raise ValueError("unexpected profile file selection")
+    limits = profile.budgets(ROOT / "catalog/perf_budgets.json")
+    for wall, peak, reason in [(0, limits["max_decl_heartbeats"] + 1, "heartbeats"),
+                               (limits["max_wall_seconds"] + 1, 0, "wall time")]:
+        output = io.StringIO()
+        with patch.object(profile, "measure", return_value=(wall, peak, 0)), redirect_stdout(output):
+            code = profile.main(["--sample", "--max-files", "1", "--fail-on-regression"])
+        if code != 1 or f"FAIL ({reason})" not in output.getvalue():
+            raise ValueError(f"missed {reason} regression")
+    print("PASS command profile parser, barrel exclusion and budget failures", flush=True)
 
 
 def check_parsers():
@@ -629,7 +658,9 @@ def check_post_baseline_commits(env):
                           "inputRev": "v0.1.0", "inherited": False,
                           "configFile": "lakefile.toml"}]})
         (root / audit.MANIFEST).write_text(manifest)
-        entry = {"id": "example", "title": "Example", "domain": "Foundations",
+        helper = "FormalChem/Example/Helper.lean"
+        (root / helper).write_text("import Init\n")
+        entry = {"support_paths": [helper], "id": "example", "title": "Example", "domain": "Foundations",
                  "kind": "core_library", "path": "FormalChem/Example/Probe.lean",
                  "status": "proved", "axioms": "standard_only",
                  "verified_declarations": [{"module": "FormalChem.Example.Probe",
@@ -638,7 +669,7 @@ def check_post_baseline_commits(env):
             {"schema_version": 1, "upstream_rev": "v0.1.0", "entries": [entry]}, sort_keys=False))
         (root / "docs/zh-CN/SEMANTIC_AUDIT.md").write_text(
             "# 语义审计登记簿\n\n见 [英文版](../SEMANTIC_AUDIT.md)。\n")
-        watched = ["FormalChem/Example/Probe.lean", audit.MANIFEST, "lean-toolchain"]
+        watched = [helper, "FormalChem/Example/Probe.lean", audit.MANIFEST, "lean-toolchain"]
         auditors = {"claude_opus_5_5": "verified_faithful",
                     "deepseek_v4_1_flash": "verified_faithful"}
         carried = {"record_id": "SA-example-v1", "audit_kind": "catalog_entry",
@@ -699,6 +730,10 @@ def check_post_baseline_commits(env):
             rows = audit.check_audit(root, entries, kernel=False, offline=True)
             if rows["example"]["record_id"] != "SA-example-v2":
                 raise ValueError("committed post-baseline re-audit was not adopted")
+            (root / helper).write_text("import Init\n-- changed after audit\n")
+            with rejected(f"stale watched file: {helper}", audit.Stale):
+                audit.check_audit(root, entries, kernel=False, offline=True)
+            (root / helper).write_text("import Init\n")
         print("PASS committed watched-file change re-audited without a migration block", flush=True)
         # Negative: a superseded post-migration record followed by an older pre-migration commit.
         v3 = post_record(3, "SA-example-v2", baseline)
@@ -1197,6 +1232,7 @@ def main():
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
+        check_profiles()
         check_parsers()
         check_record_rules()
         check_author_sources()

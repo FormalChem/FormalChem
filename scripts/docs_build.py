@@ -92,7 +92,11 @@ KIND_ORDER = ("core_library", "paper", "conjecture", "comparator")
 
 
 class Registry:
-    """The counts the documentation quotes, computed from the registry."""
+    """Count catalog entries once, including those split across support_paths.
+
+    Structures scans all local sources separately and the ledger matches
+    declarations by their defining module, including support modules.
+    """
 
     def __init__(self) -> None:
         data = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
@@ -1010,12 +1014,10 @@ def pages() -> list[Path]:
 
 def audit_coverage() -> dict:
     """Count active proved entries against the latest audit records."""
+    from check_repo import is_active_local
+
     reg = Registry()
-    active = {entry["id"] for entry in reg.entries
-              if entry.get("status") == "proved"
-              and (entry["path"].startswith("FormalChem/")
-                   or entry.get("proof_path", "").startswith("FormalChem/")
-                   or entry["path"] == "FormalChem.lean")}
+    active = {entry["id"] for entry in reg.entries if is_active_local(entry)}
     total_decls = sum(reg.verified(entry) for entry in reg.entries
                       if entry["id"] in active)
     rows: dict[str, dict] = {}

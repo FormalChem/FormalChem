@@ -246,7 +246,10 @@ def closure(module, graph):
 
 
 def required_files(entry, graph):
-    return closure(entry.get("proof_path", entry["path"]), graph) | WATCH_CONFIG
+    required = closure(entry.get("proof_path", entry["path"]), graph) | WATCH_CONFIG
+    for path in entry.get("support_paths", []):
+        required.update(closure(path, graph))
+    return required
 
 
 def auditor_family(key):
@@ -657,6 +660,8 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
         try:
             names = check_record(row)
             check_entry(entries[key], row["module"], names)
+            if not set(entries[key].get("support_paths", [])) <= set(row["watched_files"]):
+                raise Stale(f"stale support watch set: {key}")
             if not pre_audit:
                 require(row["verdict"] in ("verified_faithful", "verified_with_caveats"),
                         f"active local entry needs revision: {key}")

@@ -1,0 +1,5 @@
+{
+  "max_wall_seconds": 60,
+  "warn_decl_heartbeats": 100000,
+  "max_decl_heartbeats": 200000
+}
