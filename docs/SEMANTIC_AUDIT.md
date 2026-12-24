@@ -37249,3 +37249,89 @@ audited_declarations:
 - FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_amplitude
 - FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_after_evolution
 ```
+
+### `SA-M5-W33-SemiconductorCarriers-v6`
+
+```yaml
+record_id: SA-M5-W33-SemiconductorCarriers-v6
+audit_kind: catalog_entry
+entry_id: M5-W33-SemiconductorCarriers
+module: FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/MaterialsAndSolidState/DulongPetitCore.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibriumCore.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+- FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean
+- FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean
+- FormalChem/StatisticalMechanics/FermiGas.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 36edba46b791e425bd205e8842fb07a3610ffb3d
+review_date: '2026-12-24'
+scope: independent dual-blind semantic re-audit after explicit sqrt(4)=2 rewrite inside private dos_moment proof
+derived_status: fresh
+supersedes: SA-M5-W33-SemiconductorCarriers-v5
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Three-dimensional parabolic bands with two spin states, fixed effective masses and a positive gap.
+- Classical Boltzmann statistics at a common Fermi level, that is the non-degenerate limit.
+- Charge neutrality assumes fully ionised donors and acceptors, and transport uses independent Drude channels with fixed mobilities.
+provenance:
+  generating_model_families:
+  - gemini
+  independent_of_author: true
+  review_commit: 36edba46b791e425bd205e8842fb07a3610ffb3d
+notes: 2-line proof-internal rewrite inside private dos_moment after upstream FermiGas narrowed bare Mathlib.Tactic import. Both auditors verified zero public declaration changes and zero semantic regressions.
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.bandDOS_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.relative_boltzmann_weight
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.sqrt_boltzmann_integral
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.electronDensity_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.holeDensity_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carrier_integrability
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_pos
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_sq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.mass_action
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_midgap_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_shifts
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carriers_at_intrinsic_level
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_strictMonoOn
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_activation_limit
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_zero_temperature
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pos
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pair
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.charge_neutrality_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doping_order
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_error
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_limit
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_from_drude
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_minimum
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.silicon_like_witness
+```

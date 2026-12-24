@@ -2685,7 +2685,7 @@ entries:
       on the renewal-time convention (first Dirichlet mode versus mean-square crossing time), and the
       finite-Z contour-length slope applies to the specified phenomenological correction with Z > c^2.
   M5-W33-SemiconductorCarriers:
-    record_id: SA-M5-W33-SemiconductorCarriers-v5
+    record_id: SA-M5-W33-SemiconductorCarriers-v6
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.MaterialsAndSolidState.SemiconductorCarriers.mass_action
     rationale: Carrier densities are obtained by integrating the parabolic band density of states against
