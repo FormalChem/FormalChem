@@ -1164,7 +1164,11 @@ def audited_fixture(env):
         _git(snapshot, env, "checkout", "-q", "--detach", "cd7a36e68123b576ab6ba2300bacf98592e9af3c")
         upstream = Path(".lake/packages/chemlib")
         (snapshot / upstream).parent.mkdir(parents=True)
-        (snapshot / upstream).symlink_to(ROOT / upstream, target_is_directory=True)
+        # Historical audits must use the dependency pinned in the snapshot.
+        pin = audit.upstream_rev((snapshot / "lake-manifest.json").read_bytes())
+        _git(ROOT / upstream, env, "clone", "-q", "--shared", "--no-checkout",
+             str(ROOT / upstream), str(snapshot / upstream))
+        _git(snapshot / upstream, env, "checkout", "-q", "--detach", pin)
         # Exercise today's validators against the fixture, including the export subprocess.
         for name in ("audit.py", "check_repo.py", "export_corpus.py"):
             shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
