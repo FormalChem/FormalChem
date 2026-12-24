@@ -26,6 +26,7 @@ public import FormalChem.Biochemistry.ScatchardAnalysis
 public import FormalChem.Biochemistry.SequenceAlignmentOptimality
 public import FormalChem.ChemicalEngineering.AdiabaticReactor
 public import FormalChem.ChemicalEngineering.AxialDispersion
+public import FormalChem.ChemicalEngineering.ChemicalEngineeringSynthesis
 public import FormalChem.ChemicalEngineering.DryingKinetics
 public import FormalChem.ChemicalEngineering.ErgunPackedBed
 public import FormalChem.ChemicalEngineering.FilmTheory

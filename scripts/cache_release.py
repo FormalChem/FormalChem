@@ -13,7 +13,7 @@ import tarfile
 from fetch_cache import allowed, archive_name, check_paths, digest
 
 
-def clean_trace(data: bytes, repo: Path) -> bytes:
+def clean_metadata(data: bytes, repo: Path, name: str) -> bytes:
     prefixes = (str(repo.absolute()) + "/", str(repo.resolve()) + "/")
 
     def relative(value):
@@ -27,6 +27,9 @@ def clean_trace(data: bytes, repo: Path) -> bytes:
                     return value[len(prefix):]
         return value
 
+    if name.endswith(".setup.json"):
+        # Lake records absolute paths for the transitive imports in importArts.
+        return json.dumps(relative(json.loads(data)), separators=(",", ":")).encode()
     trace = json.loads(data)
     trace["log"] = []
     if "inputs" in trace:
@@ -36,11 +39,16 @@ def clean_trace(data: bytes, repo: Path) -> bytes:
 
 def pack(repo: Path, archive: Path) -> int:
     build = repo / ".lake/build"
+    # Omit obsolete build products left behind by renamed or removed modules.
+    modules = {p.relative_to(repo).with_suffix("").as_posix()
+               for p in (repo / "FormalChem").rglob("*.lean")}
+    modules.add("FormalChem")
     names = sorted(
         path.relative_to(build).as_posix()
         for folder in ("lib/lean", "ir")
         for path in (build / folder).rglob("*")
         if allowed(path.relative_to(build).as_posix()) and path.is_file()
+        and path.relative_to(build / folder).as_posix().split(".", 1)[0] in modules
     )
     if not names:
         raise ValueError("no FormalChem artifacts found")
@@ -52,9 +60,9 @@ def pack(repo: Path, archive: Path) -> int:
             if path.is_symlink():
                 raise ValueError(f"unexpected symlink: {name}")
             data = path.read_bytes()
-            if name.endswith(".trace"):
-                data = clean_trace(data, repo)
-            if name.endswith((".trace", ".c")):
+            if name.endswith((".trace", ".setup.json")):
+                data = clean_metadata(data, repo, name)
+            if name.endswith((".trace", ".c", ".setup.json")):
                 check_paths(data, repo, name)
             info = tarfile.TarInfo(name)
             info.size = len(data)

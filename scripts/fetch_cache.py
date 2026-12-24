@@ -15,7 +15,9 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
 MAX_MEMBER_BYTES = 64 * 1024 * 1024
-MAX_TOTAL_BYTES = 512 * 1024 * 1024
+# Native split oleans and per-module import tables exceed 1 GiB together.
+MAX_TOTAL_BYTES = 2 * 1024**3
+MAX_MEMBERS = 16384
 URL_TIMEOUT_SECONDS = 30
 ARCHIVE_TEMPLATE = "formalchem-{tag}-olean.tar.gz"
 MANIFEST_FILE = "cache-manifest.json"
@@ -37,9 +39,10 @@ def digest(path: Path) -> str:
 
 def allowed(name: str) -> bool:
     module = r"FormalChem(?:/[\w'-]+)*"
+    obj = r"(?:olean(?:\.(?:server|private))?|ilean|ir(?:\.sig)?)"
     return bool(
-        re.fullmatch(r"lib/lean/" + module + r"\.(?:[oi]lean(?:\.hash)?|trace)", name)
-        or re.fullmatch(r"ir/" + module + r"\.c(?:\.hash)?", name)
+        re.fullmatch(rf"lib/lean/{module}\.(?:{obj}(?:\.hash)?|trace)", name)
+        or re.fullmatch(rf"ir/{module}\.(?:c(?:\.hash)?|setup\.json)", name)
     )
 
 
@@ -63,12 +66,14 @@ def scan(archive: Path, repo: Path, stage: Path | None) -> set[str]:
             total_bytes += member.size
             if total_bytes > MAX_TOTAL_BYTES:
                 raise ValueError(f"archive exceeds {MAX_TOTAL_BYTES} bytes uncompressed limit")
+            if len(seen) >= MAX_MEMBERS:
+                raise ValueError("too many archive members")
             seen.add(name)
             with tar.extractfile(member) as stream:
                 data = stream.read(MAX_MEMBER_BYTES + 1)
             if len(data) > MAX_MEMBER_BYTES:
                 raise ValueError(f"member stream exceeds limit: {name!r}")
-            if name.endswith((".trace", ".c")):
+            if name.endswith((".trace", ".c", ".setup.json")):
                 check_paths(data, repo, name)
             if stage:
                 target = stage / name

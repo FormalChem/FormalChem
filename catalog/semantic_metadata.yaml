@@ -2945,3 +2945,5 @@ entries:
     record_id: pending
   M6-SoftMatterBiochemSynthesis:
     record_id: pending
+  M6-ChemicalEngineeringSynthesis:
+    record_id: pending

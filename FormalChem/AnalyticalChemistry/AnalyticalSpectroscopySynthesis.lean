@@ -86,15 +86,16 @@ open Chemlib.AnalyticalChemistry.Chromatography
 theorem separation_loss_bound {ι σ : Type*} [Fintype ι] [Fintype σ]
     {P : PathEnsemble ι} {D κ df Df u w : ℝ} (M : DispersionMixture ι σ P D κ df Df)
     (hD : 0 < D) (hκ : 0 < κ) (hf : 0 < df) (hF : 0 < Df) (hu : 0 < u) (hw : 0 ≤ w)
-    (atoms : List (Polynomial ℝ)) (ha : ∀ A ∈ atoms, IsEnvelope A) (scale : ℝ)
+    (atoms : List (Polynomial ℝ)) (ha : ∀ A ∈ atoms, IsEnvelope A) (scale : ℝ) (hscale : 0 ≤ scale)
     {m n : ℕ} (X Y : Design m n) (k : ℕ)
     (hr : Module.finrank ℝ (LinearMap.range Y) ≤ k) :
     scale * (atoms.map massVariance).sum +
         w * hMin (lengthVariance P / meanLength P) (2 * D) (2 * κ * df ^ 2 / Df) +
         discarded X k ≤
       scale * massVariance atoms.prod + w * plateHeight M u + frobeniusSq (X - Y) := by
-  rw [(molecular_moments_add atoms ha).2, ← truncated_frobenius_error]
-  exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left
+  rw [← truncated_frobenius_error]
+  have hm := mul_le_mul_of_nonneg_left (molecular_moments_add atoms ha).2.ge hscale
+  exact add_le_add (add_le_add hm (mul_le_mul_of_nonneg_left
     ((derived_plateHeight_min_attainable M hD hκ hf hF).1 u hu) hw))
     (frobenius_best_approximation X Y k hr)
 

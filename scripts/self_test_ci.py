@@ -17,6 +17,7 @@ from unittest.mock import patch
 import yaml
 
 import audit
+import fetch_cache
 import profile_heartbeats as profile
 from audit import internal_imports
 from check_repo import EXPR_AST, FINGERPRINT_LOCK, read_fingerprints
@@ -1261,6 +1262,17 @@ end
            "missing public witness for HiddenAssumptions", reject=True)
 
 
+def check_native_cache():
+    base = "lib/lean/FormalChem/Example/Probe"
+    for suffix in (".olean.server", ".olean.private", ".ir", ".ir.sig"):
+        for ending in ("", ".hash"):
+            if not fetch_cache.allowed(base + suffix + ending):
+                raise ValueError(f"missing native cache artifact: {suffix}{ending}")
+    for suffix in (".olean.other", ".ir.sig.extra", "/../Probe.ir"):
+        if fetch_cache.allowed(base + suffix):
+            raise ValueError(f"unsafe cache artifact: {suffix}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--fast", action="store_true", help="run only the static checks")
@@ -1273,6 +1285,7 @@ def main():
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
+        check_native_cache()
         check_profiles()
         check_parsers()
         check_record_rules()
