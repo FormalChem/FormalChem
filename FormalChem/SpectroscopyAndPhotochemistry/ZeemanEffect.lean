@@ -25,6 +25,7 @@ private theorem cast_casimir (n : ℕ) : (casimir n : ℝ) = casimirValue n := b
 def orbitalDotJ (t : Term) (j : ℕ) : ℚ :=
   (casimir j + casimir (2 * t.L) - casimir t.twoS) / 2
 
+/-- Spin projection numerator from angular momentum coupling. -/
 def spinDotJ (t : Term) (j : ℕ) : ℚ :=
   (casimir j + casimir t.twoS - casimir (2 * t.L)) / 2
 
@@ -78,6 +79,7 @@ theorem moment_projection {V : Type*} [AddCommGroup V] [Module ℝ V]
   simp only [addLeft, LinearMap.add_apply, orb, spin, Rat.cast_add, Rat.cast_mul, Rat.cast_ofNat]
   module
 
+/-- Landé factor in terms of angular momentum quantum numbers. -/
 theorem lande_formula (t : Term) {j : ℕ} (hj : 0 < j) :
     landeFactor t j = 1 + (casimir j + casimir t.twoS - casimir (2 * t.L)) /
       (2 * casimir j) := by
@@ -92,11 +94,13 @@ theorem singlet_twoJ {t : Term} {j : ℕ} (hs : t.twoS = 0) (hj : j ∈ allowedT
   simp [lowestTwoJ, Nat.dist, hs] at bounds
   omega
 
+/-- Landé factor with zero spin. -/
 theorem lande_pure_orbital (t : Term) {j : ℕ} (hs : t.twoS = 0)
     (ha : j ∈ allowedTwoJ t) (hj : 0 < j) : landeFactor t j = 1 := by
   rw [lande_formula t hj, ← singlet_twoJ hs ha, hs]
   simp [casimir]
 
+/-- Landé factor with zero orbital angular momentum. -/
 theorem lande_pure_spin (t : Term) {j : ℕ} (hl : t.L = 0)
     (ha : j ∈ allowedTwoJ t) (hj : 0 < j) : landeFactor t j = 2 := by
   have bounds := (mem_allowedTwoJ t j).1 ha
@@ -107,6 +111,7 @@ theorem lande_pure_spin (t : Term) {j : ℕ} (hl : t.L = 0)
   field_simp [casimir_ne_zero hj]
   ring
 
+/-- Landé factor for equal spin and orbital angular momenta. -/
 theorem lande_equal_orbital_spin (t : Term) {j : ℕ} (he : 2 * t.L = t.twoS)
     (hj : 0 < j) : landeFactor t j = 3 / 2 := by
   rw [lande_formula t hj, he, add_sub_cancel_right]
@@ -121,6 +126,7 @@ theorem sodium_term_factors :
   norm_num [mem_allowedTwoJ, lowestTwoJ, Nat.dist, Nat.ModEq, landeFactor, orbitalDotJ,
     spinDotJ, casimir]
 
+/-- Landé factors of singlet P and D terms. -/
 theorem singlet_p_d_factors :
     2 ∈ allowedTwoJ ⟨1, 0⟩ ∧ landeFactor ⟨1, 0⟩ 2 = 1 ∧
     4 ∈ allowedTwoJ ⟨2, 0⟩ ∧ landeFactor ⟨2, 0⟩ 4 = 1 := by
@@ -134,8 +140,10 @@ private def magneticIndex (j : ℕ) : ℕ ↪ ℤ where
 
 private theorem magneticIndex_apply (j i : ℕ) : magneticIndex j i = 2 * (i : ℤ) - j := rfl
 
+/-- Allowed doubled magnetic quantum numbers. -/
 def magneticTwoM (j : ℕ) : Finset ℤ := (range (j + 1)).map (magneticIndex j)
 
+/-- Membership criterion for magnetic projections. -/
 theorem mem_magneticTwoM (j : ℕ) (m : ℤ) :
     m ∈ magneticTwoM j ↔ -(j : ℤ) ≤ m ∧ m ≤ j ∧ (m + j) % 2 = 0 := by
   simp only [magneticTwoM, mem_map, mem_range, magneticIndex_apply]
@@ -145,21 +153,25 @@ theorem mem_magneticTwoM (j : ℕ) (m : ℤ) :
   · intro h
     exact ⟨((m + j) / 2).toNat, by omega, by omega⟩
 
+/-- Number of magnetic sublevels. -/
 theorem magneticSublevel_count (j : ℕ) : (magneticTwoM j).card = j + 1 := by
   simp [magneticTwoM]
 
 /-- First-order energy displacement for the doubled magnetic label m=2M_J. -/
 noncomputable def energyShift (g muB B : ℝ) (m : ℤ) : ℝ := g * muB * B * (m / 2)
 
+/-- Energy spacing of adjacent projections. -/
 theorem adjacent_spacing (g muB B : ℝ) (m : ℤ) :
     energyShift g muB B (m + 2) - energyShift g muB B m = g * muB * B := by
   unfold energyShift
   push_cast
   ring
 
+/-- Field scaling of the magnetic shift. -/
 theorem field_scaling (g muB B a : ℝ) (m : ℤ) :
     energyShift g muB (a * B) m = a * energyShift g muB B m := by unfold energyShift; ring
 
+/-- Number of distinct sublevel energies. -/
 theorem distinct_energy_count (j : ℕ) {g muB B : ℝ} (h : g * muB * B ≠ 0) :
     ((magneticTwoM j).image (energyShift g muB B)).card = j + 1 := by
   rw [card_image_of_injective, magneticSublevel_count]
@@ -167,12 +179,14 @@ theorem distinct_energy_count (j : ℕ) {g muB B : ℝ} (h : g * muB * B ≠ 0) 
   have hcast : (a : ℝ) / 2 = b / 2 := mul_left_cancel₀ h hab
   exact_mod_cast (show (a : ℝ) = b by linarith)
 
+/-- Span between extreme magnetic projections. -/
 theorem endpoint_span (j : ℕ) (g muB B : ℝ) :
     -(j : ℤ) ∈ magneticTwoM j ∧ (j : ℤ) ∈ magneticTwoM j ∧
     energyShift g muB B j - energyShift g muB B (-j) = j * (g * muB * B) := by
   simp only [mem_magneticTwoM, energyShift, Int.cast_natCast, Int.cast_neg]
   exact ⟨by omega, by omega, by ring⟩
 
+/-- The magnetic shifts have zero sum. -/
 theorem zero_center_shift (j : ℕ) (g muB B : ℝ) :
     ∑ m ∈ magneticTwoM j, energyShift g muB B m = 0 := by
   rw [magneticTwoM, sum_map]
@@ -210,18 +224,21 @@ def dipolePairs (u l : ℕ) : Finset (ℤ × ℤ) :=
 /-- Frequency shifts in units of μ_B B/h. -/
 def lineShift (gu gl : ℚ) (p : ℤ × ℤ) : ℚ := (gu * p.1 - gl * p.2) / 2
 
+/-- Allowed shifts of spectral lines. -/
 def lineShifts (u l : ℕ) (gu gl : ℚ) : Finset ℚ := (dipolePairs u l).image (lineShift gu gl)
 
 /-- Physical frequencies from exact dimensionless displacements. -/
 noncomputable def frequencies (nu scale : ℝ) (shifts : Finset ℚ) : Finset ℝ :=
   shifts.image fun (x : ℚ) => nu + (x : ℝ) * scale
 
+/-- Frequency of a transition between split levels. -/
 theorem transition_frequency (nu muB B h : ℝ) (gu gl : ℚ) (p : ℤ × ℤ) :
     nu + (lineShift gu gl p : ℝ) * (muB * B / h) =
       nu + (energyShift gu muB B p.1 - energyShift gl muB B p.2) / h := by
   simp [lineShift, energyShift]
   ring
 
+/-- Number of distinct transition frequencies. -/
 theorem frequency_count (nu : ℝ) {scale : ℝ} (h : scale ≠ 0) (s : Finset ℚ) :
     (frequencies nu scale s).card = s.card := by
   unfold frequencies
@@ -306,6 +323,7 @@ private theorem singlet_moment (t : Term) {j : ℕ} (hs : t.twoS = 0)
     simp [hm0]
   · rw [lande_pure_orbital t hs hj (Nat.pos_of_ne_zero hz), one_mul]
 
+/-- Normal Zeeman triplet for a singlet transition. -/
 theorem singlet_triplet (upper lower : Term) {u l : ℕ}
     (hu : upper.twoS = 0) (hl : lower.twoS = 0)
     (au : u ∈ allowedTwoJ upper) (al : l ∈ allowedTwoJ lower)

@@ -19,70 +19,91 @@ one valence at each endpoint. The cycle and DBE formulas assume connectivity.
 namespace FormalChem.Structure.ValenceConstraints
 
 open Finset Chemlib.Structure.DegreeSequences
-open scoped Classical
 
 noncomputable section
 
 variable {V : Type*} [Fintype V] (G : SimpleGraph V)
 
+open scoped Classical in
 /-- Local coordination bounds in a single-bonded skeleton. -/
 structure ModelAssumptions (valence : V → ℕ) : Prop where
+  /-- Degree does not exceed valence. -/
   degree_le : ∀ v, degreeSequence G v ≤ valence v
 
+open scoped Classical in
 /-- Complete each heavy atom to its assigned valence with hydrogen. -/
 def implicitHydrogens (valence : V → ℕ) : ℕ :=
   ∑ v, (valence v - degreeSequence G v)
 
+open scoped Classical in
+/-- Degree sum counts each edge twice. -/
 theorem handshaking : ∑ v, degreeSequence G v = 2 * G.edgeFinset.card :=
   degreeSum_eq_twice_edges G
 
+open scoped Classical in
+/-- Carbon coordination is at most four. -/
 theorem carbon_maxDegree_le_four (h : ModelAssumptions G (fun _ => 4)) :
     G.maxDegree ≤ 4 :=
   G.maxDegree_le_of_forall_degree_le 4 h.degree_le
 
+open scoped Classical in
 /-- Every single bond uses two units of valence, one at each endpoint. -/
 theorem valence_balance {valence : V → ℕ} (h : ModelAssumptions G valence) :
     implicitHydrogens G valence + 2 * G.edgeFinset.card = ∑ v, valence v := by
   rw [implicitHydrogens, ← handshaking, ← sum_add_distrib]
   exact sum_congr rfl fun v _ => Nat.sub_add_cancel (h.degree_le v)
 
+open scoped Classical in
+/-- Hydrogen count from total valence and edge count. -/
 theorem implicitHydrogens_eq {valence : V → ℕ} (h : ModelAssumptions G valence) :
     implicitHydrogens G valence = (∑ v, valence v) - 2 * G.edgeFinset.card := by
   have := valence_balance G h
   omega
 
+open scoped Classical in
 private theorem carbon_balance (h : ModelAssumptions G (fun _ => 4)) :
     implicitHydrogens G (fun _ => 4) + 2 * G.edgeFinset.card = 4 * Fintype.card V := by
   simpa [mul_comm] using valence_balance G h
 
+open scoped Classical in
+/-- Edge bound for a carbon skeleton. -/
 theorem carbon_edge_bound (h : ModelAssumptions G (fun _ => 4)) :
     G.edgeFinset.card ≤ 2 * Fintype.card V := by
   have := carbon_balance G h
   omega
 
+/-- The hydrogen count of a carbon skeleton is even. -/
 theorem carbon_hydrogens_even (h : ModelAssumptions G (fun _ => 4)) :
     Even (implicitHydrogens G (fun _ => 4)) := by
   have := carbon_balance G h
   rw [Nat.even_iff]
   omega
 
+open scoped Classical in
+/-- Edge count of a tree. -/
 theorem tree_edge_count (h : G.IsTree) : G.edgeFinset.card + 1 = Fintype.card V :=
   h.card_edgeFinset
 
+/-- Hydrogen count for an acyclic alkane. -/
 theorem alkane_formula (h : ModelAssumptions G (fun _ => 4)) (ht : G.IsTree) :
     implicitHydrogens G (fun _ => 4) = 2 * Fintype.card V + 2 := by
   have := tree_edge_count G ht
   have := carbon_balance G h
   omega
 
+open scoped Classical in
 /-- The number of independent cycles in a connected skeleton. -/
 def connectedCycleRank : ℕ := G.edgeFinset.card + 1 - Fintype.card V
 
+open scoped Classical in
+/-- Vertex bound for a connected graph. -/
 theorem connected_vertex_bound (hc : G.Connected) :
     Fintype.card V ≤ G.edgeFinset.card + 1 := by
   simpa only [Nat.card_eq_fintype_card, G.edgeFinset_card] using
     hc.card_vert_le_card_edgeSet_add_one
 
+open scoped Classical in
+/-- Agreement of the two cycle ranks on connected graphs. -/
 theorem connectedCycleRank_eq_cycleRank (hc : G.Connected) :
     (connectedCycleRank G : ℤ) = Chemlib.Structure.MolecularGraph.cycleRank G := by
   have hcomp := G.card_connectedComponent_eq_one_iff.mpr hc
@@ -92,6 +113,8 @@ theorem connectedCycleRank_eq_cycleRank (hc : G.Connected) :
   push_cast
   omega
 
+open scoped Classical in
+/-- Zero cycle rank characterizes trees among connected graphs. -/
 theorem connectedCycleRank_zero_iff_tree (hc : G.Connected) :
     connectedCycleRank G = 0 ↔ G.IsTree := by
   unfold connectedCycleRank
@@ -104,6 +127,7 @@ theorem connectedCycleRank_zero_iff_tree (hc : G.Connected) :
   · intro ht
     rw [tree_edge_count G ht, Nat.sub_self]
 
+/-- Balance between hydrogen count and cycle rank. -/
 theorem carbon_hydrogens_add_twice_rank (h : ModelAssumptions G (fun _ => 4))
     (hc : G.Connected) :
     implicitHydrogens G (fun _ => 4) + 2 * connectedCycleRank G = 2 * Fintype.card V + 2 := by
@@ -112,6 +136,7 @@ theorem carbon_hydrogens_add_twice_rank (h : ModelAssumptions G (fun _ => 4))
   unfold connectedCycleRank
   omega
 
+/-- Hydrogen count at a given cycle rank. -/
 theorem carbon_hydrogens_of_rank (h : ModelAssumptions G (fun _ => 4)) (hc : G.Connected) :
     implicitHydrogens G (fun _ => 4) = 2 * Fintype.card V + 2 - 2 * connectedCycleRank G := by
   have := carbon_hydrogens_add_twice_rank G h hc
@@ -122,19 +147,27 @@ inductive OrganicAtom
   | carbon | nitrogen | oxygen | halogen
   deriving DecidableEq
 
+/-- The constructor index recovers the original atom label under `ofNat`. -/
+add_decl_doc OrganicAtom.ofNat_ctorIdx
+
+/-- Standard valence of an organic atom. -/
 def OrganicAtom.valence : OrganicAtom → ℕ
   | .carbon => 4
   | .nitrogen => 3
   | .oxygen => 2
   | .halogen => 1
 
+/-- Number of atoms of a given kind. -/
 def atomCount (atom : V → OrganicAtom) (kind : OrganicAtom) : ℕ :=
   (univ.filter fun v => atom v = kind).card
 
+open scoped Classical in
 /-- Additional bond orders incident at a vertex, above the σ skeleton. -/
 def incidentExcess (extra : Sym2 V → ℕ) (v : V) : ℕ :=
   ∑ e ∈ G.edgeFinset, if v ∈ e.toFinset then extra e else 0
 
+open scoped Classical in
+/-- Incident excess counts each extra bond order twice. -/
 theorem sum_incidentExcess (extra : Sym2 V → ℕ) :
     ∑ v, incidentExcess G extra v = 2 * ∑ e ∈ G.edgeFinset, extra e := by
   unfold incidentExcess
@@ -146,17 +179,23 @@ theorem sum_incidentExcess (extra : Sym2 V → ℕ) :
     exact mem_filter.trans (and_iff_right (mem_univ v))
   rw [← sum_filter, endpoints, sum_const, smul_eq_mul, G.card_toFinset_mem_edgeFinset ⟨e, he⟩]
 
+open scoped Classical in
 /-- Each atom has enough valence for all its heavy-atom bond orders. -/
 structure OrganicModelAssumptions (atom : V → OrganicAtom) (extra : Sym2 V → ℕ) : Prop where
+  /-- Total bond order does not exceed valence. -/
   bondOrder_le : ∀ v, degreeSequence G v + incidentExcess G extra v ≤ (atom v).valence
 
+open scoped Classical in
+/-- Hydrogen count allowing multiple bonds. -/
 def organicHydrogens (atom : V → OrganicAtom) (extra : Sym2 V → ℕ) : ℕ :=
   ∑ v, ((atom v).valence - (degreeSequence G v + incidentExcess G extra v))
 
+open scoped Classical in
 /-- DBE counts independent rings plus units of bond order beyond single bonds. -/
 def degreeOfUnsaturation (extra : Sym2 V → ℕ) : ℕ :=
   connectedCycleRank G + ∑ e ∈ G.edgeFinset, extra e
 
+open scoped Classical in
 private theorem organic_valence_sum (atom : V → OrganicAtom) :
     (∑ v, (atom v).valence) + atomCount atom .halogen =
       2 * Fintype.card V + 2 * atomCount atom .carbon + atomCount atom .nitrogen := by
@@ -166,6 +205,8 @@ private theorem organic_valence_sum (atom : V → OrganicAtom) :
   simpa [sum_add_distrib, sum_ite, atomCount, mul_comm] using
     (sum_congr rfl fun v (_ : v ∈ univ) => localCount v)
 
+open scoped Classical in
+/-- Valence balance for an organic formula. -/
 theorem organic_formula_balance (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
     (h : OrganicModelAssumptions G atom extra) (hc : G.Connected) :
     2 * degreeOfUnsaturation G extra + organicHydrogens G atom extra + atomCount atom .halogen =
@@ -180,6 +221,7 @@ theorem organic_formula_balance (atom : V → OrganicAtom) (extra : Sym2 V → �
   unfold degreeOfUnsaturation connectedCycleRank
   omega
 
+/-- Twice the degree of unsaturation from atom counts. -/
 theorem twice_dbe_eq (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
     (h : OrganicModelAssumptions G atom extra) (hc : G.Connected) :
     2 * degreeOfUnsaturation G extra = 2 * atomCount atom .carbon + 2 + atomCount atom .nitrogen
@@ -187,19 +229,25 @@ theorem twice_dbe_eq (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
   have := organic_formula_balance G atom extra h hc
   omega
 
+/-- Parity relation between nitrogen and hydrogen counts. -/
 theorem nitrogen_rule (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
     (h : OrganicModelAssumptions G atom extra) (hc : G.Connected) :
-    Odd (atomCount atom .nitrogen) ↔ Odd (organicHydrogens G atom extra + atomCount atom .halogen) := by
+    Odd (atomCount atom .nitrogen) ↔ Odd (organicHydrogens G atom extra +
+      atomCount atom .halogen) := by
   have := organic_formula_balance G atom extra h hc
   simp only [Nat.odd_iff]
   omega
 
 end
 
+open scoped Classical in
+/-- Existence of single-bond valence data. -/
 theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions (⊥ : SimpleGraph (Fin 1)) (fun _ => 4)) :=
   ⟨⟨fun v => by simp [degreeSequence]⟩⟩
 
+open scoped Classical in
+/-- Existence of organic valence data. -/
 theorem organicModelAssumptions_nonempty :
     Nonempty (OrganicModelAssumptions (⊥ : SimpleGraph (Fin 1)) (fun _ => .carbon) (fun _ => 0)) :=
   ⟨⟨fun v => by simp [degreeSequence, incidentExcess]⟩⟩
@@ -210,6 +258,8 @@ open Chemlib.Structure
 
 variable {E V : Type*} [Fintype V]
 
+open scoped Classical in
+/-- Total single-bond order equals the degree. -/
 theorem totalBondOrder_eq_degreeSequence_of_single
     (M : ChemicalGraph.LabeledMolecularGraph E V) [DecidableRel M.graph.Adj]
     (hs : ∀ e ∈ M.graph.edgeSet, M.bondOrder e = 1) (v : V) :
@@ -223,6 +273,8 @@ theorem totalBondOrder_eq_degreeSequence_of_single
       congr 1
       exact Subsingleton.elim _ _
 
+open scoped Classical in
+/-- Single bonds carry no excess order. -/
 theorem excessBondOrder_eq_zero_of_single
     (M : ChemicalGraph.LabeledMolecularGraph E V) [DecidableRel M.graph.Adj]
     (hs : ∀ e ∈ M.graph.edgeSet, M.bondOrder e = 1) :
@@ -232,6 +284,8 @@ theorem excessBondOrder_eq_zero_of_single
 variable (M : ChemicalGraph.LabeledMolecularGraph ChemicalGraph.OrganicElement V)
   [DecidableRel M.graph.Adj]
 
+open scoped Classical in
+/-- Single-bond hydrogen count agrees with Chemlib. -/
 theorem implicitHydrogens_eq_chemlib_of_single
     (hs : ∀ e ∈ M.graph.edgeSet, M.bondOrder e = 1) :
     ChemicalGraph.implicitHydrogens M =
@@ -239,6 +293,7 @@ theorem implicitHydrogens_eq_chemlib_of_single
   simp only [ChemicalGraph.implicitHydrogens, implicitHydrogens,
     totalBondOrder_eq_degreeSequence_of_single M hs]
 
+/-- Unsaturation equals cycle rank plus excess bond order. -/
 theorem degreeOfUnsaturation_eq_rank_add_excess :
     ChemicalGraph.degreeOfUnsaturation M =
       connectedCycleRank M.graph + ChemicalGraph.excessBondOrder M := by

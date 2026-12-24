@@ -46,26 +46,44 @@ noncomputable section
 open Filter Set Topology
 open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
 
+/-- Thermal and kinetic data for two sequential reaction steps. -/
 structure ModelAssumptions extends ThermalState where
+  /-- First slope magnitude. -/
   a : ℝ
+  /-- Second slope magnitude. -/
   b : ℝ
+  /-- First kinetic prefactor. -/
   A₁ : ℝ
+  /-- Second kinetic prefactor. -/
   A₂ : ℝ
+  /-- First reference barrier. -/
   B₁ : ℝ
+  /-- Second reference barrier. -/
   B₂ : ℝ
+  /-- Reference free energy. -/
   Gref : ℝ
+  /-- Overall free energy. -/
   G : ℝ
+  /-- Positive first slope magnitude. -/
   a_pos : 0 < a
+  /-- Positive second slope magnitude. -/
   b_pos : 0 < b
+  /-- Positive first prefactor. -/
   A₁_pos : 0 < A₁
+  /-- Positive second prefactor. -/
   A₂_pos : 0 < A₂
 
 variable (M : ModelAssumptions)
 
+/-- First activation barrier. -/
 def barrierOne (x : ℝ) := BellEvansPolanyi.forwardBarrier M.a M.B₁ (x - M.Gref)
+/-- Second activation barrier. -/
 def barrierTwo (x : ℝ) := BellEvansPolanyi.forwardBarrier M.b M.B₂ (M.G - x)
+/-- First elementary rate. -/
 def rateOne (x : ℝ) := arrhenius M.A₁ (barrierOne M x) M.R M.T
+/-- Second elementary rate. -/
 def rateTwo (x : ℝ) := arrhenius M.A₂ (barrierTwo M x) M.R M.T
+/-- Turnover frequency of the two-step process. -/
 def tof (x : ℝ) := Chemlib.SurfaceAndCatalysis.CatalyticCycle.tof (rateOne M x) 0 (rateTwo M x) 0
 
 private theorem posOne (x : ℝ) : 0 < rateOne M x := arrhenius_pos M.A₁_pos
@@ -73,15 +91,19 @@ private theorem posTwo (x : ℝ) : 0 < rateTwo M x := arrhenius_pos M.A₂_pos
 private theorem thermal_pos : 0 < M.R * M.T := mul_pos M.R_pos M.T_pos
 private theorem slopes_pos : 0 < M.a + M.b := add_pos M.a_pos M.b_pos
 
+/-- Turnover frequency in terms of rates in series. -/
 theorem tof_eq_series (x : ℝ) :
     tof M x = rateOne M x * rateTwo M x / (rateOne M x + rateTwo M x) := by
-  simp [tof, Chemlib.SurfaceAndCatalysis.CatalyticCycle.tof, Chemlib.SurfaceAndCatalysis.CatalyticCycle.rateSum]
+  simp [tof, Chemlib.SurfaceAndCatalysis.CatalyticCycle.tof,
+    Chemlib.SurfaceAndCatalysis.CatalyticCycle.rateSum]
 
+/-- Total mean waiting time. -/
 def waitingTime (x : ℝ) := (rateOne M x)⁻¹ + (rateTwo M x)⁻¹
 
 private theorem wait_pos (x : ℝ) : 0 < waitingTime M x :=
   add_pos (inv_pos.mpr (posOne M x)) (inv_pos.mpr (posTwo M x))
 
+/-- Turnover frequency is the reciprocal waiting time. -/
 theorem tof_eq_inv_wait (x : ℝ) : tof M x = (waitingTime M x)⁻¹ := by
   rw [tof_eq_series, waitingTime, inv_add_inv (posOne M x).ne' (posTwo M x).ne']
   simp [inv_div]
@@ -102,6 +124,7 @@ private theorem log_balance (x : ℝ) :
   field_simp [M.R_pos.ne', M.T_pos.ne', (slopes_pos M).ne']
   ring
 
+/-- Balance of the steps characterizes the optimum. -/
 theorem balance_iff_optimum (x : ℝ) :
     M.a / rateOne M x = M.b / rateTwo M x ↔ x = optimum M := by
   have hl : Real.log (M.a / rateOne M x) = Real.log (M.b / rateTwo M x) ↔
@@ -110,6 +133,7 @@ theorem balance_iff_optimum (x : ℝ) :
   rw [← hl, ← sub_eq_zero, log_balance]
   simp [(thermal_pos M).ne', (slopes_pos M).ne', sub_eq_zero]
 
+/-- Rate ratio at the optimal descriptor. -/
 theorem rate_ratio_iff_optimum (x : ℝ) :
     rateOne M x / rateTwo M x = M.a / M.b ↔ x = optimum M := by
   rw [← balance_iff_optimum, div_eq_div_iff (posTwo M x).ne' M.b_pos.ne',
@@ -167,6 +191,7 @@ private theorem slope_increases : StrictMono (waitSlope M) := by
     (mul_pos (sq_pos_of_ne_zero (neg_ne_zero.mpr (div_pos M.b_pos (thermal_pos M)).ne'))
       (inv_pos.2 (posTwo M x)))
 
+/-- Strict convexity of the reciprocal turnover frequency. -/
 theorem inverse_tof_strictConvex :
     StrictConvexOn ℝ univ (fun x => (tof M x)⁻¹) := by
   simp only [tof_eq_inv_wait, inv_inv]
@@ -186,13 +211,16 @@ private theorem tof_deriv (x : ℝ) :
   rw [funext (tof_eq_inv_wait M)]
   exact (wait_deriv M x).inv (wait_pos M x).ne'
 
+/-- Stationarity is equivalent to kinetic balance. -/
 theorem stationary_iff_balance (x : ℝ) :
     deriv (tof M) x = 0 ↔ M.a / rateOne M x = M.b / rateTwo M x := by
   rw [(tof_deriv M x).deriv, balance_iff_optimum, ← slope_zero_iff]
   simp [(wait_pos M x).ne']
 
+/-- Increasing branch of the activity curve. -/
 theorem volcano_strictMono : StrictMonoOn (tof M) (Iic (optimum M)) := by
-  apply strictMonoOn_of_deriv_pos (convex_Iic _) (fun x _ => (tof_deriv M x).continuousAt.continuousWithinAt)
+  apply strictMonoOn_of_deriv_pos (convex_Iic _) (fun x _ =>
+    (tof_deriv M x).continuousAt.continuousWithinAt)
   intro x hx
   rw [interior_Iic] at hx
   have h := slope_increases M (show x < optimum M from hx)
@@ -200,8 +228,10 @@ theorem volcano_strictMono : StrictMonoOn (tof M) (Iic (optimum M)) := by
   rw [(tof_deriv M x).deriv]
   exact div_pos (neg_pos.mpr h) (sq_pos_of_pos (wait_pos M x))
 
+/-- Decreasing branch of the activity curve. -/
 theorem volcano_strictAnti : StrictAntiOn (tof M) (Ici (optimum M)) := by
-  apply strictAntiOn_of_deriv_neg (convex_Ici _) (fun x _ => (tof_deriv M x).continuousAt.continuousWithinAt)
+  apply strictAntiOn_of_deriv_neg (convex_Ici _) (fun x _ =>
+    (tof_deriv M x).continuousAt.continuousWithinAt)
   intro x hx
   rw [interior_Ici] at hx
   have h := slope_increases M (show optimum M < x from hx)
@@ -209,11 +239,13 @@ theorem volcano_strictAnti : StrictAntiOn (tof M) (Ici (optimum M)) := by
   rw [(tof_deriv M x).deriv]
   exact div_neg_of_neg_of_pos (neg_neg_of_pos h) (sq_pos_of_pos (wait_pos M x))
 
+/-- The optimal descriptor gives a strict global maximum. -/
 theorem strict_global_maximum {x : ℝ} (hx : x ≠ optimum M) : tof M x < tof M (optimum M) := by
   rcases lt_or_gt_of_ne hx with h | h
   · exact volcano_strictMono M h.le (show optimum M ≤ optimum M from le_rfl) h
   · exact volcano_strictAnti M (show optimum M ≤ optimum M from le_rfl) h.le h
 
+/-- Characterization of global maximizers. -/
 theorem global_maximum_iff (x : ℝ) : (∀ y, tof M y ≤ tof M x) ↔ x = optimum M := by
   constructor
   · intro h
@@ -229,6 +261,7 @@ private theorem residence_tendsto {l : Filter ℝ} {m c A : ℝ} (hA : 0 < A)
   have ht := Real.tendsto_exp_atTop.comp (tendsto_atTop_add_const_right _ c h)
   exact ht.atTop_div_const hA
 
+/-- Vanishing turnover frequency at the extremes. -/
 theorem tof_tendsto_zero :
     Tendsto (tof M) atBot (𝓝 0) ∧ Tendsto (tof M) atTop (𝓝 0) := by
   rw [funext (tof_eq_inv_wait M)]
@@ -245,6 +278,7 @@ theorem tof_tendsto_zero :
       exact le_add_of_nonneg_right (inv_pos.mpr (posTwo M x)).le)
     exact residence_tendsto M.A₁_pos (tendsto_id.const_mul_atTop (div_pos M.a_pos (thermal_pos M)))
 
+/-- Each elementary rate bounds the turnover frequency. -/
 theorem tof_lt_min (x : ℝ) : tof M x < min (rateOne M x) (rateTwo M x) := by
   have h₁ := posOne M x
   have h₂ := posTwo M x
@@ -275,6 +309,7 @@ private theorem series_geometric_bound {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
     rw [Real.sqrt_mul_self hu.le]
     ring
 
+/-- Geometric mean bound for turnover frequency. -/
 theorem tof_geometric_bound (x : ℝ) :
     tof M x ≤ (1 / 2) * Real.sqrt (rateOne M x * rateTwo M x) ∧
     (tof M x = (1 / 2) * Real.sqrt (rateOne M x * rateTwo M x) ↔
@@ -302,6 +337,7 @@ theorem optimal_tof :
   field_simp [(slopes_pos M).ne', M.R_pos.ne', M.T_pos.ne']
   ring
 
+/-- Optimal descriptor for symmetric slopes. -/
 theorem symmetric_optimum (hs : M.b = M.a) (hp : M.A₂ = M.A₁) :
     optimum M = M.G / 2 + (M.B₂ - (M.B₁ - M.a * M.Gref)) / (2 * M.a) := by
   unfold optimum
@@ -309,11 +345,13 @@ theorem symmetric_optimum (hs : M.b = M.a) (hp : M.A₂ = M.A₁) :
   field_simp [M.a_pos.ne', (add_pos M.a_pos M.a_pos).ne']
   ring
 
+/-- Symmetric optimum at zero reference. -/
 theorem symmetric_optimum_zero_reference (hs : M.b = M.a) (hp : M.A₂ = M.A₁)
     (href : M.Gref = 0) :
     optimum M = M.G / 2 + (M.B₂ - M.B₁) / (2 * M.a) := by
   simp [symmetric_optimum M hs hp, href]
 
+/-- Matching of the barriers in the symmetric case. -/
 theorem symmetric_barrier_matching (hs : M.b = M.a) (hp : M.A₂ = M.A₁) (x : ℝ) :
     (barrierOne M x = barrierTwo M x ↔ x = optimum M) ∧
     (rateOne M x = rateTwo M x ↔ x = optimum M) := by
@@ -323,6 +361,7 @@ theorem symmetric_barrier_matching (hs : M.b = M.a) (hp : M.A₂ = M.A₁) (x : 
   rw [← he, rateOne, rateTwo, arrhenius, arrhenius, hp,
     mul_right_inj' M.A₁_pos.ne', Real.exp_eq_exp, neg_inj, div_left_inj₀ (thermal_pos M).ne']
 
+/-- Peak activity in the symmetric case. -/
 theorem symmetric_peak (hs : M.b = M.a) (hp : M.A₂ = M.A₁) :
     tof M (optimum M) = rateOne M (optimum M) / 2 ∧
     tof M (optimum M) = rateTwo M (optimum M) / 2 := by
@@ -340,6 +379,7 @@ def atTemperature (H S t : ℝ) (ht : 0 < t) : ModelAssumptions :=
 def optimalEnthalpy (H S Sint t : ℝ) :=
   (H - t * S) / 2 + (M.B₂ - (M.B₁ - M.a * M.Gref)) / (2 * M.a) + t * Sint
 
+/-- Optimal enthalpy at a fixed temperature. -/
 theorem optimal_enthalpy_at_temperature (hs : M.b = M.a) (hp : M.A₂ = M.A₁)
     (H S Sint t : ℝ) (ht : 0 < t) :
     optimum (atTemperature M H S t ht) + t * Sint = optimalEnthalpy M H S Sint t := by
@@ -359,10 +399,12 @@ theorem symmetric_temperature_shift (hs : M.b = M.a) (hp : M.A₂ = M.A₁)
   dsimp only [atTemperature]
   constructor <;> ring
 
+/-- Temperature derivative of the optimal enthalpy. -/
 theorem optimal_enthalpy_temperature_deriv (H S Sint t : ℝ) :
     HasDerivAt (optimalEnthalpy M H S Sint) (Sint - S / 2) t := by
   apply ((((((hasDerivAt_id t).mul_const S).const_sub H).div_const 2).add_const
-    ((M.B₂ - (M.B₁ - M.a * M.Gref)) / (2 * M.a))).add ((hasDerivAt_id t).mul_const Sint)).congr_deriv
+    ((M.B₂ - (M.B₁ - M.a * M.Gref)) / (2 * M.a))).add ((hasDerivAt_id t).mul_const
+      Sint)).congr_deriv
   ring
 
 /-- Half-slopes, unequal intercepts, unit thermal energy and equal prefactors.
@@ -385,6 +427,7 @@ def exampleCatalyst : ModelAssumptions where
   R_pos := by norm_num
   T_pos := by norm_num
 
+/-- Example of a two-step activity maximum. -/
 theorem concrete_volcano :
     optimum exampleCatalyst = 2 ∧ tof exampleCatalyst 2 = Real.exp (-2) / 2 ∧
     (∀ x ≠ 2, tof exampleCatalyst x < tof exampleCatalyst 2) ∧
@@ -393,7 +436,8 @@ theorem concrete_volcano :
   have ho : optimum exampleCatalyst = 2 := by
     rw [symmetric_optimum exampleCatalyst rfl rfl]
     norm_num [exampleCatalyst]
-  refine ⟨ho, ?_, ?_, ho ▸ volcano_strictMono exampleCatalyst, ho ▸ volcano_strictAnti exampleCatalyst,
+  refine ⟨ho, ?_, ?_, ho ▸ volcano_strictMono exampleCatalyst,
+    ho ▸ volcano_strictAnti exampleCatalyst,
     tof_tendsto_zero exampleCatalyst⟩
   · rw [tof_eq_series]
     norm_num [rateOne, rateTwo, barrierOne, barrierTwo, BellEvansPolanyi.forwardBarrier,

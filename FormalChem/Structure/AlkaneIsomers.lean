@@ -167,7 +167,8 @@ private theorem inventory_colours {m : ℕ} (a : Fin m → ℕ) (j : ℕ) :
     nsmul_eq_mul]
   apply Finset.sum_congr rfl
   intro i _
-  rw [← Polynomial.C_mul_X_pow_eq_monomial, ← Nat.cast_id (a i), Polynomial.C_eq_natCast, Nat.cast_id]
+  rw [← Polynomial.C_mul_X_pow_eq_monomial, ← Nat.cast_id (a i), Polynomial.C_eq_natCast,
+    Nat.cast_id]
 
 /-- The three fixed-colouring terms before division by the order of S₃. -/
 noncomputable def plantedNumerator {m : ℕ} (a : Fin m → ℕ) : ℕ[X] :=
@@ -196,6 +197,7 @@ private theorem coeff_monomial_product (r e n : ℕ) (p : ℕ[X]) :
     Polynomial.coeff_X_pow_mul']
   split <;> simp_all
 
+/-- Cycle coefficient as a power series coefficient. -/
 theorem cycleCoeff_eq_coeff {m : ℕ} (a : Fin m → ℕ) (js : List ℕ) (n : ℕ) :
     cycleCoeff a js n = ((js.map (inventory a)).prod).coeff n := by
   induction js generalizing n with
@@ -227,7 +229,7 @@ def radicalTable : (n : ℕ) → Fin (n+1) → ℕ
 /-- Number of rooted alkyl radicals, including the empty branch at zero. -/
 def radical (n : ℕ) : ℕ := radicalTable n (Fin.last n)
 
-private theorem table_correct (n : ℕ) (i : Fin (n+1)) :
+private theorem table_correct (n : ℕ) (i : Fin (n + 1)) :
     radicalTable n i = radical i.val := by
   induction n with
   | zero => fin_cases i; rfl
@@ -237,6 +239,7 @@ private theorem table_correct (n : ℕ) (i : Fin (n+1)) :
     · simp only [radicalTable, Fin.snoc_castSucc, Fin.val_castSucc]
       exact ih t
 
+/-- The unique size-zero branch represents hydrogen. -/
 theorem radical_zero : radical 0 = 1 := rfl
 
 /-- The coefficient form of 6(A-1) = x(A³ + 3 A A(x²) + 2 A(x³)). -/
@@ -254,6 +257,7 @@ theorem radical_divisibility (n : ℕ) :
     6 ∣ (plantedNumerator (fun i : Fin (n+1) => radical i.val)).coeff n :=
   ⟨radical (n+1), (radical_recurrence n).symm⟩
 
+/-- Initial counts of alkyl radicals. -/
 theorem radical_initial : (List.range 8).map radical = [1,1,1,2,4,8,17,39] := by
   decide
 
@@ -271,6 +275,7 @@ def rootDecomposition (n : ℕ) : Planted (n+1) ≃
     Branches 3 (fun c : (Σ i : Fin (n+1), Planted i.val) => c.1.val) n :=
   Equiv.cast (Planted.eq_2 n)
 
+/-- Only finitely many planted trees have a given size. -/
 instance plantedFinite (n : ℕ) : Finite (Planted n) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
@@ -323,7 +328,7 @@ def vertexCount : ℕ → ℕ
   | n+1 => four (radicalTable n) n / 24
 
 /-- Branch inventory for an edge half. The empty branch is excluded. -/
-def nonemptyTable (n : ℕ) (i : Fin (n+1)) : ℕ :=
+def nonemptyTable (n : ℕ) (i : Fin (n + 1)) : ℕ :=
   if i.val = 0 then 0 else radicalTable n i
 
 /-- Unordered pairs of nonempty planted halves, graded by total carbon number. -/
@@ -385,6 +390,7 @@ theorem symmetry_recurrence (n : ℕ) :
 def alkane (n : ℕ) : ℤ :=
   (vertexCount n : ℤ) - edgeCount n + symmetricCount n
 
+/-- Initial alkane isomer counts. -/
 theorem alkane_initial : ((List.range 10).map fun n => alkane (n+1)) =
     [1,1,1,2,3,5,9,18,35,75] := by decide
 
@@ -420,13 +426,16 @@ def centerInventory : ℕ → ℚ[X]
     let a := heightInventory h
     let d := heightInventory (h+1) - a
     centerInventory h +
-      X * (symmetricPair a * symmetricPair d + a * symmetricTriple d + symmetricQuadruple d) + symmetricPair d
+      X * (symmetricPair a * symmetricPair d + a * symmetricTriple d + symmetricQuadruple d) +
+        symmetricPair d
 
-private theorem symmetricPair_add (a d : ℚ[X]) : symmetricPair (a+d) = symmetricPair a + a*d + symmetricPair d := by
+private theorem symmetricPair_add (a d : ℚ[X]) : symmetricPair (a+d) = symmetricPair a + a*d +
+    symmetricPair d := by
   simp only [symmetricPair, map_add]
   algebra with ℚ
 
-private theorem twice_symmetricPair (d : ℚ[X]) : 2 * symmetricPair d = d^2 + Polynomial.expand ℚ 2 d := by
+private theorem twice_symmetricPair (d : ℚ[X]) : 2 * symmetricPair d = d^2 +
+    Polynomial.expand ℚ 2 d := by
   unfold symmetricPair
   algebra with ℚ
 
@@ -435,7 +444,8 @@ subtracting an unordered edge, and restoring the interchangeable halves,
 gives the same inventory at every height cutoff. -/
 theorem center_dissimilarity (h : ℕ) :
     let a := heightInventory h
-    centerInventory h = (1 + X * symmetricQuadruple a) - symmetricPair (a-1) + Polynomial.expand ℚ 2 (a-1) := by
+    centerInventory h = (1 + X * symmetricQuadruple a) - symmetricPair (a-1) + Polynomial.expand ℚ 2
+      (a-1) := by
   induction h with
   | zero =>
     norm_num [centerInventory, heightInventory, symmetricPair, symmetricQuadruple]
@@ -452,7 +462,8 @@ theorem center_dissimilarity (h : ℕ) :
       algebra
     change centerInventory h + X * (symmetricPair a * symmetricPair d + a * symmetricTriple d +
       symmetricQuadruple d) + symmetricPair d = _
-    change centerInventory h = 1 + X * symmetricQuadruple a - symmetricPair (a-1) + Polynomial.expand ℚ 2 (a-1) at ih
+    change centerInventory h = 1 + X * symmetricQuadruple a - symmetricPair (a-1) +
+      Polynomial.expand ℚ 2 (a-1) at ih
     rw [ih]
     rw [step, splitFour]
     rw [show a+d-1 = (a-1)+d by ring, symmetricPair_add, map_add]
@@ -499,7 +510,8 @@ private theorem agree_indices {n : ℕ} {a b : ℚ[X]} (h : Agree n a b) :
   have e₄ := agree_subst (j := 4) (by decide) h
   have coeff (c : ℚ[X]) {p q : ℚ[X]} (e : Agree n p q) := agree_mul (agree_refl n c) e
   refine ⟨agree_scale _ (agree_add (agree_pow h 2) e₂), ?_, ?_⟩
-  · exact agree_scale _ (agree_add (agree_add (agree_pow h 3) (coeff 3 (agree_mul h e₂))) (coeff 2 e₃))
+  · exact agree_scale _ (agree_add (agree_add (agree_pow h 3) (coeff 3 (agree_mul h e₂)))
+    (coeff 2 e₃))
   · exact agree_scale _ (agree_add (agree_add (agree_add (agree_add (agree_pow h 4)
       (coeff 6 (agree_mul (agree_pow h 2) e₂))) (coeff 3 (agree_pow e₂ 2)))
       (coeff 8 (agree_mul h e₃))) (coeff 6 e₄))
@@ -532,8 +544,10 @@ private theorem symmetricQuadruple_coeff {m : ℕ} (a : Fin m → ℕ) (i : ℕ)
   let s := inventory a
   let f := s 1 ^ 4 + 6 * (s 1 ^ 2 * s 2) + 3 * s 2 ^ 2 + 8 * (s 1 * s 3) + 6 * s 4
   have h : f.map (Nat.castRingHom ℚ) = (polynomialOf a)^4 +
-      6 * ((polynomialOf a)^2 * Polynomial.expand ℚ 2 (polynomialOf a)) + 3 * (Polynomial.expand ℚ 2 (polynomialOf a))^2 +
-      8 * (polynomialOf a * Polynomial.expand ℚ 3 (polynomialOf a)) + 6 * Polynomial.expand ℚ 4 (polynomialOf a) := by
+      6 * ((polynomialOf a)^2 * Polynomial.expand ℚ 2 (polynomialOf a)) + 3 * (Polynomial.expand ℚ 2
+        (polynomialOf a))^2 +
+      8 * (polynomialOf a * Polynomial.expand ℚ 3 (polynomialOf a)) + 6 * Polynomial.expand ℚ 4
+        (polynomialOf a) := by
     simp [f, s, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_inventory]
   rw [symmetricQuadruple, ← h, AddMonoidAlgebra.coeff_smul_apply, coeff_map, four_eq]
   change (1/24 : ℚ) * (f.coeff i : ℚ) = (f.coeff i : ℚ) / 24
@@ -549,7 +563,8 @@ private theorem symmetricPair_coeff {m : ℕ} (a : Fin m → ℕ) (i : ℕ) :
 
 private theorem symmetricTriple_radical (n : ℕ) :
     (symmetricTriple (polynomialOf (radicalTable n))).coeff n = radical (n+1) := by
-  rw [symmetricTriple_coeff, three_eq, ← show (fun i : Fin (n+1) => radical i.val) = radicalTable n from
+  rw [symmetricTriple_coeff, three_eq, ← show (fun i : Fin (n+1) => radical i.val) =
+    radicalTable n from
     funext fun i => (table_correct n i).symm, ← radical_recurrence, Nat.cast_mul]
   norm_num
 
@@ -597,7 +612,8 @@ private theorem vertex_height (h n : ℕ) (hn : n ≤ h) :
   | zero => simp [vertexCount]
   | succ n =>
     simp only [coeff_add, coeff_one, Nat.succ_ne_zero, ite_false, zero_add, coeff_X_mul]
-    rw [(agree_indices (agree_radical h n (by omega))).2.2 n le_rfl, symmetricQuadruple_coeff, four_eq,
+    rw [(agree_indices (agree_radical h n (by omega))).2.2 n le_rfl, symmetricQuadruple_coeff,
+      four_eq,
       ← vertex_recurrence, Nat.cast_mul]
     norm_num
 
@@ -624,7 +640,7 @@ theorem alkane_eq_center_coeff (h n : ℕ) (hn : n ≤ h) :
 private def positiveCoeffs : Subsemiring ℚ[X] where
   carrier := {p | ∀ i, 0 ≤ p.coeff i}
   one_mem' i := by simp [coeff_one]; split <;> norm_num
-  zero_mem' i := by simp
+  zero_mem' _i := by simp
   add_mem' ha hb i := by simpa only [coeff_add] using add_nonneg (ha i) (hb i)
   mul_mem' ha hb i := by
     rw [coeff_mul]
@@ -653,8 +669,10 @@ private theorem positive_indices {a : ℚ[X]} (ha : a ∈ positiveCoeffs) :
   have e₄ := positive_expand ha (j := 4) (by decide)
   have coeff (c : ℕ) {p : ℚ[X]} (hp : p ∈ positiveCoeffs) :=
     positiveCoeffs.mul_mem (natCast_mem positiveCoeffs c) hp
-  have add {p q : ℚ[X]} (hp : p ∈ positiveCoeffs) (hq : q ∈ positiveCoeffs) := positiveCoeffs.add_mem hp hq
-  have mul {p q : ℚ[X]} (hp : p ∈ positiveCoeffs) (hq : q ∈ positiveCoeffs) := positiveCoeffs.mul_mem hp hq
+  have add {p q : ℚ[X]} (hp : p ∈ positiveCoeffs) (hq : q ∈ positiveCoeffs) :=
+      positiveCoeffs.add_mem hp hq
+  have mul {p q : ℚ[X]} (hp : p ∈ positiveCoeffs) (hq : q ∈ positiveCoeffs) :=
+      positiveCoeffs.mul_mem hp hq
   refine ⟨positive_scale (add (positiveCoeffs.pow_mem ha 2) e₂) (by norm_num), ?_, ?_⟩
   · exact positive_scale (add (add (positiveCoeffs.pow_mem ha 3) (coeff 3 (mul ha e₂)))
       (coeff 2 e₃)) (by norm_num)
@@ -663,7 +681,8 @@ private theorem positive_indices {a : ℚ[X]} (ha : a ∈ positiveCoeffs) :
       (coeff 8 (mul ha e₃))) (coeff 6 e₄)) (by norm_num)
 
 private theorem positive_layers (h : ℕ) :
-    heightInventory h ∈ positiveCoeffs ∧ heightInventory (h+1) - heightInventory h ∈ positiveCoeffs := by
+    heightInventory h ∈ positiveCoeffs ∧ heightInventory (h+1) - heightInventory h ∈
+      positiveCoeffs := by
   induction h with
   | zero =>
     refine ⟨positiveCoeffs.one_mem, ?_⟩

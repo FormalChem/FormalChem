@@ -139,7 +139,8 @@ These reuse the activity chemical potential `μ(a) = μ(aRef) + R T log(a/aRef)`
 `∀ p > 0, HasDerivAt mu (rt/p) p` is exactly the upstream hypothesis, so the chain
 rule below is genuinely built on the activity model. -/
 
-/-- Genuine reuse of `Chemlib.Thermodynamics.ActivityCoefficients.chemicalPotential_activity`: the activity
+/-- Genuine reuse of `Chemlib.Thermodynamics.ActivityCoefficients.chemicalPotential_activity`: the
+activity
 chemical potential has closed form and derivative `rt / a`. -/
 theorem activity_chemicalPotential_deriv {mu : ℝ → ℝ} {rt a aRef : ℝ}
     (hd : ∀ p : ℝ, 0 < p → HasDerivAt mu (rt / p) p) (ha : 0 < a) (hr : 0 < aRef) :

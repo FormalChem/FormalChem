@@ -479,17 +479,15 @@ theorem diffKernel_sq_integral (τ : ℝ) (hτ : 0 ≤ τ) :
     apply intervalIntegral.integral_congr
     intro t ht
     rw [Set.uIcc_of_le hτ] at ht
-    obtain ⟨h0, h1⟩ := ht
-    show diffKernel τ t ^ 2 = t ^ 2
-    rw [diffKernel_eq_left τ t h1]
+    change diffKernel τ t ^ 2 = t ^ 2
+    rw [diffKernel_eq_left τ t ht.2]
   have hright : ∫ t in τ..(2 * τ), diffKernel τ t ^ 2
       = ∫ t in τ..(2 * τ), (2 * τ - t) ^ 2 := by
     apply intervalIntegral.integral_congr
     intro t ht
     rw [Set.uIcc_of_le (by linarith)] at ht
-    obtain ⟨h0, h1⟩ := ht
-    show diffKernel τ t ^ 2 = (2 * τ - t) ^ 2
-    rw [diffKernel_eq_right τ t h0]
+    change diffKernel τ t ^ 2 = (2 * τ - t) ^ 2
+    rw [diffKernel_eq_right τ t ht.1]
   have hsub : ∫ t in τ..(2 * τ), (2 * τ - t) ^ 2
       = ∫ x in (2 * τ - 2 * τ)..(2 * τ - τ), x ^ 2 :=
     intervalIntegral.integral_comp_sub_left (fun x => x ^ 2) (2 * τ)

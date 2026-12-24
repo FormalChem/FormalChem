@@ -49,14 +49,16 @@ namespace FormalChem.Structure.TreeIsomorphism
 variable {k : ℕ}
 
 open SimpleGraph Finset
-open scoped Classical
 
 variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- The graph and its vertex labelling. Finiteness is supplied by the vertex type. -/
 structure ModelAssumptions (V : Type*) (k : ℕ) where
+  /-- Molecular graph. -/
   graph : SimpleGraph V
+  /-- Tree condition. -/
   tree : graph.IsTree
+  /-- Vertex colors. -/
   label : V → Fin k
 
 /-- Reachability by a walk whose support omits the deleted vertex. -/
@@ -73,6 +75,7 @@ private theorem avoid_trans {v x y z : V} (h : Avoid G v x y) (j : Avoid G v y z
   obtain ⟨q,hq⟩ := j
   exact ⟨p.append q, fun hv => ((Walk.mem_support_append_iff p q).mp hv).elim hp hq⟩
 
+/-- Avoidance is reachability after deleting the specified vertex. -/
 theorem avoid_iff_reachable_induce {v x y : V} (hx : x ≠ v) (hy : y ≠ v) :
     Avoid G v x y ↔ (G.induce {z | z ≠ v}).Reachable ⟨x,hx⟩ ⟨y,hy⟩ := by
   constructor
@@ -90,6 +93,7 @@ section Finite
 
 variable [Fintype V]
 
+open scoped Classical in
 /-- The component of the seed `w` after deleting `v`, empty when the seed is deleted. -/
 noncomputable def branch (G : SimpleGraph V) (v w : V) : Finset V :=
   Finset.univ.filter (fun x => Avoid G v w x)
@@ -110,6 +114,7 @@ private theorem branch_eq {v x y : V} (h : x ∈ branch G v y) : branch G v x = 
   simp only [mem_branch] at h ⊢
   exact ⟨avoid_trans h, avoid_trans (avoid_symm h)⟩
 
+open scoped Classical in
 private theorem branch_cover (ht : G.IsTree) {v w : V} (hne : v ≠ w) :
     branch G v w ∪ branch G w v = univ := by
   classical
@@ -153,17 +158,22 @@ private theorem adjacent_sizes (ht : G.IsTree) {v w : V} (h : G.Adj v w) :
 noncomputable def maxCompSize (G : SimpleGraph V) (v : V) : ℕ :=
   univ.sup fun w => (branch G v w).card
 
+/-- Vertex whose removal leaves no component larger than half the tree. -/
 def IsCentroid (G : SimpleGraph V) (v : V) : Prop :=
   maxCompSize G v ≤ Fintype.card V / 2
 
+/-- Component criterion for a centroid. -/
 theorem isCentroid_iff (v : V) :
     IsCentroid G v ↔ ∀ w, (branch G v w).card ≤ Fintype.card V / 2 := by
   simp [IsCentroid, maxCompSize, Finset.sup_le_iff]
 
+open scoped Classical in
+/-- Finite set of centroids. -/
 noncomputable def centroids (G : SimpleGraph V) : Finset V :=
   univ.filter (IsCentroid G)
 
 private theorem mem_centroids {v : V} : v ∈ centroids G ↔ IsCentroid G v := by
+  classical
   simp [centroids]
 
 private theorem centroid_of_min (ht : G.IsTree) (v : V)
@@ -205,6 +215,7 @@ theorem centroid_exists (ht : G.IsTree) : ∃ v, IsCentroid G v := by
   obtain ⟨v, _, hv⟩ := univ.exists_min_image (maxCompSize G) univ_nonempty
   exact ⟨v,centroid_of_min ht v (fun w => hv w (mem_univ _))⟩
 
+open scoped Classical in
 private theorem centroid_pair_counts (ht : G.IsTree) {v w : V} (hv : IsCentroid G v)
     (hw : IsCentroid G w) (hne : v ≠ w) :
     (branch G v w ∩ branch G w v).card = 0 ∧
@@ -217,6 +228,7 @@ private theorem centroid_pair_counts (ht : G.IsTree) {v w : V} (hv : IsCentroid 
   rw [branch_cover ht hne, card_univ] at h
   omega
 
+/-- Distinct tree centroids are adjacent. -/
 theorem centroids_adjacent (ht : G.IsTree) {v w : V} (hv : IsCentroid G v)
     (hw : IsCentroid G w) (hne : v ≠ w) : G.Adj v w := by
   classical
@@ -230,6 +242,7 @@ theorem centroids_adjacent (ht : G.IsTree) {v w : V} (hv : IsCentroid G v)
   have := (centroid_pair_counts ht hv hw hne).1
   omega
 
+/-- A tree has one or two centroids. -/
 theorem centroid_card (ht : G.IsTree) : (centroids G).card = 1 ∨ (centroids G).card = 2 := by
   classical
   obtain ⟨v,hv⟩ := centroid_exists ht
@@ -240,6 +253,7 @@ theorem centroid_card (ht : G.IsTree) : (centroids G).card = 1 ∨ (centroids G)
   exact ht.isAcyclic.cliqueFree_three s ⟨fun _ ha _ hb hn =>
     centroids_adjacent ht (mem_centroids.mp (hs ha)) (mem_centroids.mp (hs hb)) hn, hcard⟩
 
+open scoped Classical in
 /-- Either endpoint of the balanced edge reaches precisely its own half after edge deletion. -/
 theorem centroid_edge_halves (ht : G.IsTree) {v w : V} (hv : IsCentroid G v)
     (hw : IsCentroid G w) (hne : v ≠ w) :
@@ -262,6 +276,7 @@ theorem centroid_edge_halves (ht : G.IsTree) {v w : V} (hv : IsCentroid G v)
       rw [Sym2.eq_swap] at hz'
       exact (isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp ht.isAcyclic hpq)) (hz'.trans hr)
     · exact fun hz => (branch_edge_reachable hz).symm
+  classical
   have adj := centroids_adjacent ht hv hw hne
   refine ⟨counts.2.2.2, fun a ha => ?_⟩
   simp only [mem_insert, mem_singleton] at ha
@@ -274,7 +289,9 @@ theorem centroid_edge_components (ht : G.IsTree) {v w : V} (hv : IsCentroid G v)
     (hw : IsCentroid G w) (hne : v ≠ w) :
     let cut := G.deleteEdges {s(v,w)}
     cut.connectedComponentMk v ≠ cut.connectedComponentMk w ∧
-      ∀ c : cut.ConnectedComponent, c = cut.connectedComponentMk v ∨ c = cut.connectedComponentMk w := by
+      ∀ c : cut.ConnectedComponent, c = cut.connectedComponentMk v ∨ c =
+        cut.connectedComponentMk w := by
+  classical
   have adj := centroids_adjacent ht hv hw hne
   refine ⟨fun he => (isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp ht.isAcyclic adj))
     (ConnectedComponent.eq.mp he), fun c => ?_⟩
@@ -305,11 +322,13 @@ private theorem branch_iso [Fintype V] [Fintype W] (e : G ≃g H) (v w : V) :
   rw [mem_map_equiv, mem_branch, mem_branch, avoid_iso]
   exact (congrArg (Avoid G v w) (e.symm_apply_apply x)).to_iff
 
+/-- Isomorphisms preserve the centroid property. -/
 theorem centroid_iso [Fintype V] [Fintype W] (e : G ≃g H) (r : V) :
     IsCentroid H (e r) ↔ IsCentroid G r := by
   rw [isCentroid_iff, isCentroid_iff, ← Fintype.card_congr e.toEquiv, e.surjective.forall]
   simp only [← branch_iso e, card_map]
 
+/-- Transport of the centroid set under isomorphism. -/
 theorem centroids_map [Fintype V] [Fintype W] (e : G ≃g H) :
     (centroids G).map e.toEquiv.toEmbedding = centroids H := by
   ext z
@@ -321,9 +340,13 @@ universe u v
 
 /-- A pointed finite tree, bundled so recursion can pass to a smaller vertex type. -/
 structure Pointed (k : ℕ) where
+  /-- Vertex type. -/
   V : Type u
+  /-- Enumeration of the vertices. -/
   [vertices : Fintype V]
+  /-- Labelled tree data. -/
   model : ModelAssumptions V k
+  /-- Chosen root. -/
   root : V
 
 attribute [instance] Pointed.vertices
@@ -332,7 +355,9 @@ namespace Pointed
 
 variable (P : Pointed.{u} k) (Q : Pointed.{v} k)
 
+/-- Underlying graph of a pointed tree. -/
 abbrev graph := P.model.graph
+/-- Neighbors of the root. -/
 abbrev Son := P.graph.neighborSet P.root
 
 noncomputable instance : Fintype P.Son := Fintype.ofFinite _
@@ -341,6 +366,7 @@ private noncomputable def carrier (i : P.Son) := branch P.graph P.root i.val
 
 private theorem part_connected (i : P.Son) :
     (P.graph.induce (P.carrier i : Set P.V)).Connected := by
+  classical
   let r : P.carrier i := ⟨i.val, seed_mem i.property.ne.symm⟩
   have reach (x : P.carrier i) : (P.graph.induce (P.carrier i : Set P.V)).Reachable r x := by
     obtain ⟨p,hp⟩ := mem_branch.mp x.property
@@ -362,6 +388,7 @@ private theorem part_lt (i : P.Son) : Fintype.card (P.part i).V < Fintype.card P
 
 private noncomputable def index := (Fintype.equivFin P.Son).symm
 
+/-- Recursive rooted tree of a pointed graph. -/
 noncomputable def asTree (P : Pointed.{u} k) : RTree k :=
   .node (P.model.label P.root) _ fun i => (P.part (P.index i)).asTree
 termination_by Fintype.card P.V
@@ -369,8 +396,11 @@ decreasing_by exact P.part_lt _
 
 /-- A pointed, vertex-label-preserving graph isomorphism. -/
 structure Iso where
+  /-- Graph isomorphism. -/
   map : P.graph ≃g Q.graph
+  /-- Preservation of the root. -/
   root_eq : map P.root = Q.root
+  /-- Preservation of labels. -/
   label_eq : ∀ x, P.model.label x = Q.model.label (map x)
 
 private def sonsMap (e : P.Iso Q) : P.Son ≃ Q.Son :=
@@ -409,7 +439,8 @@ private theorem address_bijective : Function.Bijective P.atAddress := by
       exact (deleted_not_mem _ _ (h ▸ x.property : P.root ∈ P.carrier i)).elim
     · change x.val = y.val at h
       have he := (branch_eq x.property).symm.trans (branch_eq (h.symm ▸ y.property))
-      have hij : i = j := P.son_unique (show i.val ∈ branch P.graph P.root j.val from he ▸ seed_mem i.property.ne.symm)
+      have hij : i = j := P.son_unique (show i.val ∈ branch P.graph P.root j.val from he ▸ seed_mem
+          i.property.ne.symm)
       subst j
       obtain rfl : x = y := Subtype.ext h
       rfl
@@ -437,7 +468,8 @@ private theorem different_parts {i j : P.Son} (h : i ≠ j) (x : (P.part i).V) (
     ⟨ha.toWalk, by simp [SimpleGraph.Adj.toWalk, hx, hy]⟩
   have same : y.val ∈ P.carrier i := mem_branch.mpr (avoid_trans (mem_branch.mp x.property) step)
   have he := (branch_eq same).symm.trans (branch_eq y.property)
-  exact h (P.son_unique (show i.val ∈ branch P.graph P.root j.val from he ▸ seed_mem i.property.ne.symm))
+  exact h (P.son_unique (show i.val ∈ branch P.graph P.root j.val from he ▸ seed_mem
+    i.property.ne.symm))
 
 private noncomputable def glue (hr : P.model.label P.root = Q.model.label Q.root)
     (s : P.Son ≃ Q.Son) (e : ∀ i, (P.part i).Iso (Q.part (s i))) : P.Iso Q := by
@@ -471,6 +503,7 @@ private noncomputable def glue (hr : P.model.label P.root = Q.model.label Q.root
     · exact hr
     · exact (e i).label_eq x
 
+/-- Equivalence between pointed and rooted isomorphisms. -/
 theorem iso_iff_rootedIso (P : Pointed.{u} k) (Q : Pointed.{v} k) :
     Nonempty (P.Iso Q) ↔ RootedIso P.asTree Q.asTree := by
   rw [asTree, asTree, RootedIso]
@@ -503,6 +536,7 @@ section Unrooted
 
 variable [Fintype V] [Fintype W]
 
+/-- Centroids minimize the largest branch. -/
 theorem centroid_iff_minimizes (ht : G.IsTree) (v : V) :
     IsCentroid G v ↔ ∀ w, maxCompSize G v ≤ maxCompSize G w := by
   refine ⟨fun hv w => ?_, centroid_of_min ht v⟩
@@ -517,13 +551,17 @@ variable (T : ModelAssumptions V k) (U : ModelAssumptions W k)
 
 private def pointed (r : V) : Pointed k := ⟨V,T,r⟩
 
+/-- Root a labelled tree at a specified vertex. -/
 noncomputable def rootAt (r : V) : RTree k := (pointed T r).asTree
 
+/-- Rooting preserves the vertex count. -/
 theorem rootAt_size (r : V) : size (rootAt T r) = Fintype.card V :=
   (pointed T r).asTree_size
 
+/-- Existence of a label-preserving graph isomorphism. -/
 def LabelledTreeIso : Prop := ∃ e : T.graph ≃g U.graph, ∀ x, T.label x = U.label (e x)
 
+/-- Rooted equivalence criterion for two chosen roots. -/
 theorem rootAt_iso_iff (r : V) (s : W) :
     RootedIso (rootAt T r) (rootAt U s) ↔
       ∃ e : T.graph ≃g U.graph, e r = s ∧ ∀ x, T.label x = U.label (e x) := by
@@ -540,11 +578,15 @@ private theorem candidates_nonempty : (candidates T).Nonempty := by
 /-- The lexicographically least word obtained by rooting at a centroid. -/
 noncomputable def unrootedCanon : List ℕ := (candidates T).min' (candidates_nonempty T)
 
-theorem unrootedCanon_attained : ∃ r, IsCentroid T.graph r ∧ canonString (rootAt T r) = unrootedCanon T := by
+/-- A centroid realizes the unrooted canonical word. -/
+theorem unrootedCanon_attained : ∃ r, IsCentroid T.graph r ∧ canonString (rootAt T r) =
+    unrootedCanon T := by
   obtain ⟨r,hr,he⟩ := mem_image.mp ((candidates T).min'_mem (candidates_nonempty T))
   exact ⟨r,mem_centroids.mp hr,he⟩
 
-theorem labelledTreeIso_iff_unrootedCanon : LabelledTreeIso T U ↔ unrootedCanon T = unrootedCanon U := by
+/-- Canonical words classify unrooted labelled trees. -/
+theorem labelledTreeIso_iff_unrootedCanon : LabelledTreeIso T U ↔ unrootedCanon T =
+    unrootedCanon U := by
   constructor
   · rintro ⟨e,hl⟩
     have same : candidates T = candidates U := by
@@ -564,6 +606,7 @@ theorem labelledTreeIso_iff_unrootedCanon : LabelledTreeIso T U ↔ unrootedCano
       (hr.trans (h.trans hs.symm)))
     exact ⟨e,hl⟩
 
+/-- Equal words imply agreement under color refinement. -/
 theorem refinement_of_equal_words [DecidableRel T.graph.Adj] [DecidableRel U.graph.Adj]
     (h : unrootedCanon T = unrootedCanon U) (round : ℕ) :
     ColourRefinement.histogram T.graph round = ColourRefinement.histogram U.graph round := by
@@ -572,7 +615,9 @@ theorem refinement_of_equal_words [DecidableRel T.graph.Adj] [DecidableRel U.gra
 
 end Unrooted
 
+/-- Linear butane skeleton. -/
 def butane : ModelAssumptions (Fin 4) 1 := ⟨pathGraph 4, isTree_pathGraph_add_one 3, fun _ => 0⟩
+/-- Branched butane skeleton. -/
 def isobutane : ModelAssumptions (Fin 4) 1 := ⟨starGraph 0, isTree_starGraph 0, fun _ => 0⟩
 
 private theorem carbon_no_iso : ¬ Nonempty (butane.graph ≃g isobutane.graph) := by
@@ -596,15 +641,19 @@ theorem butane_isobutane_distinguished :
     obtain ⟨e,_⟩ := (labelledTreeIso_iff_unrootedCanon _ _).mpr h
     exact carbon_no_iso ⟨e⟩
   · intro h
-    exact carbon_no_iso (ColourRefinement.trees_iso_of_stableHistogram_eq (pathGraph 4) (H := starGraph (0 : Fin 4)) butane.tree isobutane.tree h)
+    exact carbon_no_iso (ColourRefinement.trees_iso_of_stableHistogram_eq (pathGraph 4) (H :=
+      starGraph (0 : Fin 4)) butane.tree isobutane.tree h)
 
 private def swap01 := Equiv.swap (0 : Fin 4) 1
 
+/-- Butane skeleton with permuted vertices. -/
 def reindexedButane : ModelAssumptions (Fin 4) 1 :=
   ⟨_, (SimpleGraph.Iso.map swap01 butane.graph).isTree_iff.mp butane.tree, fun _ => 0⟩
 
+/-- Vertex reindexing preserves the butane classification. -/
 theorem butane_reindexing :
-    (centroids butane.graph).map (Equiv.swap (0 : Fin 4) 1).toEmbedding = centroids reindexedButane.graph ∧
+    (centroids butane.graph).map (Equiv.swap (0 : Fin 4) 1).toEmbedding =
+      centroids reindexedButane.graph ∧
     unrootedCanon butane = unrootedCanon reindexedButane := by
   let e := SimpleGraph.Iso.map swap01 butane.graph
   exact ⟨centroids_map e, (labelledTreeIso_iff_unrootedCanon _ _).mp ⟨e,fun _ => rfl⟩⟩

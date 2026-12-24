@@ -24,26 +24,34 @@ open Set Filter MeasureTheory Asymptotics
 open scoped Topology
 noncomputable section
 
+/-- Dimensionless compressibility factor. -/
 def compressibility (p V R T : ℝ) : ℝ := p * V / (R * T)
 
 /-- Density form of the upstream EOS, extended to zero density by its ideal gas limit. -/
 def vdwZ (a b R T ρ : ℝ) : ℝ := 1 / (1 - b * ρ) - a / (R * T) * ρ
 
+/-- Second van der Waals virial coefficient. -/
 def vdwSecond (a b R T : ℝ) : ℝ := b - a / (R * T)
+/-- Third van der Waals virial coefficient. -/
 def vdwThird (b : ℝ) : ℝ := b ^ 2
+/-- Van der Waals Boyle temperature. -/
 def vdwBoyle (a b R : ℝ) : ℝ := a / (R * b)
 
 variable {a b R T ρ θ : ℝ}
 
+/-- Pressure representation of the compressibility factor. -/
 theorem compressibility_pressure_eq (hRT : R * T ≠ 0) (hρ : ρ ≠ 0) (hx : b * ρ < 1) :
-    compressibility (Chemlib.Thermodynamics.VanDerWaals.pressure a b R T (1 / ρ)) (1 / ρ) R T = vdwZ a b R T ρ := by
+    compressibility (Chemlib.Thermodynamics.VanDerWaals.pressure a b R T (1 / ρ)) (1 / ρ) R T =
+      vdwZ a b R T ρ := by
   have hd := (sub_pos.mpr hx).ne'
   have hV : 1 / ρ - b = (1 - b * ρ) / ρ := by field_simp
   rw [compressibility, Chemlib.Thermodynamics.VanDerWaals.pressure, hV, vdwZ]
   field_simp [hρ, hd, (mul_ne_zero_iff.mp hRT).1, (mul_ne_zero_iff.mp hRT).2]
 
+/-- Zero-density value of the van der Waals factor. -/
 theorem vdwZ_zero : vdwZ a b R T 0 = 1 := by simp [vdwZ]
 
+/-- Exact van der Waals remainder. -/
 theorem vdwRemainder_eq (hx : b * ρ < 1) :
     vdwZ a b R T ρ - (1 + vdwSecond a b R T * ρ) = vdwThird b * ρ ^ 2 / (1 - b * ρ) := by
   unfold vdwZ vdwSecond vdwThird
@@ -60,18 +68,22 @@ theorem vdwTail_hasSum (h₀ : 0 ≤ b * ρ) (h₁ : b * ρ < 1) :
   rw [mul_pow, ← div_eq_mul_inv] at h
   exact h.congr_fun fun n => by simp only [mul_pow, pow_add]; ring
 
+/-- Virial expansion of the van der Waals factor. -/
 theorem vdwExpansion (h₀ : 0 ≤ b * ρ) (h₁ : b * ρ < 1) :
     vdwZ a b R T ρ = 1 + vdwSecond a b R T * ρ + ∑' n : ℕ, b ^ (n + 2) * ρ ^ (n + 2) := by
   rw [(vdwTail_hasSum h₀ h₁).tsum_eq]
   ring
 
+/-- The second coefficient vanishes at the Boyle temperature. -/
 theorem vdwSecond_at_boyle (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) :
     vdwSecond a b R (vdwBoyle a b R) = 0 := by
   unfold vdwSecond vdwBoyle
   field_simp [M.attraction_pos.ne', M.excludedVolume_pos.ne', M.gasConstant_pos.ne']
   ring
 
-theorem vdwSecond_sign (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hT : 0 < T) :
+/-- Temperature dependence of the sign of the second coefficient. -/
+theorem vdwSecond_sign (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hT : 0 <
+    T) :
     (vdwSecond a b R T < 0 ↔ T < vdwBoyle a b R) ∧
     (0 < vdwSecond a b R T ↔ vdwBoyle a b R < T) := by
   obtain ⟨_, hb, hR⟩ := M
@@ -80,11 +92,13 @@ theorem vdwSecond_sign (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions 
     div_lt_iff₀ (mul_pos hR hT), div_lt_iff₀ (mul_pos hR hb)]
   simp [mul_comm, mul_left_comm]
 
+/-- Absolute value of the van der Waals remainder. -/
 theorem vdwAbsRemainder_eq (hx : b * ρ < 1) :
     |vdwZ a b R T ρ - (1 + vdwSecond a b R T * ρ)| = vdwThird b * ρ ^ 2 / (1 - b * ρ) := by
   rw [vdwRemainder_eq hx, abs_of_nonneg]
   exact div_nonneg (mul_nonneg (sq_nonneg b) (sq_nonneg ρ)) (sub_nonneg.mpr hx.le)
 
+/-- Bound on the absolute remainder. -/
 theorem vdwAbsRemainder_bound (hρ : b * ρ ≤ θ) (hθ : θ < 1) :
     |vdwZ a b R T ρ - (1 + vdwSecond a b R T * ρ)| ≤ vdwThird b / (1 - θ) * ρ ^ 2 := by
   rw [vdwAbsRemainder_eq (hρ.trans_lt hθ), vdwThird]
@@ -101,6 +115,7 @@ theorem vdwRemainder_gt_quadratic (hx : 0 < b * ρ) (h₁ : b * ρ < 1) :
 private theorem eventually_dilute (b : ℝ) : ∀ᶠ ρ in 𝓝 (0 : ℝ), b * ρ < 1 :=
   (continuous_const.mul continuous_id).continuousAt.eventually_lt continuousAt_const (by simp)
 
+/-- Error of the first-order approximation. -/
 theorem vdwFirstOrder_error :
     (fun ρ => vdwZ a b R T ρ - (1 + vdwSecond a b R T * ρ)) =O[𝓝 0] (fun ρ : ℝ => ρ ^ 2) := by
   apply IsBigO.of_bound (vdwThird b / (1 - 1 / 2))
@@ -122,6 +137,7 @@ theorem vdwCubicRemainder :
   field_simp [(sub_pos.mpr hρ).ne']
   ring
 
+/-- Dilute limit of the normalized remainder. -/
 theorem vdwAbsRemainder_limit :
     Tendsto (fun ρ => |vdwZ a b R T ρ - (1 + vdwSecond a b R T * ρ)| / ρ ^ 2)
       (𝓝[≠] 0) (𝓝 (vdwThird b)) := by
@@ -150,10 +166,13 @@ theorem remainder_le_of_nonpositive_tail {z B C : ℝ} {c : ℕ → ℝ} (hρ : 
 /-- The Boltzmann weight minus one for a finite pair potential. -/
 def mayer (β : ℝ) (u : ℝ → ℝ) (r : ℝ) : ℝ := Real.exp (-β * u r) - 1
 
+/-- Radial integral for the second coefficient. -/
 def radialSecond (f : ℝ → ℝ) : ℝ := -2 * Real.pi * ∫ r in Ici (0 : ℝ), f r * r ^ 2
 
+/-- Second coefficient from a pair potential. -/
 def pairSecond (β : ℝ) (u : ℝ → ℝ) : ℝ := radialSecond (mayer β u)
 
+/-- The Mayer function is nonpositive for repulsion. -/
 theorem mayer_nonpos {β v : ℝ} (hβ : 0 ≤ β) (hv : 0 ≤ v) :
     Real.exp (-β * v) - 1 ≤ 0 :=
   sub_nonpos.mpr (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hβ) hv))
@@ -169,6 +188,7 @@ theorem pairSecond_nonneg {β : ℝ} {u : ℝ → ℝ} (hβ : 0 ≤ β) (hu : �
   filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ici (a := (0 : ℝ)))] with r hr
   exact mul_nonpos_of_nonpos_of_nonneg (mayer_nonpos hβ (hu r hr)) (sq_nonneg r)
 
+/-- Monotonicity of the second coefficient in the potential. -/
 theorem pairSecond_mono {β : ℝ} {u v : ℝ → ℝ} (hβ : 0 ≤ β) (huv : ∀ r ≥ 0, u r ≤ v r)
     (hu : IntegrableOn (fun r => mayer β u r * r ^ 2) (Ici 0))
     (hv : IntegrableOn (fun r => mayer β v r * r ^ 2) (Ici 0)) :
@@ -202,8 +222,10 @@ private theorem layer_integral {l h : ℝ} (hl : 0 ≤ l) (hlh : l ≤ h) (c : �
 /-- The Boltzmann weight vanishes in the impenetrable core. -/
 def hardSphereMayer (σ : ℝ) : ℝ → ℝ := layer 0 σ (-1)
 
+/-- Volume of one spherical molecule. -/
 def molecularVolume (σ : ℝ) : ℝ := (4 * Real.pi / 3) * (σ / 2) ^ 3
 
+/-- Hard-sphere second coefficient. -/
 theorem hardSphere_second {σ : ℝ} (hσ : 0 ≤ σ) :
     radialSecond (hardSphereMayer σ) = (2 * Real.pi / 3) * σ ^ 3 ∧
     radialSecond (hardSphereMayer σ) = 4 * molecularVolume σ := by
@@ -215,6 +237,7 @@ theorem hardSphere_second {σ : ℝ} (hσ : 0 ≤ σ) :
 def squareWellMayer (σ lam β ε r : ℝ) : ℝ :=
   hardSphereMayer σ r + layer σ (lam * σ) (Real.exp (β * ε) - 1) r
 
+/-- Square-well second coefficient. -/
 theorem squareWell_second {σ lam : ℝ} (hσ : 0 ≤ σ) (hlam : 1 ≤ lam) (β ε : ℝ) :
     radialSecond (squareWellMayer σ lam β ε) =
       (2 * Real.pi / 3) * σ ^ 3 * (1 - (lam ^ 3 - 1) * (Real.exp (β * ε) - 1)) := by
@@ -224,9 +247,11 @@ theorem squareWell_second {σ lam : ℝ} (hσ : 0 ≤ σ) (hlam : 1 ≤ lam) (β
     layer_integral le_rfl hσ, layer_integral hσ hs]
   ring
 
+/-- Square-well coefficient as a function of temperature. -/
 def squareWellSecondAt (σ lam ε k T : ℝ) : ℝ :=
   radialSecond (squareWellMayer σ lam (1 / (k * T)) ε)
 
+/-- Boyle temperature of the square well. -/
 def squareWellBoyle (lam ε k : ℝ) : ℝ := ε / (k * Real.log (1 + 1 / (lam ^ 3 - 1)))
 
 variable {σ lam ε k : ℝ}
@@ -234,9 +259,10 @@ variable {σ lam ε k : ℝ}
 private theorem shell_factor_pos (hlam : 1 < lam) : 0 < lam ^ 3 - 1 := by
   simpa using (pow_lt_pow_left₀ hlam zero_le_one (by decide : 3 ≠ 0))
 
+/-- Temperature monotonicity of the square-well coefficient. -/
 theorem squareWell_strictMono (hσ : 0 < σ) (hlam : 1 < lam) (hε : 0 < ε) (hk : 0 < k) :
     StrictMonoOn (squareWellSecondAt σ lam ε k) (Ioi 0) := by
-  intro s hs t ht hst
+  intro s hs t _ht hst
   unfold squareWellSecondAt
   rw [squareWell_second hσ.le hlam.le, squareWell_second hσ.le hlam.le]
   apply mul_lt_mul_of_pos_left _ (by positivity)
@@ -247,6 +273,7 @@ theorem squareWell_strictMono (hσ : 0 < σ) (hlam : 1 < lam) (hε : 0 < ε) (hk
   exact mul_lt_mul_of_pos_right (div_lt_div_of_pos_left one_pos (mul_pos hk hs)
     (mul_lt_mul_of_pos_left hst hk)) hε
 
+/-- Uniqueness of the square-well Boyle temperature. -/
 theorem squareWell_boyle_unique (hσ : 0 < σ) (hlam : 1 < lam) (hε : 0 < ε) (hk : 0 < k) :
     0 < squareWellBoyle lam ε k ∧
     ∀ T > 0, squareWellSecondAt σ lam ε k T = 0 ↔ T = squareWellBoyle lam ε k := by
@@ -266,6 +293,7 @@ theorem squareWell_boyle_unique (hσ : 0 < σ) (hlam : 1 < lam) (hε : 0 < ε) (
 
 variable {Z : ℝ → ℝ} {B C : ℝ}
 
+/-- Taylor expansion in density. -/
 theorem density_taylor (hZ : ContDiffAt ℝ 2 Z 0) (h₀ : Z 0 = 1) (h₁ : deriv Z 0 = B)
     (h₂ : deriv (deriv Z) 0 = 2 * C) :
     (fun ρ => Z ρ - (1 + B * ρ + C * ρ ^ 2)) =o[𝓝 0] (fun ρ : ℝ => ρ ^ 2) := by
@@ -281,6 +309,7 @@ theorem density_taylor (hZ : ContDiffAt ℝ 2 Z 0) (h₀ : Z 0 = 1) (h₁ : deri
     ring
   simpa only [hp, sub_zero] using ht
 
+/-- Density error of the first-order approximation. -/
 theorem density_firstOrder_error (hZ : ContDiffAt ℝ 2 Z 0) (h₀ : Z 0 = 1) (h₁ : deriv Z 0 = B)
     (h₂ : deriv (deriv Z) 0 = 2 * C) :
     (fun ρ => Z ρ - (1 + B * ρ)) =O[𝓝 0] (fun ρ : ℝ => ρ ^ 2) := by
@@ -288,6 +317,7 @@ theorem density_firstOrder_error (hZ : ContDiffAt ℝ 2 Z 0) (h₀ : Z 0 = 1) (h
     ((isBigO_refl (fun ρ : ℝ => ρ ^ 2) (𝓝 0)).const_mul_left C)
   exact h.congr (fun _ => by ring) (fun _ => rfl)
 
+/-- Dilute limit of the absolute density remainder. -/
 theorem density_absRemainder_limit (hZ : ContDiffAt ℝ 2 Z 0) (h₀ : Z 0 = 1) (h₁ : deriv Z 0 = B)
     (h₂ : deriv (deriv Z) 0 = 2 * C) :
     Tendsto (fun ρ => |Z ρ - (1 + B * ρ)| / ρ ^ 2) (𝓝[≠] 0) (𝓝 |C|) := by

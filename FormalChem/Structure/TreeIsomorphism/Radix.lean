@@ -17,7 +17,8 @@ def scatter (digit : α → Fin N) (xs : List α) (buf : Vector (List α) N) : V
     let i := digit x
     b.set i.val (x :: b[i.val])) buf
 
-private theorem scatter_get (digit : α → Fin N) (xs : List α) (buf : Vector (List α) N) (i : Fin N) :
+private theorem scatter_get (digit : α → Fin N) (xs : List α) (buf : Vector (List α) N) (i :
+    Fin N) :
     (scatter digit xs buf)[i.val] = xs.filter (fun x => digit x == i) ++ buf[i.val] := by
   rw [scatter, List.foldl_reverse]
   induction xs with
@@ -46,7 +47,8 @@ def pass (keys : List (Fin N)) (digit : α → Fin N) (xs : List α) (buf : Vect
   let b := scatter digit xs (clear keys buf)
   (keys.flatMap (fun i => b[i.val]), b)
 
-private theorem pass_spec (keys : List (Fin N)) (d : α → Fin N) (xs : List α) (b : Vector (List α) N) :
+private theorem pass_spec (keys : List (Fin N)) (d : α → Fin N) (xs : List α) (b :
+    Vector (List α) N) :
     (pass keys d xs b).1 = keys.flatMap (fun i => xs.filter (fun x => d x == i)) := by
   apply List.flatMap_congr
   intro i hi
@@ -62,19 +64,25 @@ private theorem grouped_perm (ks : List (Fin N)) (hks : ks.Nodup) (d : α → Fi
     have tail := ih fun y hy => cover y (by simp [hy])
     have go (ls : List (Fin N)) (hn : ls.Nodup) :
         (ls.flatMap fun i => (x :: xs).filter (fun y => d y == i)).Perm
-          ((if d x ∈ ls then [x] else []) ++ ls.flatMap (fun i => xs.filter (fun y => d y == i))) := by
+          ((if d x ∈ ls then [x] else []) ++
+            ls.flatMap (fun i => xs.filter (fun y => d y == i))) := by
       induction ls with
       | nil => simp
       | cons a as hi =>
         have ht := hi (List.nodup_cons.mp hn).2
         by_cases e : d x = a
         · have hm := (List.nodup_cons.mp hn).1
-          simp [e,hm] at ht ⊢
+          simp only [e, hm, ↓reduceIte, List.nil_append, List.flatMap_cons, BEq.rfl,
+            List.filter_cons_of_pos, List.cons_append, List.mem_cons, or_false, List.perm_cons]
+            at ht ⊢
           exact ht.append_left _
         · by_cases hm : d x ∈ as
-          · simp [e,hm] at ht ⊢
+          · simp only [hm, ↓reduceIte, List.cons_append, List.nil_append, List.flatMap_cons,
+              beq_iff_eq, e, not_false_eq_true, List.filter_cons_of_neg, List.mem_cons, or_true]
+              at ht ⊢
             exact (ht.append_left _).trans (List.perm_middle ..)
-          · simp [e,hm] at ht ⊢
+          · simp only [hm, ↓reduceIte, List.nil_append, List.flatMap_cons, beq_iff_eq, e,
+              not_false_eq_true, List.filter_cons_of_neg, List.mem_cons, or_self] at ht ⊢
             exact ht.append_left _
     have step := go ks hks
     simp [hx] at step
@@ -99,7 +107,8 @@ private theorem dense_perm (d : α → Fin N) (xs : List α) : (dense d xs).Perm
   rw [dense_spec]
   exact grouped_perm _ (List.nodup_finRange _) _ _ fun _ _ => List.mem_finRange _
 
-private theorem dense_sorted (d : α → Fin N) (xs : List α) : (dense d xs).Pairwise (fun x y => d x ≤ d y) := by
+private theorem dense_sorted (d : α → Fin N) (xs : List α) : (dense d xs).Pairwise (fun x y => d x ≤
+    d y) := by
   rw [dense_spec, List.pairwise_flatMap]
   constructor
   · intro i _
@@ -107,7 +116,8 @@ private theorem dense_sorted (d : α → Fin N) (xs : List α) : (dense d xs).Pa
     simp +contextual
   · apply (List.pairwise_lt_finRange N).imp
     intro i j hij x hx y hy
-    simpa [(List.mem_filter.mp hx).2 |> beq_iff_eq.mp, (List.mem_filter.mp hy).2 |> beq_iff_eq.mp] using hij.le
+    simpa [(List.mem_filter.mp hx).2 |> beq_iff_eq.mp,
+      (List.mem_filter.mp hy).2 |> beq_iff_eq.mp] using hij.le
 
 /-- Remove consecutive duplicate digits from a sorted column. -/
 private def uniqueDigits : List (Fin N) → List (Fin N)
@@ -157,22 +167,23 @@ private def terminal {A : ℕ} (r : Row A α) := r.suffix.isEmpty
 /-- Stable least-significant-position radix sorting for variable-length keys.
 Each column lists its occupied digits in increasing order. Finished keys go
 last because the closing delimiter follows the opening delimiter. -/
-private def sweep {A : ℕ} (cols : List (List (Fin (A+1)))) (xs : List (Row A α)) :
-    List (Row A α) × Vector (List (Row A α)) (A+1) × ℕ :=
+private def sweep {A : ℕ} (cols : List (List (Fin (A + 1)))) (xs : List (Row A α)) :
+    List (Row A α) × Vector (List (Row A α)) (A + 1) × ℕ :=
   match cols with
   | [] => (xs,Vector.replicate _ [],A+2)
   | keys :: rest =>
     let active := xs.filterMap peel
     let (ys,b,steps) := sweep rest active
     let (zs,b') := pass keys first ys b
-    (zs.map restore ++ xs.filter terminal,b',1 + 3*keys.length + 3*xs.length + 9*active.length + steps)
+    (zs.map restore ++ xs.filter terminal,b',1 + 3*keys.length + 3*xs.length + 9*active.length +
+      steps)
 
-private def Covered {A : ℕ} : List (List (Fin (A+1))) → List (Fin (A+1)) → Prop
+private def Covered {A : ℕ} : List (List (Fin (A + 1))) → List (Fin (A + 1)) → Prop
   | _, [] => True
   | [], _::_ => False
   | keys::rest, d::ds => d ∈ keys ∧ Covered rest ds
 
-private def word {A : ℕ} (r : Row A α) : List ℕ := r.suffix.map Fin.val ++ [A+1]
+private def word {A : ℕ} (r : Row A α) : List ℕ := r.suffix.map Fin.val ++ [A + 1]
 
 private theorem partition_rows {A : ℕ} (xs : List (Row A α)) :
     ((xs.filterMap peel).map restore ++ xs.filter terminal).Perm xs := by
@@ -182,11 +193,12 @@ private theorem partition_rows {A : ℕ} (xs : List (Row A α)) :
     rcases x with ⟨s,past,val⟩
     cases s with
     | nil =>
-      simp only [List.filterMap_cons,List.filter_cons,peel,terminal,List.isEmpty_nil,↓reduceIte] at *
+      simp only [List.filterMap_cons,List.filter_cons,peel,terminal,List.isEmpty_nil,↓reduceIte] at
+        *
       exact ((List.perm_middle ..).trans (ih.cons ⟨[],past,val⟩))
     | cons d ds => simpa [peel,terminal,restore,first] using ih.cons ⟨d::ds,past,val⟩
 
-private theorem sweep_spec {A : ℕ} (cols : List (List (Fin (A+1)))) (xs : List (Row A α))
+private theorem sweep_spec {A : ℕ} (cols : List (List (Fin (A + 1)))) (xs : List (Row A α))
     (ordered : ∀ ks ∈ cols, ks.Pairwise (· < ·))
     (covers : ∀ x ∈ xs, Covered cols x.suffix) :
     (sweep cols xs).1.Perm xs ∧ (sweep cols xs).1.Pairwise (fun x y => word x ≤ word y) := by
@@ -212,7 +224,8 @@ private theorem sweep_spec {A : ℕ} (cols : List (List (Fin (A+1)))) (xs : List
     let buf := (sweep rest sub).2.1
     obtain ⟨hp,hord⟩ := ih sub (fun l hl => ordered l (by simp [hl])) (fun _ h => (peel_mem h).1)
     have hk := ordered ks (by simp)
-    have hperm := pass_perm ks (hk.imp ne_of_lt) first ys buf (fun _ h => (peel_mem (hp.mem_iff.mp h)).2)
+    have hperm := pass_perm ks (hk.imp ne_of_lt) first ys buf (fun _ h =>
+        (peel_mem (hp.mem_iff.mp h)).2)
     change ((pass ks first ys buf).1.map restore ++ xs.filter terminal).Perm xs ∧ _
     refine ⟨((hperm.trans hp).map restore |>.append_right _).trans (partition_rows xs), ?_⟩
     change ((pass ks first ys buf).1.map restore ++ xs.filter terminal).Pairwise _
@@ -228,7 +241,8 @@ private theorem sweep_spec {A : ℕ} (cols : List (List (Fin (A+1)))) (xs : List
       intro i j hij x hx y hy
       have ex := beq_iff_eq.mp (List.mem_filter.mp hx).2
       have ey := beq_iff_eq.mp (List.mem_filter.mp hy).2
-      exact le_of_lt (List.Lex.rel (by simpa [restore,ex,ey] using hij : (first x).val < (first y).val))
+      exact le_of_lt (List.Lex.rel (by simpa [restore,ex,ey] using hij : (first x).val <
+        (first y).val))
     · apply List.pairwise_of_forall_mem_list
       intro x hx y hy
       have ex := List.mem_filter.mp hx |>.2
@@ -239,11 +253,12 @@ private theorem sweep_spec {A : ℕ} (cols : List (List (Fin (A+1)))) (xs : List
       obtain ⟨z,_,rfl⟩ := List.mem_map.mp hx
       have ey := List.mem_filter.mp hy |>.2
       simp only [terminal,List.isEmpty_iff] at ey
-      change _ ≤ y.suffix.map Fin.val ++ [A+1]
+      change _ ≤ y.suffix.map Fin.val ++ [A + 1]
       rw [ey]
       exact le_of_lt (List.Lex.rel (first z).isLt)
 
-private theorem covered_of_lookup {A : ℕ} (cols : List (List (Fin (A+1)))) (ds : List (Fin (A+1)))
+private theorem covered_of_lookup {A : ℕ} (cols : List (List (Fin (A + 1)))) (ds : List (Fin (A +
+    1)))
     (h : ∀ (i : ℕ) d, ds[i]? = some d → ∃ c, cols[i]? = some c ∧ d ∈ c) : Covered cols ds := by
   induction ds generalizing cols with
   | nil => cases cols <;> trivial
@@ -268,12 +283,13 @@ private def columns {A : ℕ} (xs : List (Row A α)) :=
 
 private theorem columns_spec {A : ℕ} (xs : List (Row A α)) :
     (∀ c ∈ columns xs, c.Pairwise (· < ·)) ∧ ∀ r ∈ xs, Covered (columns xs) r.suffix := by
-  let es : List (Fin (A+1) × ℕ) := occurrences xs
+  let es : List (Fin (A + 1) × ℕ) := occurrences xs
   let ys := dense Prod.fst es
   let b := scatter (position es.length) ys (Vector.replicate _ [])
   have cell (i : Fin (es.length + 1)) :
       b[i.val]'i.isLt = ys.filter (fun x => position es.length x == i) := by simp [b,scatter_get]
-  have ord (i : Fin (es.length + 1)) : ((b[i.val]'i.isLt).map Prod.fst).Pairwise (fun u v : Fin (A+1) => u ≤ v) := by
+  have ord (i : Fin (es.length + 1)) : ((b[i.val]'i.isLt).map Prod.fst).Pairwise (fun u v :
+      Fin (A + 1) => u ≤ v) := by
     apply List.pairwise_map.mpr
     rw [cell]
     exact (dense_sorted Prod.fst es).filter _
@@ -296,7 +312,8 @@ private theorem columns_spec {A : ℕ} (xs : List (Row A α)) :
     have elt : (d,j) ∈ es := List.mem_flatMap.mpr ⟨r,hr,List.mk_mem_zipIdx_iff_getElem?.mpr hj⟩
     have bound : j < es.length+1 := by
       have hlen : r.suffix.zipIdx.length ≤ es.length :=
-        List.Sublist.length_le (List.sublist_flatten_of_mem (List.mem_map_of_mem (f := fun s : Row A α => s.suffix.zipIdx) hr))
+        List.Sublist.length_le (List.sublist_flatten_of_mem (List.mem_map_of_mem (f := fun s :
+          Row A α => s.suffix.zipIdx) hr))
       have := (List.getElem?_eq_some_iff.mp hj).1
       simp only [List.length_zipIdx] at hlen
       omega
@@ -315,22 +332,25 @@ record on each row. The two preprocessing distributions order digits and then
 collect them by position. Their work schedule charges ten operations per alphabet
 slot (with a sentinel), eighteen per digit occurrence, and four per input row.
 The variable-length pass adds charges for the rows and buckets it visits. -/
-def sortTuplesWithSteps {A : ℕ} (xs : List (List (Fin (A+1)) × α)) :
-    List (List (Fin (A+1)) × α) × ℕ :=
+def sortTuplesWithSteps {A : ℕ} (xs : List (List (Fin (A + 1)) × α)) :
+    List (List (Fin (A + 1)) × α) × ℕ :=
   let rows := xs.map (fun x => (⟨x.1,[],x.2⟩ : Row A α))
   let (sorted,_,steps) := sweep (columns rows) rows
   let digits := (occurrences rows).length
   (sorted.map (fun r => (r.suffix,r.val)), 10*(A+2) + 18*digits + 4*xs.length + steps)
 
-def sortTuples {A : ℕ} (xs : List (List (Fin (A+1)) × α)) := (sortTuplesWithSteps xs).1
+/-- Radix sorting of variable-length tuples. -/
+def sortTuples {A : ℕ} (xs : List (List (Fin (A + 1)) × α)) := (sortTuplesWithSteps xs).1
 
-theorem sortTuples_spec {A : ℕ} (xs : List (List (Fin (A+1)) × α)) :
+/-- Correctness of tuple sorting. -/
+theorem sortTuples_spec {A : ℕ} (xs : List (List (Fin (A + 1)) × α)) :
     (sortTuples xs).Perm xs ∧ (sortTuples xs).Pairwise (fun x y =>
-      x.1.map Fin.val ++ [A+1] ≤ y.1.map Fin.val ++ [A+1]) := by
+      x.1.map Fin.val ++ [A + 1] ≤ y.1.map Fin.val ++ [A + 1]) := by
   let rows := xs.map (fun x => (⟨x.1,[],x.2⟩ : Row A α))
   obtain ⟨hp,ho⟩ := sweep_spec (columns rows) rows (columns_spec rows).1 (columns_spec rows).2
   constructor
-  · simpa [sortTuples,sortTuplesWithSteps,rows,Function.comp_def] using hp.map (fun r : Row A α => (r.suffix,r.val))
+  · simpa [sortTuples,sortTuplesWithSteps,rows,Function.comp_def] using hp.map (fun r : Row A α =>
+    (r.suffix,r.val))
   · exact List.pairwise_map.mpr ho
 
 
@@ -372,10 +392,10 @@ private theorem columns_size {A : ℕ} (xs : List (Row A α)) :
 /-- Work charged to an LSD pass includes testing and peeling each active row,
 clearing occupied buckets, stable insertion, collection, restoring the digit,
 and appending finished rows. -/
-private def sweepSteps {A : ℕ} (cs : List (List (Fin (A+1)))) (xs : List (Row A α)) :=
+private def sweepSteps {A : ℕ} (cs : List (List (Fin (A + 1)))) (xs : List (Row A α)) :=
   (sweep cs xs).2.2
 
-private theorem sweep_bound {A : ℕ} (cs : List (List (Fin (A+1)))) (xs : List (Row A α)) :
+private theorem sweep_bound {A : ℕ} (cs : List (List (Fin (A + 1)))) (xs : List (Row A α)) :
     sweepSteps cs xs ≤ A+2 + cs.length + 3 * (cs.map List.length).sum +
       12 * (mass xs + xs.length) := by
   induction cs generalizing xs with
@@ -384,15 +404,17 @@ private theorem sweep_bound {A : ℕ} (cs : List (List (Fin (A+1)))) (xs : List 
     have := mass_peel xs
     have := ih (xs.filterMap peel)
     have ha := List.length_filterMap_le (f := peel) (l := xs)
-    change 1 + 3*ks.length + 3*xs.length + 9*(xs.filterMap peel).length + sweepSteps cs (xs.filterMap peel) ≤ _
+    change 1 + 3*ks.length + 3*xs.length + 9*(xs.filterMap peel).length +
+      sweepSteps cs (xs.filterMap peel) ≤ _
     simp only [List.length_cons,List.map_cons,List.sum_cons]
     omega
 
 /-- Word-RAM pass counter. Preprocessing visits key occurrences to enumerate
 columns, distribute on digit and position, and compact the sorted digit lists. -/
-def tupleSteps {A : ℕ} (xs : List (List (Fin (A+1)) × α)) := (sortTuplesWithSteps xs).2
+def tupleSteps {A : ℕ} (xs : List (List (Fin (A + 1)) × α)) := (sortTuplesWithSteps xs).2
 
-theorem tupleSteps_bound {A : ℕ} (xs : List (List (Fin (A+1)) × α)) :
+/-- Work bound for tuple sorting. -/
+theorem tupleSteps_bound {A : ℕ} (xs : List (List (Fin (A + 1)) × α)) :
     tupleSteps xs ≤ 11 * (A+2) + 34 * (xs.map (fun p => p.1.length)).sum + 16 * xs.length + 1 := by
   let rows := xs.map (fun x => (⟨x.1,[],x.2⟩ : Row A α))
   have hc := columns_size rows
@@ -401,7 +423,8 @@ theorem tupleSteps_bound {A : ℕ} (xs : List (List (Fin (A+1)) × α)) :
   have ho : (occurrences rows).length = mass rows := by
     simp [occurrences,List.flatMap,List.length_flatten,mass,Function.comp_def]
   have hl : rows.length = xs.length := List.length_map _
-  change 10 * (A+2) + 18 * (occurrences rows).length + 4 * xs.length + sweepSteps (columns rows) rows ≤ _
+  change 10 * (A+2) + 18 * (occurrences rows).length + 4 * xs.length +
+    sweepSteps (columns rows) rows ≤ _
   omega
 
 end Radix

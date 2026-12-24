@@ -19,20 +19,22 @@ namespace FormalChem.Structure.ConnectivityIndex
 
 open Finset SimpleGraph
 open Chemlib.Structure.DegreeSequences (degreeSequence)
-open scoped Classical
 
 noncomputable section
 
 variable {V W : Type*} [Fintype V] [Fintype W]
 
+open scoped Classical in
 /-- Randić weight of an unordered pair, evaluated on edges in the index. -/
 def edgeWeight (G : SimpleGraph V) : Sym2 V → ℝ :=
   Sym2.lift ⟨fun u v => 1 / Real.sqrt ((degreeSequence G u : ℝ) * degreeSequence G v),
     fun _ _ => by dsimp; rw [mul_comm]⟩
 
+open scoped Classical in
 /-- The Randić index counts each edge once. -/
 def randicIndex (G : SimpleGraph V) : ℝ := ∑ e ∈ G.edgeFinset, edgeWeight G e
 
+/-- Nonnegativity of the Randić index. -/
 theorem randicIndex_nonneg (G : SimpleGraph V) : 0 ≤ randicIndex G :=
   by
     apply sum_nonneg
@@ -40,6 +42,7 @@ theorem randicIndex_nonneg (G : SimpleGraph V) : 0 ≤ randicIndex G :=
     dsimp [edgeWeight]
     positivity
 
+open scoped Classical in
 private def potential (G : SimpleGraph V) (v : V) : ℝ := (Real.sqrt (degreeSequence G v))⁻¹
 
 private theorem weight_pair (G : SimpleGraph V) (u v : V) :
@@ -49,6 +52,7 @@ private theorem weight_pair (G : SimpleGraph V) (u v : V) :
 private def ends (f : V → ℝ) : Sym2 V → ℝ :=
   Sym2.lift ⟨fun u v => f u + f v, fun _ _ => add_comm ..⟩
 
+open scoped Classical in
 /-- Sum endpoint charges by collecting the darts with a given initial vertex. -/
 private theorem sum_ends (G : SimpleGraph V) (f : V → ℝ) :
     ∑ e ∈ G.edgeFinset, ends f e = ∑ v, (degreeSequence G v : ℝ) * f v := by
@@ -80,9 +84,11 @@ private theorem defect_nonneg (G : SimpleGraph V) (e : Sym2 V) : 0 ≤ defect G 
   dsimp [defect]
   positivity
 
+open scoped Classical in
 /-- Number of vertices incident to an edge. -/
 def activeCount (G : SimpleGraph V) := (univ.filter fun v => 0 < degreeSequence G v).card
 
+open scoped Classical in
 private theorem balance (G : SimpleGraph V) :
     randicIndex G + ∑ e ∈ G.edgeFinset, defect G e = activeCount G / (2 : ℝ) := by
   rw [randicIndex, ← sum_add_distrib]
@@ -102,20 +108,25 @@ private theorem balance (G : SimpleGraph V) :
       · have hp : 0 < degreeSequence G v := Nat.pos_of_ne_zero h
         simp [hp, potential, inv_pow, Real.sq_sqrt, ← mul_div_assoc, h]
 
+open scoped Classical in
+/-- Upper bound using nonisolated vertices. -/
 theorem randicIndex_le_active (G : SimpleGraph V) :
     randicIndex G ≤ activeCount G / (2 : ℝ) := by
   linarith [balance G, sum_nonneg (fun e (_ : e ∈ G.edgeFinset) => defect_nonneg G e)]
 
+/-- Half the vertex count bounds the index. -/
 theorem randicIndex_le_half (G : SimpleGraph V) :
     randicIndex G ≤ Fintype.card V / (2 : ℝ) := by
   apply (randicIndex_le_active G).trans
   gcongr
   exact card_le_univ _
 
+open scoped Classical in
 private theorem potential_inj (G : SimpleGraph V) (u v : V) :
     potential G u = potential G v ↔ degreeSequence G u = degreeSequence G v := by
   simp [potential, Real.sqrt_inj (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
 
+open scoped Classical in
 /-- Componentwise regularity is expressed by equal degrees at reachable vertices. -/
 theorem randicIndex_eq_active_iff (G : SimpleGraph V) :
     randicIndex G = activeCount G / (2 : ℝ) ↔
@@ -144,6 +155,8 @@ theorem randicIndex_eq_active_iff (G : SimpleGraph V) :
       simp [defect, hh]
     linarith
 
+open scoped Classical in
+/-- Equality criterion for the vertex bound. -/
 theorem randicIndex_eq_half_iff (G : SimpleGraph V) :
     randicIndex G = Fintype.card V / (2 : ℝ) ↔
       (∀ v, 0 < degreeSequence G v) ∧
@@ -162,11 +175,13 @@ theorem randicIndex_eq_half_iff (G : SimpleGraph V) :
   · rintro ⟨hp, hr⟩
     rw [(randicIndex_eq_active_iff G).mpr hr, he.mpr hp]
 
-
+open scoped Classical in
 private theorem sum_edges (G : SimpleGraph V) :
     randicIndex G = ∑ e : G.edgeSet, edgeWeight G e :=
   sum_subtype _ (fun _ => mem_edgeFinset) _
 
+open scoped Classical in
+/-- Invariance under graph isomorphism. -/
 theorem randicIndex_iso {G : SimpleGraph V} {H : SimpleGraph W} (i : G ≃g H) :
     randicIndex G = randicIndex H := by
   rw [sum_edges, sum_edges]
@@ -178,6 +193,8 @@ theorem randicIndex_iso {G : SimpleGraph V} {H : SimpleGraph W} (i : G ≃g H) :
   change edgeWeight G s(u,v) = edgeWeight H s(i u,i v)
   simp only [edgeWeight, Sym2.lift_mk, hd]
 
+open scoped Classical in
+/-- Decomposition over connected components. -/
 theorem randicIndex_components (G : SimpleGraph V) :
     randicIndex G = ∑ c : G.ConnectedComponent, randicIndex c.toSimpleGraph := by
   simp_rw [sum_edges]
@@ -194,18 +211,22 @@ theorem randicIndex_components (G : SimpleGraph V) :
   change edgeWeight c.toSimpleGraph s(u,v) = edgeWeight G s(↑u,↑v)
   simp only [edgeWeight, Sym2.lift_mk, hd]
 
+open scoped Classical in
 private theorem degree_inl (G : SimpleGraph V) (H : SimpleGraph W) (x : V) :
     degreeSequence (G ⊕g H) (.inl x) = degreeSequence G x := by
   simp only [degreeSequence, degree, neighborFinset_eq_filter, Finset.card_eq_sum_ones, sum_filter,
     Fintype.sum_sum_type]
   simp [SimpleGraph.sum_adj]
 
+open scoped Classical in
 private theorem degree_inr (G : SimpleGraph V) (H : SimpleGraph W) (x : W) :
     degreeSequence (G ⊕g H) (.inr x) = degreeSequence H x := by
   simp only [degreeSequence, degree, neighborFinset_eq_filter, Finset.card_eq_sum_ones, sum_filter,
     Fintype.sum_sum_type]
   simp [SimpleGraph.sum_adj]
 
+open scoped Classical in
+/-- Additivity under disjoint union. -/
 theorem randicIndex_disjointUnion (G : SimpleGraph V) (H : SimpleGraph W) :
     randicIndex (G ⊕g H) = randicIndex G + randicIndex H := by
   let l : Sym2 V ↪ Sym2 (V ⊕ W) := (Function.Embedding.inl : V ↪ V ⊕ W).sym2Map
@@ -233,6 +254,7 @@ theorem randicIndex_disjointUnion (G : SimpleGraph V) (H : SimpleGraph W) :
     simp only [edgeWeight, Sym2.lift_mk, degree_inr]
 
 omit [Fintype V] in
+open scoped Classical in
 private theorem closed_of_connected {G : SimpleGraph V} (hc : G.Connected)
     {P : V → Prop} {u : V} (hu : P u) (step : ∀ x y, G.Adj x y → P x → P y) (v : V) : P v := by
   have hr := (reachable_iff_reflTransGen _ _).mp (hc.preconnected u v)
@@ -240,6 +262,7 @@ private theorem closed_of_connected {G : SimpleGraph V} (hc : G.Connected)
   | refl => exact hu
   | tail _ ha ih => exact step _ _ ha ih
 
+open scoped Classical in
 private theorem neighbor_of_leaf {G : SimpleGraph V} (hc : G.Connected) (hn : 3 ≤ Fintype.card V)
     {u v : V} (ha : G.Adj u v) (hu : degreeSequence G u = 1) : 2 ≤ degreeSequence G v := by
   by_contra! h
@@ -259,8 +282,10 @@ private theorem neighbor_of_leaf {G : SimpleGraph V} (hc : G.Connected) (hn : 3 
   have := Finset.card_le_two (a := u) (b := v)
   omega
 
+open scoped Classical in
 private def leafCount (G : SimpleGraph V) := (univ.filter fun x => degreeSequence G x = 1).card
 
+open scoped Classical in
 /-- The handshake identity records every degree above two as an additional leaf. -/
 private theorem leaf_balance {G : SimpleGraph V} (ht : G.IsTree) [Nontrivial V] :
     leafCount G = 2 + ∑ v, (degreeSequence G v - 2) := by
@@ -290,8 +315,10 @@ private theorem penalty_pos : 0 < leafPenalty := by
   rw [penalty_value]
   nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), sq_nonneg (Real.sqrt 2 - 3/2)]
 
+open scoped Classical in
 private def charge (G : SimpleGraph V) (v : V) := if degreeSequence G v = 1 then leafPenalty else 0
 
+open scoped Classical in
 private theorem total_charge (G : SimpleGraph V) :
     ∑ e ∈ G.edgeFinset, ends (charge G) e = leafCount G * leafPenalty := by
   rw [sum_ends, leafCount, ← nsmul_eq_mul, ← sum_const, sum_filter]
@@ -299,15 +326,18 @@ private theorem total_charge (G : SimpleGraph V) :
   intro v _
   by_cases h : degreeSequence G v = 1 <;> simp [charge, h]
 
+open scoped Classical in
 private theorem leaf_defect {G : SimpleGraph V} {u v : V}
     (hu : degreeSequence G u = 1) (hv : 2 ≤ degreeSequence G v) :
     leafPenalty ≤ defect G s(u,v) := by
-  have hroot : Real.sqrt 2 ≤ Real.sqrt (degreeSequence G v) := Real.sqrt_le_sqrt (by exact_mod_cast hv)
+  have hroot : Real.sqrt 2 ≤ Real.sqrt (degreeSequence G v) := Real.sqrt_le_sqrt (by exact_mod_cast
+      hv)
   have hinv := inv_anti₀ (by positivity : 0 < Real.sqrt 2) hroot
   have hone : (Real.sqrt 2)⁻¹ ≤ 1 := (inv_le_one₀ (by positivity)).mpr (by norm_num)
   simp only [defect, Sym2.lift_mk, potential, hu, Nat.cast_one, Real.sqrt_one, inv_one, leafPenalty]
   gcongr
 
+open scoped Classical in
 private theorem charge_le_defect {G : SimpleGraph V} (hc : G.Connected) (hn : 3 ≤ Fintype.card V)
     (e : Sym2 V) (he : e ∈ G.edgeFinset) : ends (charge G) e ≤ defect G e := by
   obtain ⟨u,v⟩ := e
@@ -320,9 +350,11 @@ private theorem charge_le_defect {G : SimpleGraph V} (hc : G.Connected) (hn : 3 
     simpa [ends, charge, hu, hv] using leaf_defect hv (neighbor_of_leaf hc hn ha.symm hv)
   simpa [ends, charge, hu, hv] using defect_nonneg G s(u,v)
 
+open scoped Classical in
 private theorem tree_balance {G : SimpleGraph V} (ht : G.IsTree) [Nontrivial V] :
     randicIndex G + ∑ e ∈ G.edgeFinset, defect G e = Fintype.card V / (2 : ℝ) := by
-  simpa [activeCount, show ∀ v, 0 < degreeSequence G v from fun v => ht.preconnected.degree_pos_of_nontrivial v]
+  simpa [activeCount, show ∀ v, 0 < degreeSequence G v from fun v =>
+    ht.preconnected.degree_pos_of_nontrivial v]
     using balance G
 
 private theorem tree_leaf_bound {G : SimpleGraph V} (ht : G.IsTree) (hn : 3 ≤ Fintype.card V) :
@@ -331,6 +363,7 @@ private theorem tree_leaf_bound {G : SimpleGraph V} (ht : G.IsTree) (hn : 3 ≤ 
   rw [← tree_balance ht, ← total_charge]
   exact add_le_add le_rfl (sum_le_sum (charge_le_defect ht.connected hn))
 
+/-- Upper bound for the index of a tree. -/
 theorem randicIndex_tree_upper {G : SimpleGraph V} (ht : G.IsTree) (hn : 3 ≤ Fintype.card V) :
     randicIndex G ≤ (Fintype.card V - 3 : ℝ) / 2 + Real.sqrt 2 := by
   let _ : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
@@ -339,6 +372,7 @@ theorem randicIndex_tree_upper {G : SimpleGraph V} (ht : G.IsTree) (hn : 3 ≤ F
     penalty_pos.le
   linarith [tree_leaf_bound ht hn, penalty_value]
 
+open scoped Classical in
 private theorem eq_upper_iff_degree {G : SimpleGraph V} (ht : G.IsTree) (hn : 3 ≤ Fintype.card V) :
     randicIndex G = (Fintype.card V - 3 : ℝ) / 2 + Real.sqrt 2 ↔
     ∀ v, degreeSequence G v ≤ 2 := by
@@ -377,6 +411,7 @@ private theorem eq_upper_iff_degree {G : SimpleGraph V} (ht : G.IsTree) (hn : 3 
     rw [hs, hl, Nat.cast_ofNat] at hb
     linarith [penalty_value]
 
+open scoped Classical in
 private theorem path_degree_le_two {n : ℕ} (i : Fin n) : degreeSequence (pathGraph n) i ≤ 2 := by
   let s := (pathGraph n).neighborFinset i
   have hs : s.image Fin.val ⊆ {i.val - 1, i.val + 1} := by
@@ -390,11 +425,13 @@ private theorem path_degree_le_two {n : ℕ} (i : Fin n) : degreeSequence (pathG
   simpa only [s, degreeSequence, card_neighborFinset_eq_degree, ← ncard_neighborSet] using
     hc.trans Finset.card_le_two
 
+/-- Index of a path. -/
 theorem randicIndex_path {n : ℕ} (hn : 3 ≤ n) :
     randicIndex (pathGraph n) = (n - 3 : ℝ) / 2 + Real.sqrt 2 := by
   have ht : (pathGraph n).IsTree := isTree_pathGraph.mpr (by omega)
   simpa using (eq_upper_iff_degree ht (by simpa using hn)).mpr path_degree_le_two
 
+open scoped Classical in
 /-- In a tree of maximum degree two, the path joining two leaves exhausts the graph. -/
 private theorem path_iso_of_degree {G : SimpleGraph V} (ht : G.IsTree) [Nontrivial V]
     (hd : ∀ v, degreeSequence G v ≤ 2) : Nonempty (G ≃g pathGraph (Fintype.card V)) := by
@@ -430,6 +467,7 @@ private theorem path_iso_of_degree {G : SimpleGraph V} (ht : G.IsTree) [Nontrivi
   have hc : Fintype.card V = p.length + 1 := by simpa [e] using Fintype.card_congr e.toEquiv
   exact hc ▸ ⟨e⟩
 
+/-- Equality criterion for the upper tree bound. -/
 theorem randicIndex_tree_upper_eq_iff {G : SimpleGraph V} (ht : G.IsTree)
     (hn : 3 ≤ Fintype.card V) :
     randicIndex G = (Fintype.card V - 3 : ℝ) / 2 + Real.sqrt 2 ↔
@@ -438,19 +476,22 @@ theorem randicIndex_tree_upper_eq_iff {G : SimpleGraph V} (ht : G.IsTree)
   exact ⟨fun h => path_iso_of_degree ht ((eq_upper_iff_degree ht hn).mp h),
     fun ⟨e⟩ => (randicIndex_iso e).trans (randicIndex_path hn)⟩
 
+/-- Counterexample on the three-vertex path. -/
 theorem path_three_counterexample :
     randicIndex (pathGraph 3) = Real.sqrt 2 ∧ (3 - 1 : ℝ) / 2 < randicIndex (pathGraph 3) := by
   rw [randicIndex_path (by decide : 3 ≤ 3)]
   norm_num
   exact Real.one_lt_sqrt_two
 
-
+open scoped Classical in
 private theorem uniform_index (G : SimpleGraph V) (c : ℝ)
     (h : ∀ e ∈ G.edgeSet, edgeWeight G e = c) :
     randicIndex G = (Nat.card G.edgeSet : ℝ) * c := by
   rw [sum_edges, sum_congr rfl (fun e _ => h e.val e.property)]
   simp [Nat.card_eq_fintype_card]
 
+open scoped Classical in
+/-- Index of a star. -/
 theorem randicIndex_star (r : V) :
     randicIndex (starGraph r) = Real.sqrt (Fintype.card V - 1 : ℝ) := by
   let m := Fintype.card V - 1
@@ -478,9 +519,11 @@ theorem randicIndex_star (r : V) :
   · field_simp
     nlinarith
 
+open scoped Classical in
 private def degreeProduct (G : SimpleGraph V) : Sym2 V → ℝ :=
   Sym2.lift ⟨fun u v => (degreeSequence G u : ℝ) * degreeSequence G v, fun _ _ => mul_comm ..⟩
 
+open scoped Classical in
 /-- Orient the edges from one color class to the other. Completing the rectangle
 of endpoint pairs bounds the sum of degree products by the square of the edge count. -/
 private theorem bipartite_product_sum {G : SimpleGraph V} (hg : G.IsBipartite) :
@@ -532,6 +575,8 @@ private theorem tangent_bound {x m : ℝ} (hx : 0 < x) (hm : 0 < m) :
     congrArg (· * Real.sqrt x) (Real.sq_sqrt hm.le),
     congrArg (· * Real.sqrt m) (Real.sq_sqrt hm.le)]
 
+open scoped Classical in
+/-- Lower bound for the index of a tree. -/
 theorem randicIndex_tree_lower {G : SimpleGraph V} (ht : G.IsTree) (hn : 2 ≤ Fintype.card V) :
     Real.sqrt (Fintype.card V - 1 : ℝ) ≤ randicIndex G := by
   let m : ℝ := G.edgeFinset.card
@@ -560,6 +605,7 @@ private def isopentaneEdges : Finset (Sym2 (Fin 5)) :=
 and vertex 3 is the secondary carbon. -/
 def isopentane : SimpleGraph (Fin 5) := fromEdgeSet (↑isopentaneEdges)
 
+open scoped Classical in
 private theorem isopentane_degree (v : Fin 5) :
     degreeSequence isopentane v = ![3,1,1,2,1] v := by
   have he : isopentane.neighborFinset v = univ.filter (fun w =>
@@ -572,6 +618,8 @@ private theorem isopentane_degree (v : Fin 5) :
   rw [he]
   fin_cases v <;> decide
 
+open scoped Classical in
+/-- Index of the isopentane skeleton. -/
 theorem randicIndex_isopentane :
     randicIndex isopentane = 2 / Real.sqrt 3 + 1 / Real.sqrt 6 + 1 / Real.sqrt 2 := by
   have he : isopentane.edgeFinset = isopentaneEdges := by
@@ -588,6 +636,7 @@ theorem randicIndex_isopentane :
   norm_num [Matrix.cons_val_succ]
   ring
 
+/-- Ordering of pentane isomers by branching. -/
 theorem pentane_branching_order :
     randicIndex (starGraph (0 : Fin 5)) < randicIndex isopentane ∧
     randicIndex isopentane < randicIndex (pathGraph 5) := by

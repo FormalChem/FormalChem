@@ -19,6 +19,7 @@ def TreeIsoClass (n : ℕ) := Quotient (α := LabelledTree n) {
   iseqv := ⟨fun _ => ⟨RelIso.refl _⟩, fun ⟨f⟩ => ⟨f.symm⟩,
     fun ⟨f⟩ ⟨g⟩ => ⟨f.trans g⟩⟩ }
 
+/-- Finiteness of tree isomorphism classes. -/
 theorem finite_tree_iso_class (n : ℕ) : Finite (TreeIsoClass n) := by
   unfold TreeIsoClass
   infer_instance
@@ -31,20 +32,24 @@ def plantedSeries : PowerSeries ℚ := (PowerSeries.mk fun n => (radical n : ℚ
 /-- Free-tree inventory from the stabilized center decomposition. -/
 def freeSeries : PowerSeries ℚ := (PowerSeries.mk fun n => (alkane n : ℚ)) - 1
 
+/-- Coefficient counting planted trees. -/
 theorem planted_coeff (n : ℕ) :
     PowerSeries.coeff (n+1) plantedSeries = (Nat.card (Planted (n+1)) : ℚ) := by
   simp [plantedSeries, PowerSeries.coeff_one, card_planted]
 
+/-- Coefficient counting unrooted trees. -/
 theorem free_coeff (n : ℕ) :
     PowerSeries.coeff (n+1) freeSeries = (centerInventory (n+1)).coeff (n+1) := by
   simp [freeSeries, PowerSeries.coeff_one, alkane_eq_center_coeff (n+1) (n+1) le_rfl]
 
+/-- First ten planted-tree counts. -/
 theorem planted_first_ten :
     ((List.range 10).map fun n => PowerSeries.coeff (n+1) plantedSeries) =
       [1,1,2,4,8,17,39,89,211,507] := by
   simp_rw [planted_coeff, card_planted]
   decide
 
+/-- First ten unrooted-tree counts. -/
 theorem free_first_ten :
     ((List.range 10).map fun n => PowerSeries.coeff (n+1) freeSeries) =
       [1,1,1,2,3,5,9,18,35,75] := by
@@ -55,7 +60,7 @@ theorem free_first_ten :
 private def positivePolynomials : Subsemiring ℚ[X] where
   carrier := {p | ∀ n, 0 ≤ p.coeff n}
   one_mem' n := by simp [Polynomial.coeff_one]; split <;> norm_num
-  zero_mem' n := by simp
+  zero_mem' _n := by simp
   add_mem' hp hq n := by simpa using add_nonneg (hp n) (hq n)
   mul_mem' hp hq n := by
     rw [Polynomial.coeff_mul]
@@ -105,7 +110,8 @@ private theorem height_eval_bounds (h : ℕ) :
     have step (x A B : ℚ) (hx : 0 ≤ x) (hu : x ≤ 3/10)
         (hA : (heightInventory h).eval x ≤ A) (hB : x ≤ B) :
         (heightInventory (h+1)).eval x ≤ 1 + B*(1/6*(A^3 + 3*(A*(3/2))+2*(3/2))) := by
-      have hb : x^2 ≤ 1/10 := by nlinarith [mul_nonneg (sub_nonneg.mpr hu) (by linarith : 0 ≤ 3/10+x)]
+      have hb : x^2 ≤ 1/10 := by nlinarith [mul_nonneg (sub_nonneg.mpr hu) (by linarith : 0 ≤
+          3/10+x)]
       have hc : x^3 ≤ 1/10 := by nlinarith [mul_nonneg (sq_nonneg x) (by linarith : 0 ≤ 1-x)]
       have h2 := ih.1 _ (sq_nonneg x) hb
       have h3 := ih.1 _ (pow_nonneg hx 3) hc

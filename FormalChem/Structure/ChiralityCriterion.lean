@@ -25,20 +25,25 @@ def SO3 : Subgroup O3 := (Matrix.detMonoidHom.comp O3.subtype).toHomUnits.ker
 
 private theorem mem_SO3 (Q : O3) : Q ∈ SO3 ↔ Q.val.det = 1 := Units.ext_iff
 
+/-- Proper symmetries form the intersection with the rotation group. -/
 theorem properSubgroup_eq_intersection (G : Subgroup O3) :
     properRotations G = SO3.comap G.subtype := by
   ext Q
   exact (mem_properRotations Q).trans (mem_SO3 Q.val).symm
 
+/-- Two improper factors give a proper product. -/
 theorem improper_mul_improper {Q T : O3} (hQ : Q.val.det = -1) (hT : T.val.det = -1) :
     Q * T ∈ SO3 := by simp [mem_SO3, hQ, hT]
 
+/-- A proper left factor preserves improperness. -/
 theorem proper_mul_improper {Q T : O3} (hQ : Q ∈ SO3) (hT : T.val.det = -1) :
     (Q * T).val.det = -1 := by simp [(mem_SO3 _).mp hQ, hT]
 
+/-- A proper right factor preserves improperness. -/
 theorem improper_mul_proper {Q T : O3} (hQ : Q.val.det = -1) (hT : T ∈ SO3) :
     (Q * T).val.det = -1 := by simp [hQ, (mem_SO3 _).mp hT]
 
+/-- An improper symmetry gives a normal subgroup of index two. -/
 theorem normal_index_two_of_improper {G : Subgroup O3} (T : G)
     (ht : T.val.val.det = -1) :
     (properRotations G).Normal ∧ (properRotations G).index = 2 := by
@@ -49,6 +54,7 @@ theorem normal_index_two_of_improper {G : Subgroup O3} (T : G)
   have hp := (mem_properRotations T).mp hm
   exact (by norm_num : (1 : ℝ) ≠ -1) (hp.symm.trans ht)
 
+/-- The symmetry group has twice as many elements as its proper subgroup. -/
 theorem card_eq_twice_proper {G : Subgroup O3} [Finite G] {T : O3}
     (hT : T ∈ G) (ht : T.val.det = -1) :
     Nat.card G = 2 * Nat.card (properRotations G) := by
@@ -57,8 +63,11 @@ theorem card_eq_twice_proper {G : Subgroup O3} [Finite G] {T : O3}
 
 /-- Rigid labelled sites expressed in centroid coordinates. -/
 structure Configuration (V L : Type*) [Fintype V] where
+  /-- Site coordinates. -/
   position : V → Vec3
+  /-- Site labels. -/
   label : V → L
+  /-- Centering of the configuration. -/
   centered : ∑ v, position v = 0
 
 variable {V L : Type*} [Fintype V]
@@ -93,10 +102,13 @@ def Superimposable (C D : Configuration V L) : Prop :=
 def centralInversion : O3 :=
   ⟨inversion, (Matrix.mem_orthogonalGroup_iff' _ _).mpr inversion_orthogonal⟩
 
+/-- Mirror image of a labelled configuration. -/
 def Configuration.mirrorImage (C : Configuration V L) := C.image centralInversion
 
+/-- Superposability with a mirror image by a proper motion. -/
 def Achiral (C : Configuration V L) : Prop := Superimposable C.mirrorImage C
 
+/-- Failure of proper superposability with a mirror image. -/
 def Chiral (C : Configuration V L) : Prop := ¬ Achiral C
 
 /-- Any choice of orientation-reversing image gives the same superposition criterion. -/
@@ -116,10 +128,12 @@ theorem superimposable_image_iff (C : Configuration V L) (S : O3) (hs : S.val.de
     change ((T * S⁻¹) * S).val *ᵥ C.position v = _
     simpa only [inv_mul_cancel_right] using (show T.val *ᵥ C.position v = _ from (hp v).2)
 
+/-- Achirality is equivalent to an improper symmetry. -/
 theorem achiral_iff_exists_improper (C : Configuration V L) :
     Achiral C ↔ ∃ T ∈ C.symmetryGroup, T.val.det = -1 :=
   superimposable_image_iff C centralInversion det_inversion
 
+/-- Chirality means every symmetry is proper. -/
 theorem chiral_iff_symmetryGroup_le_SO3 (C : Configuration V L) :
     Chiral C ↔ C.symmetryGroup ≤ SO3 := by
   unfold Chiral
@@ -138,10 +152,12 @@ private theorem vertex_dot (i j : Fin 4) :
     vertices i ⬝ᵥ vertices j = if i = j then 3 else -1 := by
   fin_cases i <;> fin_cases j <;> norm_num [vertices, dotProduct, Fin.sum_univ_three]
 
+/-- Squared edge length of the reference tetrahedron. -/
 theorem tetrahedron_edge_squared {i j : Fin 4} (h : i ≠ j) :
     (vertices i - vertices j) ⬝ᵥ (vertices i - vertices j) = 8 := by
   norm_num [sub_dotProduct, dotProduct_sub, vertex_dot, h, Ne.symm h]
 
+/-- Labelled reference tetrahedron. -/
 def tetrahedron (label : Fin 4 → L) : Configuration (Fin 4) L where
   position := vertices
   label := label
@@ -149,10 +165,13 @@ def tetrahedron (label : Fin 4 → L) : Configuration (Fin 4) L where
     funext k
     fin_cases k <;> norm_num [vertices, Fin.sum_univ_succ]
 
+/-- Orientation of the reference tetrahedron. -/
 theorem tetrahedron_orientation : Stereochemistry.orient vertices = -16 := by
   rw [Stereochemistry.orient_eq_diffDet]
-  norm_num [Stereochemistry.diffDet, Chemlib.Structure.TetrahedralChirality.diffDet, vertices, Matrix.det_fin_three]
+  norm_num [Stereochemistry.diffDet, Chemlib.Structure.TetrahedralChirality.diffDet, vertices,
+    Matrix.det_fin_three]
 
+/-- Affine independence of the four vertices. -/
 theorem tetrahedron_affineIndependent : AffineIndependent ℝ vertices := by
   rw [affineIndependent_iff_of_fintype]
   intro w hsum hpos i
@@ -163,10 +182,12 @@ theorem tetrahedron_affineIndependent : AffineIndependent ℝ vertices := by
     ⟨w, hn, hsum, fun k => by simpa [Finset.sum_apply] using congrFun hpos k⟩
   linarith [tetrahedron_orientation]
 
+/-- The tetrahedron spans space. -/
 theorem tetrahedron_affineSpan : affineSpan ℝ (Set.range vertices) = ⊤ := by
   apply tetrahedron_affineIndependent.affineSpan_eq_top_iff_card_eq_finrank_add_one.mpr
   simp
 
+/-- Symmetry group with distinct vertex labels. -/
 theorem distinct_labels_symmetryGroup {label : Fin 4 → L} (hl : Function.Injective label) :
     (tetrahedron label).symmetryGroup = ⊥ := by
   apply le_antisymm _ bot_le
@@ -184,6 +205,7 @@ theorem distinct_labels_symmetryGroup {label : Fin 4 → L} (hl : Function.Injec
   rw [show (1 : O3).val = 1 from rfl, one_mulVec]
   exact DFunLike.congr_fun he (Pi.single i (1 : ℝ))
 
+/-- Distinct labels give a chiral tetrahedron. -/
 theorem distinct_labels_chiral {label : Fin 4 → L} (hl : Function.Injective label) :
     Chiral (tetrahedron label) := by
   rw [chiral_iff_symmetryGroup_le_SO3, distinct_labels_symmetryGroup hl]
@@ -227,6 +249,7 @@ theorem edgeReflection_apply (i j : Fin 4) (h : i ≠ j) (x : Vec3) :
   linear_combination -2 * ((vertices i - vertices j) ⬝ᵥ x) *
     (vertices i k - vertices j k) * normal_scale_sq
 
+/-- Effect of the edge reflection on the vertices. -/
 theorem edgeReflection_permutes_vertices (i j : Fin 4) (h : i ≠ j) (k : Fin 4) :
     (edgeReflection i j h).val *ᵥ vertices k = vertices (Equiv.swap i j k) := by
   rw [edgeReflection_apply, sub_dotProduct, vertex_dot, vertex_dot]
@@ -246,6 +269,7 @@ theorem improper_tetrahedral_permutation_odd {Q : O3} (hq : Q.val.det = -1)
   have hz := Stereochemistry.achiral_even_is_planar vertices Q.val p hq hp he
   linarith [tetrahedron_orientation]
 
+/-- Equal labels allow a reflection symmetry. -/
 theorem equal_labels_reflection_mem {label : Fin 4 → L} {i j : Fin 4}
     (h : i ≠ j) (hl : label i = label j) :
     edgeReflection i j h ∈ (tetrahedron label).symmetryGroup ∧
@@ -259,6 +283,7 @@ theorem equal_labels_reflection_mem {label : Fin 4 → L} {i j : Fin 4}
   · simpa [hj] using hl
   · rw [Equiv.swap_apply_of_ne_of_ne hi hj]
 
+/-- Repeated labels give an achiral tetrahedron. -/
 theorem equal_labels_achiral {label : Fin 4 → L} {i j : Fin 4}
     (h : i ≠ j) (hl : label i = label j) : Achiral (tetrahedron label) :=
   (achiral_iff_exists_improper _).mpr ⟨edgeReflection i j h, equal_labels_reflection_mem h hl⟩

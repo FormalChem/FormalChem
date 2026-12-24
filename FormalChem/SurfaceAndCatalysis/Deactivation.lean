@@ -37,7 +37,9 @@ noncomputable section
 
 /-- Normalized activity and a first-order loss law over forward operating times. -/
 structure ModelAssumptions (k : ℝ) (a : ℝ → ℝ) : Prop where
+  /-- Initial activity is one. -/
   fresh : a 0 = 1
+  /-- First-order loss of activity. -/
   loss : ∀ t ≥ 0, HasDerivAt a (-k * a t) t
 
 /-- The exponential trajectory realizes the initial condition and loss law. -/
@@ -70,6 +72,7 @@ theorem firstOrder_forwardSolution {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumpt
   exact ⟨by simp [h.fresh], fun t ht =>
     hasDerivWithinAt_pi.mpr fun _ => (h.loss t ht).hasDerivWithinAt⟩
 
+/-- First-order activity decreases in time. -/
 theorem firstOrder_strictAnti {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
     (hk : 0 < k) : StrictAntiOn a (Ici 0) := by
   intro s hs t ht hst
@@ -119,6 +122,7 @@ theorem conversion_of_balance {d u X : ℝ} (hd : 0 ≤ d) (hu : 0 ≤ u)
   apply (eq_div_iff (by positivity)).2
   linarith only [hbal]
 
+/-- Exit conversion decreases with deactivation. -/
 theorem exitConversion_strictAnti {d k : ℝ} {a X : ℝ → ℝ} (h : ModelAssumptions k a)
     (hd : 0 < d) (hk : 0 < k) (hbal : ∀ t ≥ 0, X t = d * a t * (1 - X t)) :
     StrictAntiOn X (Ici 0) := by
@@ -138,6 +142,7 @@ private theorem yield_integral {k r t : ℝ} {a : ℝ → ℝ} (h : ModelAssumpt
   rw [uIcc_of_le ht]
   exact fun s hs => congrArg (r * ·) (firstOrder_unique h hs.1)
 
+/-- Integrated product yield. -/
 theorem cumulativeYield_eq {k r t : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
     (hk : k ≠ 0) (ht : 0 ≤ t) :
     cumulativeYield r a t = (r / k) * (1 - Real.exp (-k * t)) := by
@@ -156,6 +161,7 @@ theorem cumulativeYield_strictAnti {k₁ k₂ r t : ℝ} {a b : ℝ → ℝ}
   exact intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt ht
     (by fun_prop) (by fun_prop) (fun s hs => (lt s hs.1).le) ⟨t, ⟨ht.le, le_rfl⟩, lt t ht⟩
 
+/-- Long-time limit of cumulative yield. -/
 theorem cumulativeYield_tendsto {k r : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
     (hk : 0 < k) : Tendsto (cumulativeYield r a) atTop (𝓝 (r / k)) := by
   have decay : Tendsto (fun t : ℝ => Real.exp (-k * t)) atTop (𝓝 0) :=
@@ -174,7 +180,8 @@ theorem constantRate_iff_reciprocalTemperature {A E R T₀ T k t : ℝ} {a : ℝ
   have hq := arrhenius_two_temperatures (Ea := E) hA hR hT₀ hT
   have hbase := arrhenius_pos (Ea := E) (R := R) (T := T₀) hA
   have hcur := arrhenius_pos (Ea := E) (R := R) (T := T) hA
-  rw [firstOrder_unique h ht, neg_mul, Real.exp_neg, inv_mul_eq_div, div_eq_iff (Real.exp_pos _).ne']
+  rw [firstOrder_unique h ht, neg_mul, Real.exp_neg, inv_mul_eq_div,
+    div_eq_iff (Real.exp_pos _).ne']
   have hequiv : arrhenius A E R T = arrhenius A E R T₀ * Real.exp (k * t) ↔
       Real.log (arrhenius A E R T / arrhenius A E R T₀) = k * t := by
     rw [← Real.exp_eq_exp (x := Real.log _) (y := k * t), Real.exp_log (div_pos hcur hbase),
@@ -186,7 +193,8 @@ theorem constantRate_iff_reciprocalTemperature {A E R T₀ T k t : ℝ} {a : ℝ
   rw [← equiv, div_eq_iff hn]
   constructor <;> intro he <;> linarith only [he]
 
-/-- A finite positive operating temperature exists exactly before reciprocal temperature vanishes. -/
+/-- A finite positive operating temperature exists exactly before reciprocal temperature vanishes.
+-/
 theorem constantRate_feasible_iff {A E R T₀ k t : ℝ} {a : ℝ → ℝ}
     (h : ModelAssumptions k a) (ht : 0 ≤ t) (hA : 0 < A) (hE : 0 < E)
     (hR : 0 < R) (hT₀ : 0 < T₀) :
@@ -201,6 +209,7 @@ theorem constantRate_feasible_iff {A E R T₀ k t : ℝ} {a : ℝ → ℝ}
       (inv_pos.mpr hp)).mpr ?_⟩
     simp
 
+/-- The prescribed temperature increases with time at constant rate. -/
 theorem constantRate_temperature_strictMono {A E R T₀ k : ℝ} {a T : ℝ → ℝ} {times : Set ℝ}
     (h : ModelAssumptions k a) (hk : 0 < k) (hA : 0 < A) (hE : 0 < E)
     (hR : 0 < R) (hT₀ : 0 < T₀) (hs : times ⊆ Ici 0) (hpos : ∀ t ∈ times, 0 < T t)
@@ -221,6 +230,7 @@ theorem modelAssumptions_bridge {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumption
 
 end
 
+/-- Existence of a first-order deactivation trajectory. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 (fun t => Real.exp (-1 * t))) :=
   ⟨firstOrder_exp_solution 1⟩
 

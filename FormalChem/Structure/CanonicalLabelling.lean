@@ -36,12 +36,14 @@ noncomputable def ec : ℕ → V → ℕ
   | 0 => Chemlib.Structure.DegreeSequences.degreeSequence G
   | k + 1 => fun v => ∑ u ∈ G.neighborFinset v, ec k u
 
+/-- Initial color in extended connectivity refinement. -/
 theorem ec_zero (v : V) : ec G 0 v = G.degree v := by
   unfold ec Chemlib.Structure.DegreeSequences.degreeSequence SimpleGraph.degree
   congr 1
   ext
   simp
 
+/-- Recursive step of connectivity refinement. -/
 theorem ec_succ (k : ℕ) (v : V) :
     ec G (k + 1) v = ∑ u ∈ G.neighborFinset v, ec G k u := rfl
 
@@ -53,9 +55,10 @@ private theorem iso_neighbors (v : V) :
     H.neighborFinset (φ v) = (G.neighborFinset v).map φ.toEquiv.toEmbedding := by
   ext y
   obtain ⟨x, rfl⟩ := φ.surjective y
-  simp [φ.map_rel_iff]
+  simp only [SimpleGraph.mem_neighborFinset, mem_map_equiv, φ.map_rel_iff]
   exact (congrArg (G.Adj v) (φ.toEquiv.symm_apply_apply x).symm).to_iff
 
+/-- Isomorphisms preserve refined labels. -/
 theorem refine_iso (k : ℕ) (v : V) : refine H k (φ v) = refine G k v := by
   induction k generalizing v with
   | zero => rfl
@@ -65,6 +68,7 @@ theorem refine_iso (k : ℕ) (v : V) : refine H k (φ v) = refine G k v := by
     rw [iso_neighbors φ, Finset.map_val, Multiset.map_map]
     exact Multiset.map_congr rfl fun x _ => ih x
 
+/-- Isomorphisms preserve extended connectivity. -/
 theorem ec_iso (k : ℕ) (v : V) : ec H k (φ v) = ec G k v := by
   induction k generalizing v with
   | zero => simp only [ec_zero, SimpleGraph.degree, iso_neighbors φ, card_map]
@@ -77,6 +81,7 @@ end Isomorphism
 /-- The equivalence relation identifies vertices with equal round-`k` colours. -/
 def colorPartition (k : ℕ) : Setoid V := Setoid.ker (refine G k)
 
+/-- Each round refines the color partition. -/
 theorem colorPartition_succ_le (k : ℕ) :
     colorPartition G (k + 1) ≤ colorPartition G k :=
   fun _ _ h => congrArg Prod.fst h
@@ -101,6 +106,7 @@ private theorem project_palette (k : ℕ) :
   simp only [palette, image_image]
   rfl
 
+/-- The number of color classes cannot decrease. -/
 theorem numClasses_monotone : Monotone (numClasses G) := by
   classical
   apply monotone_nat_of_le_succ
@@ -109,6 +115,7 @@ theorem numClasses_monotone : Monotone (numClasses G) := by
   rw [← project_palette G k]
   exact card_image_le
 
+/-- The vertex count bounds the number of classes. -/
 theorem numClasses_le_card (k : ℕ) : numClasses G k ≤ Fintype.card V := by
   classical
   exact card_image_le
@@ -149,6 +156,7 @@ private theorem stable_step {k : ℕ} (h : colorPartition G (k + 1) = colorParti
   rw [hf, ← Multiset.map_map, ← Multiset.map_map]
   exact congrArg (Multiset.map f) (congrArg Prod.snd hxy)
 
+/-- An unchanged class count implies stability. -/
 theorem stable_of_numClasses_eq {k : ℕ} (h : numClasses G (k + 1) = numClasses G k)
     (m : ℕ) (hm : k ≤ m) : colorPartition G m = colorPartition G k := by
   have step (n : ℕ) (hn : k ≤ n) : colorPartition G (n + 1) = colorPartition G n := by
@@ -159,6 +167,7 @@ theorem stable_of_numClasses_eq {k : ℕ} (h : numClasses G (k + 1) = numClasses
   | base => rfl
   | succ n hn ih => exact (step n hn).trans ih
 
+/-- A stable round exists. -/
 theorem exists_stable_round [Nonempty V] :
     ∃ k < Fintype.card V, ∀ m ≥ k, colorPartition G m = colorPartition G k := by
   suffices ∃ k < Fintype.card V, numClasses G (k + 1) = numClasses G k by
@@ -175,11 +184,13 @@ theorem exists_stable_round [Nonempty V] :
       exact (Nat.succ_le_of_lt lower).trans_lt (lt_of_le_of_ne mono (Ne.symm ne))
   exact (growth _ le_rfl).not_ge (numClasses_le_card G _)
 
+/-- Vertices in the same orbit have the same color. -/
 theorem same_orbit_same_color {v w : V} (h : ∃ φ : G ≃g G, φ v = w) (k : ℕ) :
     refine G k v = refine G k w := by
   obtain ⟨φ, rfl⟩ := h
   exact (refine_iso φ k v).symm
 
+/-- Regular graphs have uniform colors. -/
 theorem regular_same_color {d : ℕ} (h : G.IsRegularOfDegree d) (k : ℕ) (v w : V) :
     refine G k v = refine G k w := by
   induction k generalizing v w with

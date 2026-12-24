@@ -27,6 +27,7 @@ noncomputable section
 /-- Solvent potential when the solute has mole fraction `x`. -/
 def solutionPotential (muPure R T x : ℝ) : ℝ := muPure + R * T * Real.log (1 - x)
 
+/-- Solvent chemical potential in an ideal solution. -/
 theorem idealSolventPotential {mu : ℝ → ℝ} {R T f fRef x : ℝ}
     (hd : ∀ p : ℝ, 0 < p → HasDerivAt mu (R * T / p) p)
     (hf : 0 < f) (hr : 0 < fRef) (hx : x < 1)
@@ -35,16 +36,20 @@ theorem idealSolventPotential {mu : ℝ → ℝ} {R T f fRef x : ℝ}
   rw [chemicalPotential_activity hd hf hr, activity_factorization (sub_pos.mpr hx),
     hIdeal, one_mul, solutionPotential]
 
+/-- Molality from solute mole fraction. -/
 def molality (M x : ℝ) : ℝ := x / (M * (1 - x))
 
+/-- Solute mole fraction from molality. -/
 def soluteFraction (M m : ℝ) : ℝ := M * m / (1 + M * m)
 
+/-- Recovery of mole fraction after conversion to molality. -/
 theorem soluteFraction_molality {M x : ℝ} (hM : 0 < M) (hx : x < 1) :
     soluteFraction M (molality M x) = x := by
   unfold soluteFraction molality
   field_simp [hM.ne', (sub_pos.mpr hx).ne']
   ring
 
+/-- Recovery of molality after conversion to mole fraction. -/
 theorem molality_soluteFraction {M m : ℝ} (hM : 0 < M) (hm : 0 ≤ m) :
     soluteFraction M m ∈ Ico 0 1 ∧ molality M (soluteFraction M m) = m := by
   have hp : 0 < 1 + M * m := by positivity
@@ -53,8 +58,10 @@ theorem molality_soluteFraction {M m : ℝ} (hM : 0 < M) (hm : 0 ≤ m) :
   field_simp [hM.ne', hp.ne']
   ring
 
+/-- Ideal-solution osmotic pressure. -/
 def osmoticPressure (R T V x : ℝ) : ℝ := -(R * T / V) * Real.log (1 - x)
 
+/-- Solute concentration per unit volume. -/
 def concentration (V x : ℝ) : ℝ := x / V
 
 /-- Equating potentials across the membrane determines the pressure increment uniquely. -/
@@ -69,16 +76,19 @@ private lemma log_solvent_neg {x : ℝ} (hx : x ∈ Ioo 0 1) : Real.log (1 - x) 
 
 variable {R T V : ℝ}
 
+/-- Positive osmotic pressure. -/
 theorem osmoticPressure_pos (hR : 0 < R) (hT : 0 < T) (hV : 0 < V)
     {x : ℝ} (hx : x ∈ Ioo 0 1) : 0 < osmoticPressure R T V x :=
   mul_pos_of_neg_of_neg (neg_neg_of_pos (div_pos (mul_pos hR hT) hV)) (log_solvent_neg hx)
 
+/-- Osmotic pressure increases with solute fraction. -/
 theorem osmoticPressure_strictMonoOn (hR : 0 < R) (hT : 0 < T) (hV : 0 < V) :
     StrictMonoOn (osmoticPressure R T V) (Ico 0 1) := by
   intro x _ y hy hxy
   apply mul_lt_mul_of_neg_left _ (neg_neg_of_pos (div_pos (mul_pos hR hT) hV))
   exact Real.log_lt_log (sub_pos.mpr hy.2) (by linarith)
 
+/-- Strict convexity of the osmotic pressure. -/
 theorem osmoticPressure_strictConvexOn (hR : 0 < R) (hT : 0 < T) (hV : 0 < V) :
     StrictConvexOn ℝ (Ico 0 1) (osmoticPressure R T V) := by
   refine ⟨convex_Ico _ _, ?_⟩
@@ -94,6 +104,7 @@ theorem osmoticPressure_strictConvexOn (hR : 0 < R) (hT : 0 < T) (hV : 0 < V) :
   convert mul_lt_mul_of_neg_left h (neg_neg_of_pos (div_pos (mul_pos hR hT) hV)) using 1
   ring
 
+/-- Lower bound from the dilute osmotic law. -/
 theorem osmoticPressure_lowerBound (hR : 0 < R) (hT : 0 < T) (hV : 0 < V)
     {x : ℝ} (hx : x < 1) : (R * T / V) * x ≤ osmoticPressure R T V x := by
   rw [osmoticPressure, neg_mul, ← mul_neg]
@@ -107,6 +118,7 @@ private lemma pressure_deriv_zero (R T V : ℝ) :
   unfold osmoticPressure
   simpa using h
 
+/-- Initial slope of the osmotic pressure. -/
 theorem vanTHoff_hasDerivAt (R T : ℝ) (hV : 0 < V) :
     HasDerivAt (fun c => osmoticPressure R T V (V * c)) (R * T) 0 := by
   have hc := (hasDerivAt_id (0 : ℝ)).const_mul V
@@ -119,6 +131,7 @@ private lemma normalizedLimit {f : ℝ → ℝ} {k : ℝ} (h : HasDerivAt f k 0)
   have hs := (hasDerivAt_iff_tendsto_slope_left_right.mp h).2.div_const k
   simpa [slope_def_field, hf, div_div, mul_comm, hk] using hs
 
+/-- Dilute van ’t Hoff limit. -/
 theorem vanTHoff_tendsto (hR : 0 < R) (hT : 0 < T) (hV : 0 < V) :
     Tendsto (fun x => osmoticPressure R T V x / (concentration V x * R * T))
       (𝓝[>] 0) (𝓝 1) := by
@@ -131,8 +144,10 @@ theorem vanTHoff_tendsto (hR : 0 < R) (hT : 0 < T) (hV : 0 < V) :
 /-- The signed enthalpy is positive for vaporization and negative for solidification. -/
 private def transitionPoint (R T₀ H x : ℝ) : ℝ := (T₀⁻¹ + R / H * Real.log (1 - x))⁻¹
 
+/-- Boiling temperature of the solution. -/
 def boilingPoint (R T₀ Hv x : ℝ) : ℝ := transitionPoint R T₀ Hv x
 
+/-- Freezing temperature of the solution. -/
 def freezingPoint (R T₀ Hf x : ℝ) : ℝ := transitionPoint R T₀ (-Hf) x
 
 private lemma phaseEquilibrium {muLiquid muPhase R T T₀ H x : ℝ}
@@ -149,18 +164,21 @@ private lemma phaseEquilibrium {muLiquid muPhase R T T₀ H x : ℝ}
   generalize T₀⁻¹ = v
   constructor <;> intro h <;> field_simp [hH, hR.ne'] at h ⊢ <;> linarith
 
+/-- Characterization of boiling equilibrium. -/
 theorem boilingEquilibrium_iff {muLiquid muVap R T T₀ Hv x : ℝ}
     (hR : 0 < R) (hT : 0 < T) (_h₀ : 0 < T₀) (hHv : 0 < Hv) (_hx : x ∈ Ico 0 1)
     (hGH : (muVap - muLiquid) / (R * T) = Hv / R * (T⁻¹ - T₀⁻¹)) :
     solutionPotential muLiquid R T x = muVap ↔ T = boilingPoint R T₀ Hv x :=
   phaseEquilibrium hR hT hHv.ne' hGH
 
+/-- Characterization of freezing equilibrium. -/
 theorem freezingEquilibrium_iff {muLiquid muSolid R T T₀ Hf x : ℝ}
     (hR : 0 < R) (hT : 0 < T) (_h₀ : 0 < T₀) (hHf : 0 < Hf) (_hx : x ∈ Ico 0 1)
     (hGH : (muSolid - muLiquid) / (R * T) = -(Hf / R) * (T⁻¹ - T₀⁻¹)) :
     solutionPotential muLiquid R T x = muSolid ↔ T = freezingPoint R T₀ Hf x :=
   phaseEquilibrium hR hT (neg_ne_zero.mpr hHf.ne') (by simpa only [neg_div] using hGH)
 
+/-- Criterion for a positive boiling temperature. -/
 theorem boilingPoint_pos_iff (R T₀ Hv x : ℝ) : 0 < boilingPoint R T₀ Hv x ↔
     0 < T₀⁻¹ + R / Hv * Real.log (1 - x) := inv_pos
 
@@ -179,6 +197,7 @@ theorem boilingEquilibrium_existsUnique_iff {liquid vapor : ℝ → ℝ} {R T₀
     exact ⟨_, ⟨hp, (boilingEquilibrium_iff hR hp h₀ hHv hx (hGH _ hp)).mpr rfl⟩,
       fun t ht => (boilingEquilibrium_iff hR ht.1 h₀ hHv hx (hGH t ht.1)).mp ht.2⟩
 
+/-- Exact boiling temperature from equilibrium. -/
 theorem boilingPoint_exact {R T₀ Hv x : ℝ} (hR : 0 < R) (h₀ : 0 < T₀) (hHv : 0 < Hv)
     (hx : x ∈ Ioo 0 1) (hd : 0 < T₀⁻¹ + R / Hv * Real.log (1 - x)) :
     T₀⁻¹ - (boilingPoint R T₀ Hv x)⁻¹ = -(R / Hv) * Real.log (1 - x) ∧
@@ -188,6 +207,7 @@ theorem boilingPoint_exact {R T₀ Hv x : ℝ} (hR : 0 < R) (h₀ : 0 < T₀) (h
   refine ⟨by ring, by linarith, ?_⟩
   exact (lt_inv_comm₀ h₀ hd).mpr (by linarith)
 
+/-- Exact freezing temperature from equilibrium. -/
 theorem freezingPoint_exact {R T₀ Hf x : ℝ} (hR : 0 < R) (h₀ : 0 < T₀) (hHf : 0 < Hf)
     (hx : x ∈ Ioo 0 1) :
     (freezingPoint R T₀ Hf x)⁻¹ - T₀⁻¹ = -(R / Hf) * Real.log (1 - x) ∧
@@ -198,6 +218,7 @@ theorem freezingPoint_exact {R T₀ Hf x : ℝ} (hR : 0 < R) (h₀ : 0 < T₀) (
   have hd := add_pos (inv_pos.mpr h₀) hp
   exact ⟨by ring, by linarith, inv_pos.mpr hd, (inv_lt_comm₀ hd h₀).mpr (by linarith)⟩
 
+/-- Existence and uniqueness of freezing equilibrium. -/
 theorem freezingEquilibrium_existsUnique {liquid solid : ℝ → ℝ} {R T₀ Hf x : ℝ}
     (hR : 0 < R) (h₀ : 0 < T₀) (hHf : 0 < Hf) (hx : x ∈ Ico 0 1)
     (hGH : ∀ t : ℝ, 0 < t → (solid t - liquid t) / (R * t) = -(Hf / R) * (t⁻¹ - T₀⁻¹)) :
@@ -209,14 +230,18 @@ theorem freezingEquilibrium_existsUnique {liquid solid : ℝ → ℝ} {R T₀ Hf
   exact ⟨_, ⟨hp, (freezingEquilibrium_iff hR hp h₀ hHf hx (hGH _ hp)).mpr rfl⟩,
     fun t ht => (freezingEquilibrium_iff hR ht.1 h₀ hHf hx (hGH t ht.1)).mp ht.2⟩
 
+/-- Molal boiling point elevation constant. -/
 def ebullioscopicConstant (R T₀ M Hv : ℝ) : ℝ := R * T₀ ^ 2 * M / Hv
 
+/-- Molal freezing point depression constant. -/
 def cryoscopicConstant (R T₀ M Hf : ℝ) : ℝ := R * T₀ ^ 2 * M / Hf
 
+/-- Positive ebullioscopic constant. -/
 theorem ebullioscopicConstant_pos {R T₀ M Hv : ℝ}
     (hR : 0 < R) (h₀ : 0 < T₀) (hM : 0 < M) (hHv : 0 < Hv) :
     0 < ebullioscopicConstant R T₀ M Hv := by unfold ebullioscopicConstant; positivity
 
+/-- Positive cryoscopic constant. -/
 theorem cryoscopicConstant_pos {R T₀ M Hf : ℝ}
     (hR : 0 < R) (h₀ : 0 < T₀) (hM : 0 < M) (hHf : 0 < Hf) :
     0 < cryoscopicConstant R T₀ M Hf := by unfold cryoscopicConstant; positivity
@@ -238,6 +263,7 @@ private lemma transition_deriv_zero (R M H : ℝ) {T₀ : ℝ} (h₀ : 0 < T₀)
   · simp [soluteFraction, div_eq_mul_inv, inv_pow]
     ring
 
+/-- Initial slope of the boiling point elevation. -/
 theorem boilingElevation_hasDerivAt (R M Hv : ℝ) {T₀ : ℝ} (h₀ : 0 < T₀) :
     HasDerivAt (fun m => boilingPoint R T₀ Hv (soluteFraction M m) - T₀)
       (ebullioscopicConstant R T₀ M Hv) 0 :=
@@ -249,25 +275,30 @@ theorem boilingPoint_eventually_pos (R M Hv : ℝ) {T₀ : ℝ} (h₀ : 0 < T₀
   apply (transition_deriv_zero R M Hv h₀).continuousAt.tendsto.eventually_const_lt
   simpa [transitionPoint, soluteFraction] using h₀
 
+/-- Dilute limit of boiling point elevation per molality. -/
 theorem boilingElevation_tendsto {R M Hv T₀ : ℝ}
     (hR : 0 < R) (h₀ : 0 < T₀) (hM : 0 < M) (hHv : 0 < Hv) :
     Tendsto (fun m => (boilingPoint R T₀ Hv (soluteFraction M m) - T₀) /
       (ebullioscopicConstant R T₀ M Hv * m)) (𝓝[>] 0) (𝓝 1) := by
   exact normalizedLimit (boilingElevation_hasDerivAt R M Hv h₀)
-    (by simp [boilingPoint, transitionPoint, soluteFraction]) (ebullioscopicConstant_pos hR h₀ hM hHv).ne'
+    (by simp [boilingPoint, transitionPoint, soluteFraction]) (ebullioscopicConstant_pos hR h₀ hM
+      hHv).ne'
 
+/-- Initial slope of the freezing point depression. -/
 theorem freezingDepression_hasDerivAt (R M Hf : ℝ) {T₀ : ℝ} (h₀ : 0 < T₀) :
     HasDerivAt (fun m => T₀ - freezingPoint R T₀ Hf (soluteFraction M m))
       (cryoscopicConstant R T₀ M Hf) 0 := by
   simpa [cryoscopicConstant, freezingPoint, div_neg] using
     (hasDerivAt_const (0 : ℝ) T₀).fun_sub (transition_deriv_zero R M (-Hf) h₀)
 
+/-- Dilute limit of freezing point depression per molality. -/
 theorem freezingDepression_tendsto {R M Hf T₀ : ℝ}
     (hR : 0 < R) (h₀ : 0 < T₀) (hM : 0 < M) (hHf : 0 < Hf) :
     Tendsto (fun m => (T₀ - freezingPoint R T₀ Hf (soluteFraction M m)) /
       (cryoscopicConstant R T₀ M Hf * m)) (𝓝[>] 0) (𝓝 1) := by
   exact normalizedLimit (freezingDepression_hasDerivAt R M Hf h₀)
-    (by simp [freezingPoint, transitionPoint, soluteFraction]) (cryoscopicConstant_pos hR h₀ hM hHf).ne'
+    (by simp [freezingPoint, transitionPoint, soluteFraction]) (cryoscopicConstant_pos hR h₀ hM
+      hHf).ne'
 
 /-- Two non-dissociating solutes at equal molality in the same solvent yield
 the same membrane pressure, boiling elevation and freezing depression. -/

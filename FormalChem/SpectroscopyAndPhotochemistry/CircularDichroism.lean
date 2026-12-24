@@ -26,7 +26,9 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- Cartesian components of a dipole observable. -/
 structure Dipole (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] where
+  /-- Cartesian dipole operators. -/
   component : Fin 3 → Module.End ℂ H
+  /-- Symmetry of each component. -/
   hermitian : ∀ a, (component a).IsSymmetric
 
 /-- The vector with components ⟨x|Aₐ|y⟩ and its Euclidean norm. -/
@@ -42,12 +44,14 @@ private theorem conj_moment (A : Dipole H) (x y : H) (a : Fin 3) :
   change conj (inner ℂ x (A.component a y)) = inner ℂ y (A.component a x)
   rw [inner_conj_symm, A.hermitian a]
 
+/-- Reversing a transition negates its rotational strength. -/
 theorem rotationalStrength_swap (μ m : Dipole H) (x y : H) :
     rotationalStrength μ m y x = -rotationalStrength μ m x y := by
   unfold rotationalStrength
   rw [← Complex.conj_im, map_sum]
   simp only [map_mul, conj_moment]
 
+/-- Diagonal transitions have zero rotational strength. -/
 theorem rotationalStrength_self (μ m : Dipole H) (x : H) :
     rotationalStrength μ m x x = 0 := by
   linarith [rotationalStrength_swap μ m x x]
@@ -55,11 +59,16 @@ theorem rotationalStrength_self (μ m : Dipole H) (x : H) :
 /-- Under unitary inversion P with P² = I, the electric dipole is polar
 and the magnetic dipole axial. The conjugation laws are stated on vectors. -/
 structure Inversion (μ m : Dipole H) where
+  /-- Unitary inversion. -/
   P : H ≃ₗᵢ[ℂ] H
+  /-- Applying inversion twice restores the state. -/
   involutive : Function.Involutive P
+  /-- Electric components change sign. -/
   polar : ∀ a x, P (μ.component a (P x)) = -(μ.component a x)
+  /-- Magnetic components preserve their sign. -/
   axial : ∀ a x, P (m.component a (P x)) = m.component a x
 
+/-- Inversion reverses the sign of rotational strength. -/
 theorem rotationalStrength_inversion (μ m : Dipole H) (s : Inversion μ m) (x y : H) :
     rotationalStrength μ m (s.P x) (s.P y) = -rotationalStrength μ m x y := by
   have transport (A : Dipole H) (v w : H) (a : Fin 3) :
@@ -87,26 +96,31 @@ def kuhnFactor (left right : ℝ) : ℝ := (left - right) / ((left + right) / 2)
 /-- Difference of the polarized absorptions divided by their sum. -/
 def asymmetryRatio (left right : ℝ) : ℝ := (left - right) / (left + right)
 
+/-- Kuhn factor in terms of the two absorptions. -/
 theorem kuhnFactor_eq (left right : ℝ) :
     kuhnFactor left right = 2 * (left - right) / (left + right) := by
   unfold kuhnFactor
   rw [div_div_eq_mul_div, mul_comm]
 
+/-- The asymmetry ratio is half the Kuhn factor. -/
 theorem asymmetryRatio_eq_half (left right : ℝ) :
     asymmetryRatio left right = kuhnFactor left right / 2 := by
   rw [kuhnFactor_eq, asymmetryRatio]
   ring
 
+/-- Interchanging helicities negates the Kuhn factor. -/
 theorem kuhnFactor_swap (left right : ℝ) :
     kuhnFactor right left = -kuhnFactor left right := by
   unfold kuhnFactor
   rw [add_comm right, ← neg_div, neg_sub]
 
+/-- Criterion for a vanishing Kuhn factor. -/
 theorem kuhnFactor_zero_iff {left right : ℝ} (h : 0 < left + right) :
     kuhnFactor left right = 0 ↔ left = right := by
   rw [kuhnFactor_eq, div_eq_zero_iff]
   simp [h.ne', sub_eq_zero]
 
+/-- The absolute Kuhn factor is at most two. -/
 theorem kuhnFactor_abs_le_two {left right : ℝ} (hl : 0 ≤ left) (hr : 0 ≤ right) :
     |kuhnFactor left right| ≤ 2 := by
   by_cases h : left + right = 0
@@ -115,6 +129,7 @@ theorem kuhnFactor_abs_le_two {left right : ℝ} (hl : 0 ≤ left) (hr : 0 ≤ r
     rw [kuhnFactor_eq, abs_le, le_div_iff₀ hp, div_le_iff₀ hp]
     constructor <;> linarith
 
+/-- The asymmetry ratio lies between minus one and one. -/
 theorem asymmetryRatio_mem_Icc {left right : ℝ} (hl : 0 ≤ left) (hr : 0 ≤ right) :
     asymmetryRatio left right ∈ Set.Icc (-1 : ℝ) 1 := by
   rw [asymmetryRatio_eq_half]
@@ -131,6 +146,7 @@ def firstOrderAbsorption (μ m : Dipole H) (x y : H) (scale helicity : ℝ) : �
   scale * ∑ a, (‖moment μ x y a + (helicity : ℂ) * Complex.I * moment m x y a‖ ^ 2 -
     helicity ^ 2 * ‖moment m x y a‖ ^ 2)
 
+/-- First-order absorption in terms of dipole and rotational strengths. -/
 theorem firstOrderAbsorption_eq (μ m : Dipole H) (x y : H) (scale helicity : ℝ) :
     firstOrderAbsorption μ m x y scale helicity =
       scale * (dipoleStrength μ x y + 2 * helicity * rotationalStrength μ m x y) := by
@@ -149,9 +165,13 @@ theorem firstOrderAbsorption_eq (μ m : Dipole H) (x y : H) (scale helicity : �
 /-- A common positive line factor multiplies D ± 2R for the two helicities,
 to first order in the magnetic dipole. -/
 structure RosenfeldAbsorption (μ m : Dipole H) (x y : H) (left right : ℝ) where
+  /-- Common line factor. -/
   scale : ℝ
+  /-- The line factor is positive. -/
   scale_pos : 0 < scale
+  /-- Absorption for positive helicity. -/
   left_eq : left = firstOrderAbsorption μ m x y scale 1
+  /-- Absorption for negative helicity. -/
   right_eq : right = firstOrderAbsorption μ m x y scale (-1)
 
 /-- Helicity averaging cancels the interference; subtraction doubles it. -/
@@ -163,6 +183,7 @@ theorem rosenfeld_mean_and_difference {μ m : Dipole H} {x y : H} {left right : 
   simp only [firstOrderAbsorption_eq]
   constructor <;> ring
 
+/-- The Kuhn factor is four times the ratio of rotational to dipole strength. -/
 theorem kuhnFactor_eq_four_rotationalStrength_div_dipoleStrength
     {μ m : Dipole H} {x y : H} {left right : ℝ}
     (line : RosenfeldAbsorption μ m x y left right) (hμ : moment μ x y ≠ 0) :
@@ -172,6 +193,7 @@ theorem kuhnFactor_eq_four_rotationalStrength_div_dipoleStrength
   rw [kuhnFactor, mean, diff, div_eq_div_iff (mul_pos line.scale_pos hd).ne' hd.ne']
   ring
 
+/-- The product of the transition moment norms bounds rotational strength. -/
 theorem rotationalStrength_abs_le (μ m : Dipole H) (x y : H) :
     |rotationalStrength μ m x y| ≤ ‖moment μ x y‖ * ‖moment m y x‖ := by
   let u := moment μ x y
@@ -185,12 +207,14 @@ theorem rotationalStrength_abs_le (μ m : Dipole H) (x y : H) :
       rw [EuclideanSpace.norm_eq u, EuclideanSpace.norm_eq v]
       exact Real.sum_mul_le_sqrt_mul_sqrt _ _ _
 
+/-- A dipole norm bound for the absolute Kuhn factor. -/
 theorem kuhnFactor_abs_le_dipole_norm_ratio {μ m : Dipole H} {x y : H} {left right : ℝ}
     (line : RosenfeldAbsorption μ m x y left right) (hμ : moment μ x y ≠ 0) :
     |kuhnFactor left right| ≤ 4 * ‖moment m y x‖ / ‖moment μ x y‖ := by
   have hp := norm_pos_iff.mpr hμ
   rw [kuhnFactor_eq_four_rotationalStrength_div_dipoleStrength line hμ, dipoleStrength,
-    abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_nonneg (sq_nonneg ‖moment μ x y‖)]
+    abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4),
+    abs_of_nonneg (sq_nonneg ‖moment μ x y‖)]
   calc
     _ ≤ 4 * (‖moment μ x y‖ * ‖moment m y x‖) / ‖moment μ x y‖ ^ 2 := by
       gcongr
@@ -200,10 +224,12 @@ theorem kuhnFactor_abs_le_dipole_norm_ratio {μ m : Dipole H} {x y : H} {left ri
 /-- The unpolarized Einstein coefficient is calibrated to the mean polarized
 absorption. In detailed balance the total emission rate is then proportional
 to the electric dipole strength, since the magnetic interference cancels. -/
-theorem einstein_absorption_balance (model : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions)
+theorem einstein_absorption_balance
+    (model : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions)
     {μ m : Dipole H} {x y : H} {left right T lower upper A B₁₂ B₂₁ density calibration : ℝ}
     (line : RosenfeldAbsorption μ m x y left right)
-    (eqm : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium model T lower upper A B₁₂ B₂₁ density)
+    (eqm : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium
+      model T lower upper A B₁₂ B₂₁ density)
     (hB : B₁₂ = calibration * ((left + right) / 2)) :
     lower * calibration * line.scale * ‖moment μ x y‖ ^ 2 * density =
       upper * (A + B₂₁ * density) := by
@@ -226,6 +252,7 @@ theorem sum_rotationalStrength_eq {ι : Type*} [Fintype ι] (b : OrthonormalBasi
   simp_rw [← μ.hermitian a x _]
   exact b.sum_inner_mul_inner _ _
 
+/-- The Kuhn–Rosenfeld cancellation of rotational strengths. -/
 theorem kuhn_rosenfeld_sum_rule {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℂ H)
     (μ m : Dipole H) (comm : ∀ a, Commute (μ.component a) (m.component a)) (x : H) :
     ∑ k, rotationalStrength μ m x (b k) = 0 := by

@@ -77,8 +77,7 @@ theorem localField_pos_and_lt {sigma B0 : ℝ} (hsigma : 0 < sigma) (hsigma1 : s
   unfold localField
   constructor
   · exact mul_pos (by linarith) hB0
-  · have hlt : 1 - sigma < 1 := by linarith
-    nlinarith
+  · exact mul_lt_of_lt_one_left hB0 (sub_lt_self _ hsigma)
 
 /-- The Larmor frequency is affine in the shielding constant with slope `-gamma B0/(2 pi)`. -/
 theorem larmorFreq_affine_in_shielding (gamma sigma B0 : ℝ) :
@@ -195,8 +194,6 @@ theorem shiftPPM_pos_iff {sigma sigmaRef : ℝ} (href : sigmaRef < 1) :
 constant, so deshielded nuclei sit downfield of shielded ones. -/
 theorem shiftPPM_strictAntiOn_shielding {sigmaRef : ℝ} (href : sigmaRef < 1) :
     StrictAntiOn (fun s => shiftPPMOfShielding s sigmaRef) (Set.Iic 1) := by
-  have hnum : 0 < (1e6 : ℝ) / (1 - sigmaRef) :=
-    div_pos (by norm_num) (by linarith)
   intro x _ y _ hxy
   unfold shiftPPMOfShielding
   apply div_lt_div_of_pos_right _ (by linarith : (0 : ℝ) < 1 - sigmaRef)

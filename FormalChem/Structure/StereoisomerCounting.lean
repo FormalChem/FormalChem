@@ -35,6 +35,7 @@ open scoped BigOperators
 
 /-- The subgroup specifies the allowed proper motions of a finite action. -/
 structure ModelAssumptions {G : Type*} [Group G] (H : Subgroup G) : Prop where
+  /-- Rotations have index two. -/
   index_two : H.index = 2
 
 section Mirror
@@ -44,7 +45,9 @@ variable {G X : Type*} [Group G] (H : Subgroup G) [MulAction G X]
 def forgetOrientation : orbitRel.Quotient H X → orbitRel.Quotient G X :=
   Quotient.map id fun _ _ ⟨h, hh⟩ => ⟨h.val, hh⟩
 
+/-- Orbit under proper rotations. -/
 abbrev rotationOrbit (x : X) := Quotient.mk (orbitRel H X) x
+/-- Orbit under the full symmetry group. -/
 abbrev fullOrbit (x : X) := Quotient.mk (orbitRel G X) x
 
 /-- The fibre over a full orbit consists of the original and its image under
@@ -93,6 +96,7 @@ attribute [local instance] Classical.propDecidable
 noncomputable def multiplicity (q : orbitRel.Quotient G X) : ℕ :=
   Fintype.card {r : orbitRel.Quotient H X // forgetOrientation H r = q}
 
+/-- Number of rotation orbits above a full orbit. -/
 theorem mirror_multiplicity (M : ModelAssumptions H) (x : X) :
     multiplicity H (fullOrbit x) = if ∃ g : G, g ∉ H ∧ g • x = x then 1 else 2 := by
   classical
@@ -103,13 +107,16 @@ theorem mirror_multiplicity (M : ModelAssumptions H) (x : X) :
   · simp [h, (mirror_eq_iff H M ht x).2 h]
   · simp [h, Set.ncard_pair (Ne.symm (fun he => h ((mirror_eq_iff H M ht x).1 he)))]
 
+/-- Number of achiral orbits. -/
 noncomputable def achiralCount : ℕ :=
   Fintype.card {q : orbitRel.Quotient G X // multiplicity H q = 1}
 
+/-- Number of mirror pairs. -/
 noncomputable def pairCount : ℕ :=
   Fintype.card {q : orbitRel.Quotient G X // multiplicity H q = 2}
 
 variable (X) in
+/-- Decomposition into achiral orbits and mirror pairs. -/
 theorem orbit_decomposition (M : ModelAssumptions H) :
     Chemlib.Structure.BurnsideOrbits.orbitCount H X =
       achiralCount (X := X) H + 2 * pairCount (X := X) H ∧
@@ -138,6 +145,7 @@ theorem orbit_decomposition (M : ModelAssumptions H) :
     rcases dich q with h | h <;> simp [h]
 
 variable (X) in
+/-- Counts of the stereoisomer classes. -/
 theorem stereoisomer_counts (M : ModelAssumptions H) :
     pairCount (X := X) H = Chemlib.Structure.BurnsideOrbits.orbitCount H X -
       Chemlib.Structure.BurnsideOrbits.orbitCount G X ∧
@@ -298,6 +306,7 @@ private theorem table_correct {R : Type*} [CommSemiring R] (l : Table) (s : ℕ 
     simpa [expandTable, tableSum, term, nsmul_eq_mul] using
       congrArg ((k : R) * (m.map s).prod + ·) ih
 
+/-- Inclusion of octahedral rotations into the full group. -/
 abbrev octInclusion := octFull.subtype.comp octRot.subtype
 
 private theorem tetra_rot_types : inventory tetraRot.subtype = expandTable tetraProper := by
@@ -377,6 +386,7 @@ private theorem order_of_table {G : Type*} [Fintype G] {n : ℕ}
     (ρ : G → Perm (Fin n)) {l : Table} (h : inventory ρ = expandTable l) :
     Fintype.card G = (expandTable l).card := by simpa [inventory] using congrArg Multiset.card h
 
+/-- Orders of the symmetry groups. -/
 theorem group_orders : Fintype.card tetraRot = 12 ∧ Fintype.card (Perm (Fin 4)) = 24 ∧
     Fintype.card octRot = 24 ∧ Fintype.card octFull = 48 :=
   ⟨order_of_table _ tetra_rot_types, order_of_table _ tetra_full_types,
@@ -385,6 +395,7 @@ theorem group_orders : Fintype.card tetraRot = 12 ∧ Fintype.card (Perm (Fin 4)
 /-- The determinant-one subgroup as a subgroup of permutations of the six sites. -/
 def octRotationGroup : Subgroup (Perm (Fin 6)) := octRot.map octFull.subtype
 
+/-- Criterion for an octahedral rotation. -/
 theorem octRotationGroup_characterization (p : Perm (Fin 6)) :
     p ∈ octRotationGroup ↔ ∃ hp : p ∈ octFull, (signedMatrix ⟨p, hp⟩).det = 1 := by
   constructor
@@ -399,9 +410,11 @@ theorem octRotationGroup_characterization (p : Perm (Fin 6)) :
     apply Units.ext
     exact (octahedral_determinant _).trans hd
 
+/-- Order of the octahedral rotation group. -/
 theorem octRotationGroup_order : Nat.card octRotationGroup = 24 := by
   rw [octRotationGroup, Subgroup.card_subtype, Nat.card_eq_fintype_card, group_orders.2.2.1]
 
+/-- Indices of rotation subgroups. -/
 theorem rotation_indices : ModelAssumptions tetraRot ∧ ModelAssumptions octRot := by
   obtain ⟨ht, hf, ho, ha⟩ := group_orders
   have t := tetraRot.index_mul_card
@@ -417,12 +430,14 @@ private theorem index_from_table {G R : Type*} [Group G] [Fintype G] [CommSemiri
 section Indices
 variable {R : Type*} [CommSemiring R] [Algebra ℚ R] (s : ℕ → R)
 
+/-- Cycle index of tetrahedral rotations. -/
 theorem tetra_rotation_index : cycleIndex tetraRot.subtype s =
     algebraMap ℚ R (1/12) * (s 1 ^ 4 + 8 * (s 1 * s 3) + 3 * s 2 ^ 2) := by
   rw [index_from_table _ tetra_rot_types, group_orders.1]
   norm_num [tableSum, tetraProper]
   ring
 
+/-- Cycle index of the full tetrahedral group. -/
 theorem tetra_full_index : cycleIndex (MonoidHom.id (Perm (Fin 4))) s =
     algebraMap ℚ R (1/24) * (s 1 ^ 4 + 8 * (s 1 * s 3) + 3 * s 2 ^ 2 +
       6 * (s 1 ^ 2 * s 2) + 6 * s 4) := by
@@ -430,6 +445,7 @@ theorem tetra_full_index : cycleIndex (MonoidHom.id (Perm (Fin 4))) s =
   norm_num [tableSum, tetraProper, tetraImproper]
   ring
 
+/-- Cycle index of octahedral rotations. -/
 theorem oct_rotation_index : cycleIndex octInclusion s =
     algebraMap ℚ R (1/24) * (s 1 ^ 6 + 6 * (s 1 ^ 2 * s 4) + 3 * (s 1 ^ 2 * s 2 ^ 2) +
       8 * s 3 ^ 2 + 6 * s 2 ^ 3) := by
@@ -437,6 +453,7 @@ theorem oct_rotation_index : cycleIndex octInclusion s =
   norm_num [tableSum, octProper]
   ring
 
+/-- Cycle index of the full octahedral group. -/
 theorem oct_full_index : cycleIndex octFull.subtype s =
     algebraMap ℚ R (1/48) * (s 1 ^ 6 + 6 * (s 1 ^ 2 * s 4) + 3 * (s 1 ^ 2 * s 2 ^ 2) +
       8 * s 3 ^ 2 + 6 * s 2 ^ 3 + s 2 ^ 3 + 6 * (s 2 * s 4) + 3 * (s 1 ^ 4 * s 2) +
@@ -455,6 +472,7 @@ private theorem tetra_improper_types :
       expandTable tetraImproper := by
   decide +kernel
 
+/-- Cycle index of tetrahedral reflections. -/
 theorem tetra_reflection_index {R : Type*} [CommSemiring R] [Algebra ℚ R] (s : ℕ → R) :
     algebraMap ℚ R (1/12) * (∑ p : {p : Perm (Fin 4) // p ∉ tetraRot}, cycleMonomial p.val s) =
     algebraMap ℚ R (1/2) * (s 1 ^ 2 * s 2 + s 4) := by
@@ -531,9 +549,13 @@ attribute [local instance] Classical.propDecidable
 achiral patterns and enantiomeric pairs. -/
 structure PatternCounts {G X : Type*} [Group G] [MulAction G X] [Fintype X]
     (H : Subgroup G) (rotations fullSymmetry achiral pairs : ℕ) : Prop where
+  /-- Number of rotational classes. -/
   rotation_count : Nat.card (orbitRel.Quotient H X) = rotations
+  /-- Number of full symmetry classes. -/
   full_count : Nat.card (orbitRel.Quotient G X) = fullSymmetry
+  /-- Number of achiral classes. -/
   achiral_count : achiralCount (X := X) H = achiral
+  /-- Number of mirror pairs. -/
   pair_count : pairCount (X := X) H = pairs
 
 private theorem counts_of_orbits {G X : Type*} [Group G] [MulAction G X] [Fintype X]
@@ -545,10 +567,13 @@ private theorem counts_of_orbits {G X : Type*} [Group G] [MulAction G X] [Fintyp
     ← Nat.card_eq_fintype_card, hr, hf] at hp hA
   exact ⟨hr, hf, hA.trans ha, hp.trans he⟩
 
+/-- Degree of a coloring. -/
 noncomputable abbrev degree {k : ℕ} (d : Fin k → ℕ) := Finsupp.equivFunOnFinite.symm d
 
+/-- Tetrahedral counting identities. -/
 abbrev TetraCounts {k : ℕ} (d : Fin k → ℕ) :=
   PatternCounts (X := Colourings (Fin 4) (degree d)) tetraRot
+/-- Octahedral counting identities. -/
 abbrev OctCounts {k : ℕ} (d : Fin k → ℕ) :=
   PatternCounts (X := Colourings (Fin 6) (degree d)) octRot
 
@@ -592,6 +617,7 @@ theorem tetrahedral_compositions :
 /-- Binary ligand inventories from zero through six ligands of the second type. -/
 def binaryCounts : Fin 7 → ℕ := ![1, 1, 2, 2, 2, 1, 1]
 
+/-- Binary octahedral colorings. -/
 theorem octahedral_binary (m : Fin 7) :
     OctCounts ![6 - m.val, m.val] (binaryCounts m) (binaryCounts m) (binaryCounts m) 0 := by
   fin_cases m <;> apply oct_extract_split <;> decide
@@ -599,6 +625,7 @@ theorem octahedral_binary (m : Fin 7) :
 private theorem six_distinct_ligands : OctCounts ![1, 1, 1, 1, 1, 1] 30 15 0 15 := by
   apply oct_extract_split <;> decide +kernel
 
+/-- Octahedral counts with several ligand types. -/
 theorem octahedral_multiligand :
     OctCounts ![2, 2, 2] 6 5 4 1 ∧ OctCounts ![2, 2, 1, 1] 8 6 4 2 ∧
     OctCounts ![1, 1, 1, 1, 1, 1] 30 15 0 15 := by
@@ -636,6 +663,7 @@ theorem tetrahedral_spatial_fibre {C : Type*} [Fintype C] (f : Fin 4 → C) :
   · exact iff_of_true rfl (criterion.mp h)
   · exact iff_of_false (by decide) (fun hn => h (criterion.mpr hn))
 
+/-- Mirror pair of the all-cis configuration. -/
 theorem octahedral_all_cis_pair :
     content allCis = degree ![2, 2, 2] ∧ (∀ x, allCis x ≠ allCis (opposite x)) ∧
     multiplicity octRot (fullOrbit (G := octFull) allCis) = 2 := by
@@ -700,6 +728,7 @@ private theorem binary_normalize (c : Fin 2) (f : Fin 6 → Fin 2)
         (decide (∃ j, f j = c ∧ f (opposite j) = c)) i :=
   oct_facts.2.2.2.1 c f hf
 
+/-- Geometric classification of binary octahedral colorings. -/
 theorem octahedral_binary_geometry (c : Fin 2) (f g : Fin 6 → Fin 2)
     (hf : (Finset.univ.filter fun i => f i = c).card ∈ ({2, 3} : Finset ℕ))
     (hg : (Finset.univ.filter fun i => f i = c).card = (Finset.univ.filter fun i => g i = c).card) :

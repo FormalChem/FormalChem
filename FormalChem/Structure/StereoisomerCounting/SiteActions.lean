@@ -65,6 +65,7 @@ def orientation : octFull →* ℤˣ :=
 
 /-- Proper octahedral symmetries, embedded via the inclusion of the full group. -/
 abbrev octRot := orientation.ker
+/-- Tetrahedral rotation action. -/
 abbrev tetraRot := alternatingGroup (Fin 4)
 
 instance (p : octFull) : Decidable (p ∈ octRot) :=
@@ -115,13 +116,15 @@ def octahedralProduct : octRot × ℤˣ ≃* octFull where
   map_mul' := by
     rintro ⟨r,u⟩ ⟨s,v⟩
     have mulFactor : inversionFactor (u*v) = inversionFactor u * inversionFactor v := by
-      rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl | rfl <;> decide
+      rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl |
+        rfl <;> decide
     have comm : inversionFactor u * s.val = s.val * inversionFactor u := by
       unfold inversionFactor
       split
       · simp
       · exact inversion_central _
-    change (r.val * s.val) * inversionFactor (u*v) = (r.val * inversionFactor u) * (s.val * inversionFactor v)
+    change (r.val * s.val) * inversionFactor (u*v) = (r.val * inversionFactor u) * (s.val *
+      inversionFactor v)
     rw [mulFactor]
     simp only [mul_assoc, ← mul_assoc (inversionFactor u) s.val, comm]
 
@@ -137,6 +140,7 @@ omit [Fintype C] in
 private theorem content_invariant (g : G) (f : S → C) : content (g • f) = content f :=
   Equiv.sum_comp (toPermHom G S g⁻¹) (fun i => Finsupp.single (f i) 1)
 
+/-- Assignments of colors to sites. -/
 abbrev Colourings (S : Type*) [Fintype S] {C : Type*} (d : C →₀ ℕ) :=
   {f : S → C // content f = d}
 
@@ -150,7 +154,8 @@ private noncomputable def orbitContent (G : Type*) [Group G] [MulAction G S] :
   Quotient.lift content fun _ b ⟨g,h⟩ => h ▸ content_invariant g b
 
 private noncomputable def compositionEquiv (G : Type*) [Group G] [MulAction G S] (d : C →₀ ℕ) :
-    orbitRel.Quotient G (Colourings S d) ≃ {q : orbitRel.Quotient G (S → C) // orbitContent G q = d} :=
+    orbitRel.Quotient G (Colourings S d) ≃ {q : orbitRel.Quotient G (S → C) // orbitContent G q =
+      d} :=
   Equiv.ofBijective (Quotient.lift
     (fun f : Colourings S d => (⟨Quotient.mk _ f.val, f.property⟩ : {q // orbitContent G q = d}))
     (fun _ _ ⟨g,h⟩ => Subtype.ext (Quotient.sound ⟨g, congrArg Subtype.val h⟩))) (by

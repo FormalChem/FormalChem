@@ -28,6 +28,7 @@ abbrev transfer (K : ℝ) := Chemlib.StatisticalMechanics.IsingChain.transfer 1 
 /-- The effective coupling of a block of size `b`. -/
 def blockCoupling (b : ℕ) (K : ℝ) := artanh (tanh K ^ b)
 
+/-- Blocking raises the hyperbolic tangent of the coupling to the block size. -/
 theorem tanh_blockCoupling {b : ℕ} (hb : 0 < b) (K : ℝ) :
     tanh (blockCoupling b K) = tanh K ^ b := by
   apply tanh_artanh
@@ -35,6 +36,7 @@ theorem tanh_blockCoupling {b : ℕ} (hb : 0 < b) (K : ℝ) :
   rw [abs_pow]
   exact pow_lt_one₀ (abs_nonneg _) (abs_tanh_lt_one K) hb.ne'
 
+/-- Coupling after a two-site block transformation. -/
 theorem blockCoupling_two (K : ℝ) :
     blockCoupling 2 K = 1 / 2 * log (cosh (2*K)) := by
   rw [blockCoupling, artanh_eq_half_log ⟨by nlinarith [sq_nonneg (tanh K)],
@@ -83,6 +85,7 @@ private theorem exp_shift (K : ℝ) : exp (2 * bondShift K) = blockFactor 2 K :=
   rw [show 2 * (log (blockFactor 2 K) / 2) = log (blockFactor 2 K) by ring,
     exp_log (blockFactor_pos ..)]
 
+/-- Square of the transfer matrix. -/
 theorem transfer_square (K : ℝ) :
     transfer K ^ 2 = exp (2 * bondShift K) • transfer (blockCoupling 2 K) := by
   rw [exp_shift]
@@ -93,9 +96,12 @@ theorem transfer_square_entries (K : ℝ) :
     transfer K ^ 2 = !![2*cosh (2*K), 2; 2, 2*cosh (2*K)] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [pow_two, Matrix.mul_apply, Fin.sum_univ_two, transfer, Chemlib.StatisticalMechanics.IsingChain.transfer,
-      Chemlib.StatisticalMechanics.IsingChain.bond, Chemlib.StatisticalMechanics.IsingChain.spin, cosh_eq, ← exp_add, two_mul, add_comm]
+    norm_num [pow_two, Matrix.mul_apply, Fin.sum_univ_two, transfer,
+      Chemlib.StatisticalMechanics.IsingChain.transfer,
+      Chemlib.StatisticalMechanics.IsingChain.bond, Chemlib.StatisticalMechanics.IsingChain.spin,
+        cosh_eq, ← exp_add, two_mul, add_comm]
 
+/-- Sum over the internal spin of a block. -/
 theorem sum_middle_spin (K : ℝ) (i j : Fin 2) :
     (∑ s : Fin 2, transfer K i s * transfer K s j) =
       exp (2 * bondShift K) * transfer (blockCoupling 2 K) i j := by
@@ -130,6 +136,7 @@ private theorem coupling_pos {K : ℝ} {b : ℕ} (hb : 0 < b) (hK : 0 < K) :
   artanh_pos ⟨pow_pos (tanh_pos_of_pos hK) _, pow_lt_one₀ (tanh_pos_of_pos hK).le
     (tanh_lt_one K) hb.ne'⟩
 
+/-- Blocking decreases a positive coupling. -/
 theorem blockCoupling_lt {b : ℕ} (hb : 1 < b) {K : ℝ} (hK : 0 < K) :
     blockCoupling b K < K := by
   calc
@@ -137,6 +144,7 @@ theorem blockCoupling_lt {b : ℕ} (hb : 1 < b) {K : ℝ} (hK : 0 < K) :
       (tanh_lt_one K) (pow_lt_self_of_lt_one₀ (tanh_pos_of_pos hK) (tanh_lt_one K) hb)
     _ = K := artanh_tanh _
 
+/-- Zero is the only nonnegative finite fixed point for blocks larger than one. -/
 theorem finite_fixed_iff {b : ℕ} (hb : 1 < b) {K : ℝ} (hK : 0 ≤ K) :
     blockCoupling b K = K ↔ K = 0 := by
   constructor
@@ -145,6 +153,7 @@ theorem finite_fixed_iff {b : ℕ} (hb : 1 < b) {K : ℝ} (hK : 0 ≤ K) :
   · rintro rfl
     simp [blockCoupling, zero_pow (by omega : b ≠ 0)]
 
+/-- Iterates in the compact coupling variable. -/
 theorem compact_iterate (b n : ℕ) (t : ℝ) :
     (fun x : ℝ => x^b)^[n] t = t^(b^n) := by
   induction n with
@@ -159,6 +168,7 @@ theorem compact_flow {b : ℕ} (hb : 1 < b) :
   exact (tendsto_pow_atTop_nhds_zero_of_lt_one ht.1.le ht.2).comp
     (tendsto_pow_atTop_atTop_of_one_lt hb)
 
+/-- Coupling after repeated blocking. -/
 theorem iterate_coupling {b : ℕ} (hb : 0 < b) (K : ℝ) (n : ℕ) :
     (blockCoupling b)^[n] K = artanh (tanh K ^ (b^n)) := by
   induction n with
@@ -168,6 +178,7 @@ theorem iterate_coupling {b : ℕ} (hb : 0 < b) (K : ℝ) (n : ℕ) :
       show tanh (artanh (tanh K ^ (b^n))) = _ from tanh_blockCoupling (pow_pos hb n) K,
       pow_succ, pow_mul]
 
+/-- Successive positive couplings strictly decrease. -/
 theorem iterate_strictAnti {b : ℕ} (hb : 1 < b) {K : ℝ} (hK : 0 < K) :
     StrictAnti (fun n : ℕ => (blockCoupling b)^[n] K) := by
   apply strictAnti_nat_of_succ_lt
@@ -177,6 +188,7 @@ theorem iterate_strictAnti {b : ℕ} (hb : 1 < b) {K : ℝ} (hK : 0 < K) :
   rw [iterate_coupling (by omega) K n]
   exact coupling_pos (pow_pos (by omega : 0 < b) _) hK
 
+/-- Iterated couplings converge to zero. -/
 theorem iterate_tendsto_zero {b : ℕ} (hb : 1 < b) (K : ℝ) :
     Tendsto (fun n : ℕ => (blockCoupling b)^[n] K) atTop (𝓝 0) := by
   have h : ContinuousAt artanh 0 := by
@@ -188,13 +200,16 @@ theorem iterate_tendsto_zero {b : ℕ} (hb : 1 < b) (K : ℝ) :
     h.tendsto.comp ht
 
 /-- Correlation length from the two characteristic roots of the upstream chain. -/
-def xi (K : ℝ) := correlationLength (Chemlib.StatisticalMechanics.IsingChain.plus 1 K 0) (Chemlib.StatisticalMechanics.IsingChain.minus 1 K 0)
+def xi (K : ℝ) := correlationLength (Chemlib.StatisticalMechanics.IsingChain.plus 1 K 0)
+    (Chemlib.StatisticalMechanics.IsingChain.minus 1 K 0)
 
+/-- Correlation length in terms of the coupling. -/
 theorem xi_eq {K : ℝ} (hK : 0 < K) : xi K = -(log (tanh K))⁻¹ := by
   rw [xi, correlationLength, (ising_eigenvalues 1 K).1, (ising_eigenvalues 1 K).2, one_mul,
     abs_of_pos (mul_pos (by norm_num) (sinh_pos_iff.mpr hK)), mul_div_mul_left _ _ (by norm_num),
     tanh_eq_sinh_div_cosh, ← inv_div, log_inv, inv_neg]
 
+/-- Blocking divides the correlation length by the block size. -/
 theorem xi_blockCoupling {b : ℕ} (hb : 0 < b) {K : ℝ} (hK : 0 < K) :
     xi (blockCoupling b K) = xi K / b := by
   rw [xi_eq (coupling_pos hb hK), tanh_blockCoupling hb, log_pow, xi_eq hK]
@@ -203,6 +218,7 @@ theorem xi_blockCoupling {b : ℕ} (hb : 0 < b) {K : ℝ} (hK : 0 < K) :
 /-- Thermal variable equal to the relative weight of an antiparallel bond. -/
 def thermalVariable (K : ℝ) := exp (-2*K)
 
+/-- The thermal variable vanishes in the low-temperature limit. -/
 theorem thermalVariable_tendsto_zero : Tendsto thermalVariable atTop (𝓝[>] 0) :=
   tendsto_exp_atBot_nhdsGT.comp (tendsto_id.const_mul_atTop_of_neg (by norm_num : (-2:ℝ) < 0))
 
@@ -215,6 +231,7 @@ private theorem tanh_thermal (K : ℝ) :
   rw [tanh_eq, he]
   field_simp
 
+/-- Limit of the hyperbolic tangent at zero temperature. -/
 theorem tanh_zero_temperature : Tendsto tanh atTop (𝓝 1) := by
   have h : Tendsto thermalVariable atTop (𝓝 0) :=
     thermalVariable_tendsto_zero.mono_right nhdsWithin_le_nhds
@@ -224,6 +241,7 @@ theorem tanh_zero_temperature : Tendsto tanh atTop (𝓝 1) := by
 /-- Correlation length expressed in the thermal variable `u`. -/
 def thermalLength (u : ℝ) := (log (1+u) - log (1-u))⁻¹
 
+/-- Correlation length in the thermal variable. -/
 theorem xi_thermal {K : ℝ} (hK : 0 < K) : xi K = thermalLength (thermalVariable K) := by
   let u := thermalVariable K
   have hu : 0 < u := exp_pos _
@@ -233,6 +251,7 @@ theorem xi_thermal {K : ℝ} (hK : 0 < K) : xi K = thermalLength (thermalVariabl
   change -((log (1-u) - log (1+u))⁻¹) = (log (1+u) - log (1-u))⁻¹
   rw [← inv_neg, neg_sub]
 
+/-- The thermal variable times the correlation length tends to one half. -/
 theorem thermal_length_amplitude :
     Tendsto (fun u => u * thermalLength u) (𝓝[>] 0) (𝓝 (1/2)) := by
   have hd : HasDerivAt (fun u : ℝ => log (1+u) - log (1-u)) 2 0 := by
@@ -243,6 +262,7 @@ theorem thermal_length_amplitude :
   simpa [slope_def_field, thermalLength, inv_div, div_eq_mul_inv] using
     hs.inv₀ (by norm_num : (2 : ℝ) ≠ 0)
 
+/-- Divergence of the correlation length. -/
 theorem xi_tendsto_atTop : Tendsto xi atTop atTop := by
   have hl : Tendsto thermalLength (𝓝[>] 0) atTop := by
     apply (thermal_length_amplitude.pos_mul_atTop (by norm_num) tendsto_inv_nhdsGT_zero).congr'
@@ -256,10 +276,12 @@ theorem xi_tendsto_atTop : Tendsto xi atTop atTop := by
 /-- RG map in the distance `w = 1 - tanh K` from the zero-temperature endpoint. -/
 def thermalMap (b : ℕ) (w : ℝ) := 1 - (1-w)^b
 
+/-- Thermal coordinate of the blocked coupling. -/
 theorem thermalMap_coupling {b : ℕ} (hb : 0 < b) (K : ℝ) :
     thermalMap b (1 - tanh K) = 1 - tanh (blockCoupling b K) := by
   simp [thermalMap, tanh_blockCoupling hb]
 
+/-- Linearization of the thermal transformation. -/
 theorem thermalMap_linearization (b : ℕ) :
     thermalMap b 0 = 0 ∧ HasDerivAt (thermalMap b) (b : ℝ) 0 := by
   refine ⟨by simp [thermalMap], ?_⟩
@@ -280,6 +302,7 @@ theorem fixed_point_scaling {R : ℝ → ℝ} {x l b : ℝ} (hf : R x = x)
   refine ⟨hd.tendsto_slope.congr (fun z => by rw [slope_def_field, hf]), ?_⟩
   simp [scalingDimension, hd.deriv, hy, inv_div, div_pos (log_pos hb) (log_pos hl)]
 
+/-- Scaling exponents for the Ising chain. -/
 theorem ising_scaling_exponents {b : ℕ} (hb : 1 < b) :
     deriv (thermalMap b) 0 = (b : ℝ) ∧ scalingDimension b (thermalMap b) 0 = 1 ∧
     1 / scalingDimension b (thermalMap b) 0 = 1 ∧

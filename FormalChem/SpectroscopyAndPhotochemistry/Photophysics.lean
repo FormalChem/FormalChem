@@ -36,22 +36,31 @@ open scoped Topology
 
 section Quenching
 
+/-- Total decay rate including quenching. -/
 def totRate (kr kic kisc kq Q : ℝ) : ℝ := kr + kic + kisc + kq * Q
 
+/-- Radiative quantum yield. -/
 def phiR (kr kic kisc kq Q : ℝ) : ℝ := kr / totRate kr kic kisc kq Q
 
+/-- Internal conversion yield. -/
 def phiIC (kr kic kisc kq Q : ℝ) : ℝ := kic / totRate kr kic kisc kq Q
 
+/-- Intersystem crossing yield. -/
 def phiISC (kr kic kisc kq Q : ℝ) : ℝ := kisc / totRate kr kic kisc kq Q
 
+/-- Quenching yield. -/
 def phiQ (kr kic kisc kq Q : ℝ) : ℝ := kq * Q / totRate kr kic kisc kq Q
 
+/-- Lifetime in the presence of quencher. -/
 def lifetime (kr kic kisc kq Q : ℝ) : ℝ := (totRate kr kic kisc kq Q)⁻¹
 
+/-- Lifetime without quencher. -/
 def lifetime0 (kr kic kisc : ℝ) : ℝ := (kr + kic + kisc)⁻¹
 
+/-- Stern–Volmer quenching constant. -/
 def sternVolmerK (kr kic kisc kq : ℝ) : ℝ := kq * lifetime0 kr kic kisc
 
+/-- Radiative yield without quencher. -/
 def phiR0 (kr kic kisc : ℝ) : ℝ := kr / (kr + kic + kisc)
 
 variable {kr kic kisc kq Q : ℝ}
@@ -62,6 +71,7 @@ private theorem totRate_pos : 0 < totRate kr kic kisc kq Q := by
   unfold totRate
   positivity
 
+/-- The four decay yields sum to one. -/
 theorem phi_total :
     phiR kr kic kisc kq Q + phiIC kr kic kisc kq Q +
       phiISC kr kic kisc kq Q + phiQ kr kic kisc kq Q = 1 := by
@@ -69,6 +79,7 @@ theorem phi_total :
   rw [← add_div, ← add_div, ← add_div]
   exact div_self (totRate_pos hr hic hisc hq hQ).ne'
 
+/-- Each yield lies in the unit interval. -/
 theorem phi_mem_Icc :
     phiR kr kic kisc kq Q ∈ Set.Icc 0 1 ∧ phiIC kr kic kisc kq Q ∈ Set.Icc 0 1 ∧
     phiISC kr kic kisc kq Q ∈ Set.Icc 0 1 ∧ phiQ kr kic kisc kq Q ∈ Set.Icc 0 1 := by
@@ -80,6 +91,7 @@ theorem phi_mem_Icc :
   refine ⟨bound _ hr.le ?_, bound _ hic ?_, bound _ hisc ?_, bound _ hquench ?_⟩ <;>
     unfold totRate <;> linarith
 
+/-- The three intrinsic yields sum to one exactly when quenching vanishes. -/
 theorem phi_radiative_le_one :
     phiR kr kic kisc kq Q + phiIC kr kic kisc kq Q + phiISC kr kic kisc kq Q ≤ 1 ∧
     (phiR kr kic kisc kq Q + phiIC kr kic kisc kq Q + phiISC kr kic kisc kq Q = 1 ↔
@@ -93,6 +105,7 @@ theorem phi_radiative_le_one :
   · rw [← hz]
     constructor <;> intro h <;> linarith
 
+/-- Stern–Volmer law for the intensity ratio. -/
 theorem sternVolmer_intensity :
     phiR0 kr kic kisc / phiR kr kic kisc kq Q = 1 + sternVolmerK kr kic kisc kq * Q := by
   have hbase : 0 < kr + kic + kisc := by positivity
@@ -102,6 +115,7 @@ theorem sternVolmer_intensity :
   unfold totRate
   ring
 
+/-- Stern–Volmer law for the lifetime ratio. -/
 theorem sternVolmer_lifetime :
     lifetime0 kr kic kisc / lifetime kr kic kisc kq Q = 1 + sternVolmerK kr kic kisc kq * Q := by
   have hbase : 0 < kr + kic + kisc := by positivity
@@ -116,14 +130,18 @@ end Quenching
 
 section Lineshape
 
+/-- Complex decay coefficient including detuning. -/
 def dampedPhase (T2 ω0 ω : ℝ) : ℂ := ((1 / T2 : ℝ) : ℂ) + Complex.I * ((ω - ω0 : ℝ) : ℂ)
 
+/-- Absorptive Lorentzian profile. -/
 def lorenzAbs (T2 ω0 ω : ℝ) : ℝ := (1 / T2) / ((1 / T2) ^ 2 + (ω - ω0) ^ 2)
 
+/-- Dispersive Lorentzian profile. -/
 def lorenzDisp (T2 ω0 ω : ℝ) : ℝ := -((ω - ω0) / ((1 / T2) ^ 2 + (ω - ω0) ^ 2))
 
 variable {T2 : ℝ} (ω0 ω : ℝ)
 
+/-- Integral of the decaying complex exponential. -/
 theorem integral_dampedPhase (hT : 0 < T2) :
     ∫ t : ℝ in Set.Ioi 0, Complex.exp (-dampedPhase T2 ω0 ω * t) = (dampedPhase T2 ω0 ω)⁻¹ := by
   have h : (-dampedPhase T2 ω0 ω).re < 0 := by
@@ -131,13 +149,18 @@ theorem integral_dampedPhase (hT : 0 < T2) :
   rw [integral_exp_mul_complex_Ioi h]
   simp
 
+/-- Absorption is the real part of the inverse decay coefficient. -/
 theorem lorenzAbs_eq_re : lorenzAbs T2 ω0 ω = (dampedPhase T2 ω0 ω)⁻¹.re := by
   simp [Complex.inv_re, Complex.normSq_apply, dampedPhase, Complex.add_re, Complex.add_im,
     Complex.mul_re, Complex.mul_im, lorenzAbs, sq]
 
+/-- Dispersion is the imaginary part of the inverse decay coefficient. -/
 theorem lorenzDisp_eq_im : lorenzDisp T2 ω0 ω = (dampedPhase T2 ω0 ω)⁻¹.im := by
-  simp [Complex.inv_im, Complex.normSq_apply, dampedPhase, Complex.add_re, Complex.add_im,
-    Complex.mul_re, Complex.mul_im, lorenzDisp, sq]
+  simp only [lorenzDisp, one_div, sq, dampedPhase, Complex.ofReal_inv, Complex.ofReal_sub,
+    Complex.inv_im, Complex.add_im, Complex.ofReal_im, neg_zero, Complex.normSq_apply,
+    Complex.ofReal_re, mul_zero, add_zero, zero_div, Complex.mul_im, Complex.I_re, Complex.sub_im,
+    sub_self, Complex.I_im, Complex.sub_re, one_mul, zero_add, neg_sub, Complex.add_re,
+    Complex.inv_re, div_self_mul_self', Complex.mul_re, zero_mul]
   rw [← neg_div, neg_sub]
 
 private theorem lorenzAbs_scaled (hT : 0 < T2) :
@@ -148,10 +171,12 @@ private theorem lorenzAbs_scaled (hT : 0 < T2) :
   rw [div_eq_div_iff hd.ne' hs.ne']
   field_simp
 
+/-- Absorption is positive. -/
 theorem lorenzAbs_pos (hT : 0 < T2) : 0 < lorenzAbs T2 ω0 ω := by
   unfold lorenzAbs
   positivity
 
+/-- Resonant absorption bounds the profile. -/
 theorem lorenzAbs_max (hT : 0 < T2) :
     lorenzAbs T2 ω0 ω ≤ T2 ∧ (lorenzAbs T2 ω0 ω = T2 ↔ ω = ω0) := by
   rw [lorenzAbs_scaled ω0 ω hT]
@@ -162,6 +187,7 @@ theorem lorenzAbs_max (hT : 0 < T2) :
     conv_lhs => lhs; rw [← mul_one T2]
     simp [hT.ne', sub_eq_zero]
 
+/-- Detunings at half maximum. -/
 theorem lorenzAbs_half_max_iff (hT : 0 < T2) :
     lorenzAbs T2 ω0 ω = T2 / 2 ↔ |ω - ω0| = 1 / T2 := by
   have hd : 0 < 1 + ((ω - ω0) * T2) ^ 2 := by positivity
@@ -186,19 +212,24 @@ end Lineshape
 
 section Bloch
 
+/-- Absorptive component of the steady Bloch solution. -/
 def blochV (T1 T2 M0 ω1 Δω : ℝ) : ℝ :=
   ω1 * T2 * M0 / (1 + (Δω * T2) ^ 2 + ω1 ^ 2 * T1 * T2)
 
+/-- Power-broadened full width at half maximum. -/
 def fwhmSat (T1 T2 ω1 : ℝ) : ℝ := (2 / T2) * Real.sqrt (1 + ω1 ^ 2 * T1 * T2)
 
+/-- Steady-state Bloch equations. -/
 def IsBlochSteadyState (T1 T2 M0 ω1 Δω u v w : ℝ) : Prop :=
   u / T2 = Δω * v ∧ v / T2 = -Δω * u + ω1 * w ∧ ω1 * v = (M0 - w) / T1
 
 variable {T1 T2 M0 ω1 Δω : ℝ}
 
+/-- The Bloch denominator is positive. -/
 theorem blochV_denom_pos (h1 : 0 < T1) (h2 : 0 < T2) (ω1 Δω : ℝ) :
     0 < 1 + (Δω * T2) ^ 2 + ω1 ^ 2 * T1 * T2 := by positivity
 
+/-- Positivity of the absorptive component. -/
 theorem blochV_pos (h1 : 0 < T1) (h2 : 0 < T2) (hM : 0 < M0) (hω : 0 < ω1) (Δω : ℝ) :
     0 < blochV T1 T2 M0 ω1 Δω :=
   div_pos (by positivity) (blochV_denom_pos h1 h2 ω1 Δω)
@@ -217,16 +248,19 @@ private theorem steadyState_iff {u v w : ℝ} (h1 : 0 < T1) (h2 : 0 < T2) :
   · rintro ⟨rfl, hv, rfl⟩
     exact ⟨by ring, by linarith only [hv], by ring⟩
 
+/-- Existence of a steady Bloch solution. -/
 theorem blochSteadyState_exists (h1 : 0 < T1) (h2 : 0 < T2) (M0 ω1 Δω : ℝ) :
     IsBlochSteadyState T1 T2 M0 ω1 Δω
       (Δω * T2 * blochV T1 T2 M0 ω1 Δω) (blochV T1 T2 M0 ω1 Δω)
       (M0 - T1 * ω1 * blochV T1 T2 M0 ω1 Δω) :=
   (steadyState_iff h1 h2).2 ⟨rfl, rfl, rfl⟩
 
+/-- The steady absorptive component equals the Bloch profile. -/
 theorem blochSteadyState_v_eq {u v w : ℝ} (h1 : 0 < T1) (h2 : 0 < T2)
     (hs : IsBlochSteadyState T1 T2 M0 ω1 Δω u v w) : v = blochV T1 T2 M0 ω1 Δω :=
   ((steadyState_iff h1 h2).1 hs).2.1
 
+/-- Uniqueness of the steady Bloch solution. -/
 theorem blochSteadyState_unique (h1 : 0 < T1) (h2 : 0 < T2) (M0 ω1 Δω : ℝ) :
     ∃! p : ℝ × ℝ × ℝ, IsBlochSteadyState T1 T2 M0 ω1 Δω p.1 p.2.1 p.2.2 := by
   let v := blochV T1 T2 M0 ω1 Δω
@@ -236,6 +270,7 @@ theorem blochSteadyState_unique (h1 : 0 < T1) (h2 : 0 < T2) (M0 ω1 Δω : ℝ) 
   obtain ⟨rfl, hv, rfl⟩ := (steadyState_iff h1 h2).1 hs
   rw [hv]
 
+/-- Half-maximum condition for the saturated profile. -/
 theorem blochV_saturated_fwhm (h1 : 0 < T1) (h2 : 0 < T2) (hM : 0 < M0) (hω : 0 < ω1)
     (Δω : ℝ) :
     fwhmSat T1 T2 ω1 = (2 / T2) * Real.sqrt (1 + ω1 ^ 2 * T1 * T2) ∧
@@ -251,6 +286,7 @@ theorem blochV_saturated_fwhm (h1 : 0 < T1) (h2 : 0 < T2) (hM : 0 < M0) (hω : 0
     ← sq_eq_sq₀ (abs_nonneg _) (Real.sqrt_nonneg _), sq_abs, Real.sq_sqrt hs.le]
   constructor <;> intro h <;> linarith only [h]
 
+/-- Weak-drive limit through nonzero amplitudes. -/
 theorem tendsto_blochV_weak_punctured (h2 : 0 < T2) (hM : 0 < M0) (T1 ω0 Δω : ℝ) :
     Tendsto (fun ω1 => blochV T1 T2 M0 ω1 Δω / (ω1 * M0)) (𝓝[≠] 0)
       (𝓝 (lorenzAbs T2 ω0 (ω0 + Δω))) := by
@@ -267,11 +303,13 @@ theorem tendsto_blochV_weak_punctured (h2 : 0 < T2) (hM : 0 < M0) (T1 ω0 Δω :
   rw [eq_div_iff (mul_ne_zero hx' hM.ne')]
   ring
 
+/-- Weak-drive limit of the normalized response. -/
 theorem tendsto_blochV_weak (h2 : 0 < T2) (hM : 0 < M0) (T1 ω0 Δω : ℝ) :
     Tendsto (fun ω1 => blochV T1 T2 M0 ω1 Δω / (ω1 * M0)) (𝓝[>] 0)
       (𝓝 (lorenzAbs T2 ω0 (ω0 + Δω))) :=
   (tendsto_blochV_weak_punctured h2 hM T1 ω0 Δω).mono_left (nhdsGT_le_nhdsNE 0)
 
+/-- Zero-drive limit of the saturated width. -/
 theorem tendsto_fwhmSat_weak (T1 T2 : ℝ) :
     Tendsto (fwhmSat T1 T2) (𝓝[>] 0) (𝓝 (2 / T2)) := by
   have hc : Continuous (fwhmSat T1 T2) := by unfold fwhmSat; fun_prop

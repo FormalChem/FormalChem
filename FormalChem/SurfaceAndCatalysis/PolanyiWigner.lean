@@ -34,6 +34,7 @@ per-site rate `m · (k · (M θ / m)) / M = k θ`. -/
 def multidentateDesorptionRatePerSite (M m : ℕ) (k θ : ℝ) : ℝ :=
   (m : ℝ) * (k * ((M : ℝ) * θ / m)) / M
 
+/-- A multidentate adsorbate can desorb with first-order kinetics. -/
 theorem multidentate_desorption_is_first_order {M m : ℕ} (hM : 0 < M) (hm : 0 < m)
     (k θ : ℝ) : multidentateDesorptionRatePerSite M m k θ = k * θ := by
   unfold multidentateDesorptionRatePerSite
@@ -56,12 +57,15 @@ def recombinativeRatePerSite {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k_pair θ : ℝ) : ℝ :=
   2 * ((G.edgeFinset.card : ℝ) * θ ^ 2) * k_pair / (Fintype.card V : ℝ)
 
+-- The lattice counting identity retains the vertex equality decision procedure.
+set_option linter.unusedDecidableInType false in
 /-- Counting edge endpoints on a regular lattice gives the coordination factor. -/
 theorem twice_card_edges_eq_coordination_mul_card {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (z : ℕ) (hreg : G.IsRegularOfDegree z) :
     2 * G.edgeFinset.card = z * Fintype.card V := by
   simp [← G.sum_degrees_eq_twice_card_edges, hreg.degree_eq, Nat.mul_comm]
 
+/-- Recombination of two adsorbates gives second-order desorption. -/
 theorem recombinative_desorption_is_second_order {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (z : ℕ) (hreg : G.IsRegularOfDegree z)
     (hV : 0 < Fintype.card V) (k_pair θ : ℝ) :
@@ -72,6 +76,7 @@ theorem recombinative_desorption_is_second_order {V : Type*} [Fintype V] [Decida
   apply (div_eq_iff (Nat.cast_ne_zero.mpr hV.ne')).2
   linear_combination k_pair * θ ^ 2 * hcount
 
+/-- Agreement of the Eyring and Gibbs rate formulas. -/
 theorem eyring_firstOrder_rate_eq_gibbsRate {kB h R T E θ : ℝ} :
     arrhenius (kB * T / h) E R T * θ = gibbsRate kB h R T E * θ := by
   simp [arrhenius, gibbsRate, neg_div]

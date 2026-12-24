@@ -41,8 +41,7 @@ private theorem index_eq_card : hosoyaIndex G = (matchings G.edgeFinset).card :=
   unfold hosoyaIndex
   congr!
 
-open scoped Classical
-
+/-- The index sums matching counts over all sizes. -/
 theorem hosoyaIndex_eq_sum_matchingCount :
     hosoyaIndex G = ∑ k ∈ range (Fintype.card V / 2 + 1), matchingCount G k := by
   classical
@@ -66,9 +65,13 @@ theorem hosoyaIndex_eq_sum_matchingCount :
 noncomputable def matchingGeneratingPoly : ℕ[X] :=
   ∑ k ∈ range (Fintype.card V / 2 + 1), C (matchingCount G k) * X ^ k
 
+/-- Evaluation of the matching generating polynomial at one. -/
 theorem matchingGeneratingPoly_eval_one : (matchingGeneratingPoly G).eval 1 = hosoyaIndex G := by
   simp [matchingGeneratingPoly, eval_finsetSum, hosoyaIndex_eq_sum_matchingCount]
 
+-- The graph identities retain the original enumeration and decidability parameters.
+set_option linter.unusedDecidableInType false in
+/-- Lower bound from empty and singleton matchings. -/
 theorem card_edges_add_one_le : G.edgeFinset.card + 1 ≤ hosoyaIndex G := by
   classical
   let S := G.edgeFinset.map (⟨_, Finset.singleton_injective⟩ : Sym2 V ↪ Finset (Sym2 V))
@@ -81,13 +84,18 @@ theorem card_edges_add_one_le : G.edgeFinset.card + 1 ≤ hosoyaIndex G := by
   have hn : ∅ ∉ S := by simp [S, mem_map]
   simpa [index_eq_card, card_insert_of_notMem hn, S] using card_le_card h
 
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedFintypeInType false in
+/-- The empty matching contributes one. -/
 theorem one_le_hosoyaIndex : 1 ≤ hosoyaIndex G := by
   classical
   have := card_edges_add_one_le G
   omega
 
-private theorem index_one_of_bot (h : G = ⊥) : hosoyaIndex G = 1 := by
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
+private theorem index_one_of_bot [Finite V] (h : G = ⊥) : hosoyaIndex G = 1 := by
   classical
+  let := Fintype.ofFinite V
   have he : G.edgeFinset = ∅ := G.edgeFinset_eq_empty.mpr h
   rw [index_eq_card, he]
   have hm : matchings (∅ : Finset (Sym2 V)) = {∅} := by
@@ -99,8 +107,15 @@ private theorem index_one_of_bot (h : G = ⊥) : hosoyaIndex G = 1 := by
       simp
   simp [hm]
 
-@[simp] theorem hosoyaIndex_bot : hosoyaIndex (⊥ : SimpleGraph V) = 1 := index_one_of_bot _ rfl
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedFintypeInType false in
+/-- Index of the edgeless graph. -/
+@[simp] theorem hosoyaIndex_bot {V : Type*} [DecidableEq V] [Fintype V] :
+    hosoyaIndex (⊥ : SimpleGraph V) = 1 := index_one_of_bot _ rfl
 
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedFintypeInType false in
+/-- Criterion for index one. -/
 theorem hosoyaIndex_eq_one_iff : hosoyaIndex G = 1 ↔ G = ⊥ := by
   classical
   constructor
@@ -134,6 +149,9 @@ private theorem matchings_map (f : V ↪ W) (E : Finset (Sym2 V)) :
   · rintro ⟨N, ⟨hs, hp⟩, rfl⟩
     exact ⟨map_subset_map.mpr hs, (hd N).mpr hp⟩
 
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedFintypeInType false in
+/-- Isomorphisms preserve the Hosoya index. -/
 theorem hosoyaIndex_iso [Fintype W] {H : SimpleGraph W} [DecidableRel H.Adj] (f : G ≃g H) :
     hosoyaIndex G = hosoyaIndex H := by
   classical
@@ -171,7 +189,8 @@ abbrev deleteVertices (s : Finset V) := G.induce ((univ \ s : Finset V) : Set V)
 
 private theorem card_after_delete (s : Finset V) :
     Fintype.card ↥((univ \ s : Finset V) : Set V) + s.card = Fintype.card V := by
-  rw [show Fintype.card ↥((univ \ s : Finset V) : Set V) = (univ \ s).card from Fintype.card_coe _, card_sdiff_add_card_eq_card (subset_univ _), card_univ]
+  rw [show Fintype.card ↥((univ \ s : Finset V) : Set V) = (univ \ s).card from Fintype.card_coe _,
+    card_sdiff_add_card_eq_card (subset_univ _), card_univ]
 
 private theorem I_pow_delete_pair {v w : V} (hne : v ≠ w) :
     Complex.I ^ Fintype.card ↥((univ \ {v,w} : Finset V) : Set V) =
@@ -181,6 +200,8 @@ private theorem I_pow_delete_pair {v w : V} (hne : v ≠ w) :
   rw [← h, pow_add, Complex.I_sq]
   ring
 
+set_option linter.unusedDecidableInType false in
+/-- Edge deletion recurrence. -/
 theorem hosoyaIndex_delete_edge {v w : V} (h : G.Adj v w) :
     hosoyaIndex G = hosoyaIndex (G.deleteEdges {s(v,w)}) +
       hosoyaIndex (deleteVertices G {v,w}) := by
@@ -189,6 +210,7 @@ theorem hosoyaIndex_delete_edge {v w : V} (h : G.Adj v w) :
     ← mul_add] at he
   exact_mod_cast mul_left_cancel₀ (pow_ne_zero _ Complex.I_ne_zero) he
 
+/-- Vertex deletion recurrence. -/
 theorem hosoyaIndex_delete_vertex (v : V) :
     hosoyaIndex G = hosoyaIndex (deleteVertices G {v}) +
       ∑ w ∈ G.neighborFinset v, hosoyaIndex (deleteVertices G {v,w}) := by
@@ -203,10 +225,14 @@ theorem hosoyaIndex_delete_vertex (v : V) :
   rw [hs, ← mul_sum, neg_mul, sub_neg_eq_add, ← mul_add] at he
   exact_mod_cast mul_left_cancel₀ (pow_ne_zero _ Complex.I_ne_zero) he
 
+/-- Recurrence at a leaf. -/
 theorem hosoyaIndex_leaf {v w : V} (h : G.neighborFinset v = {w}) :
     hosoyaIndex G = hosoyaIndex (deleteVertices G {v}) + hosoyaIndex (deleteVertices G {v,w}) := by
   simpa [h] using hosoyaIndex_delete_vertex G v
 
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedFintypeInType false in
+/-- Multiplicativity on disjoint unions. -/
 theorem hosoyaIndex_disjoint_union [Fintype W] (H : SimpleGraph W) [DecidableRel H.Adj] :
     hosoyaIndex (G ⊕g H) = hosoyaIndex G * hosoyaIndex H := by
   have he := congrArg (eval₂ (algebraMap ℝ ℂ) Complex.I) (matchingPoly_disjoint_union G H)
@@ -219,6 +245,7 @@ theorem hosoyaIndex_disjoint_union [Fintype W] (H : SimpleGraph W) [DecidableRel
 
 private noncomputable abbrev indexOn (s : Set V) := hosoyaIndex (G.induce s)
 
+omit [DecidableEq V] [DecidableRel G.Adj] in
 private theorem indexOn_union (s t : Set V) (hd : Disjoint s t)
     (ha : ∀ x ∈ s, ∀ y ∈ t, ¬G.Adj x y) :
     indexOn G (s ∪ t) = indexOn G s * indexOn G t := by
@@ -229,7 +256,8 @@ private theorem indexOn_union (s t : Set V) (hd : Disjoint s t)
       rintro (x | x) (y | y)
       · rfl
       · exact iff_of_false (ha _ x.prop _ y.prop) (not_adj_sum_inl_inr _ _)
-      · exact iff_of_false (fun h => ha _ y.prop _ x.prop h.symm) (fun h => not_adj_sum_inl_inr _ _ h.symm)
+      · exact iff_of_false (fun h => ha _ y.prop _ x.prop h.symm) (fun h =>
+        not_adj_sum_inl_inr _ _ h.symm)
       · rfl }
   exact (hosoyaIndex_iso _ f).symm.trans (hosoyaIndex_disjoint_union _ _)
 
@@ -269,10 +297,11 @@ private def initialPathIso {n k : ℕ} (s : Finset (Fin n)) (hk : k ≤ n)
   map_rel_iff' := by intro a b; simp only [induce_adj, pathGraph_adj]; rfl
 
 private theorem path_recurrence (n : ℕ) :
-    hosoyaIndex (pathGraph (n+2)) = hosoyaIndex (pathGraph (n+1)) + hosoyaIndex (pathGraph n) := by
-  let a : Fin (n+2) := ⟨n+1, by omega⟩
-  let b : Fin (n+2) := ⟨n, by omega⟩
-  have hn : (pathGraph (n+2)).neighborFinset a = {b} := by
+    hosoyaIndex (pathGraph (n + 2)) =
+      hosoyaIndex (pathGraph (n + 1)) + hosoyaIndex (pathGraph n) := by
+  let a : Fin (n + 2) := ⟨n + 1, by omega⟩
+  let b : Fin (n + 2) := ⟨n, by omega⟩
+  have hn : (pathGraph (n + 2)).neighborFinset a = {b} := by
     ext i
     simp [pathGraph_adj, a, b, Fin.ext_iff]
     omega
@@ -287,15 +316,16 @@ private theorem path_recurrence (n : ℕ) :
     simp [a, b, Fin.ext_iff]
     omega
 
-theorem hosoyaIndex_path (n : ℕ) : hosoyaIndex (pathGraph n) = Nat.fib (n+1) := by
+/-- Index of a path. -/
+theorem hosoyaIndex_path (n : ℕ) : hosoyaIndex (pathGraph n) = Nat.fib (n + 1) := by
   induction n using Nat.twoStepInduction with
   | zero => rw [index_eq_card]; decide
   | one => rw [index_eq_card]; decide
-  | more n h₀ h₁ => rw [path_recurrence, h₀, h₁, Nat.fib_add_two (n := n+1), Nat.add_comm]
+  | more n h₀ h₁ => rw [path_recurrence, h₀, h₁, Nat.fib_add_two (n := n + 1), Nat.add_comm]
 
-private theorem cycle_adj_ends (n : ℕ) (x y : Fin (n+3)) :
-    (cycleGraph (n+3)).Adj x y ↔ (pathGraph (n+3)).Adj x y ∨
-      (x.val = 0 ∧ y.val = n+2) ∨ (y.val = 0 ∧ x.val = n+2) := by
+private theorem cycle_adj_ends (n : ℕ) (x y : Fin (n + 3)) :
+    (cycleGraph (n + 3)).Adj x y ↔ (pathGraph (n + 3)).Adj x y ∨
+      (x.val = 0 ∧ y.val = n + 2) ∨ (y.val = 0 ∧ x.val = n + 2) := by
   rw [cycleGraph_adj', pathGraph_adj]
   have hxy := Fin.coe_int_sub_eq_ite x y
   have hyx := Fin.coe_int_sub_eq_ite y x
@@ -303,13 +333,13 @@ private theorem cycle_adj_ends (n : ℕ) (x y : Fin (n+3)) :
   split_ifs at hxy hyx <;> omega
 
 private def cycleInteriorIso (n : ℕ) :
-    deleteVertices (cycleGraph (n+3)) {0, Fin.last (n+2)} ≃g pathGraph (n+1) := by
-  let S := (univ \ {0, Fin.last (n+2)} : Finset (Fin (n+3)))
-  have hs (i : Fin (n+3)) : i ∈ S ↔ 0 < i.val ∧ i.val < n+2 := by
+    deleteVertices (cycleGraph (n + 3)) {0, Fin.last (n + 2)} ≃g pathGraph (n + 1) := by
+  let S := (univ \ {0, Fin.last (n + 2)} : Finset (Fin (n + 3)))
+  have hs (i : Fin (n + 3)) : i ∈ S ↔ 0 < i.val ∧ i.val < n + 2 := by
     simp only [S, mem_sdiff, mem_univ, true_and, mem_insert, mem_singleton, Fin.ext_iff,
       Fin.val_zero, Fin.val_last]
     omega
-  change (cycleGraph (n+3)).induce (S : Set _) ≃g _
+  change (cycleGraph (n + 3)).induce (S : Set _) ≃g _
   refine {
     toFun := fun x => ⟨x.val.val - 1, by have := (hs _).mp x.prop; omega⟩
     invFun := fun y => ⟨⟨y.val + 1, by omega⟩, (hs _).mpr (by dsimp; omega)⟩
@@ -333,7 +363,7 @@ private def cycleInteriorIso (n : ℕ) :
 
 /-- Removing the closing edge leaves a path, and using it leaves the interior path. -/
 theorem hosoyaIndex_cycle (n : ℕ) (hn : 3 ≤ n) :
-    hosoyaIndex (cycleGraph n) = Nat.fib (n+1) + Nat.fib (n-1) := by
+    hosoyaIndex (cycleGraph n) = Nat.fib (n + 1) + Nat.fib (n-1) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k+3 := ⟨n-3, by omega⟩
   let z : Fin (k+3) := 0
   let l := Fin.last (k+2)
@@ -348,6 +378,8 @@ theorem hosoyaIndex_cycle (n : ℕ) (hn : 3 ≤ n) :
     hosoyaIndex_path, hosoyaIndex_path]
   rfl
 
+set_option linter.unusedDecidableInType false in
+/-- Index of a star. -/
 theorem hosoyaIndex_star (v : V) : hosoyaIndex (starGraph v) = Fintype.card V := by
   classical
   have hh (s : Finset V) (hv : v ∈ s) : hosoyaIndex (deleteVertices (starGraph v) s) = 1 := by
@@ -371,11 +403,11 @@ universe u
 bounds all forests. A spanning tree of the complete graph extending the forest
 provides a vertex of degree at most one, even when the forest is disconnected. -/
 private theorem forest_bound (n : ℕ) :
-    ∀ {A : Type u} [Fintype A] [DecidableEq A] (H : SimpleGraph A) [DecidableRel H.Adj],
-      Fintype.card A = n → H.IsAcyclic → hosoyaIndex H ≤ Nat.fib (n+1) := by
+    ∀ {A : Type u} [Fintype A] (H : SimpleGraph A),
+      Fintype.card A = n → H.IsAcyclic → hosoyaIndex H ≤ Nat.fib (n + 1) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    intro A _ _ H _ hn hF
+    intro A _ H hn hF
     classical
     by_cases hsmall : n ≤ 1
     · have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp (hn ▸ hsmall)
@@ -404,14 +436,19 @@ private theorem forest_bound (n : ℕ) :
     rw [hosoyaIndex_delete_vertex H v, Nat.fib_add_two (n := k+1)]
     omega
 
-theorem hosoyaIndex_le_fib_of_isAcyclic (h : G.IsAcyclic) :
+set_option linter.unusedDecidableInType false in
+/-- Fibonacci upper bound for forests. -/
+theorem hosoyaIndex_le_fib_of_isAcyclic {V : Type*} [DecidableEq V] [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (h : G.IsAcyclic) :
     hosoyaIndex G ≤ Nat.fib (Fintype.card V + 1) := forest_bound _ _ rfl h
 
+set_option linter.unusedDecidableInType false in
+/-- Lower and upper bounds for trees. -/
 theorem hosoyaIndex_tree_bounds (h : G.IsTree) :
     Fintype.card V ≤ hosoyaIndex G ∧ hosoyaIndex G ≤ Nat.fib (Fintype.card V + 1) :=
   ⟨h.card_edgeFinset ▸ card_edges_add_one_le G, hosoyaIndex_le_fib_of_isAcyclic G h.isAcyclic⟩
 
-private theorem lt_fib_succ_of_four_le (n : ℕ) (hn : 4 ≤ n) : n < Nat.fib (n+1) := by
+private theorem lt_fib_succ_of_four_le (n : ℕ) (hn : 4 ≤ n) : n < Nat.fib (n + 1) := by
   induction n, hn using Nat.le_induction with
   | base => decide
   | succ k hk ih =>
@@ -419,6 +456,8 @@ private theorem lt_fib_succ_of_four_le (n : ℕ) (hn : 4 ≤ n) : n < Nat.fib (n
     rw [Nat.fib_add_two]
     omega
 
+set_option linter.unusedDecidableInType false in
+/-- The star has smaller index than the path. -/
 theorem hosoyaIndex_star_lt_path (v : V) (hn : 4 ≤ Fintype.card V) :
     hosoyaIndex (starGraph v) < hosoyaIndex (pathGraph (Fintype.card V)) := by
   rw [hosoyaIndex_star, hosoyaIndex_path]
@@ -430,11 +469,13 @@ def isopentaneGraph : SimpleGraph (Fin 5) :=
 
 instance : DecidableRel isopentaneGraph.Adj := by unfold isopentaneGraph; infer_instance
 
+/-- Hosoya indices of the butane isomers. -/
 theorem butane_isomers :
     hosoyaIndex (pathGraph 4) = 5 ∧ hosoyaIndex (starGraph (0 : Fin 4)) = 4 := by
   rw [hosoyaIndex_path, hosoyaIndex_star]
   decide
 
+/-- Hosoya indices of the pentane isomers. -/
 theorem pentane_isomers :
     hosoyaIndex (pathGraph 5) = 8 ∧ hosoyaIndex isopentaneGraph = 7 ∧
       hosoyaIndex (starGraph (0 : Fin 5)) = 5 := by

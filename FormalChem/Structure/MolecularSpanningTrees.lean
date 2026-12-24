@@ -23,6 +23,7 @@ variable {V : Type*} (G : SimpleGraph V)
 /-- Count connected acyclic spanning subgraphs of the molecular skeleton. -/
 def treeCount : ℕ := Nat.card {T : SimpleGraph V // T ≤ G ∧ T.IsTree}
 
+/-- Connectivity is equivalent to a positive tree count. -/
 theorem treeCount_pos_iff_connected [Finite V] : 0 < treeCount G ↔ G.Connected := by
   classical
   rw [treeCount, Nat.card_pos_iff]
@@ -34,6 +35,7 @@ theorem treeCount_pos_iff_connected [Finite V] : 0 < treeCount G ↔ G.Connected
     obtain ⟨T, hle, ht⟩ := h.exists_isTree_le
     exact ⟨⟨T, hle, ht⟩⟩
 
+/-- A tree has one spanning tree. -/
 theorem treeCount_of_isTree (h : G.IsTree) : treeCount G = 1 := by
   apply Nat.card_eq_one_iff_unique.mpr
   refine ⟨⟨fun a b => ?_⟩, ⟨⟨G, le_rfl, h⟩⟩⟩
@@ -128,6 +130,7 @@ private theorem selected_labels [Fintype G.edgeSet] {T : SimpleGraph V} (h : T �
   · intro he
     exact ⟨⟨e, edgeSet_mono h he⟩, by simp [labels, he], rfl⟩
 
+/-- Agreement of the oriented and unoriented counts. -/
 theorem oriented_treeCount_eq [Fintype V] [LinearOrder V] [Nonempty V] [Fintype G.edgeSet] :
     (oriented G).treeCount = treeCount G := by
   classical
@@ -165,7 +168,8 @@ theorem oriented_laplacian_eq [Fintype V] [LinearOrder V] [DecidableRel G.Adj] :
     · let a : G.edgeSet := ⟨s(i,j), hadj⟩
       change (∑ e : G.edgeSet, if e.val = a.val then _ else _) = _
       simp [Subtype.val_injective.eq_iff, hadj]
-    · have hn (e : G.edgeSet) : e.val ≠ s(i,j) := fun he => hadj (show s(i,j) ∈ G.edgeSet from he ▸ e.property)
+    · have hn (e : G.edgeSet) : e.val ≠ s(i,j) := fun he => hadj (show s(i,j) ∈
+        G.edgeSet from he ▸ e.property)
       simp [hn, hadj]
   ext i j
   by_cases h : i = j
@@ -183,13 +187,15 @@ theorem oriented_laplacian_eq [Fintype V] [LinearOrder V] [DecidableRel G.Adj] :
 
 section Numbered
 
-variable {n : ℕ} (M : SimpleGraph (Fin (n+1))) [DecidableRel M.Adj]
+variable {n : ℕ} (M : SimpleGraph (Fin (n + 1))) [DecidableRel M.Adj]
 
-theorem principal_minor_eq_treeCount (i : Fin (n+1)) :
+/-- A principal Laplacian minor counts spanning trees. -/
+theorem principal_minor_eq_treeCount (i : Fin (n + 1)) :
     ((M.lapMatrix ℝ).submatrix i.succAbove i.succAbove).det = treeCount M := by
   rw [← oriented_laplacian_eq, MatrixTree.principal_cofactor_eq_treeCount, oriented_treeCount_eq]
 
-theorem cofactor_eq_treeCount (i j : Fin (n+1)) :
+/-- Each Laplacian cofactor counts spanning trees. -/
+theorem cofactor_eq_treeCount (i j : Fin (n + 1)) :
     (-1 : ℝ) ^ (i.val + j.val) * ((M.lapMatrix ℝ).submatrix i.succAbove j.succAbove).det =
       treeCount M := by
   rw [← oriented_laplacian_eq, MatrixTree.cofactor_eq_treeCount, oriented_treeCount_eq]
@@ -209,6 +215,7 @@ theorem charpoly_coeff_one :
     oriented_laplacian_eq]
   simp [principal_minor_eq_treeCount, mul_assoc]
 
+/-- Absolute linear coefficient of the characteristic polynomial. -/
 theorem abs_charpoly_coeff_one :
     |(M.lapMatrix ℝ).charpoly.coeff 1| = (n+1 : ℝ) * treeCount M := by
   rw [charpoly_coeff_one, abs_mul, abs_mul, abs_pow]
@@ -280,6 +287,7 @@ theorem lapMatrix_charpoly_coeff_one :
     rw [lapMatrix_comap, Matrix.charpoly_reindex, treeCount_comap] at h
     simpa using h
 
+/-- Tree count from the linear Laplacian coefficient. -/
 theorem abs_lapMatrix_charpoly_coeff_one :
     |(G.lapMatrix ℝ).charpoly.coeff 1| = (Fintype.card V : ℝ) * treeCount G := by
   rw [lapMatrix_charpoly_coeff_one, abs_mul, abs_mul, abs_pow]
@@ -291,6 +299,7 @@ section Unicyclic
 
 variable [Finite V]
 
+/-- Edge deletion criterion in the unicyclic case. -/
 theorem delete_isTree_iff_not_isBridge (hc : G.Connected) (hcard : G.edgeSet.ncard = Nat.card V)
     {e : Sym2 V} (he : e ∈ G.edgeSet) :
     (G.deleteEdges {e}).IsTree ↔ ¬G.IsBridge e := by
@@ -323,8 +332,10 @@ theorem unicyclic_cycle_edges_unique (hc : G.Connected) (hcard : G.edgeSet.ncard
     ∀ e, e ∈ p.edges ↔ e ∈ q.edges := by
   intro e
   by_cases he : e ∈ G.edgeSet
-  · rw [← delete_isTree_iff_mem_cycle G hc hcard hp he, ← delete_isTree_iff_mem_cycle G hc hcard hq he]
-  · exact iff_of_false (fun h => he (p.edges_subset_edgeSet h)) (fun h => he (q.edges_subset_edgeSet h))
+  · rw [← delete_isTree_iff_mem_cycle G hc hcard hp he,
+    ← delete_isTree_iff_mem_cycle G hc hcard hq he]
+  · exact iff_of_false (fun h => he (p.edges_subset_edgeSet h)) (fun h =>
+    he (q.edges_subset_edgeSet h))
 
 /-- Deletion gives a bijection between individual cycle edges and spanning trees. -/
 theorem treeCount_eq_cycle_length (hc : G.Connected) (hcard : G.edgeSet.ncard = Nat.card V)
@@ -355,8 +366,10 @@ theorem treeCount_eq_cycle_length (hc : G.Connected) (hcard : G.edgeSet.ncard = 
       have hdel : G.deleteEdges {e} = T := he ▸ deleteEdges_sdiff_eq_of_le hle
       have hep := (delete_isTree_iff_mem_cycle G hc hcard hp hem.1).mp (hdel ▸ ht)
       exact ⟨⟨e, List.mem_toFinset.mpr hep⟩, Subtype.ext hdel⟩
-  calc treeCount G = Nat.card p.edges.toFinset := (Nat.card_congr (Equiv.ofBijective remove bij)).symm
-       _ = p.length := by rw [Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hp.edges_nodup, p.length_edges]
+  calc treeCount G = Nat.card p.edges.toFinset := (Nat.card_congr (Equiv.ofBijective remove
+    bij)).symm
+       _ = p.length := by rw [Nat.card_eq_fintype_card, Fintype.card_coe,
+         List.toFinset_card_of_nodup hp.edges_nodup, p.length_edges]
 
 end Unicyclic
 
@@ -365,9 +378,11 @@ theorem cycleRank_one_iff [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (hc :
     Chemlib.Structure.MolecularGraph.cycleRank G = 1 ↔ G.edgeSet.ncard = Nat.card V := by
   have h := card_connectedComponent_eq_one_iff.mpr hc
   rw [Nat.card_eq_fintype_card] at h
-  rw [Chemlib.Structure.MolecularGraph.cycleRank, edgeFinset_card, Set.fintypeCard_eq_ncard, Nat.card_eq_fintype_card, h]
+  rw [Chemlib.Structure.MolecularGraph.cycleRank, edgeFinset_card, Set.fintypeCard_eq_ncard,
+    Nat.card_eq_fintype_card, h]
   omega
 
+/-- A graph of cycle rank one contains a cycle. -/
 theorem exists_cycle_of_cycleRank_one [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hc : G.Connected) (hr : Chemlib.Structure.MolecularGraph.cycleRank G = 1) :
     ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ 3 ≤ p.length ∧ treeCount G = p.length := by
@@ -384,15 +399,18 @@ theorem treeCount_cycleGraph (n : ℕ) : treeCount (cycleGraph (n+3)) = n+3 := b
   have hcard : R.edgeSet.ncard = Nat.card (Fin (n+3)) := by
     have h := R.sum_degrees_eq_twice_card_edges
     change (∑ v, (cycleGraph (n+3)).degree v) = 2 * R.edgeFinset.card at h
-    simp only [cycleGraph_degree_three_le, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at h
+    simp only [cycleGraph_degree_three_le, sum_const, card_univ, Fintype.card_fin,
+      nsmul_eq_mul] at h
     rw [edgeFinset_card, Set.fintypeCard_eq_ncard] at h
     rw [Nat.card_eq_fintype_card, Fintype.card_fin]
     change (n+3) * 2 = 2 * R.edgeSet.ncard at h
     omega
   simpa using treeCount_eq_cycle_length R hc hcard (cycleGraph.isCycle_cycle (n := n))
 
+/-- Spanning trees of cyclopropane. -/
 theorem cyclopropane_treeCount : treeCount (cycleGraph 3) = 3 := treeCount_cycleGraph 0
 
+/-- Spanning trees of cyclohexane. -/
 theorem cyclohexane_treeCount : treeCount Chemlib.Structure.MolecularGraph.C6 = 6 := by
   have h : Chemlib.Structure.MolecularGraph.C6 = cycleGraph 6 := by
     ext i j
@@ -406,6 +424,7 @@ a pendant methyl carbon 3 bonded to 0. -/
 def methylcyclopropane : SimpleGraph (Fin 4) :=
   fromRel fun i j => (i.val < 3 ∧ j.val < 3) ∨ (i = 0 ∧ j = 3)
 
+/-- Spanning trees of methylcyclopropane. -/
 theorem methylcyclopropane_treeCount : treeCount methylcyclopropane = 3 := by
   let M := methylcyclopropane
   have adj (i j : Fin 4) : M.Adj i j ↔ i ≠ j ∧

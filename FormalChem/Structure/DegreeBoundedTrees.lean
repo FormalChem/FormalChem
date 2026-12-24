@@ -62,7 +62,8 @@ private theorem weight_coeff (a : Family) (n : ℕ) :
     (weight a).coeff n = (Nat.card {t : a.Shape // a.size t = n} : ℚ) := by
   classical
   simp only [weight, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, Nat.card_eq_fintype_card,
-    Fintype.card_subtype, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+    Fintype.card_subtype, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one,
+      Nat.cast_zero]
   simp [eq_comm]
 
 open Chemlib.Structure.PolyaEnumeration Equiv MulAction in
@@ -147,7 +148,9 @@ private theorem levels_weight (h : ℕ) :
     weight (levels h).centers = centerInventory h := by
   induction h with
   | zero =>
-    simp [levels, weight_atom, weight_choice, heightInventory, symmetricTriple, centerInventory]
+    simp only [levels, weight_atom, pow_zero, heightInventory, pow_one, symmetricTriple, one_div,
+      one_pow, map_one, mul_one, smul_add, add_sub_cancel_left, ne_eq, Polynomial.X_ne_zero,
+      not_false_eq_true, left_eq_mul₀, weight_choice, centerInventory, and_true, true_and]
     algebra with ℚ
   | succ h ih =>
     obtain ⟨ha, hd, hc⟩ := ih
@@ -171,6 +174,7 @@ def VertexRootedTree : ℕ → Type
   | n+1 => {t : (unordered 4 (levels n).shorter).Shape //
       (unordered 4 (levels n).shorter).size t = n}
 
+/-- The rooted inventory at fixed size is finite. -/
 instance (n : ℕ) : Finite (VertexRootedTree n) := by
   cases n <;> unfold VertexRootedTree <;> infer_instance
 
@@ -343,6 +347,7 @@ def UnlabelledTree : ℕ → Type
   | 0 => Empty
   | n+1 => {t : (levels (n+1)).centers.Shape // (levels (n+1)).centers.size t = n+1}
 
+/-- Finitely many center forms occur at each size. -/
 instance (n : ℕ) : Finite (UnlabelledTree n) := by
   cases n <;> unfold UnlabelledTree <;> infer_instance
 
@@ -500,7 +505,8 @@ theorem planted_growth :
 /-! ## Comparing free and planted coefficients -/
 
 private theorem NonnegSeries.add {f g} (hf : NonnegSeries f) (hg : NonnegSeries g) :
-    NonnegSeries (f+g) := fun n => (map_add (PowerSeries.coeff n) f g).symm ▸ add_nonneg (hf n) (hg n)
+    NonnegSeries (f+g) := fun n => (map_add (PowerSeries.coeff n) f g).symm ▸ add_nonneg (hf n)
+      (hg n)
 
 private theorem NonnegSeries.scale {f} (hf : NonnegSeries f) {r : ℚ} (hr : 0 ≤ r) :
     NonnegSeries (r • f) := fun n => (PowerSeries.coeff_smul n f r).symm ▸ mul_nonneg hr (hf n)
@@ -652,7 +658,7 @@ private theorem free_le_vertex (n : ℕ) :
 series against the edge correction. All remaining terms count marked sites. -/
 private theorem rooted_derivative {A : Type*} [CommRing A] [Algebra ℚ A]
     (D : Derivation ℚ A A) (x a b c d : A) (hx : D x = 1)
-    (ha : a - 1 = x * ((1/6 : ℚ) • (a^3 + 3*(a*b) + 2*c))) :
+    (ha : a - 1 = x * ((1 / 6 : ℚ) • (a ^ 3 + 3 * (a * b) + 2 * c))) :
     let q := (1/24 : ℚ) • (a^4 + 6*(a^2*b) + 3*b^2 + 8*(a*c) + 6*d)
     D (x*q - (1/2 : ℚ) • ((a-1)^2 - (b-1))) =
       q + x * ((1/4 : ℚ) • ((a^2+b)*D b) + (1/3 : ℚ) • (a*D c) +
@@ -733,7 +739,8 @@ theorem otter_growth :
     have bl := (div_le_iff₀ (by positivity : 0 < 24*((m+1:ℕ):ℝ))).mpr (by linarith only [br] :
       (radical (m+1):ℝ) ≤ Nat.card (UnlabelledTree (m+1)) * (24*((m+1:ℕ):ℝ)))
     have hr := Real.rpow_le_rpow (by positivity) bl (by positivity : 0 ≤ ((m+1:ℕ):ℝ)⁻¹)
-    rw [Real.div_rpow (by positivity) (by positivity), Real.mul_rpow (by norm_num) (by positivity)] at hr
+    rw [Real.div_rpow (by positivity) (by positivity),
+      Real.mul_rpow (by norm_num) (by positivity)] at hr
     exact hr
   · filter_upwards [eventually_gt_atTop 0] with n hn
     obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'

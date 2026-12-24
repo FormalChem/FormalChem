@@ -64,6 +64,7 @@ private theorem nonneg_of_hasDerivAt {f f' : ℝ → ℝ} (hd : ∀ s, HasDerivA
   rw [← hftc]
   exact intervalIntegral.integral_nonneg hx fun s hs => hpos s hs.1
 
+/-- The Kubo phase vanishes at time zero. -/
 theorem kuboPhase_zero (Δ τc : ℝ) : kuboPhase Δ τc 0 = 0 := by
   simp [kuboPhase]
 
@@ -102,7 +103,8 @@ theorem kuboPhase_eq_intervalIntegral (Δ : ℝ) {τc : ℝ} (hτ : 0 < τc) {t 
 /-- Elementary derivative of `t ↦ exp (-t / τc)`. -/
 private theorem hasDerivAt_exp_neg_div (τc t : ℝ) :
     HasDerivAt (fun t : ℝ => exp (-t / τc)) (exp (-t / τc) * (-1 / τc)) t :=
-  (by simpa using ((hasDerivAt_id t).neg.div_const τc) : HasDerivAt (fun t : ℝ => -t / τc) (-1 / τc) t).exp
+  (by simpa using ((hasDerivAt_id t).neg.div_const τc) : HasDerivAt (fun t : ℝ =>
+    -t / τc) (-1 / τc) t).exp
 
 /-- First derivative `g'(t) = Δ² τc (1 - exp (-t / τc))`. -/
 theorem hasDerivAt_kuboPhase (Δ : ℝ) {τc : ℝ} (hτ : τc ≠ 0) (t : ℝ) :
@@ -450,7 +452,7 @@ theorem lineShape_tendsto_lorentzian {Γ ω : ℝ} (hΓ : 0 < Γ) :
 half maximum is `2 Γ = 2 Δ² / γ`. -/
 theorem lorentzian_half_max_iff {Γ : ℝ} (hΓ : 0 < Γ) (ω : ℝ) :
     lorentzian Γ ω = lorentzian Γ 0 / 2 ↔ |ω| = Γ := by
-  have hπ : π ≠ 0 := Real.pi_ne_zero
+  have _hπ : π ≠ 0 := Real.pi_ne_zero
   have key : lorentzian Γ ω = lorentzian Γ 0 / 2 ↔ ω ^ 2 = Γ ^ 2 := by
     unfold lorentzian
     rw [show (0 : ℝ) ^ 2 + Γ ^ 2 = Γ ^ 2 by ring]
@@ -478,7 +480,8 @@ private theorem integral_cos_gaussian_full {a : ℝ} (ha : 0 < a) (ω : ℝ) :
       Complex.exp (Complex.ofReal (-a) * (x : ℂ) ^ 2 + Complex.ofReal ω * Complex.I * x + 0)) :=
     integrable_cexp_quadratic' hbre _ _
   have hpt : ∀ t : ℝ, cos (ω * t) * exp (-a * t ^ 2)
-      = (Complex.exp (Complex.ofReal (-a) * (t : ℂ) ^ 2 + Complex.ofReal ω * Complex.I * t + 0)).re := by
+      = (Complex.exp (Complex.ofReal (-a) * (t : ℂ) ^ 2 + Complex.ofReal ω * Complex.I * t +
+        0)).re := by
     intro t
     rw [Complex.exp_re]
     have hre : (Complex.ofReal (-a) * (t : ℂ) ^ 2 + Complex.ofReal ω * Complex.I * t + 0).re
@@ -494,7 +497,7 @@ private theorem integral_cos_gaussian_full {a : ℝ} (ha : 0 < a) (ω : ℝ) :
   have hcomm := Complex.reCLM.integral_comp_comm hint
   simp only [Complex.reCLM_apply] at hcomm
   rw [hcomm, integral_cexp_quadratic hbre (Complex.ofReal ω * Complex.I) 0]
-  have ha0 : a ≠ 0 := ha.ne'
+  have _ha0 : a ≠ 0 := ha.ne'
   have hbase : ((π : ℂ) / -(Complex.ofReal (-a))) = Complex.ofReal (π / a) := by
     rw [Complex.ofReal_neg, neg_neg]; push_cast; ring
   have hA : ((π : ℂ) / -(Complex.ofReal (-a))) ^ (1 / 2 : ℂ) = Complex.ofReal (√(π / a)) := by
@@ -596,9 +599,10 @@ upstream Doppler half-width, so the full width at half maximum is
 theorem gaussianShape_half_max_iff {Δ : ℝ} (hΔ : 0 < Δ) (ω : ℝ) :
     gaussianShape Δ ω = gaussianShape Δ 0 / 2 ↔
       |ω| = DopplerBroadening.halfWidth Δ := by
-  have hsq : (0 : ℝ) < √(2 * π) * Δ := by positivity
-  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hcancel : gaussianShape Δ ω = gaussianShape Δ 0 / 2 ↔ exp (-ω ^ 2 / (2 * Δ ^ 2)) = 1 / 2 := by
+  have _hsq : (0 : ℝ) < √(2 * π) * Δ := by positivity
+  have _hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hcancel : gaussianShape Δ ω = gaussianShape Δ 0 / 2 ↔
+      exp (-ω ^ 2 / (2 * Δ ^ 2)) = 1 / 2 := by
     unfold gaussianShape
     rw [show (-(0 : ℝ) ^ 2 / (2 * Δ ^ 2)) = 0 by ring, exp_zero, mul_one,
       show (1 : ℝ) / (√(2 * π) * Δ) / 2 = (1 / (√(2 * π) * Δ)) * (1 / 2) by ring]

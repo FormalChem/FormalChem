@@ -11,6 +11,7 @@ variable {k : ℕ}
 inductive RTree (k : ℕ) where
   | node (label : Fin k) (arity : ℕ) (child : Fin arity → RTree k)
 
+/-- Number of vertices in a rooted tree. -/
 def size : RTree k → ℕ
   | .node _ _ c => (∑ i, size (c i)) + 1
 
@@ -57,6 +58,7 @@ private theorem skip_tree (t : RTree k) (xs : List ℕ) (n : ℕ) :
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hw
       exact ih _
 
+/-- Parsing recovers the canonical tree encoding. -/
 theorem parse_canonString (t : RTree k) (xs : List ℕ) :
     afterClose ((canonString t ++ xs).tail) 0 = some xs := by
   cases t with
@@ -69,6 +71,7 @@ theorem parse_canonString (t : RTree k) (xs : List ℕ) :
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hw
       exact skip_tree _
 
+/-- Canonical words form a prefix-free family. -/
 theorem canonString_prefix_free (s t : RTree k) (xs ys : List ℕ)
     (h : canonString s ++ xs = canonString t ++ ys) : canonString s = canonString t ∧ xs = ys := by
   have e := congrArg (fun w : List ℕ => afterClose w.tail 0) h
@@ -113,7 +116,8 @@ private theorem sortedWords_eq_iff {m n : ℕ} (f : Fin m → List ℕ) (g : Fin
     rw [h, Tuple.comp_perm_comp_sort_eq_comp_sort]
 
 /-- Recursively matching child occurrences is equivalent to equality of the bracket words. -/
-theorem rootedIso_iff_canonString (s t : RTree k) : RootedIso s t ↔ canonString s = canonString t := by
+theorem rootedIso_iff_canonString (s t : RTree k) :
+    RootedIso s t ↔ canonString s = canonString t := by
   induction s generalizing t with
   | node a m c ih =>
     cases t with
@@ -139,6 +143,7 @@ theorem rootedIso_iff_canonString (s t : RTree k) : RootedIso s t ↔ canonStrin
         obtain ⟨e, he⟩ := (sortedWords_eq_iff f g).1 (forest_inj _ _ (valid c) (valid d) h)
         exact ⟨e, fun i => (ih i _).2 (he i)⟩
 
+/-- Length of a canonical word. -/
 theorem canonString_length (t : RTree k) : (canonString t).length = 3 * size t := by
   induction t with
   | node a n c ih =>
