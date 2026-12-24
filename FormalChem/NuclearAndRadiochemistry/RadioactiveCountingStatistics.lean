@@ -17,6 +17,14 @@ empty. Independent Poisson increments give the same empty-window probability
 at an incoming event. In a non-extending detector only accepted arrivals start
 dead intervals, so these intervals are disjoint. The two stationary counting
 rules below express these respective live fractions.
+
+## ModelAssumptions
+
+- **Premise structure**: `DetectorCountingAssumptions` combines incident slots and live time.
+- **Physical idealizations**: Source and background give a stationary combined Poisson input.
+- **Validity regime**: Constant nonnegative background and non-extending dead time.
+- **Failure modes**: The inverse is singular at saturation. Extending losses differ.
+- **Regime-independent results**: With zero dead time the inverse is subtraction.
 -/
 
 namespace FormalChem.NuclearAndRadiochemistry.RadioactiveCountingStatistics
@@ -258,6 +266,55 @@ theorem paralysableTwoRates {d m : ℝ} (hd : 0 < d) (hm : 0 < m)
     rcases le_or_gt r (1 / d) with hlo | hhi
     · exact Or.inl ((paralysableIncreasing hd).injOn ⟨hr, hlo⟩ hx (he.trans hxm.symm))
     · exact Or.inr ((paralysableDecreasing hd).injOn hhi.le hy.1 (he.trans hym.symm))
+
+/-- The incident process precedes losses. Both source and background occupy live time. -/
+structure DetectorCountingAssumptions where
+  source : ℝ≥0
+  background : ℝ≥0
+  duration : ℝ≥0
+  counts : Measure ℕ
+  finite : IsFiniteMeasure counts
+  slots : HasSlotLimit counts (source + background) duration
+  dead : ℝ
+  dead_nonneg : 0 ≤ dead
+  observed : ℝ
+  live : NonextendingReading (↑(source + background)) dead observed
+
+/-- Unit rates and unit dead time yield an observed rate of two thirds. -/
+theorem detectorCounting_nonempty : Nonempty DetectorCountingAssumptions := by
+  refine ⟨⟨1, 1, 1, poissonMeasure ((1 + 1) * 1), inferInstance,
+    binomialSlotLimit _ _, 1, zero_le_one, 2 / 3, ?_⟩⟩
+  rw [nonparalysableRate (by positivity) zero_le_one]
+  norm_num
+
+variable (s : DetectorCountingAssumptions)
+
+/-- Before losses the source and background contributions add in the Poisson parameter. -/
+theorem grossCountLaw :
+    s.counts = poissonMeasure (s.source * s.duration + s.background * s.duration) := by
+  let _ := s.finite
+  rw [intervalCountLaw s.slots, add_mul]
+
+/-- Inverting the live fraction before subtracting background recovers the source rate. -/
+theorem corrected_source :
+    0 < 1 - s.observed * s.dead ∧
+      s.observed / (1 - s.observed * s.dead) - s.background = s.source := by
+  let r : ℝ := ↑(s.source + s.background)
+  have hr : 0 ≤ r := NNReal.coe_nonneg _
+  have hd := s.dead_nonneg
+  have hm : s.observed = r / (1 + r * s.dead) := (nonparalysableRate hr hd).mp s.live
+  have hp : 0 < 1 + r * s.dead := by positivity
+  have hl : 1 - s.observed * s.dead = 1 / (1 + r * s.dead) := by
+    rw [hm]
+    field_simp
+    ring
+  rw [hl, hm, div_div_div_cancel_right₀ hp.ne', div_one]
+  exact ⟨one_div_pos.mpr hp, add_sub_cancel_right _ _⟩
+
+/-- With no dead time the raw rate needs only background subtraction. -/
+theorem background_only_correction (h : s.dead = 0) :
+    s.observed - s.background = s.source := by
+  simpa [h] using (corrected_source s).2
 
 end
 

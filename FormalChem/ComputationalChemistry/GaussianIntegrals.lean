@@ -1,3 +1,4 @@
+import Chemlib.Foundations.Premises
 import Chemlib.QuantumChemistry.GaussianIntegrals
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.MeasureTheory.Integral.Gamma
@@ -45,6 +46,12 @@ Euclidean distance away from coincidence. The coincidence set has measure zero.
 
 Reference: Helgaker, Jørgensen and Olsen, *Molecular Electronic-Structure Theory*
 (2000), Chapter 6.
+## ModelAssumptions
+- **Premise structure**: `ModelAssumptions` fixes exponents and displacement.
+- **Physical idealizations**: Normalized Cartesian s orbitals in free space.
+- **Validity regime**: Positive exponents and separated centres.
+- **Failure modes**: Coincident nuclei have no finite inverse separation.
+- **Regime-independent results**: The undivided Boys identity includes zero.
 -/
 
 namespace FormalChem.ComputationalChemistry.GaussianIntegrals
@@ -760,6 +767,34 @@ private theorem unbounded_angular_ladder (c : ℕ) :
 private theorem divided_recurrence_at_zero_fails :
     boys 1 0 ≠ ((2*(0:ℝ)+1)*boys 0 0 - exp (-(0:ℝ)))/(2*0) := by
   norm_num [boys_zero]
+/-- Positive exponents and a nonzero displacement from the origin. -/
+structure ModelAssumptions (a b : ℝ) (R : Point) : Prop where
+  h : 0 < a ∧ 0 < b
+  apart : R ≠ 0
+/-- Unit exponents at distinct centres. -/
+theorem model_witness : ModelAssumptions 1 1 1 := ⟨⟨one_pos, one_pos⟩, one_ne_zero⟩
+/-- Effective volume of the squared primitive. -/
+def normVolume (a : ℝ) (ha : 0 < a) : Chemlib.Foundations.Premises.PositiveVolume :=
+  ⟨mass (a+a), by unfold mass; positivity⟩
+/-- The normalized one-dimensional orbital has unit squared integral. -/
+theorem normalized_axis {a : ℝ} (ha : 0 < a) :
+    (∫ x : ℝ, (exp (-a*x^2) / √(√(π/(a+a))))^2) = 1 := by
+  simp_rw [div_pow, Real.sq_sqrt (Real.sqrt_nonneg _), sq (exp _), ← Real.exp_add,
+    show ∀ x : ℝ, -a*x^2 + -a*x^2 = -(a+a)*x^2 by intro x; ring]
+  rw [integral_div, integral_gaussian, div_self (by positivity)]
+/-- The three-dimensional density of a squared primitive integrates to one. -/
+theorem normalized_space {a : ℝ} (ha : 0 < a) (A : Point) :
+    (∫ x, gaussian (a+a) A x / (normVolume a ha).V) = 1 := by
+  rw [integral_div, mass_eval]; exact div_self (normVolume a ha).V_pos.ne'
+/-- Normalized overlap and Coulomb attraction per unit negative charge. -/
+theorem normalized_integrals {a b : ℝ} {R : Point} (s : ModelAssumptions a b R) :
+    let D := √(normVolume a s.h.1).V * √(normVolume b s.h.2).V
+    let f := fun x => gaussian a 0 x * gaussian b R x
+    0 < coulomb R 0 ∧ (∫ x, f x / D) = pairFactor a b 0 R * mass (a+b) / D ∧
+    (∫ x, f x*coulomb x 0/D) = pairFactor a b 0 R*potential (a+b) (productCenter a b 0 R) 0/D := by
+  refine ⟨inv_pos.mpr (sqrt_pos.2 (sep_zero s.apart)), ?_, ?_⟩
+  · rw [integral_div, overlap s.h.1 s.h.2]
+  · simpa [potential, integral_div] using congrArg (·/_) (nuclear_attraction s.h.1 s.h.2 0 R 0 (-1))
 
 end
 end FormalChem.ComputationalChemistry.GaussianIntegrals

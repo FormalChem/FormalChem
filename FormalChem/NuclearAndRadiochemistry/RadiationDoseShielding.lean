@@ -1,3 +1,4 @@
+import Chemlib.Foundations.QuantityBridge
 import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -22,6 +23,10 @@ Catalog reference: Knoll, Radiation Detection and Measurement (4th ed., 2010), C
 
 - **Premise structure**: `ModelAssumptions` combines `SphereBalance` and `HomogeneousRemoval`
   with source strength, conversion, two radii, shield thickness, scatter fraction and duration.
+  `DoseWeightingAssumptions` also fixes deposits, masses and both sets of weights.
+  Its uniform deposition model requires positive masses and normalized tissue weights.
+  Half- and tenth-value layers apply to primary beams at positive removal coefficients.
+  They need not attenuate the scattered dose by the same factor.
 - **Physical idealizations**: An isotropic point source illuminates a homogeneous slab. Scatter
   is specified relative to the transmitted primary at the selected thickness.
 - **Validity regime**: Both radii are positive. Removal, path length, scatter and exposure time
@@ -241,6 +246,76 @@ theorem ModelAssumptions.exposure_from_reference (m : ModelAssumptions) :
         Real.exp (-(m.mu * m.x)) * buildupFactor m.scatter :=
   time_distance_shielding m.balance m.reference_pos m.radius_pos m.removal m.x_nonneg
     m.conversion m.duration m.scatter
+
+open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
+
+/-- Uniform deposits by tissue and radiation type, with a homogeneous shield. -/
+structure DoseWeightingAssumptions (T R : Type*) [Fintype T] [Fintype R] where
+  tissue : T → ℝ
+  radiation : R → ℝ
+  mass : T → Quantity (base .mass)
+  deposit : T → R → Quantity Energy
+  normalized : ∑ i, tissue i = 1
+  tissue_nonneg : ∀ i, 0 ≤ tissue i
+  radiation_nonneg : ∀ j, 0 ≤ radiation j
+  mass_pos : ∀ i, 0 < (mass i).value
+  deposit_nonneg : ∀ i j, 0 ≤ (deposit i j).value
+  mu : ℝ
+  mu_pos : 0 < mu
+  beam : ℝ → ℝ
+  removal : HomogeneousRemoval beam mu
+
+/-- One tissue, one radiation type and one attenuation length. -/
+theorem doseWeighting_nonempty : Nonempty (DoseWeightingAssumptions Unit Unit) := by
+  refine ⟨⟨fun _ => 1, fun _ => 1, fun _ => ⟨1⟩, fun _ _ => ⟨1⟩, by simp,
+    fun _ => zero_le_one, fun _ => zero_le_one, fun _ => zero_lt_one,
+    fun _ _ => zero_le_one, 1, zero_lt_one, fun x => Real.exp (-x), by simp, ?_⟩⟩
+  intro x _
+  simpa [mul_comm] using ((hasDerivAt_id' x).neg.exp.hasDerivWithinAt (s := Set.Ici 0))
+
+variable {T R : Type*} [Fintype T] [Fintype R] (s : DoseWeightingAssumptions T R)
+
+/-- Uniform deposition gives absorbed energy per unit mass in gray. -/
+def uniformDose (i : T) (j : R) : Quantity (Energy - base .mass) :=
+  s.deposit i j / s.mass i
+
+/-- Differentiating the linear deposition profile recovers the dose coordinate. -/
+theorem uniformDose_derivative (i : T) (j : R) :
+    absorbedDose (fun m => 0 + (uniformDose s i j).value * m) (s.mass i).value =
+      (s.deposit i j).value / (s.mass i).value :=
+  absorbedDose_uniform 0 _ _
+
+/-- The ratio of two absorbed doses is independent of coherent units. -/
+theorem dose_ratio_units (u : Chemlib.Foundations.UnitSystems.UnitScale) (i : T) (j k : R) :
+    (sameDimRatio (uniformDose s i j) (uniformDose s i k)).value =
+      Chemlib.Foundations.UnitSystems.toUnits u (uniformDose s i j) /
+        Chemlib.Foundations.UnitSystems.toUnits u (uniformDose s i k) :=
+  sameDimRatio_in_units u _ _
+
+/-- Radiation-weighted equivalent dose of a tissue. -/
+def tissueDose (i : T) :=
+  equivalentDose Finset.univ s.radiation (fun j => (uniformDose s i j).value)
+
+/-- Each tissue is bounded by the sum of all equivalent doses. -/
+theorem weightedDose_bounds :
+    0 ≤ effectiveDose s.tissue (tissueDose s) ∧
+      effectiveDose s.tissue (tissueDose s) ≤ ∑ i, tissueDose s i := by
+  have h (i : T) : 0 ≤ tissueDose s i :=
+    Finset.sum_nonneg fun j _ => mul_nonneg (s.radiation_nonneg j)
+      (div_nonneg (s.deposit_nonneg i j) (s.mass_pos i).le)
+  exact effectiveDose_bounds s.tissue_nonneg s.normalized fun i =>
+    ⟨h i, Finset.single_le_sum (fun j _ => h j) (Finset.mem_univ i)⟩
+
+/-- Thickness for attenuation by any factor greater than unity. -/
+theorem valueLayer {k : ℝ} (hk : 1 < k) :
+    s.beam (Real.log k / s.mu) = 1 / k := by
+  rw [transmission_of_removal s.removal (div_pos (Real.log_pos hk) s.mu_pos).le,
+    mul_div_cancel₀ _ s.mu_pos.ne', Real.exp_neg, Real.exp_log (zero_lt_one.trans hk), one_div]
+
+/-- The half- and tenth-value layers for the unscattered beam. -/
+theorem half_tenth_value_layers :
+    s.beam (Real.log 2 / s.mu) = 1 / 2 ∧ s.beam (Real.log 10 / s.mu) = 1 / 10 :=
+  ⟨valueLayer s (by norm_num), valueLayer s (by norm_num)⟩
 
 end
 

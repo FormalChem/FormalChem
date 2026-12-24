@@ -1,3 +1,5 @@
+import Chemlib.Foundations.Premises
+import Chemlib.Foundations.LinearTransportInterface
 import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 
 /-!
@@ -24,6 +26,14 @@ Within the displayed train family, area decreases weakly between approaches
 0 < d < e < 1 exactly when 100*d*e <= 1.
 For an individual exchanger the exact comparison uses duty, coefficient and
 actual logarithmic mean driving force. The cascade alone specifies no area.
+
+## ModelAssumptions
+
+- **Premise structure**: `PinchNetworkAssumptions` checks allowed contacts and exchanger data.
+- **Physical idealizations**: Each match has affine sensible profiles and a common positive U.
+- **Validity regime**: Positive approach, absolute temperatures and active duties.
+- **Failure modes**: Forbidden contacts can prevent attainment of cascade targets.
+- **Regime-independent results**: Cut balances still bound both utilities.
 -/
 
 namespace FormalChem.ChemicalEngineering.PinchAnalysis
@@ -580,6 +590,97 @@ private theorem covered_ends (ss : List Stream) (a b : ℝ)
     obtain ⟨ha, hb⟩ := ih (fun x hx => h x (List.mem_cons_of_mem s hx))
     exact ⟨congrArg₂ (· + ·) (above_below_low s hs) ha,
       by change s.above b + inventory ss b = 0; rw [above_past_high s ht, hb, add_zero]⟩
+
+open Chemlib.Foundations Chemlib.Foundations.Premises
+open Chemlib.ChemicalEngineering.HeatExchangerLMTD
+
+/-- A feasible network subject to an explicit process matching policy. -/
+structure PinchNetworkAssumptions where
+  problem : Problem
+  d : ℝ
+  approach : 0 < d
+  network : Network problem d
+  allowed : Stream → Stream → Prop
+  permitted : ∀ m ∈ network.exchangers, allowed m.hot m.cold
+  active : ∀ m ∈ network.exchangers, 0 < m.hot.duty
+  kelvin : ∀ m ∈ network.exchangers, 0 < m.cold.low
+  U : ℝ
+  coefficient : 0 < U
+
+/-- A train accepting only contacts whose cold inlet is at least four kelvins. -/
+theorem pinchNetwork_nonempty : Nonempty PinchNetworkAssumptions := by
+  refine ⟨⟨balancedPair, 1 / 2, by norm_num, train _ (by norm_num) (by norm_num),
+    fun _ c => 4 ≤ c.low, ?_, ?_, ?_, 1, zero_lt_one⟩⟩ <;>
+    norm_num [train, trainMatch, unitStream]
+
+variable (s : PinchNetworkAssumptions)
+
+/-- Heat flux per unit area at a given driving temperature. -/
+instance : LinearTransportLaw PinchNetworkAssumptions where
+  L n := n.U
+  J n x := n.U * x
+  nonneg n := n.coefficient.le
+  linear _ _ := rfl
+
+/-- Required countercurrent area computed from actual terminal differences. -/
+def matchArea (m : Match s.d) :=
+  requiredArea m.hot.duty s.U
+    (m.hot.low + m.hot.span - (m.cold.low + m.cold.span)) (m.hot.low - m.cold.low)
+
+/-- Each installed match has positive area and transfers its duty at the logarithmic mean. -/
+theorem matchArea_balance (m : Match s.d) (hm : m ∈ s.network.exchangers) :
+    let x := m.hot.low + m.hot.span - (m.cold.low + m.cold.span)
+    let y := m.hot.low - m.cold.low
+    0 < matchArea s m ∧
+      matchArea s m * LinearTransportLaw.J s (logMean x y) = m.hot.duty := by
+  have hl : m.cold.low < m.hot.low := by linarith [m.low_approach, s.approach]
+  have hh : m.cold.low + m.cold.span < m.hot.low + m.hot.span := by
+    linarith [m.high_approach, s.approach]
+  have hc := s.kelvin m hm
+  have ht := hc.trans hl
+  intro x y
+  constructor
+  · exact requiredArea_pos_of_temperatures
+      ⟨_, add_pos ht m.hot.span_pos⟩ ⟨_, ht⟩ ⟨_, hc⟩ ⟨_, add_pos hc m.cold.span_pos⟩
+      (s.active m hm) s.coefficient hh hl
+  · have hmean : 0 < logMean x y := by
+      by_cases he : x = y
+      · rw [he, logMean_self]
+        exact sub_pos.mpr hl
+      exact logMean_pos (sub_pos.mpr hh) (sub_pos.mpr hl) he
+    change matchArea s m * (s.U * logMean x y) = _
+    rw [← mul_assoc]
+    exact requiredArea_factors s.coefficient.ne' hmean.ne'
+
+/-- With no permissible process contacts each utility must supply the entire opposite load. -/
+theorem forbidden_matches_utilities (h : ∀ a b, ¬s.allowed a b) :
+    total s.network.heated = total s.problem.cold ∧
+      total s.network.cooled = total s.problem.hot := by
+  have he : s.network.exchangers = [] := List.eq_nil_iff_forall_not_mem.mpr
+    fun m hm => h _ _ (s.permitted m hm)
+  have hh := s.network.hot_total
+  have hc := s.network.cold_total
+  rw [he] at hh hc
+  simpa [total] using And.intro hc.symm hh.symm
+
+/-- No process contact on the balanced example forces excess heating over the cascade target. -/
+theorem matching_gap (hp : s.problem = balancedPair) (hd : s.d < 1)
+    (h : ∀ a b, ¬s.allowed a b) :
+    hotTarget s.problem s.d < total s.network.heated := by
+  rw [(forbidden_matches_utilities s h).1, hp, (balanced_pair_targets s.approach hd).1]
+  simpa [balancedPair, total, unitStream] using hd
+
+/-- A utility-only network realizes the strict gap with all process matches forbidden. -/
+theorem matching_gap_example :
+    ∃ n : PinchNetworkAssumptions, (∀ a b, ¬n.allowed a b) ∧
+      hotTarget n.problem n.d < total n.network.heated := by
+  let net : Network balancedPair (1 / 2) :=
+    ⟨[], balancedPair.cold, balancedPair.hot, by simp [inventory], by simp [inventory],
+      by simp [total], by simp [total]⟩
+  let n : PinchNetworkAssumptions :=
+    ⟨balancedPair, 1 / 2, by norm_num, net, fun _ _ => False, by simp [net],
+      by simp [net], by simp [net], 1, zero_lt_one⟩
+  exact ⟨n, fun _ _ => id, matching_gap n rfl (by norm_num [n]) (fun _ _ => id)⟩
 
 end
 end FormalChem.ChemicalEngineering.PinchAnalysis

@@ -1,3 +1,5 @@
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.Foundations.StoichiometricSystemInterface
 import Chemlib.ChemicalEngineering.Reactors
 import FormalChem.ChemicalEngineering.ReactionEnthalpy
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -15,6 +17,14 @@ for the scalar thermal balance with positive thermal inertia.
 With ΔHᵣ = products minus reactants and ΔCₚ = 0, the energy balance reads
 T = T₀ − (ΔHᵣ/Cₚ,tot) X. For Cₚ,tot > 0 the rise increases strictly with X only for
 ΔHᵣ < 0, when T − T₀ = |ΔHᵣ| X / Cₚ,tot; ΔHᵣ > 0 gives cooling.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` gives inlet state, kinetics and thermal response.
+- **Physical idealizations**: An insulated well-mixed tank with constant species heat capacities.
+- **Validity regime**: Positive residence time and inertia, exothermic conversion.
+- **Failure modes**: The scalar transient excludes independent concentration dynamics.
+- **Regime-independent results**: The outlet balance allows nonzero reaction ΔCp.
 -/
 
 namespace FormalChem.ChemicalEngineering.AdiabaticReactor
@@ -367,6 +377,73 @@ theorem arrhenius_three_steady :
       (example_residual_deriv (t := 8/5) (by norm_num)).deriv, k₁, k₂, k₃]
     refine ⟨?_, ?_, ?_⟩ <;> norm_num <;>
       linarith [Real.log_three_lt_d9, Real.log_three_gt_d9]
+
+open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
+open Chemlib.ChemicalEngineering.Reactors
+
+/-- Inlet conditions and kinetic data at the trial outlet temperature. -/
+structure ModelAssumptions extends Chemlib.Foundations.Premises.ThermalState where
+  outlet : Premises.PositiveTemperature
+  tau : Quantity (base .time)
+  k : ℝ → ℝ
+  enthalpy : Quantity MolarEnergy
+  capacity : Quantity MolarEntropy
+  inertia : ℝ
+  tau_pos : 0 < tau.value
+  rate_pos : 0 < k outlet.T
+  exothermic : enthalpy.value < 0
+  capacity_pos : 0 < capacity.value
+  inertia_pos : 0 < inertia
+
+/-- A first-order tank with unit residence time and a half-conversion steady state. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨⟨thermalStateOf 1 zero_lt_one, ⟨3 / 2, by norm_num⟩, ⟨1⟩, fun _ => 1, ⟨-1⟩, ⟨1⟩,
+    1, zero_lt_one, zero_lt_one, by norm_num, zero_lt_one, zero_lt_one⟩⟩
+
+variable (s : ModelAssumptions)
+
+/-- Full-conversion rise as a temperature difference. -/
+def temperatureRise : Quantity (base .temperature) :=
+  Quantity.cast (by dim_eq) (-s.enthalpy / s.capacity)
+
+/-- The ratio of actual and maximum temperature rises equals steady conversion. -/
+theorem steady_rise_ratio
+    (h : residual s.k s.tau.value s.enthalpy.value s.capacity.value s.T s.outlet.T = 0) :
+    (sameDimRatio (⟨s.outlet.T - s.T⟩ : Quantity (base .temperature))
+      (temperatureRise s)).value = massConversion s.tau.value (s.k s.outlet.T) :=
+  ((intersection_iff s.exothermic s.capacity_pos).mp h).symm
+
+/-- The first-order outlet solves the Chemlib tank residence-time equation. -/
+theorem tank_residence :
+    tauCSTR (fun c => s.k s.outlet.T * c)
+      (1 - massConversion s.tau.value (s.k s.outlet.T)) 1 = s.tau.value :=
+  (residence_time_iff s.tau_pos s.rate_pos (massConversion_mem s.tau_pos s.rate_pos).2).mpr rfl
+
+/-- For nonzero reaction heat capacity the sensible term uses the outlet inventory. -/
+theorem outlet_enthalpy_balance {M S J : Type*} [Fintype S] [Fintype J]
+    [StoichiometricSystem M S J] (m : M) (v : J → ℝ) (θ cp h : S → ℝ) (X : ℝ) :
+    let out := θ + StoichiometricSystem.change m (X • v)
+    (∑ i, out i * molarEnthalpy (fun _ => cp i) s.T (h i) s.outlet.T) -
+      ∑ i, θ i * h i =
+        X * referenceEnthalpy h (StoichiometricSystem.change m v) +
+          feedCapacity out cp * (s.outlet.T - s.T) := by
+  simp only [StoichiometricSystem.change_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    molarEnthalpy, intervalIntegral.integral_const, referenceEnthalpy, feedCapacity,
+    Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- Linearized perturbation for the scalar balance at a steady state of slope g. -/
+def perturbation (g u t : ℝ) := u * Real.exp (g / s.inertia * t)
+
+/-- Positive inertia fixes the sign of the linearized growth rate. -/
+theorem perturbation_dynamics (g u t : ℝ) :
+    HasDerivAt (perturbation s g u) (g / s.inertia * perturbation s g u t) t ∧
+      (g / s.inertia < 0 ↔ g < 0) := by
+  constructor
+  · apply (((hasDerivAt_id' t).const_mul (g / s.inertia)).exp.const_mul u).congr_deriv
+    unfold perturbation
+    ring
+  · rw [div_lt_iff₀ s.inertia_pos, zero_mul]
 
 end
 end FormalChem.ChemicalEngineering.AdiabaticReactor

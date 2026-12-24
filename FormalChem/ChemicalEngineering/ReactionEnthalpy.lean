@@ -1,3 +1,5 @@
+import Chemlib.Thermodynamics.Thermochemistry
+import Chemlib.Foundations.StoichiometricSystemInterface
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Chemlib.Thermodynamics.LegendreStability
@@ -38,6 +40,14 @@ system whose heat-capacity difference changes sign outside the window - for inst
 `Delta Cp(T) = T - 300` used on `[310, 320]`, which vanishes at the reference temperature
 `T = 300` - therefore satisfies the hypotheses of the local statements.
 
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` fixes feed, a consumed species and conversion.
+- **Physical idealizations**: Single-phase reaction at one temperature with a common extent.
+- **Validity regime**: Positive reference feed and conversion between zero and one.
+- **Failure modes**: An inert reference species cannot determine extent.
+- **Regime-independent results**: Enthalpy scales linearly with all extents.
 -/
 
 namespace FormalChem.ChemicalEngineering.ReactionEnthalpy
@@ -365,6 +375,77 @@ theorem heatPerConversion_strictAnti (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0 : 
   show heatPerConversion Cp T0 H0 nu b < heatPerConversion Cp T0 H0 nu a
   simp only [heatPerConversion]
   exact neg_lt_neg_iff.mpr h
+
+open Chemlib.Foundations Chemlib.Thermodynamics
+
+/-- A feed and fractional conversion referenced to a consumed species. -/
+structure ModelAssumptions (S : Type*) extends Chemlib.Foundations.Premises.PositiveAmount where
+  nu : S → ℝ
+  reactant : S
+  consumed : nu reactant < 0
+  X : ℝ
+  fraction : X ∈ Set.Icc (0 : ℝ) 1
+
+/-- Half conversion of a unit feed with unit consumption coefficient. -/
+theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) :=
+  ⟨⟨⟨1, zero_lt_one⟩, fun _ => -1, (), by norm_num, 1 / 2, by norm_num⟩⟩
+
+variable (s : ModelAssumptions ι)
+
+/-- Written reaction extent corresponding to consumption of the specified fraction. -/
+def extent := s.n * s.X / (-s.nu s.reactant)
+
+omit [Fintype ι] in
+/-- The reactant remaining in the outlet is precisely the unconverted feed. -/
+theorem feed_balance :
+    s.n + extent s * s.nu s.reactant = s.n * (1 - s.X) := by
+  unfold extent
+  field_simp [s.consumed.ne]
+  ring
+
+omit [Fintype ι] in
+/-- Nonnegative outlet and no production of the reference reactant. -/
+theorem outlet_bounds : s.n + extent s * s.nu s.reactant ∈ Set.Icc 0 s.n := by
+  rw [feed_balance]
+  exact ⟨mul_nonneg s.n_pos.le (sub_nonneg.mpr s.fraction.2),
+    mul_le_of_le_one_right s.n_pos.le (sub_le_self _ s.fraction.1)⟩
+
+variable (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0 : ι → ℝ) (T : ℝ)
+
+/-- Total heat released by the material change, positive for exothermic conversion. -/
+def heatDuty :=
+  -reactionEnthalpy Cp T0 H0 (fun i => extent s * s.nu i) T
+
+/-- Signed heat for conversion X includes the feed and stoichiometric normalizations. -/
+theorem fractional_heat_duty :
+    heatDuty s Cp T0 H0 T =
+      s.n * s.X / (-s.nu s.reactant) * heatPerConversion Cp T0 H0 s.nu T := by
+  rw [heatDuty, hess_smul, heatPerConversion, mul_neg]
+  rfl
+
+/-- Heat released per mole fed depends on conversion and the consumption coefficient. -/
+theorem heat_per_feed :
+    heatDuty s Cp T0 H0 T / s.n =
+      s.X * heatPerConversion Cp T0 H0 s.nu T / (-s.nu s.reactant) := by
+  rw [fractional_heat_duty]
+  field_simp [s.n_pos.ne', s.consumed.ne]
+
+/-- Integrated species enthalpies give the same heat as the product-reactant inventory. -/
+theorem thermochemistry_bridge (v : ι → ℝ) :
+    reactionEnthalpy Cp T0 H0 v T =
+      Thermochemistry.reactionEnthalpy v (fun i => molarEnthalpy (Cp i) T0 (H0 i) T) := by
+  simpa [Thermochemistry.stateEnthalpy, reactionEnthalpy, dotProduct] using
+    (Thermochemistry.reactionEnthalpy_eq_state_difference v 0
+      (fun i => molarEnthalpy (Cp i) T0 (H0 i) T)).symm
+
+/-- Scaling a reaction path to the feed extent reproduces its inventory heat. -/
+theorem stoichiometric_heat_duty {M J : Type*} [Fintype J] [StoichiometricSystem M ι J]
+    (m : M) (v : J → ℝ) (hv : StoichiometricSystem.change m v = s.nu) :
+    heatDuty s Cp T0 H0 T =
+      -Thermochemistry.reactionEnthalpy (StoichiometricSystem.change m (extent s • v))
+        (fun i => molarEnthalpy (Cp i) T0 (H0 i) T) := by
+  rw [StoichiometricSystem.change_smul, hv, heatDuty, thermochemistry_bridge]
+  rfl
 
 end
 

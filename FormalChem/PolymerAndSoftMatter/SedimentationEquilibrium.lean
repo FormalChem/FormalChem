@@ -1,3 +1,5 @@
+import Chemlib.Foundations.QuantityBridge
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Chemlib.PolymerAndSoftMatter.StokesEinstein
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -18,6 +20,14 @@ lattice, the free energy `Σ (k_B T n_i log(n_i / n_ref) + Δm g z_i n_i)` is mi
 fixed total particle number by the exponential profile, and the Gibbs inequality
 `u log(u/v) - u + v ≥ 0` makes the minimum unique. Particle interactions, polydispersity
 and convective instability are excluded.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` fixes a thermal bath and two density scales.
+- **Physical idealizations**: Ideal dilute particles occupy a finite height lattice.
+- **Validity regime**: Nonnegative occupancies at fixed total mass, positive temperature.
+- **Failure modes**: Zero reference density invalidates the logarithmic ratio.
+- **Regime-independent results**: The entropy term extends continuously to empty sites.
 -/
 
 namespace FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium
@@ -323,6 +333,98 @@ theorem freeEnergy_eq_iff {ι : Type*} [Fintype ι] {kT dm g nref C : ℝ} {z n 
     exact (gibbs_eq_iff (hn i) (eqProfile_pos hC i)).mp hi
   · intro h
     rw [h]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.QuantityBridge
+
+/-- Density scales for a finite column at positive absolute temperature. -/
+structure ModelAssumptions extends ThermalState, BoltzmannConstant where
+  C : ℝ
+  nref : ℝ
+  amplitude_pos : 0 < C
+  reference_pos : 0 < nref
+
+/-- Unit density scales at one kelvin. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨⟨thermalStateOf 1 zero_lt_one, boltzmannConstantOfUnits, 1, 1, zero_lt_one, zero_lt_one⟩⟩
+
+variable (s : ModelAssumptions)
+
+/-- Per-particle thermal energy in joules. -/
+def thermal : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨s.kB⟩ : Quantity Entropy) *
+    (⟨s.T⟩ : Quantity (base .temperature)))
+
+/-- The profile uses the dimensionless ratio of gravitational to thermal energy. -/
+theorem profile_energy_ratio (F : Quantity Force) (z : Quantity (base .length)) :
+    profile s.C (thermal s).value F.value 1 z.value =
+      s.C * Real.exp (-(sameDimRatio (Quantity.cast (by dim_eq) (F * z)) (thermal s)).value) := by
+  simp [profile, sameDimRatio, neg_div]
+
+/-- The entropy term approaches zero at a vacant site. -/
+theorem empty_site_limit :
+    Filter.Tendsto (fun u : ℝ => u * Real.log (u / s.nref))
+      (nhds 0) (nhds 0) := by
+  have h := (Real.continuous_mul_log.comp
+    (continuous_id'.div_const s.nref)).continuousAt (x := 0)
+  have he (u : ℝ) : s.nref * (u / s.nref * Real.log (u / s.nref)) =
+      u * Real.log (u / s.nref) := by
+    rw [← mul_assoc, mul_div_cancel₀ _ s.reference_pos.ne']
+  simpa [Function.comp_def, he] using h.tendsto.const_mul s.nref
+
+variable {ι : Type*} [Fintype ι] {dm g : ℝ} {z n : ι → ℝ}
+
+/-- Exact Gibbs decomposition on the closed simplex, including zero occupancies. -/
+theorem closed_gibbs (hn : ∀ i, 0 ≤ n i)
+    (hsum : ∑ i, n i = ∑ i, eqProfile ι s.C (thermal s).value dm g z i) :
+    let k := (thermal s).value
+    let q := eqProfile ι s.C k dm g z
+    freeEnergy ι k dm g s.nref z n - freeEnergy ι k dm g s.nref z q =
+      k * ∑ i, (n i * Real.log (n i / q i) - n i + q i) := by
+  intro k q
+  have hk : 0 < k := mul_pos s.kB_pos s.T_pos
+  have hz : ∑ i, (n i - q i) = 0 := by rw [sum_sub_distrib, hsum]; exact sub_self _
+  have aux (i : ι) :
+      k * n i * Real.log (n i / s.nref) + dm * g * z i * n i -
+        (k * q i * Real.log (q i / s.nref) + dm * g * z i * q i) =
+      k * (n i * Real.log (n i / q i)) +
+        k * (Real.log s.C - Real.log s.nref) * (n i - q i) := by
+    rcases (hn i).eq_or_lt with hi | hi
+    · have he : 0 < q i := eqProfile_pos s.amplitude_pos i
+      have hl : Real.log (q i) = Real.log s.C - dm * g * z i / k :=
+        log_eqProfile s.amplitude_pos i
+      rw [← hi, Real.log_div he.ne' s.reference_pos.ne', hl]
+      field_simp
+      ring
+    · exact freeEnergy_term_sub (n := fun _ => n i) hk s.reference_pos s.amplitude_pos
+        (fun _ => hi) i
+  unfold freeEnergy
+  rw [← sum_sub_distrib, sum_congr rfl (fun i _ => aux i), sum_add_distrib,
+    ← mul_sum, ← mul_sum, hz, mul_zero, add_zero, sum_add_distrib, sum_sub_distrib]
+  have eq : ∑ i, n i = ∑ i, q i := hsum
+  rw [eq, sub_add_cancel]
+
+/-- The exponential profile is the unique minimizer even on the boundary of the simplex. -/
+theorem closed_minimum (hn : ∀ i, 0 ≤ n i)
+    (hsum : ∑ i, n i = ∑ i, eqProfile ι s.C (thermal s).value dm g z i) :
+    let k := (thermal s).value
+    let q := eqProfile ι s.C k dm g z
+    let F := freeEnergy ι k dm g s.nref z
+    F q ≤ F n ∧ (F n = F q ↔ n = q) := by
+  intro k q F
+  have hk : 0 < k := mul_pos s.kB_pos s.T_pos
+  let D := fun i => n i * Real.log (n i / q i) - n i + q i
+  have hD (i : ι) : 0 ≤ D i ∧ (D i = 0 ↔ n i = q i) := by
+    have he : 0 < q i := eqProfile_pos s.amplitude_pos i
+    rcases (hn i).eq_or_lt with hi | hi
+    · simp [D, ← hi, he.le, he.ne, he.ne']
+    exact ⟨gibbs_nonneg hi he, gibbs_eq_iff hi he⟩
+  have hd : F n - F q = k * ∑ i, D i := closed_gibbs s hn hsum
+  have hp : ∀ i ∈ (univ : Finset ι), 0 ≤ D i := fun i _ => (hD i).1
+  refine ⟨sub_nonneg.mp (hd.symm ▸ mul_nonneg hk.le (sum_nonneg hp)), ?_⟩
+  rw [← sub_eq_zero, hd, mul_eq_zero, or_iff_right hk.ne', sum_eq_zero_iff_of_nonneg hp]
+  exact ⟨fun h => funext fun i => (hD i).2.mp (h i (mem_univ i)),
+    fun h i _ => (hD i).2.mpr (congrFun h i)⟩
 
 end
 

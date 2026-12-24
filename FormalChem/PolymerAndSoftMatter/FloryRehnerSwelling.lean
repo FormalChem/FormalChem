@@ -1,3 +1,5 @@
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.Thermodynamics.EquationOfStateInterface
 import Chemlib.Foundations.Premises
 import Chemlib.PolymerAndSoftMatter.FloryHuggins
 import FormalChem.PolymerAndSoftMatter.RubberElasticity
@@ -18,6 +20,12 @@ no independent-chain translational entropy. The elastic free energy comprises
 the affine Gaussian strand energy and the Flory–Rehner junction contribution
 `-G log J / 2` per dry volume. This volume entropy supplies the linear elastic
 term in the solvent chemical potential.
+
+- **Premise structure**: `SwellingAssumptions` adds interaction χ to `ModelAssumptions`.
+- **Physical idealizations**: The network and solvent form a neutral homogeneous phase.
+- **Validity regime**: Swollen volume exceeds dry volume. Uniqueness uses χ ≤ 1/2.
+- **Failure modes**: A dry network lies at the logarithmic singularity.
+- **Regime-independent results**: Pressure balance and stationarity agree for any χ.
 
 ## Scope
 
@@ -607,6 +615,82 @@ theorem unit_coupling_witness :
   have ht : (1/2 : ℝ) ∈ Iic (1/2) := by simp
   exact ⟨equilibrium_strictMonoOn_interaction zero_lt_one hc ht (by norm_num),
     swellingRatio_strictAntiOn_interaction zero_lt_one hc ht (by norm_num)⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.QuantityBridge Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- An isotropic gel with a temperature-independent interaction parameter. -/
+structure SwellingAssumptions extends toGel : ModelAssumptions where
+  chi : ℝ
+
+/-- An athermal gel inherits the positive scales of the elastic network. -/
+theorem swellingAssumptions_nonempty : Nonempty SwellingAssumptions := by
+  obtain ⟨m⟩ := modelAssumptions_nonempty
+  exact ⟨⟨m, 0⟩⟩
+
+variable (s : SwellingAssumptions)
+
+/-- The gas constant is fixed by the particle-to-mole conversion of the network. -/
+def networkGas : GasConstant :=
+  ⟨RubberElasticity.gasConstant s.toNetwork, mul_pos s.avogadro_pos s.kB_pos⟩
+
+/-- Thermodynamic state at the specified bath temperature. -/
+def bath : ThermalState := ⟨s.toPositiveTemperature, networkGas s⟩
+
+/-- Elastic coupling for the actual solvent molar volume. -/
+def strength := coupling s.solventMolarVolume s.massDensity s.strandMolarMass
+
+/-- Swollen volume per reference mole has dry lower bound equal to solvent molar volume. -/
+instance : EquationOfState SwellingAssumptions where
+  minVolume m := m.solventMolarVolume
+  minVolume_nonneg m := m.solventMolarVolume_pos.le
+  gasConstant m := (networkGas m).R
+  gasConstant_pos m := (networkGas m).R_pos
+  pressure m T V := -((networkGas m).R * T / m.solventMolarVolume) *
+    residual m.chi (strength m) (m.solventMolarVolume / V)
+
+/-- Solvent chemical potential divided by negative solvent molar volume. -/
+def osmoticPressure (x : ℝ) : Quantity Pressure :=
+  Quantity.cast molarEnergy_sub_molarVolume
+    ((⟨-((bath s).R * (bath s).T) * residual s.chi (strength s) x⟩ : Quantity MolarEnergy) /
+      (⟨s.solventMolarVolume⟩ : Quantity MolarVolume))
+
+/-- The osmotic equation of state agrees with the dimensioned solvent potential. -/
+theorem osmotic_pressure_eos (V : Quantity MolarVolume) :
+    EquationOfState.pressure s (bath s).T V.value =
+      (osmoticPressure s (sameDimRatio ⟨s.solventMolarVolume⟩ V).value).value := by
+  change -((networkGas s).R * s.temperature / s.solventMolarVolume) *
+    residual s.chi (strength s) (s.solventMolarVolume / V.value) =
+      (-((networkGas s).R * s.temperature) *
+        residual s.chi (strength s) (s.solventMolarVolume / V.value)) / s.solventMolarVolume
+  ring
+
+/-- At positive uptake zero osmotic pressure is equivalent to a stationary total energy. -/
+theorem osmotic_stationary_iff {n : ℝ} (hn : 0 < n) :
+    EquationOfState.pressure s s.temperature (s.solventMolarVolume * (1 + n)) = 0 ↔
+      deriv (totalEnergy s.chi (strength s)) n = 0 := by
+  change -((networkGas s).R * s.temperature / s.solventMolarVolume) *
+    residual s.chi (strength s) (s.solventMolarVolume / (s.solventMolarVolume * (1 + n))) =
+      0 ↔ _
+  have he : s.solventMolarVolume / (s.solventMolarVolume * (1 + n)) = fraction n := by
+    unfold fraction
+    field_simp [s.solventMolarVolume_pos.ne']
+  rw [he, (totalEnergy_hasDerivAt _ _ hn).deriv, mul_eq_zero,
+    or_iff_right (neg_ne_zero.mpr (div_pos (mul_pos (networkGas s).R_pos s.temperature_pos)
+      s.solventMolarVolume_pos).ne')]
+
+/-- The unique equilibrium on the physical fraction interval has zero pressure. -/
+theorem unique_osmotic_equilibrium (hc : s.chi ≤ 1/2) :
+    ∃! x, x ∈ Ioo (0 : ℝ) 1 ∧ (osmoticPressure s x).value = 0 := by
+  have hs : 0 < strength s :=
+    div_pos (mul_pos s.solventMolarVolume_pos s.massDensity_pos) s.strandMolarMass_pos
+  have hzero (x : ℝ) : (osmoticPressure s x).value = 0 ↔ residual s.chi (strength s) x = 0 := by
+    change -((bath s).R * (bath s).T) * residual s.chi (strength s) x /
+      s.solventMolarVolume = 0 ↔ _
+    rw [div_eq_zero_iff, or_iff_left s.solventMolarVolume_pos.ne', mul_eq_zero,
+      or_iff_right (neg_ne_zero.mpr (mul_pos (bath s).R_pos (bath s).T_pos).ne')]
+  simp_rw [hzero]
+  exact existsUnique_equilibrium hc hs
 
 end
 end FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling

@@ -1,3 +1,5 @@
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.StatisticalMechanics.CanonicalInterface
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.InnerProductSpace.Spectrum
@@ -16,6 +18,14 @@ The positive-curvature hypothesis is used only to obtain positive frequencies
 and convergent oscillator traces. Energies use units with hbar = k_B = 1.
 Translation, free rigid rotation and electronic energy act on separate state
 labels; the translational and rotational spectra can be infinite.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` specifies thermal constants and a mode frequency.
+- **Physical idealizations**: Independent harmonic modes, rigid rotation and ideal translation.
+- **Validity regime**: Positive angular frequencies and summable external spectra.
+- **Failure modes**: A free internal rotor cannot be counted as a zero-frequency mode.
+- **Regime-independent results**: The energy ratio is invariant under changes of units.
 -/
 
 noncomputable section
@@ -389,6 +399,105 @@ theorem quartic_minimum_flat_mode (b : ℝ) :
     rw [hd, deriv_const_mul_field, deriv_pow_field]
     norm_num
   · simp [oscillator_summable_iff]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.QuantityBridge Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- A harmonic mode in a thermal bath, with ordinary Planck constant and angular frequency. -/
+structure ModelAssumptions extends ThermalState, PlanckConstant, BoltzmannConstant where
+  omega : Quantity Frequency
+  omega_pos : 0 < omega.value
+
+/-- A positive frequency at one kelvin, using the SI constants. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨⟨thermalStateOf 1 zero_lt_one, planckConstantOfUnits, boltzmannConstantOfUnits,
+    ⟨1⟩, zero_lt_one⟩⟩
+
+variable (s : ModelAssumptions)
+
+/-- Per-particle thermal energy. -/
+def thermalEnergy : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨s.kB⟩ : Quantity Entropy) *
+    (⟨s.T⟩ : Quantity (base .temperature)))
+
+/-- Energy spacing ℏω for an angular frequency. -/
+def spacing (w : Quantity Frequency) : Quantity Energy :=
+  Quantity.cast (by dim_eq) ((⟨s.h / (2 * Real.pi)⟩ : Quantity Action) * w)
+
+/-- Positive thermal scale for the canonical trace. -/
+theorem thermalEnergy_pos : 0 < (thermalEnergy s).value := mul_pos s.kB_pos s.T_pos
+
+/-- Every positive angular frequency gives a positive energy gap. -/
+theorem spacing_pos {w : Quantity Frequency} (hw : 0 < w.value) :
+    0 < (spacing s w).value :=
+  mul_pos (div_pos s.h_pos (mul_pos two_pos Real.pi_pos)) hw
+
+/-- The dimensionless spacing is unchanged when both energies are read in coherent units. -/
+theorem spacing_ratio_units (u : Chemlib.Foundations.UnitSystems.UnitScale) :
+    (sameDimRatio (spacing s s.omega) (thermalEnergy s)).value =
+      Chemlib.Foundations.UnitSystems.toUnits u (spacing s s.omega) /
+        Chemlib.Foundations.UnitSystems.toUnits u (thermalEnergy s) :=
+  sameDimRatio_in_units u _ _
+
+private def gap := (spacing s s.omega).value
+private def beta := (thermalEnergy s).value⁻¹
+private def ratio := Real.exp (-(beta s * gap s))
+private def fluctuation := gap s ^ 2 * ratio s / (1 - ratio s) ^ 2
+
+private theorem beta_gap_pos : 0 < beta s * gap s :=
+  mul_pos (inv_pos.mpr (thermalEnergy_pos s)) (spacing_pos s s.omega_pos)
+
+/-- Oscillator with geometric occupations and physical energy levels including zero point. -/
+instance : CanonicalEnsemble ModelAssumptions where
+  invTemp := beta
+  partitionZ m := partition (beta m) (level (gap m))
+  meanEnergy m := gap m * (1 / 2 + ratio m / (1 - ratio m))
+  energyVariance := fluctuation
+  freeEnergy m := -(1 / beta m) * Real.log (partition (beta m) (level (gap m)))
+  heatCapacity m := beta m ^ 2 * fluctuation m
+  partitionZ_pos m := partition_pos ((oscillator_summable_iff _ _).2 (beta_gap_pos m))
+  energyVariance_nonneg m := by unfold fluctuation ratio; positivity
+  heatCapacity_eq _ := rfl
+  freeEnergy_eq _ := rfl
+
+/-- Closed oscillator trace with the dimensional Boltzmann exponent. -/
+theorem oscillator_partition_physical :
+    let x := (sameDimRatio (spacing s s.omega) (thermalEnergy s)).value
+    CanonicalEnsemble.partitionZ s = Real.exp (-x / 2) / (1 - Real.exp (-x)) := by
+  have hx : (sameDimRatio (spacing s s.omega) (thermalEnergy s)).value = beta s * gap s :=
+    div_eq_inv_mul _ _
+  rw [hx]
+  exact (oscillator_hasSum (beta_gap_pos s)).tsum_eq
+
+/-- Physical Helmholtz energy agrees with the canonical free energy. -/
+theorem canonical_helmholtz :
+    CanonicalEnsemble.freeEnergy s =
+      helmholtz (level (spacing s s.omega).value) (thermalEnergy s).value := by
+  rw [CanonicalEnsemble.freeEnergy_eq]
+  change -(1 / (thermalEnergy s).value⁻¹) * Real.log _ = _
+  rw [one_div, inv_inv]
+  rfl
+
+omit [Nonempty T] [Nonempty R] [Nonempty A] in
+/-- Molecular factorization with dimensional translational, rotational and electronic energies. -/
+theorem rrho_partition (t : T → ℝ) (r : R → ℝ) (w : Fin d → Quantity Frequency) (a : A → ℝ)
+    (ht : Summable (weight (thermalEnergy s).value⁻¹ t))
+    (hr : Summable (weight (thermalEnergy s).value⁻¹ r)) (hw : ∀ i, 0 < (w i).value) :
+    let b := (thermalEnergy s).value⁻¹
+    let e := fun i => (spacing s (w i)).value
+    HasSum (weight b (molecularEnergy t r e a))
+      (partition b t * partition b r * partition b (vibEnergy e) * BoltzmannGibbs.Z b a) :=
+  molecular_partition (inv_pos.mpr (thermalEnergy_pos s)) t r _ a ht hr
+    (fun i => spacing_pos s (hw i))
+
+/-- At fixed physical temperature the dimensional RRHO Helmholtz contributions add. -/
+theorem rrho_helmholtz (t : T → ℝ) (r : R → ℝ) (w : Fin d → Quantity Frequency) (a : A → ℝ)
+    (ht : Summable (weight (thermalEnergy s).value⁻¹ t))
+    (hr : Summable (weight (thermalEnergy s).value⁻¹ r)) (hw : ∀ i, 0 < (w i).value) :
+    let kT := (thermalEnergy s).value
+    let e := fun i => (spacing s (w i)).value
+    helmholtz (molecularEnergy t r e a) kT = ∑ i, sectorFreeEnergies t r e a i kT :=
+  helmholtz_additive (thermalEnergy_pos s) t r _ a ht hr (fun i => spacing_pos s (hw i))
 
 end FormalChem.ComputationalChemistry.NormalModesThermochemistry
 
