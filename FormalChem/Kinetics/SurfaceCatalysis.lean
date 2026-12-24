@@ -1,4 +1,6 @@
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import Chemlib.Kinetics.ReversibleInterface
+import Chemlib.Foundations.StoichiometricSystemInterface
 import FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood
 import Chemlib.SurfaceAndCatalysis.EleyRideal
 
@@ -12,6 +14,20 @@ rate constants by the same factor. All logarithmic sensitivity statements below
 concern positive turnover, away from equilibrium.
 
 Reference: C. T. Campbell, Topics in Catalysis 1 (1994), 353–366.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` specifies a chain of reversible surface steps,
+  positive forward constants and equilibrium ratios, reference weights, reduced activities
+  and a common positive turnover.
+- **Physical idealizations**: Each edge follows first-order mass action in site populations.
+  Fixed ratios couple both rate constants during a barrier displacement.
+- **Validity regime**: Positive turnover selects the forward branch for logarithmic control.
+  The zero-flux criterion also applies at equilibrium for positive endpoint populations.
+- **Failure modes**: At equilibrium the logarithm of turnover is undefined. A single slow
+  step is a separate limit. The adsorption examples require quasi-equilibrated adsorption
+  with a surface reaction or a direct gas impact as specified by their rate laws.
+- **Regime-independent results**: `logStep_ratio` cancels the common exponential factor.
 -/
 
 namespace FormalChem.Kinetics.SurfaceCatalysis
@@ -291,6 +307,108 @@ theorem eleyRideal_rds (i j : ι) {KA pA pB : ℝ} (hk : 0 < k i)
       if j = i then 1 else 0 := by
   simpa only [EleyRideal.rate, ← mul_assoc] using linear_step_degree i j
     (mul_pos (LangmuirIsotherm.coverage_pos ha hx) hy) hk
+
+open Chemlib.Kinetics.ReversibleInterface
+
+/-- A steady chain with populations b j * u j and detailed balance weights b. -/
+structure ModelAssumptions (n : ℕ) where
+  forward : Fin (n + 1) → ℝ
+  ratio : Fin (n + 1) → ℝ
+  b : ℕ → ℝ
+  u : ℕ → ℝ
+  turnover : ℝ
+  forward_pos : ∀ i, 0 < forward i
+  ratio_pos : ∀ i, 0 < ratio i
+  weight_pos : ∀ j, 0 < b j
+  activity_pos : ∀ j, 0 < u j
+  turnover_pos : 0 < turnover
+  balance : ∀ i : Fin (n + 1), b (i.val + 1) = ratio i * b i.val
+  steady : ∀ i : Fin (n + 1), turnover = forward i * (b i.val * u i.val) -
+    (forward i / ratio i) * (b (i.val + 1) * u (i.val + 1))
+
+/-- Two equally conducting steps between reduced activities three and one. -/
+theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) := by
+  refine ⟨⟨fun _ => 1, fun _ => 1, fun _ => 1,
+    fun j => if j = 0 then 3 else if j = 1 then 2 else 1, 1,
+    fun _ => one_pos, fun _ => one_pos, fun _ => one_pos, ?_, one_pos,
+    fun _ => (one_mul _).symm, ?_⟩⟩
+  · intro j
+    split_ifs <;> norm_num
+  · intro i
+    fin_cases i <;> norm_num
+
+namespace ModelAssumptions
+
+variable {n : ℕ} (a : ModelAssumptions n) (i : Fin (n + 1))
+
+/-- Embed one step in the two local site coordinates, using only the edge from 0 to 1. -/
+def edge : CycleEdge 1 :=
+  ⟨fun _ => a.forward i, fun _ => a.forward i / a.ratio i, 0,
+    a.forward_pos i, div_pos (a.forward_pos i) (a.ratio_pos i)⟩
+
+/-- At arbitrary positive populations, balance occurs at the fixed equilibrium ratio. -/
+theorem balance_iff {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    affinity (a.edge i) ![x, y] = 0 ↔ y / x = a.ratio i := by
+  have hd : ![x, y] ∈ domain (a.edge i) := ⟨hx, hy⟩
+  rw [← netFlux_eq_zero_iff _ _ hd, cycle_netFlux]
+  change a.forward i * x - a.forward i / a.ratio i * y = 0 ↔ _
+  rw [sub_eq_zero, div_mul_eq_mul_div, eq_div_iff (a.ratio_pos i).ne',
+    mul_assoc, mul_right_inj' (a.forward_pos i).ne', div_eq_iff hx.ne', mul_comm x, eq_comm]
+
+/-- Each occupied step has positive affinity under the common forward turnover. -/
+theorem driven_affinity :
+    0 < affinity (a.edge i)
+      ![a.b i.val * a.u i.val, a.b (i.val + 1) * a.u (i.val + 1)] := by
+  have hd : ![a.b i.val * a.u i.val, a.b (i.val + 1) * a.u (i.val + 1)] ∈
+      domain (a.edge i) :=
+    ⟨mul_pos (a.weight_pos i.val) (a.activity_pos i.val),
+      mul_pos (a.weight_pos (i.val + 1)) (a.activity_pos (i.val + 1))⟩
+  exact (netFlux_pos_iff (a.edge i) _ hd).mp (lt_of_lt_of_eq a.turnover_pos (a.steady i))
+
+/-- A paired Campbell displacement preserves the ratio of one-way rates at fixed populations. -/
+theorem displaced_ratio (s x y : ℝ) :
+    logStep a.forward i s i * x /
+      (logStep (fun j => a.forward j / a.ratio j) i s i * y) =
+    fwd (a.edge i) ![x, y] / rev (a.edge i) ![x, y] := by
+  simp only [logStep, Function.update_self, mul_assoc, mul_div_mul_left _ _ (Real.exp_ne_zero s)]
+  rfl
+
+/-- Eliminating intermediate populations recovers positive endpoint drive and the unit
+sum of the degrees of control for the reduced series rate. -/
+theorem turnover_and_control :
+    let drive := a.u 0 - a.u (n + 1)
+    let weights := fun j : Fin (n + 1) => (a.b j.val)⁻¹
+    a.turnover = seriesRate drive weights a.forward ∧ 0 < drive ∧
+      ∑ j, degree (seriesRate drive weights) a.forward j = 1 := by
+  have he := seriesRate_of_steady_flux a.b a.u a.ratio a.forward a.turnover
+    a.weight_pos a.ratio_pos a.forward_pos a.balance a.steady
+  have hw (j : Fin (n + 1)) := inv_pos.mpr (a.weight_pos j.val)
+  have hd : 0 < a.u 0 - a.u (n + 1) := by
+    have h := (eq_div_iff (total_pos hw a.forward_pos).ne').mp he
+    rw [← h]
+    exact mul_pos a.turnover_pos (total_pos hw a.forward_pos)
+  exact ⟨he, hd, series_summation hd hw a.forward_pos⟩
+
+open Chemlib.Foundations.StoichiometricSystem
+open Chemlib.ChemicalEngineering.ConversionSelectivity
+
+/-- In a two-step sequence the reversible branch currents leave the intermediate
+stationary while transferring one substrate equivalent per completed turnover. -/
+theorem two_step_source (m : ModelAssumptions 1) :
+    change ReactorStoich.series (fun j =>
+      netFlux (m.edge j) ![m.b j.val * m.u j.val, m.b (j.val + 1) * m.u (j.val + 1)]) =
+      ![-m.turnover, 0, m.turnover] := by
+  have h (j : Fin 2) :
+      netFlux (m.edge j) ![m.b j.val * m.u j.val, m.b (j.val + 1) * m.u (j.val + 1)] =
+        m.turnover := (m.steady j).symm
+  simp_rw [h]
+  rw [Chemlib.Foundations.StoichiometricSystem.balance]
+  change (Chemlib.Foundations.Stoichiometry.castReal seriesStoich).mulVec
+    (fun _ => m.turnover) = _
+  funext j
+  fin_cases j <;> simp [seriesStoich, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+
+end ModelAssumptions
 
 end
 end FormalChem.Kinetics.SurfaceCatalysis
