@@ -38071,8 +38071,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-AquaticAndPourbaix-v4
 auditors:
@@ -38098,8 +38099,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 33
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.pourbaix_continuous
@@ -38150,8 +38152,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-AromaticityAndPericyclic-v1
 auditors:
@@ -38165,13 +38169,13 @@ caveats:
   not fix the many-electron configuration.
 - 'Only frontier-orbital symmetry and filling are decided: geometric accessibility and reaction rates are outside the model.'
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 10
 audited_declarations:
 - FormalChem.OrganicAndInorganic.AromaticityAndPericyclic.orb_lt_alpha_iff
@@ -38199,8 +38203,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-AtmosphericAndBoxModels-v1
 auditors:
@@ -38213,13 +38219,13 @@ caveats:
   bounded linear term.
 - The finite boxes are well mixed with constant nonnegative sources, first-order exchange and outflow, and no chemical conversion.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.leightonO3_pos
@@ -38260,8 +38266,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-BandTheory-v3
 auditors:
@@ -38279,8 +38286,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.BandTheory.disp_periodic
@@ -38319,8 +38327,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-BeerLambert-v3
 auditors:
@@ -38342,8 +38351,9 @@ provenance:
   generating_model_family: openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.AnalyticalChemistry.BeerLambert.identifiable_tfae
@@ -38384,8 +38394,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-CoordinationChemistry-v3
 auditors:
@@ -38403,8 +38414,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.OrganicAndInorganic.CoordinationChemistry.barycenter_oct
@@ -38445,8 +38457,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-Crystallography-v1
 auditors:
@@ -38460,13 +38474,13 @@ caveats:
 - The model omits structure factors, atomic form factors, absorption, superlattices, aperiodic structures and space-group
   chirality.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 9
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.Crystallography.reciprocal_biorthogonal
@@ -38494,8 +38508,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-HohenbergKohnAndHuckel-v4
 auditors:
@@ -38518,8 +38533,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 32
 audited_declarations:
 - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen
@@ -38569,8 +38585,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-MolecularDynamics-v2
 auditors:
@@ -38587,8 +38604,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.ComputationalChemistry.MolecularDynamics.verletStep_eq_explicit
@@ -38620,8 +38638,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-Photophysics-v1
 auditors:
@@ -38633,13 +38653,13 @@ caveats:
 - The intensity ratio assumes equal excitation rates in the two measurements, excluding excimers and photochemical products.
 - The coherence model uses a single homogeneous decay time with Doppler and instrumental broadening excluded.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.Photophysics.phi_total
@@ -38678,8 +38698,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-QSSA-v2
 auditors:
@@ -38696,8 +38717,9 @@ provenance:
   generating_model_family: openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 31
 audited_declarations:
 - FormalChem.Biochemistry.QSSA.MMParams.K_M_pos
@@ -38746,8 +38768,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-Separations-v1
 auditors:
@@ -38762,13 +38786,13 @@ caveats:
 - The material-efficiency part uses a stoichiometric waste stream with nonnegative weights and a positive theoretical product
   mass.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.ChemicalEngineering.Separations.fenskeNmin_pos
@@ -38808,8 +38832,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M3-Stereochemistry-v5
 auditors:
@@ -38832,8 +38857,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.Structure.Stereochemistry.orient_perm
@@ -38913,8 +38939,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W10-DopplerBroadening-v2
 auditors:
@@ -38930,8 +38958,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_eq_velocityDensity
@@ -38967,8 +38997,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W10-PhotolysisRate-v4
 auditors:
@@ -38980,8 +39011,9 @@ provenance:
   generating_model_family: openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_eq_integral
@@ -39022,8 +39054,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W10-PhotometricErrorPropagation-v5
 auditors:
@@ -39037,8 +39070,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.absorbance_hasDerivAt
@@ -39075,8 +39109,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W10-StandardAdditionAndInternalStandard-v3
 auditors:
@@ -39095,8 +39130,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_increment
@@ -39147,8 +39183,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W11-CoulometricAnalysis-v7
 auditors:
@@ -39162,8 +39199,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.AnalyticalChemistry.CoulometricAnalysis.faraday_amount_iff
@@ -39205,8 +39243,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W11-ErgunPackedBed-v4
 auditors:
@@ -39223,8 +39262,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.ChemicalEngineering.ErgunPackedBed.hydraulicDiameter_eq
@@ -39289,8 +39329,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W11-IonSelectiveElectrodeSelectivity-v4
 auditors:
@@ -39311,8 +39352,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 31
 audited_declarations:
 - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.nernstPotentialDifference
@@ -39362,8 +39404,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W11-IsotopeDilutionMassSpectrometry-v3
 auditors:
@@ -39377,8 +39420,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry.isotope_inventory
@@ -39411,8 +39455,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W11-PhotosyntheticQuantumRequirement-v3
 auditors:
@@ -39428,8 +39473,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.Biochemistry.PhotosyntheticQuantumRequirement.waterOxidation_electrons
@@ -39468,8 +39514,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W11-SequenceAlignmentOptimality-v2
 auditors:
@@ -39481,8 +39528,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Biochemistry.SequenceAlignmentOptimality.dp_origin
@@ -39515,8 +39563,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W11-SignalAveragingAndFiltering-v2
 auditors:
@@ -39536,8 +39585,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.filtered_expectation
@@ -39573,8 +39623,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W12-BasisSetSuperpositionError-v2
 auditors:
@@ -39592,8 +39643,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.basisEnergy_ge_groundEnergy
@@ -39669,8 +39721,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W12-CorrosionMixedPotential-v5
 auditors:
@@ -39689,8 +39743,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 20
 audited_declarations:
 - FormalChem.Electrochemistry.CorrosionMixedPotential.partialCurrent_pos
@@ -39790,8 +39846,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W12-KernelMachineLearningPotentials-v3
 auditors:
@@ -39810,8 +39867,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.expansion_evaluation
@@ -39951,8 +40009,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W12-OverpotentialDecomposition-v6
 auditors:
@@ -39974,8 +40033,9 @@ provenance:
   generating_model_family: openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 30
 audited_declarations:
 - FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse
@@ -40031,8 +40091,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-AcidBaseCatalysis-v2
 auditors:
@@ -40049,8 +40110,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Kinetics.AcidBaseCatalysis.buffer_partition
@@ -40149,8 +40211,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-CurieWeiss-v2
 auditors:
@@ -40169,8 +40232,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.CurieWeiss.classical_slope
@@ -40212,8 +40276,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-GriffithFracture-v2
 auditors:
@@ -40228,8 +40293,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.GriffithFracture.openingVolume_eq
@@ -40264,8 +40330,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-KKTDuality-v3
 auditors:
@@ -40282,8 +40349,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.Foundations.KKTDuality.feasible_convex
@@ -40317,8 +40385,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-LiebigMinimum-v2
 auditors:
@@ -40332,8 +40401,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.LiebigMinimum.feasible_iff_le_minimum
@@ -40366,8 +40436,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-Majorization-v3
 auditors:
@@ -40381,8 +40452,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.Majorization.majorizes_refl
@@ -40415,8 +40487,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-MatrixInversionUpdate-v2
 auditors:
@@ -40428,8 +40501,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.MatrixInversionUpdate.block_ldu
@@ -40462,8 +40536,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-NuclearFissionEnergetics-v3
 auditors:
@@ -40481,8 +40556,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.NuclearFissionEnergetics.release_eq_binding_gain
@@ -40523,8 +40599,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-RadicalPolymerization-v2
 auditors:
@@ -40542,8 +40619,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Kinetics.RadicalPolymerization.steadyState_iff_flux_balance
@@ -40633,8 +40711,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-SchurComplement-v2
 auditors:
@@ -40646,8 +40725,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.SchurComplement.block_ldu
@@ -40681,8 +40761,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-SeparationAndTangent-v2
 auditors:
@@ -40694,8 +40775,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.SeparationAndTangent.exists_projection_normal
@@ -40737,8 +40819,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 3 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W13-VoigtReussBounds-v2
 auditors:
@@ -40756,8 +40840,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 3 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.VoigtReussBounds.uniform_strain_response
@@ -40795,8 +40881,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-BellEvansPolanyiRelation-v2
 auditors:
@@ -40813,8 +40900,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.OrganicAndInorganic.BellEvansPolanyiRelation.barrier_deriv
@@ -40847,8 +40935,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-ChelateEffect-v2
 auditors:
@@ -40863,8 +40952,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.OrganicAndInorganic.ChelateEffect.uniform_entropy_eq_log_card
@@ -40897,8 +40987,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-CyclohexaneConformersAndAValues-v3
 auditors:
@@ -40914,8 +41005,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.OrganicAndInorganic.CyclohexaneConformersAndAValues.chair_torsion
@@ -40948,8 +41040,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-DecayHeat-v2
 auditors:
@@ -40966,8 +41059,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.DecayHeat.inventory_after_shutdown
@@ -41002,8 +41096,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-FissionProductYields-v2
 auditors:
@@ -41019,8 +41114,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.FissionProductYields.massYield_nonneg
@@ -41052,8 +41148,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-GrunwaldWinsteinSolventScale-v4
 auditors:
@@ -41071,8 +41168,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.rate_pos
@@ -41112,8 +41210,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-IsochronDating-v3
 auditors:
@@ -41130,8 +41229,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.IsochronDating.parent_at_closure
@@ -41164,8 +41264,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-NeutronActivationAnalysis-v4
 auditors:
@@ -41182,8 +41283,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.activity_of_balance
@@ -41217,8 +41319,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-ProchiralityAndStereotopicFaces-v6
 auditors:
@@ -41236,8 +41339,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.marked_match_iff
@@ -41279,8 +41383,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-RadicalHalogenationSelectivity-v5
 auditors:
@@ -41299,8 +41404,9 @@ provenance:
   generating_model_family: openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 20
 audited_declarations:
 - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_fractions
@@ -41340,8 +41446,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W14-SN2WaldenInversion-v7
 auditors:
@@ -41359,8 +41466,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.OrganicAndInorganic.SN2WaldenInversion.transition_energy_strict_max
@@ -41393,8 +41501,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W15-BetheWeizsackerMassFormula-v4
 auditors:
@@ -41413,8 +41522,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_satisfiable
@@ -41477,8 +41587,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W15-DissociativeAdsorption-v4
 auditors:
@@ -41492,8 +41604,10 @@ provenance:
   generating_model_family: google
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_balance_iff
@@ -41586,8 +41700,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W15-HundsRulesTermSymbols-v2
 auditors:
@@ -41605,8 +41720,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.microstate_count
@@ -41641,8 +41757,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W15-IsotopePatternMassSpectrometry-v3
 auditors:
@@ -41657,8 +41774,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.convolution_coeff
@@ -41690,8 +41808,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W15-MembranePotentialGHK-v3
 auditors:
@@ -41707,8 +41826,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.Biochemistry.MembranePotentialGHK.integratingFactor_profile
@@ -41740,8 +41860,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W15-PolyproticSpeciationAndTitration-v3
 auditors:
@@ -41759,8 +41880,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.alpha_pos
@@ -41812,8 +41934,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W16-BETIsotherm-v6
 auditors:
@@ -41835,8 +41959,10 @@ provenance:
   author_kind: human
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty
@@ -41875,8 +42001,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W16-BisubstrateKinetics-v2
 auditors:
@@ -41892,8 +42019,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.Biochemistry.BisubstrateKinetics.ordered_steady_state
@@ -41926,8 +42054,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W16-IrvingWilliamsSeries-v5
 auditors:
@@ -41946,8 +42075,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.lfse_double_hump
@@ -42134,8 +42264,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W16-PrincipalComponentCalibration-v3
 auditors:
@@ -42149,8 +42280,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.loadings_orthonormal
@@ -42214,8 +42346,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W16-RandlesSevcik-v2
 auditors:
@@ -42234,8 +42367,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.Electrochemistry.RandlesSevcik.nernst_linear_ramp
@@ -42274,8 +42408,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-AlchemicalFreeEnergy-v2
 auditors:
@@ -42293,8 +42428,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.exp_neg_deltaF
@@ -42330,8 +42466,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-BlochTheorem-v4
 auditors:
@@ -42348,8 +42485,9 @@ provenance:
   generating_model_family: openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 44
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.BlochTheorem.translation_group
@@ -42412,8 +42550,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-HartreeFockSCF-v2
 auditors:
@@ -42431,8 +42570,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.HartreeFockSCF.energy_hasDerivAt
@@ -42466,8 +42606,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-JahnTellerTheorem-v2
 auditors:
@@ -42483,8 +42624,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.OrganicAndInorganic.JahnTellerTheorem.symmetric_square_decomposition
@@ -42517,8 +42659,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-KohnShamDensityFunctional-v3
 auditors:
@@ -42534,8 +42677,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.ComputationalChemistry.KohnShamDensityFunctional.levy_ground
@@ -42568,8 +42712,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-MollerPlessetPerturbation-v3
 auditors:
@@ -42588,8 +42733,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.firstOrder_hartreeFock
@@ -42623,8 +42769,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-PeriodicBoundaryEwald-v2
 auditors:
@@ -42640,8 +42787,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.ComputationalChemistry.PeriodicBoundaryEwald.mic_nearest
@@ -42673,8 +42821,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-TensorNetworkDMRG-v3
 auditors:
@@ -42691,8 +42840,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.TensorNetworkDMRG.schmidtRank_le_bond
@@ -42730,8 +42880,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-ThermostatsAndBarostats-v2
 auditors:
@@ -42748,8 +42899,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.extendedEnergy_conserved
@@ -42787,8 +42939,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W17-UmbrellaSamplingWHAM-v2
 auditors:
@@ -42806,8 +42959,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.windowPartition_pos
@@ -42842,8 +42996,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W18-CycloadditionSigmatropicRules-v3
 auditors:
@@ -42857,8 +43012,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.OrganicAndInorganic.CycloadditionSigmatropicRules.terminal_phase_parity
@@ -42895,8 +43051,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W18-MossbauerRecoilFreeFraction-v4
 auditors:
@@ -42912,8 +43069,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.relativistic_recoil_of_conservation
@@ -42962,8 +43120,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W18-NuclearShellModel-v3
 auditors:
@@ -42981,8 +43140,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillator_degeneracy
@@ -43025,8 +43185,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W18-Planarity-v2
 auditors:
@@ -43040,8 +43201,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.Structure.Planarity.dart_count
@@ -43073,8 +43235,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W2-CrystalPacking-v2
 auditors:
@@ -43090,8 +43253,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.CrystalPacking.packingFraction_pos
@@ -43199,8 +43363,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W3-UncertaintyPropagation-v3
 auditors:
@@ -43216,8 +43381,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.AnalyticalChemistry.UncertaintyPropagation.linearizedDeviation_sq_eq_double_sum
@@ -43250,8 +43416,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W4-DimensionalAnalysis-v4
 auditors:
@@ -43265,8 +43432,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.DimensionalAnalysis.zero_isDimensionless
@@ -43299,8 +43467,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W4-Gronwall-v4
 auditors:
@@ -43314,8 +43483,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Dynamics.Gronwall.comparisonSolution_unique
@@ -43348,8 +43518,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W4-ReactionQValueThreshold-v5
 auditors:
@@ -43367,8 +43538,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_eq_massDifference
@@ -43401,8 +43573,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W5-CauchyBinet-v2
 auditors:
@@ -43414,8 +43587,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.CauchyBinet.cauchyBinet
@@ -43448,8 +43622,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W5-ChemicalShift-v3
 auditors:
@@ -43466,8 +43641,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.localField_pos_and_lt
@@ -43500,8 +43676,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W5-Gershgorin-v4
 auditors:
@@ -43515,8 +43692,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.Gershgorin.gershgorin_row
@@ -43556,8 +43734,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W5-LeverRule-v3
 auditors:
@@ -43574,8 +43753,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_sum
@@ -43728,8 +43908,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W6-CellEfficiency-v7
 auditors:
@@ -43743,8 +43924,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_nernst_eq_gibbs_add_loss
@@ -43781,8 +43963,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W6-ConductometricTitration-v2
 auditors:
@@ -43800,8 +43983,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.AnalyticalChemistry.ConductometricTitration.dilution_correction
@@ -43842,8 +44026,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W6-FaradayLaws-v3
 auditors:
@@ -43867,8 +44052,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 24
 audited_declarations:
 - FormalChem.Electrochemistry.FaradayLaws.electronRate_eq_stoich
@@ -43913,8 +44099,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W6-MolecularMechanicsForceField-v5
 auditors:
@@ -43930,8 +44117,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.bondLength_rigid
@@ -43977,8 +44165,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W6-OsmoticVirial-v2
 auditors:
@@ -43996,8 +44185,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.Biochemistry.OsmoticVirial.secondVirial_of_meanForce
@@ -44048,8 +44238,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W6-ScatchardAnalysis-v2
 auditors:
@@ -44063,8 +44254,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Biochemistry.ScatchardAnalysis.isotherm_of_site_balance
@@ -44101,8 +44293,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W7-AlkaneConformationalAnalysis-v6
 auditors:
@@ -44118,8 +44311,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_periodic
@@ -44159,8 +44353,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W7-BirkhoffVonNeumann-v2
 auditors:
@@ -44172,8 +44367,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.BirkhoffVonNeumann.hallCondition
@@ -44206,8 +44402,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W7-PositronAnnihilationPairProduction-v3
 auditors:
@@ -44225,8 +44422,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.mass_shell
@@ -44406,8 +44604,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W7-RadiochemicalYield-v4
 auditors:
@@ -44423,8 +44623,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 26
 audited_declarations:
 - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.trueActivity_of_measured
@@ -44497,8 +44699,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W7-RedoxIndicatorTransition-v4
 auditors:
@@ -44518,8 +44721,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_eq_log_ratio
@@ -44560,8 +44764,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W7-SylvesterInertia-v2
 auditors:
@@ -44573,8 +44778,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Foundations.SylvesterInertia.quadraticForm_congruence
@@ -44630,8 +44836,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W8-AdsorptionVanHoff-v3
 auditors:
@@ -44647,8 +44855,10 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.fixedState_gibbs_difference
@@ -44689,8 +44899,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W8-BensonGroupAdditivity-v5
 auditors:
@@ -44708,8 +44919,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_count_formula
@@ -44758,8 +44970,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W8-Deactivation-v3
 auditors:
@@ -44776,8 +44989,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_exp_solution
@@ -44812,8 +45026,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W8-DensityOfStates-v3
 auditors:
@@ -44831,8 +45046,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.StatisticalMechanics.DensityOfStates.kineticSublevel_eq_ball
@@ -44868,8 +45084,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W8-KineticTheory-v2
 auditors:
@@ -44885,8 +45102,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.StatisticalMechanics.KineticTheory.radial_reduction
@@ -44919,8 +45137,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W8-VSEPRGeometryPrediction-v2
 auditors:
@@ -44938,8 +45157,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.centered_simplex_minimizes
@@ -44974,8 +45194,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W9-GeothermalConduction-v3
 auditors:
@@ -44992,8 +45213,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction.upwardFlux_eq_conductivity_mul_deriv
@@ -45025,8 +45247,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W9-PopulationAnalysis-v3
 auditors:
@@ -45044,8 +45267,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.ComputationalChemistry.PopulationAnalysis.population_eq_sum_diagonal
@@ -45129,8 +45353,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M4-W9-ResidenceTimeDistribution-v2
 auditors:
@@ -45146,8 +45371,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_from_balance
@@ -45190,8 +45416,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W20-EnzymeInhibition-v3
 auditors:
@@ -45205,8 +45432,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Kinetics.EnzymeInhibition.single_turnover_flux
@@ -45259,8 +45487,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W20-KamkeComparison-v5
 auditors:
@@ -45274,8 +45503,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.Dynamics.KamkeComparison.quasimonotone_of_offDiagonal
@@ -45350,8 +45580,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W20-MineralDissolution-v3
 auditors:
@@ -45369,8 +45600,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.affinity_eq_log
@@ -45416,8 +45648,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  4 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W20-WeylInequalities-v1
 auditors:
@@ -45429,13 +45664,14 @@ caveats:
 - The index type may be any finite type, including the empty type.
 - The perturbation bound is stated in the operator norm of the perturbing matrix.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  4 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.Foundations.WeylInequalities.weyl_upper
@@ -45469,8 +45705,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-AlkaneIsomers-v4
 auditors:
@@ -45486,8 +45723,9 @@ provenance:
   generating_model_family: google
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.Structure.AlkaneIsomers.cycle_sum_two
@@ -45579,8 +45817,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-BellEvansPolanyi-v4
 auditors:
@@ -45596,8 +45836,10 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 25
 audited_declarations:
 - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_eq
@@ -45643,8 +45885,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-CanonicalLabelling-v1
 auditors:
@@ -45656,13 +45900,13 @@ caveats:
 - Stabilisation concerns equality of the induced partitions, reached within the graph order.
 - The triangle-plus-square example shows a stable class can contain two distinct orbits.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.Structure.CanonicalLabelling.ec_zero
@@ -45695,8 +45939,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-CarnotTheorems-v2
 auditors:
@@ -45714,8 +45959,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Thermodynamics.CarnotTheorems.entropyProduction_nonneg
@@ -45786,8 +46032,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-ColligativeProperties-v2
 auditors:
@@ -45800,13 +46048,13 @@ caveats:
 - Phase-transition shifts assume a constant transition enthalpy on a single branch, and the boiling point is finite and positive
   only inside the stated reciprocal-temperature range.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 25
 audited_declarations:
 - FormalChem.Thermodynamics.ColligativeProperties.idealSolventPotential
@@ -45861,8 +46109,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-HartmanGrobman-v3
 auditors:
@@ -45879,8 +46128,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.Dynamics.HartmanGrobman.conjugate_of_split_dimensions
@@ -45929,8 +46179,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-RamanScattering-v3
 auditors:
@@ -45948,8 +46199,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 28
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.stokes_frequency
@@ -45998,8 +46250,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-SlaterCondonRules-v1
 auditors:
@@ -46011,13 +46265,13 @@ caveats:
 - Occupations must be ordered for maximum coincidence, so only permutations supported on the active slots survive.
 - The two-body kernel is assumed pair symmetric, and no orbital relaxation between the determinants is modelled.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.QuantumChemistry.SlaterCondonRules.overlap_eq_amplitude
@@ -46062,8 +46316,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-StochasticSimulation-v4
 auditors:
@@ -46081,8 +46336,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 41
 audited_declarations:
 - FormalChem.Kinetics.StochasticSimulation.product_survival
@@ -46143,8 +46399,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-StructureFactor-v2
 auditors:
@@ -46162,8 +46419,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 30
 audited_declarations:
 - FormalChem.StatisticalMechanics.StructureFactor.structureFactor_eq_integral
@@ -46242,8 +46500,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W21-TransientDiffusion-v2
 auditors:
@@ -46259,8 +46518,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion.concentration_pos
@@ -46302,8 +46562,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-AlgebraicConnectivity-v1
 auditors:
@@ -46316,13 +46578,13 @@ caveats:
 - Positivity of the algebraic connectivity holds exactly for connected graphs, with the multiplicity of zero equal to the
   component count.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.Foundations.AlgebraicConnectivity.laplacian_posSemidef
@@ -46363,8 +46625,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-CollatzWielandt-v2
 auditors:
@@ -46373,13 +46637,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 9
 audited_declarations:
 - FormalChem.Foundations.CollatzWielandt.inf_maxQuotient_eq_radius
@@ -46409,8 +46673,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-DecoratedCospans-v2
 auditors:
@@ -46423,13 +46689,13 @@ caveats:
 - Composition pushes the product decoration along the pushout quotient, so decorations are only as fine as that quotient.
 - Reaction decorations retain complexes and multiplicities only up to renaming transition indices.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.Composition.DecoratedCospans.Pushout.glue
@@ -46466,8 +46732,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-DepositionVelocity-v6
 auditors:
@@ -46481,8 +46748,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 24
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.fluxBalance_iff
@@ -46603,8 +46871,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-DonnanEquilibrium-v6
 auditors:
@@ -46621,8 +46891,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 36
 audited_declarations:
 - FormalChem.Electrochemistry.DonnanEquilibrium.ionEquilibrium_iff_potential
@@ -46714,8 +46986,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-DryingKinetics-v2
 auditors:
@@ -46737,8 +47010,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 30
 audited_declarations:
 - FormalChem.ChemicalEngineering.DryingKinetics.constantRate_pos
@@ -46826,8 +47100,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-FilmTheory-v3
 auditors:
@@ -46843,8 +47118,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.ChemicalEngineering.FilmTheory.balanced_iff_coordinates
@@ -46921,8 +47197,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-GasParticlePartitioning-v3
 auditors:
@@ -46941,8 +47218,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.modified_raoult
@@ -46994,8 +47272,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-SaddleNodeBifurcation-v1
 auditors:
@@ -47008,13 +47288,13 @@ caveats:
   a chemical model.
 - The critical-parameter orbit statements require the explicit nondegeneracy condition 1 + z t ≠ 0.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.Dynamics.SaddleNodeBifurcation.reflected_solution
@@ -47058,8 +47338,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-SecondOrderRateLaws-v2
 auditors:
@@ -47077,8 +47358,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Kinetics.SecondOrderRateLaws.concentration_pos
@@ -47173,8 +47455,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W22-ValenceConstraints-v2
 auditors:
@@ -47194,8 +47477,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Structure.ValenceConstraints.handshaking
@@ -47242,8 +47526,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-CircularDichroism-v1
 auditors:
@@ -47256,13 +47542,13 @@ caveats:
 - The mean absorption retains only the electric dipole strength, so magnetic intensity is treated as second order.
 - The measured dissymmetry bound uses nonnegative polarized absorptions only.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_swap
@@ -47301,8 +47587,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-ConnectivityIndex-v2
 auditors:
@@ -47316,8 +47603,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 16
 audited_declarations:
 - FormalChem.Structure.ConnectivityIndex.randicIndex_nonneg
@@ -47364,8 +47652,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-DepletionInteraction-v2
 auditors:
@@ -47379,13 +47669,13 @@ caveats:
   interactions and polymer flexibility.
 - The depth statements assume a pressure tied to the depletant number density through the ideal-gas law.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.DepletionInteraction.overlapVolume_eq_disk_integral
@@ -47446,8 +47736,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 1 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-KineticIsotopeEffect-v1
 auditors:
@@ -47460,13 +47753,14 @@ caveats:
   product rule separately.
 - External partition factors use common standard states and isotope-independent symmetry numbers.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 1 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6.'
 audited_declarations_count: 20
 audited_declarations:
 - FormalChem.Kinetics.KineticIsotopeEffect.qVib_eq_inv_sinh
@@ -47507,8 +47801,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-MolecularSpanningTrees-v1
 auditors:
@@ -47517,13 +47813,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Structure.MolecularSpanningTrees.treeCount_pos_iff_connected
@@ -47567,8 +47863,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-PersistenceLength-v1
 auditors:
@@ -47581,13 +47879,13 @@ caveats:
   of the turn distribution enters the correlation.
 - The continuum formula is the Gaussian-tangent-correlation limit of the squared endpoint displacement.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.PersistenceLength.discrete_tangent_correlation
@@ -47658,8 +47956,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-PointDefects-v1
 auditors:
@@ -47671,13 +47971,13 @@ caveats:
 - Formation enthalpy is taken per vacancy or per pair and is independent of defect concentration.
 - The Arrhenius concentration laws are stated as low-temperature limits of the exact interior minimisers.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 20
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.PointDefects.schottkyFreeEnergy_hasDerivAt
@@ -47723,8 +48023,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-ScheilSolidification-v3
 auditors:
@@ -47740,8 +48041,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_compositions
@@ -47842,8 +48144,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W23-SurfaceCatalysis-v4
 auditors:
@@ -47860,8 +48164,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Kinetics.SurfaceCatalysis.logStep_reverse
@@ -47910,8 +48216,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-ActivityCoefficientsDebyeHuckel-v1
 auditors:
@@ -47924,13 +48232,13 @@ caveats:
 - The infinite-dilution limit is a property of the closed form and lies outside the dilute-electrolyte regime in which the
   model applies.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 26
 audited_declarations:
 - FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel.exterior_poissonBoltzmann
@@ -48136,8 +48444,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-AxialDispersion-v3
 auditors:
@@ -48151,8 +48460,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 20
 audited_declarations:
 - FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_eq
@@ -48202,8 +48512,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 3 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-JouleThomson-v3
 auditors:
@@ -48221,8 +48533,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 3 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Thermodynamics.JouleThomson.entropy_pressure_partial
@@ -48274,8 +48588,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-KohlerActivation-v2
 auditors:
@@ -48289,13 +48605,13 @@ caveats:
   at saturation.
 - Curvature and solute scaling statements fix temperature, surface tension and solute composition.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.raoultLog_firstOrder
@@ -48343,8 +48659,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-KohlrauschConductivity-v3
 auditors:
@@ -48366,8 +48683,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.Electrochemistry.KohlrauschConductivity.conductivity_div_concentration
@@ -48447,8 +48765,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 2 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-KramersEscape-v2
 auditors:
@@ -48460,13 +48781,14 @@ caveats:
 - Addition of the spatial and energy resistances is an interpolation assumption between the limiting regimes, not a derivation.
 - Friction is per unit mass and the results are algebraic in the barrier height.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 2 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6.'
 audited_declarations_count: 29
 audited_declarations:
 - FormalChem.Kinetics.KramersEscape.langevin_mode_iff
@@ -48514,8 +48836,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-LogarithmicNorm-v4
 auditors:
@@ -48529,8 +48852,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.Foundations.LogarithmicNorm.tendsto_measure
@@ -48575,8 +48899,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-MaxwellConstruction-v3
 auditors:
@@ -48593,8 +48919,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 24
 audited_declarations:
 - FormalChem.Thermodynamics.MaxwellConstruction.area_eq_gibbs_sub
@@ -48674,8 +49002,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-MembraneSeparation-v3
 auditors:
@@ -48689,8 +49018,9 @@ provenance:
   generating_model_family: gpt
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.ChemicalEngineering.MembraneSeparation.sorption_eq
@@ -48741,8 +49071,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-TikhonovReduction-v2
 auditors:
@@ -48751,13 +49083,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 20
 audited_declarations:
 - FormalChem.Dynamics.TikhonovReduction.Model.root_iff
@@ -48805,8 +49137,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-VirialExpansion-v4
 auditors:
@@ -48824,8 +49158,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 26
 audited_declarations:
 - FormalChem.Thermodynamics.VirialExpansion.compressibility_pressure_eq
@@ -48902,8 +49238,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W24-WarburgImpedance-v2
 auditors:
@@ -48917,8 +49254,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.Electrochemistry.WarburgImpedance.waveNumber_sq
@@ -48969,8 +49307,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-DLVOColloids-v6
 auditors:
@@ -48988,8 +49327,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 25
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.DLVOColloids.vdw_sphere_inv_first_power
@@ -49034,8 +49374,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-FermiGas-v3
 auditors:
@@ -49054,8 +49395,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 31
 audited_declarations:
 - FormalChem.StatisticalMechanics.FermiGas.dosCoeff_pos
@@ -49143,8 +49485,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-GibbsAdsorption-v3
 auditors:
@@ -49164,8 +49508,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbsDuhem
@@ -49208,8 +49554,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-LaserGain-v3
 auditors:
@@ -49227,8 +49574,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 33
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.crossSection_pos
@@ -49326,8 +49674,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-LineShapeTheory-v2
 auditors:
@@ -49343,8 +49692,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 24
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_zero
@@ -49394,8 +49744,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-ManningCondensation-v3
 auditors:
@@ -49408,13 +49760,13 @@ caveats:
   at the threshold.
 - The condensed count is the two-state limiting law, not a microscopic correlation function.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 32
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.ManningCondensation.bjerrumLength_pos
@@ -49470,8 +49822,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-MoessbauerEffect-v1
 auditors:
@@ -49484,13 +49838,13 @@ caveats:
 - Free-nucleus recoil is nonrelativistic with an explicit error bound, and the isomer shift assumes a uniform spherical nuclear
   charge.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 42
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoilEnergy_from_momentum
@@ -49555,8 +49909,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-OnsagerNematic-v3
 auditors:
@@ -49572,8 +49927,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.OnsagerNematic.isoSinAverage_eq
@@ -49619,8 +49975,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W25-SpinEcho-v3
 auditors:
@@ -49636,8 +49993,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 34
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.larmorOffset_eq_shielding_gap
@@ -49718,8 +50076,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W26-McCabeThiele-v2
 auditors:
@@ -49731,13 +50091,13 @@ caveats:
 - A single saturated-liquid feed, whose operating-line intersection is the equilibrium pinch at minimum reflux.
 - The graphical recursion counts the first equilibrium contact as stage one and resolves only whole stages.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 56
 audited_declarations:
 - FormalChem.ChemicalEngineering.McCabeThiele.yStar_denom_pos
@@ -49848,8 +50208,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 6 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W27-DrudeConductivity-v4
 auditors:
@@ -49866,8 +50228,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 6 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 29
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.DrudeConductivity.steady_velocity_iff
@@ -49918,8 +50282,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W27-GraphicalLinearAlgebra-v3
 auditors:
@@ -49935,8 +50300,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 37
 audited_declarations:
 - FormalChem.Composition.GraphicalLinearAlgebra.sem_subspaceSpan
@@ -49996,8 +50362,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W27-HypergraphCategory-v1
 auditors:
@@ -50006,13 +50374,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 11
 audited_declarations:
 - FormalChem.Composition.HypergraphCategory.unit_object_operations
@@ -50062,8 +50430,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 4 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W27-MollerPlesset-v2
 auditors:
@@ -50081,8 +50451,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 4 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 25
 audited_declarations:
 - FormalChem.QuantumChemistry.MollerPlesset.determinant_normalized
@@ -50131,8 +50503,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W27-RubberElasticity-v3
 auditors:
@@ -50148,8 +50521,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 28
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.RubberElasticity.modelAssumptions_nonempty
@@ -50206,8 +50580,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W27-StochasticPetri-v1
 auditors:
@@ -50220,13 +50596,13 @@ caveats:
 - Propensities are mass-action monomials with nonnegative constant rates, so inhibition or saturation terms are outside the
   model.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.Composition.StochasticPetri.propensity_nonneg
@@ -50283,8 +50659,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W27-VirialTheorem-v2
 auditors:
@@ -50296,13 +50675,14 @@ caveats:
 - The commutator form needs a symmetric Hamiltonian and a dilation operator with the stated adjoint property.
 - The hydrogenic example uses atomic units and the kinetic Dirichlet form.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.QuantumChemistry.VirialTheorem.scaledEnergy_hasDerivAt
@@ -50352,8 +50732,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W28-CharacterTables-v2
 auditors:
@@ -50371,8 +50752,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 39
 audited_declarations:
 - FormalChem.Structure.CharacterTables.character_conjugate
@@ -50440,8 +50822,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W28-ChiralityCriterion-v6
 auditors:
@@ -50459,8 +50842,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 20
 audited_declarations:
 - FormalChem.Structure.ChiralityCriterion.properSubgroup_eq_intersection
@@ -50509,8 +50893,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W28-EnzymeInhibitionKinetics-v3
 auditors:
@@ -50527,8 +50912,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.Biochemistry.EnzymeInhibitionKinetics.velocity_of_species_balance
@@ -50571,8 +50957,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W28-KuboLinearResponse-v3
 auditors:
@@ -50589,8 +50976,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 33
 audited_declarations:
 - FormalChem.StatisticalMechanics.KuboLinearResponse.retarded_before
@@ -50654,8 +51042,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W28-Lumpability-v1
 auditors:
@@ -50664,13 +51054,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 19
 audited_declarations:
 - FormalChem.Composition.Lumpability.pushforward_apply
@@ -50711,8 +51101,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W28-MarkHouwink-v3
 auditors:
@@ -50731,8 +51122,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 23
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.MarkHouwink.floryFox_scaling
@@ -50777,8 +51169,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W28-McClelland-v1
 auditors:
@@ -50790,13 +51184,13 @@ caveats:
 - The half-filled Huckel reading counts positive bonding levels twice in units of the resonance integral.
 - Equality requires all absolute eigenvalues to be equal, so it holds only for edgeless or 1-regular graphs.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 13
 audited_declarations:
 - FormalChem.Structure.McClelland.energy_eq_twice_positive_sum
@@ -50878,8 +51272,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-ChainBranching-v2
 auditors:
@@ -50897,8 +51292,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.Kinetics.ChainBranching.netRate_continuous
@@ -50961,8 +51357,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-FermiGoldenRule-v1
 auditors:
@@ -50974,13 +51372,13 @@ caveats:
 - The continuum rate requires the spectral weight to be continuous at the initial energy.
 - The long-time behaviour of the exact amplitude is not analysed.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.QuantumChemistry.FermiGoldenRule.amplitude_off_resonance
@@ -51017,8 +51415,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-HoffmanWielandt-v2
 auditors:
@@ -51027,13 +51427,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 11
 audited_declarations:
 - FormalChem.Foundations.HoffmanWielandt.overlap_doublyStochastic
@@ -51066,8 +51466,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-Koopmans-v1
 auditors:
@@ -51079,13 +51481,13 @@ caveats:
 - Orbital energies in the ionisation and affinity formulas are evaluated at the neutral occupation.
 - Constant nuclear repulsion cancels in the differences, and real spin orbitals are used.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.QuantumChemistry.Koopmans.double_counting
@@ -51121,8 +51523,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-PulayForces-v1
 auditors:
@@ -51136,13 +51540,13 @@ caveats:
 - Hellmann-Feynman exactness requires a basis fixed in the differentiating coordinate; accidental cancellation for a moving
   basis is possible.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 11
 audited_declarations:
 - FormalChem.QuantumChemistry.PulayForces.gram_deriv
@@ -51177,8 +51581,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-RoothaanHall-v6
 auditors:
@@ -51200,8 +51606,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 30
 audited_declarations:
 - FormalChem.QuantumChemistry.RoothaanHall.density_idempotent
@@ -51295,8 +51703,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-SilicateWeathering-v4
 auditors:
@@ -51310,8 +51719,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.SilicateWeathering.mineral_eq
@@ -51398,8 +51808,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W29-StreeterPhelps-v6
 auditors:
@@ -51415,8 +51826,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.travelTime_eq
@@ -51475,8 +51887,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W30-BlackBoxing-v1
 auditors:
@@ -51485,13 +51899,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.Composition.BlackBoxing.interface_current
@@ -51550,8 +51964,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W30-GenericConvergence-v4
 auditors:
@@ -51565,8 +51980,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 28
 audited_declarations:
 - FormalChem.Dynamics.GenericConvergence.dense_quasiconvergent
@@ -51665,8 +52081,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W30-GlobalAttractor-v4
 auditors:
@@ -51687,8 +52104,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 40
 audited_declarations:
 - FormalChem.Dynamics.GlobalAttractor.Persistence.IsPSemiflow.total_pos
@@ -51757,8 +52175,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W30-NetworkMorphisms-v2
 auditors:
@@ -51767,13 +52187,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.Composition.NetworkMorphisms.complex_commutes
@@ -51824,8 +52244,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W30-PoincareBendixson-v5
 auditors:
@@ -51842,8 +52263,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 41
 audited_declarations:
 - FormalChem.Dynamics.PoincareBendixson.hopf_omega
@@ -51911,8 +52333,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W30-PorousElectrodeImpedance-v3
 auditors:
@@ -51932,8 +52355,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 29
 audited_declarations:
 - FormalChem.Electrochemistry.PorousElectrodeImpedance.line_product
@@ -51987,8 +52411,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-FermiGoldenRule-v3
 auditors:
@@ -52005,8 +52430,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_population_sinc
@@ -52071,8 +52497,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-GaussianPlume-v2
 auditors:
@@ -52089,8 +52516,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 14
 audited_declarations:
 - FormalChem.EnvironmentalAndGeochemistry.GaussianPlume.spread_sqrt_distance
@@ -52125,8 +52553,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-HardSphereFluid-v2
 auditors:
@@ -52135,13 +52565,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.StatisticalMechanics.HardSphereFluid.wertheim_thiele_core_solution
@@ -52183,8 +52613,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-MaximumWork-v2
 auditors:
@@ -52203,8 +52635,10 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.Thermodynamics.MaximumWork.exergy_eq_differences
@@ -52251,8 +52685,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-OnsagerReciprocity-v4
 auditors:
@@ -52272,8 +52707,9 @@ provenance:
   generating_model_family: openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 34
 audited_declarations:
 - FormalChem.Thermodynamics.OnsagerReciprocity.correlation_reversal
@@ -52358,8 +52794,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 2 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-OsmoticVirial-v2
 auditors:
@@ -52371,13 +52810,14 @@ caveats:
 - The two cluster remainders are controlled on the positive-activity side using a local C-squared extension of the grand pressure.
 - Only the second osmotic virial coefficient is identified, with particle coefficients carrying volume units.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 2 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.Thermodynamics.OsmoticVirial.activity_local_inverse
@@ -52431,8 +52871,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-RamanDepolarization-v2
 auditors:
@@ -52441,13 +52883,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 35
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.placzek_tensor
@@ -52558,8 +53000,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-SabatierOptimum-v5
 auditors:
@@ -52575,8 +53018,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_series
@@ -52620,8 +53064,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W31-ZeemanEffect-v3
 auditors:
@@ -52637,8 +53082,9 @@ provenance:
   generating_model_family: google
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 26
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.projection_eigenstate
@@ -52686,8 +53132,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W32-ColourRefinement-v1
 auditors:
@@ -52696,13 +53144,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Structure.ColourRefinement.refinement_projects
@@ -52739,8 +53187,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 5 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W32-DegreeBoundedTrees-v4
 auditors:
@@ -52754,8 +53204,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 5 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 15
 audited_declarations:
 - FormalChem.Structure.DegreeBoundedTrees.planted_cycle_index
@@ -52804,8 +53256,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W32-MeanFieldLimit-v5
 auditors:
@@ -52823,8 +53277,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 38
 audited_declarations:
 - FormalChem.Kinetics.MeanFieldLimit.square_tail
@@ -52884,8 +53340,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W32-SecondQuantization-v1
 auditors:
@@ -52894,13 +53352,13 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 26
 audited_declarations:
 - FormalChem.QuantumChemistry.SecondQuantization.ket_orthonormal
@@ -52958,8 +53416,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W32-StableManifold-v2
 auditors:
@@ -52976,8 +53435,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 17
 audited_declarations:
 - FormalChem.Dynamics.StableManifold.localStableManifold
@@ -53049,8 +53509,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-BlockSpinRG-v2
 auditors:
@@ -53067,8 +53528,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 26
 audited_declarations:
 - FormalChem.StatisticalMechanics.BlockSpinRG.tanh_blockCoupling
@@ -53132,8 +53594,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-CoordinateScaling-v2
 auditors:
@@ -53151,8 +53614,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 44
 audited_declarations:
 - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_eq_search
@@ -53255,8 +53719,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-CottrellResponse-v6
 auditors:
@@ -53275,8 +53741,10 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 25
 audited_declarations:
 - FormalChem.Electrochemistry.CottrellResponse.erf_eq_integral
@@ -53444,8 +53912,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-LandauTheory-v3
 auditors:
@@ -53464,8 +53934,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 29
 audited_declarations:
 - FormalChem.StatisticalMechanics.LandauTheory.freeEnergy_hasDerivAt
@@ -53527,8 +53999,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-ReptationDynamics-v5
 auditors:
@@ -53545,8 +54018,9 @@ provenance:
   generating_model_family: google
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 37
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.ReptationDynamics.strand_mesh
@@ -53643,8 +54117,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-SemiconductorCarriers-v6
 auditors:
@@ -53660,8 +54135,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 25
 audited_declarations:
 - FormalChem.MaterialsAndSolidState.SemiconductorCarriers.bandDOS_eq
@@ -53734,8 +54210,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-UnderwoodReflux-v2
 auditors:
@@ -53747,13 +54226,14 @@ caveats:
 - Components with equal volatilities are grouped, and no volatility lies between the heavy and light keys.
 - Distillate fractions are nonnegative and sum to one, so the second Underwood equation is evaluated at an active key interval.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 29
 audited_declarations:
 - FormalChem.ChemicalEngineering.UnderwoodReflux.sum_strictMonoOn
@@ -53816,8 +54296,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W33-ZimmDynamics-v5
 auditors:
@@ -53836,8 +54317,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 46
 audited_declarations:
 - FormalChem.PolymerAndSoftMatter.ZimmDynamics.center_of_mass_variance
@@ -53941,8 +54423,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W34-LatticeGas-v3
 auditors:
@@ -53961,8 +54445,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 2 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 29
 audited_declarations:
 - FormalChem.StatisticalMechanics.LatticeGas.spin_eq
@@ -54032,8 +54518,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W34-MarkovComposition-v3
 auditors:
@@ -54051,8 +54538,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 31
 audited_declarations:
 - FormalChem.Composition.MarkovComposition.serial_detailed_balance
@@ -54109,8 +54597,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 12 declaration(s) newly registered since
+  the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W34-PassiveNetworks-v3
 auditors:
@@ -54130,8 +54620,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 12 declaration(s) newly registered since
+  the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 93
 audited_declarations:
 - FormalChem.Composition.PassiveNetworks.blackBox_respects
@@ -54255,8 +54747,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W34-RuleSchemes-v2
 auditors:
@@ -54274,8 +54768,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 2 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 28
 audited_declarations:
 - FormalChem.Composition.RuleSchemes.product_outside
@@ -54346,8 +54842,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 3 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 19 declaration(s) newly registered since
+  the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W35-JahnTeller-v6
 auditors:
@@ -54365,8 +54863,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 3 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 19 declaration(s) newly registered since
+  the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 118
 audited_declarations:
 - FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
@@ -54539,8 +55039,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W35-NonequilibriumWork-v5
 auditors:
@@ -54558,8 +55060,10 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 1 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 48
 audited_declarations:
 - FormalChem.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density
@@ -54639,8 +55143,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W35-StereoisomerCounting-v9
 auditors:
@@ -54658,8 +55164,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 29
 audited_declarations:
 - FormalChem.Structure.StereoisomerCounting.mirror_fibre
@@ -54725,8 +55233,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 3 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W36-CenterManifold-v3
 auditors:
@@ -54743,8 +55253,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); 3 declaration(s) newly registered since the prior record; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 41
 audited_declarations:
 - FormalChem.Dynamics.CenterManifold.flatVelocity_flat
@@ -54830,8 +55342,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W36-CoupledCluster-v4
 auditors:
@@ -54849,8 +55362,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 35
 audited_declarations:
 - FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster
@@ -54925,8 +55439,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W36-HyperfineStructure-v3
 auditors:
@@ -54938,8 +55454,10 @@ provenance:
   generating_model_family: google
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 27
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.mem_allowedTwoF
@@ -54992,8 +55510,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W36-TreeIsomorphism-v3
 auditors:
@@ -55010,8 +55529,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 30
 audited_declarations:
 - FormalChem.Structure.TreeIsomorphism.avoid_iff_reachable_induce
@@ -55067,8 +55587,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W36-TwoPhotonAbsorption-v4
 auditors:
@@ -55086,8 +55608,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind
+  audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 36
 audited_declarations:
 - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_off_resonance
@@ -55148,8 +55672,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W37-HosoyaIndex-v1
 auditors:
@@ -55158,13 +55685,14 @@ auditors:
 verdict: verified_faithful
 caveats: []
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: 0 dropped declarations;
+  1 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint lock refreshed in 0ef92d6f),
+  so fingerprint preservation is not claimed for them; reviewed under the migration-level dual-blind audit by claude_opus_5_6
+  and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 21
 audited_declarations:
 - FormalChem.Structure.HosoyaIndex.hosoyaIndex_eq_sum_matchingCount
@@ -55266,8 +55794,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 14 previously audited declaration(s) have changed kernel statement fingerprints
+  (fingerprint lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 5 declaration(s) newly registered
+  since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W37-OscillatoryInstability-v5
 auditors:
@@ -55283,8 +55813,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 14 previously audited declaration(s) have changed kernel statement fingerprints
+  (fingerprint lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 5 declaration(s) newly registered
+  since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 46
 audited_declarations:
 - FormalChem.Kinetics.OscillatoryInstability.energy_zero_iff
@@ -55390,8 +55922,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W37-SandEquation-v7
 auditors:
@@ -55410,8 +55943,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 22
 audited_declarations:
 - FormalChem.Electrochemistry.SandEquation.concentration_eq
@@ -55473,8 +56007,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W37-ThomasFermi-v2
 auditors:
@@ -55488,8 +56023,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 35
 audited_declarations:
 - FormalChem.QuantumChemistry.ThomasFermi.hartree_line
@@ -55550,8 +56086,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-ControlReactionBridge-v1
 auditors:
@@ -55565,13 +56103,13 @@ caveats:
 - The enclosure needs Arrhenius endpoint bounds on the whole temperature interval, and a rational-parameter instance is supplied
   only as a worked example.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 8
 audited_declarations:
 - FormalChem.Composition.ControlReactionBridge.cstrField_mass
@@ -55653,8 +56191,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-ExperimentalFalsification-v5
 auditors:
@@ -55675,8 +56214,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 32
 audited_declarations:
 - FormalChem.Composition.ExperimentalFalsification.forward_envelope_of_bounds
@@ -55734,8 +56274,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-GraphGroupAdditivity-v4
 auditors:
@@ -55749,8 +56290,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 7
 audited_declarations:
 - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.firstShell_map_iso
@@ -55784,8 +56326,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-HammettMicroscopic-v3
 auditors:
@@ -55803,8 +56346,9 @@ provenance:
   generating_model_family: google
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 4
 audited_declarations:
 - FormalChem.OrganicAndInorganic.HammettMicroscopic.eq_affine_of_constant_slope
@@ -55853,8 +56397,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 8 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 1 declaration(s) newly registered since
+  the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-HopfBifurcation-v6
 auditors:
@@ -55872,8 +56418,10 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: 0 dropped declarations; 8 previously audited declaration(s) have changed kernel statement fingerprints (fingerprint
+  lock refreshed in 0ef92d6f), so fingerprint preservation is not claimed for them; 1 declaration(s) newly registered since
+  the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 60
 audited_declarations:
 - FormalChem.Dynamics.HopfBifurcation.periodic_reduction
@@ -56006,8 +56554,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-MicroMacroBridges-v4
 auditors:
@@ -56027,8 +56576,9 @@ provenance:
   generating_model_family: google
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 11
 audited_declarations:
 - FormalChem.Composition.MicroMacroBridges.langmuir_kinetic_eq_singleSite_boltzmann
@@ -56106,8 +56656,11 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 1 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-PolanyiWigner-v1
 auditors:
@@ -56120,13 +56673,14 @@ caveats:
 - The recombinative channel takes the mean-field pair occupancy theta squared as an input boundary.
 - Correlations beyond the product of single-site occupancies and lateral interactions are not derived.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); 1 declaration(s) newly
+  registered since the prior record; reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro
+  at 3bc871c6.'
 audited_declarations_count: 8
 audited_declarations:
 - FormalChem.SurfaceAndCatalysis.PolanyiWigner.multidentate_desorption_is_first_order
@@ -56176,8 +56730,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-UniformElectronGas-v3
 auditors:
@@ -56191,8 +56746,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 45
 audited_declarations:
 - FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_strictConcave
@@ -56274,8 +56830,10 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W38-VanDeemterDerivation-v1
 auditors:
@@ -56288,13 +56846,13 @@ caveats:
 - Longitudinal diffusion and mass-transfer coefficients are constant over the velocity range considered.
 - Stationary-phase heterogeneity enters only through the path-length variance, not through a resolved bed structure.
 provenance:
-  generating_model_families:
-  - gpt
-  - gemini
+  generating_model_family: codex
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict (the prior record had no caveats field; the caveats here are
+  first recorded in this record) after Lean 4.36 native module migration and strict linter cleanup: kernel-verified statement-fingerprint
+  preservation of previously audited declarations (0 dropped declarations, 0 statement weakenings); reviewed under the migration-level
+  dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 9
 audited_declarations:
 - FormalChem.AnalyticalChemistry.VanDeemterDerivation.finite_law_of_total_variance
@@ -56402,8 +56960,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W39-DimensionalChains-v6
 auditors:
@@ -56420,8 +56979,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 18
 audited_declarations:
 - FormalChem.Foundations.DimensionalChains.molarActivationRatio_eq_particle
@@ -56500,8 +57060,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M5-W39-MultiPointFalsification-v4
 auditors:
@@ -56523,8 +57084,9 @@ provenance:
   - openai
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 47
 audited_declarations:
 - FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty
@@ -57185,8 +57747,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M6-OperatorSymmetryBridge-v1
 auditors:
@@ -57202,8 +57765,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 9
 audited_declarations:
 - FormalChem.QuantumChemistry.OperatorSymmetryBridge.rayleigh_conserved
@@ -57468,8 +58032,9 @@ watched_files:
 - lean-toolchain
 audited_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
 review_date: '2026-12-24'
-scope: independent dual-blind semantic re-audit after chemlib v0.27.1 native module migration, strict lint, and five-point
-  ModelAssumptions updates
+scope: 'carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6'
 derived_status: fresh
 supersedes: SA-M6-TransportAndStoichiometryBridge-v1
 auditors:
@@ -57486,8 +58051,9 @@ provenance:
   - gemini
   independent_of_author: true
   review_commit: 3bc871c6b5ff7d90e6629e681c862ac3943cb8a9
-notes: Re-anchored after the chemlib@v0.27.1 native Lean 4.36 module migration. Both auditors verified zero dropped declarations,
-  zero statement changes, and zero semantic regressions against the previous audited snapshot.
+notes: 'Carry-forward of the prior dual-blind semantic verdict and caveats after Lean 4.36 native module migration and strict
+  linter cleanup: kernel-verified statement-fingerprint preservation of previously audited declarations (0 dropped declarations,
+  0 statement weakenings); reviewed under the migration-level dual-blind audit by claude_opus_5_6 and kimi_k3_1_pro at 3bc871c6.'
 audited_declarations_count: 10
 audited_declarations:
 - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.modelAssumptions_nonempty

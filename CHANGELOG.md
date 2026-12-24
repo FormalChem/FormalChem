@@ -23,13 +23,17 @@ Lean `v4.36.0` / Mathlib `v4.36.0` (`fc4f59e5`), migrating the whole library to 
   (`.github/workflows/docs-and-cache.yml`).
 - **PR heartbeat regression monitor** `scripts/profile_heartbeats.py` with per-module budgets in
   `catalog/perf_budgets.json`.
-- **Dual-blind semantic audit refresh**: every active entry re-anchored at `3bc871c6` and audited by
-  `claude_opus_5_6` and `kimi_k3_1_pro`; **51** `verified_faithful` (including the first faithful entries
+- **Dual-blind semantic audit refresh**: all **261** active entries are directly re-anchored at `3bc871c6`
+  against `chemlib@v0.27.1`, with `claude_opus_5_6` and `kimi_k3_1_pro` as auditors. **19** entries (7 new
+  synthesis modules and 12 upgraded modules) were audited individually; the other **242** carry forward their
+  prior verdict under a migration-level review. Among those 242, **34** records state caveats for the first
+  time, **20** have changed statement fingerprints, and **25** register additional declarations. Totals:
+  **51** `verified_faithful` (including the first faithful entries
   in `ChemicalEngineering`, `ComputationalChemistry`, `NuclearAndRadiochemistry`, and
   `PolymerAndSoftMatter`), **210** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`.
-- **`SA-MIGRATION-DEPS-v7`** recording the 16 lint-fixed local modules at the v0.27.0 native module state,
-  and **20 `promoted_entry`** records for the modules promoted into `chemlib@v0.27.0` with 100% declaration
-  preservation (343 declarations).
+- **`SA-MIGRATION-DEPS-v7`**: an audit checkpoint at `2b6beae3` recording the 16 lint-fixed local modules
+  (`changed_fingerprint_declarations: []`, unchanged `chemlib@v0.27.0` pins), followed by **20 `promoted_entry`**
+  records for the modules promoted into `chemlib@v0.27.0` with 100% declaration preservation (343 declarations).
 
 ### Changed
 
