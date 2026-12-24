@@ -3,6 +3,17 @@ import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Configuration interaction and coupled cluster for a two-level pair model
+
+## ModelAssumptions
+
+1. `PairModelAssumptions` fixes a positive excitation gap and a nonzero real coupling `v`.
+2. Each fragment couples its reference to one double excitation. The two fragments
+   are identical and do not interact. The optional single excitation is uncoupled.
+3. The gap, coupling and eigenvalues use the same energy unit. The cluster amplitude
+   is dimensionless.
+4. At zero coupling the strict CID energy inequality disappears and the formula
+   for the CCD amplitude divides by zero.
+5. The rank criterion for the retained CISD space is independent of both energies.
 -/
 
 namespace FormalChem.QuantumChemistry.CoupledCluster

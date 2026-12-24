@@ -191,6 +191,7 @@ def check_static(root, env):
         (local, "import Mathlib.Init import Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
         (local, "import\nPapers.Example\n", "multiline cross-layer import", f"[core import] {local}:1"),
         (local, "import /-\ncomment\n-/ Mathlib\n", "comment before Mathlib", f"[bare Mathlib import] {local}:1"),
+        (local, "import Mathlib.Tactic\n", "bare tactic import", f"[bare Mathlib.Tactic import] {local}:1"),
         (PROOF, proof.replace("True.intro", "by sorry"), "incomplete proof", f"[sorry] {PROOF}:2"),
         (PROOF, proof + "axiom fake : False\n", "custom axiom", f"[axiom] {PROOF}:3"),
         (PROOF, proof + "example : True := by native_decide\n", "native decision procedure",
@@ -259,7 +260,7 @@ def check_static(root, env):
         "active proved entry needs_revision",
         "[audit] active entry needs revision: example",
     ))
-    cases.append((PROOF, "-- line\n" * 1501, "line limit", f"[audit] line limit: {PROOF}: 1501 > 1500"))
+    cases.append((PROOF, "-- line\n" * 801, "line limit", f"[audit] line limit: {PROOF}: 801 > 800"))
     for source, issue in [
         ("sorryAx", "sorryAx"), ("Lean.ofReduceBool", "Lean.ofReduceBool"),
         ("Lean . trustCompiler", "Lean.trustCompiler"), ("«sorryAx»", "sorryAx"),
@@ -797,14 +798,9 @@ def check_deps_migrations():
         (upstream, from_commit, "formalization.yaml"): upstream_catalog,
         (upstream, to_commit, "formalization.yaml"): b"schema_version: 1\nentries: []\n# after\n",
     }
-    entries = {"example": {
-        "id": "example", "path": "FormalChem/Example/Probe.lean", "status": "proved",
-        "verified_declarations": [{"module": "FormalChem.Example.Probe",
-                                   "declarations": ["exampleProof"]}]}}
-    active = {"example"}
-    graph = {"FormalChem/Example/Probe.lean": set(), "Chemlib/Core.lean": set()}
     rows = {"example": {"record_id": "SA-example-v2", "audited_commit": audited, "watched_files": [
         "FormalChem/Example/Probe.lean", "Chemlib/Core.lean", "lake-manifest.json", "lean-toolchain"]}}
+    watches = {"example": set(rows["example"]["watched_files"])}
     row_index = {"example": 2}
 
     def sha(data):
@@ -870,8 +866,8 @@ def check_deps_migrations():
         with patch.object(audit, "git", fake_git), patch.object(audit, "blob", fake_blob), \
                 patch.object(audit, "changed", fake_changed), \
                 patch.object(audit, "is_ancestor", fake_ancestor):
-            args = (root, upstream, head, entries, active, rows_override or rows,
-                    row_index if index_map is None else index_map, graph,
+            args = (root, upstream, head, watches, rows_override or rows,
+                    row_index if index_map is None else index_map,
                     [{"index": 1, "row": block}])
             if expect is not None:
                 with rejected(expect):
@@ -972,7 +968,7 @@ def check_deps_migrations():
                          {"FormalChem/Example/Probe.lean"} if r == root else {"Chemlib/Core.lean"}), \
             patch.object(audit, "is_ancestor", lambda r, o, n: True):
         audit.validate_deps_migrations(
-            root, upstream, head, entries, active, rows, row_index, graph,
+            root, upstream, head, watches, rows, row_index,
             [{"index": 1, "row": promo_row}],
             promoted_by_commit={migration: {"FormalChem.Example.Old.thm"}})
     print("PASS SA-MIGRATION-DEPS-v1 promoted fingerprint removal", flush=True)
@@ -1135,6 +1131,23 @@ def check_promoted_entries(env):
         print("PASS promoted_entry fault injections", flush=True)
 
 
+@contextmanager
+def audited_fixture(env):
+    """Use the audited v0.26.0 corpus for strict ledger faults during local pre-audit."""
+    with tempfile.TemporaryDirectory() as directory:
+        snapshot = Path(directory).resolve()
+        _git(ROOT, env, "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(snapshot))
+        _git(snapshot, env, "checkout", "-q", "--detach", "cd7a36e68123b576ab6ba2300bacf98592e9af3c")
+        upstream = Path(".lake/packages/chemlib")
+        (snapshot / upstream).parent.mkdir(parents=True)
+        (snapshot / upstream).symlink_to(ROOT / upstream, target_is_directory=True)
+        # Exercise today's validators against the fixture, including the export subprocess.
+        for name in ("audit.py", "check_repo.py", "export_corpus.py"):
+            shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
+        with patch.object(sys.modules[__name__], "ROOT", snapshot):
+            yield
+
+
 def check_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
@@ -1236,15 +1249,18 @@ def main():
         check_parsers()
         check_record_rules()
         check_author_sources()
-        check_baseline_tampering()
-        check_post_baseline()
+        with audited_fixture(env):
+            check_baseline_tampering()
+            check_post_baseline()
+            check_export(env)
         check_post_baseline_commits(env)
         check_deps_migrations()
         check_promoted_entries(env)
-        check_export(env)
         prepare(root, env)
         check_static(root, env)
         if not args.fast:
+            subprocess.run([sys.executable, "-B", "scripts/export_corpus.py", "--check-only"],
+                           cwd=ROOT, env=env, check=True)
             check_kernel(root, env)
             check_large_type(env)
         check_review(root, env)

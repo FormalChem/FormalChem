@@ -364,15 +364,23 @@ def deps_side(root, rev, row, side, rev_pin, commit_pin):
     return json.loads(fingerprints, object_pairs_hook=unique_entries)["fingerprints"]
 
 
-def validate_deps_migrations(root, upstream, head, entries, active, rows, row_index, graph, blocks,
+def migration_watches(root, upstream, blocks):
+    # Migration records are reconciled together at each dependency upgrade.
+    # Later imports must not retroactively expand that historical watch set.
+    if not blocks:
+        return {}
+    rev = blocks[-1]["row"].get("migration_commit")
+    require(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev), "invalid migration commits")
+    entries = inventory(blob(root, rev, "formalization.yaml"))
+    graph = graph_at(root, upstream, rev)
+    rows = ledger_rows(BLOCK.findall(blob(root, rev, REGISTRY)))
+    return {key: required_files(entries[key], graph) | set(rows.get(key, {}).get("watched_files", ()))
+            for key in active_local(entries)}
+
+
+def validate_deps_migrations(root, upstream, head, watches, rows, row_index, blocks,
                              *, promoted_by_commit=None):
-    watched_upstream = {p for key in active for p in required_files(entries[key], graph)
-                        if p.startswith("Chemlib/")}
-    for row in rows.values():
-        watched_upstream.update(p for p in row["watched_files"] if p.startswith("Chemlib/"))
-    watched_local = {key: {p for p in (required_files(entries[key], graph)
-                                       | set(rows.get(key, {}).get("watched_files", ())))
-                           if p.startswith("FormalChem/")} for key in active}
+    watched_upstream = {p for paths in watches.values() for p in paths if p.startswith("Chemlib/")}
     ordered, previous = [], COMPACT_BASELINE
     for expected, item in enumerate(blocks, 1):
         index, row = item["index"], item["row"]
@@ -432,8 +440,8 @@ def validate_deps_migrations(root, upstream, head, entries, active, rows, row_in
         require(row.get("upstream_catalog_sha256")
                 == digest(blob(upstream, to_commit, "formalization.yaml")),
                 "unbound upstream_catalog_sha256")
-        for key in active:
-            if watched_local[key] & delta:
+        for key, paths in watches.items():
+            if paths & delta:
                 require(row_index.get(key, -1) > index
                         and is_ancestor(root, migration, rows[key]["audited_commit"]),
                         f"missing post-migration audit: {key}")
@@ -648,8 +656,9 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
         for key in missing_base:
             rows.pop(key, None)
             row_index.pop(key, None)
-    deps = validate_deps_migrations(root, upstream, head, entries, active, rows, row_index,
-                                    graph, migrations, promoted_by_commit=promoted_by_commit)
+    watches = migration_watches(root, upstream, migrations)
+    deps = validate_deps_migrations(root, upstream, head, watches, rows, row_index,
+                                    migrations, promoted_by_commit=promoted_by_commit)
     post_count = sum(len(items) for items in post.values())
     pending = set(active - rows.keys()) | set(missing_base)
     for key, row in rows.items():

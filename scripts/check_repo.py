@@ -31,7 +31,8 @@ DOMAINS = [
     "Megatheorems", "Meta",
 ]
 TRACKS = {"paper", "conjecture", "comparator"}
-IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+IDENT_PART = r"[A-Za-z_][A-Za-z0-9₀-₉_'!?]*"
+IDENTIFIER = re.compile(rf"{IDENT_PART}(?:\.{IDENT_PART})*")
 FINGERPRINT_LOCK = Path("scripts/statement_fingerprints.json")
 FINGERPRINT_FORMAT = "lean_expr_ast_v1"
 DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
@@ -618,6 +619,8 @@ def lean_findings(source, core, attribute_scopes, names):
             yield "core import", line
         if core and parts == ["Mathlib"]:
             yield "bare Mathlib import", line
+        if core and parts == ["Mathlib", "Tactic"]:
+            yield "bare Mathlib.Tactic import", line
     if core:
         for match in re.finditer(r"\b(stage[123]_[a-z0-9_]+|KT[123]\b|CAT-[A-Z]+-\d+)\b", source):
             yield "process marker", source.count("\n", 0, match.start()) + 1
@@ -659,26 +662,15 @@ def lean_findings(source, core, attribute_scopes, names):
             yield issue, source.count("\n", 0, offset) + 1
 
 
-LINE_BASELINES = {
-    "FormalChem/QuantumChemistry/JahnTeller.lean": 2899,
-    "FormalChem/Dynamics/HopfBifurcation.lean": 3410,
-    "FormalChem/Dynamics/CenterManifold.lean": 2025,
-    "FormalChem/Kinetics/OscillatoryInstability.lean": 1809,
-    "FormalChem/Composition/PassiveNetworks.lean": 2174,
-    "FormalChem/Structure/TreeIsomorphism.lean": 1823,
-}
-
-
 def check_line_limits():
     config = tomllib.loads((ROOT / "formalchem.toml").read_text())
     limit = config["quality"]["hard_max_file_lines"]
-    require(limit == 1500, "expected hard_max_file_lines = 1500")
+    require(limit == 800, "expected hard_max_file_lines = 800")
     for path in sorted((ROOT / "FormalChem").rglob("*.lean")):
         name = path.relative_to(ROOT).as_posix()
-        ceiling = LINE_BASELINES.get(name, limit)
         with path.open(encoding="utf-8") as source:
             count = sum(1 for _ in source)
-        require(count <= ceiling, f"line limit: {name}: {count} > {ceiling}")
+        require(count <= limit, f"line limit: {name}: {count} > {limit}")
 
 
 def check_modules(entries=None):

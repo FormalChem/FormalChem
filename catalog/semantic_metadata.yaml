@@ -3156,3 +3156,21 @@ entries:
     - Concrete examples are synthetic regime benchmarks with normalized constants outside the 298.15 K
       SI Nernst cases, strict-monotonicity criteria can falsify at touching endpoints, and indexed theorems
       depend only on the selected observation indices.
+  M6-VanDerWaalsCounterexample:
+    record_id: SA-M6-VanDerWaalsCounterexample-v1  # Pending independent semantic audit.
+    derivation_depth: L1_constitutive
+    primary_theorem: FormalChem.Thermodynamics.VanDerWaalsCounterexample.compressibility_eq_one_iff
+    rationale: Derives the compensation condition and finite counterexamples from the van der Waals pressure law.
+    caveats: []
+  M6-TransportAndStoichiometryBridge:
+    record_id: SA-M6-TransportAndStoichiometryBridge-v1  # Pending independent semantic audit.
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.no_depletion_iff
+    rationale: Combines two steady diffusion layers, one-electron stoichiometry and reversible kinetics to characterize zero depletion.
+    caveats: []
+  M6-OperatorSymmetryBridge:
+    record_id: SA-M6-OperatorSymmetryBridge-v1  # Pending independent semantic audit.
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_after_evolution
+    rationale: Derives parity exclusion under bounded time evolution from inversion symmetry and dipole covariance.
+    caveats: []

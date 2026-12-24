@@ -60,8 +60,9 @@ frontier_tracks = []
 allowed_standard_axioms = ["propext", "Classical.choice", "Quot.sound"]
 
 [quality]
-recommended_max_file_lines = 1000
-hard_max_file_lines = 1500
+recommended_max_file_lines = 600
+hard_max_file_lines = 800
 require_five_point_model_assumptions_for_core = true
 require_nonempty_premise_witness = true
 require_zero_bare_mathlib_import = true
+require_zero_bare_mathlib_tactic_import = true
