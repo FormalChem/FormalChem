@@ -50,7 +50,8 @@ abbrev fullOrbit (x : X) := Quotient.mk (orbitRel G X) x
 /-- The fibre over a full orbit consists of the original and its image under
 any chosen improper operation. The two entries can coincide. -/
 theorem mirror_fibre (M : ModelAssumptions H) {t : G} (ht : t ∉ H) (x : X) :
-    {q | forgetOrientation H q = fullOrbit x} = ({rotationOrbit H x, rotationOrbit H (t • x)} : Set _) := by
+    {q | forgetOrientation H q = fullOrbit x} =
+      ({rotationOrbit H x, rotationOrbit H (t • x)} : Set _) := by
   ext q
   induction q using Quotient.inductionOn with
   | _ y =>
@@ -110,8 +111,10 @@ noncomputable def pairCount : ℕ :=
 
 variable (X) in
 theorem orbit_decomposition (M : ModelAssumptions H) :
-    Chemlib.Structure.BurnsideOrbits.orbitCount H X = achiralCount (X := X) H + 2 * pairCount (X := X) H ∧
-    Chemlib.Structure.BurnsideOrbits.orbitCount G X = achiralCount (X := X) H + pairCount (X := X) H := by
+    Chemlib.Structure.BurnsideOrbits.orbitCount H X =
+      achiralCount (X := X) H + 2 * pairCount (X := X) H ∧
+    Chemlib.Structure.BurnsideOrbits.orbitCount G X =
+      achiralCount (X := X) H + pairCount (X := X) H := by
   classical
   have dich (q : orbitRel.Quotient G X) : multiplicity H q = 1 ∨ multiplicity H q = 2 := by
     induction q using Quotient.inductionOn with
@@ -136,9 +139,12 @@ theorem orbit_decomposition (M : ModelAssumptions H) :
 
 variable (X) in
 theorem stereoisomer_counts (M : ModelAssumptions H) :
-    pairCount (X := X) H = Chemlib.Structure.BurnsideOrbits.orbitCount H X - Chemlib.Structure.BurnsideOrbits.orbitCount G X ∧
-    achiralCount (X := X) H = 2 * Chemlib.Structure.BurnsideOrbits.orbitCount G X - Chemlib.Structure.BurnsideOrbits.orbitCount H X ∧
-    2 * pairCount (X := X) H = 2 * (Chemlib.Structure.BurnsideOrbits.orbitCount H X - Chemlib.Structure.BurnsideOrbits.orbitCount G X) := by
+    pairCount (X := X) H = Chemlib.Structure.BurnsideOrbits.orbitCount H X -
+      Chemlib.Structure.BurnsideOrbits.orbitCount G X ∧
+    achiralCount (X := X) H = 2 * Chemlib.Structure.BurnsideOrbits.orbitCount G X -
+      Chemlib.Structure.BurnsideOrbits.orbitCount H X ∧
+    2 * pairCount (X := X) H = 2 * (Chemlib.Structure.BurnsideOrbits.orbitCount H X -
+      Chemlib.Structure.BurnsideOrbits.orbitCount G X) := by
   obtain ⟨hr, hf⟩ := orbit_decomposition X H M
   omega
 
@@ -149,7 +155,8 @@ theorem improper_burnside (M : ModelAssumptions H) :
     (∑ g : G with g ∉ H, Chemlib.Structure.BurnsideOrbits.fixedPointCount G X g) =
         Fintype.card H * achiralCount (X := X) H ∧
     achiralCount (X := X) H =
-        (∑ g : G with g ∉ H, Chemlib.Structure.BurnsideOrbits.fixedPointCount G X g) / Fintype.card H := by
+        (∑ g : G with g ∉ H, Chemlib.Structure.BurnsideOrbits.fixedPointCount G X g) /
+          Fintype.card H := by
   classical
   have hc := H.index_mul_card
   rw [M.index_two, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at hc
@@ -163,7 +170,8 @@ theorem improper_burnside (M : ModelAssumptions H) :
   rw [sum_card_fixedBy_eq_card_orbits_mul_card_group,
     sum_card_fixedBy_eq_card_orbits_mul_card_group] at hsum
   obtain ⟨hr, hf⟩ := orbit_decomposition X H M
-  change Chemlib.Structure.BurnsideOrbits.orbitCount H X * _ + _ = Chemlib.Structure.BurnsideOrbits.orbitCount G X * _ at hsum
+  change Chemlib.Structure.BurnsideOrbits.orbitCount H X * _ + _ =
+    Chemlib.Structure.BurnsideOrbits.orbitCount G X * _ at hsum
   rw [hr, hf, ← hc] at hsum
   have he : (∑ g : G with g ∉ H, Chemlib.Structure.BurnsideOrbits.fixedPointCount G X g) =
       Fintype.card H * achiralCount (X := X) H := by nlinarith only [hsum]
@@ -173,7 +181,8 @@ omit [Fintype G] in
 /-- Count the individual chiral rotational orbits inside two-member fibres. -/
 theorem chiral_stereoisomer_count (M : ModelAssumptions H) :
     Fintype.card {r : orbitRel.Quotient H X // multiplicity H (forgetOrientation H r) = 2} =
-      2 * (Chemlib.Structure.BurnsideOrbits.orbitCount H X - Chemlib.Structure.BurnsideOrbits.orbitCount G X) := by
+      2 * (Chemlib.Structure.BurnsideOrbits.orbitCount H X -
+        Chemlib.Structure.BurnsideOrbits.orbitCount G X) := by
   classical
   rw [← (stereoisomer_counts X H M).2.2, pairCount]
   simp only [Fintype.card_subtype, Finset.card_filter, Finset.mul_sum]
@@ -190,7 +199,8 @@ end Mirror
 
 /-- A spatial point group with an improper operation supplies the index-two
 hypothesis for the orbit decomposition. -/
-theorem spatial_model {G : Subgroup Chemlib.Structure.PointGroupOperations.O3} (t : G) (h : t.val.val.det = -1) :
+theorem spatial_model {G : Subgroup Chemlib.Structure.PointGroupOperations.O3} (t : G)
+    (h : t.val.val.det = -1) :
     ModelAssumptions (Chemlib.Structure.PointGroupOperations.properRotations G) :=
   ⟨(ChiralityCriterion.normal_index_two_of_improper t h).2⟩
 
@@ -290,7 +300,8 @@ private theorem table_correct {R : Type*} [CommSemiring R] (l : Table) (s : ℕ 
 
 abbrev octInclusion := octFull.subtype.comp octRot.subtype
 
-private theorem tetra_rot_types : inventory tetraRot.subtype = expandTable tetraProper := by decide +kernel
+private theorem tetra_rot_types : inventory tetraRot.subtype = expandTable tetraProper := by
+  decide +kernel
 private theorem tetra_full_types : inventory (MonoidHom.id (Perm (Fin 4))) =
     expandTable (tetraProper ++ tetraImproper) := by decide +kernel
 
@@ -305,7 +316,6 @@ private def binaryForm (c : Fin 2) (n : ℕ) (paired : Bool) (i : Fin 6) : Fin 2
 -- The determinant, class fibres and cycle inventories use the same 48 permutations.
 -- Check them together so that kernel reduction can reuse the endpoint and cycle data.
 set_option maxRecDepth 65536 in
-set_option maxHeartbeats 4000000 in
 set_option synthInstance.maxSize 256 in
 private theorem oct_facts :
     (∀ p : octFull, (orientation p : ℤ) = (signedMatrix p).det) ∧
@@ -329,10 +339,12 @@ theorem octahedral_determinant (p : octFull) : (orientation p : ℤ) = (signedMa
   oct_facts.1 p
 
 private theorem conjugate_partition (p : octFull) :
-    conjugates p = Finset.univ.filter fun q => octahedralClassSignature q = octahedralClassSignature p := by
+    conjugates p =
+      Finset.univ.filter fun q => octahedralClassSignature q = octahedralClassSignature p := by
   have checks := oct_facts.2.2.2.2
   obtain ⟨r, hr, hp⟩ := checks.1 p
-  have classOf (q : octFull) : IsConj r q ↔ octahedralClassSignature q = octahedralClassSignature r := by
+  have classOf (q : octFull) : IsConj r q ↔
+      octahedralClassSignature q = octahedralClassSignature r := by
     have he : conjugates r = Finset.univ.filter fun a =>
         octahedralClassSignature a = octahedralClassSignature r := by
       apply Finset.image_injective endpoints_injective
@@ -357,7 +369,8 @@ private theorem oct_types : inventory octInclusion = expandTable octProper ∧
   oct_facts.2.1
 
 private theorem oct_rot_types : inventory octInclusion = expandTable octProper := oct_types.1
-private theorem oct_full_types : inventory octFull.subtype = expandTable (octProper ++ octImproper) :=
+private theorem oct_full_types : inventory octFull.subtype =
+    expandTable (octProper ++ octImproper) :=
   oct_types.2
 
 private theorem order_of_table {G : Type*} [Fintype G] {n : ℕ}
@@ -438,7 +451,8 @@ private instance (p : Perm (Fin 4)) : Decidable (p ∈ tetraRot) :=
   inferInstanceAs (Decidable (Perm.sign p = 1))
 
 private theorem tetra_improper_types :
-    inventory (Subtype.val : {p : Perm (Fin 4) // p ∉ tetraRot} → _) = expandTable tetraImproper := by
+    inventory (Subtype.val : {p : Perm (Fin 4) // p ∉ tetraRot} → _) =
+      expandTable tetraImproper := by
   decide +kernel
 
 theorem tetra_reflection_index {R : Type*} [CommSemiring R] [Algebra ℚ R] (s : ℕ → R) :
@@ -476,7 +490,8 @@ private theorem coeff_term {k : ℕ} (js : List ℕ) (d : Fin k →₀ ℕ) :
     by_cases hz : 0 = d <;> simp_all
   | cons j js ih =>
     simp only [List.map_cons, List.prod_cons, powerSum, Finset.sum_mul, coeff_sum,
-      X_pow_eq_monomial, coeff_monomial_mul', Finsupp.single_le_iff, one_mul, termCoeff, Nat.cast_sum]
+      X_pow_eq_monomial, coeff_monomial_mul', Finsupp.single_le_iff,
+      one_mul, termCoeff, Nat.cast_sum]
     apply Finset.sum_congr rfl
     intro c _
     split_ifs
@@ -492,7 +507,8 @@ private theorem coeff_table {k : ℕ} (l : Table) (d : Fin k →₀ ℕ) :
   | nil => simp [tableSum, tableCoeff]
   | cons a l ih =>
     obtain ⟨n,js⟩ := a
-    change ((n : MvPolynomial (Fin k) ℚ) * _ + tableSum l _).coeff d = ((n * _ + tableCoeff l d : ℕ) : ℚ)
+    change ((n : MvPolynomial (Fin k) ℚ) * _ + tableSum l _).coeff d =
+      ((n * _ + tableCoeff l d : ℕ) : ℚ)
     have addCoeff (p q : MvPolynomial (Fin k) ℚ) : (p + q).coeff d = p.coeff d + q.coeff d := rfl
     rw [addCoeff, ← C_eq_natCast, coeff_C_mul, coeff_term, ih, Nat.cast_add, Nat.cast_mul]
 
@@ -504,7 +520,8 @@ private theorem extracted_count {G : Type*} [Group G] [Fintype G] {n k : ℕ}
   change (cycleIndex (toPermHom G (Fin n)) (powerSum k)).coeff d = _ at he
   rw [index_from_table _ h, algebraMap_eq, coeff_C_mul, coeff_table] at he
   have hn : (Fintype.card G : ℚ) ≠ 0 := by exact_mod_cast Fintype.card_pos.ne'
-  exact_mod_cast (show (Fintype.card G : ℚ) * Nat.card (orbitRel.Quotient G (Colourings (Fin n) d)) =
+  exact_mod_cast (show (Fintype.card G : ℚ) *
+    Nat.card (orbitRel.Quotient G (Colourings (Fin n) d)) =
     tableCoeff l d from by rw [← he]; field_simp)
 end Extraction
 
@@ -524,7 +541,8 @@ private theorem counts_of_orbits {G X : Type*} [Group G] [MulAction G X] [Fintyp
     (hr : Nat.card (orbitRel.Quotient H X) = r) (hf : Nat.card (orbitRel.Quotient G X) = f)
     (ha : 2 * f - r = a) (he : r - f = e) : PatternCounts (X := X) H r f a e := by
   obtain ⟨hp, hA, _⟩ := stereoisomer_counts X H M
-  simp only [Chemlib.Structure.BurnsideOrbits.orbitCount, ← Nat.card_eq_fintype_card, hr, hf] at hp hA
+  simp only [Chemlib.Structure.BurnsideOrbits.orbitCount,
+    ← Nat.card_eq_fintype_card, hr, hf] at hp hA
   exact ⟨hr, hf, hA.trans ha, hp.trans he⟩
 
 noncomputable abbrev degree {k : ℕ} (d : Fin k → ℕ) := Finsupp.equivFunOnFinite.symm d
@@ -535,7 +553,8 @@ abbrev OctCounts {k : ℕ} (d : Fin k → ℕ) :=
   PatternCounts (X := Colourings (Fin 6) (degree d)) octRot
 
 private theorem tetra_extract {k : ℕ} (d : Fin k → ℕ) {r f a e : ℕ}
-    (hr : 12 * r = tableCoeff tetraProper d) (hf : 24 * f = tableCoeff (tetraProper ++ tetraImproper) d)
+    (hr : 12 * r = tableCoeff tetraProper d)
+    (hf : 24 * f = tableCoeff (tetraProper ++ tetraImproper) d)
     (ha : 2 * f - r = a) (he : r - f = e) : TetraCounts d r f a e := by
   apply counts_of_orbits _ rotation_indices.1 _ _ ha he
   · have h := extracted_count (G := tetraRot) tetra_rot_types (degree d)
@@ -641,7 +660,8 @@ private theorem choose_four (k : ℕ) :
 
 /-- Tetrahedral counts with an unrestricted palette of k distinct colours. -/
 theorem tetrahedral_palette (k : ℕ) :
-    (Chemlib.Structure.BurnsideOrbits.orbitCount tetraRot (Fin 4 → Fin k) : ℚ) = (k ^ 4 + 11 * k ^ 2) / 12 ∧
+    (Chemlib.Structure.BurnsideOrbits.orbitCount tetraRot (Fin 4 → Fin k) : ℚ) =
+      (k ^ 4 + 11 * k ^ 2) / 12 ∧
     Chemlib.Structure.BurnsideOrbits.orbitCount (Perm (Fin 4)) (Fin 4 → Fin k) = (k + 3).choose 4 ∧
     (achiralCount (X := Fin 4 → Fin k) tetraRot : ℚ) = (k ^ 3 + k) / 2 ∧
     pairCount (X := Fin 4 → Fin k) tetraRot = k.choose 4 := by
@@ -656,7 +676,8 @@ theorem tetrahedral_palette (k : ℕ) :
   have e1 := congrArg (Nat.cast : ℕ → ℚ) h1
   have e2 := congrArg (Nat.cast : ℕ → ℚ) h2
   push_cast at e1 e2
-  simp only [Chemlib.Structure.BurnsideOrbits.orbitCount, ← Nat.card_eq_fintype_card] at hr hf e1 e2 ⊢
+  simp only [Chemlib.Structure.BurnsideOrbits.orbitCount,
+    ← Nat.card_eq_fintype_card] at hr hf e1 e2 ⊢
   refine ⟨by linear_combination hr, ?_, by linear_combination 2*hf - hr + e1 - 2*e2, ?_⟩
   · apply Nat.cast_injective (R := ℚ)
     rw [choose_four]

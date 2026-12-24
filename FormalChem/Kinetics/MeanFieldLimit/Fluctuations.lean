@@ -117,7 +117,8 @@ theorem fluctuation_drift_limit {E : Type*} [NormedAddCommGroup E] [NormedSpace 
     exact hd.comp_hasDerivAt_of_eq 0 hline (by simp)
   have hv : Tendsto (fun V : ℕ => (Real.sqrt V)⁻¹) atTop (𝓝[>] (0 : ℝ)) := by
     apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop), ?_⟩
+    refine ⟨tendsto_inv_atTop_zero.comp
+      (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop), ?_⟩
     filter_upwards [eventually_gt_atTop 0] with n hn
     exact inv_pos.mpr (Real.sqrt_pos.2 (by exact_mod_cast hn))
   simpa [Function.comp_def] using hd'.tendsto_slope_zero_right.comp hv
@@ -149,7 +150,8 @@ private theorem fluctuation_product_exact [Fintype R] {V : ℝ} (hv : 0 < V)
     ring
   unfold fluctuationProductGenerator
   simp only [← show x = c + (Real.sqrt V)⁻¹ • z from rfl, e, Finset.sum_add_distrib,
-    drift, diffusion, Finset.sum_apply, Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec, Matrix.of_apply,
+    drift, diffusion, Finset.sum_apply, Matrix.sum_apply, Matrix.smul_apply,
+    Matrix.vecMulVec, Matrix.of_apply,
     Pi.smul_apply, Pi.sub_apply, smul_eq_mul, ← Finset.sum_mul, ← Finset.mul_sum]
   ring
 
@@ -273,7 +275,6 @@ def survival (k t : ℝ) (hk : 0 ≤ k) (ht : 0 ≤ t) : unitInterval :=
 def survivorCount (n : ℕ) (k t : ℝ) (u : ℕ → ℝ) : ℝ :=
   ({i | i < n ∧ u i ∈ StochasticSimulation.tailSet k t}.ncard : ℕ)
 
-set_option maxHeartbeats 1000000 in
 theorem decay_binomial_law (n : ℕ) {k t : ℝ} (hk : 0 ≤ k) (ht : 0 ≤ t) :
     HasLaw (survivorCount n k t) Bin(ℝ, n, survival k t hk ht)
       (Measure.infinitePi (fun _ : ℕ => StochasticSimulation.clockLaw k)) := by
@@ -485,10 +486,12 @@ theorem compensated_jump_variance {V T : ℝ} (hV : 0 < V) (hT : 0 ≤ T)
   have growth (x : E) : |‖x‖^2| ≤ 2*(1+‖x‖^2) ∧
       ‖fderiv ℝ (fun y : E => ‖y‖^2) x‖ ≤ 2*(1+‖x‖) := by
     rw [abs_of_nonneg (sq_nonneg _), fderiv_norm_sq_apply, two_smul]
-    exact ⟨by nlinarith [sq_nonneg ‖x‖], (norm_add_le ..).trans (by rw [innerSL_apply_norm]; linarith)⟩
+    exact ⟨by nlinarith [sq_nonneg ‖x‖],
+      (norm_add_le ..).trans (by rw [innerSL_apply_norm]; linarith)⟩
   have hm := (h (fun x => ‖x‖^2) (contDiff_norm_sq ℝ) ⟨2, growth⟩).2
   have he := hm.setIntegral_eq (i := 0) (j := T) hT (s := univ) MeasurableSet.univ
-  simp only [setIntegral_univ, max_self, max_eq_left hT, intervalIntegral.integral_same, sub_zero, generator_square hV,
+  simp only [setIntegral_univ, max_self, max_eq_left hT,
+    intervalIntegral.integral_same, sub_zero, generator_square hV,
     intervalIntegral.integral_div, integral_sub h₂.norm.integrable_sq (hi.div_const V),
     integral_div] at he
   have hz : (∫ ω, ‖M 0 ω‖ ^ 2 ∂μ) = 0 := by
@@ -569,7 +572,6 @@ theorem decay_probability_limit {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {N :
     _ ≤ (c/(4*V))/(ε/2)^2 := by gcongr; exact decay_variance_bound hc hv (h V)
     _ = _ := by field_simp; ring
 
-set_option maxHeartbeats 1000000 in
 /-- Exact decay witness on one probability space for every volume. The
 survivor count, its concentration moments and its concentration event all
 refer to the same realization of the independent molecular lifetimes. -/
@@ -590,7 +592,8 @@ theorem first_order_decay {c k t ε : ℝ} (hc : 0 ≤ c) (hk : 0 ≤ k) (ht : 0
     split_ifs <;> positivity
   have law (V : ℕ) := decay_binomial_law (initialCount V c) hk ht
   exact ⟨fun V => decay_moments (law V) V, decay_mean_limit hc law,
-    fun V hv => decay_variance_bound hc hv (law V), decay_variance_limit (p := survival k t hk ht) hc law,
+    fun V hv => decay_variance_bound hc hv (law V),
+    decay_variance_limit (p := survival k t hk ht) hc law,
     decay_probability_limit hc law hε⟩
 
 private theorem survivor_sum (n : ℕ) (k t : ℝ) (u : ℕ → ℝ) :
@@ -629,7 +632,8 @@ theorem decay_gaussian_limit {k t : ℝ} (hk : 0 ≤ k) (ht : 0 ≤ t) :
   obtain ⟨mean,var⟩ := decay_moments law (1 : ℝ)
   simp only [Nat.cast_one, div_one, one_pow, one_mul] at mean var
   have hl : MemLp (Y 0) 2 P := law.memLp ((memLp_two_iff_integrable_sq
-    (μ := Bin(ℝ, 1, survival k t hk ht)) aestronglyMeasurable_id).2 (integrable_map_cast_binomial _))
+    (μ := Bin(ℝ, 1, survival k t hk ht)) aestronglyMeasurable_id).2
+      (integrable_map_cast_binomial _))
   have ind : iIndepFun Y P := iIndepFun_infinitePi (fun _ => hy)
   have ident (i : ℕ) : IdentDistrib (Y i) (Y 0) P P :=
     (((measurePreserving_eval_infinitePi (fun _ : ℕ => m) i).hasLaw.identDistrib

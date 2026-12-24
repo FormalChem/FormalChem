@@ -87,7 +87,8 @@ private theorem symmetric_gronwall {V : Type*} [NormedAddCommGroup V] [NormedSpa
       le_rfl (fun s hs => hv s (Ico_subset_Icc_self hs)) a ⟨ha, le_rfl⟩
   rcases le_total 0 t with ht | ht
   · rw [abs_of_nonneg ht]
-    have h s (hs : s ∈ Icc 0 t) : |s| ≤ |t| := by simpa [abs_of_nonneg hs.1, abs_of_nonneg ht] using hs.2
+    have h s (hs : s ∈ Icc 0 t) : |s| ≤ |t| := by
+      simpa [abs_of_nonneg hs.1, abs_of_nonneg ht] using hs.2
     exact forward t ht f d (fun s hs => hd s (h s hs)) (fun s hs => hb s (h s hs))
   · have h s (hs : s ∈ Icc 0 (-t)) : |-s| ≤ |t| := by
       simpa [abs_of_nonneg hs.1, abs_of_nonpos ht] using hs.2
@@ -119,7 +120,8 @@ private theorem leading_fixed {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.Mo
   have fixed (s : ℝ) (hs : |s| < r) : m.flow s 0 = 0 := by
     have e := symmetric_gronwall (t := s) (K := K+|c|) (ε := 0)
       (fun u _ => m.solves 0 u) (fun u hu => by
-        simpa using small (y := u) (by simpa [dist_zero_right,Real.norm_eq_abs] using hu.trans_lt hs))
+        simpa using small (y := u)
+          (by simpa [dist_zero_right,Real.norm_eq_abs] using hu.trans_lt hs))
     simpa [gronwallBound_ε0] using e
   obtain ⟨j,hj⟩ := exists_nat_gt (|t|/r)
   have hj' : (0:ℝ) < j := (div_nonneg (abs_nonneg _) hr.le).trans_lt hj
@@ -178,20 +180,23 @@ private theorem phase_inward (fixed : ∀ t, m.flow t 0 = 0) {σ R : ℝ} (unit 
   let u := fun t => σ*m.flow t x
   have d (t : ℝ) := (m.solves x t).const_mul σ
   have trapped (t : ℝ) (ht : 0 ≤ t) : u t ≤ σ*x := by
-    exact fence (T := t) (b := σ*x) d (by simp) (fun s _ eqn => sign _ (eqn.symm ▸ hx) (eqn.symm ▸ hr)) t ⟨ht,le_rfl⟩
+    exact fence (T := t) (b := σ*x) d (by simp)
+      (fun s _ eqn => sign _ (eqn.symm ▸ hx) (eqn.symm ▸ hr)) t ⟨ht,le_rfl⟩
   have mono : AntitoneOn u (Ici 0) := antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
     (fun t _ => (d t).continuousAt.continuousWithinAt) (fun t _ => (d t).hasDerivWithinAt)
     (fun t ht => (sign _ (phase_positive m fixed hx t (interior_subset ht))
       ((trapped t (interior_subset ht)).trans hr)).le)
   let w := fun t : ℝ => u (max t 0)
-  have anti : Antitone w := fun {a b} h => mono (a := max a 0) (b := max b 0) (le_max_right a 0) (le_max_right b 0) (max_le_max_right 0 h)
+  have anti : Antitone w := fun {a b} h =>
+    mono (a := max a 0) (b := max b 0) (le_max_right a 0) (le_max_right b 0) (max_le_max_right 0 h)
   have nonneg (t : ℝ) : 0 ≤ w t := (phase_positive m fixed hx _ (le_max_right ..)).le
   let l := ⨅ t, w t
   have lim : Tendsto u atTop (𝓝 l) := (tendsto_atTop_ciInf anti
     ⟨0,forall_mem_range.mpr nonneg⟩).congr' ((eventually_ge_atTop (0:ℝ)).mono fun t ht =>
       by simp [w,max_eq_left ht])
   have low : 0 ≤ l := le_ciInf nonneg
-  have high : l ≤ R := le_of_tendsto lim ((eventually_ge_atTop 0).mono fun t ht => (trapped t ht).trans hr)
+  have high : l ≤ R := le_of_tendsto lim
+    ((eventually_ge_atTop 0).mono fun t ht => (trapped t ht).trans hr)
   have zero : l = 0 := by
     by_contra h
     have neg := sign (σ*l) (by simpa [← mul_assoc,unit] using lt_of_le_of_ne low (Ne.symm h))
@@ -216,15 +221,18 @@ private theorem phase_escape {σ R x : ℝ} (unit : σ*σ = 1)
       t ⟨ht,le_rfl⟩
   have mono : MonotoneOn u (Ici 0) := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
     (fun t _ => (d t).continuousAt.continuousWithinAt) (fun t _ => (d t).hasDerivWithinAt)
-    (fun t ht => (sign _ (hx.trans_le (lower t (interior_subset ht))) (bounded t (interior_subset ht)).le).le)
+    (fun t ht => (sign _ (hx.trans_le (lower t (interior_subset ht)))
+      (bounded t (interior_subset ht)).le).le)
   let w := fun t : ℝ => u (max t 0)
-  have inc : Monotone w := fun {a b} h => mono (a := max a 0) (b := max b 0) (le_max_right a 0) (le_max_right b 0) (max_le_max_right 0 h)
+  have inc : Monotone w := fun {a b} h =>
+    mono (a := max a 0) (b := max b 0) (le_max_right a 0) (le_max_right b 0) (max_le_max_right 0 h)
   let l := ⨆ t, w t
   have lim : Tendsto u atTop (𝓝 l) := (tendsto_atTop_ciSup inc
     ⟨R,forall_mem_range.mpr (fun t => (bounded _ (le_max_right t 0)).le)⟩).congr'
       ((eventually_ge_atTop (0:ℝ)).mono fun t ht => by simp [w,max_eq_left ht])
   have low : σ*x ≤ l := ge_of_tendsto lim ((eventually_ge_atTop 0).mono lower)
-  have high : l ≤ R := le_of_tendsto lim ((eventually_ge_atTop 0).mono fun t ht => (bounded t ht).le)
+  have high : l ≤ R := le_of_tendsto lim
+    ((eventually_ge_atTop 0).mono fun t ht => (bounded t ht).le)
   have pos := sign (σ*l) (by simpa [← mul_assoc,unit] using hx.trans_le low)
     (by simpa [← mul_assoc,unit] using high)
   rw [phase_limit m unit lim, mul_zero] at pos
@@ -256,7 +264,8 @@ private theorem inward_stable (fixed : ∀ t, m.flow t 0 = 0) {R : ℝ} (hR : 0 
   · exact ⟨R,hR,fun x hx => (result x hx.le).2⟩
 
 private theorem outward_unstable {R σ : ℝ} (hR : 0 < R) (unit : σ*σ = 1)
-    (escape : ∀ x, 0 < σ*x → σ*x < R → ∃ t ≥ 0, R ≤ σ*m.flow t x) : ¬ Chemlib.Dynamics.LaSalle.StableAt m.flow 0 := by
+    (escape : ∀ x, 0 < σ*x → σ*x < R → ∃ t ≥ 0, R ≤ σ*m.flow t x) :
+    ¬ Chemlib.Dynamics.LaSalle.StableAt m.flow 0 := by
   intro stable
   obtain ⟨δ,hδ,bd⟩ := stable R hR
   let v := (min δ R)/2
@@ -283,7 +292,8 @@ private theorem leading_sign {V : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) {k : ℕ
   refine ⟨min (δ/2) (|c|/(2*K)),lt_min (half_pos hδ) (div_pos (abs_pos.mpr hc) (by positivity)),?_⟩
   intro x hx h
   obtain ⟨h₁,h₂⟩ := le_min_iff.mp h
-  have e := bd (y := x) (by simpa [dist_zero_right,Real.norm_eq_abs] using h₁.trans_lt (half_lt_self hδ))
+  have e := bd (y := x)
+    (by simpa [dist_zero_right,Real.norm_eq_abs] using h₁.trans_lt (half_lt_self hδ))
   simp only [Real.norm_eq_abs,abs_pow] at e
   have size := (le_div_iff₀ (by positivity : 0 < 2*K)).mp h₂
   rw [abs_mul,abs_pow]
@@ -372,8 +382,10 @@ theorem carr_finiteDeterminacy {Y : Type*} [NormedAddCommGroup Y] [InnerProductS
     have e := (le_max_left _ _).trans H
     simpa [velocity,Prod.dist_eq,dist_eq_norm] using e
   have order : (fun x => h x-φ x) =O[𝓝 0] (fun x : ℝ => x^(k+1)) :=
-    (show (fun x => h x-φ x) =O[𝓝 0] (fun x : ℝ => ‖x^(k+1)‖) by simpa only [norm_pow] using graph).of_norm_right
-  have exactField : (fun x => (velocity M (x,h x)).1-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1)) :=  ((shift.trans order).add leading).congr_left (fun x => by ring)
+    (show (fun x => h x-φ x) =O[𝓝 0] (fun x : ℝ => ‖x^(k+1)‖) by
+      simpa only [norm_pow] using graph).of_norm_right
+  have exactField : (fun x => (velocity M (x,h x)).1-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1)) :=
+    ((shift.trans order).add leading).congr_left (fun x => by ring)
   let m : Chemlib.Dynamics.LaSalle.ModelAssumptions (fun x => (velocity M (x,h x)).1) :=
     ⟨reducedFlow M g,reducedFlow_solves M g⟩
   have classif := leadingOrder_stability m hk hc exactField
@@ -427,7 +439,8 @@ private theorem quadratic_growth {p : ℝ → ℝ × ℝ} {x T : ℝ} (hx : 0 < 
     apply image_le_of_deriv_right_lt_deriv_boundary
       (HasDerivAt.continuousOn (fun s hs => (dy s hs).neg))
       (fun s hs => (dy s (Ico_subset_Icc_self hs)).neg.hasDerivWithinAt)
-      (by simp [Y,init]; positivity : -(Y 0) ≤ -(x^2/2)) (fun s => hasDerivAt_const s (-(x^2/2))) _ ht
+      (by simp [Y,init]; positivity : -(Y 0) ≤ -(x^2/2))
+        (fun s => hasDerivAt_const s (-(x^2/2))) _ ht
     intro s hs he
     have h := xb s (Ico_subset_Icc_self hs)
     have eq : Y s = x^2/2 := neg_inj.mp he
@@ -486,7 +499,8 @@ theorem quadratic_firstExit {x ε : ℝ} (hx : 0 < x) (small : ‖(x,x^2)‖ < �
   have reg : ContDiff ℝ 1 quadraticField := by unfold quadraticField; fun_prop
   obtain ⟨K,lip⟩ := reg.contDiffOn.exists_lipschitzOnWith one_ne_zero (convex_closedBall ..)
     (isCompact_closedBall (0:ℝ × ℝ) ε)
-  obtain ⟨b,bd⟩ := (isCompact_closedBall (0:ℝ × ℝ) ε).exists_bound_of_continuousOn reg.continuous.continuousOn
+  obtain ⟨b,bd⟩ :=
+    (isCompact_closedBall (0:ℝ × ℝ) ε).exists_bound_of_continuousOn reg.continuous.continuousOn
   have vLip : LipschitzWith (K*1) (quadraticField ∘ P) :=
     LipschitzWith.of_dist_le_mul fun a c => (lip.dist_le_mul _ (inS a) _ (inS c)).trans
       (by simpa using mul_le_mul_of_nonneg_left (lipP.dist_le_mul a c) K.2)
@@ -508,7 +522,10 @@ theorem quadratic_firstExit {x ε : ℝ} (hx : 0 < x) (small : ‖(x,x^2)‖ < �
       ∃ t ∈ Icc 0 s, ‖p t‖ = ε := intermediate_value_Icc hs.1
         (cont.norm.mono (Icc_subset_Icc_right hs.2)) ⟨init'.le,h⟩
   obtain ⟨t,ht,eq⟩ := crosses s hs larger
-  obtain ⟨a,ha⟩ := (isCompact_Icc.of_isClosed_subset (cont.norm.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton) inter_subset_left).exists_isLeast
+  obtain ⟨a,ha⟩ :=
+    (isCompact_Icc.of_isClosed_subset
+      (cont.norm.preimage_isClosed_of_isClosed
+        isClosed_Icc isClosed_singleton) inter_subset_left).exists_isLeast
     (show (Icc 0 T ∩ (fun t => ‖p t‖) ⁻¹' {ε}).Nonempty from ⟨t,⟨ht.1,ht.2.trans hs.2⟩,eq⟩)
   obtain ⟨haT,haε⟩ := ha.1
   change ‖p a‖ = ε at haε
@@ -539,7 +556,8 @@ theorem quadratic_instability (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
     have hhalf : x < 1/2 := sm.2
     have h : x ≤ 1 := by linarith
     nlinarith [mul_nonneg pos.le (sub_nonneg.mpr h)]
-  obtain ⟨p,T,hT,init,sol,stay,exit⟩ := quadratic_firstExit pos (by rw [norm]; exact (lt_min_iff.mp sm.1).2)
+  obtain ⟨p,T,hT,init,sol,stay,exit⟩ := quadratic_firstExit pos
+    (by rw [norm]; exact (lt_min_iff.mp sm.1).2)
   exact ⟨x,T,p,pos,lt_min (lt_min_iff.mp sm.1).2 sm.2,by rw [norm]; exact (lt_min_iff.mp sm.1).1,
     hT,init,sol,stay,exit⟩
 
@@ -625,7 +643,6 @@ private theorem scalar_trajectory (v : ℝ → ℝ) (K : ℝ≥0) (lip : Lipschi
   filter_upwards [isOpen_Ioo.mem_nhds (mem t)] with z hz
   exact agree z t z (mem z) hz
 
-set_option maxHeartbeats 1000000 in
 private theorem scalar_flow (v : ℝ → ℝ) (K : ℝ≥0) (lip : LipschitzWith K v) (zero : v 0 = 0) :
     ∃ Φ : Flow ℝ ℝ, ∀ x t, HasDerivAt (Φ · x) (v (Φ t x)) t := by
   choose y init der using scalar_trajectory v K lip zero
@@ -633,7 +650,8 @@ private theorem scalar_flow (v : ℝ → ℝ) (K : ℝ≥0) (lip : LipschitzWith
     have he := ODE_solution_unique_univ (s := fun _ => univ) (v := fun _ => v)
       (t₀ := 0) (f := fun s => y x (s + b)) (g := y (y x b))
       (fun _ => lip.lipschitzOnWith)
-      (fun t => ⟨by simpa [Function.comp_def] using (der x (t + b)).scomp t ((hasDerivAt_id t).add_const b), trivial⟩)
+      (fun t => ⟨by simpa [Function.comp_def] using
+        (der x (t + b)).scomp t ((hasDerivAt_id t).add_const b), trivial⟩)
       (fun t => ⟨der _ t, trivial⟩) (by simp [init])
     exact congrFun he a
   have distLE (x z : ℝ) (t : ℝ) :
@@ -666,14 +684,17 @@ private theorem flat_plus_lipschitz : LipschitzWith 3 (flatVelocity 1) := by
   have d := glue.comp x q
   have dv : HasDerivAt (flatVelocity 1)
       (expNegInvGlue (x^2) + x*((x^2)⁻¹^2*expNegInvGlue (x^2)*(2*x))) x := by
-    rw [show flatVelocity 1 = id * (expNegInvGlue ∘ (fun y : ℝ => y^2)) from funext fun y => by simp [flatVelocity]]
-    simpa [Function.comp_def,add_comm,mul_comm,mul_left_comm,mul_assoc] using! (hasDerivAt_id x).mul d
+    rw [show flatVelocity 1 = id * (expNegInvGlue ∘ (fun y : ℝ => y^2)) from
+      funext fun y => by simp [flatVelocity]]
+    simpa [Function.comp_def,add_comm,mul_comm,mul_left_comm,mul_assoc] using!
+      (hasDerivAt_id x).mul d
   rw [← NNReal.coe_le_coe,coe_nnNorm,dv.deriv]
   rcases eq_or_ne x 0 with rfl | hx
   · norm_num
   let a := (x^2)⁻¹
   have pos : 0 < a := inv_pos.mpr (sq_pos_of_ne_zero hx)
-  have e : expNegInvGlue (x^2) = Real.exp (-a) := by simp [expNegInvGlue,a,(sq_pos_of_ne_zero hx).not_ge]
+  have e : expNegInvGlue (x^2) = Real.exp (-a) := by
+    simp [expNegInvGlue,a,(sq_pos_of_ne_zero hx).not_ge]
   have mul : x*((x^2)⁻¹^2*expNegInvGlue (x^2)*(2*x)) = 2*(a*Real.exp (-a)) := by
     rw [e]; dsimp [a]; field_simp
   have bd : a*Real.exp (-a) ≤ 1 := by
@@ -700,7 +721,8 @@ theorem flatVelocity_counterexample :
         (d z (-t)).scomp t (hasDerivAt_neg t)⟩
   have eq0 := ODE_solution_unique_univ (s := fun _ => univ) (v := fun _ => flatVelocity 1)
     (f := fun t => Φ t 0) (g := fun _ => 0) (t₀ := 0) (fun _ => flat_plus_lipschitz.lipschitzOnWith)
-    (fun t => ⟨d 0 t,trivial⟩) (fun t => ⟨by simpa [flatVelocity] using hasDerivAt_const t (0:ℝ),trivial⟩)
+    (fun t => ⟨d 0 t,trivial⟩)
+      (fun t => ⟨by simpa [flatVelocity] using hasDerivAt_const t (0:ℝ),trivial⟩)
     (Φ.map_zero_apply 0)
   have fixed (t : ℝ) : Φ t 0 = 0 := congrFun eq0 t
   have pos (x : ℝ) (hx : 0 < x) : 0 < flatVelocity 1 x := by
@@ -721,12 +743,14 @@ theorem flatVelocity_counterexample :
     have ht (t : ℝ) (h : 0 ≤ t) : 0 < Φ t x := by
       simpa [plus] using phase_positive plus fixed (σ := 1) (by simpa using hx) t h
     have inc : StrictMonoOn (Φ · x) (Ici 0) := strictMonoOn_of_deriv_pos (convex_Ici 0)
-      (HasDerivAt.continuousOn fun t _ => d x t) (fun t h => by rw [(d x t).deriv]; exact pos _ (ht t (interior_subset h)))
+      (HasDerivAt.continuousOn fun t _ => d x t)
+        (fun t h => by rw [(d x t).deriv]; exact pos _ (ht t (interior_subset h)))
     refine ⟨inc,tendsto_atTop.mpr (fun b => ?_)⟩
     let R := max x b + 1
     have hr : x < R := (le_max_left x b).trans_lt (lt_add_one _)
     obtain ⟨t,ht,hit⟩ := phase_escape plus (σ := 1) (by norm_num)
-      (fun y hy _ => by simpa using pos y (by simpa using hy)) (by simpa using hx) (by simpa using hr)
+      (fun y hy _ => by simpa using pos y (by simpa using hy))
+        (by simpa using hx) (by simpa using hr)
     filter_upwards [eventually_ge_atTop t] with s hs
     have reach : R ≤ Φ t x := by simpa [plus] using hit
     exact ((le_max_right x b).trans (le_add_of_nonneg_right zero_le_one)).trans

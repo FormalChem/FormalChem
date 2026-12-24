@@ -95,7 +95,6 @@ private def lowTerms : ℕ → ℕ → List Term
 /-- Term list for a physical p or d configuration (n ≤ capacity l). -/
 def shellTerms (l n : ℕ) : List Term := lowTerms l (min n (capacity l - n))
 
-set_option maxHeartbeats 8000000 in
 private theorem low_decomposition (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ 2 * l + 1) :
     weights l n = character (lowTerms l n) := by
   rcases hl with rfl | rfl <;> interval_cases n <;> decide +kernel
@@ -133,7 +132,8 @@ private theorem holes_twice {l : ℕ} (s : Finset (Orbital l)) : holes (holes s)
   obtain ⟨_, _⟩ := i
   simp [holes, Finset.mem_map_equiv, reverseOrbital]
 
-private theorem holes_weight {l : ℕ} (s : Finset (Orbital l)) : projection (holes s) = projection s := by
+private theorem holes_weight {l : ℕ} (s : Finset (Orbital l)) :
+    projection (holes s) = projection s := by
   rw [holes, reversed_projection]
   have h := Finset.sum_compl_add_sum s orbitalWeight
   change projection sᶜ + projection s = projection Finset.univ at h
@@ -179,7 +179,8 @@ private theorem character_card (ts : List Term) :
     (character ts).card = (ts.map fun t => (2 * t.1 + 1) * (t.2 + 1)).sum := by
   induction ts with
   | nil => rfl
-  | cons a ts ih => simpa [character, term_dimension] using congrArg ((2 * a.1 + 1) * (a.2 + 1) + ·) ih
+  | cons a ts ih =>
+    simpa [character, term_dimension] using congrArg ((2 * a.1 + 1) * (a.2 + 1) + ·) ih
 
 theorem total_term_dimension (l n : ℕ) (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l) :
     ((shellTerms l n).map fun t => (2 * t.1 + 1) * (t.2 + 1)).sum = (capacity l).choose n := by
@@ -268,7 +269,8 @@ theorem hund_third_above {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
 /-- At half filling the high-spin term has L = 0 and only J = S is allowed. -/
 theorem half_filled_level (l : ℕ) (hl : l = 1 ∨ l = 2) (j : ℕ) :
     AllowedJ (hundTerm l (2 * l + 1)) j ↔ j = 2 * l + 1 := by
-  rcases hl with rfl | rfl <;> norm_num [AllowedJ, lowerJ, upperJ, Nat.dist, hundTerm, capacity] <;> omega
+  rcases hl with rfl | rfl <;>
+    norm_num [AllowedJ, lowerJ, upperJ, Nat.dist, hundTerm, capacity] <;> omega
 
 theorem modelAssumptions_satisfiable (l n : ℕ) :
     ∃ (a origin : ℝ) (energy : ℕ → ℝ), ModelAssumptions l n a origin energy := by
