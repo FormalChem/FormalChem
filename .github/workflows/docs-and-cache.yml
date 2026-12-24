@@ -76,17 +76,6 @@ jobs:
         working-directory: tools/docgen
         shell: bash
         run: |
-          python3 -B - <<'PY'
-          from pathlib import Path
-
-          root = Path("../..")
-          modules = sorted(
-              ".".join(path.relative_to(root).with_suffix("").parts)
-              for path in (root / "FormalChem").rglob("*.lean")
-          )
-          aggregate = root / "FormalChem" / "DocsAll.lean"
-          aggregate.write_text("".join(f"import {module}\n" for module in modules), encoding="utf-8")
-          PY
           lake exe cache get
           build=.lake/build
           shopt -s nullglob
@@ -94,7 +83,7 @@ jobs:
           # Remove references.json* alongside $build/doc so Lake reruns bibPrepass
           # and recreates $build/doc/references.bib before doc-gen4 fromDb.
           rm -rf -- "$build/doc" "$build/doc-manifest.json" \
-            "$build"/doc-data/FormalChem.DocsAll--module.docs_built* "$build"/doc-data/references.json*
+            "$build"/doc-data/FormalChemLint--library.docs_built* "$build"/doc-data/references.json*
           prev_sha=""
           if [[ -f "$build/doc-data/source-commit" ]]; then
             prev_sha=$(<"$build/doc-data/source-commit")
@@ -112,11 +101,14 @@ jobs:
 
           with sqlite3.connect(sys.argv[1]) as db:
               db.execute("PRAGMA foreign_keys = ON")
-              db.execute("DELETE FROM modules WHERE name = 'FormalChem' OR name LIKE 'FormalChem.%'")
+              db.execute(
+                  "DELETE FROM modules WHERE name = 'FormalChem' OR name LIKE 'FormalChem.%' "
+                  "OR name = 'FormalChemLint' OR name LIKE 'FormalChemLint.%'"
+              )
           PY2
             fi
           fi
-          taskset -c 0,1 lake build formalchem/FormalChem.DocsAll:docs
+          taskset -c 0,1 lake build formalchem/FormalChemLint:docs
           mkdir -p "$build/doc-data"
           printf '%s\n' "$GITHUB_SHA" > "$build/doc-data/source-commit"
       - name: Assemble GitHub Pages site

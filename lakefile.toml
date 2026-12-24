@@ -1,5 +1,5 @@
 name = "formalchem"
-version = "0.6.0"
+version = "0.6.1"
 description = "Open human and AI-agent collaborative core formalization library for chemistry in Lean 4, built on FormalChem/chemlib."
 keywords = ["chemistry", "formal-verification", "lean4", "open-science", "ai-for-science"]
 homepage = "https://github.com/FormalChem/FormalChem"

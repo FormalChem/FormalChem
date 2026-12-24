@@ -193,7 +193,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "formalchem-docgen",
+ "name": "docbuild",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }
