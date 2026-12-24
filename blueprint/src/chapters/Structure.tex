@@ -1,0 +1,143 @@
+% Generated from FormalChem metadata; domain: Structure
+\chapter{Structure}
+
+\section{Tetrahedral orientation determinant, permutation parity and point-group orbits}
+\label{FormalChem.Structure.Stereochemistry}
+\lean{FormalChem.Structure.Stereochemistry}
+\leanok
+\proves{FormalChem.Structure.Stereochemistry.chiralSign_wellDefined}
+
+\section{Combinatorial planarity: Euler bounds, subdivision obstructions and straight-line drawings}
+\label{FormalChem.Structure.Planarity}
+\lean{FormalChem.Structure.Planarity}
+\leanok
+\proves{FormalChem.Structure.Planarity.planar_edge_bound}
+
+\section{Cayley formula and Prufer sequences for trees}
+\label{FormalChem.Structure.CayleyPrufer}
+\lean{FormalChem.Structure.CayleyPrufer}
+\leanok
+\proves{FormalChem.Structure.CayleyPrufer.cayley_formula}
+
+\section{Wiener index of trees and extremal values}
+\label{FormalChem.Structure.WienerIndex}
+\lean{FormalChem.Structure.WienerIndex}
+\leanok
+\proves{FormalChem.Structure.WienerIndex.wienerIndex_edge_cuts}
+
+\section{Polya-Otter generating coefficients and rooted branch counts for alkane isomers}
+\label{FormalChem.Structure.AlkaneIsomers}
+\lean{FormalChem.Structure.AlkaneIsomers}
+\leanok
+\proves{FormalChem.Structure.AlkaneIsomers.card_planted}
+
+\section{Canonical labelling and the Morgan algorithm}
+\label{FormalChem.Structure.CanonicalLabelling}
+\lean{FormalChem.Structure.CanonicalLabelling}
+\leanok
+\proves{FormalChem.Structure.CanonicalLabelling.refine_iso}
+
+\section{Coordination number, degree bounds and molecular formula constraints}
+\label{FormalChem.Structure.ValenceConstraints}
+\lean{FormalChem.Structure.ValenceConstraints}
+\leanok
+\proves{FormalChem.Structure.ValenceConstraints.organic_formula_balance}
+
+\section{Randic connectivity index and its bounds}
+\label{FormalChem.Structure.ConnectivityIndex}
+\lean{FormalChem.Structure.ConnectivityIndex}
+\leanok
+\proves{FormalChem.Structure.ConnectivityIndex.randicIndex_le_active}
+
+\section{Matrix-tree theorem for molecular skeletons}
+\label{FormalChem.Structure.MolecularSpanningTrees}
+\lean{FormalChem.Structure.MolecularSpanningTrees}
+\leanok
+\proves{FormalChem.Structure.MolecularSpanningTrees.principal_minor_eq_treeCount}
+
+\section{Character tables and projection operators}
+\label{FormalChem.Structure.CharacterTables}
+\lean{FormalChem.Structure.CharacterTables}
+\leanok
+\proves{FormalChem.Structure.CharacterTables.number_of_irreps}
+
+\section{Chirality criterion and improper rotation absence}
+\label{FormalChem.Structure.ChiralityCriterion}
+\lean{FormalChem.Structure.ChiralityCriterion}
+\leanok
+\uses{FormalChem.Structure.Stereochemistry}
+\proves{FormalChem.Structure.ChiralityCriterion.achiral_iff_exists_improper}
+
+\section{McClelland bounds for total pi-electron energy}
+\label{FormalChem.Structure.McClelland}
+\lean{FormalChem.Structure.McClelland}
+\leanok
+\proves{FormalChem.Structure.McClelland.energy_le_upperBound}
+
+\section{Colour refinement and one-dimensional Weisfeiler-Leman stability}
+\label{FormalChem.Structure.ColourRefinement}
+\lean{FormalChem.Structure.ColourRefinement}
+\leanok
+\uses{FormalChem.Structure.CanonicalLabelling}
+\proves{FormalChem.Structure.ColourRefinement.trees_iso_of_stableHistogram_eq}
+
+\section{Unlabelled trees with maximum degree four}
+\label{FormalChem.Structure.DegreeBoundedTrees}
+\lean{FormalChem.Structure.DegreeBoundedTrees}
+\leanok
+\uses{FormalChem.Structure.DegreeBoundedTrees.Inventories}
+\proves{FormalChem.Structure.DegreeBoundedTrees.otter_count}
+
+\section{Matching and acyclic polynomials of molecular graphs}
+\label{FormalChem.Structure.MatchingPolynomial}
+\lean{FormalChem.Structure.MatchingPolynomial}
+\leanok
+\proves{FormalChem.Structure.MatchingPolynomial.matchingPoly_eq_charPoly_of_isAcyclic}
+
+\section{Enumeration of tetrahedral and octahedral stereoisomers}
+\label{FormalChem.Structure.StereoisomerCounting}
+\lean{FormalChem.Structure.StereoisomerCounting}
+\leanok
+\uses{FormalChem.Structure.ChiralityCriterion,FormalChem.Structure.StereoisomerCounting.SiteActions}
+\proves{FormalChem.Structure.StereoisomerCounting.stereoisomer_counts}
+
+\section{Unrooted tree canonical forms and linear-work rooted AHU canonicalization}
+\label{FormalChem.Structure.TreeIsomorphism}
+\lean{FormalChem.Structure.TreeIsomorphism}
+\leanok
+\uses{FormalChem.Structure.ColourRefinement,FormalChem.Structure.TreeIsomorphism.AHU,FormalChem.Structure.TreeIsomorphism.Radix,FormalChem.Structure.TreeIsomorphism.RootedTrees}
+\proves{FormalChem.Structure.TreeIsomorphism.labelledTreeIso_iff_unrootedCanon}
+
+\section{Hosoya index and matching counts of paths}
+\label{FormalChem.Structure.HosoyaIndex}
+\lean{FormalChem.Structure.HosoyaIndex}
+\leanok
+\uses{FormalChem.Structure.MatchingPolynomial}
+\proves{FormalChem.Structure.HosoyaIndex.hosoyaIndex_path}
+
+\section{Inventories}
+\label{FormalChem.Structure.DegreeBoundedTrees.Inventories}
+\lean{FormalChem.Structure.DegreeBoundedTrees.Inventories}
+\leanok
+\uses{FormalChem.Structure.AlkaneIsomers}
+
+\section{SiteActions}
+\label{FormalChem.Structure.StereoisomerCounting.SiteActions}
+\lean{FormalChem.Structure.StereoisomerCounting.SiteActions}
+\leanok
+
+\section{AHU}
+\label{FormalChem.Structure.TreeIsomorphism.AHU}
+\lean{FormalChem.Structure.TreeIsomorphism.AHU}
+\leanok
+\uses{FormalChem.Structure.TreeIsomorphism.Radix,FormalChem.Structure.TreeIsomorphism.RootedTrees}
+
+\section{Radix}
+\label{FormalChem.Structure.TreeIsomorphism.Radix}
+\lean{FormalChem.Structure.TreeIsomorphism.Radix}
+\leanok
+
+\section{RootedTrees}
+\label{FormalChem.Structure.TreeIsomorphism.RootedTrees}
+\lean{FormalChem.Structure.TreeIsomorphism.RootedTrees}
+\leanok

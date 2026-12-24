@@ -16,6 +16,17 @@ For a globally convex real-valued objective (`ConvexOn ℝ univ P.objective`),
 separation of the strict epigraph from a feasible level gives an affine
 minorant, and homogeneous Farkas certificates express this minorant using the
 constraint slacks, including when the primal infimum is not attained.
+
+## ModelAssumptions
+
+1. `Program` stores an objective, affine rows and equality indices. `KKT` requires primal and
+   dual feasibility, complementary slackness and stationarity. `ModelAssumptions` requires a
+   globally convex differentiable objective and Slater feasibility.
+2. The finite program represents constraints exactly by affine equalities and inequalities.
+3. No physical scale or dimensionless cutoff enters. Slater requires strict slack on inequality
+   rows while respecting equalities.
+4. With a nonconvex objective a stationary feasible point can fail to minimize the objective.
+5. `feasible_convex` follows from the constraint rows alone, independently of the objective.
 -/
 
 namespace FormalChem.Foundations.KKTDuality

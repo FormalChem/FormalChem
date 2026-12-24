@@ -1,4 +1,5 @@
 import Chemlib.ChemicalEngineering.FickDiffusion
+import Chemlib.Foundations.LinearTransportInterface
 
 /-!
 # Two-film theory and overall mass-transfer coefficients
@@ -13,6 +14,19 @@ Each diffusivity and film thickness is positive. The interface is in local Henry
 equilibrium, with neither interfacial resistance nor reaction.
 
 Reference: R. E. Treybal, *Mass-Transfer Operations*, 3rd ed., McGraw-Hill (1980), Ch. 3.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` gives two positive Fick slabs, bulk coordinates,
+  a positive Henry solubility and a shared steady flux.
+- **Physical idealizations**: Each film is planar and stagnant with a constant effective
+  diffusivity. Local Henry partitioning introduces no kinetic drop or interfacial sink.
+- **Validity regime**: Bulk coordinates are nonnegative. The solubility converts pressure
+  to liquid activity at fixed temperature. The flux can have either sign.
+- **Failure modes**: Nonlinear partitioning, reaction or accumulation can invalidate the
+  pressure conversion or the equality of film fluxes.
+- **Regime-independent results**: The two unit-drop slopes are related algebraically by
+  `overallLiquid_eq_mul_overallGas`.
 -/
 
 namespace FormalChem.ChemicalEngineering.FilmTheory
@@ -234,6 +248,83 @@ theorem interface_ratio_limit (m pG cL : ℝ) :
     unfold ratioC
     simpa only [add_zero] using hd.const_add cL
   exact ⟨hc, hc.const_mul m⟩
+
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- Two steady slabs in their own driving coordinates, with solubility ci / pi. -/
+structure ModelAssumptions where
+  gas : FickSlab
+  liquid : FickSlab
+  solubility : ℝ
+  solubility_pos : 0 < solubility
+  bulkP : ℝ
+  bulkC : ℝ
+  bulkP_nonneg : 0 ≤ bulkP
+  bulkC_nonneg : 0 ≤ bulkC
+  surfaceP : ℝ
+  surfaceC : ℝ
+  flux : ℝ
+  henry : surfaceC = solubility * surfaceP
+  gas_flux : J gas (bulkP - surfaceP) = flux
+  liquid_flux : J liquid (surfaceC - bulkC) = flux
+
+/-- A nonzero absorption flux with a twofold concentration-to-pressure slope. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+  refine ⟨⟨⟨1, 1, one_pos, one_pos⟩, ⟨2, 1, by norm_num, one_pos⟩, 1 / 2, by norm_num,
+    4, 0, by norm_num, le_rfl, 2, 1, 2, by norm_num, ?_, ?_⟩⟩ <;>
+    rw [linear] <;> norm_num [L]
+
+namespace ModelAssumptions
+
+variable (a : ModelAssumptions)
+
+/-- Henry pressure per liquid coordinate. -/
+def slope : ℝ := a.solubility⁻¹
+
+/-- Convert the liquid driving drop to the pressure basis. -/
+def pressureSlab : FickSlab :=
+  ⟨a.liquid.D * a.solubility, a.liquid.thickness,
+    mul_pos a.liquid.D_pos a.solubility_pos, a.liquid.thickness_pos⟩
+
+private theorem slab_pos (b : FickSlab) : 0 < L b := div_pos b.D_pos b.thickness_pos
+
+/-- The slab fluxes realize the two-film solution with both coefficients fixed by geometry. -/
+theorem steady :
+    SteadyInterface (a.gas.D / a.gas.thickness) (a.liquid.D / a.liquid.thickness)
+      a.slope a.bulkP a.bulkC a.surfaceC a.surfaceP a.flux := by
+  refine ⟨a.gas_flux.symm.trans (linear _ _), a.liquid_flux.symm.trans (linear _ _), ?_⟩
+  rw [a.henry, slope, inv_mul_cancel_left₀ a.solubility_pos.ne']
+
+/-- A change of driving coordinate rescales the conductance and preserves the liquid flux. -/
+theorem pressure_flux :
+    J a.pressureSlab (a.surfaceP - a.slope * a.bulkC) = a.flux := by
+  rw [← a.liquid_flux, linear, linear, a.henry]
+  change a.liquid.D * a.solubility / a.liquid.thickness *
+    (a.surfaceP - a.solubility⁻¹ * a.bulkC) =
+    a.liquid.D / a.liquid.thickness * (a.solubility * a.surfaceP - a.bulkC)
+  field_simp [a.solubility_pos.ne', a.liquid.thickness_pos.ne']
+
+/-- The pressure drop is the sum of two diffusive drops, including at zero flux. -/
+theorem pressure_balance :
+    a.bulkP - a.slope * a.bulkC =
+      (a.gas.thickness / a.gas.D +
+        a.liquid.thickness / (a.liquid.D * a.solubility)) * a.flux := by
+  have h := series_resistance a.gas a.pressureSlab (slab_pos _) (slab_pos _)
+    a.gas_flux a.pressure_flux
+  rw [sub_add_sub_cancel] at h
+  simpa only [L, pressureSlab, inv_div] using h
+
+/-- Inverting the measured pressure balance yields the same conductance as tie-line elimination. -/
+theorem overall_from_slabs :
+    a.flux = overallGas (L a.gas) (L a.liquid) a.slope * (a.bulkP - a.slope * a.bulkC) ∧
+    a.flux = (a.bulkP - a.slope * a.bulkC) /
+      (a.gas.thickness / a.gas.D + a.liquid.thickness / (a.liquid.D * a.solubility)) := by
+  refine ⟨(overall_flux (slab_pos _) (slab_pos _) (inv_pos.mpr a.solubility_pos) a.steady).1,
+    (eq_div_iff (add_pos (div_pos a.gas.thickness_pos a.gas.D_pos)
+      (div_pos a.liquid.thickness_pos (mul_pos a.liquid.D_pos a.solubility_pos))).ne').2 ?_⟩
+  rw [a.pressure_balance, mul_comm]
+
+end ModelAssumptions
 
 end
 end FormalChem.ChemicalEngineering.FilmTheory

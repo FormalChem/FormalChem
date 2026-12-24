@@ -1,0 +1,42 @@
+{
+  "max_wall_seconds": 60,
+  "warn_decl_heartbeats": 100000,
+  "max_decl_heartbeats": 200000,
+  "module_overrides": {
+    "FormalChem.Dynamics.CenterManifold": {
+      "max_decl_heartbeats": 1000000,
+      "max_wall_seconds": 60,
+      "reason": "scalar_flow uses a local 1000000 heartbeat limit for the flow construction."
+    },
+    "FormalChem.Dynamics.HartmanGrobman": {
+      "max_decl_heartbeats": 1000000,
+      "max_wall_seconds": 60,
+      "reason": "global_flow uses a local 1000000 heartbeat limit for the flow construction."
+    },
+    "FormalChem.Dynamics.HopfBifurcation.SpatialSuspension": {
+      "max_decl_heartbeats": 1600000,
+      "max_wall_seconds": 60,
+      "reason": "spatial_suspension_data allows 1600000 heartbeats for the suspension proof."
+    },
+    "FormalChem.Kinetics.MeanFieldLimit.Fluctuations": {
+      "max_decl_heartbeats": 1000000,
+      "max_wall_seconds": 60,
+      "reason": "The binomial law and decay witness each allow 1000000 heartbeats."
+    },
+    "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols": {
+      "max_decl_heartbeats": 8000000,
+      "max_wall_seconds": 60,
+      "reason": "low_decomposition allows 8000000 heartbeats for finite kernel decisions."
+    },
+    "FormalChem.StatisticalMechanics.HardSphereFluid": {
+      "max_decl_heartbeats": 600000,
+      "max_wall_seconds": 60,
+      "reason": "inverse_structure_factor allows 600000 heartbeats for convolution identities."
+    },
+    "FormalChem.Structure.StereoisomerCounting": {
+      "max_decl_heartbeats": 4000000,
+      "max_wall_seconds": 60,
+      "reason": "oct_facts allows 4000000 heartbeats for the octahedral group computation."
+    }
+  }
+}

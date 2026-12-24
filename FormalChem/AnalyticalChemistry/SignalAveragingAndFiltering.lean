@@ -1,7 +1,6 @@
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Moments.Variance
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic
 
 /-!
 # Signal averaging, linear smoothing and matched filtering

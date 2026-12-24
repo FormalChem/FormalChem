@@ -5,7 +5,6 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.ZetaValues
-import Mathlib.Tactic
 
 /-!
 # The ideal Fermi gas at and near zero temperature

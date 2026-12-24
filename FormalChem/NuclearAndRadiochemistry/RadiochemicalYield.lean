@@ -16,12 +16,17 @@ Reference: Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry,
 
 - **Premise structure**: `ModelAssumptions` specifies radioactive and carrier masses, molar mass,
   Avogadro constant, decay rate, assay delay, recovery and detector efficiency.
+  `IsotopeDilutionAssumptions` adds a measured half-life and an aliquot fraction.
 - **Physical idealizations**: The initial activity comes from the radioactive mass alone. The
   detector responds linearly to recovered activity after single-parent decay.
+  The homogeneous aliquot masses and corrected activity refer to the mixing time.
 - **Validity regime**: Positive radioactive mass and efficiency give a nonzero calibration.
   Recovery may vanish and the carrier mass may be zero.
+  Dilution inversion requires positive carrier mass and half-life, with both recovery
+  and the aliquot fraction in (0, 1].
 - **Failure modes**: Zero efficiency loses the recovery signal. Daughter activity or
   isotope-selective recovery invalidates the count model.
+  Zero recovery prevents inference of the initial mass from delayed counts.
 - **Regime-independent results**: `specificActivity_eq_massFraction` is an algebraic identity for
   arbitrary real inputs.
 -/
@@ -256,5 +261,81 @@ theorem ModelAssumptions.max_iff_carrier_free (m : ModelAssumptions) :
       m.avogadro * m.rate / m.molarMass ↔ m.carrier = 0 :=
   specificActivity_eq_max_iff m.rate_pos m.avogadro_pos m.molarMass_pos m.mass_pos
     m.carrier_nonneg
+
+/-- A dilution experiment with a known time calibration and a recoverable sample. -/
+structure IsotopeDilutionAssumptions extends ModelAssumptions where
+  recovery_pos : 0 < recovery
+  carrier_pos : 0 < carrier
+  aliquot : ℝ
+  aliquot_mem : aliquot ∈ Set.Ioc (0 : ℝ) 1
+  halfLife : ℝ
+  halfLife_pos : 0 < halfLife
+  half : activity (massActivity rate avogadro molarMass mass) rate halfLife =
+    massActivity rate avogadro molarMass mass / 2
+
+/-- A unit decay rate gives a half-life of log 2 in the same time units. -/
+theorem isotopeDilutionAssumptions_nonempty : Nonempty IsotopeDilutionAssumptions := by
+  refine ⟨⟨⟨1, 1, 1, 1, 1, 1, 1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num [Set.mem_Icc],
+    by norm_num [Set.mem_Ioc]⟩, by norm_num, by norm_num, 1 / 3, by norm_num [Set.mem_Ioc],
+    Real.log 2, Real.log_pos (by norm_num), ?_⟩⟩
+  norm_num [activity, massActivity, Real.exp_neg, Real.exp_log]
+
+namespace IsotopeDilutionAssumptions
+
+variable (a : IsotopeDilutionAssumptions)
+
+/-- Fraction of the original sample reaching the counter. -/
+def fraction : ℝ := a.recovery * a.aliquot
+
+/-- Reference activity before separation. -/
+def initial : ℝ := massActivity a.rate a.avogadro a.molarMass a.mass
+
+/-- Delayed count rate of the recovered aliquot. -/
+def counts : ℝ := countRate a.initial a.rate a.elapsed a.fraction a.efficiency
+
+/-- Recovered aliquot specific activity referred back to mixing time. -/
+def measured : ℝ := specificActivity (a.counts / a.efficiency * Real.exp (a.rate * a.elapsed))
+  (a.fraction * a.mass) (a.fraction * a.carrier)
+
+/-- Sampling after partial recovery still gives a physical fraction. -/
+theorem fraction_mem : a.fraction ∈ Set.Ioc (0 : ℝ) 1 :=
+  ⟨mul_pos a.recovery_pos a.aliquot_mem.1,
+    (mul_le_of_le_one_right a.recovery_pos.le a.aliquot_mem.2).trans a.recovery_mem.2⟩
+
+/-- Correcting the detector, sampling and recovery yields the activity at counting time. -/
+theorem true_activity :
+    a.counts / a.efficiency / a.fraction = activity a.initial a.rate a.elapsed :=
+  trueActivity_of_measured a.fraction_mem.1 a.efficiency_mem.1
+
+/-- Decay correction restores the bulk specific activity despite aliquot losses. -/
+theorem aliquot_specific :
+    a.measured = specificActivity a.initial a.mass a.carrier := by
+  have hc := (div_eq_iff a.fraction_mem.1.ne').mp a.true_activity
+  have h : a.counts / a.efficiency * Real.exp (a.rate * a.elapsed) = a.fraction * a.initial := by
+    rw [hc, activity, Real.exp_neg]
+    field_simp
+  rw [measured, h, aliquot_specificActivity a.fraction_mem.1]
+
+/-- A half-life measurement calibrates the pure spike independently of its mass. -/
+theorem spike_specific :
+    specificActivity a.initial a.mass 0 = a.avogadro * Real.log 2 / (a.molarMass * a.halfLife) :=
+  carrierFree_specificActivity_of_halfLife a.mass_pos (initial_pos a.toModelAssumptions)
+    a.rate_pos a.half
+
+/-- Invert the count-derived dilution using only the calibrated pure specific activity. -/
+theorem carrier_from_dilution :
+    a.carrier = a.mass *
+      (a.avogadro * Real.log 2 / (a.molarMass * a.halfLife) / a.measured - 1) := by
+  have hm : 0 < a.measured := by
+    rw [a.aliquot_specific]
+    exact div_pos (initial_pos a.toModelAssumptions) (add_pos a.mass_pos a.carrier_pos)
+  rw [← a.spike_specific]
+  apply isotopeDilution_unknownMass a.mass_pos a.carrier_nonneg hm a.fraction_mem.1
+  rw [aliquot_specificActivity a.fraction_mem.1, a.aliquot_specific,
+    show a.mass * specificActivity a.initial a.mass 0 = a.initial by
+      rw [specificActivity, add_zero, mul_div_cancel₀ _ a.mass_pos.ne']]
+
+end IsotopeDilutionAssumptions
 
 end FormalChem.NuclearAndRadiochemistry.RadiochemicalYield

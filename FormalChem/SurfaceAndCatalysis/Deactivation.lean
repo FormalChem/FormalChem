@@ -13,6 +13,18 @@ first-order production rate. Temperature compensation holds the deactivation
 constant fixed while varying the intrinsic reaction rate.
 
 Reference: O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), Ch. 21.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` sets initial activity to one and its forward derivative to −k times
+   activity.
+2. A constant fractional loss rate describes equivalent active sites without regeneration.
+3. For k positive the dimensionless exposure kt ranges from zero upwards. The differential law
+   itself imposes no sign on k.
+4. Regeneration can restore activity and multiple site populations can give distinct decay
+   rates.
+5. `conversion_of_balance` solves the algebraic balance for nonnegative d and u without a decay
+   law.
 -/
 
 namespace FormalChem.SurfaceAndCatalysis.Deactivation

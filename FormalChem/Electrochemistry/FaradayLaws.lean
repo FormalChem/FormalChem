@@ -3,7 +3,6 @@ import Chemlib.Foundations.Units
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Chemlib.Meta.Attributes
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic
 
 /-!
 # Faraday's laws of electrolysis

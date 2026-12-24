@@ -358,6 +358,8 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+  support_paths:
+  - FormalChem/QuantumChemistry/HohenbergKohnAndHuckel/HohenbergKohn.lean
   status: proved
   axioms: standard_only
   notes: Single-particle real-amplitude finite-lattice Hohenberg-Kohn theory. For cyclic Huckel rings (N >= 3), hueckel_eigen
@@ -367,14 +369,6 @@ entries:
   verified_declarations:
   - module: FormalChem.QuantumChemistry.HohenbergKohnAndHuckel
     declarations:
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate
-    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelCoeff_zero
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_pairing
@@ -383,6 +377,16 @@ entries:
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+  - module: FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.HohenbergKohn
+    declarations:
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hamiltonian_isHermitian
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.energy_split
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_shared
@@ -741,6 +745,7 @@ entries:
     - FormalChem.AnalyticalChemistry.ConductometricTitration.weak_steepens_iff
     - FormalChem.AnalyticalChemistry.ConductometricTitration.weak_unique_intersection_iff
     - FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_nonempty
+    - FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_bridge
 - id: M4-W7-RedoxIndicatorTransition
   title: Redox indicator transition ranges and end-point detection
   domain: AnalyticalChemistry
@@ -773,6 +778,7 @@ entries:
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_hasDerivAt
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_max_slope_iff
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.mem_transitionRange_iff_oxFraction
+    - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_bridge
 - id: M4-W6-DegreeOfReductionBalance
   title: Degree of reduction and theoretical biomass yields
   domain: Biochemistry
@@ -824,6 +830,8 @@ entries:
     - FormalChem.Biochemistry.OsmoticVirial.attractive_pressure_deficit
     - FormalChem.Biochemistry.OsmoticVirial.quadratic_osmotic_stability
     - FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_nonempty
+    - FormalChem.Biochemistry.OsmoticVirial.ModelAssumptions.temp_pos
+    - FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_bridge
 - id: M4-W6-ScatchardAnalysis
   title: Scatchard transformation and its statistical limitations
   domain: Biochemistry
@@ -942,6 +950,7 @@ entries:
     - FormalChem.Electrochemistry.FaradayLaws.multiPathway_efficiency_sum_eq_one_iff
     - FormalChem.Electrochemistry.FaradayLaws.faradayMass_dim
     - FormalChem.Electrochemistry.FaradayLaws.depositedMassQuantity_eq_faradayFirstLaw
+    - FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_bridge
 - id: M4-W7-BirkhoffVonNeumann
   title: Birkhoff-von Neumann theorem on doubly stochastic matrices
   domain: Foundations
@@ -1075,6 +1084,12 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.corrected_yield
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.uncorrected_yield
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.max_iff_carrier_free
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.isotopeDilutionAssumptions_nonempty
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.fraction_mem
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.true_activity
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.aliquot_specific
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.spike_specific
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.carrier_from_dilution
 - id: M4-W7-AlkaneConformationalAnalysis
   title: Torsional potentials and Boltzmann populations of alkane rotamers
   domain: OrganicAndInorganic
@@ -1135,6 +1150,7 @@ entries:
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_nonempty
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.transmittance_of_radiativeAttenuation
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.radiativeAttenuation_error_bound
+    - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_bridge
 - id: M4-W10-StandardAdditionAndInternalStandard
   title: Standard addition and internal standardization
   domain: AnalyticalChemistry
@@ -1253,6 +1269,7 @@ entries:
     - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.octahedral_preferred_iff
     - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.octahedral_trans_before_cis
     - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_nonempty
+    - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_bridge
 - id: M4-W10-DopplerBroadening
   title: Doppler broadening, Gaussian line shape and the Voigt profile
   domain: SpectroscopyAndPhotochemistry
@@ -1837,6 +1854,7 @@ entries:
     - FormalChem.MaterialsAndSolidState.VoigtReussBounds.pure_phase_effective
     - FormalChem.MaterialsAndSolidState.VoigtReussBounds.distinct_phases_can_attain_either
     - FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_nonempty
+    - FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_bridge
 - id: M4-W13-BetaDecayEnergetics
   title: Beta-decay energetics and the competition with electron capture
   domain: NuclearAndRadiochemistry
@@ -2079,6 +2097,7 @@ entries:
     - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.smoothedLine_half_max
     - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.lorentzian_resolution_loss
     - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_nonempty
+    - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_bridge
 - id: M4-W11-CoulometricAnalysis
   title: Coulometric analysis and Faraday's law
   domain: AnalyticalChemistry
@@ -2304,6 +2323,7 @@ entries:
     - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.kernel_best_linear_unbiased
     - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.gaussian_posterior
     - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.covariance_only_counterexample
+    - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.modelAssumptions_bridge
 - id: M4-W12-BasisSetSuperpositionError
   title: Basis-set superposition error and counterpoise correction
   domain: ComputationalChemistry
@@ -2329,6 +2349,7 @@ entries:
     - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.reference_split_nonunique
     - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.strict_enlargement_equal_energy
     - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.counterpoise_inexact_example
+    - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.modelAssumptions_bridge
 - id: M4-W12-OverpotentialDecomposition
   title: Decomposition of cell overpotential
   domain: Electrochemistry
@@ -2485,6 +2506,7 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.DecayHeat.wayWigner_measured_samples
     - FormalChem.NuclearAndRadiochemistry.DecayHeat.wayWigner_firstHour_fraction
     - FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_nonempty
+    - FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_bridge
 - id: M4-W14-FissionProductYields
   title: 'Fission product yields: normalisation and mass distribution'
   domain: NuclearAndRadiochemistry
@@ -2564,6 +2586,7 @@ entries:
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.proper_frame_preserves_face
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.improper_frame_exchanges_faces
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.reflection_exchanges_re_si
+    - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_bridge
 - id: M4-W14-SN2WaldenInversion
   title: 'Bimolecular nucleophilic substitution: backside attack and Walden inversion'
   domain: OrganicAndInorganic
@@ -2626,6 +2649,7 @@ entries:
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.eyring_single_parameter_iff
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.selectivity_increases_iff
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.recover_two_couplings
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.modelAssumptions_bridge
 - id: M4-W14-BellEvansPolanyiRelation
   title: Bell-Evans-Polanyi local linear free-energy relation
   domain: OrganicAndInorganic
@@ -2780,6 +2804,7 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_second_deriv
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermi_quadratic_term
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.liquidDrop_smoothBinding_eq
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_bridge
 - id: M4-W15-HundsRulesTermSymbols
   title: Hund's rules and term symbols from microstate counting
   domain: OrganicAndInorganic
@@ -2806,6 +2831,7 @@ entries:
     - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.half_filled_level
     - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_satisfiable
     - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_nonempty
+    - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_bridge
 - id: M4-W15-DissociativeAdsorption
   title: Dissociative Langmuir adsorption of diatomic molecules
   domain: SurfaceAndCatalysis
@@ -2917,6 +2943,7 @@ entries:
     - FormalChem.Biochemistry.MetabolicControlAnalysis.response_factorization
     - FormalChem.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable
     - FormalChem.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
+    - FormalChem.Biochemistry.MetabolicControlAnalysis.modelAssumptions_bridge
 - id: M4-W15-MembranePotentialGHK
   title: Electrochemical potentials and the Goldman-Hodgkin-Katz equation
   domain: Biochemistry
@@ -3120,6 +3147,7 @@ entries:
     - FormalChem.Electrochemistry.RandlesSevcik.adsorption_peak_current
     - FormalChem.Electrochemistry.RandlesSevcik.scan_rate_discrimination
     - FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_nonempty
+    - FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_bridge
 - id: M4-W16-IrvingWilliamsSeries
   title: 'Irving-Williams series: full-shell 3d LFSE double hump and Mn-Zn stability order'
   domain: OrganicAndInorganic
@@ -3152,6 +3180,7 @@ entries:
     - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_of_assumptions
     - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_satisfiable
     - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.distortion_obstructs_affine_residual
+    - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_bridge
 - id: M4-W16-MaierSaupeNematic
   title: Maier-Saupe theory of the nematic transition
   domain: PolymerAndSoftMatter
@@ -3212,6 +3241,7 @@ entries:
     - FormalChem.ComputationalChemistry.HartreeFockSCF.model_exists
     - FormalChem.ComputationalChemistry.HartreeFockSCF.fock_ne_multiplier_example
     - FormalChem.ComputationalChemistry.HartreeFockSCF.zero_curvature_descent
+    - FormalChem.ComputationalChemistry.HartreeFockSCF.modelAssumptions_bridge
 - id: M4-W17-MollerPlessetPerturbation
   title: Second-order Moller-Plesset perturbation theory
   domain: ComputationalChemistry
@@ -3243,6 +3273,7 @@ entries:
     - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersion_asymptotic
     - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.model_exists
     - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_nonvariational
+    - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.modelAssumptions_bridge
 - id: M4-W17-KohnShamDensityFunctional
   title: Kohn-Sham density functional theory and Janak's theorem
   domain: ComputationalChemistry
@@ -3302,6 +3333,7 @@ entries:
     - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.bennett_unbiased
     - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.bennett_minimum_variance
     - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.model_exists
+    - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.modelAssumptions_bridge
 - id: M4-W17-UmbrellaSamplingWHAM
   title: Umbrella sampling, weighted histogram analysis and optimal reweighting
   domain: ComputationalChemistry
@@ -3332,6 +3364,7 @@ entries:
     - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.connected_unique_mod_gauge
     - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.disconnected_nonidentifiable
     - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.model_exists
+    - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.modelAssumptions_bridge
 - id: M4-W17-PeriodicBoundaryEwald
   title: Periodic boundary conditions and Ewald summation
   domain: ComputationalChemistry
@@ -3390,6 +3423,7 @@ entries:
     - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.berendsen_kinetic_moments
     - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.berendsen_variance_counterexample
     - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.model_exists
+    - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.modelAssumptions_bridge
 - id: M4-W17-TensorNetworkDMRG
   title: Matrix product states and the density matrix renormalisation group
   domain: ComputationalChemistry
@@ -3420,6 +3454,7 @@ entries:
     - FormalChem.ComputationalChemistry.TensorNetworkDMRG.sweep_rayleigh_antitone
     - FormalChem.ComputationalChemistry.TensorNetworkDMRG.ground_state_representable
     - FormalChem.ComputationalChemistry.TensorNetworkDMRG.model_exists
+    - FormalChem.ComputationalChemistry.TensorNetworkDMRG.modelAssumptions_bridge
 - id: M4-W17-BlochTheorem
   title: Bloch theorem for periodic potentials
   domain: MaterialsAndSolidState
@@ -3545,6 +3580,7 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue_opposed
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorTriples_card
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorCapacity_eq_two_mul_triples
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.modelAssumptions_bridge
 - id: M4-W18-MossbauerRecoilFreeFraction
   title: Recoil energy and the Mossbauer recoilless fraction
   domain: NuclearAndRadiochemistry
@@ -3941,6 +3977,7 @@ entries:
     - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_zero
     - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_one
     - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.modelAssumptions_nonempty
+    - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.ModelAssumptions.boltzmann_pos
 - id: M5-W21-CarnotTheorems
   title: Carnot bound for cyclic heat engines with arbitrary working substance
   domain: Thermodynamics
@@ -4123,6 +4160,8 @@ entries:
     - FormalChem.StatisticalMechanics.StructureFactor.yukawa_decorrelation
     - FormalChem.StatisticalMechanics.StructureFactor.yukawa_structureFactor
     - FormalChem.StatisticalMechanics.StructureFactor.modelAssumptions_nonempty
+    - FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions.temperature_pos
+    - FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions.boltzmann_pos
 - id: M5-W21-AlkaneIsomers
   title: Polya-Otter generating coefficients and rooted branch counts for alkane isomers
   domain: Structure
@@ -4162,6 +4201,8 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/StochasticSimulation.lean
+  support_paths:
+  - FormalChem/Kinetics/StochasticSimulation/MasterEquation.lean
   status: proved
   axioms: standard_only
   notes: 'Well-mixed isothermal jump system with supplied nonnegative channel propensities on finitely many reaction channels,
@@ -4173,8 +4214,6 @@ entries:
   verified_declarations:
   - module: FormalChem.Kinetics.StochasticSimulation
     declarations:
-    - FormalChem.Kinetics.StochasticSimulation.weights_sum
-    - FormalChem.Kinetics.StochasticSimulation.inactive_weight
     - FormalChem.Kinetics.StochasticSimulation.product_survival
     - FormalChem.Kinetics.StochasticSimulation.survival_rate_law
     - FormalChem.Kinetics.StochasticSimulation.waiting_density
@@ -4185,7 +4224,6 @@ entries:
     - FormalChem.Kinetics.StochasticSimulation.race_independent
     - FormalChem.Kinetics.StochasticSimulation.nextTime_law
     - FormalChem.Kinetics.StochasticSimulation.nextTime_is_minimum
-    - FormalChem.Kinetics.StochasticSimulation.joint_density_factorization
     - FormalChem.Kinetics.StochasticSimulation.race_joint_density
     - FormalChem.Kinetics.StochasticSimulation.exponential_mean
     - FormalChem.Kinetics.StochasticSimulation.nextTime_mean
@@ -4195,6 +4233,12 @@ entries:
     - FormalChem.Kinetics.StochasticSimulation.channelBin_unique
     - FormalChem.Kinetics.StochasticSimulation.inverse_wait_law
     - FormalChem.Kinetics.StochasticSimulation.direct_eq_race
+    - FormalChem.Kinetics.StochasticSimulation.renewStep_uniform_draws
+  - module: FormalChem.Kinetics.StochasticSimulation.MasterEquation
+    declarations:
+    - FormalChem.Kinetics.StochasticSimulation.weights_sum
+    - FormalChem.Kinetics.StochasticSimulation.inactive_weight
+    - FormalChem.Kinetics.StochasticSimulation.joint_density_factorization
     - FormalChem.Kinetics.StochasticSimulation.generator_off_diagonal
     - FormalChem.Kinetics.StochasticSimulation.generator_row_sum
     - FormalChem.Kinetics.StochasticSimulation.generator_diagonal
@@ -4204,7 +4248,6 @@ entries:
     - FormalChem.Kinetics.StochasticSimulation.cme_derivative
     - FormalChem.Kinetics.StochasticSimulation.cme_unique
     - FormalChem.Kinetics.StochasticSimulation.cme_from_state
-    - FormalChem.Kinetics.StochasticSimulation.renewStep_uniform_draws
     - FormalChem.Kinetics.StochasticSimulation.transition_firstJump
     - FormalChem.Kinetics.StochasticSimulation.finiteHistories_converge
     - FormalChem.Kinetics.StochasticSimulation.transition_nonneg
@@ -4219,6 +4262,8 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/HartmanGrobman.lean
+  support_paths:
+  - FormalChem/Dynamics/HartmanGrobman/Conjugacy.lean
   status: proved
   axioms: standard_only
   notes: 'Local C^0 flow conjugacy near a hyperbolic equilibrium at the origin for a C^1 vector field in finite dimensions
@@ -4228,6 +4273,13 @@ entries:
     Jacobian. Reference: Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 2.'
   verified_declarations:
   - module: FormalChem.Dynamics.HartmanGrobman
+    declarations:
+    - FormalChem.Dynamics.HartmanGrobman.conjugate_of_split_dimensions
+    - FormalChem.Dynamics.HartmanGrobman.bounded_cutoff
+    - FormalChem.Dynamics.HartmanGrobman.noninjective_perturbation
+    - FormalChem.Dynamics.HartmanGrobman.local_discrete_conjugacy
+    - FormalChem.Dynamics.HartmanGrobman.local_flow_conjugacy
+  - module: FormalChem.Dynamics.HartmanGrobman.Conjugacy
     declarations:
     - FormalChem.Dynamics.HartmanGrobman.Conjugates.symm
     - FormalChem.Dynamics.HartmanGrobman.Conjugates.trans
@@ -4239,15 +4291,10 @@ entries:
     - FormalChem.Dynamics.HartmanGrobman.Conjugates.image_limitSet
     - FormalChem.Dynamics.HartmanGrobman.conjugate_scalarDecay
     - FormalChem.Dynamics.HartmanGrobman.conjugate_of_contracts
-    - FormalChem.Dynamics.HartmanGrobman.conjugate_of_split_dimensions
     - FormalChem.Dynamics.HartmanGrobman.existsUnique_bounded_semiconjugacy
     - FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy
     - FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy_of_small_lipschitz
     - FormalChem.Dynamics.HartmanGrobman.flow_conjugacy
-    - FormalChem.Dynamics.HartmanGrobman.bounded_cutoff
-    - FormalChem.Dynamics.HartmanGrobman.noninjective_perturbation
-    - FormalChem.Dynamics.HartmanGrobman.local_discrete_conjugacy
-    - FormalChem.Dynamics.HartmanGrobman.local_flow_conjugacy
 - id: M5-W22-ValenceConstraints
   title: Coordination number, degree bounds and molecular formula constraints
   domain: Structure
@@ -4378,6 +4425,11 @@ entries:
     - FormalChem.ChemicalEngineering.FilmTheory.interface_strictAntiOn_ratio
     - FormalChem.ChemicalEngineering.FilmTheory.interface_strictMonoOn_ratio
     - FormalChem.ChemicalEngineering.FilmTheory.interface_ratio_limit
+    - FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.steady
+    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.pressure_flux
+    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.pressure_balance
+    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.overall_from_slabs
 - id: M5-W22-DryingKinetics
   title: Constant-rate and falling-rate drying periods
   domain: ChemicalEngineering
@@ -4598,6 +4650,10 @@ entries:
     - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_strong_salt_limit
     - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_valence_power_product
     - FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
+    - FormalChem.Electrochemistry.DonnanEquilibrium.membraneAssumptions_witness
+    - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.quotient_eq
+    - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.voltage
+    - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.voltage_in_units
 - id: M5-W22-Brusselator
   title: Brusselator steady-state stability and Hopf onset
   domain: Dynamics
@@ -4765,6 +4821,12 @@ entries:
     - FormalChem.Kinetics.SurfaceCatalysis.series_slow_step_limit
     - FormalChem.Kinetics.SurfaceCatalysis.langmuirHinshelwood_rds
     - FormalChem.Kinetics.SurfaceCatalysis.eleyRideal_rds
+    - FormalChem.Kinetics.SurfaceCatalysis.modelAssumptions_nonempty
+    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.balance_iff
+    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.driven_affinity
+    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.displaced_ratio
+    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.turnover_and_control
+    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.two_step_source
 - id: M5-W23-KineticIsotopeEffect
   title: Bigeleisen kinetic isotope effect theory from transition-state partition functions
   domain: Kinetics
@@ -5984,6 +6046,8 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/GraphicalLinearAlgebra.lean
+  support_paths:
+  - FormalChem/Composition/GraphicalLinearAlgebra/Diagrams.lean
   status: proved
   axioms: standard_only
   notes: 'Linear relations over a field with finite interfaces. Non-claims: no rational or integer coefficients beyond the
@@ -5992,13 +6056,8 @@ entries:
   verified_declarations:
   - module: FormalChem.Composition.GraphicalLinearAlgebra
     declarations:
-    - FormalChem.Composition.GraphicalLinearAlgebra.matrix_faithful
-    - FormalChem.Composition.GraphicalLinearAlgebra.mem_span
-    - FormalChem.Composition.GraphicalLinearAlgebra.mem_cospan
     - FormalChem.Composition.GraphicalLinearAlgebra.sem_subspaceSpan
     - FormalChem.Composition.GraphicalLinearAlgebra.sem_quotientCospan
-    - FormalChem.Composition.GraphicalLinearAlgebra.fiber_universal
-    - FormalChem.Composition.GraphicalLinearAlgebra.pushout_universal
     - FormalChem.Composition.GraphicalLinearAlgebra.sound
     - FormalChem.Composition.GraphicalLinearAlgebra.span_normal_form
     - FormalChem.Composition.GraphicalLinearAlgebra.cospan_normal_form
@@ -6006,14 +6065,6 @@ entries:
     - FormalChem.Composition.GraphicalLinearAlgebra.mirror_law
     - FormalChem.Composition.GraphicalLinearAlgebra.IH.interpretation_seq
     - FormalChem.Composition.GraphicalLinearAlgebra.IH.interpretation_par
-    - FormalChem.Composition.GraphicalLinearAlgebra.mem_kernel
-    - FormalChem.Composition.GraphicalLinearAlgebra.mem_image
-    - FormalChem.Composition.GraphicalLinearAlgebra.mem_indeterminacy
-    - FormalChem.Composition.GraphicalLinearAlgebra.cokernel_surjective
-    - FormalChem.Composition.GraphicalLinearAlgebra.mem_cokernel_kernel
-    - FormalChem.Composition.GraphicalLinearAlgebra.cokernel_universal
-    - FormalChem.Composition.GraphicalLinearAlgebra.matrix_kernel
-    - FormalChem.Composition.GraphicalLinearAlgebra.matrix_image
     - FormalChem.Composition.GraphicalLinearAlgebra.monoid_laws
     - FormalChem.Composition.GraphicalLinearAlgebra.comonoid_laws
     - FormalChem.Composition.GraphicalLinearAlgebra.bialgebra_laws
@@ -6029,6 +6080,21 @@ entries:
     - FormalChem.Composition.GraphicalLinearAlgebra.Circuit.presented_eq
     - FormalChem.Composition.GraphicalLinearAlgebra.Circuit.expressive
     - FormalChem.Composition.GraphicalLinearAlgebra.Circuit.cokernel_kernel
+  - module: FormalChem.Composition.GraphicalLinearAlgebra.Diagrams
+    declarations:
+    - FormalChem.Composition.GraphicalLinearAlgebra.matrix_faithful
+    - FormalChem.Composition.GraphicalLinearAlgebra.mem_span
+    - FormalChem.Composition.GraphicalLinearAlgebra.mem_cospan
+    - FormalChem.Composition.GraphicalLinearAlgebra.fiber_universal
+    - FormalChem.Composition.GraphicalLinearAlgebra.pushout_universal
+    - FormalChem.Composition.GraphicalLinearAlgebra.mem_kernel
+    - FormalChem.Composition.GraphicalLinearAlgebra.mem_image
+    - FormalChem.Composition.GraphicalLinearAlgebra.mem_indeterminacy
+    - FormalChem.Composition.GraphicalLinearAlgebra.cokernel_surjective
+    - FormalChem.Composition.GraphicalLinearAlgebra.mem_cokernel_kernel
+    - FormalChem.Composition.GraphicalLinearAlgebra.cokernel_universal
+    - FormalChem.Composition.GraphicalLinearAlgebra.matrix_kernel
+    - FormalChem.Composition.GraphicalLinearAlgebra.matrix_image
 - id: M5-W27-StochasticPetri
   title: Stochastic Petri nets and mass-action Markov generators
   domain: Composition
@@ -6576,6 +6642,8 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/RoothaanHall.lean
+  support_paths:
+  - FormalChem/QuantumChemistry/RoothaanHall/Models.lean
   status: proved
   axioms: standard_only
   notes: 'Real finite, linearly independent atomic-orbital bases, with two electrons per occupied spatial orbital. The two-electron
@@ -6586,7 +6654,6 @@ entries:
   verified_declarations:
   - module: FormalChem.QuantumChemistry.RoothaanHall
     declarations:
-    - FormalChem.QuantumChemistry.RoothaanHall.fock_symmetric
     - FormalChem.QuantumChemistry.RoothaanHall.density_idempotent
     - FormalChem.QuantumChemistry.RoothaanHall.density_electron_count
     - FormalChem.QuantumChemistry.RoothaanHall.reducedFock_symmetric
@@ -6603,11 +6670,15 @@ entries:
     - FormalChem.QuantumChemistry.RoothaanHall.scf_fixed_point_iff
     - FormalChem.QuantumChemistry.RoothaanHall.generalized_eigenbasis
     - FormalChem.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
-    - FormalChem.QuantumChemistry.RoothaanHall.two_site_fock
     - FormalChem.QuantumChemistry.RoothaanHall.two_site_density
     - FormalChem.QuantumChemistry.RoothaanHall.two_site_aufbau
     - FormalChem.QuantumChemistry.RoothaanHall.two_site_cycle
     - FormalChem.QuantumChemistry.RoothaanHall.two_site_scf_not_tendsto
+    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.self_consistency
+  - module: FormalChem.QuantumChemistry.RoothaanHall.Models
+    declarations:
+    - FormalChem.QuantumChemistry.RoothaanHall.fock_symmetric
+    - FormalChem.QuantumChemistry.RoothaanHall.two_site_fock
     - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.density_apply
     - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_compact
     - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.ensemble_convex
@@ -6615,7 +6686,6 @@ entries:
     - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.exists_minimizer
     - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_minimizer
     - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.free_potential
-    - FormalChem.QuantumChemistry.RoothaanHall.KohnShamEnsemble.self_consistency
 - id: M5-W29-FermiGoldenRule
   title: Fermi golden rule from time-dependent perturbation theory
   domain: QuantumChemistry
@@ -6861,6 +6931,8 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/PoincareBendixson.lean
+  support_paths:
+  - FormalChem/Dynamics/PoincareBendixson/FlowBox.lean
   status: proved
   axioms: standard_only
   notes: 'For a complete, jointly C¹ planar flow, a nonempty compact omega-limit set free of equilibria is a periodic orbit
@@ -6870,6 +6942,26 @@ entries:
     cycle. Reference: Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 3.'
   verified_declarations:
   - module: FormalChem.Dynamics.PoincareBendixson
+    declarations:
+    - FormalChem.Dynamics.PoincareBendixson.hopf_omega
+    - FormalChem.Dynamics.PoincareBendixson.hopf_jordan_separation
+    - FormalChem.Dynamics.PoincareBendixson.hopf_section_separation
+    - FormalChem.Dynamics.PoincareBendixson.hopf_crossings
+    - FormalChem.Dynamics.PoincareBendixson.hopf_distinct_crossings
+    - FormalChem.Dynamics.PoincareBendixson.hopf_annulus_limit
+    - FormalChem.Dynamics.PoincareBendixson.spiralField_smooth
+    - FormalChem.Dynamics.PoincareBendixson.spiralFlow_smooth
+    - FormalChem.Dynamics.PoincareBendixson.spiralScale_closed_form
+    - FormalChem.Dynamics.PoincareBendixson.spiral_radial_ode
+    - FormalChem.Dynamics.PoincareBendixson.spiral_radius_order
+    - FormalChem.Dynamics.PoincareBendixson.spiral_separatedAt
+    - FormalChem.Dynamics.PoincareBendixson.spiral_distinct_crossings
+    - FormalChem.Dynamics.PoincareBendixson.spiral_radius_limit
+    - FormalChem.Dynamics.PoincareBendixson.spiral_annulus_invariant
+    - FormalChem.Dynamics.PoincareBendixson.spiral_annulus_omega
+    - FormalChem.Dynamics.PoincareBendixson.spiral_poincare_bendixson
+    - FormalChem.Dynamics.PoincareBendixson.spiral_trapping_annulus
+  - module: FormalChem.Dynamics.PoincareBendixson.FlowBox
     declarations:
     - FormalChem.Dynamics.PoincareBendixson.separation_of_return_loops
     - FormalChem.Dynamics.PoincareBendixson.transversal_monotonicity
@@ -6888,35 +6980,19 @@ entries:
     - FormalChem.Dynamics.PoincareBendixson.hopf_annulus_invariant
     - FormalChem.Dynamics.PoincareBendixson.hopf_annulus_regular
     - FormalChem.Dynamics.PoincareBendixson.hopf_cycle_periodic
-    - FormalChem.Dynamics.PoincareBendixson.hopf_omega
-    - FormalChem.Dynamics.PoincareBendixson.hopf_jordan_separation
-    - FormalChem.Dynamics.PoincareBendixson.hopf_section_separation
-    - FormalChem.Dynamics.PoincareBendixson.hopf_crossings
-    - FormalChem.Dynamics.PoincareBendixson.hopf_distinct_crossings
     - FormalChem.Dynamics.PoincareBendixson.hopf_transverse
     - FormalChem.Dynamics.PoincareBendixson.hopf_annulus_compact
-    - FormalChem.Dynamics.PoincareBendixson.hopf_annulus_limit
     - FormalChem.Dynamics.PoincareBendixson.oscillator_separatedAt
     - FormalChem.Dynamics.PoincareBendixson.oscillator_poincare_bendixson
     - FormalChem.Dynamics.PoincareBendixson.oscillator_trapping_annulus
     - FormalChem.Dynamics.PoincareBendixson.strict_divergence_excludes_cycle
-    - FormalChem.Dynamics.PoincareBendixson.spiralField_smooth
-    - FormalChem.Dynamics.PoincareBendixson.spiralFlow_smooth
-    - FormalChem.Dynamics.PoincareBendixson.spiralScale_closed_form
-    - FormalChem.Dynamics.PoincareBendixson.spiral_radial_ode
-    - FormalChem.Dynamics.PoincareBendixson.spiral_radius_order
-    - FormalChem.Dynamics.PoincareBendixson.spiral_separatedAt
-    - FormalChem.Dynamics.PoincareBendixson.spiral_distinct_crossings
-    - FormalChem.Dynamics.PoincareBendixson.spiral_radius_limit
-    - FormalChem.Dynamics.PoincareBendixson.spiral_annulus_invariant
-    - FormalChem.Dynamics.PoincareBendixson.spiral_annulus_omega
-    - FormalChem.Dynamics.PoincareBendixson.spiral_poincare_bendixson
-    - FormalChem.Dynamics.PoincareBendixson.spiral_trapping_annulus
 - id: M5-W30-GlobalAttractor
   title: Existence of the global attractor for dissipative semiflows
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/GlobalAttractor.lean
+  support_paths:
+  - FormalChem/Dynamics/GlobalAttractor/Semiflows.lean
   status: proved
   axioms: standard_only
   notes: 'A compact set absorbing all bounded sets supplies compactness at late times. Backward invariance uses convergent
@@ -6927,22 +7003,6 @@ entries:
   verified_declarations:
   - module: FormalChem.Dynamics.GlobalAttractor
     declarations:
-    - FormalChem.Dynamics.GlobalAttractor.setOmega_eq
-    - FormalChem.Dynamics.GlobalAttractor.attractor_nonempty
-    - FormalChem.Dynamics.GlobalAttractor.attractor_compact
-    - FormalChem.Dynamics.GlobalAttractor.attractor_attracts
-    - FormalChem.Dynamics.GlobalAttractor.attractor_invariant
-    - FormalChem.Dynamics.GlobalAttractor.globalAttractor
-    - FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique
-    - FormalChem.Dynamics.GlobalAttractor.setOmega_absorbing_eq
-    - FormalChem.Dynamics.GlobalAttractor.exists_completeTrajectory
-    - FormalChem.Dynamics.GlobalAttractor.attractor_eq_completeBounded
-    - FormalChem.Dynamics.GlobalAttractor.gradient_trajectory_limits
-    - FormalChem.Dynamics.GlobalAttractor.gradient_attractor_eq_unstable
-    - FormalChem.Dynamics.GlobalAttractor.laSalle_nonincreasing
-    - FormalChem.Dynamics.GlobalAttractor.decay_absorbing
-    - FormalChem.Dynamics.GlobalAttractor.decay_equilibria
-    - FormalChem.Dynamics.GlobalAttractor.decay_globalAttractor
     - FormalChem.Dynamics.GlobalAttractor.Persistence.IsPSemiflow.total_pos
     - FormalChem.Dynamics.GlobalAttractor.Persistence.bounded_of_positive_conservation
     - FormalChem.Dynamics.GlobalAttractor.Persistence.conservation_excludes_face
@@ -6967,11 +7027,31 @@ entries:
     - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_flux_zero
     - FormalChem.Dynamics.GlobalAttractor.Persistence.supported_conservation_invariant
     - FormalChem.Dynamics.GlobalAttractor.Persistence.trajectory_mem_stoich
+  - module: FormalChem.Dynamics.GlobalAttractor.Semiflows
+    declarations:
+    - FormalChem.Dynamics.GlobalAttractor.setOmega_eq
+    - FormalChem.Dynamics.GlobalAttractor.attractor_nonempty
+    - FormalChem.Dynamics.GlobalAttractor.attractor_compact
+    - FormalChem.Dynamics.GlobalAttractor.attractor_attracts
+    - FormalChem.Dynamics.GlobalAttractor.attractor_invariant
+    - FormalChem.Dynamics.GlobalAttractor.globalAttractor
+    - FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique
+    - FormalChem.Dynamics.GlobalAttractor.setOmega_absorbing_eq
+    - FormalChem.Dynamics.GlobalAttractor.exists_completeTrajectory
+    - FormalChem.Dynamics.GlobalAttractor.attractor_eq_completeBounded
+    - FormalChem.Dynamics.GlobalAttractor.gradient_trajectory_limits
+    - FormalChem.Dynamics.GlobalAttractor.gradient_attractor_eq_unstable
+    - FormalChem.Dynamics.GlobalAttractor.laSalle_nonincreasing
+    - FormalChem.Dynamics.GlobalAttractor.decay_absorbing
+    - FormalChem.Dynamics.GlobalAttractor.decay_equilibria
+    - FormalChem.Dynamics.GlobalAttractor.decay_globalAttractor
 - id: M5-W30-GenericConvergence
   title: Hirsch generic convergence for irreducible cooperative systems
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/GenericConvergence.lean
+  support_paths:
+  - FormalChem/Dynamics/GenericConvergence/MonotoneSemiflows.lean
   status: proved
   axioms: standard_only
   notes: 'Finite-dimensional continuously differentiable irreducible cooperative systems on p-convex open domains with precompact
@@ -6982,6 +7062,17 @@ entries:
     are competitive or cooperative II: convergence almost everywhere, SIAM Journal on Mathematical Analysis 16 (1985), 423-439.'
   verified_declarations:
   - module: FormalChem.Dynamics.GenericConvergence
+    declarations:
+    - FormalChem.Dynamics.GenericConvergence.dense_quasiconvergent
+    - FormalChem.Dynamics.GenericConvergence.stronglyMonotone_of_irreducible
+    - FormalChem.Dynamics.GenericConvergence.hirsch_generic_convergence
+    - FormalChem.Dynamics.GenericConvergence.hirsch_approaches_equilibria
+    - FormalChem.Dynamics.GenericConvergence.hirsch_dense_open_convergence
+    - FormalChem.Dynamics.GenericConvergence.exchange_solution
+    - FormalChem.Dynamics.GenericConvergence.exchange_irreducible
+    - FormalChem.Dynamics.GenericConvergence.exchange_strongly_monotone
+    - FormalChem.Dynamics.GenericConvergence.exchange_converges
+  - module: FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows
     declarations:
     - FormalChem.Dynamics.GenericConvergence.ordered_iff
     - FormalChem.Dynamics.GenericConvergence.cooperative_solution_map_monotone
@@ -7001,16 +7092,7 @@ entries:
     - FormalChem.Dynamics.GenericConvergence.exceptional_volume_zero
     - FormalChem.Dynamics.GenericConvergence.omega_connected
     - FormalChem.Dynamics.GenericConvergence.converge_of_quasiconvergent
-    - FormalChem.Dynamics.GenericConvergence.dense_quasiconvergent
-    - FormalChem.Dynamics.GenericConvergence.stronglyMonotone_of_irreducible
-    - FormalChem.Dynamics.GenericConvergence.hirsch_generic_convergence
     - FormalChem.Dynamics.GenericConvergence.dense_interior_convergent
-    - FormalChem.Dynamics.GenericConvergence.hirsch_approaches_equilibria
-    - FormalChem.Dynamics.GenericConvergence.hirsch_dense_open_convergence
-    - FormalChem.Dynamics.GenericConvergence.exchange_solution
-    - FormalChem.Dynamics.GenericConvergence.exchange_irreducible
-    - FormalChem.Dynamics.GenericConvergence.exchange_strongly_monotone
-    - FormalChem.Dynamics.GenericConvergence.exchange_converges
 - id: M5-W30-PorousElectrodeImpedance
   title: de Levie transmission-line impedance of porous electrodes
   domain: Electrochemistry
@@ -7384,6 +7466,8 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/StableManifold.lean
+  support_paths:
+  - FormalChem/Dynamics/StableManifold/GraphTransform.lean
   status: proved
   axioms: standard_only
   notes: 'The graph transform has a unique bounded, nonexpansive invariant graph through the origin, including for a dominated
@@ -7392,9 +7476,6 @@ entries:
   verified_declarations:
   - module: FormalChem.Dynamics.StableManifold
     declarations:
-    - FormalChem.Dynamics.StableManifold.invariantGraph
-    - FormalChem.Dynamics.StableManifold.stableGraph_set
-    - FormalChem.Dynamics.StableManifold.invariantGraph_regular
     - FormalChem.Dynamics.StableManifold.localStableManifold
     - FormalChem.Dynamics.StableManifold.stableUnstableManifolds
     - FormalChem.Dynamics.StableManifold.FlowPatch.unique_germ
@@ -7402,18 +7483,25 @@ entries:
     - FormalChem.Dynamics.StableManifold.flowStableUnstableManifolds
     - FormalChem.Dynamics.StableManifold.hyperbolicFlowManifolds
     - FormalChem.Dynamics.StableManifold.odeStableUnstableManifolds
-    - FormalChem.Dynamics.StableManifold.centerStableUnstableManifolds
     - FormalChem.Dynamics.StableManifold.trichotomy_gap
     - FormalChem.Dynamics.StableManifold.tangentGraph_flow_invariant
-    - FormalChem.Dynamics.StableManifold.stableGraph_linearization
     - FormalChem.Dynamics.StableManifold.saddleFlow_solves
     - FormalChem.Dynamics.StableManifold.saddle_exact_manifolds
     - FormalChem.Dynamics.StableManifold.saddle_instantiates
+  - module: FormalChem.Dynamics.StableManifold.GraphTransform
+    declarations:
+    - FormalChem.Dynamics.StableManifold.invariantGraph
+    - FormalChem.Dynamics.StableManifold.stableGraph_set
+    - FormalChem.Dynamics.StableManifold.invariantGraph_regular
+    - FormalChem.Dynamics.StableManifold.centerStableUnstableManifolds
+    - FormalChem.Dynamics.StableManifold.stableGraph_linearization
 - id: M5-W32-MeanFieldLimit
   title: Mean-field limit and the law of large numbers for mass-action kinetics
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/MeanFieldLimit.lean
+  support_paths:
+  - FormalChem/Kinetics/MeanFieldLimit/Fluctuations.lean
   status: proved
   axioms: standard_only
   notes: 'The density-dependent martingale problem, integral balance and a bound on expected channel activity imply the uniform
@@ -7421,6 +7509,18 @@ entries:
     Chemical Reactions, Journal of Chemical Physics 57 (1972), 2976-2978'
   verified_declarations:
   - module: FormalChem.Kinetics.MeanFieldLimit
+    declarations:
+    - FormalChem.Kinetics.MeanFieldLimit.square_tail
+    - FormalChem.Kinetics.MeanFieldLimit.jump_path_bound
+    - FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square
+    - FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square_initial
+    - FormalChem.Kinetics.MeanFieldLimit.kurtz_probability_bound
+    - FormalChem.Kinetics.MeanFieldLimit.uniform_rms_rate
+    - FormalChem.Kinetics.MeanFieldLimit.kurtz_uniform_lln
+    - FormalChem.Kinetics.MeanFieldLimit.doob_path_square
+    - FormalChem.Kinetics.MeanFieldLimit.jump_noise_bound
+    - FormalChem.Kinetics.MeanFieldLimit.kurtz_jump_estimates
+  - module: FormalChem.Kinetics.MeanFieldLimit.Fluctuations
     declarations:
     - FormalChem.Kinetics.MeanFieldLimit.density_rate_scaling
     - FormalChem.Kinetics.MeanFieldLimit.density_rate_limit
@@ -7439,20 +7539,10 @@ entries:
     - FormalChem.Kinetics.MeanFieldLimit.initial_density_limit
     - FormalChem.Kinetics.MeanFieldLimit.decay_binomial_law
     - FormalChem.Kinetics.MeanFieldLimit.decay_moments
-    - FormalChem.Kinetics.MeanFieldLimit.square_tail
-    - FormalChem.Kinetics.MeanFieldLimit.jump_path_bound
-    - FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square
-    - FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square_initial
-    - FormalChem.Kinetics.MeanFieldLimit.kurtz_probability_bound
-    - FormalChem.Kinetics.MeanFieldLimit.uniform_rms_rate
-    - FormalChem.Kinetics.MeanFieldLimit.kurtz_uniform_lln
-    - FormalChem.Kinetics.MeanFieldLimit.doob_path_square
     - FormalChem.Kinetics.MeanFieldLimit.poisson_count_moments
     - FormalChem.Kinetics.MeanFieldLimit.poisson_reaction_covariance
     - FormalChem.Kinetics.MeanFieldLimit.generator_square
     - FormalChem.Kinetics.MeanFieldLimit.compensated_jump_variance
-    - FormalChem.Kinetics.MeanFieldLimit.jump_noise_bound
-    - FormalChem.Kinetics.MeanFieldLimit.kurtz_jump_estimates
     - FormalChem.Kinetics.MeanFieldLimit.decay_covariance_ode
     - FormalChem.Kinetics.MeanFieldLimit.decay_mean_limit
     - FormalChem.Kinetics.MeanFieldLimit.decay_variance_limit
@@ -7504,6 +7594,8 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/DegreeBoundedTrees.lean
+  support_paths:
+  - FormalChem/Structure/DegreeBoundedTrees/Inventories.lean
   status: proved
   axioms: standard_only
   notes: 'Every free-series coefficient counts the unlabelled species, including the zero coefficient at the empty order.
@@ -7512,21 +7604,23 @@ entries:
   verified_declarations:
   - module: FormalChem.Structure.DegreeBoundedTrees
     declarations:
-    - FormalChem.Structure.DegreeBoundedTrees.finite_tree_iso_class
-    - FormalChem.Structure.DegreeBoundedTrees.planted_coeff
     - FormalChem.Structure.DegreeBoundedTrees.planted_cycle_index
     - FormalChem.Structure.DegreeBoundedTrees.vertex_cycle_index
-    - FormalChem.Structure.DegreeBoundedTrees.free_coeff
     - FormalChem.Structure.DegreeBoundedTrees.otter_dissymmetry
-    - FormalChem.Structure.DegreeBoundedTrees.planted_first_ten
-    - FormalChem.Structure.DegreeBoundedTrees.free_first_ten
     - FormalChem.Structure.DegreeBoundedTrees.butane_dissymmetry
     - FormalChem.Structure.DegreeBoundedTrees.free_card_centered
     - FormalChem.Structure.DegreeBoundedTrees.otter_count
     - FormalChem.Structure.DegreeBoundedTrees.planted_supermultiplicative
-    - FormalChem.Structure.DegreeBoundedTrees.planted_exponential_bound
     - FormalChem.Structure.DegreeBoundedTrees.planted_growth
     - FormalChem.Structure.DegreeBoundedTrees.otter_growth
+  - module: FormalChem.Structure.DegreeBoundedTrees.Inventories
+    declarations:
+    - FormalChem.Structure.DegreeBoundedTrees.finite_tree_iso_class
+    - FormalChem.Structure.DegreeBoundedTrees.planted_coeff
+    - FormalChem.Structure.DegreeBoundedTrees.free_coeff
+    - FormalChem.Structure.DegreeBoundedTrees.planted_first_ten
+    - FormalChem.Structure.DegreeBoundedTrees.free_first_ten
+    - FormalChem.Structure.DegreeBoundedTrees.planted_exponential_bound
 - id: M5-W32-ColourRefinement
   title: Colour refinement and one-dimensional Weisfeiler-Leman stability
   domain: Structure
@@ -7808,6 +7902,8 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean
+  support_paths:
+  - FormalChem/PolymerAndSoftMatter/ZimmDynamics/Hydrodynamics.lean
   status: proved
   axioms: standard_only
   notes: 'For a nonempty chain the rigid translation coefficient is bounded by the Kirkwood short-time coefficient. At positive
@@ -7816,22 +7912,14 @@ entries:
   verified_declarations:
   - module: FormalChem.PolymerAndSoftMatter.ZimmDynamics
     declarations:
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.oseen_preaverage
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.hydrodynamicRadius_pos_of_pairSum_pos
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.center_of_mass_variance
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwood_formula
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwood_radius_decomposition
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwoodDiffusivity_beadMobility
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_product
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_inequality
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_eq_of_uniform_rows
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_eq_iff_uniform_rows
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.contour_radius_scaling
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.gaussian_inverse_distance
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.gaussian_radius_ratio
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.nondraining_limit
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.stokes_einstein_limit
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.pairSum_by_separation
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.discrete_radius_scaling
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.discrete_diffusion_scaling
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.zimm_spectrum
@@ -7861,11 +7949,24 @@ entries:
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.modelAssumptions_nonempty
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmModeAssumptions_nonempty
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmViscoelasticAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.temperature_pos
+  - module: FormalChem.PolymerAndSoftMatter.ZimmDynamics.Hydrodynamics
+    declarations:
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.oseen_preaverage
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.hydrodynamicRadius_pos_of_pairSum_pos
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_product
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_inequality
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_eq_of_uniform_rows
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_eq_iff_uniform_rows
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.gaussian_inverse_distance
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.pairSum_by_separation
 - id: M5-W33-CoordinateScaling
   title: Coordinate scaling and the virial relation for density functionals
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/CoordinateScaling.lean
+  support_paths:
+  - FormalChem/QuantumChemistry/CoordinateScaling/Dilation.lean
   status: proved
   axioms: standard_only
   notes: 'Levy–Perdew compression and expansion inequalities for the physical correlation energy. At an interacting minimizer,
@@ -7873,6 +7974,33 @@ entries:
     Reference: Parr, R.G. and Yang, W., Density-Functional Theory of Atoms and Molecules (1989).'
   verified_declarations:
   - module: FormalChem.QuantumChemistry.CoordinateScaling
+    declarations:
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_eq_search
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_monotone
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_expansion
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_deriv
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression_strict
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.strict_of_disjoint_minimizers
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_not_linear
+    - FormalChem.QuantumChemistry.CoordinateScaling.Search.xc_derivative
+    - FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation
+    - FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation_ks
+    - FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_scaling
+    - FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.density_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.xc_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.atomic_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_stationary_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_atomic_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.kohnSham_stationary_virial
+    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogenDensity_formula
+    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_mass
+    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_weizsaecker
+    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_nuclear
+    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_stationary
+  - module: FormalChem.QuantumChemistry.CoordinateScaling.Dilation
     declarations:
     - FormalChem.QuantumChemistry.CoordinateScaling.scale_one
     - FormalChem.QuantumChemistry.CoordinateScaling.scale_mass
@@ -7892,32 +8020,7 @@ entries:
     - FormalChem.QuantumChemistry.CoordinateScaling.scaled_fiber
     - FormalChem.QuantumChemistry.CoordinateScaling.constrainedKinetic_scale
     - FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_scale
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_eq_search
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_monotone
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_expansion
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_deriv
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression_strict
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.strict_of_disjoint_minimizers
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_virial
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_not_linear
-    - FormalChem.QuantumChemistry.CoordinateScaling.Search.xc_derivative
-    - FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation
-    - FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation_ks
-    - FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_scaling
-    - FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_virial
     - FormalChem.QuantumChemistry.CoordinateScaling.external_derivative
-    - FormalChem.QuantumChemistry.CoordinateScaling.density_virial
-    - FormalChem.QuantumChemistry.CoordinateScaling.xc_virial
-    - FormalChem.QuantumChemistry.CoordinateScaling.atomic_virial
-    - FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_stationary_virial
-    - FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_atomic_virial
-    - FormalChem.QuantumChemistry.CoordinateScaling.kohnSham_stationary_virial
-    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogenDensity_formula
-    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_mass
-    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_weizsaecker
-    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_nuclear
-    - FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_stationary
 - id: M5-W33-LandauTheory
   title: Landau free energy expansion and second-order phase transitions
   domain: StatisticalMechanics
@@ -8039,6 +8142,8 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/RuleSchemes.lean
+  support_paths:
+  - FormalChem/Composition/RuleSchemes/SiteGraphs.lean
   status: proved
   axioms: standard_only
   notes: 'The sequential action decomposes over all admissible partial overlaps of the two finite patterns. Each labelled
@@ -8063,7 +8168,6 @@ entries:
     - FormalChem.Composition.RuleSchemes.instance_count
     - FormalChem.Composition.RuleSchemes.embedding_symmetry_factor
     - FormalChem.Composition.RuleSchemes.instance_activity
-    - FormalChem.Composition.RuleSchemes.dimer_bond
     - FormalChem.Composition.RuleSchemes.dimer_first_overlap_not_admissible
     - FormalChem.Composition.RuleSchemes.dimer_reachability
     - FormalChem.Composition.RuleSchemes.dimer_reachable_count
@@ -8076,11 +8180,16 @@ entries:
     - FormalChem.Composition.RuleSchemes.kinase_square
     - FormalChem.Composition.RuleSchemes.dimer_composition
     - FormalChem.Composition.RuleSchemes.dimer_symmetry
+  - module: FormalChem.Composition.RuleSchemes.SiteGraphs
+    declarations:
+    - FormalChem.Composition.RuleSchemes.dimer_bond
 - id: M5-W34-MarkovComposition
   title: Compositional semantics of Markov processes and detailed balance
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/MarkovComposition.lean
+  support_paths:
+  - FormalChem/Composition/MarkovComposition/Processes.lean
   status: proved
   axioms: standard_only
   notes: 'The boundary relation uses the real linear space of population solutions. Reversibility additionally requires a
@@ -8089,6 +8198,23 @@ entries:
     Mathematical Physics 57 (2016), 033301.'
   verified_declarations:
   - module: FormalChem.Composition.MarkovComposition
+    declarations:
+    - FormalChem.Composition.MarkovComposition.serial_detailed_balance
+    - FormalChem.Composition.MarkovComposition.blackBox_reciprocity
+    - FormalChem.Composition.MarkovComposition.blackBox_dissipation
+    - FormalChem.Composition.MarkovComposition.iso_matrix
+    - FormalChem.Composition.MarkovComposition.iso_wiring
+    - FormalChem.Composition.MarkovComposition.wiring_serial
+    - FormalChem.Composition.MarkovComposition.wiring_parallel
+    - FormalChem.Composition.MarkovComposition.blackBox_iso
+    - FormalChem.Composition.MarkovComposition.composite_boundary_laws
+    - FormalChem.Composition.MarkovComposition.Example.edge_reversible
+    - FormalChem.Composition.MarkovComposition.Example.chain_reversible
+    - FormalChem.Composition.MarkovComposition.Example.chain_generator
+    - FormalChem.Composition.MarkovComposition.Example.chain_equilibrium
+    - FormalChem.Composition.MarkovComposition.Example.normalized_chain_equilibrium
+    - FormalChem.Composition.MarkovComposition.Example.chain_blackBox
+  - module: FormalChem.Composition.MarkovComposition.Processes
     declarations:
     - FormalChem.Composition.MarkovComposition.diagonal_rate
     - FormalChem.Composition.MarkovComposition.transport_entry
@@ -8106,21 +8232,6 @@ entries:
     - FormalChem.Composition.MarkovComposition.blackBox_identity
     - FormalChem.Composition.MarkovComposition.parallel_steady_iff
     - FormalChem.Composition.MarkovComposition.blackBox_parallel
-    - FormalChem.Composition.MarkovComposition.serial_detailed_balance
-    - FormalChem.Composition.MarkovComposition.blackBox_reciprocity
-    - FormalChem.Composition.MarkovComposition.blackBox_dissipation
-    - FormalChem.Composition.MarkovComposition.iso_matrix
-    - FormalChem.Composition.MarkovComposition.iso_wiring
-    - FormalChem.Composition.MarkovComposition.wiring_serial
-    - FormalChem.Composition.MarkovComposition.wiring_parallel
-    - FormalChem.Composition.MarkovComposition.blackBox_iso
-    - FormalChem.Composition.MarkovComposition.composite_boundary_laws
-    - FormalChem.Composition.MarkovComposition.Example.edge_reversible
-    - FormalChem.Composition.MarkovComposition.Example.chain_reversible
-    - FormalChem.Composition.MarkovComposition.Example.chain_generator
-    - FormalChem.Composition.MarkovComposition.Example.chain_equilibrium
-    - FormalChem.Composition.MarkovComposition.Example.normalized_chain_equilibrium
-    - FormalChem.Composition.MarkovComposition.Example.chain_blackBox
 - id: M5-W35-Autocatalysis
   title: Autocatalysis, bistability and ignition-extinction hysteresis
   domain: Kinetics
@@ -8274,6 +8385,8 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/StereoisomerCounting.lean
+  support_paths:
+  - FormalChem/Structure/StereoisomerCounting/SiteActions.lean
   status: proved
   axioms: standard_only
   notes: 'The coefficient of the Pólya inventory is the number of actual orbits of colourings with the prescribed composition.
@@ -8302,7 +8415,6 @@ entries:
     - FormalChem.Structure.StereoisomerCounting.oct_rotation_index
     - FormalChem.Structure.StereoisomerCounting.oct_full_index
     - FormalChem.Structure.StereoisomerCounting.tetra_reflection_index
-    - FormalChem.Structure.StereoisomerCounting.composition_coefficient
     - FormalChem.Structure.StereoisomerCounting.tetrahedral_compositions
     - FormalChem.Structure.StereoisomerCounting.octahedral_binary
     - FormalChem.Structure.StereoisomerCounting.octahedral_multiligand
@@ -8311,17 +8423,54 @@ entries:
     - FormalChem.Structure.StereoisomerCounting.tetrahedral_palette
     - FormalChem.Structure.StereoisomerCounting.octahedral_binary_geometry
     - FormalChem.Structure.StereoisomerCounting.octahedral_binary_total
+  - module: FormalChem.Structure.StereoisomerCounting.SiteActions
+    declarations:
+    - FormalChem.Structure.StereoisomerCounting.composition_coefficient
 - id: M5-W34-PassiveNetworks
   title: Passive linear networks, Dirichlet forms and black-boxing
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/PassiveNetworks.lean
+  support_paths:
+  - FormalChem/Composition/PassiveNetworks/Circuit.lean
+  - FormalChem/Composition/PassiveNetworks/Dirichlet.lean
+  - FormalChem/Composition/PassiveNetworks/RLGraph.lean
   status: proved
   axioms: standard_only
   notes: 'Reference: Baez, J.C. and Fong, B., A compositional framework for passive linear networks, Theory and Applications
     of Categories 33 (2018), 1158-1222.'
   verified_declarations:
   - module: FormalChem.Composition.PassiveNetworks
+    declarations:
+    - FormalChem.Composition.PassiveNetworks.blackBox_respects
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_id
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_comp
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_tensor
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_braiding
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.image_lagrangian_passive
+    - FormalChem.Composition.PassiveNetworks.CircuitCat.image_passive
+    - FormalChem.Composition.PassiveNetworks.Examples.parallelDevice_law
+    - FormalChem.Composition.PassiveNetworks.Examples.parallelDevice_power
+    - FormalChem.Composition.PassiveNetworks.Examples.resistor_law
+    - FormalChem.Composition.PassiveNetworks.Examples.series_resistance
+    - FormalChem.Composition.PassiveNetworks.Examples.parallel_resistance
+    - FormalChem.Composition.PassiveNetworks.Examples.rl_dirichlet
+    - FormalChem.Composition.PassiveNetworks.Examples.series_joule
+    - FormalChem.Composition.PassiveNetworks.Examples.rl_series_witness
+  - module: FormalChem.Composition.PassiveNetworks.Circuit
+    declarations:
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_exact
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_wire
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_swap
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_series
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_tensor
+    - FormalChem.Composition.PassiveNetworks.Circuit.power_balance
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_passive
+    - FormalChem.Composition.PassiveNetworks.Circuit.series_dissipation
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_selfOrthogonal
+    - FormalChem.Composition.PassiveNetworks.SelfOrthogonal.finrank_eq
+    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_lagrangian
+  - module: FormalChem.Composition.PassiveNetworks.Dirichlet
     declarations:
     - FormalChem.Composition.PassiveNetworks.Network.power_nonneg
     - FormalChem.Composition.PassiveNetworks.Network.green
@@ -8350,6 +8499,11 @@ entries:
     - FormalChem.Composition.PassiveNetworks.rl_admittance_real
     - FormalChem.Composition.PassiveNetworks.rl_passive
     - FormalChem.Composition.PassiveNetworks.rl_phasor_power
+    - FormalChem.Composition.PassiveNetworks.series_impedance
+    - FormalChem.Composition.PassiveNetworks.series_active_power
+    - FormalChem.Composition.PassiveNetworks.mixed_phase_witness
+  - module: FormalChem.Composition.PassiveNetworks.RLGraph
+    declarations:
     - FormalChem.Composition.PassiveNetworks.RLGraph.green
     - FormalChem.Composition.PassiveNetworks.RLGraph.boundary_work
     - FormalChem.Composition.PassiveNetworks.RLGraph.active_power
@@ -8358,9 +8512,6 @@ entries:
     - FormalChem.Composition.PassiveNetworks.RLGraph.stationary
     - FormalChem.Composition.PassiveNetworks.RLGraph.shared_port_dissipation
     - FormalChem.Composition.PassiveNetworks.RLGraph.existsUnique_extension
-    - FormalChem.Composition.PassiveNetworks.series_impedance
-    - FormalChem.Composition.PassiveNetworks.series_active_power
-    - FormalChem.Composition.PassiveNetworks.mixed_phase_witness
     - FormalChem.Composition.PassiveNetworks.RLGraph.idealInductor_unit_voltage
     - FormalChem.Composition.PassiveNetworks.RLGraph.seriesPair_solution
     - FormalChem.Composition.PassiveNetworks.RLGraph.complexSymplectic_apply
@@ -8378,43 +8529,57 @@ entries:
     - FormalChem.Composition.PassiveNetworks.RLGraph.idealInductor_lossless
     - FormalChem.Composition.PassiveNetworks.RLGraph.threePortStar_abs_counterexample
     - FormalChem.Composition.PassiveNetworks.RLGraph.threePortStar_not_contractive
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_exact
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_wire
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_swap
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_series
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_tensor
-    - FormalChem.Composition.PassiveNetworks.Circuit.power_balance
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_passive
-    - FormalChem.Composition.PassiveNetworks.Circuit.series_dissipation
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_selfOrthogonal
-    - FormalChem.Composition.PassiveNetworks.SelfOrthogonal.finrank_eq
-    - FormalChem.Composition.PassiveNetworks.Circuit.blackBox_lagrangian
-    - FormalChem.Composition.PassiveNetworks.blackBox_respects
-    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_id
-    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_comp
-    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_tensor
-    - FormalChem.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_braiding
-    - FormalChem.Composition.PassiveNetworks.CircuitCat.image_lagrangian_passive
-    - FormalChem.Composition.PassiveNetworks.CircuitCat.image_passive
-    - FormalChem.Composition.PassiveNetworks.Examples.parallelDevice_law
-    - FormalChem.Composition.PassiveNetworks.Examples.parallelDevice_power
-    - FormalChem.Composition.PassiveNetworks.Examples.resistor_law
-    - FormalChem.Composition.PassiveNetworks.Examples.series_resistance
-    - FormalChem.Composition.PassiveNetworks.Examples.parallel_resistance
-    - FormalChem.Composition.PassiveNetworks.Examples.rl_dirichlet
-    - FormalChem.Composition.PassiveNetworks.Examples.series_joule
-    - FormalChem.Composition.PassiveNetworks.Examples.rl_series_witness
 - id: M5-W35-JahnTeller
   title: Jahn-Teller theorem for orbitally degenerate states
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/JahnTeller.lean
+  support_paths:
+  - FormalChem/QuantumChemistry/JahnTeller/FreeOrbit.lean
+  - FormalChem/QuantumChemistry/JahnTeller/Selection.lean
+  - FormalChem/QuantumChemistry/JahnTeller/Tetrahedral.lean
+  - FormalChem/QuantumChemistry/JahnTeller/Triangle.lean
   status: proved
   axioms: standard_only
   notes: 'Reference: Jahn, H.A. and Teller, E., Stability of polyatomic molecules in degenerate electronic states I: orbital
     degeneracy, Proceedings of the Royal Society A 161 (1937), 220-235.'
   verified_declarations:
   - module: FormalChem.QuantumChemistry.JahnTeller
+    declarations:
+    - FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
+    - FormalChem.QuantumChemistry.JahnTeller.orbital_block_properties
+    - FormalChem.QuantumChemistry.JahnTeller.real_displacement_ray
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.doublet_invariant
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.active_multiplicities
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.geometry_selection
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.real_internal_iff
+    - FormalChem.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.complexification_action
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
+    - FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
+  - module: FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
+    declarations:
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
+    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+  - module: FormalChem.QuantumChemistry.JahnTeller.Selection
     declarations:
     - FormalChem.QuantumChemistry.JahnTeller.tensor_character_split
     - FormalChem.QuantumChemistry.JahnTeller.symmetric_square_character
@@ -8440,24 +8605,39 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.traceless_dimension
     - FormalChem.QuantumChemistry.JahnTeller.splitting_channel_iff
     - FormalChem.QuantumChemistry.JahnTeller.vibrational_selection
-    - FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
-    - FormalChem.QuantumChemistry.JahnTeller.orbital_block_properties
-    - FormalChem.QuantumChemistry.JahnTeller.real_displacement_ray
     - FormalChem.QuantumChemistry.JahnTeller.doublet_covariance
     - FormalChem.QuantumChemistry.JahnTeller.doublet_eigenvalues
     - FormalChem.QuantumChemistry.JahnTeller.doublet_cone
     - FormalChem.QuantumChemistry.JahnTeller.doublet_trough
     - FormalChem.QuantumChemistry.JahnTeller.linear_bend_parity
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
-    - FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
+    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
+  - module: FormalChem.QuantumChemistry.JahnTeller.Tetrahedral
+    declarations:
+    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
+    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character
+    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity
+    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit
+    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.faithful
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
+    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
+  - module: FormalChem.QuantumChemistry.JahnTeller.Triangle
+    declarations:
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.spatial_permutation
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.cartesian_action
@@ -8473,58 +8653,31 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_radial
     - FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_fixed
-    - FormalChem.QuantumChemistry.JahnTeller.Triangle.doublet_invariant
-    - FormalChem.QuantumChemistry.JahnTeller.Triangle.active_multiplicities
-    - FormalChem.QuantumChemistry.JahnTeller.Triangle.geometry_selection
-    - FormalChem.QuantumChemistry.JahnTeller.Triangle.real_internal_iff
-    - FormalChem.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability
-    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
-    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character
-    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity
-    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit
-    - FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.complexification_action
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant
-    - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.faithful
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
-    - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
-    - FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
 - id: M5-W36-CenterManifold
   title: Center manifold reduction and its approximation
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/CenterManifold.lean
+  support_paths:
+  - FormalChem/Dynamics/CenterManifold/InvariantGraph.lean
+  - FormalChem/Dynamics/CenterManifold/Model.lean
+  - FormalChem/Dynamics/CenterManifold/Planar.lean
   status: proved
   axioms: standard_only
   notes: 'Reference: Wiggins, S., Introduction to Applied Nonlinear Dynamical Systems and Chaos (2nd ed., 2003), Ch. 2.'
   verified_declarations:
   - module: FormalChem.Dynamics.CenterManifold
+    declarations:
+    - FormalChem.Dynamics.CenterManifold.flatVelocity_flat
+    - FormalChem.Dynamics.CenterManifold.leadingOrder_halfAxis
+    - FormalChem.Dynamics.CenterManifold.leadingOrder_stability
+    - FormalChem.Dynamics.CenterManifold.carr_finiteDeterminacy
+    - FormalChem.Dynamics.CenterManifold.quadratic_solution_escape
+    - FormalChem.Dynamics.CenterManifold.quadratic_firstExit
+    - FormalChem.Dynamics.CenterManifold.quadratic_instability
+    - FormalChem.Dynamics.CenterManifold.quadratic_escape_continuation
+    - FormalChem.Dynamics.CenterManifold.flatVelocity_counterexample
+  - module: FormalChem.Dynamics.CenterManifold.InvariantGraph
     declarations:
     - FormalChem.Dynamics.CenterManifold.exists_centerGraph
     - FormalChem.Dynamics.CenterManifold.firstOrder_agreement
@@ -8534,6 +8687,16 @@ entries:
     - FormalChem.Dynamics.CenterManifold.reduction
     - FormalChem.Dynamics.CenterManifold.carr_approximation
     - FormalChem.Dynamics.CenterManifold.ode_centerManifold
+    - FormalChem.Dynamics.CenterManifold.threeBlock_linearization
+    - FormalChem.Dynamics.CenterManifold.threeBlock_centerManifold
+    - FormalChem.Dynamics.CenterManifold.threeBlock_cutoff_pullback
+  - module: FormalChem.Dynamics.CenterManifold.Model
+    declarations:
+    - FormalChem.Dynamics.CenterManifold.center_positive_multiplier
+    - FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty
+    - FormalChem.Dynamics.CenterManifold.dominatedModel_nonempty
+  - module: FormalChem.Dynamics.CenterManifold.Planar
+    declarations:
     - FormalChem.Dynamics.CenterManifold.flatGraph_smooth
     - FormalChem.Dynamics.CenterManifold.flatGraph_equation
     - FormalChem.Dynamics.CenterManifold.planarOrbit_solves
@@ -8546,28 +8709,16 @@ entries:
     - FormalChem.Dynamics.CenterManifold.triangular_approximation
     - FormalChem.Dynamics.CenterManifold.triangularOrbit_solves
     - FormalChem.Dynamics.CenterManifold.triangular_escape
-    - FormalChem.Dynamics.CenterManifold.center_positive_multiplier
     - FormalChem.Dynamics.CenterManifold.asymptoticallyStable_reduction
     - FormalChem.Dynamics.CenterManifold.local_cutoff_pullback
     - FormalChem.Dynamics.CenterManifold.linearExample_centerManifold
-    - FormalChem.Dynamics.CenterManifold.flatVelocity_flat
-    - FormalChem.Dynamics.CenterManifold.leadingOrder_halfAxis
-    - FormalChem.Dynamics.CenterManifold.leadingOrder_stability
-    - FormalChem.Dynamics.CenterManifold.carr_finiteDeterminacy
-    - FormalChem.Dynamics.CenterManifold.quadratic_solution_escape
-    - FormalChem.Dynamics.CenterManifold.quadratic_firstExit
-    - FormalChem.Dynamics.CenterManifold.quadratic_instability
-    - FormalChem.Dynamics.CenterManifold.quadratic_escape_continuation
-    - FormalChem.Dynamics.CenterManifold.flatVelocity_counterexample
-    - FormalChem.Dynamics.CenterManifold.threeBlock_linearization
-    - FormalChem.Dynamics.CenterManifold.threeBlock_centerManifold
-    - FormalChem.Dynamics.CenterManifold.threeBlock_cutoff_pullback
-    - FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty
 - id: M5-W36-CoupledCluster
   title: Coupled-cluster exponential ansatz and correlation energy
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/CoupledCluster.lean
+  support_paths:
+  - FormalChem/QuantumChemistry/CoupledCluster/PairModel.lean
   status: proved
   axioms: standard_only
   notes: 'Reference: Cizek, J., On the correlation problem in atomic and molecular systems: calculation of wavefunction components
@@ -8596,19 +8747,21 @@ entries:
     - FormalChem.QuantumChemistry.CoupledCluster.fragment_projected_solution
     - FormalChem.QuantumChemistry.CoupledCluster.additive_correlation
     - FormalChem.QuantumChemistry.CoupledCluster.size_extensivity
+    - FormalChem.QuantumChemistry.CoupledCluster.pair_cluster_restriction
+    - FormalChem.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty
+    - FormalChem.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty
+    - FormalChem.QuantumChemistry.CoupledCluster.fragmentSolutionAssumptions_nonempty
+  - module: FormalChem.QuantumChemistry.CoupledCluster.PairModel
+    declarations:
     - FormalChem.QuantumChemistry.CoupledCluster.pair_root_properties
     - FormalChem.QuantumChemistry.CoupledCluster.pair_ci_ground
     - FormalChem.QuantumChemistry.CoupledCluster.cid_is_compression
-    - FormalChem.QuantumChemistry.CoupledCluster.pair_cluster_restriction
     - FormalChem.QuantumChemistry.CoupledCluster.pair_ccd_dimer
     - FormalChem.QuantumChemistry.CoupledCluster.cid_strictly_above_ccd
     - FormalChem.QuantumChemistry.CoupledCluster.pair_dimer_ground
     - FormalChem.QuantumChemistry.CoupledCluster.pair_ccd_monomer
     - FormalChem.QuantumChemistry.CoupledCluster.cisd_retained_space
     - FormalChem.QuantumChemistry.CoupledCluster.cisd_size_failure
-    - FormalChem.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty
-    - FormalChem.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty
-    - FormalChem.QuantumChemistry.CoupledCluster.fragmentSolutionAssumptions_nonempty
     - FormalChem.QuantumChemistry.CoupledCluster.pairModelAssumptions_nonempty
 - id: M5-W36-HyperfineStructure
   title: Hyperfine structure from nuclear spin coupling
@@ -8700,6 +8853,10 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/TreeIsomorphism.lean
+  support_paths:
+  - FormalChem/Structure/TreeIsomorphism/AHU.lean
+  - FormalChem/Structure/TreeIsomorphism/Radix.lean
+  - FormalChem/Structure/TreeIsomorphism/RootedTrees.lean
   status: proved
   axioms: standard_only
   notes: 'Unrooted canonicalization of finite labeled trees via Jordan centroids (centroids, rootAt, unrootedCanon) is proved
@@ -8710,10 +8867,6 @@ entries:
   verified_declarations:
   - module: FormalChem.Structure.TreeIsomorphism
     declarations:
-    - FormalChem.Structure.TreeIsomorphism.parse_canonString
-    - FormalChem.Structure.TreeIsomorphism.canonString_prefix_free
-    - FormalChem.Structure.TreeIsomorphism.rootedIso_iff_canonString
-    - FormalChem.Structure.TreeIsomorphism.canonString_length
     - FormalChem.Structure.TreeIsomorphism.avoid_iff_reachable_induce
     - FormalChem.Structure.TreeIsomorphism.isCentroid_iff
     - FormalChem.Structure.TreeIsomorphism.centroid_exists
@@ -8732,14 +8885,24 @@ entries:
     - FormalChem.Structure.TreeIsomorphism.refinement_of_equal_words
     - FormalChem.Structure.TreeIsomorphism.butane_isobutane_distinguished
     - FormalChem.Structure.TreeIsomorphism.butane_reindexing
-    - FormalChem.Structure.TreeIsomorphism.Radix.sortTuples_spec
-    - FormalChem.Structure.TreeIsomorphism.Radix.tupleSteps_bound
+  - module: FormalChem.Structure.TreeIsomorphism.AHU
+    declarations:
     - FormalChem.Structure.TreeIsomorphism.AHU.levelRanks_spec
     - FormalChem.Structure.TreeIsomorphism.AHU.rootIDs_eq_iff
     - FormalChem.Structure.TreeIsomorphism.AHU.canonicalWord_eq
     - FormalChem.Structure.TreeIsomorphism.AHU.childRankEntries_eq
     - FormalChem.Structure.TreeIsomorphism.AHU.canonicalWordWithSteps_correct
     - FormalChem.Structure.TreeIsomorphism.AHU.ahuSteps_linear
+  - module: FormalChem.Structure.TreeIsomorphism.Radix
+    declarations:
+    - FormalChem.Structure.TreeIsomorphism.Radix.sortTuples_spec
+    - FormalChem.Structure.TreeIsomorphism.Radix.tupleSteps_bound
+  - module: FormalChem.Structure.TreeIsomorphism.RootedTrees
+    declarations:
+    - FormalChem.Structure.TreeIsomorphism.parse_canonString
+    - FormalChem.Structure.TreeIsomorphism.canonString_prefix_free
+    - FormalChem.Structure.TreeIsomorphism.rootedIso_iff_canonString
+    - FormalChem.Structure.TreeIsomorphism.canonString_length
 - id: M5-W37-SandEquation
   title: Sand equation for chronopotentiometry
   domain: Electrochemistry
@@ -8779,12 +8942,30 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/ThomasFermi.lean
+  support_paths:
+  - FormalChem/QuantumChemistry/ThomasFermi/Energy.lean
   status: proved
   axioms: standard_only
   notes: 'Reference: Thomas, L.H., The calculation of atomic fields, Proceedings of the Cambridge Philosophical Society 23
     (1927), 542-548.'
   verified_declarations:
   - module: FormalChem.QuantumChemistry.ThomasFermi
+    declarations:
+    - FormalChem.QuantumChemistry.ThomasFermi.hartree_line
+    - FormalChem.QuantumChemistry.ThomasFermi.hartree_nonneg
+    - FormalChem.QuantumChemistry.ThomasFermi.energy_strictConvex
+    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique_on
+    - FormalChem.QuantumChemistry.ThomasFermi.firstVariation
+    - FormalChem.QuantumChemistry.ThomasFermi.variational_inequality
+    - FormalChem.QuantumChemistry.ThomasFermi.eulerLagrange
+    - FormalChem.QuantumChemistry.ThomasFermi.density_formula_iff
+    - FormalChem.QuantumChemistry.ThomasFermi.atomic_mem_finiteDensities
+    - FormalChem.QuantumChemistry.ThomasFermi.atomic_scaling
+    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_equation
+    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique
+    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_virial
+    - FormalChem.QuantumChemistry.ThomasFermi.occupied_variation
+  - module: FormalChem.QuantumChemistry.ThomasFermi.Energy
     declarations:
     - FormalChem.QuantumChemistry.ThomasFermi.kineticCoefficient_pos
     - FormalChem.QuantumChemistry.ThomasFermi.fermiSphere_density
@@ -8798,29 +8979,15 @@ entries:
     - FormalChem.QuantumChemistry.ThomasFermi.optimal_scale
     - FormalChem.QuantumChemistry.ThomasFermi.power_strictConvex
     - FormalChem.QuantumChemistry.ThomasFermi.kinetic_strictConvex
-    - FormalChem.QuantumChemistry.ThomasFermi.hartree_line
     - FormalChem.QuantumChemistry.ThomasFermi.gaussian_mass
-    - FormalChem.QuantumChemistry.ThomasFermi.hartree_nonneg
-    - FormalChem.QuantumChemistry.ThomasFermi.energy_strictConvex
-    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique_on
     - FormalChem.QuantumChemistry.ThomasFermi.atomic_mass
     - FormalChem.QuantumChemistry.ThomasFermi.atomic_energy
     - FormalChem.QuantumChemistry.ThomasFermi.atomic_groundEnergy
-    - FormalChem.QuantumChemistry.ThomasFermi.firstVariation
-    - FormalChem.QuantumChemistry.ThomasFermi.variational_inequality
-    - FormalChem.QuantumChemistry.ThomasFermi.eulerLagrange
-    - FormalChem.QuantumChemistry.ThomasFermi.density_formula_iff
     - FormalChem.QuantumChemistry.ThomasFermi.gaussian_kinetic
     - FormalChem.QuantumChemistry.ThomasFermi.gaussian_nuclear
     - FormalChem.QuantumChemistry.ThomasFermi.gaussian_hartree
     - FormalChem.QuantumChemistry.ThomasFermi.gaussian_trial
-    - FormalChem.QuantumChemistry.ThomasFermi.atomic_mem_finiteDensities
     - FormalChem.QuantumChemistry.ThomasFermi.gaussian_mem_finiteDensities
-    - FormalChem.QuantumChemistry.ThomasFermi.atomic_scaling
-    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_equation
-    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique
-    - FormalChem.QuantumChemistry.ThomasFermi.minimizer_virial
-    - FormalChem.QuantumChemistry.ThomasFermi.occupied_variation
 - id: M5-W37-HosoyaIndex
   title: Hosoya index and matching counts of paths
   domain: Structure
@@ -8859,12 +9026,32 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/OscillatoryInstability.lean
+  support_paths:
+  - FormalChem/Kinetics/OscillatoryInstability/Amplitude.lean
+  - FormalChem/Kinetics/OscillatoryInstability/NormalForm.lean
+  - FormalChem/Kinetics/OscillatoryInstability/ReturnMap.lean
   status: proved
   axioms: standard_only
   notes: 'Reference: Prigogine and Lefever, Symmetry Breaking Instabilities in Dissipative Systems II, Journal of Chemical
     Physics 48 (1968), 1695-1700'
   verified_declarations:
   - module: FormalChem.Kinetics.OscillatoryInstability
+    declarations:
+    - FormalChem.Kinetics.OscillatoryInstability.energy_zero_iff
+    - FormalChem.Kinetics.OscillatoryInstability.displacement_velocity
+    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_energy_estimate
+    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_sink
+    - FormalChem.Kinetics.OscillatoryInstability.source_trapping_annulus
+    - FormalChem.Kinetics.OscillatoryInstability.supercritical_periodic_orbit
+    - FormalChem.Kinetics.OscillatoryInstability.transverse_variation_after_period
+    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_asymptotic_stability
+    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_source_escape
+  - module: FormalChem.Kinetics.OscillatoryInstability.Amplitude
+    declarations:
+    - FormalChem.Kinetics.OscillatoryInstability.local_amplitude_equation
+    - FormalChem.Kinetics.OscillatoryInstability.local_cycle_amplitude
+    - FormalChem.Kinetics.OscillatoryInstability.attracting_hopf_branch
+  - module: FormalChem.Kinetics.OscillatoryInstability.NormalForm
     declarations:
     - FormalChem.Kinetics.OscillatoryInstability.positive_equilibrium_jacobian
     - FormalChem.Kinetics.OscillatoryInstability.dimensional_equilibrium
@@ -8880,38 +9067,34 @@ entries:
     - FormalChem.Kinetics.OscillatoryInstability.coefficient_normalization
     - FormalChem.Kinetics.OscillatoryInstability.supercritical_crossing
     - FormalChem.Kinetics.OscillatoryInstability.velocity_zero_iff
-    - FormalChem.Kinetics.OscillatoryInstability.compact_polygon
-    - FormalChem.Kinetics.OscillatoryInstability.steadyState_interior
-    - FormalChem.Kinetics.OscillatoryInstability.inward_velocity
-    - FormalChem.Kinetics.OscillatoryInstability.polygon_invariant
     - FormalChem.Kinetics.OscillatoryInstability.cycleRadius_scaling
     - FormalChem.Kinetics.OscillatoryInstability.radialSolution_solves
     - FormalChem.Kinetics.OscillatoryInstability.radial_exponential_attraction
     - FormalChem.Kinetics.OscillatoryInstability.periodic_radius_unique
     - FormalChem.Kinetics.OscillatoryInstability.unit_feed_example
-    - FormalChem.Kinetics.OscillatoryInstability.energy_zero_iff
-    - FormalChem.Kinetics.OscillatoryInstability.displacement_velocity
-    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_energy_estimate
-    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_sink
-    - FormalChem.Kinetics.OscillatoryInstability.source_trapping_annulus
     - FormalChem.Kinetics.OscillatoryInstability.normal_cycle
-    - FormalChem.Kinetics.OscillatoryInstability.forward_existence
-    - FormalChem.Kinetics.OscillatoryInstability.supercritical_periodic_orbit
-    - FormalChem.Kinetics.OscillatoryInstability.local_amplitude_equation
-    - FormalChem.Kinetics.OscillatoryInstability.local_cycle_amplitude
     - FormalChem.Kinetics.OscillatoryInstability.normal_cycle_unique
     - FormalChem.Kinetics.OscillatoryInstability.autocatalytic_gain
-    - FormalChem.Kinetics.OscillatoryInstability.attracting_hopf_branch
-    - FormalChem.Kinetics.OscillatoryInstability.transverse_variation_after_period
-    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_asymptotic_stability
-    - FormalChem.Kinetics.OscillatoryInstability.nonlinear_source_escape
     - FormalChem.Kinetics.OscillatoryInstability.spectrum_sides
     - FormalChem.Kinetics.OscillatoryInstability.normal_radial_stability
+  - module: FormalChem.Kinetics.OscillatoryInstability.ReturnMap
+    declarations:
+    - FormalChem.Kinetics.OscillatoryInstability.compact_polygon
+    - FormalChem.Kinetics.OscillatoryInstability.steadyState_interior
+    - FormalChem.Kinetics.OscillatoryInstability.inward_velocity
+    - FormalChem.Kinetics.OscillatoryInstability.polygon_invariant
+    - FormalChem.Kinetics.OscillatoryInstability.forward_existence
 - id: M5-W38-HopfBifurcation
   title: Hopf bifurcation theorem for a simple imaginary pair
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/HopfBifurcation.lean
+  support_paths:
+  - FormalChem/Dynamics/HopfBifurcation/Model.lean
+  - FormalChem/Dynamics/HopfBifurcation/NormalForm.lean
+  - FormalChem/Dynamics/HopfBifurcation/OrbitalStability.lean
+  - FormalChem/Dynamics/HopfBifurcation/ReturnMap.lean
+  - FormalChem/Dynamics/HopfBifurcation/SpatialSuspension.lean
   status: proved
   axioms: standard_only
   notes: 'General nondegenerate (a != 0, d != 0) Hopf bifurcation existence, branch direction, and continuous-time orbital
@@ -8925,13 +9108,30 @@ entries:
   verified_declarations:
   - module: FormalChem.Dynamics.HopfBifurcation
     declarations:
+    - FormalChem.Dynamics.HopfBifurcation.periodic_reduction
+    - FormalChem.Dynamics.HopfBifurcation.orbital_stability_reduction
+    - FormalChem.Dynamics.HopfBifurcation.fiber_stability_reduction
+    - FormalChem.Dynamics.HopfBifurcation.parameter_quadratic_homological
+    - FormalChem.Dynamics.HopfBifurcation.parameter_cubic_homological
+    - FormalChem.Dynamics.HopfBifurcation.weighted_normal_form
+    - FormalChem.Dynamics.HopfBifurcation.planar_hopf
+    - FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf
+    - FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf_stability
+    - FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting
+  - module: FormalChem.Dynamics.HopfBifurcation.Model
+    declarations:
+    - FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
+    - FormalChem.Dynamics.HopfBifurcation.modelAssumptions_nonempty
+    - FormalChem.Dynamics.HopfBifurcation.scalar_implicit
+    - FormalChem.Dynamics.HopfBifurcation.compact_field_flow
+    - FormalChem.Dynamics.HopfBifurcation.cutoff_model
+    - FormalChem.Dynamics.HopfBifurcation.compact_time_near
+  - module: FormalChem.Dynamics.HopfBifurcation.NormalForm
+    declarations:
     - FormalChem.Dynamics.HopfBifurcation.quadratic_homological
     - FormalChem.Dynamics.HopfBifurcation.correctedCubic_eval
     - FormalChem.Dynamics.HopfBifurcation.cubic_homological
     - FormalChem.Dynamics.HopfBifurcation.firstLyapunov_eq_resonant
-    - FormalChem.Dynamics.HopfBifurcation.periodic_reduction
-    - FormalChem.Dynamics.HopfBifurcation.orbital_stability_reduction
-    - FormalChem.Dynamics.HopfBifurcation.fiber_stability_reduction
     - FormalChem.Dynamics.HopfBifurcation.radialFamily_cycle
     - FormalChem.Dynamics.HopfBifurcation.radialFamily_amplitude
     - FormalChem.Dynamics.HopfBifurcation.radialFamily_variation
@@ -8939,37 +9139,51 @@ entries:
     - FormalChem.Dynamics.HopfBifurcation.subcritical_example
     - FormalChem.Dynamics.HopfBifurcation.spatialFamily_normal
     - FormalChem.Dynamics.HopfBifurcation.spatialFamily_cycle
-    - FormalChem.Dynamics.HopfBifurcation.parameter_quadratic_homological
-    - FormalChem.Dynamics.HopfBifurcation.parameter_cubic_homological
     - FormalChem.Dynamics.HopfBifurcation.PlanarJet.coefficient_formula
     - FormalChem.Dynamics.HopfBifurcation.PlanarJet.coordinates_tangent
     - FormalChem.Dynamics.HopfBifurcation.velocity_jet_of_derivatives
-    - FormalChem.Dynamics.HopfBifurcation.weighted_normal_form
-    - FormalChem.Dynamics.HopfBifurcation.planar_hopf
-    - FormalChem.Dynamics.HopfBifurcation.hopf_bifurcation
-    - FormalChem.Dynamics.HopfBifurcation.branch_direction
-    - FormalChem.Dynamics.HopfBifurcation.branch_return_stability
-    - FormalChem.Dynamics.HopfBifurcation.supercritical_quintic
-    - FormalChem.Dynamics.HopfBifurcation.subcritical_quintic
-    - FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf
     - FormalChem.Dynamics.HopfBifurcation.stableGraphQuadratic_unique
     - FormalChem.Dynamics.HopfBifurcation.centerGraph_quadratic_homological
     - FormalChem.Dynamics.HopfBifurcation.highDim_reduced_firstLyapunov
+    - FormalChem.Dynamics.HopfBifurcation.quadratic_deriv
+    - FormalChem.Dynamics.HopfBifurcation.cubic_deriv
+    - FormalChem.Dynamics.HopfBifurcation.quadraticField_deriv
+    - FormalChem.Dynamics.HopfBifurcation.cubicField_deriv
+    - FormalChem.Dynamics.HopfBifurcation.PlanarJet.cubic_identity
+    - FormalChem.Dynamics.HopfBifurcation.PlanarJet.q_smooth
+    - FormalChem.Dynamics.HopfBifurcation.PlanarJet.H₂_smooth
+    - FormalChem.Dynamics.HopfBifurcation.PlanarJet.H₃_smooth
+    - FormalChem.Dynamics.HopfBifurcation.PlanarJet.homogeneity
+    - FormalChem.Dynamics.HopfBifurcation.circle_radius
+    - FormalChem.Dynamics.HopfBifurcation.circle_derivative
+  - module: FormalChem.Dynamics.HopfBifurcation.OrbitalStability
+    declarations:
+    - FormalChem.Dynamics.HopfBifurcation.hopf_bifurcation
+    - FormalChem.Dynamics.HopfBifurcation.branch_return_stability
+    - FormalChem.Dynamics.HopfBifurcation.supercritical_quintic
+    - FormalChem.Dynamics.HopfBifurcation.subcritical_quintic
     - FormalChem.Dynamics.HopfBifurcation.attracting_periodic_section
     - FormalChem.Dynamics.HopfBifurcation.repelling_periodic_section
     - FormalChem.Dynamics.HopfBifurcation.branch_first_section_hit
     - FormalChem.Dynamics.HopfBifurcation.branch_orbital_stability
     - FormalChem.Dynamics.HopfBifurcation.local_branch_orbital_stability
-    - FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf_stability
+  - module: FormalChem.Dynamics.HopfBifurcation.ReturnMap
+    declarations:
+    - FormalChem.Dynamics.HopfBifurcation.branch_direction
+    - FormalChem.Dynamics.HopfBifurcation.FlowAssumptions.normalizedField
+    - FormalChem.Dynamics.HopfBifurcation.FlowAssumptions.returnMap
+    - FormalChem.Dynamics.HopfBifurcation.cycle_axis_unique
+  - module: FormalChem.Dynamics.HopfBifurcation.SpatialSuspension
+    declarations:
     - FormalChem.Dynamics.HopfBifurcation.spatial_suspension_data
-    - FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting
-    - FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
-    - FormalChem.Dynamics.HopfBifurcation.modelAssumptions_nonempty
+    - FormalChem.Dynamics.HopfBifurcation.spatial_reduced_model
 - id: M5-W38-UniformElectronGas
   title: Uniform electron gas and Dirac exchange energy
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/UniformElectronGas.lean
+  support_paths:
+  - FormalChem/QuantumChemistry/UniformElectronGas/DiracExchange.lean
   status: proved
   axioms: standard_only
   notes: 'Reference: Dirac, P.A.M., Note on exchange phenomena in the Thomas atom, Proceedings of the Cambridge Philosophical
@@ -8977,16 +9191,6 @@ entries:
   verified_declarations:
   - module: FormalChem.QuantumChemistry.UniformElectronGas
     declarations:
-    - FormalChem.QuantumChemistry.UniformElectronGas.exchangeCoefficient_pos
-    - FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_derivative
-    - FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_derivative
-    - FormalChem.QuantumChemistry.UniformElectronGas.curvature_neg
-    - FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_neg
-    - FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_three_quarters
-    - FormalChem.QuantumChemistry.UniformElectronGas.perElectron_three_quarters
-    - FormalChem.QuantumChemistry.UniformElectronGas.slaterPotential_eq
-    - FormalChem.QuantumChemistry.UniformElectronGas.exchange_integral
-    - FormalChem.QuantumChemistry.UniformElectronGas.exchange_three_quarters
     - FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_strictConcave
     - FormalChem.QuantumChemistry.UniformElectronGas.neg_energyDensity_strictConvex
     - FormalChem.QuantumChemistry.UniformElectronGas.exchange_strictJensen
@@ -8998,6 +9202,21 @@ entries:
     - FormalChem.QuantumChemistry.UniformElectronGas.tfd_minimizer_virial
     - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange
     - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_tfd_minimum
+    - FormalChem.QuantumChemistry.UniformElectronGas.exchange_second_derivative
+    - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_secondVariation
+    - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange_second_derivative
+  - module: FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange
+    declarations:
+    - FormalChem.QuantumChemistry.UniformElectronGas.exchangeCoefficient_pos
+    - FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_derivative
+    - FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_derivative
+    - FormalChem.QuantumChemistry.UniformElectronGas.curvature_neg
+    - FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_neg
+    - FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_three_quarters
+    - FormalChem.QuantumChemistry.UniformElectronGas.perElectron_three_quarters
+    - FormalChem.QuantumChemistry.UniformElectronGas.slaterPotential_eq
+    - FormalChem.QuantumChemistry.UniformElectronGas.exchange_integral
+    - FormalChem.QuantumChemistry.UniformElectronGas.exchange_three_quarters
     - FormalChem.QuantumChemistry.UniformElectronGas.fermi_density_kinetic
     - FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_fermiMomentum
     - FormalChem.QuantumChemistry.UniformElectronGas.exchange_perElectron_fermiMomentum
@@ -9019,9 +9238,6 @@ entries:
     - FormalChem.QuantumChemistry.UniformElectronGas.angular_coulomb_integral
     - FormalChem.QuantumChemistry.UniformElectronGas.fockEnergyDensity_eq
     - FormalChem.QuantumChemistry.UniformElectronGas.fock_dirac
-    - FormalChem.QuantumChemistry.UniformElectronGas.exchange_second_derivative
-    - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_secondVariation
-    - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange_second_derivative
 - id: M5-W38-VanDeemterDerivation
   title: Dispersion-mixture derivation of the van Deemter plate-height law
   domain: AnalyticalChemistry
@@ -9273,3 +9489,57 @@ entries:
     - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.nernst_not_multiPointRealizable
     - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.coverage_not_multiPointRealizable
     - FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions.henry_not_multiPointRealizable
+- id: M6-VanDerWaalsCounterexample
+  title: Finite-volume comparisons with ideal-gas pressure
+  domain: Thermodynamics
+  kind: core_library
+  path: FormalChem/Thermodynamics/VanDerWaalsCounterexample.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.Thermodynamics.VanDerWaalsCounterexample
+    declarations:
+    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.pressure_zero_zero
+    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.attraction_below_ideal
+    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.excluded_volume_above_ideal
+    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.compressibility_eq_one_iff
+    - FormalChem.Thermodynamics.VanDerWaalsCounterexample.exists_compensating_parameters
+- id: M6-TransportAndStoichiometryBridge
+  title: Diffusion and reversible dissociative electron transfer
+  domain: ChemicalEngineering
+  kind: core_library
+  path: FormalChem/ChemicalEngineering/TransportAndStoichiometryBridge.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge
+    declarations:
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.atoms_and_charge
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.extent_coordinates
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.pressure_ratio
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.voltage_from_volumes
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.forward_iff
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.stationary_iff
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.source_from_diffusion
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.limiting_current
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.no_depletion_iff
+- id: M6-OperatorSymmetryBridge
+  title: Variational energies and parity-resolved dipole amplitudes
+  domain: QuantumChemistry
+  kind: core_library
+  path: FormalChem/QuantumChemistry/OperatorSymmetryBridge.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.QuantumChemistry.OperatorSymmetryBridge
+    declarations:
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.rayleigh_conserved
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.evolve_minimizer
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.commutator_bound
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.oscillator_energy
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.transverse_uncertainty
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.dipole_reverses_parity
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.dipole_maps_gerade
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_amplitude
+    - FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_after_evolution

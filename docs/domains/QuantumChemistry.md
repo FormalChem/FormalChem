@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:QuantumChemistry:begin -->
-15 proved entries; 475 kernel-verified theorems in the `QuantumChemistry` namespace.
+16 proved entries; 484 kernel-verified theorems in the `QuantumChemistry` namespace.
 <!-- generated:domain-summary:QuantumChemistry:end -->
 
 <!-- generated:domain-table:QuantumChemistry:begin -->
@@ -24,6 +24,7 @@
 | `M5-W36-CoupledCluster` | `FormalChem/QuantumChemistry/CoupledCluster.lean` | 35 | 0 | Coupled-cluster exponential ansatz and correlation energy |
 | `M5-W37-ThomasFermi` | `FormalChem/QuantumChemistry/ThomasFermi.lean` | 35 | 0 | Thomas-Fermi kinetic functional and its virial |
 | `M5-W38-UniformElectronGas` | `FormalChem/QuantumChemistry/UniformElectronGas.lean` | 45 | 0 | Uniform electron gas and Dirac exchange energy |
+| `M6-OperatorSymmetryBridge` | `FormalChem/QuantumChemistry/OperatorSymmetryBridge.lean` | 9 | 0 | Variational energies and parity-resolved dipole amplitudes |
 <!-- generated:domain-table:QuantumChemistry:end -->
 
 *Assumptions.* The one-particle Hamiltonian has a real symmetric kinetic matrix and a diagonal external potential on a finite lattice; states have real amplitudes and unit squared norm. The first density theorem assumes a variational ground state whose ground eigenspace for the first potential is one-dimensional, and recovery of the potential difference uses a shared eigenstate with full support. The constrained search ranges over representable densities of total mass one. The Hückel ring (at least three sites) and open chain use orthonormal site orbitals, a common site energy and nearest-neighbour hopping for independent π electrons; the two-site model uses a real hopping amplitude, taken positive in the explicit construction.

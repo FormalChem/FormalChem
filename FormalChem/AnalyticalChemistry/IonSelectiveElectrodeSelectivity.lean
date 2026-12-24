@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 import Chemlib.Electrochemistry.ElectrochemicalPotential
 
 /-!

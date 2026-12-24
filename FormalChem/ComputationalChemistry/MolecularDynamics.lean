@@ -7,6 +7,18 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
+/-!
+## ModelAssumptions
+
+1. `MassAssumptions` requires a strictly positive mass for each coordinate.
+2. Velocity Verlet alternates position-dependent force kicks with free drift at fixed mass.
+3. For the harmonic oscillator the positive shadow energy requires dimensionless step magnitude
+   |hω| below two for positive frequency. General reversibility has no step bound.
+4. Large steps can destabilize oscillations. Velocity-dependent forces change the kick map.
+5. `verletStep_reversible` cancels the kicks and drift under step reversal without mass
+   positivity.
+-/
+
 namespace FormalChem.ComputationalChemistry.MolecularDynamics
 
 noncomputable section

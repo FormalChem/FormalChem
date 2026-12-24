@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Dynamics:begin -->
-13 proved entries; 329 kernel-verified theorems in the `Dynamics` namespace.
+13 proved entries; 349 kernel-verified theorems in the `Dynamics` namespace.
 <!-- generated:domain-summary:Dynamics:end -->
 
 <!-- generated:domain-table:Dynamics:begin -->
@@ -20,8 +20,8 @@
 | `M5-W30-GlobalAttractor` | `FormalChem/Dynamics/GlobalAttractor.lean` | 40 | 0 | Existence of the global attractor for dissipative semiflows |
 | `M5-W30-GenericConvergence` | `FormalChem/Dynamics/GenericConvergence.lean` | 28 | 0 | Hirsch generic convergence for irreducible cooperative systems |
 | `M5-W32-StableManifold` | `FormalChem/Dynamics/StableManifold.lean` | 17 | 0 | Stable and unstable manifold theorem |
-| `M5-W36-CenterManifold` | `FormalChem/Dynamics/CenterManifold.lean` | 37 | 0 | Center manifold reduction and its approximation |
-| `M5-W38-HopfBifurcation` | `FormalChem/Dynamics/HopfBifurcation.lean` | 40 | 0 | Hopf bifurcation theorem for a simple imaginary pair |
+| `M5-W36-CenterManifold` | `FormalChem/Dynamics/CenterManifold.lean` | 38 | 0 | Center manifold reduction and its approximation |
+| `M5-W38-HopfBifurcation` | `FormalChem/Dynamics/HopfBifurcation.lean` | 59 | 0 | Hopf bifurcation theorem for a simple imaginary pair |
 <!-- generated:domain-table:Dynamics:end -->
 
 *Assumptions.* The forward-solution predicate is stated for an autonomous vector field with a prescribed initial state; no smoothness is built in, because downstream results supply it as a hypothesis. The Horn–Jackson energy is a finite-dimensional construction on the positive orthant. The logistic results assume a positive intrinsic growth rate and a positive carrying capacity, and hold on that regime.

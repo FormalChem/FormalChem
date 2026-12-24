@@ -87,8 +87,8 @@ private theorem dos_moment {m h q : ℝ} (hm : 0 < m) (hh : 0 < h) (hq : 0 < q) 
     ring
   have hpi : (4 * π) ^ (3 / 2 : ℝ) = 8 * π * √π := by
     rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add (by positivity),
-      Real.rpow_one, ← Real.sqrt_eq_rpow, Real.sqrt_mul (by norm_num)]
-    norm_num
+      Real.rpow_one, ← Real.sqrt_eq_rpow, Real.sqrt_mul (by norm_num),
+      show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
     ring
   rw [hpi] at hscale
   field_simp

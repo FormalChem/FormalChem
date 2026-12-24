@@ -22,6 +22,16 @@ As an interpretive algebraic corollary of `mean = 1` in a diprotic system
 pH `(pKa₁ + pKa₂)/2`, whose distance to either `pKa` can be arbitrarily large.
 No spacing assumption is needed for the strict monotonicity, peak or uniqueness
 results proved here.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` requires at least one dissociation step, positive constants for all steps,
+   positive analytical acid concentration and a positive water product.
+2. Successive mass-action ratios describe a single acid family in equilibrium with water.
+3. For positive hydrogen concentration h, each dimensionless ratio Kᵢ/h crosses unity at equal
+   adjacent populations. No minimum separation between crossings is required.
+4. Competing complexation can remove species from this family and change the mass balance.
+5. `sum_alpha` normalizes the fractions given positive step constants and h alone.
 -/
 
 namespace FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration

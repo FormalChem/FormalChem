@@ -13,6 +13,16 @@ is the molar thermal energy. Temperature derivatives specify which quantity
 is held fixed.
 
 Reference: A. C. Lasaga, *Kinetic Theory in the Earth Sciences* (1998), Ch. 4.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` requires positive forward and reverse constants and positive K with kf =
+   kr K.
+2. One reversible surface reaction consumes a solid of unit activity at uniform sites.
+3. For positive Q/K, unity separates undersaturation from supersaturation. Only a local linear
+   approximation would require small |A/(RT)|.
+4. Transport limitation or changing reactive area can obscure the intrinsic flux response.
+5. `affinity_eq_log` rewrites the affinity for positive Q and K independently of rate constants.
 -/
 
 namespace FormalChem.EnvironmentalAndGeochemistry.MineralDissolution

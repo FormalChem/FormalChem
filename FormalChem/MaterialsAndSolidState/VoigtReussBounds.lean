@@ -11,6 +11,19 @@ probabilities. A field may vary within each phase. At unit macroscopic strain,
 the effective stiffness is the infimum of twice the stored energy over the
 kinematically compatible fields. Geometry enters only through that class; a
 uniform strain is a compatible trial for every cell considered here.
+
+## ModelAssumptions
+
+1. `Phases` stores a fraction and two moduli. `ModelAssumptions` bounds the fraction in [0, 1]
+   and requires positive moduli. `UnitLoad` requires integrable strains and squares in both
+   phases and volume mean strain one.
+2. Scalar linear elasticity assigns each phase a constant modulus and quadratic energy.
+3. The dimensionless phase fraction includes both pure limits. Any positive modulus ratio is
+   allowed.
+4. A zero modulus makes the compliance singular. Nonlinear elasticity changes the energy
+   comparison.
+5. `uniform_strain_response` averages the stress of a constant strain without modulus sign
+   bounds.
 -/
 
 namespace FormalChem.MaterialsAndSolidState.VoigtReussBounds

@@ -23,6 +23,17 @@ The peak and fusion/fission trends are for smooth binding per nucleon at a
 fixed positive proton fraction, with continuously varying mass. They describe
 binding differences for mass-conserving partitions, without a reaction-rate
 or barrier model.
+
+## ModelAssumptions
+
+1. `Coefficients` stores volume, surface, Coulomb, asymmetry and pairing weights.
+   `ModelAssumptions` makes each weight strictly positive.
+2. The liquid drop has radius proportional to the cube root of mass number and a separate parity
+   correction.
+3. For physical nuclei A is positive and the dimensionless proton fraction Z/A lies in [0, 1].
+   The formula sets no lower mass threshold for empirical accuracy.
+4. Shell closures can cause local binding shifts absent from the smooth terms.
+5. `massDefect_five_terms` expands the atomic mass definition for arbitrary coefficient signs.
 -/
 
 namespace FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula

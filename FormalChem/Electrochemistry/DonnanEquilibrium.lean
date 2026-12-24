@@ -1,4 +1,6 @@
 import Chemlib.Electrochemistry.ElectrochemicalPotential
+import Chemlib.Foundations.QuantityBridge
+import Chemlib.Electrochemistry.NernstQuantityBridge
 import Chemlib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.NormNum.RealSqrt
@@ -31,6 +33,11 @@ Vorhandensein von nicht dialysierenden Elektrolyten*, Z. Elektrochem. 17 (1911),
   At `F = 0` they no longer determine the potential difference.
 - **Prerequisite structure**: `ModelAssumptions` extends `ThermalState` and `FaradayConstant`
   with no local fields. Concentrations and equilibrium conditions enter individual theorems.
+  `MembraneAssumptions` adds a common positive external concentration, positive internal
+  concentrations, signed fixed charge, electroneutrality and both ideal monovalent
+  equilibrium equations. Its potential is inside minus outside. Equal standards give
+  zero standard voltage, and the cation quotient uses inside divided by outside.
+  Unequal reservoir concentrations or nonideal activities require a different quotient.
 -/
 
 namespace FormalChem.Electrochemistry.DonnanEquilibrium
@@ -340,6 +347,80 @@ theorem donnan_strong_salt_limit (m : ModelAssumptions) (q : ℝ) :
     Tendsto (fun s => partitionRatio s q) atTop (𝓝 1) ∧
     Tendsto (fun s => potential m.R m.T m.F s q) atTop (𝓝 0) :=
   ⟨partitionRatio_tendsto_one q, potential_tendsto_zero m.R m.T m.F q⟩
+
+open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
+open Chemlib.Foundations.UnitSystems Chemlib.Electrochemistry.NernstQuantityBridge
+
+/-- Typed concentrations and voltages of an equilibrated symmetric 1:1 membrane. -/
+structure MembraneAssumptions extends ModelAssumptions where
+  salt : Quantity Concentration
+  fixedCharge : Quantity Concentration
+  positiveIon : Quantity Concentration
+  negativeIon : Quantity Concentration
+  inside : Quantity ElectricPotential
+  outside : Quantity ElectricPotential
+  standardP : ℝ
+  standardN : ℝ
+  salt_pos : 0 < salt.value
+  cation_pos : 0 < positiveIon.value
+  anion_pos : 0 < negativeIon.value
+  neutral : positiveIon.value + fixedCharge.value = negativeIon.value
+  cation_eq : IonEquilibrium standardP R T 1 F positiveIon.value salt.value inside.value outside.value
+  anion_eq : IonEquilibrium standardN R T (-1) F negativeIon.value salt.value inside.value outside.value
+
+/-- The positive quadratic branch realizes both equilibria for any signed fixed charge. -/
+theorem membraneAssumptions_witness : ∀ s q : ℝ, 0 < s →
+    ∃ a : MembraneAssumptions, a.salt.value = s ∧ a.fixedCharge.value = q := by
+  intro s q hs
+  obtain ⟨m⟩ := modelAssumptions_nonempty
+  obtain ⟨hp, hn, he, _⟩ := equilibrium_composition hs q
+  obtain ⟨ep, en⟩ := donnan_ion_equilibria m hs 0 0 q 0
+  exact ⟨⟨m, ⟨s⟩, ⟨q⟩, ⟨cation s q⟩, ⟨anion s q⟩, ⟨0 + potential m.R m.T m.F s q⟩,
+    ⟨0⟩, 0, 0, hs, hp, hn, he, ep, en⟩, rfl, rfl⟩
+
+namespace MembraneAssumptions
+
+variable (a : MembraneAssumptions)
+
+/-- Cation transfer with equal standards, preserving the model's physical constants. -/
+def transfer : NernstState :=
+  ⟨⟨a.T⟩, 0, sameDimRatio a.positiveIon a.salt, ⟨a.R⟩, ⟨a.F⟩, 1, a.T_pos,
+    div_pos a.cation_pos a.salt_pos, a.R_pos, a.F_pos, one_pos⟩
+
+/-- Opposite valences give the same transfer quotient when the anion ratio is reversed. -/
+theorem quotient_eq :
+    a.transfer.Q = sameDimRatio a.salt a.negativeIon ∧
+    a.transfer.Q.value = partitionRatio a.salt.value a.fixedCharge.value := by
+  have h := donnan_ionic_product a.toModelAssumptions a.cation_pos a.anion_pos
+    a.salt_pos a.salt_pos a.cation_eq a.anion_eq
+  have hc : IsComposition a.salt.value a.fixedCharge.value a.positiveIon.value a.negativeIon.value :=
+    ⟨a.cation_pos, a.anion_pos, a.neutral, by rw [h, sq]⟩
+  constructor
+  · apply Quantity.value_injective
+    exact (div_eq_div_iff a.salt_pos.ne' a.anion_pos.ne').mpr h
+  · change a.positiveIon.value / a.salt.value = _
+    rw [(composition_eq hc).1, partitionRatio]
+
+/-- The Nernst reduction convention predicts exactly the inside-minus-outside drop. -/
+theorem voltage :
+    a.inside - a.outside = a.transfer.nernstPotentialQ := by
+  apply Quantity.value_injective
+  rw [Quantity.sub_value, a.transfer.nernstPotentialQ_value,
+    donnan_potential a.toModelAssumptions a.salt_pos a.cation_pos a.anion_pos
+      a.neutral a.cation_eq a.anion_eq,
+    Chemlib.Electrochemistry.NernstEquation.nernst, a.quotient_eq.2, potential, Real.log_inv]
+  change a.R * a.T / a.F * -_ = 0 - a.R * a.T / (1 * a.F) * _
+  rw [one_mul, zero_sub, mul_neg]
+
+/-- Any coherent concentration unit gives the same activity correction to the voltage. -/
+theorem voltage_in_units (u : UnitScale) :
+    a.inside - a.outside =
+      -(Real.log (toUnits u a.positiveIon / toUnits u a.salt) • a.transfer.slopeQ) := by
+  rw [a.voltage, NernstState.nernstPotentialQ,
+    ← NernstState.log_ratio_in_units u a.positiveIon a.salt a.cation_pos a.salt_pos]
+  exact zero_sub _
+
+end MembraneAssumptions
 
 end
 

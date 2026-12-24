@@ -2,7 +2,6 @@ import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic
 
 /-!
 # Radiation dose quantities and shielding estimators

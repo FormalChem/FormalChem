@@ -3,7 +3,6 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.Tactic
 
 /-!
 # Density of states and the canonical ensemble

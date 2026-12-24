@@ -1,0 +1,34 @@
+{
+  "authors": [
+    "FormalChem contributors"
+  ],
+  "domains": [
+    "Foundations",
+    "Structure",
+    "QuantumChemistry",
+    "Thermodynamics",
+    "StatisticalMechanics",
+    "Kinetics",
+    "SurfaceAndCatalysis",
+    "Electrochemistry",
+    "MaterialsAndSolidState",
+    "OrganicAndInorganic",
+    "Biochemistry",
+    "Dynamics",
+    "AnalyticalChemistry",
+    "PolymerAndSoftMatter",
+    "ChemicalEngineering",
+    "SpectroscopyAndPhotochemistry",
+    "NuclearAndRadiochemistry",
+    "ComputationalChemistry",
+    "EnvironmentalAndGeochemistry",
+    "Composition",
+    "Megatheorems",
+    "Meta"
+  ],
+  "entries": 274,
+  "github": "https://github.com/FormalChem/FormalChem",
+  "lean_version": "4.36.0",
+  "modules": 314,
+  "title": "FormalChem Blueprint"
+}

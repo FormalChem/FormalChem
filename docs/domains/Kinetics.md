@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Kinetics:begin -->
-14 proved entries; 363 kernel-verified theorems in the `Kinetics` namespace.
+14 proved entries; 369 kernel-verified theorems in the `Kinetics` namespace.
 <!-- generated:domain-summary:Kinetics:end -->
 
 <!-- generated:domain-table:Kinetics:begin -->
@@ -15,7 +15,7 @@
 | `M5-W21-StochasticSimulation` | `FormalChem/Kinetics/StochasticSimulation.lean` | 41 | 0 | Gillespie stochastic simulation algorithm and the chemical master equation |
 | `M5-W22-ParallelReactions` | `FormalChem/Kinetics/ParallelReactions.lean` | 15 | 0 | Parallel competing reactions and product branching selectivity |
 | `M5-W22-SecondOrderRateLaws` | `FormalChem/Kinetics/SecondOrderRateLaws.lean` | 23 | 0 | Second-order rate laws and inverse-concentration linearity |
-| `M5-W23-SurfaceCatalysis` | `FormalChem/Kinetics/SurfaceCatalysis.lean` | 17 | 0 | Campbell degree of rate control and microkinetic sensitivity summation |
+| `M5-W23-SurfaceCatalysis` | `FormalChem/Kinetics/SurfaceCatalysis.lean` | 23 | 0 | Campbell degree of rate control and microkinetic sensitivity summation |
 | `M5-W23-KineticIsotopeEffect` | `FormalChem/Kinetics/KineticIsotopeEffect.lean` | 19 | 0 | Bigeleisen kinetic isotope effect theory from transition-state partition functions |
 | `M5-W24-KramersEscape` | `FormalChem/Kinetics/KramersEscape.lean` | 27 | 0 | Kramers escape rate and the friction turnover |
 | `M5-W29-ChainBranching` | `FormalChem/Kinetics/ChainBranching.lean` | 27 | 0 | Chain branching, degenerate branching and explosion limits |

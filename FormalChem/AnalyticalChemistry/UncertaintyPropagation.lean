@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Tactic
 
 /-!
 # Propagation of uncertainty in derived analytical quantities

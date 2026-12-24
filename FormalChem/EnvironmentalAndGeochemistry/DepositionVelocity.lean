@@ -13,6 +13,18 @@ with height and need not match at the interface.
 
 In the mixed-layer model, height and removal rates are constant
 and the deposition reference concentration equals the bulk concentration.
+
+## ModelAssumptions
+
+1. `FluxBalance` equates three resistance fluxes. `DiffusiveLayer` orders the endpoints and
+   requires continuous concentration, continuous positive diffusivity and a Fick gradient.
+   `ModelAssumptions` adds positive height and resistances, nonnegative photolysis, continuous
+   bulk concentration, flux balance and a column budget.
+2. A well-mixed column feeds three steady transport and uptake steps in series.
+3. For forward time t the dimensionless exposures Jt and vt/H are nonnegative, with v the
+   deposition velocity. Neither exposure needs to be small.
+4. Storage at an interface can make incoming and outgoing fluxes differ.
+5. `layerResistance_pos` uses ordered endpoints and continuous positive diffusivity alone.
 -/
 
 namespace FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity

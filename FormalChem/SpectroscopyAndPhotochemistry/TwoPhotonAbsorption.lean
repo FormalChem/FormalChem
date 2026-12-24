@@ -12,6 +12,22 @@ perturbation theory, with the final energy integrated before taking long times.
 
 Reference: M. Göppert-Mayer, *Über Elementarakte mit zwei Quantensprüngen*,
 Annalen der Physik 9 (1931), 273–294.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` supplies energies, frequencies, dipoles, positive ℏ and nonzero first
+   detunings. `SecondColorAssumptions` supplies dipoles and nonzero detunings in reverse order.
+   `BandAssumptions` requires a bounded nonnegative measurable integrable density continuous at
+   the center and a positive outer gap on its nonzero set. `TwoColorBandAssumptions` adds the
+   reverse gap. `BeamAssumptions` gives positive speed and permittivity. `ParityAssumptions`
+   gives parity labels and an odd dipole matrix. `ThreeLevelAssumptions` gives positive ℏ and
+   frequency, a detuned middle energy and two nonzero dipoles.
+2. Two ordered dipole interactions connect the initial and final states via virtual levels.
+3. In the long-time band limit the dimensionless product of duration and outer frequency gap
+   grows without bound. No finite cutoff is specified.
+4. A resonant intermediate state invalidates the off-resonance denominator. A closing outer gap
+   removes uniform transient control.
+5. `kernel_off_resonance` evaluates the time kernel for any nonzero frequency difference.
 -/
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption

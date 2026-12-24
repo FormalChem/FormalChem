@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
 import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 /-!

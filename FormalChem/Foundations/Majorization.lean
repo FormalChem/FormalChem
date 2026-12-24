@@ -1,7 +1,8 @@
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Analysis.Convex.Function
 import Mathlib.GroupTheory.Perm.Sign
-import Mathlib.Tactic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
 
 /-!
 # Finite majorization and Robin Hood transfers

@@ -2,7 +2,6 @@ import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Tactic
 
 /-!
 # Gronwall and Bihari comparison bounds for chemical rate equations

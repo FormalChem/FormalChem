@@ -1,0 +1,58 @@
+% Generated from FormalChem metadata; domain: SurfaceAndCatalysis
+\chapter{SurfaceAndCatalysis}
+
+\section{Langmuir-Hinshelwood bimolecular surface kinetics}
+\label{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood}
+\lean{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood}
+\leanok
+\proves{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_steadyAdsorptionODE}
+
+\section{Dissociative Langmuir adsorption of diatomic molecules}
+\label{FormalChem.SurfaceAndCatalysis.DissociativeAdsorption}
+\lean{FormalChem.SurfaceAndCatalysis.DissociativeAdsorption}
+\leanok
+\proves{FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff}
+
+\section{BET multilayer adsorption and monolayer capacity}
+\label{FormalChem.SurfaceAndCatalysis.BETIsotherm}
+\lean{FormalChem.SurfaceAndCatalysis.BETIsotherm}
+\leanok
+\proves{FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance}
+
+\section{van 't Hoff temperature dependence of adsorption equilibrium}
+\label{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff}
+\lean{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff}
+\leanok
+\proves{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio}
+
+\section{First-order catalyst deactivation and time on stream}
+\label{FormalChem.SurfaceAndCatalysis.Deactivation}
+\lean{FormalChem.SurfaceAndCatalysis.Deactivation}
+\leanok
+\proves{FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_unique}
+
+\section{Site blocking by poisons and promoters}
+\label{FormalChem.SurfaceAndCatalysis.SiteBlocking}
+\lean{FormalChem.SurfaceAndCatalysis.SiteBlocking}
+\leanok
+\proves{FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq}
+
+\section{Bell-Evans-Polanyi linear free-energy relation}
+\label{FormalChem.SurfaceAndCatalysis.BellEvansPolanyi}
+\lean{FormalChem.SurfaceAndCatalysis.BellEvansPolanyi}
+\leanok
+\uses{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff}
+\proves{FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_bep_tangent_error}
+
+\section{Sabatier optimum for a two-step catalytic cycle}
+\label{FormalChem.SurfaceAndCatalysis.SabatierOptimum}
+\lean{FormalChem.SurfaceAndCatalysis.SabatierOptimum}
+\leanok
+\uses{FormalChem.SurfaceAndCatalysis.BellEvansPolanyi}
+\proves{FormalChem.SurfaceAndCatalysis.SabatierOptimum.strict_global_maximum}
+
+\section{Lattice event-count derivation of Polanyi-Wigner desorption kinetics}
+\label{FormalChem.SurfaceAndCatalysis.PolanyiWigner}
+\lean{FormalChem.SurfaceAndCatalysis.PolanyiWigner}
+\leanok
+\proves{FormalChem.SurfaceAndCatalysis.PolanyiWigner.recombinative_desorption_is_second_order}

@@ -3,7 +3,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic
 
 /-! # Photometric error propagation
 
@@ -17,6 +16,19 @@ to first order, with amplitudes `σ` (additive), `σ * √T` (shot noise), and
 overlap, nonlinear detector response, and statistical noise models.
 
 Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
+
+## ModelAssumptions
+
+1. `ModelAssumptions ε b T` records `absorptivity_pos` and `path_pos` for the slab and
+   `trans_pos` and `trans_lt_one` for the transmitted fraction.
+2. A single attenuation coefficient relates absorbance to concentration. The derivative
+   propagates a small change in transmittance with absorptivity and path length fixed.
+3. Dimensionless transmittance satisfies `0 < T < 1`, so optical depth `-log T` is positive.
+   For a local estimate, the perturbation should be small compared with `T`.
+4. Stray light can dominate at low transmission. Near unit transmission the inferred
+   concentration approaches zero, so a small absolute error can give a large relative error.
+5. The minima at depths one and two follow from the additive and shot noise curves alone.
+   Neither optimum requires values for absorptivity or path length.
 -/
 
 namespace FormalChem.AnalyticalChemistry.PhotometricErrorPropagation
@@ -136,7 +148,8 @@ private theorem depth_min (hp : 0 < p) (hx : 0 < x) (hne : x ≠ p⁻¹) :
       rw [mul_inv_cancel₀ hp.ne'] at hh
       exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (exp_pos _) (sub_neg.mpr hh))
         (sq_pos_of_pos hy.1)
-  · apply strictMonoOn_of_deriv_pos (f := depthCurve p) (convex_Ici p⁻¹) _ _ (show p⁻¹ ≤ p⁻¹ from le_rfl) (show x ∈ Ici p⁻¹ from h.le) h
+  · apply strictMonoOn_of_deriv_pos (f := depthCurve p) (convex_Ici p⁻¹) _ _
+      (show p⁻¹ ≤ p⁻¹ from le_rfl) (show x ∈ Ici p⁻¹ from h.le) h
     · exact fun y hy => (depthCurve_hasDerivAt (hi.trans_le hy) p).continuousAt.continuousWithinAt
     · intro y hy
       rw [interior_Ici] at hy
@@ -155,7 +168,8 @@ private theorem curve_min (hp : 0 < p) (ht : 0 < T) (h1 : T < 1)
 
 theorem additive_unique_min (ht : 0 < T) (h1 : T < 1) (hne : T ≠ exp (-1)) :
     errorCurve 1 (exp (-1)) < errorCurve 1 T := by
-  simpa only [inv_one] using curve_min (p := 1) zero_lt_one ht h1 (by simpa only [inv_one] using hne)
+  simpa only [inv_one] using curve_min (p := 1) zero_lt_one ht h1
+    (by simpa only [inv_one] using hne)
 
 theorem shot_noise_unique_min (ht : 0 < T) (h1 : T < 1) (hne : T ≠ exp (-2)) :
     errorCurve (1/2) (exp (-2)) < errorCurve (1/2) T := by
@@ -194,7 +208,8 @@ theorem radiativeAttenuation_error_bound {c l : ℝ} {I : ℝ → ℝ}
     exact ⟨hlt.le, iff_of_false hlt.ne he⟩
 
 theorem errorCurve_at_zero (hp : 0 < p) : Tendsto (errorCurve p) (𝓝[>] 0) atTop := by
-  have h := (tendsto_exp_mul_div_rpow_atTop 1 p hp).comp (tendsto_neg_atBot_atTop.comp tendsto_log_nhdsGT_zero)
+  have h := (tendsto_exp_mul_div_rpow_atTop 1 p hp).comp
+    (tendsto_neg_atBot_atTop.comp tendsto_log_nhdsGT_zero)
   change Tendsto (fun t : ℝ => exp (p * -log t) / -log t) _ _
   simpa only [Function.comp_def, Real.rpow_one] using h
 
@@ -208,7 +223,8 @@ theorem errorCurve_at_one (p : ℝ) : Tendsto (errorCurve p) (𝓝[<] 1) atTop :
         |> mem_nhdsWithin_of_mem_nhds] with t ht hpos
       exact neg_pos.mpr (log_neg hpos ht)
   have hn : Tendsto (fun t : ℝ => exp (p * -log t)) (𝓝[<] 1) (𝓝 1) := by
-    simpa [Function.comp_def] using Real.continuous_exp.continuousAt.tendsto.comp ((tendsto_nhdsWithin_iff.mp hd).1.const_mul p)
+    simpa [Function.comp_def] using Real.continuous_exp.continuousAt.tendsto.comp
+      ((tendsto_nhdsWithin_iff.mp hd).1.const_mul p)
   apply (hn.pos_mul_atTop zero_lt_one (tendsto_inv_nhdsGT_zero.comp hd)).congr'
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
     (lt_mem_nhds zero_lt_one : Ioi (0 : ℝ) ∈ 𝓝 1)] with t h1 ht

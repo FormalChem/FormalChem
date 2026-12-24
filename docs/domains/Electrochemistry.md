@@ -3,18 +3,18 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Electrochemistry:begin -->
-11 proved entries; 255 kernel-verified theorems in the `Electrochemistry` namespace.
+11 proved entries; 261 kernel-verified theorems in the `Electrochemistry` namespace.
 <!-- generated:domain-summary:Electrochemistry:end -->
 
 <!-- generated:domain-table:Electrochemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M4-W6-CellEfficiency` | `FormalChem/Electrochemistry/CellEfficiency.lean` | 19 | 0 | Voltage, faradaic and energy efficiency of electrochemical cells |
-| `M4-W6-FaradayLaws` | `FormalChem/Electrochemistry/FaradayLaws.lean` | 23 | 0 | Faraday's laws of electrolysis |
+| `M4-W6-FaradayLaws` | `FormalChem/Electrochemistry/FaradayLaws.lean` | 24 | 0 | Faraday's laws of electrolysis |
 | `M4-W12-OverpotentialDecomposition` | `FormalChem/Electrochemistry/OverpotentialDecomposition.lean` | 30 | 0 | Decomposition of cell overpotential |
 | `M4-W12-CorrosionMixedPotential` | `FormalChem/Electrochemistry/CorrosionMixedPotential.lean` | 19 | 0 | Mixed-potential theory of corrosion |
-| `M4-W16-RandlesSevcik` | `FormalChem/Electrochemistry/RandlesSevcik.lean` | 15 | 0 | Randles-Sevcik peak current for reversible voltammetry |
-| `M5-W22-DonnanEquilibrium` | `FormalChem/Electrochemistry/DonnanEquilibrium.lean` | 31 | 0 | Donnan membrane equilibrium |
+| `M4-W16-RandlesSevcik` | `FormalChem/Electrochemistry/RandlesSevcik.lean` | 16 | 0 | Randles-Sevcik peak current for reversible voltammetry |
+| `M5-W22-DonnanEquilibrium` | `FormalChem/Electrochemistry/DonnanEquilibrium.lean` | 35 | 0 | Donnan membrane equilibrium |
 | `M5-W24-KohlrauschConductivity` | `FormalChem/Electrochemistry/KohlrauschConductivity.lean` | 23 | 0 | Kohlrausch law and the Debye-Huckel-Onsager limiting law |
 | `M5-W24-WarburgImpedance` | `FormalChem/Electrochemistry/WarburgImpedance.lean` | 21 | 0 | Warburg impedance of semi-infinite diffusion |
 | `M5-W30-PorousElectrodeImpedance` | `FormalChem/Electrochemistry/PorousElectrodeImpedance.lean` | 29 | 0 | de Levie transmission-line impedance of porous electrodes |

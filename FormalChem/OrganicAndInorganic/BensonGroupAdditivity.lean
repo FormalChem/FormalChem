@@ -1,5 +1,4 @@
 import Chemlib.Thermodynamics.OpenThermodynamics
-import Mathlib.Tactic
 
 /-!
 # Benson group additivity at 298 K

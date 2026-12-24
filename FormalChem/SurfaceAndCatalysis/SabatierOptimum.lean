@@ -24,6 +24,17 @@ both step rates and at most half their geometric mean, with equality in the
 latter bound precisely when the rates coincide.
 
 Reference: P. Sabatier, *La Catalyse en Chimie Organique* (1913), Ch. I.
+
+## ModelAssumptions
+
+1. `ModelAssumptions` extends the thermal state with positive barrier slopes and prefactors, two
+   barrier offsets and reference and overall free energies.
+2. Two irreversible steps share a site and have opposite affine barrier responses to binding.
+3. Barrier energies divided by RT are dimensionless. The mathematical optimum allows every real
+   descriptor value, while physical use requires both affine laws to hold there.
+4. Reverse flux or coverage-dependent barriers can shift the maximum.
+5. The private theorem `series_geometric_bound` bounds the series rate by half the geometric
+   mean for any two positive rates, with equality precisely when the rates coincide.
 -/
 
 namespace FormalChem.SurfaceAndCatalysis.SabatierOptimum

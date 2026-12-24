@@ -1,0 +1,120 @@
+% Generated from FormalChem metadata; domain: Kinetics
+\chapter{Kinetics}
+
+\section{General acid-base catalysis and the Bronsted relation}
+\label{FormalChem.Kinetics.AcidBaseCatalysis}
+\lean{FormalChem.Kinetics.AcidBaseCatalysis}
+\leanok
+\proves{FormalChem.Kinetics.AcidBaseCatalysis.bronsted_log_affine}
+
+\section{Radical polymerization kinetics and kinetic chain length}
+\label{FormalChem.Kinetics.RadicalPolymerization}
+\lean{FormalChem.Kinetics.RadicalPolymerization}
+\leanok
+\proves{FormalChem.Kinetics.RadicalPolymerization.propagation_rate_law}
+
+\section{Competitive and noncompetitive enzyme inhibition}
+\label{FormalChem.Kinetics.EnzymeInhibition}
+\lean{FormalChem.Kinetics.EnzymeInhibition}
+\leanok
+\uses{FormalChem.Biochemistry.QSSA}
+\proves{FormalChem.Kinetics.EnzymeInhibition.rate_eq}
+
+\section{Gillespie stochastic simulation algorithm and the chemical master equation}
+\label{FormalChem.Kinetics.StochasticSimulation}
+\lean{FormalChem.Kinetics.StochasticSimulation}
+\leanok
+\uses{FormalChem.Kinetics.StochasticSimulation.MasterEquation}
+\proves{FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit}
+
+\section{Parallel competing reactions and product branching selectivity}
+\label{FormalChem.Kinetics.ParallelReactions}
+\lean{FormalChem.Kinetics.ParallelReactions}
+\leanok
+\proves{FormalChem.Kinetics.ParallelReactions.reactant_trajectory}
+
+\section{Second-order rate laws and inverse-concentration linearity}
+\label{FormalChem.Kinetics.SecondOrderRateLaws}
+\lean{FormalChem.Kinetics.SecondOrderRateLaws}
+\leanok
+\proves{FormalChem.Kinetics.SecondOrderRateLaws.inverse_concentration_affine}
+
+\section{Bigeleisen kinetic isotope effect theory from transition-state partition functions}
+\label{FormalChem.Kinetics.KineticIsotopeEffect}
+\lean{FormalChem.Kinetics.KineticIsotopeEffect}
+\leanok
+\proves{FormalChem.Kinetics.KineticIsotopeEffect.bigeleisen}
+
+\section{Campbell degree of rate control and microkinetic sensitivity summation}
+\label{FormalChem.Kinetics.SurfaceCatalysis}
+\lean{FormalChem.Kinetics.SurfaceCatalysis}
+\leanok
+\uses{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood}
+\proves{FormalChem.Kinetics.SurfaceCatalysis.campbell_summation}
+
+\section{Kramers escape rate and the friction turnover}
+\label{FormalChem.Kinetics.KramersEscape}
+\lean{FormalChem.Kinetics.KramersEscape}
+\leanok
+\proves{FormalChem.Kinetics.KramersEscape.escapeRate_turnover}
+
+\section{Chain branching, degenerate branching and explosion limits}
+\label{FormalChem.Kinetics.ChainBranching}
+\lean{FormalChem.Kinetics.ChainBranching}
+\leanok
+\proves{FormalChem.Kinetics.ChainBranching.subcritical_formula}
+
+\section{Mean-field limit and the law of large numbers for mass-action kinetics}
+\label{FormalChem.Kinetics.MeanFieldLimit}
+\lean{FormalChem.Kinetics.MeanFieldLimit}
+\leanok
+\uses{FormalChem.Kinetics.MeanFieldLimit.Fluctuations}
+\proves{FormalChem.Kinetics.MeanFieldLimit.mass_action_drift}
+
+\section{Autocatalysis, bistability and ignition-extinction hysteresis}
+\label{FormalChem.Kinetics.Autocatalysis}
+\lean{FormalChem.Kinetics.Autocatalysis}
+\leanok
+\proves{FormalChem.Kinetics.Autocatalysis.three_steady_states}
+
+\section{Metabolic control analysis, control coefficients and summation theorems}
+\label{FormalChem.Kinetics.SensitivityControl}
+\lean{FormalChem.Kinetics.SensitivityControl}
+\leanok
+\proves{FormalChem.Kinetics.SensitivityControl.flux_control_summation}
+
+\section{Oscillatory instability and Hopf bifurcation in the Brusselator}
+\label{FormalChem.Kinetics.OscillatoryInstability}
+\lean{FormalChem.Kinetics.OscillatoryInstability}
+\leanok
+\uses{FormalChem.Kinetics.OscillatoryInstability.Amplitude,FormalChem.Kinetics.OscillatoryInstability.NormalForm,FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
+\proves{FormalChem.Kinetics.OscillatoryInstability.firstLyapunov_value}
+
+\section{Fluctuations}
+\label{FormalChem.Kinetics.MeanFieldLimit.Fluctuations}
+\lean{FormalChem.Kinetics.MeanFieldLimit.Fluctuations}
+\leanok
+\uses{FormalChem.Kinetics.StochasticSimulation}
+
+\section{Amplitude}
+\label{FormalChem.Kinetics.OscillatoryInstability.Amplitude}
+\lean{FormalChem.Kinetics.OscillatoryInstability.Amplitude}
+\leanok
+\uses{FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
+
+\section{NormalForm}
+\label{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
+\lean{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
+\leanok
+\uses{FormalChem.Dynamics.Brusselator,FormalChem.Dynamics.PoincareBendixson,FormalChem.Kinetics.Autocatalysis}
+
+\section{ReturnMap}
+\label{FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
+\lean{FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
+\leanok
+\uses{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
+
+\section{MasterEquation}
+\label{FormalChem.Kinetics.StochasticSimulation.MasterEquation}
+\lean{FormalChem.Kinetics.StochasticSimulation.MasterEquation}
+\leanok

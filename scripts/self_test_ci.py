@@ -17,6 +17,7 @@ from unittest.mock import patch
 import yaml
 
 import audit
+import profile_heartbeats as profile
 from audit import internal_imports
 from check_repo import EXPR_AST, FINGERPRINT_LOCK, read_fingerprints
 from docs_build import result_type, witness_result
@@ -161,6 +162,11 @@ def check_static(root, env):
     orphan = PROOF.with_name("Orphan.lean")
     (root / orphan).write_text("import Init\n")
     expect(root, env, CHECK, "unregistered module", f"[audit] unregistered module: {orphan}", reject=True)
+    catalog = root / "formalization.yaml"
+    original = catalog.read_text()
+    catalog.write_text(original.replace(f"path: {PROOF}", f"path: {PROOF}\n    support_paths: [{orphan}]"))
+    expect(root, env, CHECK, "registered helper", "Lean source scan passed.", reject=False)
+    catalog.write_text(original)
     (root / orphan).unlink()
     collision = root / ".lake/packages/chemlib/Chemlib/Example/Probe.lean"
     collision.parent.mkdir()
@@ -185,6 +191,7 @@ def check_static(root, env):
         (local, "import Mathlib.Init import Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
         (local, "import\nPapers.Example\n", "multiline cross-layer import", f"[core import] {local}:1"),
         (local, "import /-\ncomment\n-/ Mathlib\n", "comment before Mathlib", f"[bare Mathlib import] {local}:1"),
+        (local, "import Mathlib.Tactic\n", "bare tactic import", f"[bare Mathlib.Tactic import] {local}:1"),
         (PROOF, proof.replace("True.intro", "by sorry"), "incomplete proof", f"[sorry] {PROOF}:2"),
         (PROOF, proof + "axiom fake : False\n", "custom axiom", f"[axiom] {PROOF}:3"),
         (PROOF, proof + "example : True := by native_decide\n", "native decision procedure",
@@ -253,7 +260,7 @@ def check_static(root, env):
         "active proved entry needs_revision",
         "[audit] active entry needs revision: example",
     ))
-    cases.append((PROOF, "-- line\n" * 1501, "line limit", f"[audit] line limit: {PROOF}: 1501 > 1500"))
+    cases.append((PROOF, "-- line\n" * 801, "line limit", f"[audit] line limit: {PROOF}: 801 > 800"))
     for source, issue in [
         ("sorryAx", "sorryAx"), ("Lean.ofReduceBool", "Lean.ofReduceBool"),
         ("Lean . trustCompiler", "Lean.trustCompiler"), ("«sorryAx»", "sorryAx"),
@@ -268,6 +275,53 @@ def check_static(root, env):
         target.write_text(contents)
         expect(root, env, CHECK, case, diagnostic, reject=True)
         target.write_bytes(original)
+
+
+def check_profiles():
+    trace = "[Elab.command] [12345.000] a\n[Elab.command] [2500.000] b"
+    summary = "cumulative profiling times:\n\telaboration 25ms"
+    if profile.parse_profile(trace, summary) != (12.345, 0.025):
+        raise ValueError("incorrect heartbeat peak or elapsed time")
+    with rejected("invalid Elab.command heartbeat count"):
+        profile.parse_profile("[Elab.command] [?] a", summary)
+    args = argparse.Namespace(files=None, git_diff="main", sample=False)
+    with patch.object(profile.subprocess, "check_output",
+                      return_value=b"FormalChem.lean\0FormalChem/Example/Probe.lean\0"):
+        if profile.select_files(args) != [PROOF]:
+            raise ValueError("unexpected profile file selection")
+    limits = profile.budgets(ROOT / "catalog/perf_budgets.json")
+    for wall, peak, reason in [(0, limits["max_decl_heartbeats"] + 1, "heartbeats"),
+                               (limits["max_wall_seconds"] + 1, 0, "wall time")]:
+        output = io.StringIO()
+        with patch.object(profile, "measure", return_value=(wall, peak, 0)), redirect_stdout(output):
+            code = profile.main(["--sample", "--max-files", "1", "--fail-on-regression"])
+        if code != 1 or f"FAIL ({reason})" not in output.getvalue():
+            raise ValueError(f"missed {reason} regression")
+    with tempfile.TemporaryDirectory() as tmp:
+        config = Path(tmp) / "budgets.json"
+        target = Path(profile.SAMPLE[0])
+        module = profile.module_name(target)
+        override = {"max_wall_seconds": 70.5, "max_decl_heartbeats": 300000, "reason": "fixture"}
+        for name, change in [(MODULE, {}), ("../FormalChem", {}), (module, {"reason": " "}),
+                             (module, {"max_decl_heartbeats": 0}), (module, {"max_wall_seconds": True}),
+                             (module, {"max_wall_seconds": float("inf")}), (module, {"typo": 1})]:
+            config.write_text(json.dumps(dict(limits, module_overrides={name: override | change})))
+            with rejected(f"invalid module override: {name!r}"):
+                profile.main(["--check-config", "--budget-file", str(config)])
+        config.write_text(json.dumps(dict(limits, module_overrides={module: override})))
+        diff = os.fsencode(profile.SAMPLE[1]) + b"\0" + os.fsencode(target) + b"\0"
+        for wall, peak, expected in [(70.5, 300000, 0), (71, 300000, 1), (70, 300001, 1)]:
+            output = io.StringIO()
+            with (patch.object(profile.subprocess, "check_output", return_value=diff),
+                  patch.object(profile, "measure", return_value=(wall, peak, 0)) as measure,
+                  redirect_stdout(output)):
+                code = profile.main(["--git-diff", "main", "--max-files", "1",
+                                     "--budget-file", str(config), "--fail-on-regression"])
+            measure.assert_called_once_with(target)
+            if code != expected or "profiled 1 of 2" not in output.getvalue():
+                raise ValueError("incorrect module override or truncation")
+    print("PASS module override validation, limits and diff priority", flush=True)
+    print("PASS command profile parser, barrel exclusion and budget failures", flush=True)
 
 
 def check_parsers():
@@ -629,7 +683,9 @@ def check_post_baseline_commits(env):
                           "inputRev": "v0.1.0", "inherited": False,
                           "configFile": "lakefile.toml"}]})
         (root / audit.MANIFEST).write_text(manifest)
-        entry = {"id": "example", "title": "Example", "domain": "Foundations",
+        helper = "FormalChem/Example/Helper.lean"
+        (root / helper).write_text("import Init\n")
+        entry = {"support_paths": [helper], "id": "example", "title": "Example", "domain": "Foundations",
                  "kind": "core_library", "path": "FormalChem/Example/Probe.lean",
                  "status": "proved", "axioms": "standard_only",
                  "verified_declarations": [{"module": "FormalChem.Example.Probe",
@@ -638,7 +694,7 @@ def check_post_baseline_commits(env):
             {"schema_version": 1, "upstream_rev": "v0.1.0", "entries": [entry]}, sort_keys=False))
         (root / "docs/zh-CN/SEMANTIC_AUDIT.md").write_text(
             "# 语义审计登记簿\n\n见 [英文版](../SEMANTIC_AUDIT.md)。\n")
-        watched = ["FormalChem/Example/Probe.lean", audit.MANIFEST, "lean-toolchain"]
+        watched = [helper, "FormalChem/Example/Probe.lean", audit.MANIFEST, "lean-toolchain"]
         auditors = {"claude_opus_5_5": "verified_faithful",
                     "deepseek_v4_1_flash": "verified_faithful"}
         carried = {"record_id": "SA-example-v1", "audit_kind": "catalog_entry",
@@ -699,6 +755,10 @@ def check_post_baseline_commits(env):
             rows = audit.check_audit(root, entries, kernel=False, offline=True)
             if rows["example"]["record_id"] != "SA-example-v2":
                 raise ValueError("committed post-baseline re-audit was not adopted")
+            (root / helper).write_text("import Init\n-- changed after audit\n")
+            with rejected(f"stale watched file: {helper}", audit.Stale):
+                audit.check_audit(root, entries, kernel=False, offline=True)
+            (root / helper).write_text("import Init\n")
         print("PASS committed watched-file change re-audited without a migration block", flush=True)
         # Negative: a superseded post-migration record followed by an older pre-migration commit.
         v3 = post_record(3, "SA-example-v2", baseline)
@@ -762,14 +822,9 @@ def check_deps_migrations():
         (upstream, from_commit, "formalization.yaml"): upstream_catalog,
         (upstream, to_commit, "formalization.yaml"): b"schema_version: 1\nentries: []\n# after\n",
     }
-    entries = {"example": {
-        "id": "example", "path": "FormalChem/Example/Probe.lean", "status": "proved",
-        "verified_declarations": [{"module": "FormalChem.Example.Probe",
-                                   "declarations": ["exampleProof"]}]}}
-    active = {"example"}
-    graph = {"FormalChem/Example/Probe.lean": set(), "Chemlib/Core.lean": set()}
     rows = {"example": {"record_id": "SA-example-v2", "audited_commit": audited, "watched_files": [
         "FormalChem/Example/Probe.lean", "Chemlib/Core.lean", "lake-manifest.json", "lean-toolchain"]}}
+    watches = {"example": set(rows["example"]["watched_files"])}
     row_index = {"example": 2}
 
     def sha(data):
@@ -835,8 +890,8 @@ def check_deps_migrations():
         with patch.object(audit, "git", fake_git), patch.object(audit, "blob", fake_blob), \
                 patch.object(audit, "changed", fake_changed), \
                 patch.object(audit, "is_ancestor", fake_ancestor):
-            args = (root, upstream, head, entries, active, rows_override or rows,
-                    row_index if index_map is None else index_map, graph,
+            args = (root, upstream, head, watches, rows_override or rows,
+                    row_index if index_map is None else index_map,
                     [{"index": 1, "row": block}])
             if expect is not None:
                 with rejected(expect):
@@ -937,7 +992,7 @@ def check_deps_migrations():
                          {"FormalChem/Example/Probe.lean"} if r == root else {"Chemlib/Core.lean"}), \
             patch.object(audit, "is_ancestor", lambda r, o, n: True):
         audit.validate_deps_migrations(
-            root, upstream, head, entries, active, rows, row_index, graph,
+            root, upstream, head, watches, rows, row_index,
             [{"index": 1, "row": promo_row}],
             promoted_by_commit={migration: {"FormalChem.Example.Old.thm"}})
     print("PASS SA-MIGRATION-DEPS-v1 promoted fingerprint removal", flush=True)
@@ -1100,6 +1155,23 @@ def check_promoted_entries(env):
         print("PASS promoted_entry fault injections", flush=True)
 
 
+@contextmanager
+def audited_fixture(env):
+    """Use the audited v0.26.0 corpus for strict ledger faults during local pre-audit."""
+    with tempfile.TemporaryDirectory() as directory:
+        snapshot = Path(directory).resolve()
+        _git(ROOT, env, "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(snapshot))
+        _git(snapshot, env, "checkout", "-q", "--detach", "cd7a36e68123b576ab6ba2300bacf98592e9af3c")
+        upstream = Path(".lake/packages/chemlib")
+        (snapshot / upstream).parent.mkdir(parents=True)
+        (snapshot / upstream).symlink_to(ROOT / upstream, target_is_directory=True)
+        # Exercise today's validators against the fixture, including the export subprocess.
+        for name in ("audit.py", "check_repo.py", "export_corpus.py"):
+            shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
+        with patch.object(sys.modules[__name__], "ROOT", snapshot):
+            yield
+
+
 def check_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
@@ -1197,18 +1269,22 @@ def main():
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
+        check_profiles()
         check_parsers()
         check_record_rules()
         check_author_sources()
-        check_baseline_tampering()
-        check_post_baseline()
+        with audited_fixture(env):
+            check_baseline_tampering()
+            check_post_baseline()
+            check_export(env)
         check_post_baseline_commits(env)
         check_deps_migrations()
         check_promoted_entries(env)
-        check_export(env)
         prepare(root, env)
         check_static(root, env)
         if not args.fast:
+            subprocess.run([sys.executable, "-B", "scripts/export_corpus.py", "--check-only"],
+                           cwd=ROOT, env=env, check=True)
             check_kernel(root, env)
             check_large_type(env)
         check_review(root, env)

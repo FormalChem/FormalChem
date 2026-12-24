@@ -31,7 +31,8 @@ DOMAINS = [
     "Megatheorems", "Meta",
 ]
 TRACKS = {"paper", "conjecture", "comparator"}
-IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+IDENT_PART = r"[A-Za-z_][A-Za-z0-9₀-₉_'!?]*"
+IDENTIFIER = re.compile(rf"{IDENT_PART}(?:\.{IDENT_PART})*")
 FINGERPRINT_LOCK = Path("scripts/statement_fingerprints.json")
 FINGERPRINT_FORMAT = "lean_expr_ast_v1"
 DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
@@ -113,12 +114,15 @@ def substantive(value):
     return isinstance(value, str) and len(value.strip()) >= MIN_TEXT_LEN
 
 
+def is_active_local(entry):
+    return entry["status"] == "proved" and (
+        entry["path"].startswith("FormalChem/")
+        or entry.get("proof_path", "").startswith("FormalChem/")
+        or entry["path"] == "FormalChem.lean")
+
+
 def active_local(entries):
-    return {key for key, entry in entries.items()
-            if entry["status"] == "proved"
-            and (entry["path"].startswith("FormalChem/")
-                 or entry.get("proof_path", "").startswith("FormalChem/")
-                 or entry["path"] == "FormalChem.lean")}
+    return {key for key, entry in entries.items() if is_active_local(entry)}
 
 
 def check_semantic_metadata(entries, rows, pre_audit=False):
@@ -292,6 +296,8 @@ def validate_entries():
     proved_files = set()
     proved_decls = set()
     core_paths = set()
+    support_files = set()
+    primary_files = set()
     for entry in data["entries"]:
         require(isinstance(entry, dict), "invalid entry")
         fields = ("id", "title", "domain", "kind", "path", "status", "axioms")
@@ -313,6 +319,21 @@ def validate_entries():
         if "proof_path" in entry:
             require(status == "proved" and path.is_file(),
                     "proof_path requires a proved statement file")
+            proof_path = entry_path(entry["proof_path"])
+            require(proof_path.is_file(), "expected proof_path to name a Lean file")
+            primary_files.add(proof_path.resolve())
+        primary_files.add(path.resolve())
+        support = entry.get("support_paths", [])
+        require(isinstance(support, list), f"invalid support_paths: {key}")
+        if support:
+            require(is_active_local(entry), f"support_paths require a local proved entry: {key}")
+        for name in support:
+            helper = entry_path(name)
+            require(name.startswith("FormalChem/") and helper.suffix == ".lean"
+                    and helper.is_file() and helper.resolve() == helper,
+                    f"invalid support path: {name}")
+            require(helper not in support_files, f"duplicate support path: {name}")
+            support_files.add(helper)
         if status not in {"proved", "statement_audited"}:
             continue
         if status == "proved":
@@ -325,10 +346,9 @@ def validate_entries():
         if status == "proved":
             proved_files.update(files)
             if "proof_path" in entry:
-                proof_path = entry_path(entry["proof_path"])
-                require(proof_path.is_file(), "expected proof_path to name a Lean file")
                 files = lean_files(proof_path)
                 proved_files.update(files)
+            files.update(ROOT / name for name in support)
         groups = entry.get(field)
         require(isinstance(groups, list) and groups, f"empty {field}")
         seen = set()
@@ -345,7 +365,10 @@ def validate_entries():
                 require(proved_decls.isdisjoint(names),
                         f"duplicate verified declaration across entries: {key}")
                 proved_decls.update(names)
-    return entries, proved_files
+    for helper in support_files:
+        require(helper not in primary_files and primary_files.isdisjoint(helper.parents),
+                f"support path overlaps entry: {helper.relative_to(ROOT)}")
+    return entries, proved_files | support_files
 
 
 def table_rows(path, header):
@@ -587,7 +610,7 @@ def targets_axiom(target, namespace, names):
     return any(kind == "axiom" and name.endswith("." + target) for name, kind in names.items())
 
 
-def lean_findings(source, core, attribute_scopes, names):
+def lean_findings(source, core, attribute_scopes, names, forbid_bare_tactic):
     for parts, import_all, offset in lean_imports(source):
         line = source.count("\n", 0, offset) + 1
         if import_all:
@@ -596,6 +619,8 @@ def lean_findings(source, core, attribute_scopes, names):
             yield "core import", line
         if core and parts == ["Mathlib"]:
             yield "bare Mathlib import", line
+        if core and forbid_bare_tactic and parts == ["Mathlib", "Tactic"]:
+            yield "bare Mathlib.Tactic import", line
     if core:
         for match in re.finditer(r"\b(stage[123]_[a-z0-9_]+|KT[123]\b|CAT-[A-Z]+-\d+)\b", source):
             yield "process marker", source.count("\n", 0, match.start()) + 1
@@ -637,26 +662,13 @@ def lean_findings(source, core, attribute_scopes, names):
             yield issue, source.count("\n", 0, offset) + 1
 
 
-LINE_BASELINES = {
-    "FormalChem/QuantumChemistry/JahnTeller.lean": 2899,
-    "FormalChem/Dynamics/HopfBifurcation.lean": 3410,
-    "FormalChem/Dynamics/CenterManifold.lean": 2025,
-    "FormalChem/Kinetics/OscillatoryInstability.lean": 1809,
-    "FormalChem/Composition/PassiveNetworks.lean": 2174,
-    "FormalChem/Structure/TreeIsomorphism.lean": 1823,
-}
-
-
-def check_line_limits():
-    config = tomllib.loads((ROOT / "formalchem.toml").read_text())
-    limit = config["quality"]["hard_max_file_lines"]
-    require(limit == 1500, "expected hard_max_file_lines = 1500")
+def check_line_limits(limit):
+    require(type(limit) is int and limit > 0, "hard_max_file_lines must be a positive integer")
     for path in sorted((ROOT / "FormalChem").rglob("*.lean")):
         name = path.relative_to(ROOT).as_posix()
-        ceiling = LINE_BASELINES.get(name, limit)
         with path.open(encoding="utf-8") as source:
             count = sum(1 for _ in source)
-        require(count <= ceiling, f"line limit: {name}: {count} > {ceiling}")
+        require(count <= limit, f"line limit: {name}: {count} > {limit}")
 
 
 def check_modules(entries=None):
@@ -667,6 +679,7 @@ def check_modules(entries=None):
     require(upstream.is_dir(), "missing chemlib dependency, run lake resolve-deps")
     registered = {entry["path"] for entry in entries.values()}
     registered.update(entry["proof_path"] for entry in entries.values() if "proof_path" in entry)
+    registered.update(name for entry in entries.values() for name in entry.get("support_paths", []))
     for path in sorted(local.rglob("*.lean")):
         relative = path.relative_to(local)
         require(not (upstream / relative).exists(), f"duplicate module: {relative}")
@@ -676,7 +689,7 @@ def check_modules(entries=None):
             "FormalChem.lean must be an empty facade")
 
 
-def check_lean_sources(git_files, proved_files, registered):
+def check_lean_sources(git_files, proved_files, registered, forbid_bare_tactic):
     core = ROOT / "FormalChem"
     vendor = ROOT / "vendor/openai-math-persistence/lean"
     sources = {ROOT / p for p in git_files if p.suffix == ".lean" and p.parts[0] != "roadmap"}
@@ -705,7 +718,8 @@ def check_lean_sources(git_files, proved_files, registered):
         proof_source = (path in proved_files or core_source or path.is_relative_to(vendor)
                         or path.is_relative_to(mega))
         for token, line in lean_findings(path.read_text(encoding="utf-8"), core_source,
-                                         attribute_scopes.get(path), axioms | local_names.get(path, {})):
+                                         attribute_scopes.get(path), axioms | local_names.get(path, {}),
+                                         forbid_bare_tactic):
             if token in {"sorry", "admit"} and not proof_source:
                 continue
             print(f"[{token}] {path.relative_to(ROOT)}:{line}")
@@ -1098,9 +1112,13 @@ def main():
     entries, proved_files = validate_entries()
     check_expert_review_queue(entries)
     check_modules(entries)
-    check_line_limits()
+    with (ROOT / "formalchem.toml").open("rb") as stream:
+        quality = tomllib.load(stream)["quality"]
+    forbid_bare_tactic = quality["require_zero_bare_mathlib_tactic_import"]
+    require(type(forbid_bare_tactic) is bool, "require_zero_bare_mathlib_tactic_import must be boolean")
+    check_line_limits(quality["hard_max_file_lines"])
     print("Registry, metadata and toolchain passed.", flush=True)
-    if check_lean_sources(paths, proved_files, registered):
+    if check_lean_sources(paths, proved_files, registered, forbid_bare_tactic):
         print("Lean source scan passed.", flush=True)
     else:
         good = False
