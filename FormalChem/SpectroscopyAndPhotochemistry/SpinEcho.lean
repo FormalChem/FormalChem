@@ -5,7 +5,6 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic
 
 /-!
 # Spin echo: refocusing of static dephasing, transverse relaxation and diffusion

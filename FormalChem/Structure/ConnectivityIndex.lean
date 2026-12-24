@@ -2,7 +2,8 @@ import Chemlib.Structure.DegreeSequences
 import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Randić connectivity index
 

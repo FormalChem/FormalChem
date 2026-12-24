@@ -1,5 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Tactic
 
 /-!
 # Grunwald-Winstein solvent scale

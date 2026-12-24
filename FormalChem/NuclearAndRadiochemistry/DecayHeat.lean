@@ -3,7 +3,6 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic
 
 /-!
 # Decay heat after shutdown
@@ -17,6 +16,20 @@ in decay-rate space. Its exponent and normalization require physical input.
 Finite irradiation at constant production multiplies each weight by its buildup
 fraction. The continuum limit of increasingly fine and broad finite spectra and
 the late-time limit of a fixed finite inventory are different limits.
+
+## ModelAssumptions
+
+1. `ModelAssumptions energy rate N` combines `depletion`, `rate_pos`, `energy_nonneg` and
+   `initial_nonneg`. The field `active` requires positive initial population and deposited
+   energy in at least one common channel.
+2. Each channel decays independently at a constant rate and deposits fixed energy per decay.
+   The continuum power law additionally assumes a scale-free distribution of heat weights.
+3. Cooling time `t ≥ 0` gives dimensionless `rate i * t ≥ 0` with no upper cutoff. The
+   continuum integral requires strictly positive cooling time and exponent.
+4. Daughter feeding or continued production changes the depletion equation. A fixed finite
+   spectrum eventually decays exponentially, so a continuum power law can fail at late times.
+5. Integrating the constant-production kernel gives `1 - exp (-r * T)` for all real `r` and
+   `T`, independently of the inventory and the assumed distribution of decay rates.
 -/
 
 noncomputable section
@@ -123,7 +136,8 @@ theorem integrated_heat_inventory_loss {rate : ι → ℝ} {N : ι → ℝ → �
 private theorem heat_antitone {energy rate : ι → ℝ} {N : ι → ℝ → ℝ}
     (h : ModelAssumptions energy rate N) : AntitoneOn (heatPower energy rate N) (Ici 0) := by
   intro s hs t ht hst
-  rw [heatPower_exponential_sum h.depletion energy ht, heatPower_exponential_sum h.depletion energy hs]
+  rw [heatPower_exponential_sum h.depletion energy ht,
+    heatPower_exponential_sum h.depletion energy hs]
   apply Finset.sum_le_sum
   intro i _
   exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr
@@ -195,7 +209,8 @@ theorem firstHour_removal_required {energy rate : ι → ℝ} {N : ι → ℝ �
   have hi := heat_integrable h energy (T := 3600) (by norm_num)
   have hb := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 3600)
     (fun s hs => balance s (uIcc_of_le (by norm_num : (0 : ℝ) ≤ 3600) ▸ hs)) (hi.sub hr)
-  rw [intervalIntegral.integral_sub hi hr, integrated_heat_inventory_loss h energy (by norm_num)] at hb
+  rw [intervalIntegral.integral_sub hi hr,
+    integrated_heat_inventory_loss h energy (by norm_num)] at hb
   linarith
 
 /-- Thermal power per unit decay rate for an equilibrium scale-free spectrum. -/
@@ -365,7 +380,8 @@ theorem wayWigner_firstHour_fraction :
   have eq : (∫ t in (0 : ℝ)..3600,
       (0.066 / Gamma (1/5)) * ∫ r in Ioi (0 : ℝ), spectralKernel (1/5) t r) =
       ∫ t in (0 : ℝ)..3600, 0.066 * t ^ (-(1/5 : ℝ)) := by
-    rw [intervalIntegral.integral_of_le (by norm_num), intervalIntegral.integral_of_le (by norm_num)]
+    rw [intervalIntegral.integral_of_le (by norm_num),
+      intervalIntegral.integral_of_le (by norm_num)]
     apply setIntegral_congr_fun measurableSet_Ioc
     intro t ht
     dsimp only

@@ -2,7 +2,6 @@ import Chemlib.PolymerAndSoftMatter.StokesEinstein
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Tactic
 
 /-!
 # Sedimentation equilibrium of a dilute colloidal suspension

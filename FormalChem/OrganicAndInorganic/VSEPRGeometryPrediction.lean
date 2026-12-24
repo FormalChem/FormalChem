@@ -4,7 +4,6 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic
 
 /-!
 # Valence-shell electron-pair repulsion
@@ -19,6 +18,19 @@ It treats 90-degree contacts lexicographically. The ordering of contact
 strengths alone does not fix tradeoffs between different numbers of them.
 The model omits pi bonding and relativistic effects. The AX3E comparison
 predicts only the direction of angular deformation.
+
+## ModelAssumptions
+
+1. `ModelAssumptions bond lone` requires `bond_pos` and `bond_lt_lone`. The separate
+   predicate `Admissible` requires distinct unit directions.
+2. Pair repulsion varies inversely with chord distance. Within an ideal parent geometry,
+   the occupancy rule ranks right-angle contacts lexicographically.
+3. The parent table covers steric numbers two through six. The AX3E angle comparison
+   assumes a local energy minimum with dimensionless height `0 ≤ z < 1` and `lone / bond > 1`.
+4. Pi bonding can alter domain interactions. The five- and six-site comparisons exclude
+   distortions outside the belt and antipodal families, respectively.
+5. The centered simplex energy bound and the count of right-angle contacts in each ideal
+   arrangement are geometric results independent of the two repulsion weights.
 -/
 
 noncomputable section
@@ -476,7 +488,8 @@ theorem octahedral_trans_before_cis :
     octahedralContacts 1 0 = ⟨0, 8, 4⟩ ∧ octahedralContacts 0 2 = ⟨1, 6, 5⟩ ∧
     ∀ (d s : Fin 4), 2*d.val + s.val = 2 →
       (OctahedralPreferred d s ↔ d = 1 ∧ s = 0) := by
-  simp only [octahedral_preferred_iff, octahedral_counts _ _ (by decide : (1 : Fin 4).val + (0 : Fin 4).val ≤ 3),
+  simp only [octahedral_preferred_iff,
+    octahedral_counts _ _ (by decide : (1 : Fin 4).val + (0 : Fin 4).val ≤ 3),
     octahedral_counts _ _ (by decide : (0 : Fin 4).val + (2 : Fin 4).val ≤ 3)]
   decide
 

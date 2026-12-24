@@ -3,7 +3,6 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Order.Monotone.Basic
-import Mathlib.Tactic
 
 /-!
 # Nuclear shielding, chemical shift and the field-independent ppm scale

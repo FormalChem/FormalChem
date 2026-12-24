@@ -1,6 +1,5 @@
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Algebra.MvPolynomial.Coeff
-import Mathlib.Tactic
 
 /-!
 # Labelled trees and Prufer words

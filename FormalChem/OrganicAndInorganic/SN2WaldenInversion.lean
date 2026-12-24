@@ -1,6 +1,5 @@
 import FormalChem.Structure.Stereochemistry
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-import Mathlib.Tactic
 
 /-!
 # Concerted backside substitution
