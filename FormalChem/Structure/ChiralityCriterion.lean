@@ -59,6 +59,7 @@ theorem normal_index_two_of_improper {G : Subgroup O3} (T : G)
   exact (by norm_num : (1 : ℝ) ≠ -1) (hp.symm.trans ht)
 
 /-- The symmetry group has twice as many elements as its proper subgroup. -/
+@[nolint unusedArguments]
 theorem card_eq_twice_proper {G : Subgroup O3} [Finite G] {T : O3}
     (hT : T ∈ G) (ht : T.val.det = -1) :
     Nat.card G = 2 * Nat.card (properRotations G) := by

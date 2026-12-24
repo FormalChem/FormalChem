@@ -57,6 +57,7 @@ theorem discrete_multidentate_desorption_rate {M m N_mol N_occ : ℕ} (hM : 0 < 
 
 /-- Each occupied edge reacts at rate `k_pair` and releases two sites; the pair
 occupancy is the mean-field product `θ ^ 2` of the single-site coverage. -/
+@[nolint unusedArguments]
 def recombinativeRatePerSite {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k_pair θ : ℝ) : ℝ :=
   2 * ((G.edgeFinset.card : ℝ) * θ ^ 2) * k_pair / (Fintype.card V : ℝ)
@@ -64,6 +65,7 @@ def recombinativeRatePerSite {V : Type*} [Fintype V] [DecidableEq V]
 -- The lattice counting identity retains the vertex equality decision procedure.
 set_option linter.unusedDecidableInType false in
 /-- Counting edge endpoints on a regular lattice gives the coordination factor. -/
+@[nolint unusedArguments]
 theorem twice_card_edges_eq_coordination_mul_card {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (z : ℕ) (hreg : G.IsRegularOfDegree z) :
     2 * G.edgeFinset.card = z * Fintype.card V := by

@@ -102,6 +102,7 @@ theorem relaxation_derivative_at_switch {k : ℝ → ℝ} (hi : IntegrableOn k (
   linarith
 
 /-- Connected equilibrium correlation of two observables evaluated at lag t and at zero. -/
+@[nolint unusedArguments]
 def equilibriumCorrelation {X : Type*} [MeasurableSpace X] (P : Measure X)
     [IsProbabilityMeasure P] (B : ℝ → X → ℝ) (A : X → ℝ) (t : ℝ) :=
   ∫ x, (B t x - ∫ y, B t y ∂P) * (A x - ∫ y, A y ∂P) ∂P

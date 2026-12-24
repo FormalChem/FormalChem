@@ -462,6 +462,7 @@ structure HopfBranch (F : ℝ → Plane → Plane) (J : PlanarJet) where
 
 /-- Concrete smooth data for arbitrary nonzero cubic coefficient and
 crossing speed. The quintic term and angular frequency correction are free. -/
+@[nolint defsWithUnderscore]
 def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) :
     ModelAssumptions (radialFamily d a b w c) := by
   let J : PlanarJet := {

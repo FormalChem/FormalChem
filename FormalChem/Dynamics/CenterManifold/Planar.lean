@@ -16,6 +16,7 @@ open scoped Topology NNReal BoundedContinuousFunction RealInnerProductSpace Cont
 namespace FormalChem.Dynamics.CenterManifold
 
 /-- Lyapunov stability together with attraction of a neighborhood of zero. -/
+@[nolint unusedArguments]
 def AsymptoticallyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (Φ : Flow ℝ V) : Prop := Chemlib.Dynamics.LaSalle.StableAt Φ 0 ∧ LocallyAttracting Φ
 

@@ -40,6 +40,7 @@ def drift [Fintype R] (ν : R → ι → ℝ) (rate : (ι → ℝ) → R → ℝ
 
 set_option linter.unusedFintypeInType false in
 /-- Convergence of the volume-normalized propensity along convergent densities. -/
+@[nolint unusedArguments]
 theorem density_rate_limit [Fintype ι] (ν : R → ι → ℝ) (rate : (ι → ℝ) → R → ℝ)
     (hr : ∀ c r, 0 ≤ rate c r) (n : ℕ → ι → ℝ) (c : ι → ℝ) (r : R)
     (hc : Tendsto (fun V : ℕ => (V : ℝ)⁻¹ • n V) atTop (𝓝 c))

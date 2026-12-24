@@ -345,6 +345,7 @@ theorem exact_recovery_at_schmidtRank (T : E →ₗ[ℂ] F) (k : ℕ)
 set_option linter.unusedDecidableInType false in
 /-- For any two physical block configurations, concatenate their ordered lists
 of site matrices and contract between the open boundary indices. -/
+@[nolint unusedArguments]
 theorem chain_cut_rank_le {α β : Type*} [Fintype β] [DecidableEq β] {χ : ℕ}
     (left : α → List (Matrix (Fin χ) (Fin χ) ℂ))
     (right : β → List (Matrix (Fin χ) (Fin χ) ℂ)) (a b : Fin χ) :

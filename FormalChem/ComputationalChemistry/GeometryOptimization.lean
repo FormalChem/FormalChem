@@ -387,11 +387,10 @@ theorem morseIndex_has_higher_and_lower (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F 
   obtain ⟨adim, ha⟩ := morseIndex_ascent df dg stat spec nz hk
   exact ⟨frequently_of_subspace _ (hdim.symm ▸ hlo) hd,
     frequently_of_subspace _ (adim.symm ▸ Nat.sub_pos_of_lt hhi) ha⟩
-
 set_option linter.unusedDecidableInType false in
 omit [Fintype ι] [Nonempty ι] in
 /-- The index-one tests retain the decidable equality instance of the coordinate API. -/
-private theorem morseIndex_eq_one_iff_unique_negative [DecidableEq ι] :
+@[nolint unusedArguments] private theorem morseIndex_eq_one_iff_unique_negative [DecidableEq ι] :
     morseIndex lam = 1 ↔ ∃! i, lam i < 0 := by
   simp only [morseIndex, Set.ncard_eq_one, Set.eq_singleton_iff_unique_mem,
     Set.mem_ofPred_eq, ExistsUnique]
@@ -402,6 +401,7 @@ end MorseIndex
 set_option linter.unusedDecidableInType false in
 /-- In dimension at least two, test an index-one saddle by a transverse
 hyperplane minimum and failure of the unrestricted minimum test. -/
+@[nolint unusedArguments]
 theorem index_one_iff_unique_negative [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, HasFDerivAt F (G x) x)
     (dg : HasFDerivAt G A 0) (stat : G 0 = 0) (spec : InEigenCoordinates A lam)
     (nz : ∀ i, lam i ≠ 0) :

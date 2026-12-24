@@ -476,6 +476,7 @@ open scoped MatrixOrder
 set_option linter.unusedDecidableInType false in
 /-- The matrix Lyapunov inequality gives the pointwise dissipativity used in
 the tracking proof, in the Hilbert norm induced by `P`. -/
+@[nolint unusedArguments]
 theorem matrix_dissipative {n : Type*} [Fintype n] [DecidableEq n]
     (A P : Matrix n n ℝ) (hP : P.PosDef) (α : ℝ)
     (hA : Aᵀ * P + P * A ≤ (-2 * α) • P) (v : n → ℝ) :

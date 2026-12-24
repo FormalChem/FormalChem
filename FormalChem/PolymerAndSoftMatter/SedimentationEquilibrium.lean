@@ -218,6 +218,7 @@ noncomputable def freeEnergy (ι : Type*) [Fintype ι] (kT dm g nref : ℝ) (z n
   ∑ i, (kT * n i * Real.log (n i / nref) + dm * g * z i * n i)
 
 /-- Discrete equilibrium profile with amplitude `C`. -/
+@[nolint unusedArguments]
 noncomputable def eqProfile (ι : Type*) [Fintype ι] (C kT dm g : ℝ) (z : ι → ℝ) : ι → ℝ :=
   fun i => C * Real.exp (-(dm * g * z i) / kT)
 

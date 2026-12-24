@@ -54,14 +54,19 @@ namespace MMParams
 variable (P : MMParams)
 
 /-- Michaelis constant. -/
+@[nolint defsWithUnderscore]
 def K_M := (P.km1 + P.k2) / P.k1
 /-- Complex relaxation time at a given substrate level. -/
+@[nolint defsWithUnderscore]
 def t_C_at (s : ℝ) := (P.k1 * (s + P.K_M))⁻¹
 /-- Substrate depletion time at a given substrate level. -/
+@[nolint defsWithUnderscore]
 def t_S_at (s : ℝ) := (P.K_M + s) / (P.k2 * P.e0)
 /-- Initial complex relaxation time. -/
+@[nolint defsWithUnderscore]
 def t_C := P.t_C_at P.s0
 /-- Initial substrate depletion time. -/
+@[nolint defsWithUnderscore]
 def t_S := P.t_S_at P.s0
 /-- Initial substrate level in Michaelis units. -/
 def sigma := P.s0 / P.K_M

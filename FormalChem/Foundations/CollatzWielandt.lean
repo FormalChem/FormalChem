@@ -157,6 +157,7 @@ set_option linter.unusedDecidableInType false in
 omit [DecidableEq ι] [Nonempty ι] in
 /-- For every nonnegative matrix the infimum of upper quotients on the open
 positive cone is the spectral radius. -/
+@[nolint unusedArguments]
 theorem inf_maxQuotient_eq_radius [DecidableEq ι] [Nonempty ι]
     {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     sInf {q | ∃ x : ι → ℝ, (∀ i, 0 < x i) ∧ maxQuotient A x = q} = radius A := by
@@ -175,6 +176,7 @@ private theorem sub_le_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
 set_option linter.unusedDecidableInType false in
 omit [DecidableEq ι] [Nonempty ι] in
 /-- Bilateral spectral-radius bounds for every strictly positive test vector. -/
+@[nolint unusedArguments]
 theorem quotient_bounds [DecidableEq ι] [Nonempty ι]
     {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {x : ι → ℝ} (hx : ∀ i, 0 < x i) :
@@ -186,6 +188,7 @@ theorem quotient_bounds [DecidableEq ι] [Nonempty ι]
 set_option linter.unusedDecidableInType false in
 omit [DecidableEq ι] [Nonempty ι] in
 /-- The support minimum attains its global maximum at a nonnegative Perron vector. -/
+@[nolint unusedArguments]
 theorem isGreatest_supportMinQuotient [DecidableEq ι] [Nonempty ι]
     {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     IsGreatest {q | ∃ x : ι → ℝ, 0 ≤ x ∧ x ≠ 0 ∧ supportMinQuotient A x = q} (radius A) := by

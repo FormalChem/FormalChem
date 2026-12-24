@@ -114,7 +114,8 @@ private theorem index_one_of_bot [Finite V] (h : G = ⊥) : hosoyaIndex G = 1 :=
 set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
 /-- Index of the edgeless graph. -/
-@[simp] theorem hosoyaIndex_bot {V : Type*} [DecidableEq V] [Fintype V] :
+@[simp, nolint unusedArguments]
+theorem hosoyaIndex_bot {V : Type*} [DecidableEq V] [Fintype V] :
     hosoyaIndex (⊥ : SimpleGraph V) = 1 := index_one_of_bot _ rfl
 
 set_option linter.unusedDecidableInType false in
@@ -442,6 +443,7 @@ private theorem forest_bound (n : ℕ) :
 
 set_option linter.unusedDecidableInType false in
 /-- Fibonacci upper bound for forests. -/
+@[nolint unusedArguments]
 theorem hosoyaIndex_le_fib_of_isAcyclic {V : Type*} [DecidableEq V] [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (h : G.IsAcyclic) :
     hosoyaIndex G ≤ Nat.fib (Fintype.card V + 1) := forest_bound _ _ rfl h

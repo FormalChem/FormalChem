@@ -62,6 +62,7 @@ def pourbaixG (a b c : ℝ) (x : ℝ × ℝ) : ℝ := a + b * x.1 + c * x.2
 variable {ι : Type*}
 
 /-- Points at which a species minimizes the Gibbs energy. -/
+@[nolint unusedArguments]
 def predominanceDomain [Fintype ι] [Nonempty ι] (g : ι → ℝ × ℝ → ℝ) (s : ι) : Set (ℝ × ℝ) :=
   {x | ∀ t, g s x ≤ g t x}
 

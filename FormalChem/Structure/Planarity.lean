@@ -76,7 +76,7 @@ private theorem walk_closed {P : V → Prop} (hP : ∀ {a b}, P a → G.Adj a b 
   induction p with
   | nil => exact ha
   | cons hab _ ih => exact ih (hP ha hab)
-
+@[nolint unusedArguments]
 private theorem no_digon [Finite V] (R : Rotation G) (hc : G.Connected)
     (hv : 3 ≤ Nat.card V) (d : G.Dart) : R.next (R.next d) ≠ d := by
   classical

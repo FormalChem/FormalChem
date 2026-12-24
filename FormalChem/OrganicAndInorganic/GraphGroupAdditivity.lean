@@ -18,6 +18,7 @@ open scoped BigOperators
 noncomputable section
 
 /-- Labelled first coordination shell of `v`: multiset of `(neighbor_label, bond_order)`. -/
+@[nolint unusedArguments]
 def firstShell {V L : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L) (v : V) : Multiset (L × ℕ) :=
