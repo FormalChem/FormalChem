@@ -17,6 +17,7 @@
 \label{FormalChem.Thermodynamics.JouleThomson}
 \lean{FormalChem.Thermodynamics.JouleThomson}
 \leanok
+\uses{FormalChem.Thermodynamics.VirialExpansion}
 \proves{FormalChem.Thermodynamics.JouleThomson.isenthalpic_slope}
 
 \section{Maxwell equal-area construction and coexistence of liquid and vapour}
@@ -54,11 +55,5 @@
 \label{FormalChem.Thermodynamics.OsmoticVirial}
 \lean{FormalChem.Thermodynamics.OsmoticVirial}
 \leanok
-\uses{FormalChem.Thermodynamics.ColligativeProperties}
+\uses{FormalChem.Thermodynamics.ColligativeProperties,FormalChem.Thermodynamics.VirialExpansion}
 \proves{FormalChem.Thermodynamics.OsmoticVirial.mcmillan_mayer}
-
-\section{Finite-volume comparisons with ideal-gas pressure}
-\label{FormalChem.Thermodynamics.VanDerWaalsCounterexample}
-\lean{FormalChem.Thermodynamics.VanDerWaalsCounterexample}
-\leanok
-\proves{FormalChem.Thermodynamics.VanDerWaalsCounterexample.compressibility_eq_one_iff}

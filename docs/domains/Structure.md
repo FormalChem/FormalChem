@@ -3,15 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-18 proved entries; 356 kernel-verified theorems in the `Structure` namespace.
+15 proved entries; 306 kernel-verified theorems in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-Stereochemistry` | `FormalChem/Structure/Stereochemistry.lean` | 16 | 0 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
-| `M4-W8-CayleyPrufer` | `FormalChem/Structure/CayleyPrufer.lean` | 15 | 0 | Cayley formula and Prufer sequences for trees |
-| `M4-W8-WienerIndex` | `FormalChem/Structure/WienerIndex.lean` | 15 | 0 | Wiener index of trees and extremal values |
 | `M4-W18-Planarity` | `FormalChem/Structure/Planarity.lean` | 14 | 0 | Combinatorial planarity: Euler bounds, subdivision obstructions and straight-line drawings |
 | `M5-W21-CanonicalLabelling` | `FormalChem/Structure/CanonicalLabelling.lean` | 14 | 0 | Canonical labelling and the Morgan algorithm |
 | `M5-W21-AlkaneIsomers` | `FormalChem/Structure/AlkaneIsomers.lean` | 18 | 0 | Counting alkane constitutional isomers by cycle index |
@@ -23,7 +21,6 @@
 | `M5-W28-McClelland` | `FormalChem/Structure/McClelland.lean` | 13 | 0 | McClelland bounds for total pi-electron energy |
 | `M5-W32-DegreeBoundedTrees` | `FormalChem/Structure/DegreeBoundedTrees.lean` | 15 | 0 | Unlabelled trees with maximum degree four |
 | `M5-W32-ColourRefinement` | `FormalChem/Structure/ColourRefinement.lean` | 15 | 0 | Colour refinement and one-dimensional Weisfeiler-Leman stability |
-| `M5-W34-MatchingPolynomial` | `FormalChem/Structure/MatchingPolynomial.lean` | 20 | 0 | Matching and acyclic polynomials of molecular graphs |
 | `M5-W35-StereoisomerCounting` | `FormalChem/Structure/StereoisomerCounting.lean` | 29 | 0 | Enumeration of tetrahedral and octahedral stereoisomers |
 | `M5-W36-TreeIsomorphism` | `FormalChem/Structure/TreeIsomorphism.lean` | 30 | 0 | Linear-time tree isomorphism and canonical forms |
 | `M5-W37-HosoyaIndex` | `FormalChem/Structure/HosoyaIndex.lean` | 21 | 0 | Hosoya index and matching counts of paths |

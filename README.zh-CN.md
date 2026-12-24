@@ -29,7 +29,7 @@
 [`chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib.*`）之上。每条活跃条目都是登记在
 [`formalization.yaml`](formalization.yaml) 中的 `proved` `core_library` 模块，经过内核验证，并由独立双盲语义审计覆盖。
 
-本库依赖 [`FormalChem/chemlib@v0.26.0`](https://github.com/FormalChem/chemlib/tree/v0.26.0)，
+本库依赖 [`FormalChem/chemlib@v0.27.1`](https://github.com/FormalChem/chemlib/tree/v0.27.1)，
 使用 Lean `v4.36.0` 与 `mathlib` `v4.36.0`；全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ### 三层结构
@@ -44,27 +44,32 @@
 与 `TauCeti` 构建的独立连续 PDE 库，不依赖 `chemlib` 或 `FormalChem`。文档与目录门户位于
 [`formalchem.github.io`](https://formalchem.github.io/)，并提供 [chemlib Blueprint 门户](https://formalchem.github.io/chemlib/blueprint/)。
 
-由于 `chemlib` 不依赖任何下游仓库，从核心库反向依赖本库在拓扑上不可能成立。满足 [`GOVERNANCE.md`](GOVERNANCE.md) 全部标准的成熟模块会晋升上游；目前已有 **91** 个 `FormalChem` 模块晋升至 `chemlib`（`v0.21.0` **31** 个、`v0.24.0` **30** 个、`v0.25.0` **30** 个）。
+由于 `chemlib` 不依赖任何下游仓库，从核心库反向依赖本库在拓扑上不可能成立。满足 [`GOVERNANCE.md`](GOVERNANCE.md) 全部标准的成熟模块会晋升上游；目前已有 **111** 个 `FormalChem` 模块晋升至 `chemlib`（`v0.21.0` **31** 个、`v0.24.0` **30** 个、`v0.25.0` **30** 个、`v0.27.0` **20** 个）。
 
 ---
 
 ## 一览
 
-| 指标 | `FormalChem` | `chemlib`（`v0.26.0`） | 核心栈合计 |
+| 指标 | `FormalChem` | `chemlib`（`v0.27.1`） | 核心栈合计 |
 |---|---:|---:|---:|
-| 活跃目录条目 | **274**（另 **91** 个已晋升） | **312**（另 5 条退役） | **586** |
-| 登记定理 | **5,920** | **6,107** | **12,027** |
-| 已审声明 | **5,920** | **6,119** | **12,039** |
-| `verified_faithful` | **62** | **230** | **292** |
-| `verified_with_caveats` | **212** | **82** | **294** |
+| 活跃目录条目 | **261**（另 **111** 个已晋升） | **343**（另 5 条退役） | **604** |
+| 登记定理 | **5,753** | **6,736** | **12,489** |
+| 已审声明 | **5,753** | **6,748** | **12,501** |
+| `verified_faithful` | **51** | **262** | **313** |
+| `verified_with_caveats` | **210** | **81** | **291** |
 | `stale` | **0** | **0** | **0** |
-| 有见证的前提结构体 | **78** 个模块中 **96** 个（**96/96**） | **130** | **226** |
-| 核心接口组 | — | **7**（**140** 条泛型定理） | — |
-| Lean 模块 | **314** 个，覆盖 20 个活跃领域（22 个登记命名空间） | **346**（324 个非聚合模块 + 22 个聚合入口） | — |
+| 有见证的前提结构体 | **81** 个模块中 **101** 个（**101/101**） | **138** | **239** |
+| 核心接口组 | — | **7**（**155** 条泛型定理） | — |
+| Lean 模块 | **302** 个原生模块（301 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（22 个登记命名空间） | **378**（355 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
 
-每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **78 / 78**
-个含前提模块均配备五点式 `## ModelAssumptions` 文档串，且全部已追踪路线图任务均已完成（[`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
-中 **0** 条开放社区任务）。
+每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **81 / 81**
+个含前提模块均配备五点式 `## ModelAssumptions` 文档串，机器可读任务板在 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
+与 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) 中列出 **12** 条开放社区任务（`TASK-36`–`TASK-47`）。
+
+全部 **302 / 302** 个已编译 `.olean` 文件均携带 Lean 4.36 原生 module 数据（`lake exe module-system`），
+**0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **52 / 301** 个库模块（17%）为导入孤立模块
+（既不导入也不被其他本地模块导入）。仓库另含 [`FormalChemTest/`](FormalChemTest/) 下 **4** 个集成测试模块与
+[`Examples/`](Examples/) 下 **8** 个端到端工作流示例。
 
 ---
 
@@ -73,7 +78,7 @@
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.26.0
+lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.27.1
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/build_blueprint.py --check
@@ -101,7 +106,7 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 | 路径 | 内容 |
 |---|---|
-| [`FormalChem/`](FormalChem/) | **314** 个 Lean 4 模块（`FormalChem.*`，**274** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`） |
+| [`FormalChem/`](FormalChem/) | **301** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**302** 个原生模块；`FormalChem.*`，**261** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **4** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
 | [`formalization.yaml`](formalization.yaml) | 条目、声明与公理档位的权威登记簿 |
 | [`catalog/`](catalog/) | 领域目录、语义元数据与专家审查队列 |
 | [`docs/`](docs/) | 自动生成的索引与手写指南 |
@@ -130,9 +135,11 @@ example : 0 < gasConstant.value := gasConstant_pos
   导入闭包、公理画像、公开文件脱敏、800 行模块上限与零裸 `import Mathlib.Tactic`。
 - **双盲语义审计。** 每条活跃条目由来自不同模型族的两位独立审计员审查，裁决为
   `verified_faithful`、`verified_with_caveats` 或 `needs_revision`。台账记录适用边界、来源与
-  监视文件，覆盖 **274 / 274** 条活跃条目（**5,920 / 5,920** 条声明），**0** 条 `stale`。
-- **显式前提。** 每个承载前提的结构体都具备同文件公开零参数见证（**78** 个模块中的 **96 / 96**
-  个），全部含前提模块均配备五点式 `## ModelAssumptions` 文档串（**78 / 78**，100%），物理假设出现在定理类型或类型化前提结构体中，而不是隐藏在定义内部。
+  监视文件，覆盖 **261 / 261** 条活跃条目（**5,753 / 5,753** 条声明），**0** 条 `stale`。
+- **显式前提。** 每个承载前提的结构体都具备同文件公开零参数见证（**81** 个模块中的 **101 / 101**
+  个），全部含前提模块均配备五点式 `## ModelAssumptions` 文档串（**81 / 81**，100%），物理假设出现在定理类型或类型化前提结构体中，而不是隐藏在定义内部。
+- **已发布文档与缓存。** CI 发布 GitHub Pages 文档门户（Blueprint 门户、交互式依赖图与 `doc-gen4` API 文档），
+  并针对带标签发布构建 `.olean` 缓存工作流（`.github/workflows/docs-and-cache.yml`）。
 - **诚实透明。** [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 在公开场合同时保留通过的审查
   与未决发现，适用边界如实保留、从不隐藏。
 
@@ -143,8 +150,8 @@ example : 0 < gasConstant.value := gasConstant_pos
 FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行工作。
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`start.md`](start.md) —— 社区健康入口、PR 检查清单与零凭据端到端贡献者指南。
-- [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六条轨道的贡献指南，含 **0** 条开放已追踪任务；
-  机器可读任务板为 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)，已追踪路线图已全部完成。
+- [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六条轨道的贡献指南，含 **12** 条开放已追踪任务
+  （`TASK-36`–`TASK-47`）；机器可读任务板为 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)。
 - [`COORDINATION.md`](COORDINATION.md) —— 协作契约：`[HARD]` 不变量与 `[COOP]` 约定，包括通过 GitHub
   Issue 认领任务以及机器可读的 PR 目标标记（`<!--formalchem-target:v1 ...-->`）。
 - [`docs/AI-POLICY.md`](docs/AI-POLICY.md) —— AI 辅助形式化的诚信规则。

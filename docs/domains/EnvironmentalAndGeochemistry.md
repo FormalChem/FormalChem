@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:begin -->
-13 proved entries; 291 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
+14 proved entries; 297 kernel-verified theorems in the `EnvironmentalAndGeochemistry` namespace.
 <!-- generated:domain-summary:EnvironmentalAndGeochemistry:end -->
 
 <!-- generated:domain-table:EnvironmentalAndGeochemistry:begin -->
@@ -22,6 +22,7 @@
 | `M5-W29-StreeterPhelps` | `FormalChem/EnvironmentalAndGeochemistry/StreeterPhelps.lean` | 27 | 0 | Streeter-Phelps oxygen sag in rivers |
 | `M5-W29-SilicateWeathering` | `FormalChem/EnvironmentalAndGeochemistry/SilicateWeathering.lean` | 27 | 0 | Silicate weathering thermostat |
 | `M5-W31-GaussianPlume` | `FormalChem/EnvironmentalAndGeochemistry/GaussianPlume.lean` | 14 | 0 | Gaussian plume dispersion from a continuous source |
+| `M6-EnvironmentalProcessSynthesis` | `FormalChem/EnvironmentalAndGeochemistry/EnvironmentalProcessSynthesis.lean` | 6 | 0 | Coupled environmental and process responses |
 <!-- generated:domain-table:EnvironmentalAndGeochemistry:end -->
 
 *Assumptions.* Pourbaix coordinates are $(E_h, \mathrm{pH})$; at fixed oxidation and coordination state each species has affine free energy, equilibrium is the global minimum over a finite species family, and kinetic metastability is ignored, so a domain may be empty or unbounded. At unit activities the hydrogen and oxygen boundaries share the slope $-RT\ln 10/F$. The carbonate system is closed and dilute with unit activity coefficients and positive dissociation constants. Atmospheric models use steady photochemical balance, ideal gases, uniform temperature and photolysis rates, negligible transport; the Leighton balance absorbs the $\mathrm{O} + \mathrm{NO}_2 \to \mathrm{NO} + \mathrm{O}_2$ branch. Box models are well mixed with constant nonnegative sources, first-order exchange and outflow, time-independent coefficients, no chemistry, and outflow reachability from every compartment.

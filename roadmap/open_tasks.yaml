@@ -76,28 +76,28 @@ tasks:
     `## ModelAssumptions` with the new relativistic scope. Acceptance:
     `lake build FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-39
-  title: 'FissionProductYields: counterexample without symmetric suppression'
-  category: regime_boundary
-  domain: NuclearAndRadiochemistry
+  title: 'NormalModesThermochemistry: linear-molecule 3N − 5 mode count and rotor partition'
+  category: caveat_elimination
+  domain: ComputationalChemistry
   difficulty: intermediate
   estimated_effort: 1-2 days
   target_files:
-  - FormalChem/NuclearAndRadiochemistry/FissionProductYields.lean
-  acceptance_command: lake build FormalChem.NuclearAndRadiochemistry.FissionProductYields && python3 -B scripts/check_repo.py --skip-axioms
+  - FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean
+  acceptance_command: lake build FormalChem.ComputationalChemistry.NormalModesThermochemistry && python3 -B scripts/check_repo.py --skip-axioms
   labels:
   - claimable
-  - nuclear-radiochemistry
-  - counterexample
+  - computational-chemistry
+  - caveat
   suggested_body: |-
-    Make the symmetric-suppression hypothesis explicit in
-    `FormalChem/NuclearAndRadiochemistry/FissionProductYields.lean`. Add an explicit finite
-    event sample that satisfies total mass conservation and nonnegative normalized weights yet
-    has a central maximum, showing that conservation alone cannot imply a valley at the equal
-    split. Then state and prove the precise extra monotonicity or gap condition that does force
-    the peak-to-valley ordering used by the existing theorems, and record the finite
-    counterexample as a regime-boundary witness. Keep existing public declarations unchanged.
-    Acceptance:
-    `lake build FormalChem.NuclearAndRadiochemistry.FissionProductYields && python3 -B scripts/check_repo.py --skip-axioms`.
+    Extend `FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean` beyond the
+    nonlinear 3N − 6 mode count. Define a collinear (linear-molecule) geometry predicate and
+    prove that the rigid-motion subspace has rank 5 rather than 6, so the internal space is
+    (3N − 5)-dimensional and admits a normal-mode basis with positive frequencies under the same
+    weighted-Hessian hypotheses. Add a linear-rotor rotational spectrum and partition function
+    next to the existing free rigid-rotation sector, and prove that the existing nonlinear count
+    is recovered under the `Nonlinear` hypothesis. Keep every existing public declaration name and
+    type, and record the linear-molecule regime in `## ModelAssumptions`. Acceptance:
+    `lake build FormalChem.ComputationalChemistry.NormalModesThermochemistry && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-40
   title: 'FloryRehnerSwelling: ionic Donnan contribution to swelling equilibrium'
   category: caveat_elimination
@@ -236,8 +236,9 @@ tasks:
   - bridge
   - quantity
   suggested_body: |-
-    `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` currently keeps `kT`,
-    buoyant mass, gravity and height as bare real numbers and has no downstream imports. Add a
+    `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` is imported and used by
+    `FormalChem/PolymerAndSoftMatter/SoftMatterBiochemSynthesis.lean`, but currently keeps `kT`,
+    buoyant mass, gravity and height as bare real numbers. Add a
     dimensioned bridge that states the Stokes-Einstein and Boltzmann-scale sedimentation
     height with `Chemlib.Foundations.Premises` / `Quantity`, reuses
     `Chemlib.PolymerAndSoftMatter.StokesEinstein` and `Chemlib.PolymerAndSoftMatter.OsmoticVirial`

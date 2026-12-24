@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-10 proved entries; 209 kernel-verified theorems in the `Thermodynamics` namespace.
+9 proved entries; 213 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
@@ -11,14 +11,13 @@
 |---|---|---:|---:|---|
 | `M5-W21-CarnotTheorems` | `FormalChem/Thermodynamics/CarnotTheorems.lean` | 23 | 0 | Carnot bound for cyclic heat engines with arbitrary working substance |
 | `M5-W21-ColligativeProperties` | `FormalChem/Thermodynamics/ColligativeProperties.lean` | 25 | 0 | Colligative properties from equality of solvent chemical potential |
-| `M5-W24-MaxwellConstruction` | `FormalChem/Thermodynamics/MaxwellConstruction.lean` | 23 | 0 | Maxwell equal-area construction and coexistence of liquid and vapour |
-| `M5-W24-VirialExpansion` | `FormalChem/Thermodynamics/VirialExpansion.lean` | 24 | 0 | Virial equation of state and the second virial coefficient |
-| `M5-W24-JouleThomson` | `FormalChem/Thermodynamics/JouleThomson.lean` | 20 | 0 | Joule-Thomson expansion and the inversion curve |
-| `M5-W25-GibbsAdsorption` | `FormalChem/Thermodynamics/GibbsAdsorption.lean` | 18 | 0 | Gibbs adsorption isotherm and surface excess |
-| `M5-W31-OsmoticVirial` | `FormalChem/Thermodynamics/OsmoticVirial.lean` | 16 | 0 | Osmotic virial expansion and the McMillan-Mayer second coefficient |
+| `M5-W24-MaxwellConstruction` | `FormalChem/Thermodynamics/MaxwellConstruction.lean` | 24 | 0 | Maxwell equal-area construction and coexistence of liquid and vapour |
+| `M5-W24-VirialExpansion` | `FormalChem/Thermodynamics/VirialExpansion.lean` | 26 | 0 | Virial equation of state and the second virial coefficient |
+| `M5-W24-JouleThomson` | `FormalChem/Thermodynamics/JouleThomson.lean` | 23 | 0 | Joule-Thomson expansion and the inversion curve |
+| `M5-W25-GibbsAdsorption` | `FormalChem/Thermodynamics/GibbsAdsorption.lean` | 19 | 0 | Gibbs adsorption isotherm and surface excess |
+| `M5-W31-OsmoticVirial` | `FormalChem/Thermodynamics/OsmoticVirial.lean` | 18 | 0 | Osmotic virial expansion and the McMillan-Mayer second coefficient |
 | `M5-W31-OnsagerReciprocity` | `FormalChem/Thermodynamics/OnsagerReciprocity.lean` | 34 | 0 | Onsager reciprocal relations from microscopic reversibility |
 | `M5-W31-MaximumWork` | `FormalChem/Thermodynamics/MaximumWork.lean` | 21 | 0 | Maximum work theorem, availability and exergy |
-| `M6-VanDerWaalsCounterexample` | `FormalChem/Thermodynamics/VanDerWaalsCounterexample.lean` | 5 | 0 | Finite-volume comparisons with ideal-gas pressure |
 <!-- generated:domain-table:Thermodynamics:end -->
 
 *Assumptions.* The Lieb–Yngvason development is axiomatic: comparability and scaling are hypotheses, not consequences of a manifold model. `LegendreStability` needs convexity and lower semicontinuity for biconjugate recovery and smoothness for classical second-order statements. `GibbsPhaseRule` assumes a strictly differentiable residual whose joint derivative is surjective, which is what makes the implicit-function parametrization—and therefore the phase rule—local rather than global. `M1-A3` assumes a finite reaction network with positive rates and an entropy-production functional.

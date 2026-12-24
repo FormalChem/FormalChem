@@ -3,13 +3,12 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Foundations:begin -->
-17 proved entries; 252 kernel-verified theorems in the `Foundations` namespace.
+16 proved entries; 242 kernel-verified theorems in the `Foundations` namespace.
 <!-- generated:domain-summary:Foundations:end -->
 
 <!-- generated:domain-table:Foundations:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M2-ReactionBalancing` | `FormalChem/Foundations/ReactionBalancing.lean` | 10 | 0 | Nontrivial and strictly positive natural-number balancing criteria with impossibility certificates; network steady-state flux criteria |
 | `M4-W5-CauchyBinet` | `FormalChem/Foundations/CauchyBinet.lean` | 15 | 0 | Cauchy-Binet formula and Gram determinant volumes |
 | `M4-W5-Gershgorin` | `FormalChem/Foundations/Gershgorin.lean` | 15 | 0 | Gershgorin circle theorem and eigenvalue localization |
 | `M4-W7-BirkhoffVonNeumann` | `FormalChem/Foundations/BirkhoffVonNeumann.lean` | 15 | 0 | Birkhoff-von Neumann theorem on doubly stochastic matrices |

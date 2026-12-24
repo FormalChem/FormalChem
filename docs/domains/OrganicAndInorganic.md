@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:OrganicAndInorganic:begin -->
-18 proved entries; 279 kernel-verified theorems in the `OrganicAndInorganic` namespace.
+19 proved entries; 286 kernel-verified theorems in the `OrganicAndInorganic` namespace.
 <!-- generated:domain-summary:OrganicAndInorganic:end -->
 
 <!-- generated:domain-table:OrganicAndInorganic:begin -->
@@ -27,6 +27,7 @@
 | `M4-W18-CycloadditionSigmatropicRules` | `FormalChem/OrganicAndInorganic/CycloadditionSigmatropicRules.lean` | 14 | 0 | Woodward-Hoffmann rules for cycloadditions and sigmatropic shifts |
 | `M5-W38-GraphGroupAdditivity` | `FormalChem/OrganicAndInorganic/GraphGroupAdditivity.lean` | 7 | 0 | First-shell molecular-graph derivation of Benson group additivity |
 | `M5-W38-HammettMicroscopic` | `FormalChem/OrganicAndInorganic/HammettMicroscopic.lean` | 4 | 0 | Electrostatic-perturbation derivation of the Hammett relation |
+| `M6-StructureMaterialsSynthesis` | `FormalChem/OrganicAndInorganic/StructureMaterialsSynthesis.lean` | 7 | 0 | Structural populations, kinetic response and material properties |
 <!-- generated:domain-table:OrganicAndInorganic:end -->
 
 *Assumptions.* The annulene ring is planar and rigid with independent electrons, uniform nearest-neighbour coupling and no Jahn–Teller distortion; the closed-form Hückel spectrum is model data with the chemical convention $\beta < 0$, two electrons per spatial orbital, and degeneracy alone not selecting a many-electron configuration. The pericyclic analysis assumes parallel terminal $p_z$ axes, a conrotatory $C_2$ axis in the molecular plane and a disrotatory mirror plane perpendicular to it, each bisecting the forming or breaking bond; positive terminal overlap defines bonding, thermal selection uses the HOMO, and the photochemical case promotes one electron to the next orbital. Crystal field: an ideal field splits the five $d$ orbitals into a triply and a doubly degenerate set; the octahedral and tetrahedral splitting parameters are independent; the shell holds at most ten electrons, electrons fill distinct orbitals within a degenerate set before pairing, and each pair costs the same in either spin configuration. The 18-electron count uses a ligand model in which each ligand donates two electrons and the metal contributes its $d$ electrons.
