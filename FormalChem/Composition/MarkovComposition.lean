@@ -265,7 +265,7 @@ private def gluedMap {M M' : Process X Y} {N N' : Process Y Z} (e : ProcessIso M
     dsimp only [Function.comp_apply]; rw [e.output, g.input]; exact identify _ _ y)
 
 /-- Serial composition respects process isomorphisms. -/
-def serialCongr {M M' : Process X Y} {N N' : Process Y Z} (e : ProcessIso M M')
+@[no_expose] def serialCongr {M M' : Process X Y} {N N' : Process Y Z} (e : ProcessIso M M')
     (g : ProcessIso N N') : ProcessIso (serial M N) (serial M' N') where
   apex := ⟨gluedMap e g, gluedMap e.symm g.symm, by
     rintro ⟨s | t⟩
@@ -331,7 +331,7 @@ private def tensorArrow (a : Arrow X Y) (b : Arrow U V) : Arrow (X ⊕ U) (Y ⊕
   Quotient.liftOn₂ a b (fun M N => arrow (parallel M N))
     (fun _ _ _ _ ⟨e⟩ ⟨g⟩ => arrow_eq (e.parallelCongr g))
 
-instance : Category Interface where
+@[no_expose] instance : Category Interface where
   Hom X Y := Arrow X Y
   id _ := arrow identity
   comp := composeArrow
@@ -393,7 +393,7 @@ private def wireIso {X Y : Interface} (e : X ≃ Y) : X ≅ Y where
   hom_inv_id := by rw [forward_comp, Equiv.symm_comp_self]; rfl
   inv_hom_id := by rw [forward_comp, Equiv.self_comp_symm]; rfl
 
-instance : MonoidalCategoryStruct Interface where
+@[no_expose] instance : MonoidalCategoryStruct Interface where
   tensorObj := sumObj
   tensorUnit := emptyObj
   tensorHom := tensorArrow
@@ -471,7 +471,7 @@ private theorem right_hom (X : Interface) : (ρ_ X).hom = forward (Equiv.sumEmpt
 private theorem forward_ext {X Y : Interface} {f g : X → Y} (h : ∀ x, f x = g x) :
     forward f = forward g := congrArg forward (funext h)
 
-instance : MonoidalCategory Interface where
+@[no_expose] instance : MonoidalCategory Interface where
   tensorHom_def := by
     intro X Y U V f g
     have h := (tensor_comp f (𝟙 U) (𝟙 Y) g).symm
@@ -506,7 +506,7 @@ private theorem swap_nat {X Y U V : Interface} (a : X ⟶ Y) (b : U ⟶ V) :
     rw [parallel_action M N, parallel_action N M]
     exact add_comm _ _
 
-instance : SymmetricCategory Interface where
+@[no_expose] instance : SymmetricCategory Interface where
   braiding := swap
   braiding_naturality_right X _ _ f := swap_nat (𝟙 X) f
   braiding_naturality_left f Z := swap_nat f (𝟙 Z)
@@ -551,7 +551,7 @@ private abbrev standardLayout (X : Interface) := Fintype.equivFin (X.carrier ⊕
 
 /-- Black-boxing on isomorphism classes; tensor comparisons are the changes of
 port numbering exhibited in `blackBox_parallel`. -/
-def blackBoxFunctor : Interface ⥤ SignalFlowGraphs.Arity ℝ where
+@[no_expose] def blackBoxFunctor : Interface ⥤ SignalFlowGraphs.Arity ℝ where
   obj X := Fintype.card (X.carrier ⊕ X.carrier)
   map {X Y} f := Quotient.liftOn f (fun M => blackBox M (standardLayout X) (standardLayout Y))
     (fun _ _ ⟨e⟩ => blackBox_iso e _ _)

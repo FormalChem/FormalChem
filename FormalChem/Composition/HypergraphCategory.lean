@@ -130,11 +130,11 @@ instance : reactionFree.IsStableUnderBraiding where
 abbrev FinCospan := WideSubcategory reactionFree
 
 /-- Forward fold and creation, and their reversed cospans. -/
-@[no_expose] def finiteFrobenius (X : FinCospan) : SpecialCommFrobenius X where
-  mul := ⟨multiplication X.obj, pureForward _⟩
-  one := ⟨unit X.obj, pureForward _⟩
-  comul := ⟨comultiplication X.obj, pureBackward _⟩
-  counit := ⟨counit X.obj, pureBackward _⟩
+def finiteFrobenius (X : FinCospan) : SpecialCommFrobenius X where
+  mul := ⟨multiplication X.obj, by exact pureForward _⟩
+  one := ⟨unit X.obj, by exact pureForward _⟩
+  comul := ⟨comultiplication X.obj, by exact pureBackward _⟩
+  counit := ⟨counit X.obj, by exact pureBackward _⟩
   mul_assoc := WideSubcategory.hom_ext reactionFree (multiplication_assoc X.obj)
   one_mul := WideSubcategory.hom_ext reactionFree (multiplication_left_unit X.obj)
   mul_one := WideSubcategory.hom_ext reactionFree (multiplication_right_unit X.obj)
@@ -354,8 +354,10 @@ abbrev ports (n : ℕ) : FinCospan := ⟨⟨Fin n⟩⟩
 /-- The finite-cospan PROP, with natural-number objects and addition as tensor. -/
 abbrev CospanPROP := InducedCategory FinCospan ports
 
-private abbrev arity (n : ℕ) : CospanPROP := n
-private abbrev underlying := inducedFunctor ports
+/-- The numbered interface with n ports. -/
+abbrev arity (n : ℕ) : CospanPROP := n
+/-- Forget the numbering and retain the finite interface. -/
+abbrev underlying := inducedFunctor ports
 
 /-- Numbered interfaces cover all finite sets up to a boundary bijection. -/
 theorem exists_numbering (X : FinCospan) : ∃ n : ℕ, Nonempty (ports n ≅ X) := by
@@ -400,14 +402,16 @@ private theorem coords_id (P : Chart) : inCoords P P (𝟙 _) = 𝟙 _ := by
   change P.iso.inv ≫ 𝟙 _ ≫ P.iso.hom = 𝟙 _
   simp
 
-private def block (n m : ℕ) : ports n ⊗ ports m ≅ ports (n + m) :=
+/-- The order-preserving identification of two consecutive blocks. -/
+def block (n m : ℕ) : ports n ⊗ ports m ≅ ports (n + m) :=
   graphIso finSumFinEquiv
 
-private def blockTensor {a b c d : CospanPROP} (f : a ⟶ b) (g : c ⟶ d) :
+/-- Tensor morphisms in consecutive blocks of numbered ports. -/
+def blockTensor {a b c d : CospanPROP} (f : a ⟶ b) (g : c ⟶ d) :
     arity (Nat.add a c) ⟶ arity (Nat.add b d) :=
   ⟨(block a c).inv ≫ (f.hom ⊗ₘ g.hom) ≫ (block b d).hom⟩
 
-@[no_expose] instance : MonoidalCategoryStruct CospanPROP where
+instance : MonoidalCategoryStruct CospanPROP where
   tensorObj := Nat.add
   tensorUnit := arity 0
   tensorHom := blockTensor
@@ -475,9 +479,10 @@ private theorem coords_right (P : Chart) :
 private theorem std_iso (n : ℕ) : (Chart.std n).iso = Iso.refl _ := by
   apply Iso.ext; rfl
 
-private def blockData : Monoidal.InducingFunctorData underlying where
+/-- Monoidal comparison maps for the numbering functor. -/
+def blockData : Monoidal.InducingFunctorData underlying where
   μIso := block
-  εIso := Chart.empty.iso
+  εIso := graphIso (Equiv.equivOfIsEmpty Empty (Fin 0))
   whiskerLeft_eq := by intros; rfl
   whiskerRight_eq := by intros; rfl
   tensorHom_eq := by intros; rfl
@@ -491,7 +496,7 @@ private def blockData : Monoidal.InducingFunctorData underlying where
     have h := congrArg InducedCategory.Hom.hom (coords_right (.std X)).symm
     simpa [inCoords, sum_iso, std_iso, tensorIso_hom, tensorIso_inv, Category.assoc] using! h
 
-@[no_expose] instance : MonoidalCategory CospanPROP := Monoidal.induced underlying blockData
+instance : MonoidalCategory CospanPROP := Monoidal.induced underlying blockData
 private instance : underlying.Monoidal := Monoidal.fromInducedMonoidal underlying blockData
 
 

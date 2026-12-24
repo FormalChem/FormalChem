@@ -132,13 +132,13 @@ abbrev serial (M : Process X Y) (N : Process Y Z) : Process X Z :=
   let r := right M.output N.input
   letI := Fintype.ofFinite (Glued M.output N.input)
   ⟨_, l ∘ M.input, r ∘ N.output, transport l M.Q + transport r N.Q,
-    add_generator (transport_generator l M.generator) (transport_generator r N.generator)⟩
+    by exact add_generator (transport_generator l M.generator) (transport_generator r N.generator)⟩
 
 /-- Disjoint union of the apices, with independent dynamics on the two summands. -/
 abbrev parallel (M : Process X Y) (N : Process U V) : Process (X ⊕ U) (Y ⊕ V) :=
   ⟨M.State ⊕ N.State, Sum.map M.input N.input, Sum.map M.output N.output,
     transport Sum.inl M.Q + transport Sum.inr N.Q,
-    add_generator (transport_generator _ M.generator) (transport_generator _ N.generator)⟩
+    by exact add_generator (transport_generator _ M.generator) (transport_generator _ N.generator)⟩
 
 /-- Identity process on a finite state space. -/
 abbrev identity [Fintype X] : Process X X := ⟨X, id, id, 0, ⟨by simp, by simp⟩⟩
@@ -329,6 +329,7 @@ theorem blackBox_serial [Fintype X] [Fintype Y] [Fintype Z] {m n k}
     (M : Process X Y) (N : Process Y Z) (a : Layout X m) (b : Layout Y n) (c : Layout Z k) :
     blackBox (serial M N) a c = SignalFlowGraphs.comp (blackBox M a b) (blackBox N b c) := by
   ext ⟨x,z⟩
+  rw [SignalFlowGraphs.mem_comp]
   constructor
   · rintro ⟨p, hp, hq, hs⟩
     obtain ⟨J, hm, hn⟩ := (serial_steady_iff ..).mp hs
