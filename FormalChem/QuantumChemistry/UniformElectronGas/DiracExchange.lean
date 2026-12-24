@@ -1,11 +1,16 @@
-import FormalChem.QuantumChemistry.ThomasFermi
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.Calculus.LHopital
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import FormalChem.QuantumChemistry.ThomasFermi
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.Calculus.LHopital
 
 /-!
 # Dirac exchange from the occupied Fermi sphere
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.UniformElectronGas
 
@@ -16,20 +21,27 @@ open VirialTheorem (Space)
 open ThomasFermi (fermiMomentum gaussian kinetic potential)
 open scoped Topology
 
+/-- Dirac exchange coefficient for an unpolarized gas. -/
 def exchangeCoefficient : ℝ := 3 / 4 * (3 / Real.pi) ^ (1 / 3 : ℝ)
 
+/-- Local exchange energy per unit volume. -/
 def energyDensity (r : ℝ) := -exchangeCoefficient * r ^ (4 / 3 : ℝ)
 
+/-- Local exchange potential. -/
 def exchangePotential (r : ℝ) := -((3 / Real.pi) ^ (1 / 3 : ℝ)) * r ^ (1 / 3 : ℝ)
 
+/-- Density derivative of the exchange potential. -/
 def curvature (r : ℝ) := -(1 / 3 : ℝ) * (3 / Real.pi) ^ (1 / 3 : ℝ) * r ^ (-2 / 3 : ℝ)
 
+/-- Integrated Dirac exchange energy. -/
 def exchange (r : Space → ℝ) := diracExchange exchangeCoefficient r
 
+/-- The exchange coefficient is positive. -/
 theorem exchangeCoefficient_pos : 0 < exchangeCoefficient := by
   unfold exchangeCoefficient
   positivity
 
+/-- Differentiating exchange energy density gives the exchange potential. -/
 theorem energyDensity_derivative (r : ℝ) : HasDerivAt energyDensity (exchangePotential r) r := by
   convert! ((Real.hasDerivAt_rpow_const (x := r) (p := (4/3:ℝ)) (Or.inr (by norm_num))).const_mul
     (-exchangeCoefficient)) using 1
@@ -37,6 +49,7 @@ theorem energyDensity_derivative (r : ℝ) : HasDerivAt energyDensity (exchangeP
   norm_num
   ring
 
+/-- Differentiating the exchange potential gives the curvature. -/
 theorem exchangePotential_derivative {r : ℝ} (hr : 0 < r) :
     HasDerivAt exchangePotential (curvature r) r := by
   convert! ((Real.hasDerivAt_rpow_const (p := (1/3:ℝ)) (Or.inl hr.ne')).const_mul
@@ -45,15 +58,18 @@ theorem exchangePotential_derivative {r : ℝ} (hr : 0 < r) :
   norm_num
   ring
 
+/-- The curvature is negative at positive density. -/
 theorem curvature_neg {r : ℝ} (hr : 0 < r) : curvature r < 0 := by
   unfold curvature
   exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) (by positivity))
     (Real.rpow_pos_of_pos hr _)
 
+/-- The exchange potential is negative at positive density. -/
 theorem exchangePotential_neg {r : ℝ} (hr : 0 < r) : exchangePotential r < 0 := by
   unfold exchangePotential
   exact mul_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (Real.rpow_pos_of_pos hr _)
 
+/-- Energy density is three quarters of density times potential. -/
 theorem energyDensity_three_quarters {r : ℝ} (hr : 0 ≤ r) :
     energyDensity r = 3 / 4 * r * exchangePotential r := by
   rcases hr.eq_or_lt with he | hp
@@ -63,6 +79,7 @@ theorem energyDensity_three_quarters {r : ℝ} (hr : 0 ≤ r) :
   rw [show (4/3 : ℝ) = 1/3 + 1 by norm_num, Real.rpow_add_one hp.ne']
   ring
 
+/-- Exchange per electron is three quarters of the potential. -/
 theorem perElectron_three_quarters {r : ℝ} (hr : 0 < r) :
     energyDensity r / r = 3 / 4 * exchangePotential r := by
   rw [energyDensity_three_quarters hr.le]
@@ -71,14 +88,17 @@ theorem perElectron_three_quarters {r : ℝ} (hr : 0 < r) :
 /-- Slater's exchange-hole potential counts the interaction without the pair factor. -/
 def slaterPotential (r : ℝ) := 2 * (energyDensity r / r)
 
+/-- Slater potential in terms of the Dirac exchange potential. -/
 theorem slaterPotential_eq {r : ℝ} (hr : 0 < r) :
     slaterPotential r = 3 / 2 * exchangePotential r := by
   rw [slaterPotential, perElectron_three_quarters hr]
   ring
 
+/-- Exchange is the integral of the local energy density. -/
 theorem exchange_integral (r : Space → ℝ) : exchange r = ∫ x, energyDensity (r x) := by
   simp only [exchange, diracExchange, energyDensity, integral_const_mul]
 
+/-- Integrated three-quarters identity for exchange. -/
 theorem exchange_three_quarters {r : Space → ℝ} (hr : 0 ≤ r) :
     exchange r = 3 / 4 * ∫ x, r x * exchangePotential (r x) := by
   rw [exchange_integral]
@@ -87,12 +107,16 @@ theorem exchange_three_quarters {r : Space → ℝ} (hr : 0 ≤ r) :
 /-- Finite-exchange densities, modulo equality almost everywhere. -/
 abbrev DensitySpace := Lp ℝ (ENNReal.ofReal (4/3)) (volume : Measure Space)
 
+/-- Cone of almost everywhere nonnegative densities. -/
 def densityCone : Set DensitySpace := {r | ∀ᵐ x ∂volume, 0 ≤ r x}
 
+/-- Exchange functional on the density space. -/
 def exchangeOnDensitySpace (r : DensitySpace) := exchange r
 
+/-- Quadratic variation of exchange along a density direction. -/
 def secondVariation (r d : Space → ℝ) := ∫ x, curvature (r x) * d x ^ 2
 
+/-- Thomas–Fermi energy with Dirac exchange. -/
 def tfdEnergy (Z : ℝ) (r : Space → ℝ) := kinetic r + (potential Z r + exchange r)
 
 private theorem fermi_cube {r : ℝ} (hr : 0 ≤ r) :
@@ -105,6 +129,7 @@ private theorem cube_root_cube {a : ℝ} (ha : 0 ≤ a) : (a ^ (1/3:ℝ)) ^ 3 = 
   rw [← Real.rpow_mul_natCast ha]
   norm_num
 
+/-- Density and kinetic energy from the filled Fermi sphere. -/
 theorem fermi_density_kinetic {r : ℝ} (hr : 0 < r) :
     (∫ k in 0..fermiMomentum r, k ^ 2 / Real.pi ^ 2) = r ∧
     (∫ k in 0..fermiMomentum r, k ^ 2 / 2 * (k ^ 2 / Real.pi ^ 2)) / r =
@@ -117,6 +142,7 @@ theorem fermi_density_kinetic {r : ℝ} (hr : 0 < r) :
   rw [Real.mul_rpow (by positivity) hr.le]
   field_simp
 
+/-- Exchange potential in terms of Fermi momentum. -/
 theorem exchangePotential_fermiMomentum {r : ℝ} (hr : 0 ≤ r) :
     exchangePotential r = -fermiMomentum r / Real.pi := by
   have h : (((3 / Real.pi) ^ (1/3:ℝ)) * r ^ (1/3:ℝ) * Real.pi) ^ 3 =
@@ -129,15 +155,19 @@ theorem exchangePotential_fermiMomentum {r : ℝ} (hr : 0 ≤ r) :
   field_simp
   linarith
 
+/-- Exchange per electron in terms of Fermi momentum. -/
 theorem exchange_perElectron_fermiMomentum {r : ℝ} (hr : 0 < r) :
     energyDensity r / r = -(3 / (4 * Real.pi)) * fermiMomentum r := by
   rw [perElectron_three_quarters hr, exchangePotential_fermiMomentum hr.le]
   ring
 
+/-- Radius enclosing one electron at uniform density. -/
 def wignerSeitzRadius (r : ℝ) := (3 / (4 * Real.pi * r)) ^ (1/3:ℝ)
 
+/-- Product of Wigner–Seitz radius and Fermi momentum. -/
 def radiusMomentum : ℝ := (9 * Real.pi / 4) ^ (1/3:ℝ)
 
+/-- Fermi momentum varies inversely with the density radius. -/
 theorem radius_momentum {r : ℝ} (hr : 0 < r) :
     fermiMomentum r = radiusMomentum / wignerSeitzRadius r := by
   have hs : 0 < wignerSeitzRadius r := by unfold wignerSeitzRadius; positivity
@@ -149,10 +179,13 @@ theorem radius_momentum {r : ℝ} (hr : 0 < r) :
   field_simp
   ring
 
+/-- Coefficient of the inverse-square kinetic term. -/
 def hfKineticCoefficient : ℝ := 3 / 10 * radiusMomentum ^ 2
 
+/-- Coefficient of the inverse-radius exchange term. -/
 def hfExchangeCoefficient : ℝ := 3 / (4 * Real.pi) * radiusMomentum
 
+/-- Exchange per electron in density and radius coordinates. -/
 theorem exchange_perElectron_density_radius {r : ℝ} (hr : 0 < r) :
     energyDensity r / r = -exchangeCoefficient * r ^ (1/3:ℝ) ∧
     energyDensity r / r = -hfExchangeCoefficient / wignerSeitzRadius r := by
@@ -162,8 +195,10 @@ theorem exchange_perElectron_density_radius {r : ℝ} (hr : 0 < r) :
   · rw [exchange_perElectron_fermiMomentum hr, radius_momentum hr, hfExchangeCoefficient]
     ring
 
+/-- Hartree–Fock energy per electron at a given radius. -/
 def hfEnergy (s : ℝ) := hfKineticCoefficient / s ^ 2 - hfExchangeCoefficient / s
 
+/-- Radius formula derived from the uniform density energy. -/
 theorem hfEnergy_of_density {r : ℝ} (hr : 0 < r) :
     ((∫ k in 0..fermiMomentum r, k ^ 2 / 2 * (k ^ 2 / Real.pi ^ 2)) + energyDensity r) / r =
       hfEnergy (wignerSeitzRadius r) := by
@@ -172,6 +207,7 @@ theorem hfEnergy_of_density {r : ℝ} (hr : 0 < r) :
   unfold hfEnergy hfKineticCoefficient hfExchangeCoefficient
   ring
 
+/-- Equilibrium radius and minimum Hartree–Fock energy. -/
 theorem hf_equilibrium :
     let A := hfKineticCoefficient
     let B := hfExchangeCoefficient
@@ -199,16 +235,19 @@ theorem hf_equilibrium :
 /-- Work to assemble the unit ball shell by shell: enclosed charge is (u/s)^3. -/
 def sphereSelfEnergy (s : ℝ) := ∫ u in 0..s, (u / s) ^ 3 / u * (3 * u ^ 2 / s ^ 3)
 
+/-- Self-energy of a uniformly charged unit sphere of radius s. -/
 theorem sphereSelfEnergy_eq {s : ℝ} (hs : 0 < s) : sphereSelfEnergy s = 3 / (5 * s) := by
   have eqn (u : ℝ) : (u / s) ^ 3 / u * (3 * u ^ 2 / s ^ 3) = 3 * u ^ 4 / s ^ 6 := by
     by_cases hu : u = 0
     · simp [hu]
     · field_simp
-  simp only [sphereSelfEnergy, eqn, intervalIntegral.integral_div, intervalIntegral.integral_const_mul,
+  simp only [sphereSelfEnergy, eqn, intervalIntegral.integral_div,
+    intervalIntegral.integral_const_mul,
     integral_pow]
   norm_num
   field_simp
 
+/-- Exchange compared with electrostatic sphere self-energy. -/
 theorem sphereSelfEnergy_comparison {s : ℝ} (hs : 0 < s) :
     -hfExchangeCoefficient / s < -(3 / 4) * sphereSelfEnergy s ∧
     -(3 / 4) * sphereSelfEnergy s = -(9 / 20) / s := by
@@ -235,11 +274,12 @@ private theorem numerator_deriv (u : ℝ) : HasDerivAt numerator (u * Real.sin u
   simp
 
 /-- Normalized radial one-spin density matrix of the occupied Fermi ball. -/
-def formFactor (u : ℝ) := if u = 0 then 1 else 3 * numerator u / u ^ 3
+@[no_expose] def formFactor (u : ℝ) := if u = 0 then 1 else 3 * numerator u / u ^ 3
 
 private theorem formFactor_off {u : ℝ} (hu : u ≠ 0) :
     formFactor u = 3 * numerator u / u ^ 3 := by simp [formFactor, hu]
 
+/-- Continuity of the Fermi sphere form factor. -/
 theorem formFactor_continuous : Continuous formFactor := by
   apply continuous_iff_continuousAt.mpr
   intro u
@@ -247,12 +287,15 @@ theorem formFactor_continuous : Continuous formFactor := by
   · subst u
     rw [continuousAt_iff_punctured_nhds]
     have hs : Tendsto Real.sinc (𝓝[≠] (0:ℝ)) (𝓝 1) := by
-      simpa using (Real.continuous_sinc.continuousAt (x := 0)).tendsto.mono_left (nhdsWithin_le_nhds (s := {(0:ℝ)}ᶜ))
+      simpa using (Real.continuous_sinc.continuousAt (x :=
+        0)).tendsto.mono_left (nhdsWithin_le_nhds (s := {(0:ℝ)}ᶜ))
     have h := HasDerivAt.lhopital_zero_nhdsNE (Eventually.of_forall numerator_deriv)
       (Eventually.of_forall (fun x : ℝ => (hasDerivAt_id x).pow 3))
       (by filter_upwards [self_mem_nhdsWithin] with x hx; simp at hx; simp [hx])
-      (by simpa [numerator] using ((numerator_deriv 0).continuousAt.tendsto.mono_left nhdsWithin_le_nhds))
-      (by simpa using ((continuous_id.pow 3).continuousAt (x := (0:ℝ))).tendsto.mono_left nhdsWithin_le_nhds)
+      (by simpa [numerator] using ((numerator_deriv 0).continuousAt.tendsto.mono_left
+        nhdsWithin_le_nhds))
+      (by simpa using ((continuous_id.pow 3).continuousAt (x :=
+        (0:ℝ))).tendsto.mono_left nhdsWithin_le_nhds)
       (show Tendsto _ _ (𝓝 (1 / 3 : ℝ)) from (hs.div_const 3).congr' (by
         filter_upwards [self_mem_nhdsWithin] with x hx
         have hn : x ≠ 0 := hx
@@ -269,11 +312,14 @@ theorem formFactor_continuous : Continuous formFactor := by
     unfold numerator
     fun_prop (disch := positivity)
 
+/-- Radial exchange hole of the uniform electron gas. -/
 def exchangeHole (r t : ℝ) := -(r / 2) * formFactor (fermiMomentum r * t) ^ 2
 
+/-- The exchange hole is nonpositive. -/
 theorem exchangeHole_nonpos {r : ℝ} (hr : 0 ≤ r) (t : ℝ) : exchangeHole r t ≤ 0 :=
   mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (by positivity)) (sq_nonneg _)
 
+/-- The contact hole equals minus half the electron density. -/
 theorem exchangeHole_contact (r : ℝ) : exchangeHole r 0 = -r / 2 := by
   simp [exchangeHole, formFactor]
   ring
@@ -315,7 +361,8 @@ private theorem sinc_deriv {u : ℝ} (hu : u ≠ 0) :
 
 private theorem bessel_deriv {u : ℝ} (hu : u ≠ 0) :
     HasDerivAt bessel (Real.sinc u - 2 * bessel u / u) u := by
-  apply (((numerator_deriv u).div ((hasDerivAt_id u).pow 2) (pow_ne_zero _ hu)).congr_of_eventuallyEq
+  apply (((numerator_deriv u).div ((hasDerivAt_id u).pow 2)
+    (pow_ne_zero _ hu)).congr_of_eventuallyEq
     ((eventually_ne_nhds hu).mono fun x hx => bessel_off hx)).congr_deriv
   rw [Real.sinc_of_ne_zero hu, bessel_off hu]
   simp
@@ -405,6 +452,7 @@ private theorem sinc_sq_integral : (∫ u in Ioi (0:ℝ), Real.sinc u ^ 2) = Rea
     _ = ∫ t in Ioi (0:ℝ), (1+t^2)⁻¹ := integral_congr_ae (pos.mono fun _ ht => eval ht)
     _ = _ := by simp
 
+/-- Radial moment used to normalize the exchange hole. -/
 theorem hole_number_moment :
     (∫ u in Ioi (0:ℝ), (Real.sin u - u * Real.cos u)^2 / u^4) = Real.pi / 6 := by
   let J := fun u : ℝ => ∫ t in 0..u, Real.sinc t ^ 2
@@ -436,7 +484,8 @@ theorem hole_number_moment :
     (g' := fun u => numerator u ^ 2 / u ^ 4) (fun u hu => by
       apply ((((hd u).sub ((hasDerivAt_id u).mul ((bessel_deriv hu.out.ne').pow 2))).sub
         ((Real.hasDerivAt_sin u).mul (sinc_deriv hu.out.ne'))).div_const 3).congr_deriv
-      simp only [Pi.pow_apply, id_eq, bessel_off hu.out.ne', Real.sinc_of_ne_zero hu.out.ne', numerator]
+      simp only [Pi.pow_apply, id_eq, bessel_off hu.out.ne',
+        Real.sinc_of_ne_zero hu.out.ne', numerator]
       field_simp [hu.out.ne']
       ring_nf
       field_simp [hu.out.ne']
@@ -452,6 +501,7 @@ private theorem radial (f : ℝ → ℝ) :
     ENNReal.toReal_ofReal (show 0 ≤ Real.pi * 4 / 3 by positivity)]
   ring
 
+/-- The exchange hole removes exactly one electron. -/
 theorem exchangeHole_sum_rule {r : ℝ} (hr : 0 < r) :
     (∫ x : Space, exchangeHole r ‖x‖) = -1 := by
   let k := fermiMomentum r
@@ -512,7 +562,8 @@ theorem formFactor_fermi_sphere (u : ℝ) :
     simp only [id_eq]
     field_simp
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => d x)
-    ((continuous_id.pow 2 |>.mul (Real.continuous_sinc.comp (continuous_const.mul continuous_id))).intervalIntegrable 0 1)
+    ((continuous_id.pow 2 |>.mul (Real.continuous_sinc.comp
+      (continuous_const.mul continuous_id))).intervalIntegrable 0 1)
   rw [h, formFactor_off hu]
   simp [numerator]
   ring
@@ -540,8 +591,10 @@ private theorem kernel_triangle {k : ℝ} (hk : 0 < k) :
     have eqn : P = fun p : ℝ => k * (k*p - (k-p)*((k+p)*Real.log (k+p))/2 +
         (k+p)*((k-p)*Real.log (k-p))/2) := by funext p; dsimp [P]; ring
     rw [eqn]
-    have h₁ : Continuous (fun p : ℝ => (k+p)*Real.log (k+p)) := Real.continuous_mul_log.comp (continuous_const.add continuous_id)
-    have h₂ : Continuous (fun p : ℝ => (k-p)*Real.log (k-p)) := Real.continuous_mul_log.comp (continuous_const.sub continuous_id)
+    have _h₁ : Continuous (fun p : ℝ => (k+p)*Real.log (k+p)) :=
+      Real.continuous_mul_log.comp (continuous_const.add continuous_id)
+    have _h₂ : Continuous (fun p : ℝ => (k-p)*Real.log (k-p)) :=
+      Real.continuous_mul_log.comp (continuous_const.sub continuous_id)
     fun_prop
   have pd (p : ℝ) (hp : p ∈ Ioo 0 k) : HasDerivAt P (radialKernel k p) p := by
     have hp₁ : k + p ≠ 0 := (add_pos hk hp.1).ne'
@@ -593,7 +646,7 @@ theorem fock_radial_integral {K : ℝ} (hK : 0 < K) :
       change k^3 = ∫ p, ‖T k p‖ ∂μ
       rw [← eval k hk]
       apply integral_congr_ae
-      filter_upwards [mem] with p hp
+      filter_upwards [mem] with p _hp
       apply (Real.norm_of_nonneg _).symm
       exact Set.indicator_nonneg (fun p (h : p ∈ Ioc 0 k) => kernel_nonneg hk.1 h.1 h.2) _
   have split (k p : ℝ) (hk : 0 < k) (hp : 0 < p) :
@@ -667,6 +720,7 @@ def fockEnergyDensity (K : ℝ) :=
       ∫ p in (0:ℝ)..K, ∫ v in (-1:ℝ)..1, ∫ _ψ in (0:ℝ)..(2*Real.pi),
         (4*Real.pi*k^2*p^2) * (1 / (k^2+p^2-2*k*p*v))
 
+/-- Fock energy density as a fourth power of momentum. -/
 theorem fockEnergyDensity_eq {K : ℝ} (hK : 0 < K) :
     fockEnergyDensity K = -K^4 / (4*Real.pi^3) := by
   have inner {k : ℝ} (hk : 0 < k) :
@@ -702,10 +756,12 @@ theorem fockEnergyDensity_eq {K : ℝ} (hK : 0 < K) :
   field_simp
   ring
 
+/-- The uniform Fock integral gives the Dirac exchange density. -/
 theorem fock_dirac {r : ℝ} (hr : 0 < r) :
     fockEnergyDensity (fermiMomentum r) = energyDensity r := by
   have hk : 0 < fermiMomentum r := by unfold fermiMomentum; positivity
-  rw [fockEnergyDensity_eq hk, energyDensity_three_quarters hr.le, exchangePotential_fermiMomentum hr.le]
+  rw [fockEnergyDensity_eq hk, energyDensity_three_quarters hr.le,
+    exchangePotential_fermiMomentum hr.le]
   field_simp
   nlinarith [congrArg (fun t => t * fermiMomentum r) (fermi_cube hr.le)]
 

@@ -1,6 +1,8 @@
-import Chemlib.Structure.AdjacencySpectrum
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import Chemlib.Structure.AdjacencySpectrum
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-! # McClelland bounds for total π-electron energy
 
@@ -19,6 +21,8 @@ this counts the positive bonding levels twice, in units of the resonance integra
 Reference: B. J. McClelland, “Properties of the Latent Roots of a Matrix: The Estimation
 of π-Electron Energies”, J. Chem. Phys. 54 (1971), 640–643.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.McClelland
 
@@ -64,6 +68,7 @@ theorem energy_le_upperBound : energy G ≤ upperBound G.edgeFinset.card (Fintyp
     sum_mul_sq_le_sq_mul_sq univ (fun i => |(adjacency_hermitian G).eigenvalues i|)
       (fun _ => (1 : ℝ))
 
+/-- Comparison with the square-root bound. -/
 theorem upperBound_le_twice_sqrt (m n : ℕ) :
     upperBound m n ≤ 2 * Real.sqrt ((m : ℝ) * n) := by
   apply Real.sqrt_le_iff.mpr
@@ -72,12 +77,14 @@ theorem upperBound_le_twice_sqrt (m n : ℕ) :
   · nlinarith [Real.sq_sqrt (show 0 ≤ (m : ℝ) * n by positivity),
       show 0 ≤ (m : ℝ) * n by positivity]
 
+/-- Strict growth of the bound with edge count. -/
 theorem upperBound_strictMono_edges {n : ℕ} (hn : 0 < n) :
     StrictMono (fun m => upperBound m n) := by
   intro a b h
   apply Real.sqrt_lt_sqrt (by positivity)
   gcongr
 
+/-- Strict growth of the bound with vertex count. -/
 theorem upperBound_strictMono_vertices {m : ℕ} (hm : 0 < m) :
     StrictMono (upperBound m) := by
   intro a b h
@@ -220,6 +227,7 @@ theorem energy_eq_upperBound_iff_regular :
     · exact ⟨0, by simpa using square_of_regular_zero G h⟩
     · exact ⟨1, by simpa using square_of_regular_one G h⟩
 
+/-- Equality criterion using the squared adjacency matrix. -/
 theorem energy_eq_upperBound_iff_square :
     energy G = upperBound G.edgeFinset.card (Fintype.card V) ↔
       G.adjMatrix ℝ ^ 2 = 0 ∨ G.adjMatrix ℝ ^ 2 = 1 := by
@@ -231,11 +239,13 @@ theorem energy_eq_upperBound_iff_square :
     · exact ⟨0, by simpa using h⟩
     · exact ⟨1, by simpa using h⟩
 
+omit [DecidableEq V] in
 /-- Each vertex index occurs in each coordinate of the ordered off-diagonal
 exactly `n - 1` times. This identity also allows zero factors. -/
 private theorem offDiag_product (x : V → ℝ) :
     ∏ p ∈ (univ : Finset V).offDiag, (x p.1 * x p.2) =
       (∏ i, x i) ^ (2 * (Fintype.card V - 1)) := by
+  classical
   have hf : (univ : Finset V).offDiag = (univ : Finset (V × V)).filter (fun p => p.1 ≠ p.2) := by
     ext p
     simp [mem_offDiag]
@@ -290,7 +300,7 @@ theorem lowerBound_le_energy :
       (offDiag_product x).trans (by rw [hd])
     rw [hprod, ← Real.rpow_natCast_mul (abs_nonneg _)] at hmean
     have hexp : ((2 * (Fintype.card V - 1) : ℕ) : ℝ) * (n * (n - 1))⁻¹ = 2 / n := by
-      rw [Nat.cast_mul, Nat.cast_sub (by omega)]
+      rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one, Nat.cast_ofNat]
       change 2 * (n - 1) * (n * (n - 1))⁻¹ = 2 / n
       field_simp
     rw [hexp] at hmean

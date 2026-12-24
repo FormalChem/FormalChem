@@ -1,6 +1,8 @@
-import FormalChem.Composition.MarkovComposition.Processes
-import Mathlib.LinearAlgebra.Matrix.Dual
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import FormalChem.Composition.MarkovComposition.Processes
+public import Mathlib.LinearAlgebra.Matrix.Dual
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Compositional semantics of open Markov processes
@@ -21,6 +23,8 @@ reference weight and pairwise detailed balance. Weights need only agree at
 glued ports; normalization and irreducibility play no role.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Composition.MarkovComposition
 
 open Matrix Finset
@@ -31,6 +35,7 @@ open Chemlib.Composition FormalChem.Composition
 noncomputable section
 variable {A B C D X Y Z W U V : Type}
 
+/-- Markov generator with positive detailed-balance weights. -/
 structure ModelAssumptions {S : Type} [Fintype S] (Q : Matrix S S ℝ) (weight : S → ℝ) : Prop where
   generator : IsGenerator Q
   positive : ∀ s, 0 < weight s
@@ -50,6 +55,7 @@ private theorem transport_balance [Fintype A] (k : A → B) (Q : Matrix A A ℝ)
   · have e' : ¬(k j = c ∧ k i = b) := fun t => e t.symm
     simp [e,e']
 
+/-- Compatible weights give detailed balance after gluing. -/
 theorem serial_detailed_balance (M : Process X Y) (N : Process Y Z)
     {w : M.State → ℝ} {v : N.State → ℝ} (hm : ModelAssumptions M.Q w)
     (hn : ModelAssumptions N.Q v) (h : ∀ y, w (M.output y) = v (N.input y)) :
@@ -66,7 +72,8 @@ theorem serial_detailed_balance (M : Process X Y) (N : Process Y Z)
     rw [mul_add, mul_add]
     exact congrArg₂ (· + ·) eqn eqn'
 
-open Chemlib.Dynamics.DetailedBalance (weightedInner density_action selfAdjoint negative_semidefinite)
+open Chemlib.Dynamics.DetailedBalance (weightedInner density_action selfAdjoint
+  negative_semidefinite)
 
 /-- Boundary pairing of the first trace's relative populations with the second
 trace's signed currents. Identified ports may give a multivalued relation. -/
@@ -100,6 +107,7 @@ private theorem inner_comm {S : Type} [Fintype S] (w f g : S → ℝ) :
     weightedInner w f g = weightedInner w g f := by
   unfold weightedInner; apply sum_congr rfl; intro i _; ring
 
+/-- Reciprocity of the boundary response. -/
 theorem blackBox_reciprocity [Fintype X] [Fintype Y] {m n} (M : Process X Y) {w}
     (h : ModelAssumptions M.Q w) (a : Layout X m) (b : Layout Y n)
     {u v} (hu : u ∈ blackBox M a b) (hv : v ∈ blackBox M a b) :
@@ -109,6 +117,7 @@ theorem blackBox_reciprocity [Fintype X] [Fintype Y] {m n} (M : Process X Y) {w}
   rw [green_identity M h a b u v p q pi' po' hq, green_identity M h a b v u q p qi' qo' hp,
     ← selfAdjoint h.balance, inner_comm w (q / w)]
 
+/-- Dissipation inequality for the boundary response. -/
 theorem blackBox_dissipation [Fintype X] [Fintype Y] {m n} (M : Process X Y) {w}
     (h : ModelAssumptions M.Q w) (a : Layout X m) (b : Layout Y n) {u}
     (hu : u ∈ blackBox M a b) : 0 ≤ boundaryWork M w a b u u := by
@@ -118,11 +127,13 @@ theorem blackBox_dissipation [Fintype X] [Fintype Y] {m n} (M : Process X Y) {w}
 
 /-- Relabeling the apex preserves both legs and the entire generator pairing. -/
 structure ProcessIso (M N : Process X Y) where
+  /-- Equivalence of internal state spaces. -/
   apex : M.State ≃ N.State
   input : ∀ x, apex (M.input x) = N.input x
   output : ∀ y, apex (M.output y) = N.output y
   form : ∀ p f, action M (p ∘ apex) (f ∘ apex) = action N p f
 
+/-- Matrix transformation under a process isomorphism. -/
 theorem iso_matrix {M N : Process X Y} (e : ProcessIso M N) (i j : M.State) :
     M.Q i j = N.Q (e.apex i) (e.apex j) := by
   classical
@@ -132,10 +143,12 @@ theorem iso_matrix {M N : Process X Y} (e : ProcessIso M N) (i j : M.State) :
   have H := e.form (Pi.single (e.apex i) 1) (Pi.single (e.apex j) 1)
   simpa only [pull, action, single_one_vecMul, dotProduct_single_one, Matrix.row] using H
 
+/-- Input and output maps under a process isomorphism. -/
 theorem iso_wiring {X Y : HypergraphCategory.FinCospan} {M N : Process X.obj Y.obj}
     (e : ProcessIso M N) : wiring M = wiring N :=
   (HypergraphCategory.diagram_eq_iff ..).mpr ⟨e.apex, e.input, e.output⟩
 
+/-- Associator for serial composition. -/
 def serialAssoc (M : Process X Y) (N : Process Y Z) (K : Process Z W) :
     ProcessIso (serial (serial M N) K) (serial M (serial N K)) := by
   let mn := serial M N
@@ -143,32 +156,43 @@ def serialAssoc (M : Process X Y) (N : Process Y Z) (K : Process Z W) :
   let a := glue (inLeft M nk) (inRight M nk ∘ inLeft N K) (identify M.output nk.input)
   let b := glue (inLeft mn K ∘ inRight M N) (inRight mn K) (identify mn.output K.input)
   let e : (serial mn K).State ≃ (serial M nk).State := {
-    toFun := glue a (inRight M nk ∘ inRight N K) (fun z => congrArg (inRight M nk) (identify N.output K.input z))
-    invFun := glue (inLeft mn K ∘ inLeft M N) b (fun y => congrArg (inLeft mn K) (identify M.output N.input y))
+    toFun := glue a (inRight M nk ∘ inRight N K) (fun z => congrArg (inRight M nk)
+      (identify N.output K.input z))
+    invFun := glue (inLeft mn K ∘ inLeft M N) b (fun y => congrArg (inLeft mn K)
+      (identify M.output N.input y))
     left_inv := by rintro ⟨t | t⟩ <;> first | rfl | rcases t with ⟨t | t⟩ <;> rfl
     right_inv := by rintro ⟨t | t⟩ <;> first | rfl | rcases t with ⟨t | t⟩ <;> rfl }
   refine ⟨e, fun _ => rfl, fun _ => rfl, fun p f => ?_⟩
   simp only [serial_action]
   exact add_assoc _ _ _
 
+/-- Left unit isomorphism for serial composition. -/
 def serialLeftUnit [Fintype X] (M : Process X Y) : ProcessIso (serial identity M) M := by
   let e : (serial identity M).State ≃ M.State :=
     ⟨glue M.input id (fun _ => rfl), inRight identity M,
-      by rintro ⟨x | s⟩; exact (identify id M.input x).symm; rfl, fun _ => rfl⟩
+      by
+        rintro ⟨x | s⟩
+        · exact (identify id M.input x).symm
+        · rfl, fun _ => rfl⟩
   refine ⟨e, fun _ => rfl, fun _ => rfl, fun p f => ?_⟩
   rw [serial_action]
   change ((_ ᵥ* (0 : Matrix X X ℝ)) ⬝ᵥ _) + action M p f = _
   simp
 
+/-- Right unit isomorphism for serial composition. -/
 def serialRightUnit [Fintype Y] (M : Process X Y) : ProcessIso (serial M identity) M := by
   let e : (serial M identity).State ≃ M.State :=
     ⟨glue id M.output (fun _ => rfl), inLeft M identity,
-      by rintro ⟨s | y⟩; rfl; exact identify M.output id y, fun _ => rfl⟩
+      by
+        rintro ⟨s | y⟩
+        · rfl
+        · exact identify M.output id y, fun _ => rfl⟩
   refine ⟨e, fun _ => rfl, fun _ => rfl, fun p f => ?_⟩
   rw [serial_action]
   change action M p f + ((_ ᵥ* (0 : Matrix Y Y ℝ)) ⬝ᵥ _) = _
   simp
 
+/-- Interchange of serial and parallel composition. -/
 def interchange {T : Type} (M : Process X Y) (N : Process U V) (K : Process Y Z) (P : Process V T) :
     ProcessIso (parallel (serial M K) (serial N P)) (serial (parallel M N) (parallel K P)) := by
   let mn := parallel M N
@@ -192,17 +216,20 @@ def interchange {T : Type} (M : Process X Y) (N : Process U V) (K : Process Y Z)
 open CategoryTheory MonoidalCategory
 open scoped MonoidalCategory
 
+/-- Serial composition of process wiring. -/
 theorem wiring_serial {X Y Z : HypergraphCategory.FinCospan} (M : Process X.obj Y.obj)
     (N : Process Y.obj Z.obj) : wiring (serial M N) = wiring M ≫ wiring N := by
   apply WideSubcategory.hom_ext _
   apply Chemlib.Composition.SymmetricMonoidalNetworks.arrow_eq_iff.mpr
   refine ⟨⟨⟨glue (fun s => Quot.mk _ (.inl s)) (fun t => Quot.mk _ (.inr t))
-    (fun y => Quot.sound (by constructor)), Quot.lift (Sum.elim (inLeft M N) (inRight M N)) ?_, ?_, ?_⟩,
+    (fun y => Quot.sound (by constructor)), Quot.lift (Sum.elim (inLeft M N) (inRight M N)) ?_,
+      ?_, ?_⟩,
     (Equiv.emptySum Empty Empty).symm, fun _ t => t.elim, fun _ => rfl, fun _ => rfl⟩⟩
   · rintro _ _ ⟨y⟩; exact identify M.output N.input y
   · rintro ⟨s | s⟩ <;> rfl
   · rintro ⟨s | s⟩ <;> rfl
 
+/-- Parallel composition of process wiring. -/
 theorem wiring_parallel {X Y U V : HypergraphCategory.FinCospan} (M : Process X.obj Y.obj)
     (N : Process U.obj V.obj) : wiring (X := X ⊗ U) (Y := Y ⊗ V) (parallel M N) =
       wiring M ⊗ₘ wiring N := by
@@ -213,9 +240,11 @@ theorem wiring_parallel {X Y U V : HypergraphCategory.FinCospan} (M : Process X.
 
 namespace ProcessIso
 
+/-- Identity process isomorphism. -/
 def refl (M : Process X Y) : ProcessIso M M :=
   ⟨.refl _, fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
 
+/-- Inverse process isomorphism. -/
 def symm {M N : Process X Y} (e : ProcessIso M N) : ProcessIso N M where
   apex := e.apex.symm
   input x := e.apex.symm_apply_eq.mpr (e.input x).symm
@@ -224,6 +253,7 @@ def symm {M N : Process X Y} (e : ProcessIso M N) : ProcessIso N M where
     simpa only [Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id] using
       (e.form (p ∘ e.apex.symm) (f ∘ e.apex.symm)).symm
 
+/-- Composite process isomorphism. -/
 def trans {M N K : Process X Y} (e : ProcessIso M N) (g : ProcessIso N K) : ProcessIso M K :=
   ⟨e.apex.trans g.apex, fun x => (congrArg g.apex (e.input x)).trans (g.input x),
     fun y => (congrArg g.apex (e.output y)).trans (g.output y),
@@ -234,7 +264,8 @@ private def gluedMap {M M' : Process X Y} {N N' : Process Y Z} (e : ProcessIso M
   glue (inLeft M' N' ∘ e.apex) (inRight M' N' ∘ g.apex) (fun y => by
     dsimp only [Function.comp_apply]; rw [e.output, g.input]; exact identify _ _ y)
 
-def serialCongr {M M' : Process X Y} {N N' : Process Y Z} (e : ProcessIso M M')
+/-- Serial composition respects process isomorphisms. -/
+@[no_expose] def serialCongr {M M' : Process X Y} {N N' : Process Y Z} (e : ProcessIso M M')
     (g : ProcessIso N N') : ProcessIso (serial M N) (serial M' N') where
   apex := ⟨gluedMap e g, gluedMap e.symm g.symm, by
     rintro ⟨s | t⟩
@@ -250,30 +281,43 @@ def serialCongr {M M' : Process X Y} {N N' : Process Y Z} (e : ProcessIso M M')
     exact congrArg₂ (· + ·) (e.form (p ∘ inLeft M' N') (f ∘ inLeft M' N'))
       (g.form (p ∘ inRight M' N') (f ∘ inRight M' N'))
 
+/-- Parallel composition respects process isomorphisms. -/
 def parallelCongr {M M' : Process X Y} {N N' : Process U V} (e : ProcessIso M M')
     (g : ProcessIso N N') : ProcessIso (parallel M N) (parallel M' N') where
   apex := e.apex.sumCongr g.apex
-  input := by rintro (x | u); exact congrArg Sum.inl (e.input x); exact congrArg Sum.inr (g.input u)
-  output := by rintro (y | v); exact congrArg Sum.inl (e.output y); exact congrArg Sum.inr (g.output v)
+  input := by
+    rintro (x | u)
+    · exact congrArg Sum.inl (e.input x)
+    · exact congrArg Sum.inr (g.input u)
+  output := by
+    rintro (y | v)
+    · exact congrArg Sum.inl (e.output y)
+    · exact congrArg Sum.inr (g.output v)
   form p f := by
     simp only [parallel_action]
-    exact congrArg₂ (· + ·) (e.form (p ∘ Sum.inl) (f ∘ Sum.inl)) (g.form (p ∘ Sum.inr) (f ∘ Sum.inr))
+    exact congrArg₂ (· + ·) (e.form (p ∘ Sum.inl) (f ∘ Sum.inl)) (g.form (p ∘ Sum.inr)
+      (f ∘ Sum.inr))
 
 end ProcessIso
 
+/-- Finite boundary state space. -/
 structure Interface where
+  /-- Boundary state type. -/
   carrier : Type
   [finite : Fintype carrier]
 
 attribute [instance] Interface.finite
 instance : CoeSort Interface Type := ⟨Interface.carrier⟩
 
+/-- Equivalence of processes up to state relabeling. -/
 def processSetoid (X Y : Type) : Setoid (Process X Y) where
   r M N := Nonempty (ProcessIso M N)
   iseqv := ⟨fun M => ⟨.refl M⟩, fun h => h.map ProcessIso.symm,
     fun ⟨e⟩ ⟨g⟩ => ⟨e.trans g⟩⟩
 
+/-- Process modulo internal state isomorphism. -/
 abbrev Arrow (X Y : Type) := Quotient (processSetoid X Y)
+/-- Arrow represented by an open process. -/
 def arrow (M : Process X Y) : Arrow X Y := Quotient.mk _ M
 
 private theorem arrow_eq {M N : Process X Y} (e : ProcessIso M N) : arrow M = arrow N :=
@@ -287,7 +331,7 @@ private def tensorArrow (a : Arrow X Y) (b : Arrow U V) : Arrow (X ⊕ U) (Y ⊕
   Quotient.liftOn₂ a b (fun M N => arrow (parallel M N))
     (fun _ _ _ _ ⟨e⟩ ⟨g⟩ => arrow_eq (e.parallelCongr g))
 
-instance : Category Interface where
+@[no_expose] instance : Category Interface where
   Hom X Y := Arrow X Y
   id _ := arrow identity
   comp := composeArrow
@@ -313,14 +357,17 @@ private theorem pre_wire [Fintype X] (i : U → X) (M : Process X Y) :
   apply arrow_eq
   refine ⟨⟨glue M.input id (fun _ => rfl), inRight (wire i) M, ?_, fun _ => rfl⟩,
     fun _ => rfl, fun _ => rfl, fun p f => ?_⟩
-  · rintro ⟨x | s⟩; exact (identify id M.input x).symm; rfl
+  · rintro ⟨x | s⟩
+    · exact (identify id M.input x).symm
+    · rfl
   · rw [serial_action, wire_action, zero_add]; rfl
 
 private theorem post_wire [Fintype V] (M : Process X Y) (o : Y ≃ V) :
     composeArrow (arrow M) (arrow (wire o)) = arrow (refoot M id o.symm) := by
   apply arrow_eq
   let e : (serial M (wire o)).State ≃ M.State :=
-    ⟨glue id (M.output ∘ o.symm) (fun y => (congrArg M.output (o.symm_apply_apply y)).symm), inLeft M (wire o), by
+    ⟨glue id (M.output ∘ o.symm) (fun y => (congrArg M.output (o.symm_apply_apply y)).symm),
+      inLeft M (wire o), by
       rintro ⟨s | v⟩
       · rfl
       · change left M.output o (M.output (o.symm v)) = right M.output o v
@@ -334,7 +381,8 @@ private theorem forward_comp {X Y Z : Interface} (i : X → Y) (j : Y → Z) :
     forward i ≫ forward j = forward (j ∘ i) := pre_wire i (wire j)
 
 private theorem tensor_forward {X Y U V : Interface} (i : X → Y) (j : U → V) :
-    tensorArrow (forward i) (forward j) = forward (X := sumObj X U) (Y := sumObj Y V) (Sum.map i j) := by
+    tensorArrow (forward i) (forward j) = forward (X := sumObj X U) (Y :=
+      sumObj Y V) (Sum.map i j) := by
   apply arrow_eq
   refine ⟨Equiv.refl _, fun _ => rfl, by rintro (s | s) <;> rfl, fun p f => ?_⟩
   rw [parallel_action, wire_action, wire_action, wire_action, zero_add]
@@ -345,7 +393,7 @@ private def wireIso {X Y : Interface} (e : X ≃ Y) : X ≅ Y where
   hom_inv_id := by rw [forward_comp, Equiv.symm_comp_self]; rfl
   inv_hom_id := by rw [forward_comp, Equiv.self_comp_symm]; rfl
 
-instance : MonoidalCategoryStruct Interface where
+@[no_expose] instance : MonoidalCategoryStruct Interface where
   tensorObj := sumObj
   tensorUnit := emptyObj
   tensorHom := tensorArrow
@@ -384,7 +432,8 @@ private theorem assoc_nat {X Y Z U V W : Interface} (a : X ⟶ U) (b : Y ⟶ V) 
   · rintro ((x | x) | x) <;> rfl
   · rintro ((x | x) | x) <;> rfl
   · intro p f
-    rw [parallel_action (parallel M N) K, parallel_action M (parallel N K), parallel_action M N, parallel_action N K]
+    rw [parallel_action (parallel M N) K, parallel_action M (parallel N K), parallel_action M N,
+      parallel_action N K]
     exact add_assoc _ _ _
 
 private theorem left_nat {X Y : Interface} (a : X ⟶ Y) :
@@ -393,8 +442,8 @@ private theorem left_nat {X Y : Interface} (a : X ⟶ Y) :
   apply natural (X := emptyObj ⊗ X) (Y := emptyObj ⊗ Y) (U := X) (V := Y)
     (parallel (wire (id : Empty → Empty)) M) M
     (Equiv.emptySum _ _) (Equiv.emptySum _ _) (Equiv.emptySum _ _)
-  · rintro (x | x); exact x.elim; rfl
-  · rintro (x | x); exact x.elim; rfl
+  · rintro (x | x) <;> first | rfl | exact x.elim
+  · rintro (x | x) <;> first | rfl | exact x.elim
   · intro p f; rw [parallel_action, wire_action, zero_add]; rfl
 
 private theorem right_nat {X Y : Interface} (a : X ⟶ Y) :
@@ -403,8 +452,8 @@ private theorem right_nat {X Y : Interface} (a : X ⟶ Y) :
   apply natural (X := X ⊗ emptyObj) (Y := Y ⊗ emptyObj) (U := X) (V := Y)
     (parallel M (wire (id : Empty → Empty))) M
     (Equiv.sumEmpty _ _) (Equiv.sumEmpty _ _) (Equiv.sumEmpty _ _)
-  · rintro (x | x); rfl; exact x.elim
-  · rintro (x | x); rfl; exact x.elim
+  · rintro (x | x) <;> first | rfl | exact x.elim
+  · rintro (x | x) <;> first | rfl | exact x.elim
   · intro p f; rw [parallel_action, wire_action, add_zero]; rfl
 
 private theorem whisker_l (X : Interface) {Y Z : Interface} (f : Y → Z) :
@@ -413,14 +462,16 @@ private theorem whisker_l (X : Interface) {Y Z : Interface} (f : Y → Z) :
 private theorem whisker_r {X Y : Interface} (f : X → Y) (Z : Interface) :
     forward f ▷ Z = forward (X := X ⊗ Z) (Y := Y ⊗ Z) (Sum.map f id) :=
   tensor_forward f id
-private theorem assoc_hom (X Y Z : Interface) : (α_ X Y Z).hom = forward (Equiv.sumAssoc X Y Z) := rfl
-private theorem assoc_inv (X Y Z : Interface) : (α_ X Y Z).inv = forward (Equiv.sumAssoc X Y Z).symm := rfl
+private theorem assoc_hom (X Y Z : Interface) : (α_ X Y Z).hom = forward (Equiv.sumAssoc X Y Z) :=
+    rfl
+private theorem assoc_inv (X Y Z : Interface) : (α_ X Y Z).inv =
+    forward (Equiv.sumAssoc X Y Z).symm := rfl
 private theorem left_hom (X : Interface) : (λ_ X).hom = forward (Equiv.emptySum Empty X) := rfl
 private theorem right_hom (X : Interface) : (ρ_ X).hom = forward (Equiv.sumEmpty X Empty) := rfl
 private theorem forward_ext {X Y : Interface} {f g : X → Y} (h : ∀ x, f x = g x) :
     forward f = forward g := congrArg forward (funext h)
 
-instance : MonoidalCategory Interface where
+@[no_expose] instance : MonoidalCategory Interface where
   tensorHom_def := by
     intro X Y U V f g
     have h := (tensor_comp f (𝟙 U) (𝟙 Y) g).symm
@@ -440,7 +491,7 @@ instance : MonoidalCategory Interface where
   triangle := by
     intro X Y
     simp only [assoc_hom, left_hom, right_hom, whisker_l, whisker_r, forward_comp]
-    apply forward_ext; rintro ((x | x) | x); rfl; exact x.elim; rfl
+    apply forward_ext; rintro ((x | x) | x) <;> first | rfl | exact x.elim
 
 private abbrev swap (X Y : Interface) : X ⊗ Y ≅ Y ⊗ X := wireIso (Equiv.sumComm _ _)
 
@@ -455,7 +506,7 @@ private theorem swap_nat {X Y U V : Interface} (a : X ⟶ Y) (b : U ⟶ V) :
     rw [parallel_action M N, parallel_action N M]
     exact add_comm _ _
 
-instance : SymmetricCategory Interface where
+@[no_expose] instance : SymmetricCategory Interface where
   braiding := swap
   braiding_naturality_right X _ _ f := swap_nat (𝟙 X) f
   braiding_naturality_left f Z := swap_nat f (𝟙 Z)
@@ -491,6 +542,7 @@ private theorem iso_mem [Fintype X] [Fintype Y] {m n} {M N : Process X Y}
   have H := (steady_iff ..).mp hs g
   rwa [← e.form p g, gf, gi, go] at H
 
+/-- Isomorphic processes have identical boundary behavior. -/
 theorem blackBox_iso [Fintype X] [Fintype Y] {m n} {M N : Process X Y}
     (e : ProcessIso M N) (a : Layout X m) (b : Layout Y n) : blackBox M a b = blackBox N a b :=
   le_antisymm (fun _ h => iso_mem e.symm a b h) (fun _ h => iso_mem e a b h)
@@ -499,20 +551,22 @@ private abbrev standardLayout (X : Interface) := Fintype.equivFin (X.carrier ⊕
 
 /-- Black-boxing on isomorphism classes; tensor comparisons are the changes of
 port numbering exhibited in `blackBox_parallel`. -/
-def blackBoxFunctor : Interface ⥤ SignalFlowGraphs.Arity ℝ where
+@[no_expose] def blackBoxFunctor : Interface ⥤ SignalFlowGraphs.Arity ℝ where
   obj X := Fintype.card (X.carrier ⊕ X.carrier)
   map {X Y} f := Quotient.liftOn f (fun M => blackBox M (standardLayout X) (standardLayout Y))
     (fun _ _ ⟨e⟩ => blackBox_iso e _ _)
   map_id X := blackBox_identity _
   map_comp := by rintro X Y Z ⟨M⟩ ⟨N⟩; exact blackBox_serial M N _ _ _
 
+/-- Boundary laws for a composite process. -/
 theorem composite_boundary_laws [Fintype X] [Fintype Y] [Fintype Z] {m n k}
     (M : Process X Y) (N : Process Y Z) {w v} (hm : ModelAssumptions M.Q w)
     (hn : ModelAssumptions N.Q v) (h : ∀ y, w (M.output y) = v (N.input y))
     (a : Layout X m) (b : Layout Y n) (c : Layout Z k) {u t}
     (hu : u ∈ SignalFlowGraphs.comp (blackBox M a b) (blackBox N b c))
     (ht : t ∈ SignalFlowGraphs.comp (blackBox M a b) (blackBox N b c)) :
-    boundaryWork (serial M N) (glue w v h) a c u t = boundaryWork (serial M N) (glue w v h) a c t u ∧
+    boundaryWork (serial M N) (glue w v h) a c u t = boundaryWork (serial M N)
+      (glue w v h) a c t u ∧
     0 ≤ boundaryWork (serial M N) (glue w v h) a c u u := by
   rw [← blackBox_serial] at hu ht
   have H := serial_detailed_balance M N hm hn h
@@ -531,13 +585,16 @@ abbrev edge : Process (Fin 1) (Fin 1) where
     · intro i; fin_cases i <;> norm_num [Fin.sum_univ_two]
     · intro i j h; fin_cases i <;> fin_cases j <;> norm_num at *
 
+/-- Detailed balance for a single edge. -/
 theorem edge_reversible : ModelAssumptions edge.Q (fun _ => 1) := by
   refine ⟨edge.generator, fun _ => zero_lt_one, ?_⟩
   intro i j; change Fin 2 at i j
   fin_cases i <;> fin_cases j <;> norm_num [edge]
 
+/-- Two edges connected in series. -/
 abbrev chain := serial edge edge
 
+/-- Detailed balance for the two-edge chain. -/
 theorem chain_reversible : ModelAssumptions chain.Q (fun _ => 1) := by
   have H := serial_detailed_balance edge edge edge_reversible edge_reversible (fun _ => rfl)
   have he : glue (f := edge.output) (g := edge.input) (fun _ => (1 : ℝ)) (fun _ => 1)
@@ -562,12 +619,14 @@ private theorem edge_action (p f : edge.State → ℝ) :
   simp [vecMul, dotProduct, Fin.sum_univ_two]
   ring
 
+/-- The chain matrix is a Markov generator. -/
 theorem chain_generator (i j : Fin 3) : chain.Q (chainStates.symm i) (chainStates.symm j) =
     (!![-1,1,0; 1,-2,1; 0,1,-1] : Matrix (Fin 3) (Fin 3) ℝ) i j := by
   classical
   let a : chain.State → ℝ := (Pi.single i 1) ∘ chainStates
   let b : chain.State → ℝ := (Pi.single j 1) ∘ chainStates
-  have pull (k : Fin 3) : (Pi.single k (1 : ℝ)) ∘ chainStates = Pi.single (chainStates.symm k) 1 := by
+  have pull (k : Fin 3) : (Pi.single k (1 : ℝ)) ∘ chainStates =
+    Pi.single (chainStates.symm k) 1 := by
     ext t; simp [Pi.single_apply, ← chainStates.apply_eq_iff_eq]
   have H := serial_action edge edge a b
   rw [edge_action, edge_action] at H
@@ -588,12 +647,13 @@ private theorem edge_steady (p : edge.State → ℝ) (I O : Fin 1 → ℝ) :
   norm_num
   constructor <;> rintro ⟨h,g⟩ <;> constructor <;> linarith
 
+/-- Closed equilibria of the chain are constant. -/
 theorem chain_equilibrium (p : chain.State → ℝ) :
     p ᵥ* chain.Q = 0 ↔ ∃ c : ℝ, ∀ s, p s = c := by
   rw [closed_equilibrium_iff edge edge]
   simp only [edge_steady]
   constructor
-  · rintro ⟨J, ⟨h,h'⟩, g,g'⟩
+  · rintro ⟨J, ⟨h,_h'⟩, _g,g'⟩
     have e := congrArg p (identify edge.output edge.input 0)
     refine ⟨p (inLeft edge edge 1), ?_⟩
     rintro ⟨s | s⟩
@@ -611,7 +671,8 @@ theorem chain_equilibrium (p : chain.State → ℝ) :
 /-- Normalizing the glued equilibrium assigns mass one third to each of A, B and C. -/
 theorem normalized_chain_equilibrium (p : chain.State → ℝ) :
     p ᵥ* chain.Q = 0 ∧ ∑ s, p s = 1 ↔ ∀ s, p s = 1 / 3 := by
-  have card : Fintype.card chain.State = 3 := (Fintype.card_congr chainStates).trans (Fintype.card_fin 3)
+  have card : Fintype.card chain.State = 3 := (Fintype.card_congr chainStates).trans
+    (Fintype.card_fin 3)
   rw [chain_equilibrium]
   constructor
   · rintro ⟨⟨c,h⟩,hs⟩ s
@@ -620,6 +681,7 @@ theorem normalized_chain_equilibrium (p : chain.State → ℝ) :
   · intro h
     exact ⟨⟨_,h⟩, by simp [h, card]⟩
 
+/-- Coordinate layout for population and current on a single port. -/
 def onePort : Layout (Fin 1) 2 := finSumFinEquiv
 
 private theorem edge_box (x y : Fin 2 → ℝ) : (x,y) ∈ blackBox edge onePort onePort ↔
@@ -645,7 +707,7 @@ theorem chain_blackBox (x z : Fin 2 → ℝ) : (x,z) ∈ blackBox chain onePort 
     constructor <;> linarith
   · rintro ⟨h,g⟩
     refine ⟨![(x 0 + z 0) / 2, x 1], ?_⟩
-    simp
+    simp only [Fin.isValue, cons_val_zero, cons_val_one, cons_val_fin_one, and_self]
     constructor <;> first | constructor <;> linarith | linarith
 
 end Example

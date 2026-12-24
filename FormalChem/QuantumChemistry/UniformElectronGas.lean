@@ -1,4 +1,6 @@
-import FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange
+module
+
+public import FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange
 
 /-!
 # Uniform electron gas and Dirac exchange
@@ -17,6 +19,8 @@ the classical self-energy of a uniformly charged unit sphere gives a different
 coefficient.
 -/
 
+@[expose] public section
+
 namespace FormalChem.QuantumChemistry.UniformElectronGas
 
 noncomputable section
@@ -26,6 +30,7 @@ open VirialTheorem (Space)
 open ThomasFermi (fermiMomentum gaussian kinetic potential)
 open scoped Topology
 
+/-- Strict concavity of the exchange energy density. -/
 theorem energyDensity_strictConcave : StrictConcaveOn ℝ (Ici 0) energyDensity := by
   refine ⟨convex_Ici _, ?_⟩
   intro r hr s hs hne a b ha hb hab
@@ -33,6 +38,7 @@ theorem energyDensity_strictConcave : StrictConcaveOn ℝ (Ici 0) energyDensity 
   dsimp [energyDensity] at *
   nlinarith only [mul_lt_mul_of_pos_left h exchangeCoefficient_pos]
 
+/-- Strict convexity of the negative exchange density. -/
 theorem neg_energyDensity_strictConvex : StrictConvexOn ℝ (Ici 0) (-energyDensity) :=
   energyDensity_strictConcave.neg
 
@@ -75,6 +81,7 @@ private theorem density_integrable (r : DensitySpace) (hr : r ∈ densityCone) :
   filter_upwards [hr] with x hx
   simp [energyDensity, Real.norm_eq_abs, abs_of_nonneg hx]
 
+/-- Strict concavity of exchange on the density cone. -/
 theorem exchange_strictConcaveOn :
     StrictConcaveOn ℝ densityCone exchangeOnDensitySpace ∧
     StrictConvexOn ℝ densityCone (-exchangeOnDensitySpace) := by
@@ -97,6 +104,7 @@ theorem exchange_strictConcaveOn :
     exact hj.trans_eq (exchange_integral _)
   exact ⟨h, h.neg⟩
 
+/-- Negativity of the exchange second variation. -/
 theorem secondVariation_neg {r d : Space → ℝ} (hr : ∀ᵐ x ∂volume, 0 < r x)
     (hd : ¬ d =ᵐ[volume] 0) (hi : Integrable (fun x => curvature (r x) * d x ^ 2)) :
     secondVariation r d < 0 := by
@@ -112,14 +120,17 @@ theorem secondVariation_neg {r d : Space → ℝ} (hr : ∀ᵐ x ∂volume, 0 < 
   change curvature (r x) * d x ^ 2 = 0 at hx
   simpa using (mul_eq_zero.mp hx).resolve_left (curvature_neg hpos).ne
 
+/-- Linear scaling of exchange under density dilation. -/
 theorem exchange_scale {a : ℝ} (ha : 0 < a) {r : Space → ℝ} (hr : 0 ≤ r) :
     exchange (scale a r) = a * exchange r := diracExchange_scale ha _ _ hr
 
+/-- Scale dependence of the Thomas–Fermi–Dirac energy. -/
 theorem tfd_scale {a : ℝ} (ha : 0 < a) (Z : ℝ) {r : Space → ℝ} (hr : 0 ≤ r) :
     tfdEnergy Z (scale a r) = a ^ 2 * kinetic r + a * (potential Z r + exchange r) := by
   simp only [tfdEnergy, ThomasFermi.kinetic_scale ha hr, ThomasFermi.potential_scale ha,
     exchange_scale ha hr, mul_add]
 
+/-- Virial relation including Dirac exchange. -/
 theorem tfd_virial (Z : ℝ) {r : Space → ℝ} (hr : 0 ≤ r)
     (h : HasDerivAt (fun a => tfdEnergy Z (scale a r)) 0 1) :
     2 * kinetic r + potential Z r + exchange r = 0 ∧ tfdEnergy Z r = -kinetic r := by
@@ -147,6 +158,7 @@ theorem tfd_minimizer_virial {A : Set (Space → ℝ)} {Z : ℝ} {r : Space → 
     exact tfd_scale ha Z hr)
   exact tfd_virial Z hr ((hl.hasDerivAt_eq_zero h) ▸ h)
 
+/-- Exchange energy of a Gaussian density. -/
 theorem gaussian_exchange : exchange (gaussian 1) =
     -exchangeCoefficient * (3 * Real.pi / 4) ^ (3/2:ℝ) := by
   have eqn (x : Space) : gaussian 1 x ^ (4/3:ℝ) = gaussian (4/3) x := by
@@ -157,6 +169,7 @@ theorem gaussian_exchange : exchange (gaussian 1) =
   congr 2
   ring
 
+/-- Optimal Gaussian scale for the Thomas–Fermi–Dirac energy. -/
 theorem gaussian_tfd_minimum :
     let r := gaussian 1
     let Z := (Real.pi / 2) ^ (3/2 : ℝ) + 1
@@ -189,8 +202,8 @@ theorem exchange_second_derivative {r d : Space → ℝ} {ε : ℝ} (hε : 0 < �
     (hp : ∀ᵐ x ∂volume, ∀ t ∈ Ioo (-ε) ε, 0 < r x + t * d x)
     (hi : ∀ t ∈ Ioo (-ε) ε, Integrable (fun x => energyDensity (r x + t * d x)))
     {B C : Space → ℝ} (hB : Integrable B) (hC : Integrable C)
-    (hb : ∀ᵐ x ∂volume, ∀ t ∈ Ioo (-ε) ε, ‖exchangePotential (r x + t*d x) * d x‖ ≤ B x)
-    (hc : ∀ᵐ x ∂volume, ∀ t ∈ Ioo (-ε) ε, ‖curvature (r x + t*d x) * d x^2‖ ≤ C x)
+    (hb : ∀ᵐ x ∂volume, ∀ t ∈ Ioo (-ε) ε, ‖exchangePotential (r x + t * d x) * d x‖ ≤ B x)
+    (hc : ∀ᵐ x ∂volume, ∀ t ∈ Ioo (-ε) ε, ‖curvature (r x + t * d x) * d x ^ 2‖ ≤ C x)
     (hne : ¬ d =ᵐ[volume] 0) :
     HasDerivAt (deriv (fun t => exchange (ThomasFermi.line r d t))) (secondVariation r d) 0 ∧
       secondVariation r d < 0 := by
@@ -205,7 +218,8 @@ theorem exchange_second_derivative {r d : Space → ℝ} {ε : ℝ} (hε : 0 < �
   have first (t : ℝ) (ht : t ∈ Ioo (-ε) ε) : Integrable (G t) ∧
       HasDerivAt (fun b => exchange (ThomasFermi.line r d b)) (∫ x, G t x) t := by
     obtain ⟨ig,hg⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := F) (F' := G)
-      (Ioo_mem_nhds ht.1 ht.2) (Filter.Eventually.mono (Ioo_mem_nhds ht.1 ht.2) fun b h => (hi b h).aestronglyMeasurable)
+      (Ioo_mem_nhds ht.1 ht.2) (Filter.Eventually.mono (Ioo_mem_nhds ht.1 ht.2) fun b h =>
+        (hi b h).aestronglyMeasurable)
       (hi t ht) (mg t) hb hB (.of_forall fun x b _ => by
         apply ((energyDensity_derivative _).comp b
           (((hasDerivAt_id b).mul_const (d x)).const_add (r x))).congr_deriv
@@ -225,6 +239,7 @@ theorem exchange_second_derivative {r d : Space → ℝ} {ε : ℝ} (hε : 0 < �
   · filter_upwards [hp] with x hx
     simpa using hx 0 hz
 
+/-- Exchange second variation at a Gaussian. -/
 theorem gaussian_secondVariation :
     secondVariation (gaussian 1) (gaussian 1) =
       -(4/9:ℝ) * exchangeCoefficient * (3*Real.pi/4) ^ (3/2:ℝ) ∧
@@ -261,7 +276,8 @@ theorem gaussian_exchange_second_derivative :
     simp only [E, exchange, diracExchange, eqn, integral_const_mul]
     ring
   have first (t : ℝ) (ht : -1 < t) : deriv E t = (4/3:ℝ) * (1+t) ^ (1/3:ℝ) * exchange r := by
-    have hd := ((((hasDerivAt_id t).const_add 1).rpow_const (Or.inr (by norm_num : 1 ≤ (4/3:ℝ)))).mul_const
+    have hd := ((((hasDerivAt_id t).const_add 1).rpow_const (Or.inr (by norm_num :
+      1 ≤ (4/3:ℝ)))).mul_const
       (exchange r)).congr_of_eventuallyEq ((lt_mem_nhds ht).mono curve)
     rw [hd.deriv]
     norm_num

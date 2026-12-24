@@ -1,5 +1,7 @@
-import Chemlib.ChemicalEngineering.FickDiffusion
-import Chemlib.Foundations.LinearTransportInterface
+module
+
+public import Chemlib.ChemicalEngineering.FickDiffusion
+public import Chemlib.Foundations.LinearTransportInterface
 
 /-!
 # Two-film theory and overall mass-transfer coefficients
@@ -29,6 +31,8 @@ Reference: R. E. Treybal, *Mass-Transfer Operations*, 3rd ed., McGraw-Hill (1980
   `overallLiquid_eq_mul_overallGas`.
 -/
 
+@[expose] public section
+
 namespace FormalChem.ChemicalEngineering.FilmTheory
 
 open Filter Set Topology
@@ -43,7 +47,8 @@ structure SteadyInterface (kG kL m pG cL ci pi N : ℝ) : Prop where
 
 private theorem slab_film_law {D δ a b : ℝ} (hD : 0 < D) (hδ : 0 < δ) :
     Chemlib.ChemicalEngineering.FickDiffusion.slabFlux D δ (a - b) = (D / δ) * (a - b) :=
-  Chemlib.ChemicalEngineering.FickDiffusion.filmLaw_of_slab (Chemlib.ChemicalEngineering.FickDiffusion.affineSolution hD hδ)
+  Chemlib.ChemicalEngineering.FickDiffusion.filmLaw_of_slab
+    (Chemlib.ChemicalEngineering.FickDiffusion.affineSolution hD hδ)
     (x := 0) ⟨le_rfl, hδ.le⟩
 
 variable {kG kL m pG cL ci pi N : ℝ}
@@ -113,8 +118,11 @@ theorem overall_flux (hg : 0 < kG) (hl : 0 < kL) (hm : 0 < m)
   rw [s.liquid, hc, overallLiquid_eq_mul_overallGas, overallGas_formula, interfaceC]
   constructor <;> field_simp [(add_pos (mul_pos hm hg) hl).ne', hm.ne'] <;> ring
 
+/-- Gas-side resistance to transfer. -/
 def gasResistance (kG : ℝ) : ℝ := 1 / kG
+/-- Liquid-side resistance on the gas driving-force basis. -/
 def liquidResistance (kL m : ℝ) : ℝ := m / kL
+/-- Sum of the two film resistances. -/
 def totalResistance (kG kL m : ℝ) : ℝ := 1 / overallGas kG kL m
 
 /-- The reciprocal slopes on the two bases are obtained from the unit-drop solution. -/
@@ -136,7 +144,9 @@ theorem overallGas_bounds (hg : 0 < kG) (hl : 0 < kL) (hm : 0 < m) :
   · apply (div_lt_div_iff₀ hd hm).2
     nlinarith only [mul_self_pos.mpr hl.ne']
 
+/-- Gas-side share of total resistance. -/
 def gasFraction (kG kL m : ℝ) : ℝ := gasResistance kG / totalResistance kG kL m
+/-- Liquid-side share of total resistance. -/
 def liquidFraction (kG kL m : ℝ) : ℝ := liquidResistance kL m / totalResistance kG kL m
 
 /-- The two positive shares of the pressure-basis driving force are complementary. -/
@@ -253,16 +263,24 @@ open Chemlib.Foundations.LinearTransportLaw
 
 /-- Two steady slabs in their own driving coordinates, with solubility ci / pi. -/
 structure ModelAssumptions where
+  /-- Gas-film transfer coefficient. -/
   gas : FickSlab
+  /-- Liquid-film transfer coefficient. -/
   liquid : FickSlab
+  /-- Interfacial solubility coefficient. -/
   solubility : ℝ
   solubility_pos : 0 < solubility
+  /-- Bulk gas pressure. -/
   bulkP : ℝ
+  /-- Bulk liquid concentration. -/
   bulkC : ℝ
   bulkP_nonneg : 0 ≤ bulkP
   bulkC_nonneg : 0 ≤ bulkC
+  /-- Interfacial gas pressure. -/
   surfaceP : ℝ
+  /-- Interfacial liquid concentration. -/
   surfaceC : ℝ
+  /-- Interphase molar flux. -/
   flux : ℝ
   henry : surfaceC = solubility * surfaceP
   gas_flux : J gas (bulkP - surfaceP) = flux

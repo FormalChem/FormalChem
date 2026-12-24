@@ -1,10 +1,12 @@
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.NumberTheory.ZetaValues
+module
+
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # The ideal Fermi gas at and near zero temperature
@@ -33,6 +35,8 @@ in the standard leading-order Sommerfeld linear ansatz
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 8.
 -/
 
+@[expose] public section
+
 namespace FormalChem.StatisticalMechanics.FermiGas
 
 noncomputable section
@@ -56,12 +60,14 @@ def numberBelow (gs V hbar m εF : ℝ) : ℝ := ∫ ε in (0 : ℝ)..εF, dos g
 def fermiEnergy (gs hbar m n : ℝ) : ℝ :=
   hbar ^ 2 / (2 * m) * (6 * π ^ 2 * n / gs) ^ (2 / 3 : ℝ)
 
+/-- The density-of-states coefficient is positive. -/
 theorem dosCoeff_pos {gs V hbar m : ℝ} (hgs : 0 < gs) (hV : 0 < V) (hhbar : 0 < hbar)
     (hm : 0 < m) : 0 < dosCoeff gs V hbar m := by
   unfold dosCoeff
-  have hπ : 0 < π := pi_pos
+  have _hπ : 0 < π := pi_pos
   positivity
 
+/-- Square-root energy dependence of the density of states. -/
 theorem dos_eq_sqrt (gs V hbar m ε : ℝ) :
     dos gs V hbar m ε = dosCoeff gs V hbar m * Real.sqrt ε := by
   rw [dos, Real.sqrt_eq_rpow]
@@ -97,10 +103,11 @@ theorem numberBelow_fermiEnergy (gs V hbar m n : ℝ) (hgs : 0 < gs) (hhbar : 0 
       2 / 3 * (gs * V / (4 * π ^ 2)) * (6 * π ^ 2 * n / gs) *
         ((2 * m / hbar ^ 2) ^ (3 / 2 : ℝ) * (hbar ^ 2 / (2 * m)) ^ (3 / 2 : ℝ)) by ring,
     hcombine, mul_one]
-  have hπ : (π : ℝ) ^ 2 ≠ 0 := by positivity
+  have _hπ : (π : ℝ) ^ 2 ≠ 0 := by positivity
   field_simp
   ring
 
+/-- The Fermi energy is positive. -/
 theorem fermiEnergy_pos {gs hbar m n : ℝ} (hgs : 0 < gs) (hhbar : 0 < hbar) (hm : 0 < m)
     (hn : 0 < n) : 0 < fermiEnergy gs hbar m n := by
   unfold fermiEnergy; positivity
@@ -189,6 +196,7 @@ def degeneracyPressure (gs hbar m N V : ℝ) : ℝ := -deriv (groundEnergyOfVol 
 /-- Zero-temperature bulk modulus `B₀ = -V ∂P₀/∂V`. -/
 def bulkModulus (gs hbar m N V : ℝ) : ℝ := -V * deriv (degeneracyPressure gs hbar m N) V
 
+/-- Positive amplitude of the pressure law. -/
 theorem pressureAmp_pos {gs hbar m N : ℝ} (hgs : 0 < gs) (hhbar : 0 < hbar) (hm : 0 < m)
     (hN : 0 < N) : 0 < pressureAmp gs hbar m N := by
   unfold pressureAmp; positivity
@@ -216,7 +224,8 @@ private theorem groundEnergyOfVol_hasDerivAt {gs hbar m N : ℝ} (hgs : 0 < gs) 
 
 private theorem degeneracyPressure_closed {gs hbar m N : ℝ} (hgs : 0 < gs) (hN : 0 < N)
     {V : ℝ} (hV : 0 < V) :
-    degeneracyPressure gs hbar m N V = pressureAmp gs hbar m N * (2 / 3) * V ^ (-(2 / 3) - 1 : ℝ) := by
+    degeneracyPressure gs hbar m N V =
+      pressureAmp gs hbar m N * (2 / 3) * V ^ (-(2 / 3) - 1 : ℝ) := by
   rw [degeneracyPressure, (groundEnergyOfVol_hasDerivAt hgs hN hV).deriv]; ring
 
 /-- `P₀ = (2/3) U₀ / V`: the degeneracy pressure is two-thirds of the energy density. -/
@@ -229,6 +238,7 @@ theorem degeneracyPressure_eq {gs hbar m N : ℝ} (hgs : 0 < gs) (hN : 0 < N) {V
     rw [show (-1 : ℝ) = -(1 : ℝ) by norm_num, Real.rpow_neg hV.le, Real.rpow_one]
   rw [hVV]; field_simp
 
+/-- Positivity of degeneracy pressure. -/
 theorem degeneracyPressure_pos {gs hbar m N : ℝ} (hgs : 0 < gs) (hhbar : 0 < hbar) (hm : 0 < m)
     (hN : 0 < N) {V : ℝ} (hV : 0 < V) : 0 < degeneracyPressure gs hbar m N V := by
   rw [degeneracyPressure_closed hgs hN hV]
@@ -263,11 +273,13 @@ theorem bulkModulus_eq {gs hbar m N : ℝ} (hgs : 0 < gs) (hN : 0 < N) {V : ℝ}
   rw [bulkModulus, (degeneracyPressure_hasDerivAt hgs hN hV).deriv,
     degeneracyPressure_closed hgs hN hV]
   have hVV : V * V ^ (-(2 / 3) - 1 - 1 : ℝ) = V ^ (-(2 / 3) - 1 : ℝ) := by
-    rw [mul_comm, ← Real.rpow_add_one hV.ne', show (-(2 / 3) - 1 - 1 + 1 : ℝ) = -(2 / 3) - 1 by ring]
+    rw [mul_comm, ← Real.rpow_add_one hV.ne', show (-(2 / 3) - 1 - 1 + 1 : ℝ) =
+      -(2 / 3) - 1 by ring]
   rw [show -V * (pressureAmp gs hbar m N * (2 / 3) * (-(2 / 3) - 1) * V ^ (-(2 / 3) - 1 - 1 : ℝ))
       = pressureAmp gs hbar m N * (2 / 3) * (5 / 3) * (V * V ^ (-(2 / 3) - 1 - 1 : ℝ)) by ring, hVV]
   ring
 
+/-- Positivity of the bulk modulus. -/
 theorem bulkModulus_pos {gs hbar m N : ℝ} (hgs : 0 < gs) (hhbar : 0 < hbar) (hm : 0 < m)
     (hN : 0 < N) {V : ℝ} (hV : 0 < V) : 0 < bulkModulus gs hbar m N V := by
   rw [bulkModulus_eq hgs hN hV]
@@ -279,11 +291,13 @@ theorem bulkModulus_pos {gs hbar m N : ℝ} (hgs : 0 < gs) (hhbar : 0 < hbar) (h
 /-- Fermi–Dirac occupation `f(ε) = (exp((ε-μ)/(k_B T)) + 1)⁻¹`. -/
 def fermiDirac (μ kB T ε : ℝ) : ℝ := (Real.exp ((ε - μ) / (kB * T)) + 1)⁻¹
 
+/-- The Fermi–Dirac occupation is positive. -/
 theorem fermiDirac_pos (μ kB T ε : ℝ) : 0 < fermiDirac μ kB T ε := by
   unfold fermiDirac
   have := Real.exp_pos ((ε - μ) / (kB * T))
   positivity
 
+/-- The Fermi–Dirac occupation is less than one. -/
 theorem fermiDirac_lt_one (μ kB T ε : ℝ) : fermiDirac μ kB T ε < 1 := by
   unfold fermiDirac
   have hx := Real.exp_pos ((ε - μ) / (kB * T))
@@ -308,9 +322,9 @@ theorem fermiDirac_symm (μ kB T x : ℝ) :
   unfold fermiDirac
   rw [show (μ + x - μ) / (kB * T) = x / (kB * T) by ring,
     show (μ - x - μ) / (kB * T) = -(x / (kB * T)) by ring, Real.exp_neg]
-  have hu : 0 < Real.exp (x / (kB * T)) := Real.exp_pos _
+  have _hu : 0 < Real.exp (x / (kB * T)) := Real.exp_pos _
   have h3 : Real.exp (x / (kB * T)) + 1 ≠ 0 := by positivity
-  have h4 : (Real.exp (x / (kB * T)))⁻¹ + 1 ≠ 0 := by positivity
+  have _h4 : (Real.exp (x / (kB * T)))⁻¹ + 1 ≠ 0 := by positivity
   field_simp
   ring
 
@@ -381,7 +395,7 @@ private theorem hasSum_alt_zeta_two :
         = fun k : ℕ => (1 / 2 : ℝ) * (1 / ((k : ℝ) + 1) ^ 2) := by
       funext k
       have hpow : (-1 : ℝ) ^ (2 * k + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num
-      have hk : ((k : ℝ) + 1) ^ 2 ≠ 0 := by positivity
+      have _hk : ((k : ℝ) + 1) ^ 2 ≠ 0 := by positivity
       rw [hpow]; push_cast
       rw [show (2 * (k : ℝ) + 1 + 1) = 2 * ((k : ℝ) + 1) by ring, mul_pow]
       field_simp
@@ -403,7 +417,7 @@ private theorem hasSum_alt_zeta_two :
       1 / ((n : ℝ) + 1) ^ 2 - (1 - (-1 : ℝ) ^ n) / ((n : ℝ) + 1) ^ 2)
       = fun n : ℕ => (-1 : ℝ) ^ n / ((n : ℝ) + 1) ^ 2 := by
     funext n
-    have hk : ((n : ℝ) + 1) ^ 2 ≠ 0 := by positivity
+    have _hk : ((n : ℝ) + 1) ^ 2 ≠ 0 := by positivity
     field_simp
     ring
   rw [hfun] at hb
@@ -415,7 +429,7 @@ private theorem term_base_integral (n : ℕ) :
   have hr : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have hint : (∫ x in Ioi (0 : ℝ), x * Real.exp (-(((n : ℝ) + 1) * x)))
       = ∫ x in Ioi (0 : ℝ), x ^ ((2 : ℝ) - 1) * Real.exp (-(((n : ℝ) + 1) * x)) := by
-    refine setIntegral_congr_fun measurableSet_Ioi (fun x hx => ?_)
+    refine setIntegral_congr_fun measurableSet_Ioi (fun x _hx => ?_)
     rw [show ((2 : ℝ) - 1) = 1 by norm_num, Real.rpow_one]
   rw [hint, integral_rpow_mul_exp_neg_mul_Ioi (by norm_num) hr, Real.Gamma_two, mul_one,
     show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, div_pow, one_pow]
@@ -424,7 +438,7 @@ private theorem term_integrableOn (n : ℕ) :
     IntegrableOn (fun x : ℝ => x * Real.exp (-(((n : ℝ) + 1) * x))) (Ioi 0) := by
   have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := 1) (b := (n : ℝ) + 1)
     (by norm_num) one_pos (by positivity)
-  refine h.congr_fun (fun x hx => ?_) measurableSet_Ioi
+  refine h.congr_fun (fun x _hx => ?_) measurableSet_Ioi
   simp only [Real.rpow_one, neg_mul]
 
 /-- The signed per-term integral `∫₀^∞ (-1)ⁿ x e^{-(n+1)x} dx = (-1)ⁿ/(n+1)²`. -/
@@ -459,7 +473,7 @@ private theorem term_tsum (x : ℝ) (hx : 0 < x) :
     ring
   rw [tsum_congr hterm, tsum_mul_left, tsum_geometric_of_norm_lt_one hξ, sub_neg_eq_add,
     Real.exp_neg]
-  have hE : (0 : ℝ) < Real.exp x := Real.exp_pos x
+  have _hE : (0 : ℝ) < Real.exp x := Real.exp_pos x
   have hE1 : Real.exp x + 1 ≠ 0 := by positivity
   field_simp
 
@@ -482,6 +496,7 @@ theorem sommerfeld_integral :
   rw [hpt, ← hswap, tsum_congr (fun n => term_integral n)]
   exact hasSum_alt_zeta_two.tsum_eq
 
+/-- The density of states is positive at positive energies. -/
 theorem dos_pos {gs V hbar m εF : ℝ} (hgs : 0 < gs) (hV : 0 < V) (hhbar : 0 < hbar) (hm : 0 < m)
     (hεF : 0 < εF) : 0 < dos gs V hbar m εF := by
   rw [dos]

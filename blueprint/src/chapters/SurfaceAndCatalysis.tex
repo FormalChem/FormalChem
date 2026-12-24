@@ -1,12 +1,6 @@
 % Generated from FormalChem metadata; domain: SurfaceAndCatalysis
 \chapter{SurfaceAndCatalysis}
 
-\section{Langmuir-Hinshelwood bimolecular surface kinetics}
-\label{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood}
-\lean{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood}
-\leanok
-\proves{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_steadyAdsorptionODE}
-
 \section{Dissociative Langmuir adsorption of diatomic molecules}
 \label{FormalChem.SurfaceAndCatalysis.DissociativeAdsorption}
 \lean{FormalChem.SurfaceAndCatalysis.DissociativeAdsorption}
@@ -23,6 +17,7 @@
 \label{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff}
 \lean{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff}
 \leanok
+\uses{FormalChem.SurfaceAndCatalysis.DissociativeAdsorption}
 \proves{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio}
 
 \section{First-order catalyst deactivation and time on stream}
@@ -31,17 +26,11 @@
 \leanok
 \proves{FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_unique}
 
-\section{Site blocking by poisons and promoters}
-\label{FormalChem.SurfaceAndCatalysis.SiteBlocking}
-\lean{FormalChem.SurfaceAndCatalysis.SiteBlocking}
-\leanok
-\proves{FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq}
-
 \section{Bell-Evans-Polanyi linear free-energy relation}
 \label{FormalChem.SurfaceAndCatalysis.BellEvansPolanyi}
 \lean{FormalChem.SurfaceAndCatalysis.BellEvansPolanyi}
 \leanok
-\uses{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff}
+\uses{FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff,FormalChem.SurfaceAndCatalysis.PolanyiWigner}
 \proves{FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_bep_tangent_error}
 
 \section{Sabatier optimum for a two-step catalytic cycle}

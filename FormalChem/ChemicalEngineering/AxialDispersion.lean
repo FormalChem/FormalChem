@@ -1,7 +1,9 @@
-import FormalChem.ChemicalEngineering.ResidenceTimeDistribution
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import FormalChem.ChemicalEngineering.ResidenceTimeDistribution
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Axial dispersion in a finite reactor
@@ -20,6 +22,8 @@ Reference: H. S. Fogler, *Elements of Chemical Reaction Engineering*, 5th ed.,
 chapter 16 (2016), and the companion web chapter 18, §18.4.
 -/
 
+@[expose] public section
+
 namespace FormalChem.ChemicalEngineering.AxialDispersion
 
 open Set Filter MeasureTheory ProbabilityTheory Real
@@ -31,6 +35,7 @@ noncomputable section
 /-- Closed-closed dimensionless variance, as a separation integral. -/
 def closedVariance (p : ℝ) : ℝ := ∫ t in (0 : ℝ)..1, 2 * (1 - t) * exp (-p * t)
 
+/-- Closed-boundary residence-time variance in explicit form. -/
 theorem closedVariance_eq {p : ℝ} (hp : 0 < p) :
     closedVariance p = 2 / p - 2 * (1 - exp (-p)) / p ^ 2 := by
   let F (t : ℝ) := (2 * (t - 1) / p + 2 / p ^ 2) * exp (-p * t)
@@ -145,17 +150,20 @@ private theorem variance_continuous : Continuous closedVariance := by
   unfold closedVariance
   fun_prop
 
+/-- Closed-boundary variance approaches one at low Péclet number. -/
 theorem closedVariance_at_zero :
     Tendsto closedVariance (𝓝[>] 0) (𝓝 1) := by
   have h : closedVariance 0 = 1 := by
     simp only [closedVariance, neg_zero, zero_mul, exp_zero, mul_one,
       intervalIntegral.integral_const_mul]
-    rw [intervalIntegral.integral_sub (g := fun x : ℝ => x) (continuous_const.intervalIntegrable _ _)
+    rw [intervalIntegral.integral_sub (g :=
+      fun x : ℝ => x) (continuous_const.intervalIntegrable _ _)
       (continuous_id.intervalIntegrable _ _), integral_id]
     norm_num
   rw [← h]
   exact variance_continuous.continuousAt.continuousWithinAt
 
+/-- High-Péclet limit of the closed-boundary variance. -/
 theorem closedVariance_atTop : Tendsto closedVariance atTop (𝓝 0) := by
   have hi := tendsto_inv_atTop_zero (𝕜 := ℝ)
   have h := (hi.const_mul 2).sub ((((tendsto_const_nhds (x := (1 : ℝ))).sub
@@ -174,6 +182,7 @@ private theorem varianceNumerator_deriv (p : ℝ) :
   dsimp
   ring
 
+/-- Péclet derivative of the closed-boundary variance. -/
 theorem closedVariance_derivative {p : ℝ} (hp : 0 < p) :
     ∃ v : ℝ, v < 0 ∧ HasDerivAt closedVariance v p := by
   have hm : StrictMonoOn varianceNumerator (Ici 0) := by
@@ -197,6 +206,7 @@ theorem closedVariance_derivative {p : ℝ} (hp : 0 < p) :
     field_simp
     ring
 
+/-- Closed-boundary variance decreases strictly with Péclet number. -/
 theorem closedVariance_strictAnti : StrictAntiOn closedVariance (Ioi 0) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioi _) variance_continuous.continuousOn
   intro x hx
@@ -218,6 +228,7 @@ private theorem between_limits {f : ℝ → ℝ} {a b p : ℝ} (hp : 0 < p)
     filter_upwards [eventually_gt_atTop (p + 1)] with x hx using
       (hm hdouble (hdouble.trans hx) hx).le
 
+/-- Ideal-reactor bounds on the closed-boundary variance. -/
 theorem closedVariance_ideal_bounds {p : ℝ} (hp : 0 < p) :
     variance id (Measure.dirac (1 : ℝ)) < closedVariance p ∧
     closedVariance p < variance id (residenceMeasure (cstrDensity 1)) := by
@@ -228,6 +239,7 @@ theorem closedVariance_ideal_bounds {p : ℝ} (hp : 0 < p) :
     closedVariance_at_zero.neg closedVariance_atTop.neg
   exact ⟨by linarith [h.2], by linarith [h.1]⟩
 
+/-- Closed-boundary variance lies strictly between zero and one. -/
 theorem closedVariance_mem_Ioo {p : ℝ} (hp : 0 < p) : closedVariance p ∈ Ioo 0 1 := by
   simpa [mem_Ioo, ResidenceTimeDistribution.pfr_variance,
     ResidenceTimeDistribution.cstr_variance one_pos] using closedVariance_ideal_bounds hp
@@ -235,13 +247,15 @@ theorem closedVariance_mem_Ioo {p : ℝ} (hp : 0 < p) : closedVariance p ∈ Ioo
 /-- Open-open variance in units of the nominal space time squared. -/
 def openVariance (p : ℝ) := 2 / p + 8 / p ^ 2
 
+/-- Open-boundary variance diverges at low Péclet number. -/
 theorem openVariance_at_zero : Tendsto openVariance (𝓝[>] 0) atTop := by
   apply tendsto_atTop_mono' _ _ (tendsto_inv_nhdsGT_zero (𝕜 := ℝ))
   filter_upwards [self_mem_nhdsWithin] with p hp
   have h : 0 < p := hp
   unfold openVariance
   rw [← one_div]
-  exact (div_le_div_of_nonneg_right (by norm_num) h.le).trans (le_add_of_nonneg_right (by positivity))
+  exact (div_le_div_of_nonneg_right (by norm_num) h.le).trans (le_add_of_nonneg_right
+    (by positivity))
 
 /-! Write `a = Pe/2` and `r² = a² + 2a Da`. Evolving backwards from a unit
 outlet concentration gives an inlet flux equal to the reciprocal outlet fraction. -/
@@ -260,12 +274,12 @@ private def inletFlux (d a : ℝ) :=
 
 private theorem flux_pos {d a : ℝ} (hd : 0 < d) (ha : 0 < a) : 0 < inletFlux d a := by
   have hr := root_pos hd ha
-  have hs := sinh_pos_iff.mpr hr
+  have _hs := sinh_pos_iff.mpr hr
   unfold inletFlux
   positivity
 
 /-- Fraction converted at Damköhler number `d` and Péclet number `p`. -/
-def conversion (d p : ℝ) := 1 - (inletFlux d (p / 2))⁻¹
+@[no_expose] def conversion (d p : ℝ) := 1 - (inletFlux d (p / 2))⁻¹
 
 private theorem root_deriv {d a : ℝ} (hd : 0 < d) (ha : 0 < a) :
     HasDerivAt (root d) ((a + d) / root d a) a := by
@@ -299,6 +313,7 @@ private theorem flux_deriv {d a : ℝ} (hd : 0 < d) (ha : 0 < a) :
   linear_combination (norm := ring)
     (sinh (root d a) - root d a * cosh (root d a)) * (root_sq hd ha)
 
+/-- Conversion rises strictly with Péclet number. -/
 theorem conversion_strictMono {d : ℝ} (hd : 0 < d) : StrictMonoOn (conversion d) (Ioi 0) := by
   have hm : StrictMonoOn (inletFlux d) (Ioi 0) := by
     apply strictMonoOn_of_deriv_pos (convex_Ioi _) (fun x hx =>
@@ -331,13 +346,15 @@ private theorem flux_zero {d : ℝ} (hd : 0 < d) :
   dsimp [inletFlux, Function.comp_def]
   ring
 
+/-- The low-Péclet limit gives mixed-reactor conversion. -/
 theorem conversion_at_zero {d : ℝ} (hd : 0 < d) :
     Tendsto (conversion d) (𝓝[>] 0) (𝓝 (d / (1 + d))) := by
   have ha : Tendsto (fun p : ℝ => p / 2) (𝓝[>] 0) (𝓝[>] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
     have h : Tendsto (fun a : ℝ => a) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
     exact ⟨by simpa using h.div_const 2, by
-      filter_upwards [self_mem_nhdsWithin] with x hx using (half_pos (show 0 < x from hx) : 0 < x / 2)⟩
+      filter_upwards [self_mem_nhdsWithin] with x hx using
+        (half_pos (show 0 < x from hx) : 0 < x / 2)⟩
   have h := ((flux_zero hd).comp ha).inv₀ (by positivity) |>.const_sub 1
   rw [show d / (1 + d) = 1 - (1 + d)⁻¹ by field_simp; ring]
   exact h
@@ -356,7 +373,8 @@ private theorem flux_atTop {d : ℝ} (hd : 0 < d) :
     unfold ratio
     simpa [div_eq_mul_inv] using (((hi.const_mul (2 * d)).const_add 1).sqrt)
   have hc : Tendsto (fun a => (1 + d / a) / ratio d a) atTop (𝓝 1) := by
-    simpa [div_eq_mul_inv, Pi.mul_def, Pi.inv_def] using (((hi.const_mul d).const_add 1).div hq one_ne_zero)
+    simpa [div_eq_mul_inv, Pi.mul_def, Pi.inv_def] using
+      (((hi.const_mul d).const_add 1).div hq one_ne_zero)
   have hdiff : Tendsto (fun a => root d a - a) atTop (𝓝 d) := by
     have h := (tendsto_const_nhds (x := 2 * d)).div (hq.add_const 1) (by norm_num)
     rw [show 2 * d / (1 + 1) = d by ring] at h
@@ -370,7 +388,8 @@ private theorem flux_atTop {d : ℝ} (hd : 0 < d) :
     linear_combination -hs
   have hsum : Tendsto (fun a => root d a + a) atTop atTop := by
     apply tendsto_atTop_mono' _ _ tendsto_id
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha using le_add_of_nonneg_left (root_pos hd ha).le
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha using le_add_of_nonneg_left
+      (root_pos hd ha).le
   have he := continuous_exp.continuousAt.tendsto.comp hdiff
   have hz := tendsto_exp_neg_atTop_nhds_zero.comp hsum
   have h := (((hc.const_add 1).mul he).add ((hc.const_sub 1).mul hz)).div_const 2
@@ -387,12 +406,14 @@ private theorem flux_atTop {d : ℝ} (hd : 0 < d) :
   field_simp
   ring
 
+/-- The high-Péclet limit gives plug-flow conversion. -/
 theorem conversion_atTop {d : ℝ} (hd : 0 < d) :
     Tendsto (conversion d) atTop (𝓝 (1 - exp (-d))) := by
   rw [exp_neg]
   exact (((flux_atTop hd).comp (tendsto_id.atTop_div_const (by norm_num : (0 : ℝ) < 2))).inv₀
     (exp_ne_zero d)).const_sub 1
 
+/-- Conversion is bounded by the ideal reactor limits. -/
 theorem conversion_ideal_bounds {d p : ℝ} (hd : 0 < d) (hp : 0 < p) :
     d / (1 + d) < conversion d p ∧ conversion d p < 1 - exp (-d) :=
   between_limits hp (conversion_strictMono hd) (conversion_at_zero hd) (conversion_atTop hd)
@@ -403,7 +424,8 @@ theorem ideal_space_times {d : ℝ} (hd : 0 < d) :
     Chemlib.ChemicalEngineering.Reactors.tauCSTR (fun c => 1 * c) (1 - d / (1 + d)) 1 = d ∧
     Chemlib.ChemicalEngineering.Reactors.tauPFR (fun c => 1 * c) (1 - (1 - exp (-d))) 1 = d ∧
     d / (1 + d) < 1 - exp (-d) := by
-  have hC : Chemlib.ChemicalEngineering.Reactors.tauCSTR (fun c => 1 * c) (1 - d / (1 + d)) 1 = d := by
+  have hC : Chemlib.ChemicalEngineering.Reactors.tauCSTR (fun c => 1 * c) (1 - d / (1 +
+    d)) 1 = d := by
     unfold Chemlib.ChemicalEngineering.Reactors.tauCSTR
     have h : 1 - d / (1 + d) = 1 / (1 + d) := by field_simp; ring
     rw [h]
@@ -411,10 +433,12 @@ theorem ideal_space_times {d : ℝ} (hd : 0 < d) :
     ring
   have hx : 1 - exp (-d) ∈ Ioo (0 : ℝ) 1 :=
     ⟨sub_pos.mpr (exp_lt_one_iff.mpr (by linarith)), sub_lt_self _ (exp_pos _)⟩
-  have hP : Chemlib.ChemicalEngineering.Reactors.tauPFR (fun c => 1 * c) (1 - (1 - exp (-d))) 1 = d := by
+  have hP : Chemlib.ChemicalEngineering.Reactors.tauPFR (fun c => 1 * c) (1 - (1 - exp (-d))) 1 =
+    d := by
     rw [← Chemlib.ChemicalEngineering.Reactors.tauPFRFirstOrder_eq one_pos hx]
     simp [Chemlib.ChemicalEngineering.Reactors.tauPFRFirstOrder]
-  refine ⟨hC, hP, Chemlib.ChemicalEngineering.Reactors.conversion_PFR_gt_CSTR hd (fun c hc => by simpa using hc.1)
+  refine ⟨hC, hP, Chemlib.ChemicalEngineering.Reactors.conversion_PFR_gt_CSTR hd
+    (fun c hc => by simpa using hc.1)
     (by intro x _ y _ h; simpa using h) (by fun_prop) hx ⟨by positivity, ?_⟩ hP hC⟩
   exact (div_lt_one (by positivity)).mpr (by linarith)
 
@@ -449,10 +473,11 @@ private theorem shape_derivatives {d a : ℝ} (hd : 0 < d) (ha : 0 < a) (x : ℝ
     ring
 
 /-- Explicit concentration profile at unit inlet feed. -/
-def concentration (d p x : ℝ) := shape d (p / 2) x / inletFlux d (p / 2)
+@[no_expose] def concentration (d p x : ℝ) := shape d (p / 2) x / inletFlux d (p / 2)
 
 private def slope (d p x : ℝ) := shapeSlope d (p / 2) x / inletFlux d (p / 2)
 
+/-- First and second derivatives of the concentration profile. -/
 theorem concentration_derivatives {d p : ℝ} (hd : 0 < d) (hp : 0 < p) (x : ℝ) :
     HasDerivAt (concentration d p) (deriv (concentration d p) x) x ∧
     HasDerivAt (deriv (concentration d p)) (p * (deriv (concentration d p) x +
@@ -465,6 +490,7 @@ theorem concentration_derivatives {d p : ℝ} (hd : 0 < d) (hp : 0 < p) (x : ℝ
   dsimp [slope, concentration]
   ring
 
+/-- The concentration profile solves the transport problem. -/
 theorem concentration_solves {d p : ℝ} (hd : 0 < d) (hp : 0 < p) :
     SolvesDanckwerts d p (concentration d p) (deriv (concentration d p)) := by
   have hs (x : ℝ) : deriv (concentration d p) x = slope d p x :=
@@ -483,6 +509,7 @@ theorem concentration_solves {d p : ℝ} (hd : 0 < d) (hp : 0 < p) :
   · rw [hs]
     simp [slope, shapeSlope]
 
+/-- Conversion computed from the outlet concentration. -/
 theorem conversion_eq_outlet (d p : ℝ) : conversion d p = 1 - concentration d p 1 := by
   simp [conversion, concentration, shape]
 
@@ -572,7 +599,8 @@ theorem concentration_unique {d p : ℝ} (hd : 0 < d) (hp : 0 < p) {y v : ℝ �
   have both (x : ℝ) (hx : x ∈ Icc 0 1) : f x = 0 ∧ g x = 0 := by
     have hu := uniqueDiffOn_Icc_zero_one x hx
     have he := (hE x hx).derivWithin hu
-    rw [derivWithin_congr hzero (hzero hx), (hasDerivWithinAt_const x _ (0 : ℝ)).derivWithin hu] at he
+    rw [derivWithin_congr hzero (hzero hx), (hasDerivWithinAt_const x _
+      (0 : ℝ)).derivWithin hu] at he
     have hr : g x ^ 2 + p * d * f x ^ 2 = 0 :=
       (mul_eq_zero.mp (show exp (-p*x) * _ = 0 from he.symm)).resolve_left (exp_ne_zero _)
     have hfg := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (mul_nonneg

@@ -1,11 +1,13 @@
-import Chemlib.QuantumChemistry.AngularMomentum
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.Sort
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.QuantumChemistry.AngularMomentum
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Sort
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Spherical nuclear shells for one nucleon species
@@ -38,6 +40,8 @@ pairing, collective excitations and rearrangement of the potential are excluded.
 5. `oscillator_degeneracy` counts states without energy calibration or a gap threshold.
 -/
 
+@[expose] public section
+
 namespace FormalChem.NuclearAndRadiochemistry.NuclearShellModel
 
 open Finset
@@ -46,6 +50,7 @@ open Finset
 n_z = k-n_y, and two spin projections for each Cartesian oscillator state. -/
 def oscillatorCapacity (N : ℕ) : ℕ := ∑ k ∈ range (N + 1), 2 * (k + 1)
 
+/-- Spin-inclusive capacity of one oscillator shell. -/
 theorem oscillator_degeneracy (N : ℕ) : oscillatorCapacity N = (N + 1) * (N + 2) := by
   induction N with
   | zero => decide
@@ -54,8 +59,10 @@ theorem oscillator_degeneracy (N : ℕ) : oscillatorCapacity N = (N + 1) * (N + 
     rw [sum_range_succ, ih]
     ring
 
+/-- Cumulative oscillator capacity through shell N. -/
 def oscillatorClosure (N : ℕ) : ℕ := ∑ k ∈ range (N + 1), oscillatorCapacity k
 
+/-- The first seven oscillator shell closures. -/
 theorem oscillator_closures :
     (List.range 7).map oscillatorClosure = [2, 8, 20, 40, 70, 112, 168] := by decide
 
@@ -63,6 +70,7 @@ theorem oscillator_closures :
 def magneticWeights (twoJ : ℕ) : Finset ℤ :=
   (range (twoJ + 1)).image (fun k : ℕ => 2 * (k : ℤ) - twoJ)
 
+/-- Magnetic degeneracy of a subshell. -/
 theorem subshell_capacity (twoJ : ℕ) : (magneticWeights twoJ).card = twoJ + 1 := by
   unfold magneticWeights
   rw [card_image_of_injective, card_range]
@@ -74,6 +82,7 @@ theorem subshell_capacity (twoJ : ℕ) : (magneticWeights twoJ).card = twoJ + 1 
 noncomputable def spinOrbit (l j : ℝ) : ℝ :=
   (j * (j + 1) - l * (l + 1) - (1 / 2) * (1 / 2 + 1)) / 2
 
+/-- Spin-orbit eigenvalue for aligned spin. -/
 theorem aligned_eigenvalue (l : ℕ) : spinOrbit l (l + 1 / 2) = l / 2 := by
   unfold spinOrbit
   ring
@@ -84,6 +93,7 @@ theorem opposed_eigenvalue (k : ℕ) :
   unfold spinOrbit
   ring
 
+/-- Splitting of the two spin-orbit partners. -/
 theorem spinOrbit_splitting (l : ℕ) (hl : 0 < l) :
     spinOrbit l (l + 1 / 2) - spinOrbit l (l - 1 / 2) = (2 * l + 1) / 2 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hl.ne'
@@ -92,6 +102,7 @@ theorem spinOrbit_splitting (l : ℕ) (hl : 0 < l) :
   unfold spinOrbit
   ring
 
+/-- Negative coupling favors the aligned partner. -/
 theorem aligned_energy_lt (l : ℕ) (hl : 0 < l) {κ : ℝ} (hκ : κ < 0) (center : ℝ) :
     center + κ * spinOrbit l (l + 1 / 2) < center + κ * spinOrbit l (l - 1 / 2) := by
   have hs := spinOrbit_splitting l hl
@@ -104,7 +115,8 @@ theorem intruder_shift_strictAnti {κ : ℝ} (hκ : κ < 0) :
     StrictAnti (fun N : ℕ => κ * spinOrbit N (N + 1 / 2)) := by
   intro a b hab
   simpa only [aligned_eigenvalue] using
-    mul_lt_mul_of_neg_left (div_lt_div_of_pos_right (Nat.cast_lt.mpr hab) (by norm_num : (0:ℝ)<2)) hκ
+    mul_lt_mul_of_neg_left (div_lt_div_of_pos_right (Nat.cast_lt.mpr hab) (by norm_num :
+      (0:ℝ)<2)) hκ
 
 /-- Aligned ℓ=k or opposed ℓ=k+1. Both carry 2j=2k+1. -/
 inductive Multiplet where
@@ -112,13 +124,16 @@ inductive Multiplet where
   | opposed (k : ℕ)
   deriving DecidableEq
 
+/-- Orbital angular momentum of a multiplet. -/
 def Multiplet.ell : Multiplet → ℕ
   | .aligned k => k
   | .opposed k => k + 1
 
+/-- Twice the total angular momentum. -/
 def Multiplet.twoJ : Multiplet → ℕ
   | .aligned k | .opposed k => 2 * k + 1
 
+/-- Twice the spin-orbit eigenvalue. -/
 def Multiplet.twiceLS : Multiplet → ℤ
   | .aligned k => k
   | .opposed k => -((k : ℤ) + 2)
@@ -127,11 +142,13 @@ def Multiplet.twiceLS : Multiplet → ℤ
 def orbitalEnergy (N : ℕ) (q : Multiplet) : ℤ :=
   80 * (N : ℤ) + N * ((N : ℤ) + 3) - 2 * q.ell * ((q.ell : ℤ) + 1) - 5 * q.twiceLS
 
+/-- Orbital energy in terms of shell and angular momenta. -/
 theorem orbital_energy_formula (N : ℕ) (q : Multiplet) :
     (orbitalEnergy N q : ℝ) =
       80 * N - 2 * (q.ell * ((q.ell : ℝ) + 1) - N * ((N : ℝ) + 3) / 2) -
         10 * spinOrbit q.ell (q.twoJ / 2) := by
-  cases q <;> simp [orbitalEnergy, Multiplet.ell, Multiplet.twoJ, Multiplet.twiceLS, spinOrbit] <;> ring
+  cases q <;> simp [orbitalEnergy, Multiplet.ell, Multiplet.twoJ,
+    Multiplet.twiceLS, spinOrbit] <;> ring
 
 /-- Each allowed radial node count gives ℓ=N−2r. An s orbital has just one branch. -/
 def shellMultiplets (N : ℕ) : List Multiplet :=
@@ -146,21 +163,44 @@ def orderedLevels : List (ℤ × ℕ) :=
     (shellMultiplets N).map fun q => (orbitalEnergy N q, q.twoJ + 1)).insertionSort
     (fun a b => a.1 ≤ b.1)
 
+/-- Ordered levels repeated by their degeneracies. -/
 def spectrum : List ℤ := orderedLevels.flatMap fun p => List.replicate p.2 p.1
 
 /-- Zero-based slot. All spectral statements restrict the index to the basis. -/
 def slot (i : ℕ) : ℤ := spectrum[i]?.getD 0
 
-private theorem spectrum_size : spectrum.length = 168 := by decide +kernel
+-- Use the public recursion equations of insertionSort to evaluate the finite spectrum.
+private def insertLevel (a : ℤ × ℕ) : List (ℤ × ℕ) → List (ℤ × ℕ)
+  | [] => [a]
+  | b :: bs => if a.1 ≤ b.1 then a :: b :: bs else b :: insertLevel a bs
 
+private theorem sortLevels (xs : List (ℤ × ℕ)) :
+    xs.insertionSort (fun a b => a.1 ≤ b.1) = xs.foldr insertLevel [] := by
+  have eq (a : ℤ × ℕ) (ys : List (ℤ × ℕ)) :
+      ys.orderedInsert (fun x y => x.1 ≤ y.1) a = insertLevel a ys := by
+    induction ys with
+    | nil => rw [List.orderedInsert_nil, insertLevel]
+    | cons b bs ih => rw [List.orderedInsert_cons, insertLevel, ih]
+  induction xs with
+  | nil => rw [List.insertionSort_nil, List.foldr_nil]
+  | cons a ys ih => rw [List.insertionSort_cons, List.foldr_cons, ih, eq]
+
+private theorem spectrum_size : spectrum.length = 168 := by
+  rw [spectrum, orderedLevels, sortLevels]
+  decide +kernel
+
+/-- Slot energies are nondecreasing within the spectrum. -/
 theorem ordered_spectrum : MonotoneOn slot (Set.Iio spectrum.length) := by
-  have h : spectrum.IsChain (· ≤ ·) := by decide +kernel
+  have h : spectrum.IsChain (· ≤ ·) := by
+    rw [spectrum, orderedLevels, sortLevels]
+    decide +kernel
   intro i hi j hj hij
   change i < spectrum.length at hi
   change j < spectrum.length at hj
   simpa [slot, hi, hj] using
     (List.isChain_iff_pairwise.mp h).rel_get_of_le (a := ⟨i, hi⟩) (b := ⟨j, hj⟩) hij
 
+/-- Shell closures of the spin-orbit model. -/
 def magicNumbers : List ℕ := [2, 8, 20, 28, 50, 82, 126]
 
 /-- Occupations with a gap at least d after the last filled slot, up to 126. -/
@@ -169,6 +209,8 @@ def closuresAt (d : ℤ) : List ℕ :=
 
 /-- Both extremal integer resolutions select exactly the same occupations. -/
 theorem magic_numbers_exact : closuresAt 25 = magicNumbers ∧ closuresAt 28 = magicNumbers := by
+  unfold closuresAt slot spectrum orderedLevels
+  rw [sortLevels]
   decide +kernel
 
 private theorem mem_closures {i : ℕ} (hi : i < 126) (d : ℤ) :
@@ -181,6 +223,7 @@ noncomputable def groundEnergy (e : ℕ → ℝ) (n : ℕ) : ℝ := ∑ i ∈ ra
 /-- Energy required to remove the last particle from a system of n+1 particles. -/
 noncomputable def separation (e : ℕ → ℝ) (n : ℕ) : ℝ := groundEnergy e n - groundEnergy e (n + 1)
 
+/-- The separation energy jump equals the adjacent level gap. -/
 theorem separation_energy_jump (e : ℕ → ℝ) (i : ℕ) :
     separation e i - separation e (i + 1) = e (i + 1) - e i := by
   simp only [separation, groundEnergy, sum_range_succ]
@@ -190,6 +233,7 @@ theorem separation_energy_jump (e : ℕ → ℝ) (i : ℕ) :
 def promotions (e : ℕ → ℝ) (size i : ℕ) : Set ℝ :=
   {δ | ∃ h p : ℕ, h ≤ i ∧ i < p ∧ p < size ∧ δ = e p - e h}
 
+/-- The cheapest promotion spans the adjacent gap. -/
 theorem first_excitation_gap {e : ℕ → ℝ} {size i : ℕ}
     (he : MonotoneOn e (Set.Iio size)) (hi : i + 1 < size) :
     IsLeast (promotions e size i) (e (i + 1) - e i) := by
@@ -198,14 +242,22 @@ theorem first_excitation_gap {e : ℕ → ℝ} {size i : ℕ}
   have hi' : i < size := by omega
   exact sub_le_sub (he hi hsize (by omega)) (he (lt_of_le_of_lt hh hi') hi' hh)
 
+/-- Slot energy after shifting and rescaling the spectrum. -/
 noncomputable def physicalSlot (scale origin : ℝ) (i : ℕ) : ℝ := origin + scale * slot i
 
+/-- Parameters of the physical shell spectrum. -/
 structure ModelAssumptions where
+  /-- Energy scale of one slot unit. -/
   scale : ℝ
+  /-- Reference energy offset. -/
   origin : ℝ
+  /-- Energy resolution for identifying closures. -/
   resolution : ℝ
+  /-- The slot scale is positive. -/
   scale_pos : 0 < scale
+  /-- Small gaps lie below the resolution. -/
   small_lt : 24 * scale < resolution
+  /-- Large gaps meet the resolution. -/
   large_ge : resolution ≤ 28 * scale
 
 /-- Separation-energy drop and the least particle–hole excitation use the same gap. -/
@@ -237,8 +289,12 @@ theorem model_exists : ∃ m : ModelAssumptions,
   have removal (n : ℕ) : separation (physicalSlot 1 (-600)) n = -(physicalSlot 1 (-600) n) := by
     rw [separation, groundEnergy, groundEnergy, sum_range_succ]
     ring
-  have h₁ : slot 125 = 446 := by decide +kernel
-  have h₂ : slot 126 = 474 := by decide +kernel
+  have h₁ : slot 125 = 446 := by
+    rw [slot, spectrum, orderedLevels, sortLevels]
+    decide +kernel
+  have h₂ : slot 126 = 474 := by
+    rw [slot, spectrum, orderedLevels, sortLevels]
+    decide +kernel
   change separation (physicalSlot 1 (-600)) 125 = 154 ∧ separation (physicalSlot 1 (-600)) 126 = 126
   norm_num [removal, physicalSlot, h₁, h₂]
 
@@ -280,7 +336,7 @@ theorem oscillatorCapacity_eq_two_mul_triples (N : ℕ) :
       simp [choices, oscillatorTriples] at h ⊢
       omega
     · rintro ⟨k, y⟩ h ⟨m, z⟩ h' he
-      simp [choices] at h h' he
+      simp only [mem_sigma, mem_range, Order.lt_add_one_iff, Prod.mk.injEq, choices] at h h' he
       have : k = m := by omega
       subst m
       rw [he.2.1]
@@ -290,6 +346,7 @@ theorem oscillatorCapacity_eq_two_mul_triples (N : ℕ) :
   rw [← hc]
   simp [choices, card_sigma, mul_sum, oscillatorCapacity]
 
+/-- Count of spatial oscillator triples at fixed excitation. -/
 theorem oscillatorTriples_card (N : ℕ) :
     (oscillatorTriples N).card = (N + 1) * (N + 2) / 2 := by
   rw [← oscillator_degeneracy, oscillatorCapacity_eq_two_mul_triples]
@@ -309,11 +366,13 @@ variable (L S : Fin 3 → End ℂ V)
 /-- Cartesian components in x, y, z order. -/
 def totalAngularMomentum (i : Fin 3) : End ℂ V := L i + S i
 
+/-- Cartesian scalar product of orbital and spin operators. -/
 def spinOrbitOp : End ℂ V := L 0 * S 0 + L 1 * S 1 + L 2 * S 2
 
 variable (comm : ∀ i j, L i * S j = S j * L i)
 include comm
 
+/-- Total angular momentum satisfies the Cartesian relations. -/
 theorem totalAngularMomentum_cartesian (hl : Cartesian (L 0) (L 1) (L 2))
     (hs : Cartesian (S 0) (S 1) (S 2)) :
     Cartesian (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
@@ -323,6 +382,7 @@ theorem totalAngularMomentum_cartesian (hl : Cartesian (L 0) (L 1) (L 2))
   constructor <;> simp only [totalAngularMomentum, add_lie, lie_add, cross, rev,
     add_zero, zero_add, hl.xy, hl.yz, hl.zx, hs.xy, hs.yz, hs.zx, smul_add]
 
+/-- Spin-orbit coupling as a difference of Casimirs. -/
 theorem two_mul_spinOrbitOp_eq_casimir_diff :
     2 * spinOrbitOp L S =
       casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
@@ -336,6 +396,7 @@ variable (v : V) (l : ℕ)
     (hs : casimir (S 0) (S 1) (S 2) v = (3 / 4 : ℂ) • v)
 include hl hs
 
+/-- Spin-orbit eigenvalue on a joint angular momentum state. -/
 theorem spinOrbitOp_eigenvalue (j : ℝ)
     (hj : casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
       (totalAngularMomentum L S 2) v = ((j : ℂ) * (j + 1)) • v) :
@@ -353,6 +414,7 @@ theorem spinOrbitOp_eigenvalue (j : ℝ)
   push_cast
   ring
 
+/-- Operator eigenvalue on the aligned branch. -/
 theorem spinOrbitOp_eigenvalue_aligned
     (hj : casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
       (totalAngularMomentum L S 2) v =
@@ -363,6 +425,7 @@ theorem spinOrbitOp_eigenvalue_aligned
   push_cast at h
   exact h
 
+/-- Operator eigenvalue on the opposed branch. -/
 theorem spinOrbitOp_eigenvalue_opposed (hpos : 0 < l)
     (hj : casimir (totalAngularMomentum L S 0) (totalAngularMomentum L S 1)
       (totalAngularMomentum L S 2) v =

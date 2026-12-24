@@ -1,8 +1,11 @@
-import FormalChem.PolymerAndSoftMatter.MaierSaupeNematic
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import FormalChem.PolymerAndSoftMatter.MaierSaupeNematic
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Onsager theory of the isotropic-nematic transition
@@ -46,6 +49,8 @@ Reference: L. Onsager, *The effects of shape on the interaction of colloidal
 particles*, Ann. N.Y. Acad. Sci. 51 (1949) 627-659.
 -/
 
+@[expose] public section
+
 noncomputable section
 open MeasureTheory Set Filter Asymptotics
 open scoped Topology
@@ -69,6 +74,7 @@ def concentration (L D ρ : ℝ) : ℝ := secondVirial L D * ρ
 
 /-! ### Isotropic average and the second virial coefficient -/
 
+/-- The isotropic mean relative sine is π divided by four. -/
 theorem isoSinAverage_eq : isoSinAverage = Real.pi / 4 := by
   unfold isoSinAverage
   rw [integral_sin_sq]
@@ -122,7 +128,8 @@ theorem cubic_invariant : ∫ x in (-1:ℝ)..1, (p2 x) ^ 3 = 4 / 35 := by
     rw [intervalIntegral.integral_of_le (by norm_num : (0:ℝ) ≤ 1)]
     simpa [axisMeasure] using isotropic_moments.2.2
   have hneg : ∫ x in (-1:ℝ)..0, (p2 x) ^ 3 = ∫ x in (0:ℝ)..1, (p2 x) ^ 3 := by
-    have h := intervalIntegral.integral_comp_neg (a := (0:ℝ)) (b := (1:ℝ)) (f := fun x => (p2 x) ^ 3)
+    have h := intervalIntegral.integral_comp_neg (a := (0:ℝ)) (b :=
+      (1:ℝ)) (f := fun x => (p2 x) ^ 3)
     rw [neg_zero] at h
     rw [← h]
     exact intervalIntegral.integral_congr (fun x _ => heven x)
@@ -139,13 +146,13 @@ theorem cubic_invariant_pos : 0 < ∫ x in (-1:ℝ)..1, (p2 x) ^ 3 := by
 private lemma axis_int {f : ℝ → ℝ} (hf : Continuous f) : Integrable f axisMeasure :=
   (hf.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
 
-private lemma p2_range {u : ℝ} (hu : u ∈ Ioc (0:ℝ) 1) : -1/2 ≤ p2 u ∧ p2 u ≤ 1 := by
+private lemma p2_range {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) : -1 / 2 ≤ p2 u ∧ p2 u ≤ 1 := by
   obtain ⟨hl, hr⟩ := hu
   unfold p2
   refine ⟨by nlinarith [sq_nonneg u], ?_⟩
   nlinarith [mul_nonneg (sub_nonneg.mpr hr) (by linarith : (0:ℝ) ≤ 1 + u)]
 
-private lemma g_pos {lam u : ℝ} (hlam : lam ∈ Ioo (-1:ℝ) 2) (hu : u ∈ Ioc (0:ℝ) 1) :
+private lemma g_pos {lam u : ℝ} (hlam : lam ∈ Ioo (-1 : ℝ) 2) (hu : u ∈ Ioc (0 : ℝ) 1) :
     0 < 1 + lam * p2 u := by
   obtain ⟨hr1, hr2⟩ := p2_range hu
   obtain ⟨hl1, hl2⟩ := hlam
@@ -172,12 +179,13 @@ private lemma entropy_integrand_cont (lam : ℝ) :
 private lemma integral_lam_p2 (lam : ℝ) : ∫ u, lam * p2 u ∂axisMeasure = 0 := by
   rw [integral_const_mul, isotropic_moments.1, mul_zero]
 
+/-- Entropy at the isotropic reference state. -/
 theorem entropy_zero : entropy 0 = 0 := by
   unfold entropy; simp
 
 /-- Gibbs/Jensen inequality: the orientational entropy loss is nonnegative for every
 admissible amplitude `λ ∈ (-1, 2)` (where the trial density stays positive). -/
-theorem entropy_nonneg {lam : ℝ} (hlam : lam ∈ Ioo (-1:ℝ) 2) : 0 ≤ entropy lam := by
+theorem entropy_nonneg {lam : ℝ} (hlam : lam ∈ Ioo (-1 : ℝ) 2) : 0 ≤ entropy lam := by
   have hge : ∀ᵐ u ∂axisMeasure,
       lam * p2 u ≤ (1 + lam * p2 u) * Real.log (1 + lam * p2 u) := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
@@ -191,7 +199,7 @@ theorem entropy_nonneg {lam : ℝ} (hlam : lam ∈ Ioo (-1:ℝ) 2) : 0 ≤ entro
 
 /-- Strict Gibbs inequality: the entropy loss is strictly positive for every nonzero
 admissible amplitude, so `σ[f] = 0` exactly at the isotropic state. -/
-theorem entropy_pos {lam : ℝ} (hlam : lam ∈ Ioo (-1:ℝ) 2) (hne : lam ≠ 0) : 0 < entropy lam := by
+theorem entropy_pos {lam : ℝ} (hlam : lam ∈ Ioo (-1 : ℝ) 2) (hne : lam ≠ 0) : 0 < entropy lam := by
   have hint1 : Integrable (fun u => lam * p2 u) axisMeasure := axis_int (by unfold p2; fun_prop)
   have hint2 : Integrable (fun u => (1 + lam * p2 u) * Real.log (1 + lam * p2 u)) axisMeasure :=
     axis_int (entropy_integrand_cont lam)
@@ -234,7 +242,7 @@ theorem entropy_pos {lam : ℝ} (hlam : lam ∈ Ioo (-1:ℝ) 2) (hne : lam ≠ 0
   exact lt_of_lt_of_le hvol hle
 
 /-- The entropy loss vanishes exactly at the isotropic state. -/
-theorem entropy_eq_zero_iff {lam : ℝ} (hlam : lam ∈ Ioo (-1:ℝ) 2) :
+theorem entropy_eq_zero_iff {lam : ℝ} (hlam : lam ∈ Ioo (-1 : ℝ) 2) :
     entropy lam = 0 ↔ lam = 0 := by
   constructor
   · intro h
@@ -247,7 +255,7 @@ theorem entropy_eq_zero_iff {lam : ℝ} (hlam : lam ∈ Ioo (-1:ℝ) 2) :
 /-- Fourth-order control on the cubic Taylor remainder of `(1+y) log(1+y)`, obtained
 from the Mathlib Taylor bound for `log`. For `|y| ≤ 1/2`,
 `|(1+y) log(1+y) − (y + y²/2 − y³/6)| ≤ (10/3) y⁴`. -/
-private lemma rem_bound {y : ℝ} (hy : |y| ≤ 1/2) :
+private lemma rem_bound {y : ℝ} (hy : |y| ≤ 1 / 2) :
     |(1 + y) * Real.log (1 + y) - (y + y ^ 2 / 2 - y ^ 3 / 6)| ≤ (10 / 3) * y ^ 4 := by
   have hy1 : |(-y)| < 1 := by rw [abs_neg]; linarith
   have hlog := Real.abs_log_sub_add_sum_range_le hy1 3
@@ -268,7 +276,8 @@ private lemma rem_bound {y : ℝ} (hy : |y| ≤ 1/2) :
     nlinarith [mul_nonneg (show (0:ℝ) ≤ y ^ 4 by positivity)
       (show (0:ℝ) ≤ 1 - 2 * |y| by linarith)]
   set r := Real.log (1 + y) - (y - y ^ 2 / 2 + y ^ 3 / 3) with hrdef
-  have key : (1 + y) * Real.log (1 + y) - (y + y ^ 2 / 2 - y ^ 3 / 6) = y ^ 4 / 3 + (1 + y) * r := by
+  have key : (1 + y) * Real.log (1 + y) - (y + y ^ 2 / 2 - y ^ 3 / 6) =
+    y ^ 4 / 3 + (1 + y) * r := by
     rw [hrdef]; ring
   have h1pos : |1 + y| ≤ 3 / 2 := by
     rw [abs_le]; constructor <;> [linarith [neg_le_of_abs_le hy]; linarith [le_of_abs_le hy]]
@@ -279,7 +288,7 @@ private lemma rem_bound {y : ℝ} (hy : |y| ≤ 1/2) :
           (by rw [abs_mul]; exact mul_le_mul h1pos hr (abs_nonneg r) (by norm_num))
     _ = (10 / 3) * y ^ 4 := by ring
 
-private lemma p2_abs_le {u : ℝ} (hu : u ∈ Ioc (0:ℝ) 1) : |p2 u| ≤ 1 := by
+private lemma p2_abs_le {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) : |p2 u| ≤ 1 := by
   obtain ⟨h1, h2⟩ := p2_range hu
   rw [abs_le]; constructor <;> linarith
 
@@ -320,7 +329,7 @@ private lemma entropy_poly_rem (lam : ℝ) :
 
 /-- Fourth-order control on the entropy minus its quadratic+cubic Landau polynomial.
 `|σ(λ) − (λ²/10 − λ³/105)| ≤ (10/3)(∫P₂⁴) λ⁴` for `|λ| ≤ 1/2`. -/
-private lemma landau_rem_bound {lam : ℝ} (hlam : |lam| ≤ 1/2) :
+private lemma landau_rem_bound {lam : ℝ} (hlam : |lam| ≤ 1 / 2) :
     |entropy lam - (lam ^ 2 / 10 - lam ^ 3 / 105)|
       ≤ (10 / 3) * (∫ u, (p2 u) ^ 4 ∂axisMeasure) * lam ^ 4 := by
   rw [entropy_poly_rem lam, add_sub_cancel_left]
@@ -426,7 +435,7 @@ phase there has `c = (π/4) L² D ρ* = 4`. -/
 theorem spinodal_critical_density {L D : ℝ} (hL : 0 < L) (hD : 0 < D) :
     concentration L D (16 / (Real.pi * L ^ 2 * D)) = 4 := by
   unfold concentration secondVirial
-  have hne : Real.pi * L ^ 2 * D ≠ 0 := by positivity
+  have _hne : Real.pi * L ^ 2 * D ≠ 0 := by positivity
   field_simp
   ring
 
@@ -450,7 +459,7 @@ transition cannot be continuous. -/
 theorem isotropic_locally_stable {c : ℝ} (hc : c < 4) :
     ∀ᶠ lam in 𝓝[≠] (0:ℝ), 0 < excess c lam := by
   set a := (4 - c) / 40 with ha
-  have hapos : 0 < a := by rw [ha]; linarith
+  have _hapos : 0 < a := by rw [ha]; linarith
   have hr : 0 < 105 * a / 2 := by positivity
   have hlo := Asymptotics.isLittleO_iff.mp (landau_expansion c) (show (0:ℝ) < 1/105 by norm_num)
   have hev : ∀ᶠ lam in 𝓝 (0:ℝ),
@@ -482,7 +491,7 @@ private lemma entropy_continuous : Continuous entropy := by
   apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
   exact Real.continuous_mul_log.comp (by unfold p2; fun_prop)
 
-private lemma excess_differentiableAt (c : ℝ) {lam : ℝ} (hl : lam ∈ Ioo (-1:ℝ) 2) :
+private lemma excess_differentiableAt (c : ℝ) {lam : ℝ} (hl : lam ∈ Ioo (-1 : ℝ) 2) :
     DifferentiableAt ℝ (excess c) lam := by
   have hd : DifferentiableAt ℝ entropy lam := by
     rw [funext entropy_eq_interval]
@@ -524,7 +533,8 @@ private lemma cubic_lower {y : ℝ} (hy : -1 < y) :
   have df (x : ℝ) (hx : -1 < x) : HasDerivAt f (g x) x := by
     have hn : 1 + x ≠ 0 := by linarith
     have h := (hasDerivAt_id x).const_add 1
-    apply ((h.mul (h.log hn)).sub (((hasDerivAt_id x).add (((hasDerivAt_id x).pow 2).div_const 2)).sub
+    apply ((h.mul (h.log hn)).sub (((hasDerivAt_id x).add
+      (((hasDerivAt_id x).pow 2).div_const 2)).sub
       (((hasDerivAt_id x).pow 3).div_const 6))).congr_deriv
     dsimp [g]
     field_simp
@@ -553,14 +563,15 @@ private lemma cubic_lower {y : ℝ} (hy : -1 < y) :
       exact gm (hy.trans_le hmem.1) (by norm_num) hmem.2
     exact fz ▸ hm (left_mem_Icc.mpr hn) (right_mem_Icc.mpr hn) hn
 
-private lemma entropy_negative_branch {lam : ℝ} (hl : lam ∈ Ioo (-1:ℝ) 0) :
+private lemma entropy_negative_branch {lam : ℝ} (hl : lam ∈ Ioo (-1 : ℝ) 0) :
     lam ^ 2 / 10 ≤ entropy lam := by
   rw [entropy_poly_rem]
   have hnn : 0 ≤ ∫ u, ((1 + lam * p2 u) * Real.log (1 + lam * p2 u)
       - (lam * p2 u + (lam * p2 u) ^ 2 / 2 - (lam * p2 u) ^ 3 / 6)) ∂axisMeasure := by
     apply integral_nonneg_of_ae
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-    exact sub_nonneg.mpr (cubic_lower (by linarith [g_pos (lam := lam) ⟨hl.1, hl.2.trans (by norm_num)⟩ hu]))
+    exact sub_nonneg.mpr (cubic_lower (by
+      linarith [g_pos (lam := lam) ⟨hl.1, hl.2.trans (by norm_num)⟩ hu]))
   nlinarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg lam) hl.2.le]
 
 /-- At the endpoint λ = 2 the density is 3u². Its entropy is log 3 − 2/3. -/
@@ -586,7 +597,8 @@ private lemma entropy_two : entropy 2 = Real.log 3 - 2 / 3 := by
 
 private def crossing (lam : ℝ) : ℝ := if lam = 0 then 4 else 40 * entropy lam / lam ^ 2
 
-private lemma crossing_continuous : Continuous crossing := continuous_iff_continuousAt.mpr fun x => by
+private lemma crossing_continuous : Continuous crossing :=
+    continuous_iff_continuousAt.mpr fun x => by
   by_cases hx : x = 0
   · subst x
     suffices hs : HasDerivAt crossing (-40/105) 0 from hs.continuousAt
@@ -604,7 +616,8 @@ private lemma crossing_continuous : Continuous crossing := continuous_iff_contin
   · apply ContinuousAt.congr_of_eventuallyEq _ (f := fun y : ℝ => 40 * entropy y / y ^ 2)
     · filter_upwards [eventually_ne_nhds hx] with y hy
       simp [crossing, hy]
-    · exact (continuousAt_const.mul entropy_continuous.continuousAt).div (by fun_prop) (pow_ne_zero _ hx)
+    · exact (continuousAt_const.mul entropy_continuous.continuousAt).div
+        (by fun_prop) (pow_ne_zero _ hx)
 
 /-- Below the spinodal the entropy dips below its quadratic value: there is an
 arbitrarily small positive amplitude with `σ(λ) < λ²/10`, i.e. `40 σ(λ)/λ² < 4`.
@@ -659,7 +672,8 @@ theorem coexistence :
     · exact (hz _).ge
     · have h := hmin (show x ∈ Icc (0:ℝ) 2 from ⟨hp.le, hx.2.le⟩)
       change crossing s ≤ crossing x at h
-      rw [show crossing x = 40 * entropy x / x ^ 2 by simp [crossing, hp.ne'], le_div_iff₀ (sq_pos_of_pos hp)] at h
+      rw [show crossing x = 40 * entropy x / x ^ 2 by simp [crossing,
+        hp.ne'], le_div_iff₀ (sq_pos_of_pos hp)] at h
       unfold excess
       linarith
   have hm : IsMinOn (excess (crossing s)) (Ioo (-1:ℝ) 2) s :=
@@ -700,9 +714,11 @@ theorem order_parameter_jump :
 /-- The concentration at which the isotropic and ordered states are global minima. -/
 def transitionConcentration : ℝ := Classical.choose coexistence
 
+/-- The transition concentration is positive. -/
 theorem transitionConcentration_pos : 0 < transitionConcentration :=
   (Classical.choose_spec coexistence).1
 
+/-- The transition occurs below the isotropic spinodal. -/
 theorem transitionConcentration_lt_spinodal : transitionConcentration < 4 :=
   (Classical.choose_spec coexistence).2.1
 

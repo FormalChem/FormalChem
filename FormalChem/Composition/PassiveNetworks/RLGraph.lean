@@ -1,8 +1,12 @@
-import FormalChem.Composition.PassiveNetworks.Dirichlet
+module
+
+public import FormalChem.Composition.PassiveNetworks.Dirichlet
 
 /-!
 # Complex port relations of resistive and inductive networks
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.PassiveNetworks
 
@@ -17,10 +21,15 @@ variable {b k e : ℕ}
 /-- Finite oriented RL multigraph at one angular frequency, using RMS phasors.
 Each branch has nonnegative resistance and inductance and nonzero impedance. -/
 structure RLGraph (b k e : ℕ) where
+  /-- Source of each branch. -/
   src : Fin e → Fin b ⊕ Fin k
+  /-- Target of each branch. -/
   dst : Fin e → Fin b ⊕ Fin k
+  /-- Branch resistance. -/
   resistance : Fin e → ℝ
+  /-- Branch inductance. -/
   inductance : Fin e → ℝ
+  /-- Angular frequency. -/
   frequency : ℝ
   resistance_nonneg : ∀ a, 0 ≤ resistance a
   inductance_nonneg : ∀ a, 0 ≤ inductance a
@@ -30,18 +39,22 @@ namespace RLGraph
 
 variable (G : RLGraph b k e)
 
+/-- Complex branch admittance. -/
 def admittance (a : Fin e) := (rlImpedance (G.resistance a) (G.inductance a) G.frequency)⁻¹
 
+/-- Oriented branch voltage difference. -/
 def voltageDrop (p : (Fin b ⊕ Fin k) → ℂ) (a : Fin e) := p (G.src a) - p (G.dst a)
 
+/-- Phasor current through each branch. -/
 def branchCurrent (p : (Fin b ⊕ Fin k) → ℂ) (a : Fin e) := G.admittance a * G.voltageDrop p a
 
 private def incidence : Matrix (Fin e) (Fin b ⊕ Fin k) ℂ :=
   fun a => Pi.single (G.src a) 1 - Pi.single (G.dst a) 1
 
 /-- Net current supplied to the network at each vertex. -/
-def current (p : (Fin b ⊕ Fin k) → ℂ) := G.incidenceᵀ *ᵥ G.branchCurrent p
+@[no_expose] def current (p : (Fin b ⊕ Fin k) → ℂ) := G.incidenceᵀ *ᵥ G.branchCurrent p
 
+/-- Kirchhoff balance for the branch currents. -/
 def KCL (p : (Fin b ⊕ Fin k) → ℂ) := ∀ i, G.current p (.inr i) = 0
 
 private theorem incidence_drop (p : (Fin b ⊕ Fin k) → ℂ) (a : Fin e) :
@@ -73,18 +86,21 @@ theorem boundary_work (p : (Fin b ⊕ Fin k) → ℂ) (h : G.KCL p) :
   rw [Complex.normSq_eq_conj_mul_self]
   exact mul_left_comm _ _ _
 
+/-- Active power expressed through branch admittances. -/
 theorem active_power (p : (Fin b ⊕ Fin k) → ℂ) (h : G.KCL p) :
     (∑ i, star (p (.inl i)) * G.current p (.inl i)).re =
       ∑ a, (G.admittance a).re * Complex.normSq (G.voltageDrop p a) := by
   rw [G.boundary_work p h, Complex.re_sum]
   simp
 
+/-- Joule dissipation in the branch resistances. -/
 theorem joule_dissipation (p : (Fin b ⊕ Fin k) → ℂ) (h : G.KCL p) :
     (∑ i, star (p (.inl i)) * G.current p (.inl i)).re =
       ∑ a, G.resistance a / (G.resistance a ^ 2 + (G.frequency * G.inductance a)^2) *
         Complex.normSq (G.voltageDrop p a) :=
   (G.active_power p h).trans (by simp only [admittance, rl_admittance_real])
 
+/-- Nonnegative active power of an RL graph. -/
 theorem passive (p : (Fin b ⊕ Fin k) → ℂ) (h : G.KCL p) :
     0 ≤ (∑ i, star (p (.inl i)) * G.current p (.inl i)).re := by
   rw [G.active_power p h]
@@ -105,8 +121,8 @@ theorem stationary (p q : (Fin b ⊕ Fin k) → ℂ) (h : G.KCL p)
 currents there, their Joule losses sum to the active power at the remaining
 external terminals. -/
 theorem shared_port_dissipation {m n s k₁ k₂ e₁ e₂ : ℕ}
-    (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e₂)
-    (p : (Fin (m+s) ⊕ Fin k₁) → ℂ) (q : (Fin (s+n) ⊕ Fin k₂) → ℂ)
+    (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂)
+    (p : (Fin (m + s) ⊕ Fin k₁) → ℂ) (q : (Fin (s + n) ⊕ Fin k₂) → ℂ)
     (hp : A.KCL p) (hq : B.KCL q)
     (hv : ∀ i : Fin s, p (.inl (Fin.natAdd m i)) = q (.inl (Fin.castAdd n i)))
     (hi : ∀ i : Fin s, A.current p (.inl (Fin.natAdd m i)) =
@@ -124,6 +140,7 @@ theorem shared_port_dissipation {m n s k₁ k₂ e₁ e₂ : ℕ}
 /-- Connectivity disregards edge orientations. -/
 def Connected := Relation.EqvGen (fun v w => ∃ a, G.src a = v ∧ G.dst a = w)
 
+/-- Every internal vertex is connected to a boundary vertex. -/
 def Grounded := ∀ i : Fin k, ∃ j : Fin b, G.Connected (.inr i) (.inl j)
 
 private theorem grounded_kernel (hr : ∀ a, 0 < G.resistance a) (hg : G.Grounded) (u : Fin k → ℂ)
@@ -276,7 +293,9 @@ theorem seriesPair_solution (r l : Fin 2 → ℝ) (ω : ℝ)
   rw [mul_neg, ← sub_eq_add_neg, ← sub_mul, ← star_sub]
   exact power
 
+/-- Complex vectors of phasors. -/
 abbrev Phasors (n : ℕ) := Fin n → ℂ
+/-- Boundary voltage and current phasors. -/
 abbrev Phase (n : ℕ) := Phasors n × Phasors n
 
 /-- Complex bilinear terminal symplectic form in inward-current coordinates. -/
@@ -296,6 +315,7 @@ def complexSymplectic {n : ℕ} : Phase n →ₗ[ℂ] Module.Dual ℂ (Phase n) 
       c * (-(p.2 ⬝ᵥ z.1) + p.1 ⬝ᵥ z.2)
     simp [smul_dotProduct, mul_add]
 
+/-- Coordinate expression for the complex symplectic pairing. -/
 theorem complexSymplectic_apply {n : ℕ} (p q : Phase n) :
     complexSymplectic p q = p.1 ⬝ᵥ q.2 - p.2 ⬝ᵥ q.1 := by
   change -(p.2 ⬝ᵥ q.1) + p.1 ⬝ᵥ q.2 = _
@@ -314,6 +334,7 @@ private def symplecticEquiv (n : ℕ) : Phase n ≃ₗ[ℂ] Module.Dual ℂ (Pha
 def ComplexSelfOrthogonal {n : ℕ} (R : Submodule ℂ (Phase n)) : Prop :=
   ∀ p, p ∈ R ↔ ∀ q ∈ R, complexSymplectic p q = 0
 
+/-- Dimension of a complex self-orthogonal relation. -/
 theorem ComplexSelfOrthogonal.finrank_eq {R : Submodule ℂ (Phase b)}
     (h : ComplexSelfOrthogonal R) : Module.finrank ℂ R = b := by
   let a := symplecticEquiv b
@@ -356,9 +377,10 @@ private def internalFlow (G : RLGraph b k e) :=
   (LinearMap.funLeft ℂ ℂ (Sum.inr : Fin k → Fin b ⊕ Fin k)).comp G.nodalMap
 
 /-- Feasible terminal phasors and inward currents after eliminating internal KCL equations. -/
-def behavior (G : RLGraph b k e) : Submodule ℂ (Phase b) :=
+@[no_expose] def behavior (G : RLGraph b k e) : Submodule ℂ (Phase b) :=
   (LinearMap.ker G.internalFlow).map G.boundaryData
 
+/-- Membership criterion for the phasor relation. -/
 theorem mem_behavior (G : RLGraph b k e) (v j : Phasors b) :
     (v,j) ∈ G.behavior ↔ ∃ u : Phasors k, G.KCL (Sum.elim v u) ∧
       ∀ a, G.current (Sum.elim v u) (.inl a) = j a := by
@@ -434,6 +456,7 @@ theorem behavior_lagrangian (G : RLGraph b k e) :
 /-- Active terminal power of a feasible RMS phasor pair. -/
 def activePower {n : ℕ} (p : Phase n) : ℝ := ((fun i => star (p.1 i)) ⬝ᵥ p.2).re
 
+/-- Passivity of the phasor relation. -/
 theorem behavior_passive (G : RLGraph b k e) {p : Phase b} (hp : p ∈ G.behavior) :
     0 ≤ activePower p := by
   obtain ⟨u,hu,hj⟩ := (G.mem_behavior p.1 p.2).mp hp
@@ -469,10 +492,10 @@ private theorem oriented_power (x : Phase m) (y : Phase n) :
     activePower (orientedPorts m n (x,y)) = activePower x - activePower y := by
   simp [activePower, orientedPorts, dotProduct, Fin.sum_univ_add, ← sub_eq_add_neg]
 
-private def portRelation (G : RLGraph (m+n) k e) :=
+private def portRelation (G : RLGraph (m + n) k e) :=
   G.behavior.comap (orientedPorts m n).toLinearMap
 
-private theorem port_orthogonal (G : RLGraph (m+n) k e) (x : Phase m) (y : Phase n) :
+private theorem port_orthogonal (G : RLGraph (m + n) k e) (x : Phase m) (y : Phase n) :
     (x,y) ∈ portRelation G ↔ ∀ u v, (u,v) ∈ portRelation G →
       complexSymplectic x u = complexSymplectic y v := by
   change orientedPorts m n (x,y) ∈ G.behavior ↔ _
@@ -484,7 +507,7 @@ private theorem port_orthogonal (G : RLGraph (m+n) k e) (x : Phase m) (y : Phase
     obtain ⟨⟨u,v⟩,rfl⟩ := (orientedPorts m n).surjective q
     rw [oriented_form, h u v hq, sub_self]
 
-private def matchedPorts (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e₂) :
+private def matchedPorts (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂) :
     Submodule ℂ (Phase m × Phase n) where
   carrier := {p | ∃ y : Phase s, (p.1,y) ∈ portRelation A ∧ (y,p.2) ∈ portRelation B}
   zero_mem' := ⟨0, (portRelation A).zero_mem, (portRelation B).zero_mem⟩
@@ -497,10 +520,11 @@ private def matchedPorts (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e
 
 /-- Black-box interconnection at a common phasor frequency. Each shared voltage
 is identified and the two inward currents at that port sum to zero. -/
-def composedBehavior (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e₂) :
+@[no_expose] def composedBehavior (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂) :
     Submodule ℂ (Phase (m+n)) := (matchedPorts A B).map (orientedPorts m n).toLinearMap
 
-theorem mem_composedBehavior (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e₂)
+/-- Membership criterion after connecting two networks. -/
+theorem mem_composedBehavior (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂)
     (x : Phase m) (z : Phase n) :
     orientedPorts m n (x,z) ∈ composedBehavior A B ↔ ∃ y : Phase s,
       orientedPorts m s (x,y) ∈ A.behavior ∧ orientedPorts s n (y,z) ∈ B.behavior := by
@@ -508,7 +532,7 @@ theorem mem_composedBehavior (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k�
   exact ⟨fun ⟨p,hp,he⟩ => (orientedPorts m n).injective he ▸ hp,
     fun h => ⟨(x,z),h,rfl⟩⟩
 
-private theorem matched_orthogonal (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e₂)
+private theorem matched_orthogonal (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂)
     (x : Phase m) (z : Phase n) :
     (x,z) ∈ matchedPorts A B ↔ ∀ u v, (u,v) ∈ matchedPorts A B →
       complexSymplectic x u = complexSymplectic z v := by
@@ -544,8 +568,9 @@ private theorem matched_orthogonal (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s
       simpa using eq
 
 /-- Shared-port elimination preserves the complex Lagrangian condition, including dimension. -/
-theorem composedBehavior_lagrangian (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e₂) :
-    ComplexSelfOrthogonal (composedBehavior A B) ∧ Module.finrank ℂ (composedBehavior A B) = m+n := by
+theorem composedBehavior_lagrangian (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂) :
+    ComplexSelfOrthogonal (composedBehavior A B) ∧ Module.finrank ℂ (composedBehavior A B) =
+      m+n := by
   suffices h : ComplexSelfOrthogonal (composedBehavior A B) from ⟨h,h.finrank_eq⟩
   intro p
   obtain ⟨⟨x,z⟩,rfl⟩ := (orientedPorts m n).surjective p
@@ -560,14 +585,16 @@ theorem composedBehavior_lagrangian (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (
     exact sub_eq_zero.mp ((oriented_form x u z v).symm.trans
       (h _ ((mem_composedBehavior ..).mpr hp)))
 
+/-- Power balance across the shared interface. -/
 theorem composedBehavior_power (x : Phase m) (y : Phase s) (z : Phase n) :
     activePower (orientedPorts m n (x,z)) =
       activePower (orientedPorts m s (x,y)) + activePower (orientedPorts s n (y,z)) := by
   simp only [oriented_power]
   ring
 
-theorem composedBehavior_passive (A : RLGraph (m+s) k₁ e₁) (B : RLGraph (s+n) k₂ e₂)
-    {p : Phase (m+n)} (hp : p ∈ composedBehavior A B) : 0 ≤ activePower p := by
+/-- Passivity is preserved by connection. -/
+theorem composedBehavior_passive (A : RLGraph (m + s) k₁ e₁) (B : RLGraph (s + n) k₂ e₂)
+    {p : Phase (m + n)} (hp : p ∈ composedBehavior A B) : 0 ≤ activePower p := by
   obtain ⟨⟨x,z⟩,rfl⟩ := (orientedPorts m n).surjective p
   obtain ⟨y,ha,hb⟩ := (mem_composedBehavior ..).mp hp
   rw [composedBehavior_power x y z]
@@ -621,6 +648,7 @@ theorem idealInductor_behavior (v j : Phasors 2) :
     · exact h₀.symm
     · exact h₁.symm
 
+/-- Ideal inductors dissipate no active power. -/
 theorem idealInductor_lossless {p : Phase 2} (hp : p ∈ idealInductor.behavior) :
     activePower p = 0 := by
   obtain ⟨u,h,hj⟩ := (idealInductor.mem_behavior p.1 p.2).mp hp
@@ -673,7 +701,8 @@ theorem threePortStar_abs_counterexample :
       (∀ u : Phasors 1, threePortStar.KCL (Sum.elim p u) ↔ u 0 = 0) ∧
       (∀ u : Phasors 1, threePortStar.KCL (Sum.elim q u) ↔ u 0 = c) ∧
       (∃ j l : Phasors 3, (p,j) ∈ threePortStar.behavior ∧ (q,l) ∈ threePortStar.behavior ∧
-        activePower (p,j) = 0 ∧ activePower (q,l) = 4/5 ∧ activePower (p,j) < activePower (q,l)) := by
+        activePower (p,j) = 0 ∧ activePower (q,l) = 4/5 ∧ activePower (p,j) < activePower
+          (q,l)) := by
   intro v p q c
   have hn : (1 - 2*Complex.I : ℂ) ≠ 0 := by
     intro h
@@ -698,7 +727,8 @@ theorem threePortStar_abs_counterexample :
   have hp : activePower (p,j) = 0 := by rw [star_power p u hu]; norm_num [p,v,u]
   have hq : activePower (q,l) = 4/5 := by
     rw [star_power q t ht]
-    norm_num [q,v,t,c,Complex.normSq_apply,Complex.div_re,Complex.div_im,Complex.mul_re,Complex.mul_im]
+    norm_num [q, v, t, c, Complex.normSq_apply, Complex.div_re, Complex.div_im,
+      Complex.mul_re, Complex.mul_im]
   exact ⟨j,l,(threePortStar.mem_behavior ..).mpr ⟨u,hu,fun _ => rfl⟩,
     (threePortStar.mem_behavior ..).mpr ⟨t,ht,fun _ => rfl⟩,hp,hq,by rw [hp,hq]; norm_num⟩
 

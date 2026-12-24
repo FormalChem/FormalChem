@@ -1,5 +1,11 @@
-import Chemlib.StatisticalMechanics.MeanFieldMagnetization
-import Mathlib.Analysis.Calculus.Taylor
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import FormalChem.StatisticalMechanics.LatticeGas
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
+public import Mathlib.Analysis.Calculus.Taylor
 
 /-!
 # Landau expansion at a continuous magnetic transition
@@ -14,6 +20,8 @@ the heat-capacity jump strictly positive. In the Weiss model the exchange energy
 is `k * Tc`, with positive Boltzmann constant and critical temperature.
 -/
 
+@[expose] public section
+
 namespace FormalChem.StatisticalMechanics.LandauTheory
 
 noncomputable section
@@ -25,6 +33,7 @@ def freeEnergy (f0 a b h m : ℝ) := f0 + a / 2 * m^2 + b / 4 * m^4 - h*m
 /-- External field for which the energy is stationary at a given magnetization. -/
 def equationOfState (a b m : ℝ) := a*m + b*m^3
 
+/-- Derivative of the Landau potential. -/
 theorem freeEnergy_hasDerivAt (f0 a b h m : ℝ) :
     HasDerivAt (freeEnergy f0 a b h) (equationOfState a b m - h) m := by
   apply (((((hasDerivAt_id m).pow 2).const_mul (a/2)).const_add f0).add
@@ -40,6 +49,7 @@ private theorem field_hasDerivAt (a b m : ℝ) :
   simp only [id_eq]
   ring
 
+/-- Curvature of the Landau potential. -/
 theorem freeEnergy_curvature (f0 a b h m : ℝ) :
     iteratedDeriv 2 (freeEnergy f0 a b h) m = a + 3*b*m^2 := by
   rw [iteratedDeriv_succ, iteratedDeriv_one, show deriv (freeEnergy f0 a b h) =
@@ -90,6 +100,7 @@ theorem equilibrium_iff (f0 a b m : ℝ) (hb : 0 < b) :
     nth_rw 1 [← hs]
     exact sq_eq_sq_iff_eq_or_eq_neg
 
+/-- Criterion for the origin to be the unique minimum. -/
 theorem zero_unique_iff (f0 a b : ℝ) (hb : 0 < b) :
     (∀ m, Equilibrium f0 a b m ↔ m = 0) ↔ 0 ≤ a := by
   constructor
@@ -101,6 +112,7 @@ theorem zero_unique_iff (f0 a b : ℝ) (hb : 0 < b) :
   · intro ha m
     simpa [ha] using equilibrium_iff f0 a b m hb
 
+/-- Characterization of ordered equilibria. -/
 theorem nonzero_equilibrium_iff (f0 a b : ℝ) (hb : 0 < b) :
     (∃ m, Equilibrium f0 a b m ∧ m ≠ 0) ↔ a < 0 := by
   constructor
@@ -121,11 +133,13 @@ theorem origin_unstable {a : ℝ} (f0 b : ℝ) (ha : a < 0) :
   simp only [freeEnergy]
   linarith only [hneg]
 
+/-- Stability at the origin. -/
 theorem origin_stable {a b : ℝ} (f0 : ℝ) (ha : 0 < a) (hb : 0 < b) :
     0 < iteratedDeriv 2 (freeEnergy f0 a b 0) 0 ∧
     ∀ x ≠ 0, freeEnergy f0 a b 0 0 < freeEnergy f0 a b 0 x :=
   ⟨by simpa [freeEnergy_curvature] using ha, fun _ hx => origin_strict ha.le hb hx⟩
 
+/-- Curvature in the ordered phase. -/
 theorem ordered_curvature {a b m : ℝ} (f0 : ℝ) (ha : a < 0) (hb : 0 < b)
     (hm : Equilibrium f0 a b m) :
     iteratedDeriv 2 (freeEnergy f0 a b 0) m = -2*a ∧ 0 < -2*a := by
@@ -143,6 +157,7 @@ def magnetization (a0 b c T : ℝ) := sqrt (a0/b * (c-T))
 def minimumEnergy (f0 a0 b c T : ℝ) :=
   if T < c then f0 - a0^2/(4*b)*(c-T)^2 else f0
 
+/-- The equilibrium magnetization attains the minimum. -/
 theorem minimum_attained {a0 b : ℝ} (f0 c T : ℝ) (ha : 0 < a0) (hb : 0 < b) :
     Equilibrium f0 (a0*(T-c)) b (magnetization a0 b c T) ∧
     freeEnergy f0 (a0*(T-c)) b 0 (magnetization a0 b c T) = minimumEnergy f0 a0 b c T := by
@@ -162,7 +177,7 @@ theorem minimum_attained {a0 b : ℝ} (f0 c T : ℝ) (ha : 0 < a0) (hb : 0 < b) 
 
 /-- Every minimizer has the same magnitude, on either side and at the transition. -/
 theorem equilibrium_magnitude {a0 b c T m : ℝ} (f0 : ℝ) (ha : 0 < a0) (hb : 0 < b)
-    (hm : Equilibrium f0 (a0*(T-c)) b m) : |m| = magnetization a0 b c T := by
+    (hm : Equilibrium f0 (a0 * (T - c)) b m) : |m| = magnetization a0 b c T := by
   have he := (equilibrium_iff _ _ _ _ hb).mp hm
   have hpos := (minimum_attained f0 c T ha hb).1
   have hp := (equilibrium_iff _ _ _ _ hb).mp hpos
@@ -172,17 +187,20 @@ theorem equilibrium_magnitude {a0 b c T m : ℝ} (f0 : ℝ) (ha : 0 < a0) (hb : 
     rw [hn] at he
     rcases he with rfl | rfl <;> simp [magnetization, Real.sqrt_nonneg]
 
+/-- Temperature criterion for the ordered phase. -/
 theorem temperature_phase_iff {a0 b : ℝ} (f0 c T : ℝ) (ha : 0 < a0) (hb : 0 < b) :
     ((∀ m, Equilibrium f0 (a0*(T-c)) b m ↔ m = 0) ↔ c ≤ T) ∧
     ((∃ m, Equilibrium f0 (a0*(T-c)) b m ∧ m ≠ 0) ↔ T < c) := by
   rw [zero_unique_iff _ _ _ hb, nonzero_equilibrium_iff _ _ _ hb]
   simp [ha, mul_neg_iff, ha.not_gt]
 
+/-- Scaling of the order parameter near criticality. -/
 theorem order_parameter_scaling {a0 b : ℝ} (c T : ℝ) (ha : 0 < a0) (hb : 0 < b) :
     magnetization a0 b c T = sqrt (a0/b) * (c-T)^(1/2:ℝ) := by
   rw [magnetization, Real.sqrt_mul (div_nonneg ha.le hb.le)]
   rw [Real.sqrt_eq_rpow (c-T)]
 
+/-- Continuity of the order parameter at the transition. -/
 theorem continuous_transition (a0 b c : ℝ) :
     ContinuousAt (magnetization a0 b c) c ∧
     Tendsto (magnetization a0 b c) (𝓝[<] c) (𝓝 0) := by
@@ -193,6 +211,7 @@ theorem continuous_transition (a0 b c : ℝ) :
 /-- Ordering entropy and heat capacity in the temperature variable. -/
 def entropy (f0 a0 b c T : ℝ) := -deriv (minimumEnergy f0 a0 b c) T
 
+/-- Heat capacity derived from the minimum energy. -/
 def heatCapacity (f0 a0 b c T : ℝ) := -T * iteratedDeriv 2 (minimumEnergy f0 a0 b c) T
 
 private theorem ordered_energy_derivative (f0 a0 b c T : ℝ) :
@@ -201,6 +220,7 @@ private theorem ordered_energy_derivative (f0 a0 b c T : ℝ) :
   simp only [id_eq]
   ring
 
+/-- Temperature derivative of the minimum energy. -/
 theorem minimumEnergy_hasDerivAt (f0 a0 b c T : ℝ) :
     HasDerivAt (minimumEnergy f0 a0 b c) (a0^2/(2*b)*max (c-T) 0) T := by
   rcases lt_trichotomy T c with h | rfl | h
@@ -233,6 +253,7 @@ theorem entropy_continuous (f0 a0 b c : ℝ) :
   rw [he]
   exact ⟨by fun_prop, by simp⟩
 
+/-- Heat capacity away from the critical point. -/
 theorem heatCapacity_off_critical (f0 a0 b c T : ℝ) (hne : T ≠ c) :
     heatCapacity f0 a0 b c T = if T < c then T * (a0^2/(2*b)) else 0 := by
   rw [heatCapacity, iteratedDeriv_succ, iteratedDeriv_one, show deriv (minimumEnergy f0 a0 b c) =
@@ -267,6 +288,7 @@ theorem heatCapacity_jump {a0 b c : ℝ} (f0 : ℝ) (ha : 0 < a0) (hb : 0 < b) (
     change c < T at hT
     rw [heatCapacity_off_critical _ _ _ _ _ (ne_of_gt hT), ite_eq_right (not_lt.mpr (le_of_lt hT))]
 
+/-- Discontinuity of the heat capacity. -/
 theorem heatCapacity_discontinuous {a0 b c : ℝ} (f0 : ℝ) (ha : 0 < a0) (hb : 0 < b) (hc : 0 < c) :
     ¬ ContinuousAt (heatCapacity f0 a0 b c) c := by
   intro h
@@ -280,7 +302,7 @@ def ResponseBranch (a b m chi : ℝ) := ∃ M : ℝ → ℝ, M 0 = m ∧
   (∀ᶠ h in 𝓝 0, equationOfState a b (M h) = h) ∧ HasDerivAt M chi 0
 
 private theorem local_response {a b m : ℝ} (hz : equationOfState a b m = 0)
-    (hd : a + 3*b*m^2 ≠ 0) : ResponseBranch a b m (a + 3*b*m^2)⁻¹ := by
+    (hd : a + 3 * b * m ^ 2 ≠ 0) : ResponseBranch a b m (a + 3*b*m^2)⁻¹ := by
   have hs : HasStrictDerivAt (equationOfState a b) (a + 3*b*m^2) m := by
     apply ContDiffAt.hasStrictDerivAt (n := 1) _ (field_hasDerivAt ..) one_ne_zero
     unfold equationOfState
@@ -288,6 +310,7 @@ private theorem local_response {a b m : ℝ} (hz : equationOfState a b m = 0)
   exact ⟨_, hz ▸ (hs.eventually_left_inverse hd).self_of_nhds,
     hz ▸ hs.eventually_right_inverse hd, hz ▸ (hs.to_localInverse hd).hasDerivAt⟩
 
+/-- Susceptibility above the transition. -/
 theorem susceptibility_above {a0 c T : ℝ} (b : ℝ) (ha : 0 < a0) (h : c < T) :
     ResponseBranch (a0*(T-c)) b 0 (1/(a0*(T-c))) := by
   simpa [one_div] using local_response (a := a0*(T-c)) (b := b) (m := 0)
@@ -295,7 +318,7 @@ theorem susceptibility_above {a0 c T : ℝ} (b : ℝ) (ha : 0 < a0) (h : c < T) 
 
 /-- Both symmetry-related ordered phases have the same differential susceptibility. -/
 theorem susceptibility_below {a0 b c T m : ℝ} (f0 : ℝ) (ha : 0 < a0) (hb : 0 < b)
-    (h : T < c) (hm : Equilibrium f0 (a0*(T-c)) b m) :
+    (h : T < c) (hm : Equilibrium f0 (a0 * (T - c)) b m) :
     ResponseBranch (a0*(T-c)) b m (1/(2*a0*(c-T))) := by
   have hn := mul_neg_of_pos_of_neg ha (sub_neg.mpr h)
   obtain ⟨hd, hp⟩ := ordered_curvature f0 hn hb hm
@@ -319,6 +342,7 @@ theorem susceptibility_ratio {a0 b d : ℝ} (f0 c : ℝ) (ha : 0 < a0) (hb : 0 <
 /-- Signed real cube root (including negative fields). -/
 def signedCubeRoot (x : ℝ) := if x < 0 then -((-x)^(1/3:ℝ)) else x^(1/3:ℝ)
 
+/-- Field dependence on the critical isotherm. -/
 theorem critical_isotherm {b : ℝ} (h m : ℝ) (hb : 0 < b) :
     equationOfState 0 b m = h ↔ m = signedCubeRoot (h/b) := by
   have hr (x : ℝ) (hx : 0 ≤ x) : (x^(1/3:ℝ))^3 = x := by
@@ -351,6 +375,7 @@ open MeanFieldMagnetization
 /-- Temperature-dependent quadratic and quartic coefficients of the Weiss Taylor polynomial. -/
 def weissQuadratic (beta K : ℝ) := K*(1-beta*K)
 
+/-- Quartic term of the Weiss expansion. -/
 def weissQuartic (beta K : ℝ) := K*(beta*K)^3/3
 
 private theorem weiss_derivatives {beta : ℝ} (K : ℝ) (hn : beta ≠ 0) :
@@ -410,7 +435,8 @@ theorem weiss_critical_coefficients {k c : ℝ} (hk : 0 < k) (hc : 0 < c) :
   have hn := (mul_pos hk hc).ne'
   refine ⟨by rw [weissQuadratic, inv_mul_cancel₀ hn]; ring, ?_,
     by rw [weissQuartic, inv_mul_cancel₀ hn]; ring, by positivity⟩
-  have hd := (((((hasDerivAt_id c).const_mul k).inv hn).mul_const (k*c)).const_sub 1).const_mul (k*c)
+  have hd := (((((hasDerivAt_id c).const_mul k).inv hn).mul_const (k*c)).const_sub 1).const_mul
+      (k*c)
   apply hd.congr_deriv
   dsimp
   field_simp
@@ -486,7 +512,7 @@ upstream response formula, contradicting differentiation of its own field equati
 private theorem weiss_den_ne {c T : ℝ} (hc : 0 < c) (ht : T ∈ Ioo 0 c) :
     T - c*(1-spontaneous (T/c)^2) ≠ 0 := by
   intro hz
-  obtain ⟨M,hM,he,hD⟩ := MeanFieldMagnetization.susceptibility_below (k := 1) one_pos hc ht
+  obtain ⟨M,_hM,he,hD⟩ := MeanFieldMagnetization.susceptibility_below (k := 1) one_pos hc ht
   simp only [MeanFieldMagnetization.susceptibility, hz, mul_zero, div_zero] at hD
   have hd := (((hD.const_mul c).add (hasDerivAt_id 0)).const_mul T⁻¹)
   have hd' := ((hasDerivAt_tanh _).comp 0 hd).congr_of_eventuallyEq
@@ -559,7 +585,7 @@ private theorem weiss_entropy_deriv (x : ℝ) :
   simp
 
 private theorem stationary_path_deriv {X : ℝ → ℝ} {T v k c : ℝ} (hd : HasDerivAt X v T)
-    (he : (c*(1-tanh (X T)^2)-T)*v = X T) :
+    (he : (c * (1 - tanh (X T) ^ 2) - T) * v = X T) :
     HasDerivAt (fun t => (k*c)*(tanh (X t))^2/2 - (k*t)*log (2*cosh (X t)))
       (k*weissEntropyTerm (X T)) T := by
   have hm := (hasDerivAt_tanh _).comp T hd
@@ -587,7 +613,8 @@ private theorem weiss_heat_ordered {k c T : ℝ} (hk : 0 < k) (hc : 0 < c) (ht :
     -T * iteratedDeriv 2 (weissEquilibriumEnergy k c) T =
       (k*c)^2/T * spontaneous (T/c)^2 * MeanFieldMagnetization.susceptibility k c T
         (spontaneous (T/c)) := by
-  have he : deriv (weissEquilibriumEnergy k c) =ᶠ[𝓝 T] fun t => k*weissEntropyTerm (weissArgument c t) := by
+  have he : deriv (weissEquilibriumEnergy k c) =ᶠ[𝓝 T] fun t => k*weissEntropyTerm (weissArgument c
+      t) := by
     filter_upwards [Ioo_mem_nhds ht.1 ht.2] with t hmem using (weiss_energy_deriv hk hc hmem).deriv
   have hd := (((weiss_entropy_deriv _).comp T (weiss_argument_derivative hc ht)).const_mul k).deriv
   simp only [Function.comp_apply] at hd
@@ -629,6 +656,20 @@ theorem weiss_equilibrium_heatCapacity_jump {k c : ℝ} (hk : 0 < k) (hc : 0 < c
       show deriv (fun t : ℝ => -k*log 2*t) = fun _ => -k*log 2 from
         funext fun t => by simp]
     simp
+
+open Chemlib.Foundations.Premises CanonicalSystem
+
+/-- With the independent lattice gas as reference, the ordered Landau minimum
+lowers its grand potential by a quadratic term in the undercooling. -/
+theorem lattice_ordered_minimum {V : Type*} [Fintype V] [LinearOrder V]
+    (G : LatticeGas.Bonds V) (state : ThermalState) (mu : ℝ) {a0 b c : ℝ}
+    (ha : 0 < a0) (hb : 0 < b) (ht : state.T < c) :
+    freeEnergy (CanonicalEnsemble.freeEnergy (LatticeGas.ensemble G state 0 mu))
+      (a0 * (state.T - c)) b 0 (magnetization a0 b c state.T) =
+        -(state.R * state.T) * (Fintype.card V * log (1 + exp (1 / (state.R * state.T) * mu))) -
+          a0 ^ 2 / (4 * b) * (c - state.T) ^ 2 := by
+  rw [(minimum_attained _ c state.T ha hb).2, minimumEnergy, ite_eq_left ht,
+    LatticeGas.independent_grandPotential]
 
 end
 end FormalChem.StatisticalMechanics.LandauTheory

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Lp.ProdLp
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Lp.ProdLp
 
 /-!
 # Positron annihilation and pair production
@@ -19,10 +21,13 @@ The quoted 511 keV rest energy is rounded.
 Reference: G. F. Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
 -/
 
+@[expose] public section
+
 namespace FormalChem.NuclearAndRadiochemistry.PositronAnnihilationPairProduction
 
 noncomputable section
 
+/-- Three-dimensional Euclidean momentum space. -/
 abbrev Momentum := EuclideanSpace ℝ (Fin 3)
 
 /-- Positive-branch energy for rest energy r and scaled spatial momentum q. -/

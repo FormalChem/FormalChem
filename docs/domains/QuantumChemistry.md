@@ -3,14 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:QuantumChemistry:begin -->
-16 proved entries; 484 kernel-verified theorems in the `QuantumChemistry` namespace.
+15 proved entries; 481 kernel-verified theorems in the `QuantumChemistry` namespace.
 <!-- generated:domain-summary:QuantumChemistry:end -->
 
 <!-- generated:domain-table:QuantumChemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-HohenbergKohnAndHuckel` | `FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean` | 32 | 0 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
-| `M5-W20-LowdinOrthogonalization` | `FormalChem/QuantumChemistry/LowdinOrthogonalization.lean` | 22 | 0 | Lowdin symmetric orthogonalization of nonorthogonal orbitals |
 | `M5-W21-SlaterCondonRules` | `FormalChem/QuantumChemistry/SlaterCondonRules.lean` | 17 | 0 | Slater-Condon rules for matrix elements between determinants |
 | `M5-W27-VirialTheorem` | `FormalChem/QuantumChemistry/VirialTheorem.lean` | 23 | 0 | Virial theorem for Coulombic eigenstates |
 | `M5-W27-MollerPlesset` | `FormalChem/QuantumChemistry/MollerPlesset.lean` | 25 | 0 | Moller-Plesset second-order correlation energy |
@@ -20,7 +19,7 @@
 | `M5-W29-FermiGoldenRule` | `FormalChem/QuantumChemistry/FermiGoldenRule.lean` | 17 | 0 | Fermi golden rule from time-dependent perturbation theory |
 | `M5-W32-SecondQuantization` | `FormalChem/QuantumChemistry/SecondQuantization.lean` | 26 | 0 | Second quantization, anticommutation and Wick theorem |
 | `M5-W33-CoordinateScaling` | `FormalChem/QuantumChemistry/CoordinateScaling.lean` | 44 | 0 | Coordinate scaling and the virial relation for density functionals |
-| `M5-W35-JahnTeller` | `FormalChem/QuantumChemistry/JahnTeller.lean` | 99 | 0 | Jahn-Teller theorem for orbitally degenerate states |
+| `M5-W35-JahnTeller` | `FormalChem/QuantumChemistry/JahnTeller.lean` | 118 | 0 | Jahn-Teller theorem for orbitally degenerate states |
 | `M5-W36-CoupledCluster` | `FormalChem/QuantumChemistry/CoupledCluster.lean` | 35 | 0 | Coupled-cluster exponential ansatz and correlation energy |
 | `M5-W37-ThomasFermi` | `FormalChem/QuantumChemistry/ThomasFermi.lean` | 35 | 0 | Thomas-Fermi kinetic functional and its virial |
 | `M5-W38-UniformElectronGas` | `FormalChem/QuantumChemistry/UniformElectronGas.lean` | 45 | 0 | Uniform electron gas and Dirac exchange energy |

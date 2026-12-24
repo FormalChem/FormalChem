@@ -1,5 +1,10 @@
-import Chemlib.StatisticalMechanics.MeanFieldMagnetization
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.StatisticalMechanics.MeanFieldMagnetization
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Lattice gas, Langmuir isotherm and Ising correspondence
@@ -25,6 +30,8 @@ At coexistence either minimizer may be selected. The pressure limits below
 concern this variational model. The finite partition identity is exact.
 -/
 
+@[expose] public section
+
 namespace FormalChem.StatisticalMechanics.LatticeGas
 noncomputable section
 open Filter Set Topology Real
@@ -37,24 +44,32 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 
 /-- An undirected simple graph represented by its once-counted bonds. -/
 structure Bonds (V : Type*) [LinearOrder V] where
+  /-- Interacting pairs of sites. -/
   edges : Finset (V × V)
+  /-- Consistent ordering of each pair. -/
   ordered : ∀ e ∈ edges, e.1 < e.2
 
+/-- Site occupation number. -/
 def occupation (b : Bool) : ℝ := if b then 1 else 0
 
+/-- Equivalence between occupancy and spin. -/
 def siteEquiv : Bool ≃ Fin 2 where
   toFun b := if b then 0 else 1
   invFun i := decide (i = 0)
   left_inv b := by cases b <;> decide
   right_inv i := by fin_cases i <;> decide
 
+/-- Sitewise equivalence of gas and spin configurations. -/
 def configurationEquiv (V : Type*) : (V → Bool) ≃ (V → Fin 2) := (Equiv.refl V).arrowCongr siteEquiv
 
-theorem spin_eq (b : Bool) : Chemlib.StatisticalMechanics.IsingChain.spin (siteEquiv b) = 2 * occupation b - 1 := by
+/-- Spin in terms of occupancy. -/
+theorem spin_eq (b : Bool) :
+    Chemlib.StatisticalMechanics.IsingChain.spin (siteEquiv b) = 2 * occupation b - 1 := by
   cases b <;> norm_num [Chemlib.StatisticalMechanics.IsingChain.spin, siteEquiv, occupation]
 
 variable (G : Bonds V)
 
+/-- Number of bonds incident to a site. -/
 def degree (i : V) : ℕ :=
   ∑ e ∈ G.edges, ((if e.1 = i then 1 else 0) + (if e.2 = i then 1 else 0))
 
@@ -69,26 +84,33 @@ private theorem sum_endpoints (f : V → ℝ) :
   intro e _
   simp [add_mul, ite_mul, Finset.sum_add_distrib]
 
+/-- Lattice gas Hamiltonian. -/
 def gasEnergy (eps mu : ℝ) (n : V → Bool) : ℝ :=
   -eps * (∑ e ∈ G.edges, occupation (n e.1) * occupation (n e.2)) -
     mu * ∑ i, occupation (n i)
 
+/-- Ising Hamiltonian. -/
 def isingEnergy (J : ℝ) (h : V → ℝ) (s : V → Fin 2) : ℝ :=
-  -J * (∑ e ∈ G.edges, Chemlib.StatisticalMechanics.IsingChain.spin (s e.1) * Chemlib.StatisticalMechanics.IsingChain.spin (s e.2)) -
+  -J * (∑ e ∈ G.edges, Chemlib.StatisticalMechanics.IsingChain.spin (s e.1) *
+    Chemlib.StatisticalMechanics.IsingChain.spin (s e.2)) -
     ∑ i, h i * Chemlib.StatisticalMechanics.IsingChain.spin (s i)
 
+/-- Effective magnetic field. -/
 def field (d eps mu : ℝ) := (mu + d * eps / 2) / 2
 
+/-- Configuration-independent energy shift. -/
 def energyOffset (eps mu : ℝ) : ℝ :=
   -eps * G.edges.card / 4 - mu * Fintype.card V / 2
 
+/-- Relation between the gas and spin Hamiltonians. -/
 theorem hamiltonian_correspondence (eps mu : ℝ) (n : V → Bool) :
     gasEnergy G eps mu n =
       isingEnergy G (eps/4) (fun i => field (degree G i) eps mu) (configurationEquiv V n) +
       energyOffset G eps mu := by
   let s := fun i => Chemlib.StatisticalMechanics.IsingChain.spin (configurationEquiv V n i)
   have hn (i) : occupation (n i) = (s i + 1) / 2 := by
-    change occupation (n i) = (Chemlib.StatisticalMechanics.IsingChain.spin (siteEquiv (n i)) + 1) / 2
+    change occupation (n i) = (Chemlib.StatisticalMechanics.IsingChain.spin (siteEquiv (n i)) +
+      1) / 2
     rw [spin_eq]; ring
   have he (e : V × V) : occupation (n e.1) * occupation (n e.2) =
       (s e.1 * s e.2 + (s e.1 + s e.2) + 1) / 4 := by rw [hn, hn]; ring
@@ -103,6 +125,7 @@ theorem hamiltonian_correspondence (eps mu : ℝ) (n : V → Bool) :
   rw [← sum_endpoints G s, Finset.sum_add_distrib]
   ring
 
+/-- Hamiltonian correspondence for regular coordination. -/
 theorem regular_hamiltonian {z : ℕ} (hz : ∀ i, degree G i = z) (eps mu : ℝ) (n : V → Bool) :
     gasEnergy G eps mu n = isingEnergy G (eps/4) (fun _ => field z eps mu)
       (configurationEquiv V n) + energyOffset G eps mu := by
@@ -116,6 +139,7 @@ private theorem weight_eq (beta eps mu : ℝ) (n : V → Bool) :
       exp (-(beta * spinEnergy G eps mu (configurationEquiv V n))) := by
   rw [hamiltonian_correspondence, ← exp_add]; congr 1; unfold spinEnergy; ring
 
+/-- Relation between gas and spin partition functions. -/
 theorem partition_correspondence (beta eps mu : ℝ) :
     Z beta (gasEnergy G eps mu) = exp (-(beta * energyOffset G eps mu)) *
       Z beta (isingEnergy G (eps/4) (fun i => field (degree G i) eps mu)) := by
@@ -123,6 +147,7 @@ theorem partition_correspondence (beta eps mu : ℝ) :
   simp only [Z, weight_eq, ← Finset.mul_sum]
   rw [(configurationEquiv V).sum_comp (fun s => exp (-(beta * spinEnergy G eps mu s)))]
 
+/-- Relation between the corresponding grand potentials. -/
 theorem grandPotential_correspondence {beta : ℝ} (hb : 0 < beta) (eps mu : ℝ) :
     freeEnergy beta (gasEnergy G eps mu) =
       freeEnergy beta (isingEnergy G (eps/4) (fun i => field (degree G i) eps mu)) +
@@ -131,14 +156,18 @@ theorem grandPotential_correspondence {beta : ℝ} (hb : 0 < beta) (eps mu : ℝ
   rw [partition_correspondence, Real.log_mul (exp_pos _).ne' (Z_pos _ _ hb).ne', log_exp]
   field_simp; ring
 
+/-- Coverage associated with a spin value. -/
 def coverageOfSpin (m : ℝ) := (1+m)/2
 
+/-- Expected occupancy of one site. -/
 def siteCoverage (beta eps mu : ℝ) (i : V) : ℝ :=
   ∑ n, boltz beta (gasEnergy G eps mu) n * occupation (n i)
 
+/-- Mean spin at a site. -/
 def siteMagnetization (beta J : ℝ) (h : V → ℝ) (i : V) : ℝ :=
   ∑ s, boltz beta (isingEnergy G J h) s * Chemlib.StatisticalMechanics.IsingChain.spin (s i)
 
+/-- Relation between site coverage and magnetization. -/
 theorem coverage_correspondence {beta : ℝ} (hb : 0 < beta) (eps mu : ℝ) (i : V) :
     siteCoverage G beta eps mu i =
       (1 + siteMagnetization G beta (eps/4) (fun j => field (degree G j) eps mu) i) / 2 ∧
@@ -146,7 +175,8 @@ theorem coverage_correspondence {beta : ℝ} (hb : 0 < beta) (eps mu : ℝ) (i :
   classical
   let w := boltz beta (gasEnergy G eps mu)
   have hw (n) : boltz beta (spinEnergy G eps mu) (configurationEquiv V n) = w n := by
-    simp [w, boltz, partition_correspondence, weight_eq, spinEnergy, mul_div_mul_left _ _ (exp_ne_zero _)]
+    simp [w, boltz, partition_correspondence, weight_eq, spinEnergy,
+      mul_div_mul_left _ _ (exp_ne_zero _)]
   have hm : siteMagnetization G beta (eps/4) (fun j => field (degree G j) eps mu) i =
       ∑ n, w n * (2 * occupation (n i) - 1) := by
     unfold siteMagnetization
@@ -160,10 +190,12 @@ theorem coverage_correspondence {beta : ℝ} (hb : 0 < beta) (eps mu : ℝ) (i :
   change (∑ n, w n * occupation (n i)) = _ ∧ (∑ n, w n * occupation (n i)) ∈ _
   constructor
   · rw [hm]
-    simp_rw [mul_sub, mul_one, ← mul_left_comm (2 : ℝ), Finset.sum_sub_distrib, ← Finset.mul_sum, hs]
+    simp_rw [mul_sub, mul_one, ← mul_left_comm (2 : ℝ), Finset.sum_sub_distrib, ← Finset.mul_sum,
+      hs]
     ring
   · constructor
-    · exact Finset.sum_nonneg fun n _ => mul_nonneg (boltz_pos _ _ hb n).le (by simp [occupation]; split <;> norm_num)
+    · exact Finset.sum_nonneg fun n _ =>
+        mul_nonneg (boltz_pos _ _ hb n).le (by simp [occupation]; split <;> norm_num)
     · rw [← hs]
       apply Finset.sum_le_sum
       intro n _
@@ -178,17 +210,19 @@ private theorem independent_weight (beta mu : ℝ) (n : V → Bool) :
   simp only [gasEnergy, neg_zero, zero_mul, zero_sub, mul_neg, neg_neg, siteWeight, ← exp_sum,
     ← Finset.mul_sum, mul_assoc]
 
+/-- Partition function of independent sites. -/
 theorem independent_partition (beta mu : ℝ) :
     Z beta (gasEnergy G 0 mu) = (1 + exp (beta*mu)) ^ Fintype.card V := by
   classical
   simp only [Z, independent_weight, ← Fintype.prod_sum]
   simp [siteWeight, occupation, add_comm]
 
+/-- Coverage of independent sites. -/
 theorem independent_coverage (beta mu : ℝ) (i : V) :
     siteCoverage G beta 0 mu i = exp (beta*mu) / (1 + exp (beta*mu)) := by
   classical
   let w := fun b => siteWeight (beta*mu) b / (1 + exp (beta*mu))
-  have hd : 0 < 1 + exp (beta*mu) := by positivity
+  have _hd : 0 < 1 + exp (beta*mu) := by positivity
   have hw : ∑ b, w b = 1 := by
     rw [Fintype.sum_bool]
     simp [w, siteWeight, occupation]
@@ -207,13 +241,17 @@ theorem independent_coverage (beta mu : ℝ) (i : V) :
     simpa [f, hj] using hw
   · simp
 
+/-- Chemical potential of the gas reservoir. -/
 def reservoirMu (beta mu0 p0 p : ℝ) := mu0 + (1/beta) * log (p/p0)
 
+/-- Average coverage over all sites. -/
 def meanCoverage (beta eps mu : ℝ) := (∑ i, siteCoverage G beta eps mu i) / Fintype.card V
 
+/-- Average spin over all sites. -/
 def meanMagnetization (beta J : ℝ) (h : V → ℝ) :=
   (∑ i, siteMagnetization G beta J h i) / Fintype.card V
 
+/-- Mean coverage in terms of mean magnetization. -/
 theorem mean_coverage_correspondence [Nonempty V] {beta : ℝ} (hb : 0 < beta) (eps mu : ℝ) :
     meanCoverage G beta eps mu = coverageOfSpin (meanMagnetization G beta (eps/4)
       (fun i => field (degree G i) eps mu)) ∧ meanCoverage G beta eps mu ∈ Icc 0 1 := by
@@ -227,11 +265,13 @@ theorem mean_coverage_correspondence [Nonempty V] {beta : ℝ} (hb : 0 < beta) (
   · refine ⟨div_nonneg (Finset.sum_nonneg fun i _ => (h i).2.1) hN.le, (div_le_one hN).2 ?_⟩
     simpa using (Finset.sum_le_sum (s := Finset.univ) fun i _ => (h i).2.2)
 
+/-- Mean coverage without interactions. -/
 theorem noninteracting_mean [Nonempty V] (beta mu : ℝ) :
     meanCoverage G beta 0 mu = exp (beta*mu)/(1+exp (beta*mu)) := by
   have hN : (Fintype.card V : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   simp [meanCoverage, independent_coverage, nsmul_eq_mul, mul_div_cancel_left₀ _ hN]
 
+/-- Independent sites obey the Langmuir law. -/
 theorem independent_langmuir {beta p0 p : ℝ} (hb : 0 < beta) (hp0 : 0 < p0)
     (hp : 0 < p) (mu0 : ℝ) (i : V) :
     siteCoverage G beta 0 (reservoirMu beta mu0 p0 p) i =
@@ -242,6 +282,7 @@ theorem independent_langmuir {beta p0 p : ℝ} (hb : 0 < beta) (hp0 : 0 < p0)
   unfold LangmuirIsotherm.coverage
   ring_nf
 
+/-- Pressure dependence of Langmuir coverage. -/
 theorem langmuir_pressure_law {p0 : ℝ} (hp0 : 0 < p0) (beta mu0 : ℝ) :
     let K := exp (beta*mu0)/p0
     0 < K ∧ StrictMonoOn (LangmuirIsotherm.coverage K) (Ioi 0) ∧
@@ -258,10 +299,15 @@ theorem langmuir_pressure_law {p0 : ℝ} (hp0 : 0 < p0) (beta mu0 : ℝ) :
 
 /-- Physical parameters of homogeneous attractive Weiss theory and its ideal reservoir. -/
 structure ModelAssumptions (z : ℕ) (eps k T p0 : ℝ) : Prop where
+  /-- Positive coordination number. -/
   coordination_pos : 0 < z
+  /-- Positive attraction strength. -/
   attraction_pos : 0 < eps
+  /-- Positive Boltzmann constant. -/
   boltzmann_pos : 0 < k
+  /-- Positive temperature. -/
   temperature_pos : 0 < T
+  /-- Positive reference pressure. -/
   referencePressure_pos : 0 < p0
 
 private theorem logistic_tanh (x : ℝ) :
@@ -271,6 +317,7 @@ private theorem logistic_tanh (x : ℝ) :
     show 1 + (exp x)⁻¹ * (exp x)⁻¹ ≠ 0 by positivity]
   ring
 
+/-- Equivalence of the Weiss and Frumkin equations. -/
 theorem weiss_iff_frumkin (beta z eps mu m : ℝ) :
     SelfConsistent beta (z*eps/4) (field z eps mu) m ↔
       coverageOfSpin m = 1 / (1 + exp (-(beta * (mu + z*eps*coverageOfSpin m)))) := by
@@ -280,8 +327,9 @@ theorem weiss_iff_frumkin (beta z eps mu m : ℝ) :
   unfold SelfConsistent coverageOfSpin
   constructor <;> intro h <;> linarith
 
+/-- Logarithmic odds of Frumkin adsorption. -/
 theorem frumkin_log_odds {beta z eps mu m : ℝ}
-    (hm : SelfConsistent beta (z*eps/4) (field z eps mu) m) :
+    (hm : SelfConsistent beta (z * eps / 4) (field z eps mu) m) :
     log (coverageOfSpin m / (1-coverageOfSpin m)) =
       beta * (mu + z*eps*coverageOfSpin m) := by
   let x := beta * (mu + z*eps*coverageOfSpin m)
@@ -305,8 +353,10 @@ theorem frumkin_log_iff {beta z eps mu m : ℝ} (hq : coverageOfSpin m ∈ Ioo 0
   field_simp [hq.1.ne', (sub_pos.mpr hq.2).ne']
   ring
 
+/-- Critical temperature of the mean-field model. -/
 def criticalTemp (z : ℕ) (eps k : ℝ) := curieTemperature (eps/4) z k
 
+/-- Coupling scale at criticality. -/
 theorem critical_scale {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z eps k T p0) :
     criticalTemp z eps k = z*eps/(4*k) ∧ (k * criticalTemp z eps k)⁻¹ * z * eps = 4 := by
   obtain ⟨hz, he, hk, _, _⟩ := M
@@ -314,8 +364,10 @@ theorem critical_scale {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z eps 
   unfold criticalTemp curieTemperature
   constructor <;> field_simp
 
+/-- Reservoir pressure at coexistence. -/
 def coexistencePressure (beta z eps mu0 p0 : ℝ) := p0 * exp (-(beta * (mu0 + z*eps/2)))
 
+/-- The effective field vanishes at coexistence. -/
 theorem coexistence_field {beta p0 : ℝ} (hb : 0 < beta) (hp0 : 0 < p0) (z eps mu0 : ℝ) :
     let pc := coexistencePressure beta z eps mu0 p0
     reservoirMu beta mu0 p0 pc = -(z*eps/2) ∧ field z eps (reservoirMu beta mu0 p0 pc) = 0 := by
@@ -356,6 +408,7 @@ private theorem hot_inverse {a : ℝ} (ha : 0 < a) (hc : a < 1) :
   let e := hmono.orderIsoOfSurjective f hsur
   exact ⟨e, fun _ => rfl, e.toHomeomorph.contDiff_symm_deriv (fun u => (hpos u).ne') hd hsm⟩
 
+/-- Effective field as a function of pressure. -/
 def pressureField (beta z eps mu0 p0 p : ℝ) := field z eps (reservoirMu beta mu0 p0 p)
 
 private theorem pressure_inc {beta p0 : ℝ} (hb : 0 < beta) (hp0 : 0 < p0) (z eps mu0 : ℝ) :
@@ -373,6 +426,7 @@ private theorem smooth_pressure {p0 : ℝ} (hp0 : 0 < p0) (beta z eps mu0 : ℝ)
   unfold pressureField field reservoirMu
   fun_prop (disch := positivity)
 
+/-- High-temperature adsorption isotherm. -/
 theorem high_temperature_isotherm {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z eps k T p0)
     (hot : criticalTemp z eps k < T) (mu0 : ℝ) :
     let beta := (k*T)⁻¹
@@ -419,7 +473,8 @@ theorem high_temperature_isotherm {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumpt
       rw [← hq, hm, heq]
     · intro hq'
       have hm : m = tanh (u p) := by dsimp [m]; rw [hq']; unfold coverageOfSpin; ring
-      rw [hm, show beta*(K*tanh (u p)+H p) = u p by linarith [hu, mul_add beta (K*tanh (u p)) (H p)]]
+      rw [hm, show beta*(K*tanh (u p)+H p) = u p by
+        linarith [hu, mul_add beta (K*tanh (u p)) (H p)]]
 
 /-- The physical order parameter lies in the closed spin interval. -/
 def Equilibrium (beta K h m : ℝ) : Prop :=
@@ -430,6 +485,7 @@ private theorem energy_cont (beta K : ℝ) :
   unfold mfFreeEnergy
   fun_prop (disch := intro x; positivity)
 
+/-- Existence of an equilibrium coverage. -/
 theorem equilibrium_exists (beta K h : ℝ) : ∃ m, Equilibrium beta K h m := by
   apply isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr (by norm_num))
   exact ((energy_cont beta K).comp (continuous_const.prodMk continuous_id)).continuousOn
@@ -463,6 +519,7 @@ theorem equilibrium_global {beta K h m : ℝ} (hb : 0 < beta) (hK : 0 < K)
     exact (isMinOn_iff.mp hm.2 _ ⟨by norm_num, le_rfl⟩).trans
       (hmono (mem_Ici.mpr le_rfl) hr.le hr).le
 
+/-- Equilibrium satisfies the self-consistency equation. -/
 theorem equilibrium_selfConsistent {beta K h m : ℝ} (hb : 0 < beta) (hK : 0 < K)
     (hm : Equilibrium beta K h m) : SelfConsistent beta K h m := by
   apply (mfFreeEnergy_deriv_eq_zero_iff _ _ _ _ hb.ne' hK.ne').mp
@@ -486,7 +543,7 @@ private theorem aligned {beta K h m : ℝ} (hb : 0 < beta) (hK : 0 < K)
   nlinarith [mul_lt_mul_of_pos_left hlog (inv_pos.mpr hb)]
 
 private theorem zero_field_limit {beta K t : ℝ} (hb : 0 < beta) (hK : 0 < K)
-    (ht : t ∈ Ioo 0 1) (ha : beta*K = t⁻¹)
+    (ht : t ∈ Ioo 0 1) (ha : beta * K = t⁻¹)
     {l : Filter ℝ} [IsCountablyGenerated l] {H m : ℝ → ℝ} (hH : Tendsto H l (𝓝 0))
     (hm : ∀ᶠ p in l, Equilibrium beta K (H p) (m p)) {a b target : ℝ}
     (hmem : ∀ᶠ p in l, m p ∈ Icc a b)
@@ -569,7 +626,8 @@ theorem condensation_jump {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z e
     · filter_upwards [self_mem_nhdsWithin] with p hp
       have hh : 0 < H p := h0 ▸ inc hpc (hpc.trans hp) hp
       exact ⟨le_of_not_gt fun hmneg =>
-        (aligned hb hK (hm p (hpc.trans hp))).not_gt (mul_neg_of_pos_of_neg hh hmneg), (hm p (hpc.trans hp)).1.2⟩
+        (aligned hb hK (hm p (hpc.trans hp))).not_gt (mul_neg_of_pos_of_neg hh hmneg),
+          (hm p (hpc.trans hp)).1.2⟩
     · intro x hx h
       rcases h with h | h
       · linarith [hx.1]
@@ -585,7 +643,6 @@ theorem discontinuous_equilibrium {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumpt
       ¬ ContinuousAt (fun p => coverageOfSpin (m p)) pc := by
   dsimp only
   let beta := (k*T)⁻¹
-  let pc := coexistencePressure beta z eps mu0 p0
   let H := pressureField beta z eps mu0 p0
   choose m hm using fun p => equilibrium_exists beta ((z:ℝ)*eps/4) (H p)
   refine ⟨m, fun p _ => hm p, ?_⟩
@@ -603,6 +660,7 @@ def dimer : Bonds (Fin 2) where
   edges := {(0,1)}
   ordered := by simp
 
+/-- Partition function for a pair of sites. -/
 theorem dimer_partition (beta eps mu : ℝ) :
     Z beta (gasEnergy dimer eps mu) = 1 + 2*exp (beta*mu) + exp (beta*(eps+2*mu)) := by
   let e := (finTwoArrowEquiv Bool).symm
@@ -612,6 +670,7 @@ theorem dimer_partition (beta eps mu : ℝ) :
   simp [e, finTwoArrowEquiv, dimer, occupation]
   ring_nf
 
+/-- Numerical evaluation for the dimer. -/
 theorem dimer_numeric :
     Z 1 (gasEnergy dimer (log 2) 0) = 5 ∧
     meanCoverage dimer 1 0 (log 3) = 3/4 ∧ criticalTemp 4 2 1 = 2 ∧
@@ -624,13 +683,35 @@ theorem dimer_numeric :
 theorem unit_pressure_jump :
     ∃ m : ℝ → ℝ, (∀ p, 0 < p → Equilibrium 1 2 (pressureField 1 4 2 (-4) 1 p) (m p)) ∧
       ¬ ContinuousAt (fun p => coverageOfSpin (m p)) 1 := by
-  have M : ModelAssumptions 4 2 1 1 1 := ⟨by decide, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  have M : ModelAssumptions 4 2 1 1 1 := ⟨by decide, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩
   have h := discontinuous_equilibrium M (by norm_num [criticalTemp, curieTemperature]) (-4)
   norm_num [coexistencePressure] at h
   exact h
 
+open Chemlib.Foundations.Premises
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- The canonical weights of the effective Hamiltonian include the reservoir term.
+Energies and chemical potentials here are molar. -/
+def ensemble (state : ThermalState) (eps mu : ℝ) : BoltzmannCanonical (V → Bool) :=
+  ⟨inferInstance, 1 / (state.R * state.T), gasEnergy G eps mu⟩
+
+/-- Independent sites factorize the canonical sum of the effective Hamiltonian. -/
+@[chemlib_simp] theorem ensemble_independent_partition (state : ThermalState) (mu : ℝ) :
+    CanonicalEnsemble.partitionZ (ensemble G state 0 mu) =
+      (1 + exp (1 / (state.R * state.T) * mu)) ^ Fintype.card V :=
+  independent_partition G _ mu
+
+/-- For independent sites the grand potential is extensive in the site count. -/
+theorem independent_grandPotential (state : ThermalState) (mu : ℝ) :
+    CanonicalEnsemble.freeEnergy (ensemble G state 0 mu) =
+      -(state.R * state.T) * (Fintype.card V * log (1 + exp (1 / (state.R * state.T) * mu))) := by
+  rw [freeEnergy_eq_of_thermalState _ state rfl, ensemble_independent_partition, Real.log_pow]
+
 end
 
+/-- Existence of admissible lattice gas parameters. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 4 2 1 1 1) := by
   refine ⟨⟨by decide, ?_, ?_, ?_, ?_⟩⟩ <;> norm_num
 

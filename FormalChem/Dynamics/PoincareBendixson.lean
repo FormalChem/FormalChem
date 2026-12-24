@@ -1,10 +1,12 @@
-import FormalChem.Dynamics.PoincareBendixson.FlowBox
+module
+
+public import FormalChem.Dynamics.PoincareBendixson.FlowBox
 
 /-!
 # Poincaré–Bendixson for planar flows
 
-`HasPlanarJordanSeparation` records local geometry on an oriented straight section. After two distinct
-crossings, a Jordan curve through the second crossing separates the later orbit
+`HasPlanarJordanSeparation` records local geometry on an oriented straight section. After two
+distinct crossings, a Jordan curve through the second crossing separates the later orbit
 from the part of the section on the earlier side. In the usual planar proof one
 uses the loop formed by the last orbit arc and the segment closing it. The
 predicate allows another separating Jordan curve, which is convenient for polar
@@ -14,7 +16,8 @@ The local coordinates come from the inverse function theorem for the joint C¹ f
 
 ## ModelAssumptions
 
-`Chemlib.Dynamics.LaSalle.ModelAssumptions` supplies a complete real-time flow solving the autonomous ODE.
+`Chemlib.Dynamics.LaSalle.ModelAssumptions` supplies a complete real-time flow solving the
+autonomous ODE.
 The planar theorems also assume joint C¹ dependence on time and initial state. Forward
 precompactness gives a nonempty compact omega-limit set via `omega_properties`.
 `poincare_bendixson` only needs the limit set itself to be nonempty, compact and free of
@@ -39,6 +42,8 @@ solutions can have finite backward lifetime.
 Reference: Perko, *Differential Equations and Dynamical Systems*, Chapter 3.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Dynamics.PoincareBendixson
 
 open Set Filter Topology Chemlib.Dynamics.FirstIntegrals
@@ -48,17 +53,18 @@ noncomputable section
 
 private theorem departure_of_positive {f : ℝ → ℝ} {b : ℝ}
     (hp : ∀ t > b, 0 < f t) : OrientedDeparture f b :=
-  ⟨Filter.Eventually.mono (p := fun t => t ∈ Ioi b) self_mem_nhdsWithin hp, fun t ht hz => ((hp t ht).ne' hz).elim⟩
+  ⟨Filter.Eventually.mono (p := fun t => t ∈ Ioi b) self_mem_nhdsWithin hp, fun t ht hz =>
+      ((hp t ht).ne' hz).elim⟩
 
 private theorem radiusSq_polar (r a : ℝ) : radiusSq (r • unitCycle a) = r ^ 2 := by
   simp [radiusSq, unitCycle, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq]
 
-private theorem denom_pos {A t : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (ht : 0 ≤ t) :
+private theorem denom_pos {A t : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) (ht : 0 ≤ t) :
     0 < 1 + A * Real.exp (-2*t) := by
   have he : Real.exp (-2*t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
   linarith [mul_le_mul_of_nonneg_right hA.1 (Real.exp_pos (-2*t)).le]
 
-private theorem radius_pos {A t : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (ht : 0 ≤ t) :
+private theorem radius_pos {A t : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) (ht : 0 ≤ t) :
     0 < hopfRadius A t := inv_pos.mpr (Real.sqrt_pos.mpr (denom_pos hA ht))
 
 private theorem radius_tendsto (A : ℝ) : Tendsto (hopfRadius A) atTop (𝓝 1) := by
@@ -84,7 +90,7 @@ private theorem polar_image : range unitCycle = {z | radiusSq z = 1} := by
       (by simpa [unitCycle,hn,c] using Complex.norm_mul_sin_arg c)⟩
 
 /-- The explicit path has this limit set for every real `A`, since only its tail enters
-`omegaSet`. For `A ∈ Icc (-(3/4)) 3`, `hopf_trajectory` identifies the whole forward
+`omegaSet`. For `A ∈ Icc (-(3 / 4)) 3`, `hopf_trajectory` identifies the whole forward
 path with a solution starting in the annulus. The reverse inclusion uses observation
 times with prescribed phase separated by 2π. -/
 theorem hopf_omega (A a : ℝ) : omegaSet (hopfPath A a) = {z | radiusSq z = 1} := by
@@ -106,10 +112,11 @@ theorem hopf_omega (A a : ℝ) : omegaSet (hopfPath A a) = {z | radiusSq z = 1} 
       rw [eq]
       exact Prod.ext (Real.cos_add_nat_mul_two_pi ..) (Real.sin_add_nat_mul_two_pi ..)
     have hl : Tendsto (hopfPath A a ∘ seq) atTop (𝓝 (unitCycle u)) := by
-      simpa [Function.comp_def, hopfPath, he] using (((radius_tendsto A).comp ht).smul_const (unitCycle u))
+      simpa [Function.comp_def, hopfPath,
+          he] using (((radius_tendsto A).comp ht).smul_const (unitCycle u))
     exact hl.mapClusterPt.of_comp ht
 
-private theorem radius_order {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) {s t : ℝ}
+private theorem radius_order {A : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) {s t : ℝ}
     (hs : 0 ≤ s) (hst : s < t) :
     (0 < A → hopfRadius A s < hopfRadius A t) ∧
     (A < 0 → hopfRadius A t < hopfRadius A s) := by
@@ -161,7 +168,7 @@ private theorem neg_level {g : Plane → ℝ} (h : JordanLevel g) : JordanLevel 
 /-- Polar Jordan separation on every straight radial section, for every initial
 radius in the annulus. Distinct crossings bound a circle through the later hit;
 the later spiral is strictly inside or strictly outside that circle. -/
-theorem hopf_jordan_separation {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (a angle : ℝ) :
+theorem hopf_jordan_separation {A : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3) (a angle : ℝ) :
     HasPlanarJordanSeparation (hopfPath A a) (fun k => k • unitCycle angle) (Ioi 0) := by
   refine ⟨fun t ht => (hopf_trajectory hA a t ht).continuousWithinAt, ?_⟩
   intro s t u w hs hst hu hw h1 h2 hne
@@ -175,7 +182,8 @@ theorem hopf_jordan_separation {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (a angle : 
   have htw := hit ht hw h2
   rcases lt_trichotomy A 0 with hneg | rfl | hpos
   · have hwu : w < u := htw ▸ hsu ▸ (radius_order hA hs hst).2 hneg
-    refine ⟨fun z => -(radiusSq z - w^2), neg_level (circle_level hw), by simp [radiusSq_polar], ?_, ?_⟩
+    refine ⟨fun z => -(radiusSq z - w^2), neg_level (circle_level hw), by simp [radiusSq_polar],
+        ?_, ?_⟩
     · apply departure_of_positive
       intro b hb
       change 0 < -(radiusSq (hopfPath A a b) - w^2)
@@ -207,7 +215,7 @@ theorem hopf_jordan_separation {A : ℝ} (hA : A ∈ Icc (-(3/4)) 3) (a angle : 
 
 /-- The same certificate in the centred, bounded straight-section coordinates
 used by the local flow box. Its direction is transverse by `hopf_transverse`. -/
-theorem hopf_section_separation {A r : ℝ} (hA : A ∈ Icc (-(3/4)) 3)
+theorem hopf_section_separation {A r : ℝ} (hA : A ∈ Icc (-(3 / 4)) 3)
     (hr : 0 < r) (a angle : ℝ) :
     HasPlanarJordanSeparation (hopfPath A a)
       (fun k => r • unitCycle angle + k • unitCycle angle) (Ioo (-(r/2)) (r/2)) := by
@@ -246,7 +254,8 @@ theorem hopf_distinct_crossings (a : ℝ) :
 private theorem annulus_polar {z : Plane} (hz : z ∈ hopfAnnulus) :
     ∃ r ∈ Icc (1/2 : ℝ) 2, ∃ a : ℝ, z = r • unitCycle a := by
   let c : ℂ := ⟨z.1,z.2⟩
-  have he : ‖c‖^2 = radiusSq z := by rw [← Complex.normSq_eq_norm_sq]; simp [c,Complex.normSq_apply,radiusSq,sq]
+  have he : ‖c‖^2 = radiusSq z := by
+      rw [← Complex.normSq_eq_norm_sq]; simp [c, Complex.normSq_apply, radiusSq, sq]
   refine ⟨‖c‖, ⟨?_,?_⟩, c.arg, ?_⟩
   · nlinarith [hz.1, norm_nonneg c]
   · nlinarith [hz.2, norm_nonneg c]
@@ -297,6 +306,7 @@ def spiralField (z : Plane) : Plane :=
 
 private theorem rs_nonneg (z : Plane) : 0 ≤ radiusSq z := by unfold radiusSq; positivity
 
+/-- The spiral vector field is smooth. -/
 theorem spiralField_smooth : ContDiff ℝ ∞ spiralField := by
   unfold spiralField radiusSq
   fun_prop (disch := intros; positivity)
@@ -307,7 +317,7 @@ private def disc (s t : ℝ) := drift s t ^ 2 + 4*s
 
 /-- Positive dilation of a rotated initial vector. Rationalizing the quadratic
 root gives a single formula including the origin and the unit circle. -/
-def spiralScale (s t : ℝ) := 2 / (Real.sqrt (disc s t) + drift s t)
+@[no_expose] def spiralScale (s t : ℝ) := 2 / (Real.sqrt (disc s t) + drift s t)
 
 private theorem disc_pos {s : ℝ} (hs : 0 ≤ s) (t : ℝ) : 0 < disc s t := by
   rcases hs.eq_or_lt with rfl | h
@@ -337,7 +347,7 @@ private theorem scale_law {s : ℝ} (hs : 0 ≤ s) (t : ℝ) :
 
 /-- Two positive roots of the radial law coincide. -/
 private theorem scale_unique {s b k l : ℝ} (hs : 0 ≤ s) (hk : 0 < k) (hl : 0 < l)
-    (h : s*k^2+b*k=1) (h' : s*l^2+b*l=1) : k = l := by
+    (h : s * k ^ 2 + b * k = 1) (h' : s * l ^ 2 + b * l = 1) : k = l := by
   have eq : (k-l) * (1+s*k*l) = 0 := by linear_combination l*h - k*h'
   exact sub_eq_zero.mp ((mul_eq_zero.mp eq).resolve_right (by positivity))
 
@@ -415,7 +425,7 @@ private theorem path_add (a b : ℝ) (z : Plane) :
   ext <;> simp [rotate, Real.cos_add, Real.sin_add, spiralPath, k,l,s] <;> ring
 
 /-- The complete Cartesian spiral flow, including its fixed origin. -/
-def spiralFlow : Flow ℝ Plane where
+@[no_expose] def spiralFlow : Flow ℝ Plane where
   toFun := spiralPath
   cont' := path_smooth.continuous
   map_add' := path_add
@@ -435,12 +445,14 @@ def spiralModel : ModelAssumptions spiralField where
     rw [path_radius]
     ext <;> simp [spiralPath, rotate, div_eq_mul_inv] <;> ring
 
+/-- The spiral flow is jointly smooth in time and initial state. -/
 theorem spiralFlow_smooth : ContDiff ℝ ∞ (Function.uncurry spiralModel.flow) := path_smooth
 
 /-- Denominator in the unscaled closed form. -/
 def spiralDenom (s t : ℝ) :=
   2*s*Real.exp (2*t) + (1-s)^2 + (1-s)*Real.sqrt ((1-s)^2+4*s*Real.exp (2*t))
 
+/-- The spiral scale has a positive denominator and an explicit square root formula. -/
 theorem spiralScale_closed_form {s : ℝ} (hs : 0 ≤ s) (t : ℝ) :
     0 < spiralDenom s t ∧
     spiralScale s t = Real.sqrt (2 * Real.exp (2*t) / spiralDenom s t) := by
@@ -487,6 +499,7 @@ private theorem radius_gap (x : Plane) (t : ℝ) :
   unfold drift at h
   linarith only [h, mul_assoc (1-radiusSq x) (Real.exp (-t)) (spiralScale (radiusSq x) t)]
 
+/-- The squared radius increases inside the unit circle and decreases outside. -/
 theorem spiral_radius_order {x : Plane} (hx : 0 < radiusSq x) :
     (radiusSq x < 1 → StrictMono (fun t => radiusSq (spiralModel.flow t x))) ∧
     (1 < radiusSq x → StrictAnti (fun t => radiusSq (spiralModel.flow t x))) := by
@@ -555,13 +568,15 @@ private theorem spiral_section {x p : Plane} (hx : x ≠ 0) (hp : p ≠ 0) :
     exact (hne (inc.injOn hu hw (H₁.symm.trans ((const a).trans ((const b).symm.trans H₂))))).elim
   · have anti := (spiral_radius_order (rs_pos hx)).2 ho
     have hwu := (inc.lt_iff_lt hw hu).mp (H₁ ▸ H₂ ▸ anti hab)
-    refine ⟨_,neg_level level,neg_eq_zero.mpr (sub_self _),departure_of_positive (fun c hc => ?_),?_⟩
+    refine ⟨_, neg_level level, neg_eq_zero.mpr (sub_self _),
+        departure_of_positive (fun c hc => ?_), ?_⟩
     · change 0 < -(radiusSq (spiralModel.flow c x) - R w)
       rw [← H₂]; exact neg_pos.mpr (sub_neg.mpr (anti hc))
     · intro k hk hkw
       exact neg_nonpos.mpr (sub_nonneg.mpr (inc.monotoneOn hw hk (sub_nonneg.mp
         (nonneg_of_mul_nonpos_left hkw (sub_neg.mpr hwu)))))
 
+/-- Nonzero points satisfy the separation property for the spiral flow. -/
 theorem spiral_separatedAt {x p : Plane} (hx : x ≠ 0) (hp : p ≠ 0) :
     SeparatedAt spiralModel x p :=
   ⟨p,1,zero_lt_one,by rw [spiral_det]; exact neg_ne_zero.mpr (rs_pos hp).ne',spiral_section hx hp⟩
@@ -638,6 +653,7 @@ theorem spiral_radius_limit {x : Plane} (hx : x ≠ 0) :
   dsimp [drift, s]
   linarith only [h, mul_assoc (1-radiusSq x) (Real.exp (-t)) (spiralScale (radiusSq x) t)]
 
+/-- The Hopf annulus is forward invariant under the spiral flow. -/
 theorem spiral_annulus_invariant : IsForwardInvariant spiralModel.flow hopfAnnulus := by
   intro t ht x hx
   have hpos : 0 < radiusSq x := lt_of_lt_of_le (by norm_num) hx.1
@@ -669,8 +685,10 @@ private theorem spiral_on_circle (t a : ℝ) :
   have h : radiusSq (unitCycle a) = 1 := by simpa using radiusSq_polar 1 a
   change spiralScale (radiusSq (unitCycle a)) t • rotate t (unitCycle a) = _
   rw [h]
-  ext <;> norm_num [spiralScale, disc, drift, rotate, unitCycle, Real.cos_add, Real.sin_add] <;> ring
+  ext <;> norm_num [spiralScale, disc, drift, rotate, unitCycle, Real.cos_add,
+      Real.sin_add] <;> ring
 
+/-- Every point of the annulus has the unit circle as its omega limit. -/
 theorem spiral_annulus_omega {x : Plane} (hx : x ∈ hopfAnnulus) :
     omega spiralModel.flow x = {z | radiusSq z = 1} := by
   have sub : omega spiralModel.flow x ⊆ {z | radiusSq z = 1} := by
@@ -705,7 +723,8 @@ theorem spiral_poincare_bendixson :
     change radiusSq z = 1 at hz
     norm_num [hopfAnnulus, hz]
   obtain ⟨p,T,hp,he⟩ := poincare_bendixson (m := spiralModel)
-    (spiralFlow_smooth.of_le (by simp)) (fun z hz _ => spiral_separatedAt (annulus_ne hx) (annulus_ne (sub hz)))
+    (spiralFlow_smooth.of_le (by simp)) (fun z hz _ =>
+        spiral_separatedAt (annulus_ne hx) (annulus_ne (sub hz)))
     h.1 h.2.1 (fun z hz => annulus_regular (sub hz))
   exact ⟨p,T,hp,he,he.symm.trans (spiral_annulus_omega hx)⟩
 

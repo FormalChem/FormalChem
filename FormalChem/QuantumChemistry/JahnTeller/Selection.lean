@@ -1,13 +1,17 @@
-import Chemlib.QuantumChemistry.PerturbationSeries
-import Chemlib.QuantumChemistry.DegeneratePerturbation
-import FormalChem.Structure.CharacterTables
-import FormalChem.OrganicAndInorganic.JahnTellerTheorem
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Matrix.Spectrum
+module
+
+public import Chemlib.QuantumChemistry.PerturbationSeries
+public import Chemlib.QuantumChemistry.DegeneratePerturbation
+public import FormalChem.Structure.CharacterTables
+public import FormalChem.OrganicAndInorganic.JahnTellerTheorem
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Electronic selection rules and linear splitting
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -18,6 +22,7 @@ open scoped Matrix BigOperators ComplexConjugate
 
 variable {G : Type} [Group G] {d : ℕ}
 
+/-- Complex matrix on the orbital space. -/
 abbrev OrbitalMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℂ
 
 /-- Symmetric tensors in an orbital basis. Transposition is complex linear. -/
@@ -46,18 +51,22 @@ def symmetricSquare (R : G →* OrbitalMatrix d) : Representation ℂ G (symmetr
   map_one' := by ext A : 1; apply Subtype.ext; simp
   map_mul' g h := by ext A : 1; apply Subtype.ext; simp [Matrix.transpose_mul, Matrix.mul_assoc]
 
+/-- Character of the symmetric tensor square. -/
 def symmetricCharacter (χ : G → ℂ) (g : G) : ℂ := (χ g ^ 2 + χ (g ^ 2)) / 2
 
+/-- Character of the alternating tensor square. -/
 def alternatingCharacter (χ : G → ℂ) (g : G) : ℂ := (χ g ^ 2 - χ (g ^ 2)) / 2
 
+/-- The two square characters sum to the tensor character. -/
 theorem tensor_character_split {V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (ρ : Representation ℂ G V) (g : G) :
-    (ρ.tprod ρ).character g = symmetricCharacter ρ.character g + alternatingCharacter ρ.character g := by
+    (ρ.tprod ρ).character g = symmetricCharacter ρ.character g +
+      alternatingCharacter ρ.character g := by
   rw [char_tensor]
   simp only [Pi.mul_apply, symmetricCharacter, alternatingCharacter]
   ring
 
-private theorem matrix_coords (A : OrbitalMatrix d) (i j : Fin d) :
+theorem matrix_coords (A : OrbitalMatrix d) (i j : Fin d) :
     (Matrix.stdBasis ℂ (Fin d) (Fin d)).repr A (i,j) = A i j := by
   let b := Matrix.stdBasis ℂ (Fin d) (Fin d)
   have h := congrArg (fun M : OrbitalMatrix d => M i j) (b.sum_repr A)
@@ -89,10 +98,12 @@ theorem symmetric_square_character (R : G →* OrbitalMatrix d) (g : G) :
     Matrix.mul_apply, Matrix.single_apply, Matrix.transpose_apply]
   simp only [mul_ite, mul_zero, mul_one, Finset.mem_univ, ite_true, ite_and, ite_mul, zero_mul,
     Finset.sum_ite_eq]
-  simp [symmetricCharacter, pow_two, Matrix.mul_apply, Finset.mul_sum,
-    Finset.sum_mul, mul_add, Finset.sum_add_distrib, mul_assoc, div_eq_inv_mul]
+  simp only [mul_assoc, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
+    symmetricCharacter, pow_two, Finset.mul_sum, Finset.sum_mul, map_mul, Matrix.mul_apply,
+    div_eq_inv_mul, mul_add, add_left_inj]
   exact Finset.sum_comm
 
+/-- Dimension of the symmetric square. -/
 theorem symmetric_square_dimension (R : G →* OrbitalMatrix d) :
     (finrank ℂ (symmetricTensors d) : ℂ) = d * ((d : ℂ) + 1) / 2 := by
   have h := symmetric_square_character R 1
@@ -117,6 +128,7 @@ theorem symmetric_square_multiplicity (R : G →* OrbitalMatrix d) (Q : Represen
       finrank ℂ (IntertwiningMap Q (symmetricSquare R)) := by
   simpa [characterInner, mul_comm] using congrArg conj (coupling_multiplicity R Q)
 
+/-- Positive multiplicity characterizes an allowed coupling. -/
 theorem symmetry_allowed_iff (R : G →* OrbitalMatrix d) (Q : Representation ℂ G W) :
     (∃ C : IntertwiningMap Q (symmetricSquare R), C ≠ 0) ↔
       0 < (characterInner Q.character (symmetricCharacter fun g => (R g).trace)).re := by
@@ -134,14 +146,19 @@ private instance : IsIrreducible (scalarRep G) where
     (fun h => Subrepresentation.toSubmodule_injective h)
     (fun h => Subrepresentation.toSubmodule_injective h)
 
-private theorem intertwiner_zero {U : Type} [AddCommGroup U] [Module ℂ U] [FiniteDimensional ℂ U]
+omit [Fintype G] in
+private theorem intertwiner_zero [Finite G] {U : Type}
+    [AddCommGroup U] [Module ℂ U] [FiniteDimensional ℂ U]
     (Q : Representation ℂ G W) (T : Representation ℂ G U)
     [IsIrreducible Q] [IsIrreducible T] (hne : ¬ Nonempty (Q.Equiv T))
     (L : IntertwiningMap Q T) : L = 0 := by
+  let : Fintype G := Fintype.ofFinite G
   have h := first_orthogonality Q T
   rw [character_multiplicity, ite_eq_right hne] at h
   exact (finrank_zero_iff_forall_zero.mp (by exact_mod_cast h)) L
 
+-- Retain the public enumeration parameters used by the finite sums in the proofs.
+set_option linter.unusedFintypeInType false in
 /-- Conjugation makes the trace invariant. Its restriction to a nontrivial
 irreducible mode is therefore zero by character orthogonality. -/
 theorem nontotal_conjugation_trace (R : G →* OrbitalMatrix d)
@@ -157,6 +174,8 @@ theorem nontotal_conjugation_trace (R : G →* OrbitalMatrix d)
       inv_mul_cancel, map_one, one_mul]⟩
   exact DFunLike.congr_fun (intertwiner_zero Q (scalarRep G) hne L) q
 
+set_option linter.unusedFintypeInType false in
+/-- A nontrivial irreducible mode induces a traceless perturbation. -/
 theorem nontotal_trace_zero (R : G →* OrbitalMatrix d)
     (orth : ∀ g, (R g)ᵀ = R g⁻¹) (Q : Representation ℂ G W) [IsIrreducible Q]
     (hne : ¬ Nonempty (Q.Equiv (trivial ℂ G ℂ)))
@@ -167,6 +186,8 @@ theorem nontotal_trace_zero (R : G →* OrbitalMatrix d)
   rw [C.isIntertwining, ← orth]
   rfl
 
+set_option linter.unusedFintypeInType false in
+/-- Some symmetry moves each nonzero displacement in a nontrivial mode. -/
 theorem nontotal_displacement_lowers_symmetry (Q : Representation ℂ G W) [IsIrreducible Q]
     (hne : ¬ Nonempty (Q.Equiv (trivial ℂ G ℂ))) {q : W} (hq : q ≠ 0) :
     ∃ g, Q g q ≠ q := by
@@ -207,13 +228,17 @@ theorem invariant_tensor_iff_scalar (R : G →* OrbitalMatrix d) [IsIrreducible 
     change R g * A.val * (R g)ᵀ = A.val
     simp [hc, orth, ← map_mul]
 
+/-- Multiplicity of the totally symmetric component. -/
 theorem totally_symmetric_multiplicity (R : G →* OrbitalMatrix d) [NeZero d]
     [IsIrreducible (electronicRep R)] (orth : ∀ g, (R g)ᵀ = R g⁻¹) :
     finrank ℂ (IntertwiningMap (trivial ℂ G ℂ) (symmetricSquare R)) = 1 := by
   let I : symmetricTensors d := ⟨1, Matrix.transpose_one⟩
   have fixed := (invariant_tensor_iff_scalar R orth I).2 ⟨1, (one_smul _ _).symm⟩
   let L : IntertwiningMap (scalarRep G) (symmetricSquare R) :=
-    ⟨LinearMap.toSpanSingleton ℂ _ I, fun g => by apply LinearMap.ext; intro c; simp [scalarRep, fixed]⟩
+    ⟨LinearMap.toSpanSingleton ℂ _ I, fun g => by
+      apply LinearMap.ext
+      intro c
+      simp [scalarRep, fixed]⟩
   have hL : L ≠ 0 := by
     intro h
     have hz := DFunLike.congr_fun h 1
@@ -242,6 +267,7 @@ theorem c3v_symmetric_square :
   generalize c3vColumn g = i
   fin_cases i <;> norm_num [c3vTable]
 
+/-- Coupling multiplicities for a triangular doublet. -/
 theorem c3v_coupling_multiplicities :
     let χ := symmetricCharacter (c3vRep 2).character
     characterInner χ (c3vRep 0).character = 1 ∧
@@ -269,9 +295,11 @@ theorem c3v_planar_coupling :
 /-- Harmonic energy of an adapted orbital branch along a single normal coordinate. -/
 def branchEnergy (E K s q : ℝ) : ℝ := E + s * q + K * q ^ 2 / 2
 
+/-- Hamiltonian projected to the degenerate orbital space. -/
 def projectedHamiltonian (E K q : ℝ) (V : OrbitalMatrix d) : OrbitalMatrix d :=
   ((E + K * q ^ 2 / 2 : ℝ) : ℂ) • 1 + (q : ℂ) • V
 
+/-- The linear slope is the branch derivative at zero. -/
 theorem branch_derivative (E K s : ℝ) : HasDerivAt (branchEnergy E K s) s 0 := by
   unfold branchEnergy
   have h := hasDerivAt_id (0 : ℝ)
@@ -324,7 +352,8 @@ theorem adapted_row_slope {D : Submodule ℂ X} {n : ℕ} (x : D) (hn : ‖x‖ 
     (b : OrthonormalBasis (Fin n) ℂ Dᗮ) (E K s : ℝ) (levels : Fin n → ℝ)
     (gap : ∀ i, levels i ≠ E) (V : X →L[ℂ] X) (hV : V.toLinearMap.IsSymmetric)
     (hx : compression D V x = (s : ℂ) • x) :
-    let M : Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n := splitModel x b E levels gap V hV
+    let M : Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n :=
+      splitModel x b E levels gap V hV
     ∃ (e : ℂ → ℂ) (w : ℂ → Fin n → ℂ), AnalyticAt ℂ e 0 ∧ e 0 = E ∧
       (∀ᶠ t in 𝓝 0, M.Eigenpair t (e t) (w t)) ∧
       deriv e 0 = ((deriv (branchEnergy E K s) (0 : ℝ) : ℝ) : ℂ) := by
@@ -358,6 +387,7 @@ theorem strict_splitting {V : OrbitalMatrix d} (h : V.IsHermitian) (ht : V.trace
   exact ⟨i, j, fun k => ⟨hi k (Finset.mem_univ _), hj k (Finset.mem_univ _)⟩,
     hneg, hpos, sub_pos.mpr (hneg.trans hpos)⟩
 
+/-- A descending linear term destabilizes the harmonic origin. -/
 theorem harmonic_instability (E K s : ℝ) (hK : 0 < K) (hs : s < 0) :
     ¬ IsLocalMin (branchEnergy E K s) 0 ∧ 0 < -s / K ∧
     (∀ q, branchEnergy E K s (-s / K) ≤ branchEnergy E K s q) ∧
@@ -369,7 +399,8 @@ theorem harmonic_instability (E K s : ℝ) (hK : 0 < K) (hs : s < 0) :
     ring
   have low : branchEnergy E K s (-s / K) = E - s ^ 2 / (2 * K) := by simp [completed, neg_div]
   refine ⟨fun h => hs.ne ((branch_derivative E K s).deriv.symm.trans h.deriv_eq_zero),
-    div_pos (neg_pos.mpr hs) hK, fun q => ?_, by rw [low]; ring, div_pos (sq_pos_of_ne_zero hs.ne) (by positivity)⟩
+    div_pos (neg_pos.mpr hs) hK, fun q => ?_, by rw [low]; ring,
+      div_pos (sq_pos_of_ne_zero hs.ne) (by positivity)⟩
   rw [low, completed]
   exact le_add_of_nonneg_right (by positivity)
 
@@ -377,6 +408,7 @@ theorem harmonic_instability (E K s : ℝ) (hK : 0 < K) (hs : s < 0) :
 def tensorTrace (d : ℕ) : symmetricTensors d →ₗ[ℂ] ℂ :=
   (Matrix.traceLinearMap (Fin d) ℂ ℂ).comp (symmetricTensors d).subtype
 
+/-- Dimension of the traceless symmetric tensors. -/
 theorem traceless_dimension (R : G →* OrbitalMatrix d) (hd : 2 ≤ d) :
     2 * (finrank ℂ (tensorTrace d).ker + 1) = d * (d + 1) ∧
     2 ≤ finrank ℂ (tensorTrace d).ker := by
@@ -396,11 +428,12 @@ theorem traceless_dimension (R : G →* OrbitalMatrix d) (hd : 2 ≤ d) :
   rw [← hk, add_comm 1] at h
   exact ⟨h, by nlinarith [Nat.mul_le_mul hd (show 3 ≤ d + 1 by omega)]⟩
 
-private theorem nontotal_constituent [Fintype G] {U : Type} [AddCommGroup U] [Module ℂ U]
+private theorem nontotal_constituent [Finite G] {U : Type} [AddCommGroup U] [Module ℂ U]
     [FiniteDimensional ℂ U] (σ : Representation ℂ G U)
     (hA : finrank ℂ (IntertwiningMap (scalarRep G) σ) = 1) (hd : finrank ℂ U ≠ 1) :
     ∃ i : IrrepIndex G, ¬ Nonempty (Representation.Equiv (model i).ρ (trivial ℂ G ℂ)) ∧
       ∃ C : IntertwiningMap (model i).ρ σ, C ≠ 0 := by
+  let : Fintype G := Fintype.ofFinite G
   classical
   let A := scalarRep G
   let a := indexOf A
@@ -429,6 +462,7 @@ private theorem nontotal_constituent [Fintype G] {U : Type} [AddCommGroup U] [Mo
     simp
   exact hd (by exact_mod_cast h.trans ha)
 
+set_option linter.unusedFintypeInType false in
 /-- The traceless square has positive dimension precisely when it supplies an
 allowed non-totally-symmetric irrep. A separate selection rule tests whether
 that irrep occurs among the nuclear vibrations. -/
@@ -509,6 +543,7 @@ theorem doublet_covariance (c s : ℝ) (q : ℝ × ℝ) :
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [doubletHamiltonian, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
+/-- Eigenvalue characterization for the doublet Hamiltonian. -/
 theorem doublet_eigenvalues (E K F : ℝ) (hF : 0 < F) (q : ℝ × ℝ) (z : ℝ) :
     Module.End.HasEigenvalue (doubletHamiltonian E K F q).toLin' z ↔
       z = E + lowerSheet K F q ∨ z = E + upperSheet K F q := by
@@ -518,7 +553,8 @@ theorem doublet_eigenvalues (E K F : ℝ) (hF : 0 < F) (q : ℝ × ℝ) (z : ℝ
     simp [doubletHamiltonian, Matrix.det_fin_two, lowerSheet, upperSheet, radialEnergy,
       hr, abs_of_pos hF]
     linear_combination F ^ 2 * hr
-  rw [Module.End.hasEigenvalue_iff, Module.End.eigenspace_def, ← LinearMap.det_eq_zero_iff_ker_ne_bot]
+  rw [Module.End.hasEigenvalue_iff, Module.End.eigenspace_def,
+    ← LinearMap.det_eq_zero_iff_ker_ne_bot]
   change LinearMap.det ((doubletHamiltonian E K F q).toLin' - z • 1) = 0 ↔ _
   have hlin : ((doubletHamiltonian E K F q) - z • 1).toLin' =
       (doubletHamiltonian E K F q).toLin' - z • 1 := by simp; rfl
@@ -563,6 +599,7 @@ namespace RealDoublet
 /-- Coordinates of a real symmetric traceless operator in an orthonormal doublet basis. -/
 def operator (p : ℝ × ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![p.1,p.2; p.2,-p.1]
 
+/-- Coordinates of a traceless symmetric doublet operator. -/
 theorem operator_coordinates (A : Matrix (Fin 2) (Fin 2) ℝ) :
     (Aᵀ = A ∧ A.trace = 0) ↔ ∃! p, operator p = A := by
   constructor
@@ -601,17 +638,26 @@ private theorem ray_spectrum (E K t : ℝ) (ht : 0 ≤ t) (p : ℝ × ℝ) (z : 
 
 /-- Spectrum of the derivative and the harmonic lower branch along the same real ray. -/
 structure Splits (E K : ℝ) (p : ℝ × ℝ) : Prop where
+  /-- The splitting radius is positive. -/
   gap : 0 < radius p
+  /-- Spectrum of the linear doublet perturbation. -/
   spectrum : ∀ z, Module.End.HasEigenvalue (operator p).toLin' z ↔ z = -radius p ∨ z = radius p
+  /-- Spectrum including harmonic restoring energy. -/
   harmonic_spectrum : ∀ t ≥ 0, ∀ z, Module.End.HasEigenvalue
     (((E + K*t^2/2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + t • operator p).toLin') z ↔
       z = branchEnergy E K (-radius p) t ∨ z = branchEnergy E K (radius p) t
+  /-- Initial derivative of the lower energy branch. -/
   tangent : HasDerivAt (branchEnergy E K (-radius p)) (-radius p) 0
+  /-- The descending branch stays below the crossing on the given interval. -/
   below_crossing : ∀ t, 0 < t → t < 2 * radius p / K → branchEnergy E K (-radius p) t < E
+  /-- Arbitrarily small displacements lower the energy. -/
   descent : ∀ ε > 0, ∃ t, 0 < t ∧ t < ε ∧ branchEnergy E K (-radius p) t < E
+  /-- The relaxed displacement minimizes branch energy. -/
   minimum : ∀ t, branchEnergy E K (-radius p) (radius p / K) ≤ branchEnergy E K (-radius p) t
+  /-- Exact energy change at the minimum. -/
   stabilization : branchEnergy E K (-radius p) (radius p / K) - E = -(p.1^2 + p.2^2)/(2*K)
 
+/-- A nonzero perturbation splits the doublet. -/
 theorem split_of_nonzero (E K : ℝ) (hK : 0 < K) {p : ℝ × ℝ} (hp : p ≠ 0) : Splits E K p := by
   have hs : 0 < p.1^2 + p.2^2 := by
     by_contra! h
@@ -623,7 +669,8 @@ theorem split_of_nonzero (E K : ℝ) (hK : 0 < K) {p : ℝ × ℝ} (hp : p ≠ 0
   change 0 < radius p at hr
   have h := harmonic_instability E K (-radius p) hK (neg_lt_zero.mpr hr)
   simp only [neg_neg, neg_sq] at h
-  refine ⟨hr, fun z => ?_, fun t ht z => ray_spectrum E K t ht p z, branch_derivative .., fun t ht hlim => ?_, fun ε hε => ?_, h.2.2.1, ?_⟩
+  refine ⟨hr, fun z => ?_, fun t ht z => ray_spectrum E K t ht p z,
+    branch_derivative .., fun t ht hlim => ?_, fun ε hε => ?_, h.2.2.1, ?_⟩
   · simpa [doubletHamiltonian, operator, lowerSheet, upperSheet, radialEnergy] using
       doublet_eigenvalues 0 0 1 (by norm_num) p z
   · have bound := (lt_div_iff₀ hK).mp hlim
@@ -682,13 +729,15 @@ theorem conjugate_pair_splitting {W ι : Type} [AddCommGroup W] [Module ℝ W]
       (∀ t : ℝ, C (t • q) = t • C q) ∧
       (∀ g, operator (C (Q g q)) = R g * operator (C q) * (R g)ᵀ) ∧ Splits E K (C q) := by
   rcases hF with h | h
-  · refine ⟨1/2,u,fun e => h (by simp [e]), fun e => h (by rw [hJ (e.trans J.map_zero.symm), map_zero]),
+  · refine ⟨1/2,u,fun e => h (by simp [e]),
+      fun e => h (by rw [hJ (e.trans J.map_zero.symm), map_zero]),
       fun i => ?_, fun t => C.toLinearMap.map_smul t u,
       fun g => by rw [C.isIntertwining,hS], split_of_nonzero E K hK h⟩
     rw [hv]
     simp [map_ofNat]
     ring
-  · refine ⟨-Complex.I/2,w,fun e => h (by simp [e]), fun e => h (by rw [hJ (e.trans J.map_zero.symm), map_zero]),
+  · refine ⟨-Complex.I/2,w,fun e => h (by simp [e]),
+      fun e => h (by rw [hJ (e.trans J.map_zero.symm), map_zero]),
       fun i => ?_, fun t => C.toLinearMap.map_smul t w,
       fun g => by rw [C.isIntertwining,hS], split_of_nonzero E K hK h⟩
     rw [hv]

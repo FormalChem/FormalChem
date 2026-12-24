@@ -1,9 +1,12 @@
-import Chemlib.Electrochemistry.ElectrochemicalPotential
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Electrochemistry.NernstQuantityBridge
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.Meta.ChemTactics
+public import Chemlib.Electrochemistry.ElectrochemicalPotential
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Electrochemistry.NernstQuantityBridge
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Donnan membrane equilibrium
@@ -40,6 +43,8 @@ Vorhandensein von nicht dialysierenden Elektrolyten*, Z. Elektrochem. 17 (1911),
   Unequal reservoir concentrations or nonideal activities require a different quotient.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Electrochemistry.DonnanEquilibrium
 
 open Chemlib.Electrochemistry.ElectrochemicalPotential Filter
@@ -51,6 +56,7 @@ noncomputable section
 /-- Positive physical scales shared by the two compartments. -/
 structure ModelAssumptions extends ThermalState, FaradayConstant
 
+/-- The Donnan model admits positive parameters. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   obtain ⟨thermal⟩ := thermalState_nonempty
   obtain ⟨faraday⟩ := faradayConstant_nonempty
@@ -150,6 +156,7 @@ theorem existsUnique_composition (hs : 0 < s) (q : ℝ) :
 /-- Cation partition ratio, inside divided by outside. -/
 def partitionRatio (s q : ℝ) : ℝ := cation s q / s
 
+/-- Explicit formula for the equilibrium partition ratio. -/
 theorem partitionRatio_formula (s q : ℝ) :
     partitionRatio s q = (-q + Real.sqrt (q ^ 2 + 4 * s ^ 2)) / (2 * s) := by
   unfold partitionRatio cation
@@ -164,6 +171,7 @@ theorem partitionRatio_neg (hs : 0 < s) (q : ℝ) :
   field_simp [hs.ne', (cation_pos hs q).ne']
   linarith only [h]
 
+/-- Derivative of the partition ratio with respect to fixed charge. -/
 theorem partitionRatio_hasDerivAt (hs : 0 < s) (q : ℝ) :
     HasDerivAt (partitionRatio s) ((q / Real.sqrt (q ^ 2 + 4 * s ^ 2) - 1) / (2 * s)) q := by
   have hd : 0 < q ^ 2 + 4 * s ^ 2 := by positivity
@@ -174,6 +182,7 @@ theorem partitionRatio_hasDerivAt (hs : 0 < s) (q : ℝ) :
   · simp
     ring
 
+/-- The partition ratio decreases strictly with fixed charge. -/
 theorem partitionRatio_strictAnti (hs : 0 < s) : StrictAnti (partitionRatio s) := by
   apply strictAnti_of_deriv_neg
   intro q
@@ -215,6 +224,7 @@ theorem explicit_ion_equilibria (hs : 0 < s) (hF : F ≠ 0) (μp μn R T q φOut
   · rw [hr]
     simp [potential, div_neg]
 
+/-- The Donnan potential vanishes exactly at zero fixed charge. -/
 theorem potential_eq_zero_iff (hs : 0 < s) (hRT : R * T ≠ 0) (hF : F ≠ 0) (q : ℝ) :
     potential R T F s q = 0 ↔ q = 0 := by
   have h0 : partitionRatio s 0 = 1 := by
@@ -226,18 +236,21 @@ theorem potential_eq_zero_iff (hs : 0 < s) (hRT : R * T ≠ 0) (hF : F ≠ 0) (q
   rw [mul_eq_zero, or_iff_right (div_ne_zero hRT hF), Real.log_inv, neg_eq_zero]
   have hlog : Real.log (partitionRatio s q) = 0 ↔ partitionRatio s q = 1 := by
     simpa only [Real.log_one] using
-      (Real.log_injOn_pos.eq_iff (x := partitionRatio s q) (y := 1) hr (show (0 : ℝ) < 1 by norm_num))
+      (Real.log_injOn_pos.eq_iff (x := partitionRatio s q) (y := 1) hr (show
+          (0 : ℝ) < 1 by norm_num))
   rw [hlog, ← h0]
   exact (partitionRatio_strictAnti hs).injective.eq_iff
 
 /-- van 't Hoff mobile-ion pressure inside minus outside. -/
 def osmoticExcess (R T s q : ℝ) : ℝ := R * T * (cation s q + anion s q - 2 * s)
 
+/-- Closed form of the osmotic excess. -/
 theorem osmoticExcess_formula (R T s q : ℝ) :
     osmoticExcess R T s q = R * T * (Real.sqrt (q ^ 2 + 4 * s ^ 2) - 2 * s) := by
   simp only [osmoticExcess, anion, cation, neg_sq, sub_neg_eq_add]
   ring
 
+/-- Absolute fixed charge orders the osmotic excess. -/
 theorem osmoticExcess_lt_iff_abs_lt {q₁ q₂ : ℝ} (hRT : 0 < R * T) :
     osmoticExcess R T s q₁ < osmoticExcess R T s q₂ ↔ |q₁| < |q₂| := by
   rw [osmoticExcess_formula, osmoticExcess_formula, mul_lt_mul_iff_right₀ hRT,
@@ -249,11 +262,13 @@ private theorem osmoticExcess_zero (R T : ℝ) (hs : 0 < s) : osmoticExcess R T 
     Real.sqrt_sq (by positivity)]
   ring
 
+/-- Characterization of strictly positive osmotic excess. -/
 theorem osmoticExcess_pos_iff (hs : 0 < s) (hRT : 0 < R * T) :
     0 < osmoticExcess R T s q ↔ q ≠ 0 := by
   simpa [osmoticExcess_zero R T hs] using
     (osmoticExcess_lt_iff_abs_lt (s := s) (q₁ := 0) (q₂ := q) hRT)
 
+/-- Osmotic excess vanishes exactly at zero fixed charge. -/
 theorem osmoticExcess_eq_zero_iff (hs : 0 < s) (hRT : 0 < R * T) :
     osmoticExcess R T s q = 0 ↔ q = 0 := by
   constructor
@@ -276,6 +291,7 @@ theorem partitionRatio_tendsto_one (q : ℝ) :
     Real.sqrt_div (by positivity), Real.sqrt_sq hs.le, partitionRatio_formula]
   ring
 
+/-- The Donnan potential vanishes in the high-salt limit. -/
 theorem potential_tendsto_zero (R T F q : ℝ) :
     Tendsto (fun s => potential R T F s q) atTop (𝓝 0) := by
   have h := (partitionRatio_tendsto_one q).inv₀ one_ne_zero
@@ -353,20 +369,30 @@ open Chemlib.Foundations.UnitSystems Chemlib.Electrochemistry.NernstQuantityBrid
 
 /-- Typed concentrations and voltages of an equilibrated symmetric 1:1 membrane. -/
 structure MembraneAssumptions extends ModelAssumptions where
+  /-- External salt concentration. -/
   salt : Quantity Concentration
+  /-- Signed fixed charge concentration. -/
   fixedCharge : Quantity Concentration
+  /-- Internal cation concentration. -/
   positiveIon : Quantity Concentration
+  /-- Internal anion concentration. -/
   negativeIon : Quantity Concentration
+  /-- Electric potential inside the membrane. -/
   inside : Quantity ElectricPotential
+  /-- Electric potential in the external solution. -/
   outside : Quantity ElectricPotential
+  /-- Standard cation chemical potential. -/
   standardP : ℝ
+  /-- Standard anion chemical potential. -/
   standardN : ℝ
   salt_pos : 0 < salt.value
   cation_pos : 0 < positiveIon.value
   anion_pos : 0 < negativeIon.value
   neutral : positiveIon.value + fixedCharge.value = negativeIon.value
-  cation_eq : IonEquilibrium standardP R T 1 F positiveIon.value salt.value inside.value outside.value
-  anion_eq : IonEquilibrium standardN R T (-1) F negativeIon.value salt.value inside.value outside.value
+  cation_eq : IonEquilibrium standardP R T 1 F positiveIon.value salt.value
+      inside.value outside.value
+  anion_eq : IonEquilibrium standardN R T (-1) F negativeIon.value salt.value
+      inside.value outside.value
 
 /-- The positive quadratic branch realizes both equilibria for any signed fixed charge. -/
 theorem membraneAssumptions_witness : ∀ s q : ℝ, 0 < s →
@@ -393,7 +419,8 @@ theorem quotient_eq :
     a.transfer.Q.value = partitionRatio a.salt.value a.fixedCharge.value := by
   have h := donnan_ionic_product a.toModelAssumptions a.cation_pos a.anion_pos
     a.salt_pos a.salt_pos a.cation_eq a.anion_eq
-  have hc : IsComposition a.salt.value a.fixedCharge.value a.positiveIon.value a.negativeIon.value :=
+  have hc : IsComposition a.salt.value a.fixedCharge.value a.positiveIon.value
+      a.negativeIon.value :=
     ⟨a.cation_pos, a.anion_pos, a.neutral, by rw [h, sq]⟩
   constructor
   · apply Quantity.value_injective
@@ -423,5 +450,10 @@ theorem voltage_in_units (u : UnitScale) :
 end MembraneAssumptions
 
 end
+
+/-- The thermal voltage factor in the monovalent Donnan potential is positive. -/
+theorem thermalVoltage_pos (s : ThermalState) (f : FaradayConstant) :
+    0 < s.R * s.T / f.F := by
+  chemlib_pos
 
 end FormalChem.Electrochemistry.DonnanEquilibrium

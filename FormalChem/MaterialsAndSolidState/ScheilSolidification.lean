@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import FormalChem.MaterialsAndSolidState.LeverRule
+module
+
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import FormalChem.MaterialsAndSolidState.LeverRule
 
 /-!
 # Scheil solidification and solute segregation
@@ -15,6 +17,8 @@ solidification. The endpoint limits describe extrapolation of the primary-solid 
 Reference: Porter, Easterling and Sherif, *Phase Transformations in Metals and Alloys*,
 3rd ed. (2009), Ch. 4.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.ScheilSolidification
 
@@ -35,10 +39,12 @@ def SatisfiesBalance (k : ℝ) (L S : ℝ → ℝ) : Prop :=
   ∀ f ∈ Ico (0 : ℝ) 1, S f = k * L f ∧
     ∃ v, HasDerivAt L v f ∧ (1 - f) * v = L f - S f
 
+/-- Initial liquid and solid compositions. -/
 theorem initial_compositions (c₀ k : ℝ) :
     liquid c₀ k 0 = c₀ ∧ solid c₀ k 0 = k * c₀ := by
   simp [liquid, solid]
 
+/-- Liquid enrichment rate with respect to solid fraction. -/
 theorem liquid_hasDerivAt (c₀ k : ℝ) {f : ℝ} (hf : f < 1) :
     HasDerivAt (liquid c₀ k) ((1 - k) * liquid c₀ k f / (1 - f)) f := by
   have hb : 1 - f ≠ 0 := (sub_pos.mpr hf).ne'
@@ -48,10 +54,12 @@ theorem liquid_hasDerivAt (c₀ k : ℝ) {f : ℝ} (hf : f < 1) :
   simp only [id_eq, liquid, Real.rpow_sub_one hb (k - 1)]
   ring
 
+/-- Rate of change of the instantaneous solid composition. -/
 theorem solid_hasDerivAt (c₀ k : ℝ) {f : ℝ} (hf : f < 1) :
     HasDerivAt (solid c₀ k) (k * ((1 - k) * liquid c₀ k f / (1 - f))) f :=
   (liquid_hasDerivAt c₀ k hf).const_mul k
 
+/-- Scheil profiles satisfy solute balance. -/
 theorem profiles_satisfyBalance (c₀ k : ℝ) :
     SatisfiesBalance k (liquid c₀ k) (solid c₀ k) := by
   intro f hf
@@ -80,7 +88,8 @@ theorem profiles_unique {c₀ k : ℝ} {L S : ℝ → ℝ} (hc : 0 < c₀)
     linear_combination (liquid c₀ k u) * hb
   have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     (intervalIntegrable_const (μ := volume) (c := (0 : ℝ)))
-  simp [hinit, (initial_compositions c₀ k).1, hc.ne'] at hi
+  simp only [intervalIntegral.integral_zero, hinit, (initial_compositions c₀ k).1,
+    ne_eq, hc.ne', not_false_eq_true, div_self] at hi
   have he : L f = liquid c₀ k f := by
     apply (div_eq_one_iff_eq (pos f hf.2).ne').mp
     linarith
@@ -114,6 +123,7 @@ theorem derivatives_pos {c₀ k f : ℝ} (hc : 0 < c₀) (hk : k ∈ Ioo (0 : �
       (mul_pos hc (Real.rpow_pos_of_pos (sub_pos.mpr hf) _))) (sub_pos.mpr hf)
   exact ⟨hp, mul_pos hk.1 hp⟩
 
+/-- Both compositions increase for partition coefficients below one. -/
 theorem profiles_strictMonoOn {c₀ k : ℝ} (hc : 0 < c₀) (hk : k ∈ Ioo (0 : ℝ) 1) :
     StrictMonoOn (liquid c₀ k) (Ico 0 1) ∧ StrictMonoOn (solid c₀ k) (Ico 0 1) := by
   have hl : StrictMonoOn (liquid c₀ k) (Ico 0 1) := by
@@ -122,6 +132,7 @@ theorem profiles_strictMonoOn {c₀ k : ℝ} (hc : 0 < c₀) (hk : k ∈ Ioo (0 
       (sub_lt_sub_left hab 1) (sub_neg.mpr hk.2)) hc
   exact ⟨hl, fun a ha b hb hab => mul_lt_mul_of_pos_left (hl ha hb hab) hk.1⟩
 
+/-- The first solid is solute depleted. -/
 theorem initial_solid_lt_bulk {c₀ k : ℝ} (hc : 0 < c₀) (hk : k < 1) :
     solid c₀ k 0 < c₀ := by
   rw [(initial_compositions c₀ k).2]
@@ -137,12 +148,14 @@ private theorem remaining_tendsto :
   · filter_upwards [self_mem_nhdsWithin (s := Iio (1 : ℝ)) (a := 1)] with x hx
     exact sub_pos.mpr (show x < 1 from hx)
 
+/-- Both profiles diverge near complete solidification for subunit partition. -/
 theorem profiles_tendsto_atTop {c₀ k : ℝ} (hc : 0 < c₀) (hk : k ∈ Ioo (0 : ℝ) 1) :
     Tendsto (liquid c₀ k) (𝓝[<] 1) atTop ∧ Tendsto (solid c₀ k) (𝓝[<] 1) atTop := by
   have hl : Tendsto (liquid c₀ k) (𝓝[<] 1) atTop :=
     ((tendsto_rpow_neg_nhdsGT_zero (sub_neg.mpr hk.2)).comp remaining_tendsto).const_mul_atTop hc
   exact ⟨hl, hl.const_mul_atTop hk.1⟩
 
+/-- The solid profile decreases for partition coefficients above one. -/
 theorem solid_strictAntiOn {c₀ k : ℝ} (hc : 0 < c₀) (hk : 1 < k) :
     StrictAntiOn (solid c₀ k) (Ico 0 1) := by
   intro a _ b hb hab
@@ -150,6 +163,7 @@ theorem solid_strictAntiOn {c₀ k : ℝ} (hc : 0 < c₀) (hk : 1 < k) :
     (Real.rpow_lt_rpow (sub_pos.mpr hb.2).le (sub_lt_sub_left hab 1) (sub_pos.mpr hk)) hc)
     (zero_lt_one.trans hk)
 
+/-- The depleted solid composition approaches zero. -/
 theorem solid_tendsto_zero {k : ℝ} (c₀ : ℝ) (hk : 1 < k) :
     Tendsto (solid c₀ k) (𝓝[<] 1) (𝓝 0) := by
   have hp := (Real.continuousAt_rpow_const 0 (k - 1) (Or.inr (sub_nonneg.mpr hk.le))).tendsto
@@ -158,6 +172,7 @@ theorem solid_tendsto_zero {k : ℝ} (c₀ : ℝ) (hk : 1 < k) :
   simpa [Function.comp_def, Real.zero_rpow (sub_pos.mpr hk).ne'] using
     (hh.const_mul c₀).const_mul k
 
+/-- Unit partition preserves the bulk composition. -/
 theorem solid_partition_one (c₀ f : ℝ) : solid c₀ 1 f = c₀ := by
   simp [solid, liquid]
 
@@ -168,6 +183,7 @@ def eutecticLiquidFraction (k r : ℝ) : ℝ := r ^ (1 / (1 - k))
 /-- Primary solid fraction at the same instant. -/
 def eutecticSolidFraction (k r : ℝ) : ℝ := 1 - eutecticLiquidFraction k r
 
+/-- Solid and liquid fractions at the eutectic. -/
 theorem eutectic_fractions {c₀ cₑ k : ℝ} (hc : 0 < c₀) (he : c₀ < cₑ) :
     let q := (cₑ / c₀) ^ (-1 / (1 - k))
     eutecticSolidFraction k (c₀ / cₑ) = 1 - q ∧
@@ -184,6 +200,7 @@ theorem eutectic_fractions {c₀ cₑ k : ℝ} (hc : 0 < c₀) (he : c₀ < cₑ
   congr 1
   ring
 
+/-- Logarithmic relation between eutectic composition and liquid fraction. -/
 theorem eutectic_log_law {c₀ cₑ k : ℝ} (hc : 0 < c₀) (he : c₀ < cₑ) :
     -Real.log (1 - eutecticSolidFraction k (c₀ / cₑ)) =
       (1 / (1 - k)) * Real.log (cₑ / c₀) := by
@@ -202,7 +219,8 @@ theorem eutectic_crossing {c₀ cₑ k : ℝ} (hc : 0 < c₀) (he : c₀ < cₑ)
   have hfrac := eutectic_fractions (k := k) hc he
   have hf : eutecticSolidFraction k (c₀ / cₑ) ∈ Ioo (0 : ℝ) 1 := by
     rw [hfrac.1]
-    exact ⟨sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg hq (div_neg_of_neg_of_pos (by norm_num) hp)),
+    exact ⟨sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg hq (div_neg_of_neg_of_pos
+      (by norm_num) hp)),
       sub_lt_self _ (Real.rpow_pos_of_pos (zero_lt_one.trans hq) _)⟩
   have hv : liquid c₀ k (eutecticSolidFraction k (c₀ / cₑ)) = cₑ := by
     rw [liquid, hfrac.2.1, ← Real.rpow_mul (zero_lt_one.trans hq).le]
@@ -214,23 +232,27 @@ theorem eutectic_crossing {c₀ cₑ k : ℝ} (hc : 0 < c₀) (he : c₀ < cₑ)
   exact ⟨hf, hv, fun u hu hval =>
     (profiles_strictMonoOn hc hk).1.injOn hu ⟨hf.1.le, hf.2⟩ (hval.trans hv.symm)⟩
 
+/-- The liquid reaches the eutectic at a unique interior fraction. -/
 theorem existsUnique_eutectic {c₀ cₑ k : ℝ} (hc : 0 < c₀) (he : c₀ < cₑ)
     (hk : k ∈ Ioo (0 : ℝ) 1) :
     ∃! f ∈ Ioo (0 : ℝ) 1, liquid c₀ k f = cₑ := by
   obtain ⟨hf, hv, hu⟩ := eutectic_crossing hc he hk
   exact ⟨_, ⟨hf, hv⟩, fun u h => hu u ⟨h.1.1.le, h.1.2⟩ h.2⟩
 
+/-- Increasing partition reduces the eutectic liquid fraction. -/
 theorem eutecticLiquid_strictAntiOn_partition {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     StrictAntiOn (fun k => eutecticLiquidFraction k r) (Ioo 0 1) := by
   intro a _ b hb hab
   exact Real.rpow_lt_rpow_of_exponent_gt hr.1 hr.2
     (one_div_lt_one_div_of_lt (sub_pos.mpr hb.2) (sub_lt_sub_left hab 1))
 
+/-- Increasing partition raises the eutectic solid fraction. -/
 theorem eutecticSolid_strictMonoOn_partition {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     StrictMonoOn (fun k => eutecticSolidFraction k r) (Ioo 0 1) := by
   intro a ha b hb hab
   exact sub_lt_sub_left (eutecticLiquid_strictAntiOn_partition hr ha hb hab) 1
 
+/-- A higher bulk-to-eutectic ratio raises the liquid fraction. -/
 theorem eutecticLiquid_strictMonoOn_ratio {k : ℝ} (hk : k < 1) :
     StrictMonoOn (eutecticLiquidFraction k) (Ioo 0 1) := by
   intro a ha b _ hab

@@ -1,5 +1,7 @@
-import FormalChem.Kinetics.StochasticSimulation.MasterEquation
-import Chemlib.Kinetics.FirstOrderRateLaws
+module
+
+public import FormalChem.Kinetics.StochasticSimulation.MasterEquation
+public import Chemlib.Kinetics.FirstOrderRateLaws
 
 /-!
 # Gillespie stochastic simulation and the chemical master equation
@@ -14,6 +16,8 @@ exponential, and empirical-endpoint theorems assume a finite state space
 state-space truncation). Reaction labels are retained even for parallel jumps
 and self jumps. An inactive clock is omitted from comparisons.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -31,17 +35,20 @@ theorem product_survival (a : R → ℝ) (t : ℝ) :
 
 /-- Survival of the first firing solves the first-order loss equation. -/
 theorem survival_rate_law (a : R → ℝ) :
-    Chemlib.Kinetics.FirstOrderRateLaws.IsSolution (∑ r, a r) (fun t => ∏ r, Real.exp (-(a r * t))) := by
+    Chemlib.Kinetics.FirstOrderRateLaws.IsSolution (∑ r, a r) (fun t => ∏ r,
+        Real.exp (-(a r * t))) := by
   intro t
   simp_rw [product_survival]
   convert ((hasDerivAt_id t).const_mul (-(∑ r, a r))).exp using 1 <;> simp [mul_comm, neg_mul]
 
+/-- The waiting density is exponential with rate equal to total propensity. -/
 theorem waiting_density (a : R → ℝ) (t : ℝ) :
     HasDerivAt (fun u => 1 - ∏ r, Real.exp (-(a r * u)))
       ((∑ r, a r) * Real.exp (-((∑ r, a r) * t))) t := by
   have h := (survival_rate_law a t).const_sub 1
   simpa only [product_survival, neg_mul, neg_neg] using h
 
+/-- The mean waiting time is the reciprocal of the rate. -/
 theorem mean_wait (b : ℝ) (hb : 0 < b) :
     (∫ t : ℝ in Ioi 0, t * (b * Real.exp (-(b * t)))) = 1 / b := by
   have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (by norm_num) hb
@@ -54,10 +61,11 @@ theorem mean_wait (b : ℝ) (hb : 0 < b) :
 /-- A dummy coordinate for a disabled clock is sampled and ignored. -/
 def clockLaw (b : ℝ) := expMeasure (if 0 < b then b else 1)
 
-private instance (b : ℝ) : IsProbabilityMeasure (clockLaw b) := by
+instance (b : ℝ) : IsProbabilityMeasure (clockLaw b) := by
   apply isProbabilityMeasure_expMeasure
   split_ifs with h <;> positivity
 
+/-- Clock values surviving until the specified time, including inactive channels. -/
 def tailSet (b t : ℝ) : Set ℝ := if 0 < b then Ioi t else univ
 
 private theorem tail_mass {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
@@ -76,6 +84,7 @@ private theorem tail_mass {b t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) :
 def noFiring (a : R → ℝ) (t : ℝ) : Set (R → ℝ) :=
   univ.pi fun r => tailSet (a r) t
 
+/-- Probability that no reaction has fired by a given time. -/
 theorem noFiring_probability (D : ReactionSystem S R) (x : S) {t : ℝ} (ht : 0 ≤ t) :
     Measure.pi (fun r => clockLaw (D.rate x r)) (noFiring (D.rate x) t) =
       ENNReal.ofReal (Real.exp (-(total D x * t))) := by
@@ -102,17 +111,20 @@ theorem race_joint_law (D : ReactionSystem S (Fin (n + 1))) (x : S) (r : Fin (n 
   · let C : Set (ℝ × (Fin n → ℝ)) :=
       {z | z.1 ∈ B ∧ ∀ j, z.2 j ∈ tailSet (a (r.succAbove j)) z.1}
     have hm : MeasurableSet C := by
-      change MeasurableSet ((Prod.fst ⁻¹' B) ∩ {z : ℝ × (Fin n → ℝ) | ∀ j, z.2 j ∈ tailSet (a (r.succAbove j)) z.1})
+      change MeasurableSet ((Prod.fst ⁻¹' B) ∩ {z : ℝ × (Fin n → ℝ) | ∀ j,
+          z.2 j ∈ tailSet (a (r.succAbove j)) z.1})
       apply (hB.preimage measurable_fst).inter
       simp only [ofPred_forall]
       apply MeasurableSet.iInter
       intro j
       by_cases hj : 0 < a (r.succAbove j)
       · simpa [tailSet, hj] using measurableSet_lt measurable_fst
-          ((measurable_pi_apply j).comp measurable_snd : Measurable (fun z : ℝ × (Fin n → ℝ) => z.2 j))
+          ((measurable_pi_apply j).comp measurable_snd : Measurable (fun z : ℝ × (Fin n →
+              ℝ) => z.2 j))
       · simp [tailSet, hj]
     have splitLaw := measurePreserving_piFinSuccAbove (fun i => clockLaw (a i)) r
-    have he : winsAt a r B = (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℝ) r) ⁻¹' C := by
+    have he : winsAt a r B = (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) =>
+        ℝ) r) ⁻¹' C := by
       ext v; simp [winsAt, hr, C, Fin.removeNth]
     change Measure.pi (fun i => clockLaw (a i)) (winsAt a r B) = _
     rw [he, splitLaw.measure_preimage hm.nullMeasurableSet, Measure.prod_apply hm]
@@ -130,7 +142,8 @@ theorem race_joint_law (D : ReactionSystem S (Fin (n + 1))) (x : S) (r : Fin (n 
     change (∫⁻ t in B, g t ∂clockLaw (a r)) = _
     have hc : clockLaw (a r) = volume.withDensity (exponentialPDF (a r)) := by
       simp [clockLaw, hr]; rfl
-    rw [hc, setLIntegral_withDensity_eq_setLIntegral_mul_non_measurable volume (f := exponentialPDF (a r))
+    rw [hc, setLIntegral_withDensity_eq_setLIntegral_mul_non_measurable volume
+        (f := exponentialPDF (a r))
       (measurable_exponentialPDFReal _).ennreal_ofReal g hB
       (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
     change _ = _ * (volume.withDensity (exponentialPDF (total D x))) B
@@ -152,6 +165,7 @@ theorem race_joint_law (D : ReactionSystem S (Fin (n + 1))) (x : S) (r : Fin (n 
   · have hz : D.rate x r = 0 := le_antisymm (le_of_not_gt hr) (D.nonneg x r)
     simp [winsAt, hz, weight]
 
+/-- The probability of winning the clock race equals the normalized propensity. -/
 theorem winner_probability (D : ReactionSystem S (Fin (n + 1))) (x : S) (r : Fin (n + 1))
     (h : 0 < total D x) :
     Measure.pi (fun i => clockLaw (D.rate x i)) (winsAt (D.rate x) r univ) =
@@ -191,6 +205,7 @@ exceptional set (or if every rate is zero). -/
 def nextChannel (a : Fin (n + 1) → ℝ) (v : Fin (n + 1) → ℝ) : Fin (n + 1) :=
   open Classical in if h : ∃ i, v ∈ winsAt a i univ then h.choose else 0
 
+/-- Time shown by the winning reaction clock. -/
 def nextTime (a : Fin (n + 1) → ℝ) (v : Fin (n + 1) → ℝ) := v (nextChannel a v)
 
 private theorem weight_mass (D : ReactionSystem S R) (x : S) (h : 0 < total D x) :
@@ -237,6 +252,7 @@ private theorem race_rectangle (D : ReactionSystem S (Fin (n + 1))) (x : S) (h :
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ => race_joint_law D x i hB h
 
+/-- Waiting time and winning channel are independent. -/
 theorem race_independent (D : ReactionSystem S (Fin (n + 1))) (x : S) (h : 0 < total D x) :
     IndepFun (nextTime (D.rate x)) (nextChannel (D.rate x))
       (Measure.pi (fun i => clockLaw (D.rate x i))) := by
@@ -246,10 +262,12 @@ theorem race_independent (D : ReactionSystem S (Fin (n + 1))) (x : S) (h : 0 < t
   intro B J hB _
   have times := race_rectangle D x h B hB univ
   have labels := race_rectangle D x h univ .univ J
-  simp [weight_mass D x h] at times
+  simp only [preimage_univ, subset_univ, inf_of_le_left, Finite.toFinset_ofPred,
+      mem_eq_mem, mem_univ, Finset.filter_true, weight_mass D x h, one_mul] at times
   simp only [preimage_univ, univ_inter, measure_univ, mul_one] at labels
   rw [race_rectangle D x h B hB J, times, labels, mul_comm]
 
+/-- The next firing time has the exponential law with total rate. -/
 theorem nextTime_law (D : ReactionSystem S (Fin (n + 1))) (x : S) (h : 0 < total D x)
     {B : Set ℝ} (hB : MeasurableSet B) :
     Measure.pi (fun i => clockLaw (D.rate x i)) (nextTime (D.rate x) ⁻¹' B) =
@@ -282,10 +300,12 @@ theorem race_joint_density (D : ReactionSystem S (Fin (n + 1))) (x : S) (r : Fin
     mul_comm _ (weight D x r), ENNReal.ofReal_mul (show 0 ≤ weight D x r from
       div_nonneg (D.nonneg x r) h.le)]
 
+/-- The mean of the exponential distribution is the reciprocal of its rate. -/
 theorem exponential_mean {b : ℝ} (hb : 0 < b) : (∫ t, t ∂expMeasure b) = 1 / b := by
   change (∫ t : ℝ, t ∂volume.withDensity (exponentialPDF b)) = _
   rw [integral_withDensity_eq_integral_toReal_smul (f := exponentialPDF b)
-    (measurable_exponentialPDFReal _).ennreal_ofReal (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    (measurable_exponentialPDFReal _).ennreal_ofReal (Eventually.of_forall fun _ =>
+        ENNReal.ofReal_lt_top)]
   rw [← mean_wait b hb, ← integral_indicator measurableSet_Ioi]
   apply integral_congr_ae
   filter_upwards with t
@@ -304,13 +324,15 @@ theorem nextTime_mean (D : ReactionSystem S (Fin (n + 1))) (x : S) (h : 0 < tota
   let τ := nextTime a
   have hm : AEMeasurable τ μ := by
     let piece := fun i => (winsAt a i univ).indicator (fun v => v i)
-    have meas i : Measurable (piece i) := (measurable_pi_apply i).indicator (wins_measurable _ _ .univ)
+    have meas i : Measurable (piece i) := (measurable_pi_apply i).indicator
+        (wins_measurable _ _ .univ)
     refine (Finset.measurable_fun_sum Finset.univ (fun i _ => meas i)).aemeasurable.congr ?_
     filter_upwards [winner_ae D x h] with v hv
     rw [Finset.sum_eq_single (nextChannel a v)]
     · exact indicator_of_mem hv _
     · intro j _ hne
-      exact indicator_of_notMem (fun hj => Set.disjoint_left.mp (winners_disjoint a univ hne) hj hv) _
+      exact indicator_of_notMem (fun hj => Set.disjoint_left.mp (winners_disjoint
+          a univ hne) hj hv) _
     · simp
   have law : μ.map τ = expMeasure (total D x) := by
     ext B hB
@@ -326,9 +348,11 @@ section Direct
 
 variable {n : ℕ}
 
+/-- Cumulative probability interval for selecting a reaction. -/
 def channelBin (D : ReactionSystem S (Fin n)) (x : S) (r : Fin n) : Set ℝ :=
   Ico (∑ j ∈ Finset.Iio r, weight D x j) (∑ j ∈ Finset.Iic r, weight D x j)
 
+/-- A uniform draw selects each channel with its prescribed weight. -/
 theorem uniform_channel (D : ReactionSystem S (Fin n)) (x : S) (r : Fin n) (h : 0 < total D x) :
     volume.restrict (Ico 0 1) (channelBin D x r) = ENNReal.ofReal (weight D x r) := by
   have hw (j) : 0 ≤ weight D x j := div_nonneg (D.nonneg x j) h.le
@@ -336,13 +360,16 @@ theorem uniform_channel (D : ReactionSystem S (Fin n)) (x : S) (r : Fin n) (h : 
     intro u hu
     exact ⟨(Finset.sum_nonneg fun j _ => hw j).trans hu.1,
       hu.2.trans_le ((Finset.sum_le_univ_sum_of_nonneg hw).trans_eq (weights_sum D x h))⟩
-  rw [Measure.restrict_apply (show MeasurableSet (channelBin D x r) from measurableSet_Ico), inter_eq_left.mpr hb, channelBin,
+  rw [Measure.restrict_apply (show MeasurableSet (channelBin D x r) from measurableSet_Ico),
+      inter_eq_left.mpr hb, channelBin,
     Real.volume_Ico, Finset.Iic_eq_cons_Iio, Finset.sum_cons, add_sub_cancel_right]
 
+/-- An inverse logarithmic transform of a uniform draw gives exponential waiting. -/
 theorem uniform_wait {b t : ℝ} (hb : 0 < b) (ht : 0 ≤ t) :
     volume.restrict (Ioo 0 1) {u : ℝ | t < -Real.log u / b} =
       ENNReal.ofReal (Real.exp (-(b * t))) := by
-  have he : Real.exp (-(b * t)) ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg hb.le ht))
+  have he : Real.exp (-(b * t)) ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr
+      (mul_nonneg hb.le ht))
   rw [Measure.restrict_apply (measurableSet_lt measurable_const (by fun_prop))]
   have hs : {u : ℝ | t < -Real.log u / b} ∩ Ioo 0 1 = Ioo 0 (Real.exp (-(b * t))) := by
     ext u
@@ -477,7 +504,8 @@ private theorem sampled_continuation {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
       (race_joint_density D x r h (hB.inter measurableSet_Ioc) fun _ hs => hs.2.1.le)
   change (∫ ω, f (τ ω) ∂μ.restrict E) = _
   rw [← integral_map mτ.aemeasurable hf.aestronglyMeasurable, law,
-    integral_withDensity_eq_integral_toReal_smul md (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top),
+    integral_withDensity_eq_integral_toReal_smul md (Eventually.of_forall fun _ =>
+        ENNReal.ofReal_lt_top),
     intervalIntegral.integral_of_le ht]
   apply integral_congr_ae
   filter_upwards with s

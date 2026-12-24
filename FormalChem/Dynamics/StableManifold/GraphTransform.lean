@@ -1,12 +1,16 @@
-import FormalChem.Dynamics.HartmanGrobman
-import Mathlib.Analysis.Normed.Operator.Prod
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import FormalChem.Dynamics.HartmanGrobman
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # The graph transform, its differential and bounded orbits
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -88,7 +92,8 @@ private theorem transform_graph (hs : ‖S‖ ≤ s) (hu : ‖U.symm.toContinuou
       (add_le_add (hp.trans hb) ((le_max_right _ _).trans hj))) dist_nonneg u.2).trans
     have h : (u : ℝ) * (s + 3 * k) < 1 := by exact_mod_cast gap.domination
     rw [NNReal.coe_add, ← add_mul, ← mul_assoc]
-    exact mul_le_of_le_one_left dist_nonneg ((mul_le_mul_of_nonneg_left (by have hk : 0 ≤ (k : ℝ) := k.2; linarith : (s : ℝ) + k + k ≤ s + 3*k) u.2).trans h.le)
+    exact mul_le_of_le_one_left dist_nonneg ((mul_le_mul_of_nonneg_left (by
+        have hk : 0 ≤ (k : ℝ) := k.2; linarith : (s : ℝ) + k + k ≤ s + 3*k) u.2).trans h.le)
   · change U.symm (p.val (S 0 + (g (0, p.val 0)).1) - (g (0, p.val 0)).2) = 0
     change g (0,0) = 0 at h0
     simp [p.property.2, h0]
@@ -154,7 +159,7 @@ theorem invariantGraph [CompleteSpace F] (hs : ‖S‖ ≤ s)
 
 private theorem squeeze_error {X : Type*} {T : X → X} {e : X → ℝ} {c M : ℝ}
     (hc : 0 ≤ c) (hc' : c < 1) (bound : ∀ x, e x ≤ M)
-    (step : ∀ b ≥ 0, ∀ x, e x ≤ b → e (T x) ≤ b → e x ≤ c*b) (hM : 0 ≤ M) :
+    (step : ∀ b ≥ 0, ∀ x, e x ≤ b → e (T x) ≤ b → e x ≤ c * b) (hM : 0 ≤ M) :
     ∀ x, e x ≤ 0 := by
   have h (n : ℕ) : ∀ x, e x ≤ c^n * M := by
     induction n with
@@ -169,9 +174,9 @@ private theorem squeeze_error {X : Type*} {T : X → X} {e : X → ℝ} {c M : �
     (fun n => h n x)
 
 private theorem bounded_on_graph {p : E →ᵇ F} (hp : LipschitzWith 1 p)
-    (inv : ∀ x, (splitMap S U g (x,p x)).2 = p (splitMap S U g (x,p x)).1)
+    (inv : ∀ x, (splitMap S U g (x, p x)).2 = p (splitMap S U g (x, p x)).1)
     (hu : ‖U.symm.toContinuousLinearMap‖ ≤ u) (hg : LipschitzWith k g)
-    (hn : u*(1+2*k) < 1) {z : E × F} {M : ℝ}
+    (hn : u * (1 + 2 * k) < 1) {z : E × F} {M : ℝ}
     (hM : ∀ n, ‖((splitMap S U g)^[n] z).2‖ ≤ M) : z.2 = p z.1 := by
   let T := splitMap S U g
   let w (n : ℕ) := T^[n] z
@@ -183,7 +188,7 @@ private theorem bounded_on_graph {p : E →ᵇ F} (hp : LipschitzWith 1 p)
       e n ≤ (u*(1+2*k) : ℝ≥0)*b := by
     let v := w n
     let a := (v.1, p v.1)
-    have hd : dist v a ≤ b := max_le (by simp [a]; positivity) h
+    have hd : dist v a ≤ b := max_le (by simp only [dist_self, a]; positivity) h
     have hj := (hg.dist_le_mul v a).trans (mul_le_mul_of_nonneg_left hd k.2)
     have hb : dist (T v).1 (T a).1 ≤ k*b := by
       change dist (S v.1 + _) (S v.1 + _) ≤ _
@@ -210,7 +215,7 @@ private theorem bounded_on_graph {p : E →ᵇ F} (hp : LipschitzWith 1 p)
     (add_nonneg ((norm_nonneg _).trans (hM 0)) (norm_nonneg _)) 0)
 
 private theorem graph_orbit {p : E →ᵇ F} (hp : LipschitzWith 1 p) (p0 : p 0 = 0)
-    (inv : ∀ x, (splitMap S U g (x,p x)).2 = p (splitMap S U g (x,p x)).1)
+    (inv : ∀ x, (splitMap S U g (x, p x)).2 = p (splitMap S U g (x, p x)).1)
     (hs : ‖S‖ ≤ s) (hg : LipschitzWith k g) (h0 : g 0 = 0) (x : E) (n : ℕ) :
     ‖(splitMap S U g)^[n] (x,p x)‖ ≤ ((s+k : ℝ≥0) : ℝ)^n * ‖x‖ := by
   have semi : Semiconj (liftGraph p) (base S g p) (splitMap S U g) :=
@@ -229,7 +234,7 @@ private theorem graph_orbit {p : E →ᵇ F} (hp : LipschitzWith 1 p) (p0 : p 0 
 The explicit geometric bound holds from the first iterate. -/
 theorem stableGraph_set [CompleteSpace F] (hs : ‖S‖ ≤ s)
     (hu : ‖U.symm.toContinuousLinearMap‖ ≤ u) (hg : LipschitzWith k g)
-    (h0 : g 0 = 0) (gap : Gap s u k) (stable : s+k < 1) :
+    (h0 : g 0 = 0) (gap : Gap s u k) (stable : s + k < 1) :
     ∃ p : E →ᵇ F, LipschitzWith 1 p ∧ p 0 = 0 ∧
       (∀ x, (splitMap S U g (x,p x)).2 = p (splitMap S U g (x,p x)).1) ∧
       (∀ x n, ‖(splitMap S U g)^[n] (x,p x)‖ ≤ ((s+k : ℝ≥0) : ℝ)^n * ‖x‖) ∧
@@ -271,7 +276,8 @@ private theorem chord_field {f : P → P} (hf : ContDiff ℝ 1 f) (hl : Lipschit
     have d (t : ℝ) : HasDerivAt (path (x,y)) (x-y) t := by
       simpa [path] using ((hasDerivAt_id t).smul_const (x-y)).const_add y
     have eq := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (a := (0:ℝ)) (b := 1) (fun t _ => ((hf.differentiable one_ne_zero _).hasFDerivAt).comp_hasDerivAt t (d t))
+      (a := (0:ℝ)) (b := 1) (fun t _ =>
+          ((hf.differentiable one_ne_zero _).hasFDerivAt).comp_hasDerivAt t (d t))
       (((ct (x,y)).clm_apply continuous_const).intervalIntegrable ..)
     simpa [j, path, Function.comp_def] using eq
   · simp [j,path,h0.fderiv]
@@ -322,7 +328,7 @@ private theorem jet_dist {V : F →L[ℝ] F} {J : (E × F) →L[ℝ] (E × F)}
   have h₂ : dist a c ≤ k*(b*‖v‖) := by
     apply (J.dist_le_opNorm _ _).trans
     apply mul_le_mul hj _ dist_nonneg k.2
-    apply max_le (by simp; positivity)
+    apply max_le (by simp only [dist_self]; positivity)
     rw [dist_eq_norm] at hac ⊢
     exact ((A-C).le_opNorm v).trans (by gcongr)
   have h₃ : ‖S v + a.1‖ ≤ (s+k : ℝ)*‖v‖ := by
@@ -381,14 +387,14 @@ private theorem jet_field {X : Type*} [TopologicalSpace X] [CompleteSpace F]
   exact ⟨D.val,hd D,fun x => (congrArg (fun d : Y => d.val x) contr.fixedPoint_isFixedPt).symm⟩
 
 private theorem exact_secants {p : E →ᵇ F} (hp : LipschitzWith 1 p)
-    (inv : ∀ x, (splitMap S U g (x,p x)).2 = p (splitMap S U g (x,p x)).1)
+    (inv : ∀ x, (splitMap S U g (x, p x)).2 = p (splitMap S U g (x, p x)).1)
     (hs : ‖S‖ ≤ s) (hu : ‖U.symm.toContinuousLinearMap‖ ≤ u) (hg : LipschitzWith k g)
     (gap : Gap s u k)
     (J : E × E → (E × F) →L[ℝ] (E × F)) (hj : ∀ a, ‖J a‖ ≤ k)
-    (sec : ∀ x y, J (x,y) (x-y,p x-p y) = g (x,p x) - g (y,p y))
+    (sec : ∀ x y, J (x, y) (x - y, p x - p y) = g (x, p x) - g (y, p y))
     (D : E × E →ᵇ (E →L[ℝ] F)) (hd : ∀ a, ‖D a‖ ≤ 1)
-    (fix : ∀ x y, D (x,y) = jet S U.symm.toContinuousLinearMap (J (x,y)) (D (x,y))
-      (D (base S g p x,base S g p y))) (x y : E) :
+    (fix : ∀ x y, D (x, y) = jet S U.symm.toContinuousLinearMap (J (x, y)) (D (x, y))
+      (D (base S g p x, base S g p y))) (x y : E) :
     p x - p y = D (x,y) (x-y) := by
   let X := base S g p
   let err (x y : E) := ‖p x-p y-D (x,y) (x-y)‖
@@ -478,7 +484,7 @@ theorem invariantGraph_regular [CompleteSpace E] [CompleteSpace F]
     (hg : LipschitzWith k g) (h0 : g 0 = 0) (gap : Gap s u k) (smooth : ContDiff ℝ 1 g)
     (dg : HasFDerivAt g (0 : (E × F) →L[ℝ] (E × F)) 0)
     (p : E →ᵇ F) (hp : LipschitzWith 1 p) (p0 : p 0 = 0)
-    (inv : ∀ x, (splitMap S U g (x,p x)).2 = p (splitMap S U g (x,p x)).1) :
+    (inv : ∀ x, (splitMap S U g (x, p x)).2 = p (splitMap S U g (x, p x)).1) :
     ContDiff ℝ 1 p ∧ HasFDerivAt p (0 : E →L[ℝ] F) 0 := by
   obtain ⟨K,hK,nK,sec,K0⟩ := chord_field smooth hg dg
   let J (a : E × E) := K ((a.1,p a.1),(a.2,p a.2))
@@ -494,13 +500,15 @@ theorem invariantGraph_regular [CompleteSpace E] [CompleteSpace F]
   have deriv (x : E) : HasFDerivAt p (D (x,x)) x := by
     rw [hasFDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]
     intro ε hε
-    have hc : Continuous (fun y => D (y,x)) := D.continuous.comp (continuous_id.prodMk continuous_const)
+    have hc : Continuous (fun y => D (y, x)) := D.continuous.comp
+        (continuous_id.prodMk continuous_const)
     filter_upwards [(Metric.continuousAt_iff'.mp (hc.continuousAt (x := x)) ε hε)] with y hy
     change ‖p y-p x-D (x,x) (y-x)‖ ≤ ε*‖y-x‖
     rw [ch y x]
     apply ((D (y,x)-D (x,x)).le_opNorm _).trans
     exact mul_le_mul_of_nonneg_right (by simpa [dist_eq_norm] using hy.le) (norm_nonneg _)
-  refine ⟨contDiff_one_iff_hasFDerivAt.mpr ⟨_,D.continuous.comp (continuous_id.prodMk continuous_id),
+  refine ⟨contDiff_one_iff_hasFDerivAt.mpr ⟨_,
+      D.continuous.comp (continuous_id.prodMk continuous_id),
     deriv⟩, ?_⟩
   have hz : X 0 = 0 := by
     change g (0,0) = 0 at h0
@@ -512,10 +520,12 @@ theorem invariantGraph_regular [CompleteSpace E] [CompleteSpace F]
   have eqn := hfix (0,0)
   change D (0,0) = jet S _ (J (0,0)) (D (0,0)) (D (X 0,X 0)) at eqn
   rw [hz,hJ] at eqn
-  have hh := jet_dist S (k := k) (V := U.symm.toContinuousLinearMap) (J := (0 : (E × F) →L[ℝ] (E × F)))
+  have hh := jet_dist S (k := k) (V := U.symm.toContinuousLinearMap) (J := (0 :
+      (E × F) →L[ℝ] (E × F)))
     (A := D (0,0)) (B := D (0,0)) (C := 0) (D := 0)
     hs hu (by simp) (hd _) (by simp) le_rfl le_rfl
-  rw [← eqn,show jet S U.symm.toContinuousLinearMap 0 0 0 = 0 by ext; simp [jet],dist_zero_right] at hh
+  rw [← eqn, show jet S U.symm.toContinuousLinearMap 0 0 0 = 0 by ext; simp [jet],
+      dist_zero_right] at hh
   have dz : D (0,0) = 0 := by
     by_contra hh'
     have small : (u : ℝ)*(s+3*k) < 1 := by exact_mod_cast gap.domination
@@ -578,7 +588,7 @@ theorem centerStableUnstableManifolds [CompleteSpace E] [CompleteSpace C] [Compl
     (forward : Gap (max s c) u k)
     (small : k < ‖((A.prodCongr B).prodCongr U).symm.toContinuousLinearMap‖₊⁻¹)
     (backward : let N := ‖((A.prodCongr B).prodCongr U).symm.toContinuousLinearMap‖₊
-                Gap (max c u) s (N*k*(N⁻¹-k)⁻¹)) :
+                Gap (max c u) s (N * k * (N⁻¹ - k)⁻¹)) :
     (∃ p : (E × C) →ᵇ F, TangentGraph T p) ∧
     (∃ p : (C × F) →ᵇ E, TangentGraph (fun z =>
       centerCoordinates.symm (T.symm (centerCoordinates z))) p) := by
@@ -628,18 +638,24 @@ theorem centerStableUnstableManifolds [CompleteSpace E] [CompleteSpace C] [Compl
     have eq0 : T.symm (H 0) = 0 := by rw [H.map_zero,inv0]
     have df' : HasFDerivAt f (0 : ((E × C) × F) →L[ℝ] ((E × C) × F)) (T.symm (H 0)) :=
       eq0.symm ▸ df
-    have d := ((H.symm.toContinuousLinearMap.hasFDerivAt.comp _ (L.symm.toContinuousLinearMap.hasFDerivAt.comp _
-      (df'.comp (0 : (C × F) × E) (((hinv.differentiable one_ne_zero (H 0)).hasFDerivAt).comp (0 : (C × F) × E) H.toContinuousLinearMap.hasFDerivAt)))).neg)
+    have d := ((H.symm.toContinuousLinearMap.hasFDerivAt.comp _
+        (L.symm.toContinuousLinearMap.hasFDerivAt.comp _
+      (df'.comp (0 : (C × F) × E) (((hinv.differentiable one_ne_zero (H 0)).hasFDerivAt).comp
+          (0 : (C × F) × E) H.toContinuousLinearMap.hasFDerivAt)))).neg)
     simpa only [ContinuousLinearMap.zero_comp,ContinuousLinearMap.comp_zero,neg_zero] using! d
   constructor
   · obtain ⟨p,hp⟩ := tangent_graph (A.toContinuousLinearMap.prodMap B.toContinuousLinearMap) U f
       (prodBound A.toContinuousLinearMap B.toContinuousLinearMap ha hb)
       hu hf f0 forward cf df
-    have eqn : (⇑T) = splitMap (A.toContinuousLinearMap.prodMap B.toContinuousLinearMap) U f := funext hT
+    have eqn : (⇑T) = splitMap (A.toContinuousLinearMap.prodMap B.toContinuousLinearMap)
+        U f := funext hT
     exact ⟨p,eqn ▸ hp⟩
-  · obtain ⟨p,hp⟩ := tangent_graph (B.symm.toContinuousLinearMap.prodMap U.symm.toContinuousLinearMap) A.symm h
-      (prodBound B.symm.toContinuousLinearMap U.symm.toContinuousLinearMap hbi hu) ha lv v0 backward cv dv
-    have eqn : R = splitMap (B.symm.toContinuousLinearMap.prodMap U.symm.toContinuousLinearMap) A.symm h := funext decomp
+  · obtain ⟨p, hp⟩ := tangent_graph (B.symm.toContinuousLinearMap.prodMap
+      U.symm.toContinuousLinearMap) A.symm h
+      (prodBound B.symm.toContinuousLinearMap U.symm.toContinuousLinearMap hbi hu)
+          ha lv v0 backward cv dv
+    have eqn : R = splitMap (B.symm.toContinuousLinearMap.prodMap
+        U.symm.toContinuousLinearMap) A.symm h := funext decomp
     refine ⟨p, ?_⟩
     change TangentGraph R p
     rwa [eqn]
@@ -653,7 +669,7 @@ theorem stableGraph_linearization [CompleteSpace E] [CompleteSpace F]
     (A : E ≃L[ℝ] E) (T : E × F ≃ₜ E × F)
     (eqT : ∀ z, T z = (A.prodCongr U) z + g z)
     {q : ℝ≥0} (ha : ‖A.toContinuousLinearMap‖ ≤ q) (hu : ‖U.symm.toContinuousLinearMap‖ ≤ q)
-    (hg : LipschitzWith k g) (h0 : g 0 = 0) (gap : Gap q q k) (small : q+k < 1) :
+    (hg : LipschitzWith k g) (h0 : g 0 = 0) (gap : Gap q q k) (small : q + k < 1) :
     ∃ (p : E →ᵇ F) (v : (E × F) →ᵇ (E × F)),
       Semiconj (fun z => z+v z) T (A.prodCongr U) ∧
       ∀ z, (z+v z).2 = 0 ↔ z.2 = p z.1 := by
@@ -664,7 +680,7 @@ theorem stableGraph_linearization [CompleteSpace E] [CompleteSpace F]
   obtain ⟨v,semi,_⟩ := HartmanGrobman.existsUnique_bounded_semiconjugacy A U T g zero eqT
     q 0 ha hu lz (by simpa using hq)
   have comm : Semiconj (fun z => z+v z) T L := fun z => (semi z).trans (add_zero _)
-  obtain ⟨p,hp,p0,hi,hdec,_⟩ := stableGraph_set A.toContinuousLinearMap U g ha hu hg h0 gap small
+  obtain ⟨p,hp,_p0,hi,hdec,_⟩ := stableGraph_set A.toContinuousLinearMap U g ha hu hg h0 gap small
   have eq : (⇑T) = splitMap A.toContinuousLinearMap U g := funext eqT
   have linear_bound (x : E) (n : ℕ) : ‖L^[n] (x,0)‖ ≤ ‖x‖ := by
     induction n with
@@ -689,7 +705,8 @@ theorem stableGraph_linearization [CompleteSpace E] [CompleteSpace F]
     apply (norm_snd_le _).trans
     rw [← eq]
     have he := (comm.iterate_right n).eq z
-    have he' : T^[n] z = L^[n] (z+v z) - v (T^[n] z) := by rw [← he]; exact (add_sub_cancel_right ..).symm
+    have he' : T^[n] z = L^[n] (z+v z) - v (T^[n] z) := by
+        rw [← he]; exact (add_sub_cancel_right ..).symm
     rw [he']
     apply (norm_sub_le ..).trans
     have eqz : z+v z = ((z+v z).1,0) := Prod.ext rfl hz

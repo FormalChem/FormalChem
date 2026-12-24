@@ -1,7 +1,9 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Restricted Hartree–Fock in a finite real atomic-orbital basis
@@ -20,6 +22,8 @@ statements use an explicit compatibility hypothesis identifying determinant expe
 values with the integral energy. Frozen removal keeps the opposite-spin partner occupied.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.ComputationalChemistry.HartreeFockSCF
@@ -27,7 +31,9 @@ namespace FormalChem.ComputationalChemistry.HartreeFockSCF
 open Matrix
 open scoped MatrixOrder Matrix.Norms.Elementwise
 
+/-- Rectangular real matrix of orbital coefficients. -/
 abbrev Mat (n k : ℕ) := Matrix (Fin n) (Fin k) ℝ
+/-- Square real matrix in the orbital basis. -/
 abbrev Sq (n : ℕ) := Mat n n
 
 variable {n k l : ℕ}
@@ -36,12 +42,17 @@ variable {n k l : ℕ}
 def Reciprocal (L : Sq n →ₗ[ℝ] Sq n) : Prop :=
   ∀ A B, ((L A) * B).trace = ((L B) * A).trace
 
+/-- Overlap, core and two-electron data for the SCF problem. -/
 structure ModelAssumptions (n : ℕ) where
+  /-- Orbital overlap matrix. -/
   S : Sq n
   overlap : S.PosDef
+  /-- Core Hamiltonian. -/
   h : Sq n
   core_symm : hᵀ = h
+  /-- Coulomb operator. -/
   J : Sq n →ₗ[ℝ] Sq n
+  /-- Exchange operator. -/
   K : Sq n →ₗ[ℝ] Sq n
   coulomb_recip : Reciprocal J
   exchange_recip : Reciprocal K
@@ -52,12 +63,16 @@ structure ModelAssumptions (n : ℕ) where
 
 variable (M : ModelAssumptions n)
 
+/-- Density matrix formed from occupied orbitals. -/
 def density (C : Mat n k) : Sq n := C * Cᵀ
 
+/-- Mean-field interaction from the density. -/
 def interaction : Sq n →ₗ[ℝ] Sq n := (2 : ℝ) • M.J - M.K
 
+/-- Fock matrix for a specified density. -/
 def fock (P : Sq n) : Sq n := M.h + interaction M P
 
+/-- Hartree–Fock energy functional. -/
 def energy (C : Mat n k) : ℝ :=
   2 * (M.h * density C).trace + (interaction M (density C) * density C).trace
 
@@ -76,7 +91,8 @@ private theorem fock_symm (C : Mat n k) : (fock M (density C))ᵀ = fock M (dens
 
 private theorem transpose_deriv {A : ℝ → Mat n k} {V : Mat n k} {x : ℝ}
     (ha : HasDerivAt A V x) : HasDerivAt (fun t => (A t)ᵀ) Vᵀ x :=
-  (transposeLinearEquiv (Fin n) (Fin k) ℝ ℝ).toLinearMap.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x ha
+  (transposeLinearEquiv (Fin n) (Fin k) ℝ
+    ℝ).toLinearMap.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt x ha
 
 private theorem product_deriv {A : ℝ → Mat n k} {B : ℝ → Mat k l}
     {U : Mat n k} {V : Mat k l} {x : ℝ} (ha : HasDerivAt A U x) (hb : HasDerivAt B V x) :
@@ -155,7 +171,8 @@ theorem roothaanHall_iff_stationary (C : Mat n k) (hc : Cᵀ * M.S * C = 1) :
       rw [Matrix.mul_sub, ← Matrix.mul_assoc (Cᵀ * M.S) C, hc, Matrix.one_mul, sub_self]
     have hh' := congrArg Matrix.transpose hh
     have ht : Vᵀ * M.S * C = 0 := by
-      simpa only [transpose_mul, transpose_transpose, overlap_symm, Matrix.mul_assoc, transpose_zero]
+      simpa only [transpose_mul, transpose_transpose, overlap_symm, Matrix.mul_assoc,
+        transpose_zero]
         using hh'
     have hd := hs V (by rw [ht, hh, add_zero])
     rw [line_deriv] at hd
@@ -218,6 +235,7 @@ open scoped Matrix.Norms.L2Operator
 /-- Symmetric Löwdin transformation, the inverse of the principal positive square root. -/
 def lowdin (S : Sq n) : Sq n := (CFC.sqrt S)⁻¹
 
+/-- Löwdin transformation orthogonalizes the overlap matrix. -/
 theorem lowdin_orthogonalizes {S : Sq n} (hs : S.PosDef) :
     (lowdin S)ᵀ = lowdin S ∧ IsUnit (lowdin S) ∧ (lowdin S)ᵀ * S * lowdin S = 1 := by
   let B := CFC.sqrt S
@@ -312,9 +330,11 @@ private theorem spin_increment_deriv (C : Mat n k) {D : ℝ → Sq n} {W : Sq n}
   have lin := trace_deriv (product_deriv (hasDerivAt_const 0 F) hD)
   have quad (L : Sq n →ₗ[ℝ] Sq n) :
       HasDerivAt (fun t => (L (D t) * D t).trace) 0 0 := by
-    have h := trace_deriv (product_deriv (L.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt 0 hD) hD)
+    have h := trace_deriv (product_deriv (L.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt
+      0 hD) hD)
     simpa [Function.comp_def, h₀] using h
-  have h := ((hasDerivAt_const 0 (energy M C)).add lin).add (((quad M.J).sub (quad M.K)).div_const 2)
+  have h := ((hasDerivAt_const 0 (energy M C)).add lin).add (((quad M.J).sub
+    (quad M.K)).div_const 2)
   simpa only [spin_energy_increment, Pi.add_apply, Pi.sub_apply, Matrix.zero_mul, zero_add,
     sub_zero, zero_div, add_zero] using! h
 
@@ -327,14 +347,16 @@ theorem brillouin_single_excitation (C : Mat n k) (i : Fin k) (a : Mat n 1)
     (ha : aᵀ * M.S * C = 0) (_hna : aᵀ * M.S * a = 1)
     (H : Sq 2) (hH : Hᵀ = H)
     (hexpect : ∀ t : ℝ, let c := C * (single i 0 1 : Mat k 1)
-      spinEnergy M (density C + (density (Real.cos t • c + Real.sin t • a) - density c)) (density C) =
+      spinEnergy M (density C + (density (Real.cos t • c + Real.sin t • a) - density c))
+        (density C) =
         Real.cos t * Real.cos t * H 0 0 + Real.cos t * Real.sin t * H 0 1 +
         Real.sin t * Real.cos t * H 1 0 + Real.sin t * Real.sin t * H 1 1) : H 0 1 = 0 := by
   let e : Mat k 1 := single i 0 1
   let c := C * e
   let b (t : ℝ) := Real.cos t • c + Real.sin t • a
   have hb : HasDerivAt b a 0 := by
-    simpa [b] using! ((Real.hasDerivAt_cos 0).smul_const c).add ((Real.hasDerivAt_sin 0).smul_const a)
+    simpa [b] using! ((Real.hasDerivAt_cos 0).smul_const c).add ((Real.hasDerivAt_sin 0).smul_const
+      a)
   have h₀ : b 0 = c := by simp [b]
   let D (t : ℝ) := density (b t) - density c
   have hD : HasDerivAt D (a * cᵀ + c * aᵀ) 0 := by
@@ -393,7 +415,8 @@ theorem energy_second_variation (A V : ℝ → Mat n k) (W : Mat n k)
   have hd := product_deriv (hA 0) (transpose_deriv (hA 0))
   have hg := (interaction M).toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt 0 hd
   have hf := (hasDerivAt_const 0 M.h).add hg
-  have hh := (trace_deriv (product_deriv (transpose_deriv hV) (product_deriv hf (hA 0)))).const_mul 4
+  have hh := (trace_deriv (product_deriv (transpose_deriv hV) (product_deriv hf
+    (hA 0)))).const_mul 4
   rw [show deriv (fun t => energy M (A t)) =
     fun t => 4 * ((V t)ᵀ * (fock M (density (A t)) * A t)).trace from
       funext fun t => (energy_hasDerivAt M (hA t)).deriv]
@@ -411,7 +434,8 @@ theorem stability_iff_hessian_spectrum {d : ℕ} (chart : (Fin d → ℝ) → Ma
   simp only [hessian]
   change _ ↔ 0 ≤ hH.eigenvalues
   rw [← hH.posSemidef_iff_eigenvalues_nonneg]
-  exact ⟨fun h => PosSemidef.of_dotProduct_mulVec_nonneg hH (fun v => by simpa using h v), fun h v => by
+  exact ⟨fun h => PosSemidef.of_dotProduct_mulVec_nonneg hH (fun v => by
+    simpa using h v), fun h v => by
     simpa using h.dotProduct_mulVec_nonneg v⟩
 
 /- A two-AO integral tensor with the single nonzero electron repulsion integral
@@ -505,7 +529,8 @@ theorem fock_ne_multiplier_example : ∃ (N : ModelAssumptions 2) (C : Sq 2),
   have hc : Cᵀ * twoAO.S * C = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [C, twoAO, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply, vecHead, vecTail, Function.swap, Pi.smul_apply]
+      norm_num [C, twoAO, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply, vecHead,
+        vecTail, Function.swap, Pi.smul_apply]
   refine ⟨twoAO, C, hc, (roothaanHall_iff_stationary twoAO C hc).mpr ?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;>
@@ -533,7 +558,8 @@ theorem zero_curvature_descent : ∃ (N : ModelAssumptions 2) (A : ℝ → Mat 2
   have hd (t : ℝ) : HasDerivAt (fun x => energy twoAO (A x))
       (-16 * Real.sin t ^ 3 * Real.cos t) t := by
     simp_rw [hE]
-    apply ((hasDerivAt_const t (-1 : ℝ)).sub (((Real.hasDerivAt_sin t).pow 4).const_mul 4)).congr_deriv
+    apply ((hasDerivAt_const t (-1 : ℝ)).sub (((Real.hasDerivAt_sin t).pow 4).const_mul
+      4)).congr_deriv
     ring
   refine ⟨twoAO, A, ?_, by simpa [A] using pair_stationary, ?_, hE, ?_, ?_⟩
   · intro t

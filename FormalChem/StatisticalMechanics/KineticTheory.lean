@@ -1,7 +1,9 @@
-import Chemlib.StatisticalMechanics.Equipartition
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import Chemlib.StatisticalMechanics.Equipartition
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Maxwell velocities and dilute hard-sphere kinetics
@@ -20,12 +22,15 @@ The collision model applies to a dilute classical monatomic gas
 elastic binary hard-sphere scattering. The identities impose no dilution cutoff.
 -/
 
+@[expose] public section
+
 namespace FormalChem.StatisticalMechanics.KineticTheory
 
 noncomputable section
 open MeasureTheory Real Set
 open Chemlib.StatisticalMechanics.Equipartition (gaussZ gaussZ_eq gaussZ_pos)
 
+/-- Cartesian velocity space. -/
 abbrev Velocity := EuclideanSpace ℝ (Fin 3)
 
 /-- Coefficient of squared speed in the Boltzmann exponent. -/
@@ -34,13 +39,16 @@ def thermalCoeff (k T m : ℝ) : ℝ := m / (2 * k * T)
 /-- Inverse product of the three Cartesian partition functions. -/
 def amplitude (b : ℝ) : ℝ := (gaussZ b ^ 3)⁻¹
 
+/-- Maxwell velocity density. -/
 def velocityDensity (b : ℝ) (v : Velocity) : ℝ := amplitude b * exp (-b * ‖v‖ ^ 2)
 
 /-- Density on the physical half-line, with a smooth extension for differentiation. -/
 def speedDensity (b r : ℝ) : ℝ := (4 * π * amplitude b) * (r ^ 2 * exp (-b * r ^ 2))
 
+/-- Moment of the speed distribution. -/
 def speedMoment (b : ℝ) (n : ℕ) : ℝ := ∫ r in Ioi (0 : ℝ), r ^ n * speedDensity b r
 
+/-- Entropy functional of the distribution. -/
 def entropy (f : Velocity → ℝ) : ℝ := -(∫ v, f v * log (f v))
 
 private theorem amplitude_pos {b : ℝ} (hb : 0 < b) : 0 < amplitude b :=
@@ -90,10 +98,12 @@ private theorem moment_zero {b : ℝ} (hb : 0 < b) : speedMoment b 0 = 1 := by
   field_simp [(sqrt_pos.2 hb).ne', (sqrt_pos.2 pi_pos).ne']
   nlinarith [sq_sqrt pi_pos.le]
 
+/-- The speed density integrates to one. -/
 theorem speedDensity_normalized {b : ℝ} (hb : 0 < b) :
     ∫ r in Ioi (0 : ℝ), speedDensity b r = 1 := by
   simpa [speedMoment] using moment_zero hb
 
+/-- The velocity density integrates to one. -/
 theorem velocityDensity_normalized {b : ℝ} (hb : 0 < b) :
     ∫ v : Velocity, velocityDensity b v = 1 := by
   simpa using (radial_reduction b (fun _ => 1)).trans (by simpa using speedDensity_normalized hb)
@@ -101,7 +111,8 @@ theorem velocityDensity_normalized {b : ℝ} (hb : 0 < b) :
 private theorem elastic_pair_weight (b : ℝ) (v w v' w' : Velocity)
     (h : ‖v‖ ^ 2 + ‖w‖ ^ 2 = ‖v'‖ ^ 2 + ‖w'‖ ^ 2) :
     velocityDensity b v * velocityDensity b w = velocityDensity b v' * velocityDensity b w' := by
-  simp only [velocityDensity, mul_mul_mul_comm (amplitude b) _ (amplitude b), ← exp_add, ← mul_add, h]
+  simp only [velocityDensity, mul_mul_mul_comm (amplitude b) _ (amplitude b), ← exp_add, ← mul_add,
+    h]
 
 /-- Binary Boltzmann collision term. A scattering parameter and the incoming
 pair determine the outgoing velocities. The kernel includes the relative flux. -/
@@ -141,6 +152,7 @@ private theorem second_moment {b : ℝ} (hb : 0 < b) : speedMoment b 2 = 3 / (2 
 private theorem thermal_pos {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
     0 < thermalCoeff k T m := div_pos hm (by positivity)
 
+/-- Mean molecular speed. -/
 theorem meanSpeed_eq {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
     speedMoment (thermalCoeff k T m) 1 = √(8 * k * T / (π * m)) := by
   have hb := thermal_pos hk hT hm
@@ -149,11 +161,13 @@ theorem meanSpeed_eq {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
   field_simp
   ring
 
+/-- Mean squared speed. -/
 theorem meanSquareSpeed_eq {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
     speedMoment (thermalCoeff k T m) 2 = 3 * k * T / m := by
   rw [second_moment (thermal_pos hk hT hm), thermalCoeff]
   field_simp
 
+/-- Root mean square molecular speed. -/
 theorem rmsSpeed_eq {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
     √(speedMoment (thermalCoeff k T m) 2) = √(3 * k * T / m) :=
   congrArg sqrt (meanSquareSpeed_eq hk hT hm)
@@ -206,12 +220,14 @@ theorem mostProbableSpeed_unique {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0
     apply mul_neg_of_pos_of_neg (by positivity)
     linarith [mul_lt_mul_of_pos_left hsq hb]
 
+/-- Ratio of mean to most probable speed. -/
 theorem meanToMode_ratio {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
     speedMoment (thermalCoeff k T m) 1 = (2 / √π) * √(2 * k * T / m) := by
   rw [meanSpeed_eq hk hT hm, sqrt_eq_iff_eq_sq (by positivity) (by positivity),
     mul_pow, div_pow, sq_sqrt pi_pos.le, sq_sqrt (by positivity)]
   ring
 
+/-- Ordering of the characteristic speeds. -/
 theorem characteristicSpeeds_ordered {k T m : ℝ} (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
     let b := thermalCoeff k T m
     √(2 * k * T / m) < speedMoment b 1 ∧ speedMoment b 1 < √(speedMoment b 2) := by
@@ -308,6 +324,7 @@ def collisionRate (b nA nB diameter : ℝ) : ℝ :=
   let area := volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) diameter)
   ∫ u : Velocity, nA * (nB * (area * ‖u‖)) * relativeDensity b u
 
+/-- Collision frequency in the kinetic model. -/
 theorem collisionFrequency_eq {b : ℝ} (hb : 0 < b) (nA nB : ℝ) {diameter : ℝ}
     (hd : 0 ≤ diameter) :
     collisionRate b nA nB diameter =
@@ -326,6 +343,7 @@ theorem collisionFrequency_eq {b : ℝ} (hb : 0 < b) (nA nB : ℝ) {diameter : �
 /-- Mean distance traveled per collision for a tagged molecule in an identical gas. -/
 def meanFreePath (b n diameter : ℝ) : ℝ := speedMoment b 1 / collisionRate b 1 n diameter
 
+/-- Mean free path in the kinetic model. -/
 theorem meanFreePath_eq {b n diameter : ℝ} (hb : 0 < b) (hn : 0 < n) (hd : 0 < diameter) :
     meanFreePath b n diameter = 1 / (√2 * n * (π * diameter ^ 2)) := by
   rw [meanFreePath, collisionFrequency_eq hb _ _ hd.le, first_moment hb, first_moment (half_pos hb),

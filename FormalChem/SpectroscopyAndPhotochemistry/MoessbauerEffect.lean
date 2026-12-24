@@ -1,9 +1,11 @@
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The Mössbauer effect: recoilless emission, the Lamb–Mössbauer factor, hyperfine shifts
@@ -35,6 +37,8 @@ Scope: harmonic lattice in the Debye model; magnetic hyperfine splitting and
 thick-absorber effects are excluded. Reference: R. Mössbauer, Kernresonanzfluoreszenz
 von Gammastrahlung in Ir-191, Z. Phys. 151 (1958), 124–143.
 -/
+
+@[expose] public section
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect
 
@@ -89,8 +93,10 @@ theorem recoilEnergy_macroscopic_limit {Eγ c : ℝ} (hc : 0 < c) :
 /-- The Debye integrand, extended continuously by `g(0) = 1`. -/
 def debyeKernel (u : ℝ) : ℝ := if u = 0 then 1 else u / (Real.exp u - 1)
 
+/-- Value of the Debye kernel at zero. -/
 @[simp] theorem debyeKernel_zero : debyeKernel 0 = 1 := by simp [debyeKernel]
 
+/-- Formula for the Debye kernel away from zero. -/
 theorem debyeKernel_of_ne {u : ℝ} (hu : u ≠ 0) :
     debyeKernel u = u / (Real.exp u - 1) := by simp [debyeKernel, hu]
 
@@ -182,8 +188,10 @@ theorem debyeKernel_antitoneOn : AntitoneOn debyeKernel (Set.Ici 0) :=
 /-- The Debye integral of the recoilless exponent. -/
 def debyeD (x : ℝ) : ℝ := ∫ u in (0 : ℝ)..x, debyeKernel u
 
+/-- Value of the Debye function at zero. -/
 @[simp] theorem debyeD_zero : debyeD 0 = 0 := by simp [debyeD]
 
+/-- The Debye kernel is integrable on finite intervals. -/
 theorem debyeKernel_intervalIntegrable (a b : ℝ) :
     IntervalIntegrable debyeKernel volume a b :=
   debyeKernel_continuous.intervalIntegrable a b
@@ -286,7 +294,7 @@ private theorem debyeWeight_strictMono {ΘD : ℝ} (hΘ : 0 < ΘD) {T₁ T₂ : 
     apply intervalIntegral_pos_of_pos_on ((hc₂.sub hc₁).intervalIntegrable 0 1) _ (by norm_num)
     intro w hw
     have hw0 : 0 < w := hw.1
-    show 0 < T₂ * debyeKernel (ΘD / T₂ * w) - T₁ * debyeKernel (ΘD / T₁ * w)
+    change 0 < T₂ * debyeKernel (ΘD / T₂ * w) - T₁ * debyeKernel (ΘD / T₁ * w)
     rw [recoil_term_eq hΘ hT₂ hw0, recoil_term_eq hΘ hT₁ hw0]
     have := recoil_frac_mono (a := ΘD * w) (mul_pos hΘ hw0) hT₁ h12
     linarith
@@ -323,7 +331,7 @@ theorem lambMoessbauer_strictAntiOn_temperature {ER kB ΘD : ℝ}
   have hpos : 0 < twoW ER kB ΘD T₂ - twoW ER kB ΘD T₁ := by
     rw [hdiff]
     exact mul_pos hco (by linarith [debyeWeight_strictMono hΘ hT₁ h12])
-  show lambMoessbauer ER kB ΘD T₂ < lambMoessbauer ER kB ΘD T₁
+  change lambMoessbauer ER kB ΘD T₂ < lambMoessbauer ER kB ΘD T₁
   rw [lambMoessbauer, lambMoessbauer]
   exact Real.exp_lt_exp.mpr (by linarith)
 
@@ -343,7 +351,7 @@ theorem lambMoessbauer_strictAntiOn_recoil {kB ΘD T : ℝ}
     unfold twoW; ring
   have hpos : 0 < twoW E₂ kB ΘD T - twoW E₁ kB ΘD T := by
     rw [hdiff]; exact mul_pos (by linarith) hK
-  show lambMoessbauer E₂ kB ΘD T < lambMoessbauer E₁ kB ΘD T
+  change lambMoessbauer E₂ kB ΘD T < lambMoessbauer E₁ kB ΘD T
   rw [lambMoessbauer, lambMoessbauer]
   exact Real.exp_lt_exp.mpr (by linarith)
 
@@ -390,7 +398,7 @@ theorem lambMoessbauer_strictMonoOn_debye {ER kB T : ℝ}
     intro w hw
     exact debye_integrand_anti hΘ₁ h12 hT hw.1
   have htwoW : twoW ER kB Θ₂ T < twoW ER kB Θ₁ T := by unfold twoW; linarith
-  show lambMoessbauer ER kB Θ₁ T < lambMoessbauer ER kB Θ₂ T
+  change lambMoessbauer ER kB Θ₁ T < lambMoessbauer ER kB Θ₂ T
   rw [lambMoessbauer, lambMoessbauer]
   exact Real.exp_lt_exp.mpr (by linarith)
 
@@ -620,7 +628,8 @@ def isomerLevelShift (Z e ε₀ R ψ2 : ℝ) : ℝ :=
 
 /-- Closed form of the single-level electrostatic shift. -/
 theorem isomerLevelShift_eq {Z e ε₀ R ψ2 : ℝ} (hR : 0 < R) :
-    isomerLevelShift Z e ε₀ R ψ2 = (2 * Real.pi / 5) * (Z * e ^ 2 / (4 * Real.pi * ε₀)) * R ^ 2 * ψ2 := by
+    isomerLevelShift Z e ε₀ R ψ2 = (2 * Real.pi / 5) * (Z * e ^ 2 / (4 * Real.pi * ε₀)) * R ^ 2 *
+      ψ2 := by
   unfold isomerLevelShift
   rw [isomerRadialIntegral_eq hR]
   ring

@@ -1,6 +1,8 @@
-import Chemlib.Dynamics.ScalarFlows
-import Mathlib.Analysis.Calculus.ImplicitContDiff
-import Mathlib.Analysis.Calculus.Taylor
+module
+
+public import Chemlib.Dynamics.ScalarFlows
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.Calculus.Taylor
 
 /-!
 # Saddle-node bifurcation of a scalar flow
@@ -18,6 +20,8 @@ with both coefficients nonzero.
 
 Reference: S. H. Strogatz, *Nonlinear Dynamics and Chaos*, 2nd ed., Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.SaddleNodeBifurcation
 
@@ -67,7 +71,8 @@ theorem positive_parameter {μ : ℝ} (hμ : 0 < μ) :
     (∀ x, field μ x = 0 ↔ x = -r ∨ x = r) ∧ -r < r ∧
       0 < deriv (field μ) (-r) ∧ deriv (field μ) r < 0 ∧
       ¬ LyapunovStable (field μ) (-r) ∧
-      Chemlib.Dynamics.LocallyAsymptoticallyStableWithin univ (scalarField (field μ)) (fun _ => r) := by
+      Chemlib.Dynamics.LocallyAsymptoticallyStableWithin univ (scalarField (field μ))
+          (fun _ => r) := by
   dsimp only
   have hr := Real.sqrt_pos.2 hμ
   have hs := Real.sq_sqrt hμ.le
@@ -104,8 +109,10 @@ theorem branches_collide :
 /-- Closed form at the bifurcation. Its forward domain ends at the first positive pole. -/
 def criticalOrbit (z t : ℝ) : ℝ := z / (1 + z * t)
 
+/-- The critical orbit starts at the prescribed point. -/
 theorem criticalOrbit_initial (z : ℝ) : criticalOrbit z 0 = z := by simp [criticalOrbit]
 
+/-- The critical orbit solves the saddle-node equation. -/
 theorem criticalOrbit_hasDerivAt {z t : ℝ} (h : 1 + z * t ≠ 0) :
     HasDerivAt (criticalOrbit z) (field 0 (criticalOrbit z t)) t := by
   convert (hasDerivAt_const t z).div (((hasDerivAt_id t).const_mul z).const_add 1) h using 1
@@ -141,7 +148,7 @@ theorem critical_attraction {z : ℝ} (hz : 0 < z) :
   · have he : (fun t => t * criticalOrbit z t) =ᶠ[atTop]
         fun t => 1 - 1 / (1 + z * t) := by
       filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-      have hp : 0 < 1 + z * t := by positivity
+      have _hp : 0 < 1 + z * t := by positivity
       dsimp [criticalOrbit]
       field_simp
       ring
@@ -164,7 +171,8 @@ theorem critical_escape {z : ℝ} (hz : z < 0) :
   have hs : Tendsto (fun t : ℝ => t + z⁻¹) (𝓝[<] (-z⁻¹)) (𝓝[<] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
     constructor
-    · simpa [Pi.add_def] using ((continuous_id.add (continuous_const (y := z⁻¹))).continuousAt.tendsto
+    · simpa [Pi.add_def] using ((continuous_id.add (continuous_const
+        (y := z⁻¹))).continuousAt.tendsto
         (x := -z⁻¹)).mono_left (nhdsWithin_le_nhds (s := Iio _))
     · filter_upwards [self_mem_nhdsWithin (s := Iio (-z⁻¹))] with t ht
       change t < -z⁻¹ at ht
@@ -185,7 +193,8 @@ theorem critical_not_lyapunovStable : ¬ LyapunovStable (field 0) 0 := by
   obtain ⟨hT, hd, hl⟩ := critical_escape hz
   have hpos : ∀ᶠ t in 𝓝[<] (-z⁻¹), 0 < t := mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT)
   have hbefore : ∀ᶠ t in 𝓝[<] (-z⁻¹), t < -z⁻¹ := self_mem_nhdsWithin
-  obtain ⟨t, ht, hlt, hfar⟩ := (hpos.and (hbefore.and (hl.eventually (eventually_le_atBot (-1))))).exists
+  obtain ⟨t, ht, hlt, hfar⟩ := (hpos.and (hbefore.and (hl.eventually (eventually_le_atBot
+      (-1))))).exists
   have hi : |criticalOrbit z 0 - 0| < δ := by
     rw [criticalOrbit_initial, sub_zero, abs_of_neg hz]
     dsimp [z]
@@ -200,6 +209,7 @@ def branchOrbit (r z t : ℝ) : ℝ :=
   let w := (r - z) * Real.exp (-2 * r * t)
   r * ((r + z) - w) / ((r + z) + w)
 
+/-- The branch orbit solves the saddle-node equation. -/
 theorem branchOrbit_hasDerivAt {r z t : ℝ}
     (hd : r + z + (r - z) * Real.exp (-2 * r * t) ≠ 0) :
     HasDerivAt (branchOrbit r z) (field (r ^ 2) (branchOrbit r z t)) t := by
@@ -232,8 +242,9 @@ theorem branchOrbit_attraction {r z : ℝ} (hr : 0 < r) (hz : -r < z) :
     ring
   · intro t ht
     apply branchOrbit_hasDerivAt
-    have he := Real.exp_pos (-2 * r * t)
-    have hle : Real.exp (-2 * r * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hr.le ht])
+    have _he := Real.exp_pos (-2 * r * t)
+    have hle : Real.exp (-2 * r * t) ≤ 1 := Real.exp_le_one_iff.mpr (by
+        nlinarith [mul_nonneg hr.le ht])
     rcases le_total z r with h | h
     · positivity
     · nlinarith [mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr hle)]
@@ -337,8 +348,9 @@ theorem generic_fold_reduction {f : ℝ × ℝ → ℝ} {x₀ μ₀ a b : ℝ}
   have incO : (fun p => P p - Q p) =O[𝓝 (0 : ℝ × ℝ)] W := by
     refine isBigO_iff.mpr ⟨|k|, Eventually.of_forall fun p => ?_⟩
     rw [diff, norm_smul]
-    simp [Prod.norm_def, Real.norm_eq_abs, W,
-      abs_of_nonneg (add_nonneg (abs_nonneg p.2) (sq_nonneg p.1))]
+    simp only [norm_mul, Real.norm_eq_abs, Prod.norm_def, norm_zero, norm_one,
+        zero_le_one, sup_of_le_right, mul_one,
+        abs_of_nonneg (add_nonneg (abs_nonneg p.2) (sq_nonneg p.1)), W]
     exact mul_le_mul_of_nonneg_left (by linarith [sq_nonneg p.1]) (abs_nonneg k)
   have param : (fun p => f (P p) - f (Q p) - (k * p.2) * b) =o[𝓝 0] W := by
     apply (inc.trans_isBigO incO).congr_left

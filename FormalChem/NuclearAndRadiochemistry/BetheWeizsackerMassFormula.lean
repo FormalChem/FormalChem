@@ -1,6 +1,8 @@
-import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # The Bethe–Weizsäcker liquid-drop mass formula
@@ -36,6 +38,8 @@ or barrier model.
 5. `massDefect_five_terms` expands the atomic mass definition for arbitrary coefficient signs.
 -/
 
+@[expose] public section
+
 namespace FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula
 
 noncomputable section
@@ -45,31 +49,45 @@ open Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
 
 /-- Global liquid-drop coefficients. Their physical domain is specified by `ModelAssumptions`. -/
 structure Coefficients where
+  /-- Bulk binding coefficient. -/
   volume : ℝ
+  /-- Surface energy coefficient. -/
   surface : ℝ
+  /-- Coulomb coefficient. -/
   coulomb : ℝ
+  /-- Asymmetry energy coefficient. -/
   asymmetry : ℝ
+  /-- Pairing strength. -/
   pairing : ℝ
 
+/-- Conditions on the liquid-drop coefficients. -/
 structure ModelAssumptions (c : Coefficients) : Prop where
+  /-- Bulk binding is positive. -/
   volume_pos : 0 < c.volume
+  /-- The surface coefficient is positive. -/
   surface_pos : 0 < c.surface
+  /-- The Coulomb coefficient is positive. -/
   coulomb_pos : 0 < c.coulomb
+  /-- The asymmetry coefficient is positive. -/
   asymmetry_pos : 0 < c.asymmetry
+  /-- The pairing coefficient is positive. -/
   pairing_pos : 0 < c.pairing
 
 /-- Radius in units of the constant radius scale. -/
 def radius (A : ℝ) : ℝ := A ^ (1 / 3 : ℝ)
 
+/-- Continuous binding energy without pairing. -/
 def smoothBinding (c : Coefficients) (A Z : ℝ) : ℝ :=
   c.volume * A - c.surface * radius A ^ 2 - c.coulomb * Z ^ 2 * A ^ (-(1 / 3 : ℝ)) -
     c.asymmetry * (A - 2 * Z) ^ 2 / A
 
+/-- Parity correction to nuclear binding. -/
 def pairingTerm (c : Coefficients) (A Z : ℕ) : ℝ :=
   if Even A then
     if Even Z then c.pairing / Real.sqrt A else -(c.pairing / Real.sqrt A)
   else 0
 
+/-- Binding energy including pairing. -/
 def bindingEnergy (c : Coefficients) (A Z : ℕ) : ℝ :=
   smoothBinding c A Z + pairingTerm c A Z
 
@@ -77,12 +95,15 @@ def bindingEnergy (c : Coefficients) (A Z : ℕ) : ℝ :=
 def atomicMass (c : Coefficients) (mH mn : ℝ) (A Z : ℕ) : ℝ :=
   mH * Z + mn * ((A : ℝ) - Z) - bindingEnergy c A Z
 
+/-- Quadratic penalty coefficient for charge displacement. -/
 def curvature (c : Coefficients) (A : ℝ) : ℝ :=
   4 * c.asymmetry / A + c.coulomb * A ^ (-(1 / 3 : ℝ))
 
+/-- Charge maximizing smooth binding at fixed mass. -/
 def bindingVertex (c : Coefficients) (A : ℝ) : ℝ :=
   betaStableZ A c.coulomb c.asymmetry 0 0
 
+/-- The coefficient conditions are consistent. -/
 theorem modelAssumptions_satisfiable : ∃ c, ModelAssumptions c :=
   ⟨⟨1, 1, 1, 1, 1⟩, ⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
@@ -116,6 +137,7 @@ private theorem smooth_eq (c : Coefficients) (A Z : ℝ) :
   simp [smoothBinding, bwMass]
   ring
 
+/-- Smooth binding is strictly concave in charge. -/
 theorem smoothBinding_strictConcave {c : Coefficients} (h : ModelAssumptions c)
     {A : ℝ} (hA : 0 < A) : StrictConcaveOn ℝ univ (smoothBinding c A) := by
   refine ⟨convex_univ, ?_⟩
@@ -125,6 +147,7 @@ theorem smoothBinding_strictConcave {c : Coefficients} (h : ModelAssumptions c)
   simp only [smul_eq_mul, smooth_eq] at *
   linarith only [hm, congrArg (· * (c.volume * A - c.surface * radius A ^ 2)) hst]
 
+/-- Binding loss is quadratic about the optimal charge. -/
 theorem smoothBinding_vertex_gap {c : Coefficients} (h : ModelAssumptions c)
     {A : ℝ} (hA : 0 < A) (Z : ℝ) :
     smoothBinding c A (bindingVertex c A) - smoothBinding c A Z =
@@ -178,6 +201,7 @@ theorem pairedBinding_integer_max_iff {c : Coefficients} (h : ModelAssumptions c
   simp only [bindingEnergy, mul_sub, ← smoothBinding_vertex_gap h hp]
   constructor <;> intro H <;> linarith
 
+/-- Pairing advantage needed for the even-even nucleus to win. -/
 theorem evenEven_beats_oddOdd_iff (c : Coefficients) {A e o : ℕ}
     (hA : Even A) (he : Even e) (ho : Odd o) :
     bindingEnergy c A o < bindingEnergy c A e ↔
@@ -231,6 +255,7 @@ def peakMass (c : Coefficients) (x : ℝ) : ℝ := c.surface / (2 * (c.coulomb *
 private theorem radius_cube {A : ℝ} (hA : 0 < A) : radius A ^ 3 = A := by
   simpa [radius, one_div] using Real.rpow_inv_natCast_pow hA.le (by decide : 3 ≠ 0)
 
+/-- Binding per nucleon in terms of mass and charge fraction. -/
 theorem specificBinding_eq {A : ℝ} (hA : 0 < A) (c : Coefficients) (x : ℝ) :
     specificBinding c x A = c.volume - c.surface / radius A -
       c.coulomb * x ^ 2 * radius A ^ 2 - c.asymmetry * (1 - 2 * x) ^ 2 := by
@@ -273,6 +298,7 @@ private theorem chargeFactor_pos {c : Coefficients} (h : ModelAssumptions c)
     {x : ℝ} (hx : 0 < x) : 0 < 2 * (c.coulomb * x ^ 2) :=
   mul_pos (by norm_num) (mul_pos h.coulomb_pos (sq_pos_of_pos hx))
 
+/-- Specific binding increases up to the peak mass. -/
 theorem specificBinding_strictMono_below_peak {c : Coefficients} (h : ModelAssumptions c)
     {x : ℝ} (hx : 0 < x) :
     StrictMonoOn (specificBinding c x) (Ioc 0 (peakMass c x)) := by
@@ -284,6 +310,7 @@ theorem specificBinding_strictMono_below_peak {c : Coefficients} (h : ModelAssum
   apply div_pos _ (mul_pos (mul_pos (by norm_num) hA.1) (Real.rpow_pos_of_pos hA.1 _))
   exact sub_pos.mpr (mul_comm A _ ▸ (lt_div_iff₀ (chargeFactor_pos h hx)).mp hA.2)
 
+/-- Specific binding decreases above the peak mass. -/
 theorem specificBinding_strictAnti_above_peak {c : Coefficients} (h : ModelAssumptions c)
     {x : ℝ} (hx : 0 < x) :
     StrictAntiOn (specificBinding c x) (Ici (peakMass c x)) := by
@@ -297,6 +324,7 @@ theorem specificBinding_strictAnti_above_peak {c : Coefficients} (h : ModelAssum
   apply div_neg_of_neg_of_pos _ (mul_pos (mul_pos (by norm_num) hpos) (Real.rpow_pos_of_pos hpos _))
   exact sub_neg.mpr (mul_comm A _ ▸ (div_lt_iff₀ (chargeFactor_pos h hx)).mp hA)
 
+/-- The peak mass uniquely maximizes binding per nucleon. -/
 theorem specificBinding_unique_peak {c : Coefficients} (h : ModelAssumptions c)
     {x A : ℝ} (hx : 0 < x) (hA : 0 < A) :
     specificBinding c x A ≤ specificBinding c x (peakMass c x) ∧
@@ -306,7 +334,8 @@ theorem specificBinding_unique_peak {c : Coefficients} (h : ModelAssumptions c)
   · have hs := specificBinding_strictMono_below_peak h hx ⟨hA, hlt.le⟩ ⟨hp, le_rfl⟩ hlt
     exact ⟨hs.le, iff_of_false hs.ne hlt.ne⟩
   · simp [heq]
-  · have hs := specificBinding_strictAnti_above_peak h hx (show peakMass c x ≤ peakMass c x from le_rfl)
+  · have hs := specificBinding_strictAnti_above_peak h hx
+      (show peakMass c x ≤ peakMass c x from le_rfl)
       hgt.le hgt
     exact ⟨hs.le, iff_of_false hs.ne hgt.ne'⟩
 
@@ -339,14 +368,17 @@ theorem fusion_fission_binding_trends {c : Coefficients} (h : ModelAssumptions c
 
 open Real
 
+/-- Radius coefficient at a given number density. -/
 def radiusScale (ρ : ℝ) : ℝ := radius (3 / (4 * π * ρ))
 
+/-- Nuclear volume at fixed density. -/
 theorem sphere_volume {ρ A : ℝ} (hρ : 0 < ρ) (hA : 0 < A) :
     4 / 3 * π * (radiusScale ρ * radius A) ^ 3 = A / ρ := by
   unfold radiusScale
   rw [mul_pow, radius_cube hA, radius_cube (by positivity)]
   field_simp
 
+/-- Surface area scales as mass to the two-thirds power. -/
 theorem sphere_area {A : ℝ} (hA : 0 < A) (r₀ : ℝ) :
     4 * π * (r₀ * radius A) ^ 2 = 4 * π * r₀ ^ 2 * A ^ (2 / 3 : ℝ) := by
   rw [mul_pow, ← mul_assoc]
@@ -354,6 +386,7 @@ theorem sphere_area {A : ℝ} (hA : 0 < A) (r₀ : ℝ) :
   rw [← Real.rpow_mul_natCast hA.le]
   ring_nf
 
+/-- Surface tension gives the surface energy term. -/
 theorem surface_energy {A : ℝ} (hA : 0 < A) (σ r₀ : ℝ) :
     σ * (4 * π * (r₀ * radius A) ^ 2) =
       (4 * π * σ * r₀ ^ 2) * A ^ (2 / 3 : ℝ) := by
@@ -371,6 +404,7 @@ theorem enclosed_charge_deriv {R : ℝ} (hR : 0 < R) (Q r : ℝ) :
 def coulombSelfEnergy (Q R ε : ℝ) : ℝ :=
   ∫ r in (0 : ℝ)..R, Q * (r / R) ^ 3 * (3 * Q * r ^ 2 / R ^ 3) / (4 * π * ε * r)
 
+/-- Electrostatic self-energy of a uniformly charged sphere. -/
 theorem sphere_coulomb_integral {R ε : ℝ} (hR : 0 < R) (hε : 0 < ε) (Q : ℝ) :
     coulombSelfEnergy Q R ε = 3 * Q ^ 2 / (20 * π * ε * R) := by
   have shell (r : ℝ) :
@@ -386,6 +420,7 @@ theorem sphere_coulomb_integral {R ε : ℝ} (hR : 0 < R) (hε : 0 < ε) (Q : �
   field_simp
   ring
 
+/-- Coulomb term with nuclear charge and radius substituted. -/
 theorem nuclear_coulomb_energy {A r₀ ε : ℝ} (hA : 0 < A) (hr : 0 < r₀)
     (hε : 0 < ε) (Z e : ℝ) :
     coulombSelfEnergy (Z * e) (r₀ * radius A) ε =
@@ -401,6 +436,7 @@ def fermiEnergy (κ ρ A δ : ℝ) : ℝ :=
   κ / (A / ρ) ^ (2 / 3 : ℝ) *
     (((A + δ) / 2) ^ (5 / 3 : ℝ) + ((A - δ) / 2) ^ (5 / 3 : ℝ))
 
+/-- Symmetric matter minimizes the Fermi energy. -/
 theorem fermiEnergy_strict_min {κ ρ A δ : ℝ} (hκ : 0 < κ) (hρ : 0 < ρ)
     (hA : 0 < A) (hd : δ ∈ Icc (-A) A) (hne : δ ≠ 0) :
     fermiEnergy κ ρ A 0 < fermiEnergy κ ρ A δ := by
@@ -429,16 +465,20 @@ private theorem fermi_slope (κ ρ A δ : ℝ) :
   rw [show (5 / 3 : ℝ) - 1 = 2 / 3 by norm_num]
   ring
 
+/-- The first asymmetry derivative vanishes at symmetry. -/
 theorem fermiEnergy_stationary (κ ρ A : ℝ) : HasDerivAt (fermiEnergy κ ρ A) 0 0 := by
   simpa using fermi_slope κ ρ A 0
 
+/-- Curvature of the Fermi energy at symmetry. -/
 theorem fermiEnergy_second_deriv {A ρ : ℝ} (hA : 0 < A) (hρ : 0 < ρ) (κ : ℝ) :
     HasDerivAt (deriv (fermiEnergy κ ρ A))
       (5 / 9 * κ * ρ ^ (2 / 3 : ℝ) * radius 2 / A) 0 := by
   have hp := (((hasDerivAt_id' (0 : ℝ)).const_add A).div_const 2).rpow_const
-    (p := 2 / 3) (Or.inl (by simp; positivity))
+    (p := 2 / 3) (Or.inl (by simp only [add_zero, ne_eq, div_eq_zero_iff,
+      OfNat.ofNat_ne_zero, or_false]; positivity))
   have hm := (((hasDerivAt_id' (0 : ℝ)).const_sub A).div_const 2).rpow_const
-    (p := 2 / 3) (Or.inl (by simp; positivity))
+    (p := 2 / 3) (Or.inl (by simp only [sub_zero, ne_eq, div_eq_zero_iff,
+      OfNat.ofNat_ne_zero, or_false]; positivity))
   convert (hp.sub hm).const_mul (κ / (A / ρ) ^ (2 / 3 : ℝ) * (5 / 6)) using 1
   · exact funext fun δ => (fermi_slope κ ρ A δ).deriv
   simp only [add_zero, sub_zero]

@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.InnerProductSpace.NormDet
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!
 # Cauchy-Binet, Gram determinants, and parallelepiped volumes
@@ -13,6 +17,8 @@ Gram matrix to the coordinate formula.
 
 Reference: Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 0.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.CauchyBinet
 
@@ -72,17 +78,22 @@ theorem det_transpose_mul_eq_sum_sq (A : Matrix (Fin n) (Fin m) R) :
 
 variable (A : Matrix (Fin m) (Fin n) ℝ)
 
+/-- The determinant of a matrix times its transpose is nonnegative. -/
 theorem det_mul_transpose_nonneg : 0 ≤ (A * Aᵀ).det := by
   rw [det_mul_transpose_eq_sum_sq]
   exact Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- A nonzero maximal minor characterizes positivity of the Gram determinant. -/
 theorem det_mul_transpose_pos_iff_exists_minor :
-    0 < (A * Aᵀ).det ↔ ∃ s : Set.powersetCard (Fin n) m, (A.submatrix id (minorIndex s)).det ≠ 0 := by
+    0 < (A * Aᵀ).det ↔ ∃ s : Set.powersetCard (Fin n) m,
+        (A.submatrix id (minorIndex s)).det ≠ 0 := by
   rw [det_mul_transpose_eq_sum_sq, Finset.sum_pos_iff_of_nonneg (fun _ _ => sq_nonneg _)]
   simp only [Finset.mem_univ, true_and, sq_pos_iff]
 
+/-- The Gram determinant vanishes exactly when every maximal minor vanishes. -/
 theorem det_mul_transpose_eq_zero_iff_minors :
-    (A * Aᵀ).det = 0 ↔ ∀ s : Set.powersetCard (Fin n) m, (A.submatrix id (minorIndex s)).det = 0 := by
+    (A * Aᵀ).det = 0 ↔ ∀ s : Set.powersetCard (Fin n) m,
+        (A.submatrix id (minorIndex s)).det = 0 := by
   have h := not_congr (det_mul_transpose_pos_iff_exists_minor A)
   simpa only [not_lt, le_antisymm_iff, det_mul_transpose_nonneg A, and_true,
     not_exists, not_not] using h
@@ -109,13 +120,16 @@ theorem gram_in_basis (b : Basis (Fin n) ℝ E) (v : Fin m → E) :
   intro l _
   ring
 
+/-- A Gram determinant is nonnegative. -/
 theorem gram_det_nonneg (v : Fin m → E) : 0 ≤ (gram ℝ v).det :=
   (posSemidef_gram ℝ v).det_nonneg
 
+/-- Linear independence is equivalent to a positive Gram determinant. -/
 theorem linearIndependent_iff_gram_det_pos (v : Fin m → E) :
     LinearIndependent ℝ v ↔ 0 < (gram ℝ v).det := by
   rw [(gram_det_nonneg v).lt_iff_ne', det_gram_ne_zero_iff_linearIndependent]
 
+/-- Vanishing of the Gram determinant characterizes linear dependence. -/
 theorem gram_det_zero_iff_dependent (v : Fin m → E) :
     (gram ℝ v).det = 0 ↔ ¬ LinearIndependent ℝ v := by
   rw [← det_gram_ne_zero_iff_linearIndependent]
@@ -138,7 +152,8 @@ theorem parallelepiped_volume_sq (v : Fin m → E) :
   have h := f.euclideanHausdorffMeasure_image_eq_normDet_mul_volume (parallelepiped b)
   rw [finrank_euclideanSpace_fin, image_parallelepiped, hv, b.volume_parallelepiped, mul_one] at h
   rw [measureReal_def, h, ENNReal.toReal_ofReal f.normDet_nonneg]
-  simpa only [← hv, Function.comp_def, RCLike.ofReal_real_eq_id, id_eq] using f.normDet_sq_eq_det_gram b
+  simpa only [← hv, Function.comp_def, RCLike.ofReal_real_eq_id,
+      id_eq] using f.normDet_sq_eq_det_gram b
 
 /-- Squared volume from coordinates in a possibly nonorthogonal basis. -/
 theorem parallelepiped_volume_sq_in_basis (b : Basis (Fin n) ℝ E) (v : Fin m → E) :

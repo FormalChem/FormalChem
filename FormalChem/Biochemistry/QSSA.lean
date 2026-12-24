@@ -1,11 +1,13 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-! # Michaelis–Menten quasi-steady-state approximation
 
@@ -22,16 +24,24 @@ The Segel–Slemrod estimate also requires a positive substrate floor along the 
 trajectory.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Biochemistry.QSSA
 
 open Set
 noncomputable section
 
+/-- Michaelis–Menten rates and initial concentrations. -/
 structure MMParams where
+  /-- Substrate association rate. -/
   k1 : ℝ
+  /-- Complex dissociation rate. -/
   km1 : ℝ
+  /-- Catalytic turnover rate. -/
   k2 : ℝ
+  /-- Initial enzyme concentration. -/
   e0 : ℝ
+  /-- Initial substrate concentration. -/
   s0 : ℝ
   hk1 : 0 < k1
   hkm1 : 0 ≤ km1
@@ -43,16 +53,31 @@ namespace MMParams
 
 variable (P : MMParams)
 
+/-- Michaelis constant. -/
+@[nolint defsWithUnderscore]
 def K_M := (P.km1 + P.k2) / P.k1
+/-- Complex relaxation time at a given substrate level. -/
+@[nolint defsWithUnderscore]
 def t_C_at (s : ℝ) := (P.k1 * (s + P.K_M))⁻¹
+/-- Substrate depletion time at a given substrate level. -/
+@[nolint defsWithUnderscore]
 def t_S_at (s : ℝ) := (P.K_M + s) / (P.k2 * P.e0)
+/-- Initial complex relaxation time. -/
+@[nolint defsWithUnderscore]
 def t_C := P.t_C_at P.s0
+/-- Initial substrate depletion time. -/
+@[nolint defsWithUnderscore]
 def t_S := P.t_S_at P.s0
+/-- Initial substrate level in Michaelis units. -/
 def sigma := P.s0 / P.K_M
+/-- Ratio of dissociation to catalytic rates. -/
 def kappa := P.km1 / P.k2
+/-- Enzyme abundance in Michaelis units. -/
 def eta := P.e0 / P.K_M
+/-- Segel–Slemrod small parameter. -/
 def epsSS := P.e0 / (P.K_M + P.s0)
 
+/-- The Michaelis constant is positive. -/
 theorem K_M_pos : 0 < P.K_M := div_pos (add_pos_of_nonneg_of_pos P.hkm1 P.hk2) P.hk1
 
 end MMParams
@@ -71,6 +96,7 @@ private theorem one_add_kappa : 1 + P.kappa = P.k1 * P.K_M / P.k2 := by
 private theorem one_add_sigma : 1 + P.sigma = (P.K_M + P.s0) / P.K_M := by
   rw [MMParams.sigma, add_div, div_self P.K_M_pos.ne']
 
+/-- Dimensionless expression for the small parameter. -/
 theorem epsSS_eq_eta_div : P.epsSS = P.eta / (1 + P.sigma) := by
   rw [one_add_sigma, MMParams.epsSS, MMParams.eta]
   field_simp [P.K_M_pos.ne']
@@ -80,6 +106,7 @@ private theorem local_time_ratio {s : ℝ} (hs : 0 ≤ s) :
   rw [MMParams.t_C_at, MMParams.t_S_at, add_comm s]
   field_simp [P.hk1.ne', (add_pos_of_pos_of_nonneg P.K_M_pos hs).ne', P.hk2.ne', P.he0.ne']
 
+/-- Ratio of the initial fast and slow time scales. -/
 theorem tC_div_tS_eq : P.t_C / P.t_S = P.epsSS / ((1 + P.kappa) * (1 + P.sigma)) := by
   rw [MMParams.t_C, MMParams.t_S, local_time_ratio P P.hs0.le, one_add_kappa, one_add_sigma,
     MMParams.epsSS]
@@ -92,14 +119,18 @@ private theorem parameter_factor_ge_one : 1 ≤ (1 + P.kappa) * (1 + P.sigma) :=
   change 0 ≤ P.sigma at hs
   exact one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
 
+/-- The small parameter bounds the time-scale ratio. -/
 theorem tC_div_tS_le_epsSS : P.t_C / P.t_S ≤ P.epsSS := by
   rw [tC_div_tS_eq]
   exact div_le_self (div_nonneg P.he0.le (add_pos P.K_M_pos P.hs0).le)
     (parameter_factor_ge_one P)
 
+/-- Quasi-steady complex concentration. -/
 def cQSS (s : ℝ) := P.e0 * s / (P.K_M + s)
+/-- Slope of the quasi-steady complex curve. -/
 def cQSSDeriv (s : ℝ) := P.e0 * P.K_M / (P.K_M + s) ^ 2
 
+/-- Michaelis–Menten trajectory equations. -/
 structure IsMMTrajectory (T : ℝ) (e s c : ℝ → ℝ) : Prop where
   initial : e 0 + c 0 = P.e0
   enzyme : ∀ t ∈ Icc 0 T, HasDerivWithinAt e
@@ -109,11 +140,13 @@ structure IsMMTrajectory (T : ℝ) (e s c : ℝ → ℝ) : Prop where
   complex : ∀ t ∈ Icc 0 T, HasDerivWithinAt c
     (P.k1 * e t * s t - (P.km1 + P.k2) * c t) (Icc 0 T) t
 
+/-- Nonnegativity along a trajectory. -/
 def IsNonnegTrajectory (T : ℝ) (e s c : ℝ → ℝ) :=
   ∀ t ∈ Icc 0 T, 0 ≤ e t ∧ 0 ≤ s t ∧ 0 ≤ c t
 
 variable {P} {T t : ℝ} {e s c : ℝ → ℝ}
 
+/-- Total enzyme is conserved. -/
 theorem enzyme_conservation (h : IsMMTrajectory P T e s c) (ht : t ∈ Icc 0 T) :
     e t + c t = P.e0 := by
   have hd (x) (hx : x ∈ Icc 0 T) :
@@ -124,6 +157,7 @@ theorem enzyme_conservation (h : IsMMTrajectory P T e s c) (ht : t ∈ Icc 0 T) 
   simpa [sub_eq_zero] using (convex_Icc (0 : ℝ) T).norm_image_sub_le_of_norm_hasDerivWithin_le
     hd (C := 0) (by simp) (left_mem_Icc.mpr (ht.1.trans ht.2)) ht
 
+/-- Free and bound substrate together decrease monotonically. -/
 theorem substrate_plus_complex_antitone (h : IsMMTrajectory P T e s c)
     (hn : IsNonnegTrajectory T e s c) : AntitoneOn (fun x => s x + c x) (Icc 0 T) := by
   have hd (x) (hx : x ∈ Icc 0 T) :
@@ -136,10 +170,12 @@ theorem substrate_plus_complex_antitone (h : IsMMTrajectory P T e s c)
     (fun x hx => mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr P.hk2.le)
       (hn x (interior_subset hx)).2.2)
 
+/-- Total remaining substrate is bounded by its initial amount. -/
 theorem substrate_plus_complex_le_initial (h : IsMMTrajectory P T e s c)
     (hn : IsNonnegTrajectory T e s c) (ht : t ∈ Icc 0 T) : s t + c t ≤ s 0 + c 0 :=
   substrate_plus_complex_antitone h hn (left_mem_Icc.mpr (ht.1.trans ht.2)) ht ht.1
 
+/-- Concentration bounds in the invariant region. -/
 theorem invariant_box_bounds (h : IsMMTrajectory P T e s c) (hn : IsNonnegTrajectory T e s c)
     (hs : s 0 = P.s0) (hc : c 0 = 0) (ht : t ∈ Icc 0 T) :
     s t ∈ Icc 0 P.s0 ∧ c t ∈ Icc 0 P.e0 := by
@@ -150,19 +186,23 @@ theorem invariant_box_bounds (h : IsMMTrajectory P T e s c) (hn : IsNonnegTrajec
 
 variable (P) {x : ℝ}
 
+/-- Quasi-steady complex concentration is nonnegative. -/
 theorem cQSS_nonneg (hx : 0 ≤ x) : 0 ≤ cQSS P x :=
   div_nonneg (mul_nonneg P.he0.le hx) (add_nonneg P.K_M_pos.le hx)
 
+/-- Complex concentration stays below total enzyme on the nullcline. -/
 theorem cQSS_lt_e0 (hx : 0 ≤ x) : cQSS P x < P.e0 := by
   apply (div_lt_iff₀ (add_pos_of_pos_of_nonneg P.K_M_pos hx)).mpr
   nlinarith [mul_pos P.he0 P.K_M_pos]
 
+/-- The nullcline rises strictly with substrate. -/
 theorem cQSS_strictMonoOn : StrictMonoOn (cQSS P) (Ici 0) := by
   intro x hx y hy hxy
   apply (div_lt_div_iff₀ (add_pos_of_pos_of_nonneg P.K_M_pos hx)
     (add_pos_of_pos_of_nonneg P.K_M_pos hy)).mpr
   nlinarith [mul_pos (mul_pos P.he0 P.K_M_pos) (sub_pos.mpr hxy)]
 
+/-- Derivative of the quasi-steady complex concentration. -/
 theorem hasDerivAt_cQSS (hx : 0 ≤ x) : HasDerivAt (cQSS P) (cQSSDeriv P x) x := by
   have hK := (add_pos_of_pos_of_nonneg P.K_M_pos hx).ne'
   apply (((hasDerivAt_id x).const_mul P.e0).fun_div
@@ -170,6 +210,7 @@ theorem hasDerivAt_cQSS (hx : 0 ≤ x) : HasDerivAt (cQSS P) (cQSSDeriv P x) x :
   simp only [id_eq, mul_one, cQSSDeriv]
   ring
 
+/-- Bounds on the slope of the complex nullcline. -/
 theorem cQSS_deriv_le (hx : 0 ≤ x) : 0 < cQSSDeriv P x ∧ cQSSDeriv P x ≤ P.e0 / P.K_M := by
   have hK := add_pos_of_pos_of_nonneg P.K_M_pos hx
   refine ⟨div_pos (mul_pos P.he0 P.K_M_pos) (sq_pos_of_pos hK), ?_⟩
@@ -178,6 +219,7 @@ theorem cQSS_deriv_le (hx : 0 ≤ x) : 0 < cQSSDeriv P x ∧ cQSSDeriv P x ≤ P
     _ = P.e0 * P.K_M ^ 2 := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (by gcongr <;> linarith [P.K_M_pos]) P.he0.le
 
+/-- The quasi-steady curve nullifies the complex rate. -/
 theorem cQSS_nullcline (hx : 0 ≤ x) :
     P.k1 * (P.e0 - cQSS P x) * x - (P.km1 + P.k2) * cQSS P x = 0 := by
   rw [← rate_identity, cQSS]
@@ -190,13 +232,16 @@ def mu (x : ℝ) := P.k1 * (x + P.K_M) + cQSSDeriv P x * (P.k1 * x + P.km1)
 /-- Forcing of the complex residual along the moving nullcline. -/
 def drift (x : ℝ) := P.k2 * cQSSDeriv P x * cQSS P x
 
+/-- Lower bound on the residual damping coefficient. -/
 theorem relaxation_rate_le_mu (hx : 0 ≤ x) : P.k1 * (x + P.K_M) ≤ mu P x :=
   le_add_of_nonneg_right (mul_nonneg (cQSS_deriv_le P hx).1.le
     (add_nonneg (mul_nonneg P.hk1.le hx) P.hkm1))
 
+/-- The drift term is nonnegative. -/
 theorem drift_nonneg (hx : 0 ≤ x) : 0 ≤ drift P x :=
   mul_nonneg (mul_nonneg P.hk2.le (cQSS_deriv_le P hx).1.le) (cQSS_nonneg P hx)
 
+/-- Evolution equation for the quasi-steady residual. -/
 theorem hasDerivWithinAt_qssaResidual (h : IsMMTrajectory P T e s c) (ht : t ∈ Icc 0 T)
     (hs : 0 ≤ s t) : HasDerivWithinAt (fun y => c y - cQSS P (s y))
       (-(mu P (s t)) * (c t - cQSS P (s t)) + drift P (s t)) (Icc 0 T) t := by
@@ -263,6 +308,7 @@ theorem exp_decay_of_deriv_le_neg_mul {u du μ : ℝ → ℝ} {L : ℝ}
 /-- Error contributed by the motion of the nullcline at a given substrate floor. -/
 def driftBound (sMin : ℝ) := P.e0 / 4 * (P.t_C_at sMin / P.t_S_at sMin)
 
+/-- Explicit expression for the drift bound. -/
 theorem driftBound_eq {a : ℝ} (ha : 0 ≤ a) :
     driftBound P a = P.k2 * P.e0 ^ 2 / (4 * P.k1 * (P.K_M + a) ^ 2) := by
   rw [driftBound, local_time_ratio P ha]
@@ -280,6 +326,7 @@ private theorem driftBound_antitone {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     (mul_pos (by linarith [P.hk1]) (sq_pos_of_pos (add_pos_of_pos_of_nonneg P.K_M_pos ha)))
   gcongr <;> linarith [P.hk1, P.K_M_pos]
 
+/-- Uniform control of the drift term. -/
 theorem drift_domination {a x : ℝ} (ha : 0 ≤ a) (hax : a ≤ x) :
     drift P x ≤ P.k1 * (P.K_M + x) * driftBound P a ∧
       P.k1 * (P.K_M + x) * driftBound P a ≤ mu P x * driftBound P a := by
@@ -321,7 +368,8 @@ theorem qssa_error_bound_of_substrate_floor (h : IsMMTrajectory P T e s c) {a : 
   have hlow : -z t ≤ max (-z 0) 0 * E :=
     exp_decay_of_deriv_le_neg_mul (u := fun y => -z y) (du := fun y => -dz y) (μ := μ) (L := L)
       (fun y hy => (hd y hy).neg)
-      (fun y hy => by dsimp only [dz, g]; linarith only [drift_nonneg P (ha.trans (hfloor y hy))]) hL ht
+      (fun y hy => by dsimp only [dz, g]; linarith only [drift_nonneg P (ha.trans
+        (hfloor y hy))]) hL ht
   have hupp : z t - M ≤ max (z 0 - M) 0 * E :=
     exp_decay_of_deriv_le_neg_mul (u := fun y => z y - M) (du := dz) (μ := μ) (L := L)
       (fun y hy => (hd y hy).sub_const M)
@@ -337,9 +385,11 @@ theorem qssa_error_bound_of_substrate_floor (h : IsMMTrajectory P T e s c) {a : 
   refine ⟨by linarith only [hlow], by linarith only [hupp], abs_le.mpr ⟨?_, ?_⟩⟩
   · have hm : max (-z 0) 0 ≤ |z 0| := max_le (neg_le_abs _) (abs_nonneg _)
     linarith only [hlow, hM, mul_le_mul_of_nonneg_right hm hE]
-  · have hm : max (z 0 - M) 0 ≤ |z 0| := max_le (by linarith only [hM, le_abs_self (z 0)]) (abs_nonneg _)
+  · have hm : max (z 0 - M) 0 ≤ |z 0| := max_le (by linarith only [hM, le_abs_self (z 0)])
+      (abs_nonneg _)
     linarith only [hupp, mul_le_mul_of_nonneg_right hm hE]
 
+/-- Global bound on the quasi-steady approximation error. -/
 theorem qssa_error_bound_global (h : IsMMTrajectory P T e s c)
     (hs : ∀ y ∈ Icc 0 T, 0 ≤ s y) (ht : t ∈ Icc 0 T) :
     |c t - cQSS P (s t)| ≤ |c 0 - cQSS P (s 0)| * Real.exp (-(P.km1 + P.k2) * t) +
@@ -367,6 +417,7 @@ private theorem segel_slemrod_drift {α : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1
       rw [one_add_kappa, one_add_sigma, MMParams.epsSS]
       field_simp [P.hk1.ne', P.hk2.ne', P.K_M_pos.ne', hα.ne', hK.ne']
 
+/-- Segel–Slemrod form of the global error bound. -/
 theorem qssa_error_bound_segel_slemrod (h : IsMMTrajectory P T e s c) {α : ℝ}
     (hα : 0 < α) (hα₁ : α ≤ 1) (hs : ∀ y ∈ Icc 0 T, α * P.s0 ≤ s y) (ht : t ∈ Icc 0 T) :
     |c t - cQSS P (s t)| ≤ |c 0 - cQSS P (s 0)| * Real.exp (-(P.k1 * (P.K_M + α * P.s0)) * t) +
@@ -374,6 +425,7 @@ theorem qssa_error_bound_segel_slemrod (h : IsMMTrajectory P T e s c) {α : ℝ}
   (qssa_error_bound_of_substrate_floor P h (mul_pos hα P.hs0).le hs ht).2.2.trans
     (add_le_add_right (segel_slemrod_drift P hα hα₁) _)
 
+/-- Control of the Segel–Slemrod drift contribution. -/
 theorem segel_slemrod_drift_term_le {α : ℝ} (hα : 0 < α) :
     P.e0 / (4 * α ^ 2 * (1 + P.kappa) * (1 + P.sigma)) * P.epsSS ≤
       P.e0 / (4 * α ^ 2) * P.epsSS := by

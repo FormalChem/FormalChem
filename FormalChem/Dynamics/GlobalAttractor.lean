@@ -1,5 +1,8 @@
-import FormalChem.Dynamics.GlobalAttractor.Semiflows
-import Chemlib.Kinetics.RelaxationStability
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import FormalChem.Dynamics.GlobalAttractor.Semiflows
+public import Chemlib.Kinetics.RelaxationStability
 
 /-!
 # Global attractors for continuous semiflows and persistence of mass-action trajectories
@@ -31,6 +34,8 @@ It applies to the reversible pair for every choice of positive rates. General we
 persistence and uniform permanence across initial conditions remain outside its scope.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Dynamics.GlobalAttractor
 
 open Set Filter Topology
@@ -48,6 +53,7 @@ variable {S C R : Type*}
 def persistent (x : ℝ → S → ℝ) : Prop :=
   ∀ i, ∃ ε : ℝ, 0 < ε ∧ ∃ T : ℝ, ∀ t ≥ T, ε ≤ x t i
 
+/-- A constant positive state is persistent. -/
 theorem persistent_const (a : S → ℝ) (ha : IsPos a) :
     persistent (fun _ => a) :=
   fun i => ⟨a i, ha i, 0, fun _ _ => le_rfl⟩
@@ -480,7 +486,8 @@ theorem pair_witness :
       funext i
       fin_cases i <;> simp [ReactionNetwork.massActionVF_apply, reversiblePair,
         ReactionNetwork.rxnVec, monomial, Fin.sum_univ_two]
-    exact ⟨⟨rfl, fun t _ => h.symm ▸ (hasDerivAt_const t (fun _ : Fin 2 => (1 : ℝ))).hasDerivWithinAt⟩,
+    exact ⟨⟨rfl, fun t _ => h.symm ▸ (hasDerivAt_const t (fun _ : Fin 2 =>
+        (1 : ℝ))).hasDerivWithinAt⟩,
       fun t _ => h.symm ▸ hasDerivAt_const t (fun _ : Fin 2 => (1 : ℝ))⟩
 
 /-- Unimolecular interconversion conserves the sum of the two concentrations. -/

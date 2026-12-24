@@ -1,11 +1,13 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.InnerProductSpace.MeanErgodic
-import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.InnerProductSpace.MeanErgodic
+public import Mathlib.Dynamics.Ergodic.Function
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
 # Thermostats, barostats and canonical sampling
@@ -17,13 +19,16 @@ describe one momentum coordinate in a differentiable potential. The thermostat i
 and inverse temperature are positive. The auxiliary coordinate η integrates the friction
 ξ. The physical-plus-thermostat energy weights the reduced space (q,p,ξ) with respect
 to Lebesgue volume. Adding η/β gives the first integral on the enlarged space.
-Normalization requires confinement, and the mean-square sampling theorem assumes an ergodic time step. The Andersen collision leaves position fixed and refreshes a Maxwell momentum.
+Normalization requires confinement, and the mean-square sampling theorem assumes an ergodic time
+step. The Andersen collision leaves position fixed and refreshes a Maxwell momentum.
 
 The NPT example is one classical ideal particle in two dimensions. Integrating over
 position gives the area V, and in polar momentum coordinates the area element is
 proportional to dK for K = |p|²/2. Constant factors cancel in normalized averages.
 External pressure is positive. The instantaneous kinetic pressure is K/V.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -32,20 +37,29 @@ open scoped Topology NNReal
 
 namespace FormalChem.ComputationalChemistry.ThermostatsAndBarostats
 
+/-- Positive inverse temperature and thermostat mass. -/
 structure ModelAssumptions where
+  /-- Inverse temperature. -/
   β : ℝ
+  /-- Thermostat mass. -/
   Q : ℝ
   beta_pos : 0 < β
   inertia_pos : 0 < Q
 
+/-- Sum of potential, kinetic and thermostat energies. -/
 def bathEnergy (U : ℝ → ℝ) (Q q p ξ : ℝ) := U q + p ^ 2 / 2 + Q * ξ ^ 2 / 2
 
+/-- Equilibrium density in the extended variables. -/
 def density (U : ℝ → ℝ) (β Q q p ξ : ℝ) := Real.exp (-β * bathEnergy U Q q p ξ)
 
+/-- Position derivative. -/
 def qDot (p : ℝ) := p
+/-- Momentum derivative including thermostat friction. -/
 def pDot (U : ℝ → ℝ) (q p ξ : ℝ) := -deriv U q - ξ * p
+/-- Evolution rate of the thermostat variable. -/
 def xiDot (β Q p : ℝ) := (p ^ 2 - β⁻¹) / Q
 
+/-- Equations for a thermostatted trajectory. -/
 structure IsTrajectory (M : ModelAssumptions) (U q p ξ η : ℝ → ℝ) : Prop where
   position : ∀ t, HasDerivAt q (qDot (p t)) t
   momentum : ∀ t, HasDerivAt p (pDot U (q t) (p t) (ξ t)) t
@@ -61,6 +75,7 @@ private theorem bathEnergy_rate {M : ModelAssumptions} {U q p ξ η : ℝ → �
   field_simp [M.inertia_pos.ne', M.beta_pos.ne']
   ring
 
+/-- The extended energy is conserved. -/
 theorem extendedEnergy_conserved {M : ModelAssumptions} {U q p ξ η : ℝ → ℝ}
     (hU : Differentiable ℝ U) (h : IsTrajectory M U q p ξ η) (s t : ℝ) :
     bathEnergy U M.Q (q s) (p s) (ξ s) + η s / M.β =
@@ -79,6 +94,7 @@ private theorem momentum_partial (U : ℝ → ℝ) (q p ξ : ℝ) :
     HasDerivAt (fun y => pDot U q y ξ) (-ξ) p := by
   simpa [pDot] using (hasDerivAt_const p (-deriv U q)).fun_sub ((hasDerivAt_id p).const_mul ξ)
 
+/-- Divergence of the extended phase flow. -/
 theorem phaseDivergence_eq (M : ModelAssumptions) (U : ℝ → ℝ) (q p ξ : ℝ) :
     divergence (fun _ y _ => qDot y) (pDot U) (fun _ y _ => xiDot M.β M.Q y) q p ξ = -ξ := by
   simp [divergence, (momentum_partial U q p ξ).deriv]
@@ -234,6 +250,7 @@ def nptMean (β P : ℝ) (f : ℝ → ℝ → ℝ) :=
   β * (β * P) ^ 2 * ∫ V in Ioi (0 : ℝ), V * Real.exp (-(β * P * V)) *
     ∫ K in Ioi (0 : ℝ), f V K * Real.exp (-(β * K))
 
+/-- Joint volume and kinetic energy moments in the NPT ensemble. -/
 theorem npt_mixedMoments {β P : ℝ} (hβ : 0 < β) (hP : 0 < P) (j k : ℕ) :
     nptMean β P (fun V K => V ^ j * K ^ k) =
       (j + 1).factorial * (1 / (β * P)) ^ j * (k.factorial * (1 / β) ^ k) := by
@@ -268,16 +285,18 @@ theorem npt_volume_response {β P : ℝ} (hβ : 0 < β) (hP : 0 < P) :
   field_simp [hβ.ne', hP.ne']
   ring
 
+/-- Volume and kinetic energy have zero covariance. -/
 theorem npt_volume_kinetic_covariance {β P : ℝ} (hβ : 0 < β) (hP : 0 < P) :
     nptMean β P (fun V K => V * K) -
       nptMean β P (fun V _ => V) * nptMean β P (fun _ K => K) = 0 := by
   have h₁ := npt_mixedMoments hβ hP 1 0
   have h₂ := npt_mixedMoments hβ hP 0 1
   have h₃ := npt_mixedMoments hβ hP 1 1
-  simp at h₁ h₂ h₃
+  simp only [pow_zero, pow_one, one_mul, mul_one] at h₁ h₂ h₃
   rw [h₁, h₂, h₃]
   ring
 
+/-- Mean kinetic pressure in the NPT ensemble. -/
 theorem npt_mean_kinetic_pressure {β P : ℝ} (hβ : 0 < β) (hP : 0 < P) :
     nptMean β P (fun V K => K / V) = P := by
   unfold nptMean
@@ -299,6 +318,7 @@ theorem npt_mean_kinetic_pressure {β P : ℝ} (hβ : 0 < β) (hP : 0 < P) :
 /-- Thermal energy law of two independent quadratic momentum coordinates. -/
 def kineticMean (β : ℝ) (f : ℝ → ℝ) := β * ∫ K in Ioi (0 : ℝ), f K * Real.exp (-(β * K))
 
+/-- Variance of an observable under the kinetic energy distribution. -/
 def kineticVariance (β : ℝ) (f : ℝ → ℝ) :=
   kineticMean β (fun K => (f K - kineticMean β f) ^ 2)
 
@@ -307,7 +327,8 @@ private theorem thermalPolynomial {β : ℝ} (hβ : 0 < β) (a b c : ℝ) :
       a * (2 / β ^ 2) + b / β + c := by
   let mon := fun (n : ℕ) (x : ℝ) => x ^ n * Real.exp (-(β * x))
   have hi (n : ℕ) : IntegrableOn (mon n) (Ioi 0) := by
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := (n : ℝ)) (by linarith [Nat.cast_nonneg (α := ℝ) n])
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s :=
+      (n : ℝ)) (by linarith [Nat.cast_nonneg (α := ℝ) n])
       (p := 1) zero_lt_one hβ
     simpa [mon] using h
   have expand (x : ℝ) : (a * x ^ 2 + b * x + c) * Real.exp (-(β * x)) =
@@ -337,6 +358,7 @@ private theorem affineKineticMoments {β : ℝ} (hβ : 0 < β) (a b : ℝ) :
   rw [thermalPolynomial hβ]
   ring
 
+/-- Canonical kinetic energy variance. -/
 theorem canonical_kinetic_variance {β : ℝ} (hβ : 0 < β) :
     kineticMean β id = 1 / β ∧ kineticVariance β id = 1 / β ^ 2 := by
   change kineticMean β (fun K => K) = _ ∧ kineticVariance β (fun K => K) = _
@@ -345,6 +367,7 @@ theorem canonical_kinetic_variance {β : ℝ} (hβ : 0 < β) :
 /-- The Berendsen energy step with coupling fraction λ = Δt/τ. -/
 def berendsen (β coupling K : ℝ) := (1 - coupling) * K + coupling / β
 
+/-- Kinetic energy moments under Berendsen scaling. -/
 theorem berendsen_kinetic_moments {β : ℝ} (hβ : 0 < β) (coupling : ℝ) :
     kineticMean β (berendsen β coupling) = 1 / β ∧
       kineticVariance β (berendsen β coupling) = (1 - coupling) ^ 2 * kineticVariance β id := by
@@ -353,6 +376,7 @@ theorem berendsen_kinetic_moments {β : ℝ} (hβ : 0 < β) (coupling : ℝ) :
   rw [hm, hv, (canonical_kinetic_variance hβ).2]
   constructor <;> ring
 
+/-- Example of a discrepancy from canonical variance. -/
 theorem berendsen_variance_counterexample :
     kineticMean 1 (berendsen 1 (1/2)) = kineticMean 1 id ∧
     kineticVariance 1 (berendsen 1 (1/2)) = 1/4 ∧
@@ -382,6 +406,7 @@ theorem model_exists : ∃ (M : ModelAssumptions) (q p ξ η : ℝ → ℝ),
   · rw [phaseDivergence_eq]
     norm_num
 
+/-- Phase compression and ensemble consequences of the thermostat assumptions. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) (U : ℝ → ℝ) (hU : Differentiable ℝ U)
     (q p ξ : ℝ) (hξ : ξ ≠ 0) :
     divergence (fun _ y _ => qDot y) (pDot U) (fun _ y _ => xiDot M.β M.Q y) q p ξ ≠ 0 ∧

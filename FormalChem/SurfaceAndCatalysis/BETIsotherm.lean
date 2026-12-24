@@ -1,5 +1,11 @@
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # BET adsorption on an unrestricted stack of layers
@@ -43,6 +49,8 @@ ordinates at x = 1/4, 1/2 and 3/4.
    to negative coverage above saturation illustrates.
 -/
 
+@[expose] public section
+
 namespace FormalChem.SurfaceAndCatalysis.BETIsotherm
 
 noncomputable section
@@ -50,39 +58,55 @@ open Filter Topology Set
 
 /-- Equilibrium of a vacant site and a column with n+1 adsorbed molecules. -/
 structure ModelAssumptions where
+  /-- BET adsorption constant. -/
   c : ℝ
+  /-- Relative pressure. -/
   x : ℝ
+  /-- Monolayer capacity. -/
   capacity : ℝ
+  /-- Fraction of vacant sites. -/
   vacant : ℝ
+  /-- Fractions covered by successive layers. -/
   occupied : ℕ → ℝ
+  /-- Positive adsorption constant. -/
   c_pos : 0 < c
+  /-- Physical pressure interval. -/
   pressure : x ∈ Ioo 0 1
+  /-- Positive monolayer capacity. -/
   capacity_pos : 0 < capacity
+  /-- Balance for the first layer. -/
   first : occupied 0 = c * x * vacant
+  /-- Balance between successive layers. -/
   nextLayer : ∀ n, occupied (n + 1) = x * occupied n
+  /-- Normalization of site fractions. -/
   normalized : HasSum occupied (1 - vacant)
 
 /-- Uptake with independent first-layer and subsequent occupancy ratios. -/
 def meanLayers (a r : ℝ) : ℝ := a / ((1 - r) * (1 - r + a))
 
+/-- BET uptake in monolayer units. -/
 def coverage (c x : ℝ) : ℝ := c * x / ((1 - x) * (1 + (c - 1) * x))
 
 /-- Mean coverage when adsorption is truncated after the second layer. -/
 def twoLayerCoverage (c x : ℝ) : ℝ :=
   c * x * (1 + 2 * x) / (1 + c * x + c * x ^ 2)
 
+/-- Ordinate of the linearized BET plot. -/
 def betOrdinate (x amount : ℝ) : ℝ := x / ((1 - x) * amount)
 
 private lemma factor_pos {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
     0 < 1 + (c - 1) * x := by
   nlinarith [mul_pos hc hx.1, hx.2]
 
+/-- Existence of normalized layer populations. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨1, 1 / 2, 1, 1 / 2, fun n => 1 / 4 * (1 / 2) ^ n, by norm_num, by constructor <;> norm_num,
+  refine ⟨⟨1, 1 / 2, 1, 1 / 2, fun n => 1 / 4 * (1 / 2) ^ n, by norm_num, by constructor <;>
+    norm_num,
     by norm_num, by norm_num, fun n => by ring, ?_⟩⟩
   convert (hasSum_geometric_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)).mul_left
     (1 / 4 : ℝ) using 1; norm_num
 
+/-- Layer populations from the balance equations. -/
 theorem layerFractions_of_balance {a r v : ℝ} {u : ℕ → ℝ} (hfirst : u 0 = a * v)
     (hnext : ∀ n, u (n + 1) = r * u n) (n : ℕ) : u n = a * v * r ^ n := by
   induction n with
@@ -112,6 +136,7 @@ private lemma moment_of_balance {a r v : ℝ} {u : ℕ → ℝ} (ha : 0 < a)
     rw [(eq_div_iff hden.ne').2 hv']
     field_simp [hden.ne', hsub.ne']
 
+/-- BET coverage from layer balance. -/
 theorem coverage_of_layer_balance (M : ModelAssumptions) :
     HasSum (fun n : ℕ => (n + 1 : ℝ) * M.occupied n) (coverage M.c M.x) := by
   have h := moment_of_balance (mul_pos M.c_pos M.pressure.1)
@@ -120,6 +145,7 @@ theorem coverage_of_layer_balance (M : ModelAssumptions) :
   unfold coverage meanLayers
   ring_nf
 
+/-- The BET plot is affine in relative pressure. -/
 theorem betOrdinate_affine {m c x : ℝ} (hm : 0 < m) (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
     betOrdinate x (m * coverage c x) = 1 / (m * c) + ((c - 1) / (m * c)) * x := by
   unfold coverage betOrdinate
@@ -140,10 +166,12 @@ theorem parameters_of_affine {m c b s : ℝ} (hm : 0 < m) (hc : 0 < c)
   constructor <;> field_simp
   ring
 
+/-- Low-pressure limit of the coverage. -/
 theorem coverage_tendsto_zero (c : ℝ) : Tendsto (coverage c) (𝓝[>] 0) (𝓝 0) := by
   have h : ContinuousAt (coverage c) 0 := by unfold coverage; fun_prop (disch := norm_num)
   simpa [coverage] using h.continuousWithinAt (s := Ioi 0) |>.tendsto
 
+/-- Divergence of coverage at saturation. -/
 theorem coverage_tendsto_atTop {c : ℝ} (hc : 0 < c) :
     Tendsto (coverage c) (𝓝[<] 1) atTop := by
   have hid : Tendsto (fun x : ℝ => x) (𝓝[<] 1) (𝓝 1) := nhdsWithin_le_nhds
@@ -159,6 +187,7 @@ theorem coverage_tendsto_atTop {c : ℝ} (hc : 0 < c) :
   intro x
   simp [coverage, div_eq_mul_inv, mul_comm, mul_assoc]
 
+/-- Coverage increases with relative pressure. -/
 theorem coverage_strictMonoOn {c : ℝ} (hc : 0 < c) : StrictMonoOn (coverage c) (Ioo 0 1) := by
   intro x hx y hy hxy
   have haux : 0 < 1 + (c - 1) * x * y := by
@@ -172,18 +201,21 @@ theorem coverage_strictMonoOn {c : ℝ} (hc : 0 < c) : StrictMonoOn (coverage c)
 /-- Suppressing later layers at fixed first-layer activity gives the monolayer limit. -/
 theorem monolayer_langmuir_limit {K p : ℝ} (hK : 0 < K) (hp : 0 < p) :
     meanLayers (K * p) 0 = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p ∧
-    Tendsto (meanLayers (K * p)) (𝓝[>] 0) (𝓝 (Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p)) ∧
+    Tendsto (meanLayers (K * p)) (𝓝[>] 0) (𝓝 (Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage
+      K p)) ∧
     meanLayers (K * p) 0 ∈ Ioo (0 : ℝ) 1 := by
   have he : meanLayers (K * p) 0 = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p := by
     simp [meanLayers, Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage]
   rw [he]
-  refine ⟨rfl, ?_, Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_pos hK hp, Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_lt_one hK hp⟩
+  refine ⟨rfl, ?_, Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_pos hK hp,
+    Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_lt_one hK hp⟩
   rw [← he]
   have h : ContinuousAt (meanLayers (K * p)) 0 := by
     unfold meanLayers
     fun_prop (disch := norm_num; positivity)
   exact h.continuousWithinAt.tendsto
 
+/-- Criterion for monolayer coverage. -/
 theorem coverage_eq_one_iff {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
     coverage c x = 1 ↔ x = 1 / (1 + Real.sqrt c) := by
   have hs := Real.sq_sqrt hc.le
@@ -200,6 +232,7 @@ theorem coverage_eq_one_iff {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
   · intro h
     linear_combination (1 - x + Real.sqrt c * x) * h - x ^ 2 * hs
 
+/-- Constraints on the normalized BET plot. -/
 theorem normalized_ordinate_conditions {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
     (betOrdinate x (coverage c x) = 1 ↔ c = 1) ∧
     (coverage c x = 1 → betOrdinate x (coverage c x) = 1 / Real.sqrt c) ∧
@@ -241,6 +274,7 @@ private lemma coverage_derivative {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) 
   dsimp
   ring
 
+/-- Curvature of the BET isotherm. -/
 theorem coverage_second_derivative {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
     deriv (deriv (coverage c)) x =
       2 * c * curvaturePolynomial c x / ((1 - x) * (1 + (c - 1) * x)) ^ 3 := by
@@ -320,6 +354,7 @@ theorem coverage_inflection_iff {c : ℝ} (hc : 0 < c) :
     rw [curvature_factored hc hz] at he
     exact (mul_pos (curvature_factor_pos hc hz) (polynomial_pos hc h hz)).ne' he
 
+/-- Criterion for convexity of the isotherm. -/
 theorem coverage_convexOn_iff {c : ℝ} (hc : 0 < c) :
     ConvexOn ℝ (Ioo 0 1) (coverage c) ↔ c ≤ 2 := by
   constructor
@@ -379,11 +414,39 @@ theorem betOrdinate_monolayer_counterexample :
   norm_num [betOrdinate, meanLayers] at h₁ h₂ h₃
   linarith
 
+/-- Relation to the shared isotherm assumptions. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     HasSum (fun n : ℕ => (n + 1 : ℝ) * M.occupied n) (coverage M.c M.x) ∧
       betOrdinate M.x (M.capacity * coverage M.c M.x) =
         1 / (M.capacity * M.c) + ((M.c - 1) / (M.capacity * M.c)) * M.x :=
   ⟨coverage_of_layer_balance M, betOrdinate_affine M.capacity_pos M.c_pos M.pressure⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- As the upper-layer weight vanishes, the mean number of layers approaches
+the occupied fraction of a single Langmuir layer at the same pressure. -/
+theorem monolayer_limit (site : LangmuirSite) (p : PositivePressure) :
+    Tendsto (meanLayers (site.K * p.P)) (𝓝[>] 0)
+      (𝓝 (AdsorptionIsotherm.coverage site p.P)) :=
+  (monolayer_langmuir_limit site.K_pos p.P_pos).2.1
+
+/-- Below saturation the fraction of columns with at least one adsorbate is
+Langmuir coverage at activity x/(1-x), where x is the relative pressure. -/
+theorem occupied_columns (site : LangmuirSite) (p sat : Quantity Pressure)
+    (hp : 0 < p.value) (hs : p.value < sat.value) :
+    let x := (Chemlib.Foundations.QuantityBridge.sameDimRatio p sat).value
+    (1 - x) * coverage site.K x = AdsorptionIsotherm.coverage site (x / (1 - x)) := by
+  let x := p.value / sat.value
+  have hx := div_pos hp (hp.trans hs)
+  have hd : 0 < 1 - x := sub_pos.mpr ((div_lt_one (hp.trans hs)).mpr hs)
+  change (1 - x) * coverage site.K x =
+    Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage site.K (x / (1 - x))
+  unfold coverage Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage
+  rw [show 1 + (site.K - 1) * x = 1 - x + site.K * x by ring]
+  have hK := site.K_pos
+  have hx' : 0 < x := hx
+  field_simp
 
 end
 end FormalChem.SurfaceAndCatalysis.BETIsotherm

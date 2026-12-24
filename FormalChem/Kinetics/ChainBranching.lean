@@ -1,4 +1,6 @@
-import Chemlib.Kinetics.LindemannFalloff
+module
+
+public import Chemlib.Kinetics.LindemannFalloff
 
 /-!
 # Isothermal chain branching
@@ -12,23 +14,29 @@ The coupled model tracks radicals and a precursor that releases secondary radica
 Semenov, *Chemical Kinetics and Chain Reactions* (1935), Ch. 2.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Kinetics.ChainBranching
 
 open Chemlib.Kinetics
 noncomputable section
 open Filter Topology Set
 
+/-- Net branching rate after losses. -/
 def netRate (f g : ℝ) := f - g
 
+/-- The net rate depends continuously on branching and loss rates. -/
 theorem netRate_continuous : Continuous (fun p : ℝ × ℝ => netRate p.1 p.2) :=
   continuous_fst.sub continuous_snd
 
+/-- Criticality occurs when branching balances loss. -/
 theorem critical_iff (f g : ℝ) : netRate f g = 0 ↔ f = g := sub_eq_zero
 
 /-- Radical balance with initial concentration at time zero. -/
 def IsSolution (w r initial : ℝ) (n : ℝ → ℝ) : Prop :=
   n 0 = initial ∧ ∀ t, HasDerivAt n (w + r * n t) t
 
+/-- Explicit concentration for constant initiation and net branching. -/
 def concentration (w r initial : ℝ) : ℝ → ℝ :=
   if r = 0 then fun t => initial + w * t
   else fun t => (initial + w / r) * Real.exp (r * t) - w / r
@@ -37,6 +45,7 @@ private theorem expRateDeriv (r t : ℝ) :
     HasDerivAt (fun s => Real.exp (r * s)) (Real.exp (r * t) * r) t := by
   simpa using ((hasDerivAt_id t).const_mul r).exp
 
+/-- The explicit concentration solves the initial value problem. -/
 theorem concentration_isSolution (w r initial : ℝ) :
     IsSolution w r initial (concentration w r initial) := by
   constructor
@@ -67,14 +76,17 @@ theorem solution_iff {w r initial : ℝ} {n : ℝ → ℝ} :
   rw [h.1, hu.1, sub_self, zero_mul] at hc
   exact sub_eq_zero.mp ((mul_eq_zero.mp hc).resolve_right (Real.exp_pos _).ne')
 
+/-- Steady concentration in the subcritical regime. -/
 def steadyState (w r : ℝ) := w / (-r)
 
+/-- Subcritical concentration is an exponential relaxation to equilibrium. -/
 theorem subcritical_formula {w r initial : ℝ} (hr : r < 0) (t : ℝ) :
     concentration w r initial t =
       steadyState w r + (initial - steadyState w r) * Real.exp (r * t) := by
   simp only [concentration, ite_eq_right hr.ne, steadyState, div_neg]
   ring
 
+/-- The steady balance uniquely determines the subcritical concentration. -/
 theorem subcritical_steady_state {w f g : ℝ} (hw : 0 < w) (h : f < g) :
     steadyState w (netRate f g) = w / (g - f) ∧ 0 < steadyState w (netRate f g) ∧
     ∀ n : ℝ, w + netRate f g * n = 0 ↔ n = steadyState w (netRate f g) := by
@@ -83,6 +95,7 @@ theorem subcritical_steady_state {w f g : ℝ} (hw : 0 < w) (h : f < g) :
   rw [steadyState, eq_div_iff (neg_ne_zero.mpr hr.ne)]
   constructor <;> intro e <;> linarith only [e]
 
+/-- The subcritical solution converges to its steady state. -/
 theorem subcritical_limit {w r initial : ℝ} (hr : r < 0) :
     Tendsto (concentration w r initial) atTop (𝓝 (steadyState w r)) := by
   simp_rw [funext (subcritical_formula (w := w) (initial := initial) hr)]
@@ -100,6 +113,7 @@ theorem subcritical_monotone {w r initial : ℝ} (hr : r < 0) :
   · exact add_le_add_right (mul_le_mul_of_nonpos_left (he hxy) (sub_nonpos.mpr h)) _
   · exact add_le_add_right (mul_le_mul_of_nonneg_left (he hxy) (sub_nonneg.mpr h)) _
 
+/-- At criticality positive initiation gives unbounded linear growth. -/
 theorem critical_growth {w initial : ℝ} (hw : 0 < w) :
     (∀ t, concentration w 0 initial t = initial + w * t) ∧
     Tendsto (concentration w 0 initial) atTop atTop := by
@@ -109,6 +123,7 @@ theorem critical_growth {w initial : ℝ} (hw : 0 < w) :
   · simpa [concentration] using
       tendsto_atTop_add_const_left atTop initial (tendsto_id.const_mul_atTop hw)
 
+/-- Supercritical branching gives unbounded growth. -/
 theorem supercritical_growth {w r initial : ℝ} (hw : 0 < w) (hr : 0 < r) (hi : 0 ≤ initial) :
     (∀ t, concentration w r initial t = (initial + w / r) * Real.exp (r * t) - w / r) ∧
     StrictMono (concentration w r initial) ∧ Tendsto (concentration w r initial) atTop atTop := by
@@ -148,6 +163,7 @@ theorem runaway_indicator_discontinuous {w initial : ℝ} (hw : 0 < w) (hi : 0 �
   have := tendsto_nhds_unique ht hleft
   simp at this
 
+/-- The subcritical steady state diverges on approach to criticality. -/
 theorem steadyState_diverges {w : ℝ} (hw : 0 < w) :
     Tendsto (steadyState w) (𝓝[<] 0) atTop := by
   have hn : Tendsto (fun r : ℝ => -r) (𝓝[<] 0) (𝓝[>] 0) := by
@@ -158,6 +174,7 @@ theorem steadyState_diverges {w : ℝ} (hw : 0 < w) :
 def inductionTime (w r threshold : ℝ) :=
   if r = 0 then threshold / w else Real.log (1 + r * threshold / w) / r
 
+/-- The induction time characterizes threshold attainment from zero. -/
 theorem induction_hits_iff {w r threshold : ℝ} (hw : 0 < w)
     (hd : 0 < 1 + r * threshold / w) (t : ℝ) :
     concentration w r 0 t = threshold ↔ t = inductionTime w r threshold := by
@@ -171,6 +188,7 @@ theorem induction_hits_iff {w r threshold : ℝ} (hw : 0 < w)
   rw [hexp, ← Real.exp_log hd, Real.exp_injective.eq_iff]
   simp [mul_comm]
 
+/-- The admissible induction time is positive. -/
 theorem inductionTime_pos {w r threshold : ℝ} (hw : 0 < w) (hc : 0 < threshold)
     (hd : 0 < 1 + r * threshold / w) : 0 < inductionTime w r threshold := by
   rcases lt_trichotomy r 0 with hr | rfl | hr
@@ -181,6 +199,7 @@ theorem inductionTime_pos {w r threshold : ℝ} (hw : 0 < w) (hc : 0 < threshold
   · simp only [inductionTime, ite_eq_right hr.ne']
     exact div_pos (Real.log_pos (by linarith [div_pos (mul_pos hr hc) hw])) hr
 
+/-- A subcritical threshold must lie below the steady concentration. -/
 theorem subcritical_threshold_domain {w r threshold : ℝ} (hw : 0 < w) (hr : r < 0) :
     0 < 1 + r * threshold / w ↔ threshold < steadyState w r := by
   rw [steadyState, lt_div_iff₀ (neg_pos.mpr hr)]
@@ -200,17 +219,21 @@ theorem inductionTime_continuous_at_zero {w : ℝ} (threshold : ℝ) :
   have h : r ≠ 0 := hr
   simp [slope_fun_def_field, h]
 
+/-- Threshold time for homogeneous exponential growth. -/
 def homogeneousInductionTime (initial threshold r : ℝ) := Real.log (threshold / initial) / r
 
+/-- Threshold attainment characterizes the homogeneous induction time. -/
 theorem homogeneous_hits_iff {initial threshold r : ℝ} (hi : 0 < initial)
     (hc : initial < threshold) (hr : 0 < r) (t : ℝ) :
     concentration 0 r initial t = threshold ↔ t = homogeneousInductionTime initial threshold r := by
-  simp only [concentration, ite_eq_right hr.ne', zero_div, add_zero, sub_zero, homogeneousInductionTime,
+  simp only [concentration, ite_eq_right hr.ne', zero_div, add_zero, sub_zero,
+      homogeneousInductionTime,
     eq_div_iff hr.ne']
   rw [mul_comm initial, ← eq_div_iff hi.ne', ← Real.exp_log (div_pos (hi.trans hc) hi),
     Real.exp_injective.eq_iff]
   simp [mul_comm]
 
+/-- The homogeneous induction time diverges as positive net growth vanishes. -/
 theorem homogeneous_induction_diverges {initial threshold : ℝ} (hi : 0 < initial)
     (hc : initial < threshold) :
     Tendsto (homogeneousInductionTime initial threshold) (𝓝[>] 0) atTop :=
@@ -335,6 +358,7 @@ theorem two_pressure_limits {b w k : ℝ} (hb : 0 < b) (hw : 0 < w) (hk : 0 < k)
     have h2 : q y < q p ↔ p < y := ha.lt_iff_gt hy.1 hp'
     grind
 
+/-- Below the pressure threshold the net rate is negative at every positive pressure. -/
 theorem below_pressure_tip {b w k : ℝ} (hb : 0 < b) (hk : 0 < k)
     (hbelow : 4 * b ^ 3 < 27 * w * k ^ 2) {p : ℝ} (hp : 0 < p) : pressureRate b w k p < 0 := by
   rw [pressure_eq_div b w k hp, div_lt_iff₀ hp, zero_mul]
@@ -364,8 +388,10 @@ secondary radical release and precursor formation, respectively. -/
 def CoupledBalance (u b c v : ℝ) (n s : ℝ → ℝ) : Prop :=
   ∀ t, HasDerivAt n (u * n t + b * s t) t ∧ HasDerivAt s (c * n t + v * s t) t
 
+/-- Jacobian of the two-component branching system. -/
 def jacobian (u b c v : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![u, b; c, v]
 
+/-- The Jacobian acts by the two linearized balance equations. -/
 theorem jacobian_mulVec (u b c v n s : ℝ) :
     (jacobian u b c v).mulVec ![n, s] = ![u * n + b * s, c * n + v * s] := by
   ext i
@@ -420,7 +446,8 @@ theorem trace_det_criterion {b c : ℝ} (u v : ℝ) (hb : 0 < b) (hc : 0 < c) :
     · rintro h z (rfl | rfl) <;> grind
 
 private theorem eigenmode_balance {u b c v z : ℝ} (hz : (z - u) * (z - v) = b * c) :
-    CoupledBalance u b c v (fun t => (z - v) * Real.exp (z * t)) (fun t => c * Real.exp (z * t)) := by
+    CoupledBalance u b c v (fun t => (z - v) * Real.exp (z * t)) (fun t => c *
+        Real.exp (z * t)) := by
   intro t
   constructor
   · apply ((expRateDeriv z t).const_mul (z - v)).congr_deriv

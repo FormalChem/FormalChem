@@ -1,8 +1,11 @@
-import FormalChem.QuantumChemistry.RoothaanHall.Models
-import Chemlib.QuantumChemistry.BrillouinTheorem
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import FormalChem.QuantumChemistry.RoothaanHall.Models
+public import Chemlib.QuantumChemistry.BrillouinTheorem
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Closed-shell Roothaan–Hall equations and finite-basis Kohn–Sham ensembles
@@ -40,10 +43,12 @@ C. C. J. Roothaan, Rev. Mod. Phys. 23 (1951), 69–89.
 W. Kohn and L. J. Sham, Phys. Rev. 140 (1965), A1133–A1138.
 -/
 
+@[expose] public section
+
 namespace FormalChem.QuantumChemistry.RoothaanHall
 
 noncomputable section
-open Matrix LowdinOrthogonalization
+open Matrix Chemlib.QuantumChemistry.LowdinOrthogonalization
 open scoped Matrix
 
 variable {n : ℕ}
@@ -70,6 +75,7 @@ private theorem density_symm (C : Mat n) (s : Finset (Fin n)) :
 private theorem complete_frame {C S : Mat n} (hc : Cᵀ * S * C = 1) :
     C * (Cᵀ * S) = 1 := mul_eq_one_comm.mp hc
 
+/-- Closed-shell density satisfies scaled idempotence in the overlap metric. -/
 theorem density_idempotent {C S : Mat n} (hc : Cᵀ * S * C = 1) (s : Finset (Fin n)) :
     density C s * S * density C s = (2 : ℝ) • density C s := by
   rw [density_eq]
@@ -96,13 +102,16 @@ private theorem sx {S : Mat n} (h : S.PosDef) : S * inverseSqrt h = overlapSqrt 
          rw [← sq, overlapSqrt_sq]
        _ = _ := by rw [mul_assoc, overlapSqrt_mul_inverseSqrt, mul_one]
 
+/-- Fock matrix in orthonormal coordinates. -/
 def reducedFock {S : Mat n} (h : S.PosDef) (F : Mat n) :=
   (inverseSqrt h)ᵀ * F * inverseSqrt h
 
+/-- The reduced Fock matrix is symmetric. -/
 theorem reducedFock_symmetric {S F : Mat n} (h : S.PosDef) (hf : Fᵀ = F) :
     (reducedFock h F)ᵀ = reducedFock h F := by
   simp only [reducedFock, transpose_mul, transpose_transpose, hf, mul_assoc]
 
+/-- Löwdin transformation of the generalized eigenproblem. -/
 theorem lowdin_equivalence {S : Mat n} (h : S.PosDef) (F C E : Mat n) :
     (F * C = S * C * E ∧ Cᵀ * S * C = 1) ↔
     (reducedFock h F * (overlapSqrt h * C) = overlapSqrt h * C * E ∧
@@ -126,6 +135,7 @@ theorem lowdin_equivalence {S : Mat n} (h : S.PosDef) (F C E : Mat n) :
     simpa only [← mul_assoc, overlapSqrt_mul_inverseSqrt, one_mul, ← sq, overlapSqrt_sq]
       using hh
 
+/-- Commutator identity in Löwdin coordinates. -/
 theorem lowdin_commutator {S : Mat n} (h : S.PosDef) (F P : Mat n) :
     F * P * S = S * P * F ↔
     reducedFock h F * (overlapSqrt h * P * overlapSqrt h) =
@@ -312,7 +322,8 @@ theorem stationary_iff_normalized_paths (M : Model n) {S C : Mat n} (hs : S.PosD
       have hu : U ∈ unitary (Mat n) := by
         apply NormedSpace.exp_mem_unitary_of_mem_skewAdjoint
         change star (t • K) = -(t • K)
-        rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, transpose_smul, hk, smul_neg]
+        rw [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial,
+          transpose_smul, hk, smul_neg]
       change (C * U)ᵀ * S * (C * U) = 1
       rw [transpose_mul, mul_assoc, mul_assoc, ← mul_assoc S C, ← mul_assoc Cᵀ,
         ← mul_assoc Cᵀ S, hc, one_mul]
@@ -334,6 +345,7 @@ private theorem commutes_iff_block {B : Mat n} (hb : Bᵀ = B) (s : Finset (Fin 
     · simp [occupation, mul_diagonal, diagonal_mul, hi, hj, ← hs, h j hj i hi]
     · simp [occupation, mul_diagonal, diagonal_mul, hi, hj]
 
+/-- Stationarity is equivalent to a vanishing occupied–virtual block. -/
 theorem stationary_iff_zeroBlock (M : Model n) {S C : Mat n} (hc : Cᵀ * S * C = 1)
     (s : Finset (Fin n)) :
     Stationary M S C s ↔ ZeroBlock (Cᵀ * fock M (density C s) * C) s :=
@@ -376,7 +388,8 @@ private theorem block_rotation {B : Mat n} (hb : Bᵀ = B) (s : Finset (Fin n))
     · rfl
   have heQ : (occupation s).submatrix e e = fromBlocks 1 0 0 0 := by
     rw [occupation, submatrix_diagonal_equiv]
-    ext (i | i) (j | j) <;> simp [diagonal_apply, Matrix.one_apply, Function.comp_def, e, i.property]
+    ext (i | i) (j | j) <;> simp [diagonal_apply, Matrix.one_apply,
+      Function.comp_def, e, i.property]
   have heR : B.submatrix e e * R = R * diagonal (Sum.elim a b) := by
     rw [heB, ← fromBlocks_diagonal]
     simp only [R, fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, zero_add, add_zero, ha, hd]
@@ -415,6 +428,7 @@ theorem density_rotation {C U : Mat n} {s : Finset (Fin n)} (hu : Uᵀ * U = 1)
   rw [← mul_assoc U (occupation s), hq, mul_assoc (occupation s),
     ← mul_assoc U Uᵀ, mul_eq_one_comm.mp hu, one_mul]
 
+/-- A zero mixing block characterizes canonicalizability. -/
 theorem zeroBlock_iff_canonical {S C F : Mat n} (hc : Cᵀ * S * C = 1) (hf : Fᵀ = F)
     (s : Finset (Fin n)) :
     ZeroBlock (Cᵀ * F * C) s ↔ Canonical S C F s := by
@@ -448,6 +462,7 @@ theorem zeroBlock_iff_canonical {S C F : Mat n} (hc : Cᵀ * S * C = 1) (hf : F�
     rw [ht, ← mul_assoc (diagonal eps) (occupation s), hdq, mul_assoc,
       ← mul_assoc U (occupation s), hq, mul_assoc]
 
+/-- Stationarity characterizes canonical orbitals. -/
 theorem stationary_iff_canonical (M : Model n) {S C : Mat n} (hc : Cᵀ * S * C = 1)
     (s : Finset (Fin n)) :
     Stationary M S C s ↔ Canonical S C (fock M (density C s)) s :=
@@ -456,14 +471,17 @@ theorem stationary_iff_canonical (M : Model n) {S C : Mat n} (hc : Cᵀ * S * C 
 
 /-- A determinant satisfying the upstream Slater–Condon single-substitution rule
 has the same occupied–virtual stationarity test in its molecular-orbital basis. -/
-theorem brillouin_stationarity {p q : ℕ} (N : Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions p q)
+theorem brillouin_stationarity {p q : ℕ} (N :
+    Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions p q)
     (M : Model n) {C S : Mat n} (hc : Cᵀ * S * C = 1) (s : Finset (Fin n))
     (a : {i // i ∈ s} → Fin p) (r : {i // i ∉ s} → Fin q)
     (basis_match : ∀ i j, (Cᵀ * fock M (density C s) * C) i.val j.val =
-      Chemlib.QuantumChemistry.BrillouinTheorem.fock N.h N.g (.inl (a i)) (.inr (r j))) : Stationary M S C s := by
+      Chemlib.QuantumChemistry.BrillouinTheorem.fock N.h N.g (.inl (a i)) (.inr (r j))) :
+        Stationary M S C s := by
   apply (stationary_iff_zeroBlock M hc s).mpr
   intro i hi j hj
-  exact (basis_match ⟨i, hi⟩ ⟨j, hj⟩).trans (Chemlib.QuantumChemistry.BrillouinTheorem.fock_entry_zero N _ _)
+  exact (basis_match ⟨i, hi⟩ ⟨j,
+    hj⟩).trans (Chemlib.QuantumChemistry.BrillouinTheorem.fock_entry_zero N _ _)
 
 private theorem frame_commutator {S C F : Mat n} (hc : Cᵀ * S * C = 1)
     (s : Finset (Fin n)) :
@@ -543,6 +561,7 @@ theorem density_representation {S P : Mat n} (h : S.PosDef) (hp : Pᵀ = P)
         rw [hA, density_eq, transpose_mul, hx, Matrix.mul_smul, Matrix.smul_mul]
         simp only [mul_assoc]
 
+/-- The overlap commutator characterizes a self-consistent density. -/
 theorem scf_fixed_point_iff {S P : Mat n} (M : Model n) (h : S.PosDef) (hp : Pᵀ = P)
     (hi : P * S * P = (2 : ℝ) • P) :
     ScfStep M S P P ↔ fock M P * P * S = S * P * fock M P := by

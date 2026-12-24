@@ -1,4 +1,6 @@
-import Chemlib.Foundations.PerronFrobenius
+module
+
+public import Chemlib.Foundations.PerronFrobenius
 
 /-! # Collatz–Wielandt formulas for positive-order finite nonnegative square matrices
 
@@ -12,6 +14,8 @@ Reference: A. Berman and R. J. Plemmons, *Nonnegative Matrices in the
 Mathematical Sciences* (1994), Chapter 2, formula (2.11) and exercise (2.12) for the
 irreducible case.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.CollatzWielandt
 
@@ -42,9 +46,11 @@ private theorem perronVector {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) 
   obtain ⟨r, v, hr, hv, hn, he, hs⟩ := exists_spectral_radius hA
   exact ⟨v, hv, hn, by simpa [radius, hs, ENNReal.toReal_ofReal hr] using he⟩
 
+omit [DecidableEq ι] in
 private theorem realEigenvalue_le_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {r : ℝ} (hr : 0 ≤ r) {v : ι → ℝ} (hn : v ≠ 0) (he : A *ᵥ v = r • v) :
     r ≤ radius A := by
+  classical
   have hz : ComplexEigenvalue A (r : ℂ) := by
     refine ⟨Complex.ofReal ∘ v, fun h => hn (funext fun i => Complex.ofReal_injective
       (congrFun h i)), funext fun i => ?_⟩
@@ -59,7 +65,7 @@ private theorem realEigenvalue_le_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0
   simpa [radius, hrad, ENNReal.toReal_ofReal hs, ENNReal.toReal_ofReal hr] using
     ENNReal.toReal_mono ENNReal.ofReal_ne_top h
 
-omit [DecidableEq ι] [Nonempty ι] in
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 private theorem positive_coord {x : ι → ℝ} (hx : 0 ≤ x) (hn : x ≠ 0) : ∃ i, 0 < x i := by
   by_contra! h
   exact hn (funext fun i => le_antisymm (h i) (hx i))
@@ -95,6 +101,7 @@ private theorem radius_le_max {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
   obtain ⟨v, hv, hn, he⟩ := perronVector hA
   exact compare_growth hA hv hn hx he.ge (max_super A hx)
 
+omit [DecidableEq ι] in
 /-- Positive perturbations have positive normalized eigenvectors. Along a
 subsequence these converge, and the limiting eigenvalue bounds the infimum. -/
 private theorem inf_max_le_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
@@ -146,30 +153,44 @@ private theorem inf_max_le_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A 
       mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (hx _ j)
     _ = r (φ k) * x (φ k) i := congrFun (he _) i
 
+set_option linter.unusedDecidableInType false in
+omit [DecidableEq ι] [Nonempty ι] in
 /-- For every nonnegative matrix the infimum of upper quotients on the open
 positive cone is the spectral radius. -/
-theorem inf_maxQuotient_eq_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
+@[nolint unusedArguments]
+theorem inf_maxQuotient_eq_radius [DecidableEq ι] [Nonempty ι]
+    {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     sInf {q | ∃ x : ι → ℝ, (∀ i, 0 < x i) ∧ maxQuotient A x = q} = radius A := by
   apply le_antisymm (inf_max_le_radius hA)
   exact le_csInf ⟨_, 1, fun _ => zero_lt_one, rfl⟩ fun _ ⟨_, hy, eq⟩ => eq ▸ radius_le_max hA hy
 
+omit [DecidableEq ι] in
 private theorem sub_le_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {x : ι → ℝ} (hx : 0 ≤ x) (hn : x ≠ 0) {a : ℝ} (ha : a • x ≤ A *ᵥ x) :
     a ≤ radius A := by
+  classical
   rw [← inf_maxQuotient_eq_radius hA]
   exact le_csInf ⟨_, 1, fun _ => zero_lt_one, rfl⟩ fun _ ⟨y, hy, eq⟩ =>
     eq ▸ compare_growth hA hx hn hy ha (max_super A hy)
 
+set_option linter.unusedDecidableInType false in
+omit [DecidableEq ι] [Nonempty ι] in
 /-- Bilateral spectral-radius bounds for every strictly positive test vector. -/
-theorem quotient_bounds {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
+@[nolint unusedArguments]
+theorem quotient_bounds [DecidableEq ι] [Nonempty ι]
+    {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {x : ι → ℝ} (hx : ∀ i, 0 < x i) :
     minQuotient A x ≤ radius A ∧ radius A ≤ maxQuotient A x := by
   refine ⟨sub_le_radius hA (fun i => (hx i).le)
     (fun h => (hx (Classical.arbitrary ι)).ne' (congrFun h _)) (fun i => ?_), radius_le_max hA hx⟩
   exact (le_div_iff₀ (hx i)).mp (ciInf_le (Set.finite_range (fun j => (A *ᵥ x) j / x j)).bddBelow i)
 
+set_option linter.unusedDecidableInType false in
+omit [DecidableEq ι] [Nonempty ι] in
 /-- The support minimum attains its global maximum at a nonnegative Perron vector. -/
-theorem isGreatest_supportMinQuotient {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
+@[nolint unusedArguments]
+theorem isGreatest_supportMinQuotient [DecidableEq ι] [Nonempty ι]
+    {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     IsGreatest {q | ∃ x : ι → ℝ, 0 ≤ x ∧ x ≠ 0 ∧ supportMinQuotient A x = q} (radius A) := by
   constructor
   · obtain ⟨v, hv, hn, he⟩ := perronVector hA
@@ -188,11 +209,13 @@ theorem isGreatest_supportMinQuotient {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 �
       rw [hz, mul_zero]
       exact sum_nonneg fun j _ => mul_nonneg (hA i j) (hx j)
 
+set_option linter.unusedDecidableInType false in
 /-- The general lower Collatz–Wielandt formula, including reducible matrices. -/
 theorem sup_supportMinQuotient_eq_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     sSup {q | ∃ x : ι → ℝ, 0 ≤ x ∧ x ≠ 0 ∧ supportMinQuotient A x = q} = radius A :=
   (isGreatest_supportMinQuotient hA).csSup_eq
 
+set_option linter.unusedDecidableInType false in
 /-- A positive eigenvector makes both quotients equal to its eigenvalue,
 which is the spectral radius even for a reducible matrix. -/
 theorem positive_eigenvector_eq_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
@@ -203,6 +226,7 @@ theorem positive_eigenvector_eq_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 �
   have hi : maxQuotient A v = r := by simp [maxQuotient, ratio]
   exact ⟨lo, hi, le_antisymm (lo ▸ (quotient_bounds hA hv).1) (hi ▸ (quotient_bounds hA hv).2)⟩
 
+set_option linter.unusedDecidableInType false in
 /-- A positive eigenvector suffices for attainment of both extrema on the open cone. -/
 theorem positive_eigenvector_extrema {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {v : ι → ℝ} {r : ℝ} (hv : ∀ i, 0 < v i) (he : A *ᵥ v = r • v) :
@@ -249,7 +273,8 @@ theorem diagonal_counterexample :
     simp only [minQuotient, ratios hx]
     apply le_antisymm (ciInf_le (Set.finite_range (![1, 0] : Fin 2 → ℝ)).bddBelow 1)
     exact le_ciInf (by simp [Fin.forall_fin_two])
-  refine ⟨hA, ?_, ?_, lo, IsGreatest.csSup_eq ⟨⟨1, fun _ => zero_lt_one, lo _ (fun _ => zero_lt_one)⟩,
+  refine ⟨hA, ?_, ?_, lo, IsGreatest.csSup_eq ⟨⟨1, fun _ => zero_lt_one,
+      lo _ (fun _ => zero_lt_one)⟩,
     fun _ ⟨x, hx, eq⟩ => eq ▸ (lo x hx).le⟩⟩
   · intro h
     obtain ⟨k, hk⟩ := h 0 1

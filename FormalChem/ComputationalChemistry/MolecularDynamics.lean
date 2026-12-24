@@ -1,11 +1,13 @@
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.SymplecticGroup
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.SymplecticGroup
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 ## ModelAssumptions
@@ -19,6 +21,8 @@ import Mathlib.Tactic.Ring
    positivity.
 -/
 
+@[expose] public section
+
 namespace FormalChem.ComputationalChemistry.MolecularDynamics
 
 noncomputable section
@@ -26,29 +30,37 @@ noncomputable section
 open Matrix
 open scoped Matrix
 
+/-- Position and momentum coordinates. -/
 abbrev Phase (ι : Type*) := (ι → ℝ) × (ι → ℝ)
 
+/-- Identification of phase space with a single coordinate family. -/
 def phaseEquiv (ι : Type*) : Phase ι ≃ₗ[ℝ] (ι ⊕ ι → ℝ) :=
   (LinearEquiv.sumArrowLequivProdArrow ι ι ℝ ℝ).symm
 
 variable {ι : Type*}
 
+/-- Positivity conditions on particle masses. -/
 structure MassAssumptions (m : ι → ℝ) : Prop where
   pos : ∀ i, 0 < m i
 
+/-- Momentum update at fixed positions. -/
 def kickStep (F : (ι → ℝ) → (ι → ℝ)) (τ : ℝ) (z : Phase ι) : Phase ι :=
   (z.1, z.2 + τ • F z.1)
 
+/-- Position update at fixed momenta. -/
 def driftStep (m : ι → ℝ) (τ : ℝ) (z : Phase ι) : Phase ι :=
   (z.1 + τ • (fun i => z.2 i / m i), z.2)
 
+/-- Velocity Verlet step as a symmetric composition. -/
 def verletStep (m : ι → ℝ) (F : (ι → ℝ) → (ι → ℝ)) (h : ℝ) : Phase ι → Phase ι :=
   kickStep F (h / 2) ∘ driftStep m h ∘ kickStep F (h / 2)
 
+/-- Momentum reversal at fixed positions. -/
 def momFlip (z : Phase ι) : Phase ι := (z.1, -z.2)
 
 variable (m : ι → ℝ) (F : (ι → ℝ) → (ι → ℝ)) (h : ℝ)
 
+/-- Explicit position and momentum updates. -/
 theorem verletStep_eq_explicit (q p : ι → ℝ) (i : ι) :
     let q' := (driftStep m h (kickStep F (h / 2) (q, p))).1
     (verletStep m F h (q, p)).1 i =
@@ -65,6 +77,7 @@ private theorem drift_cancel (τ : ℝ) (z : Phase ι) :
     driftStep m (-τ) (driftStep m τ z) = z := by
   simp [driftStep]
 
+/-- The negative step reverses a Verlet step. -/
 theorem verletStep_reversible (z : Phase ι) :
     verletStep m F (-h) (verletStep m F h z) = z := by
   simp only [verletStep, Function.comp_apply, neg_div, kick_cancel, drift_cancel]
@@ -77,6 +90,7 @@ private theorem flip_drift (τ : ℝ) (z : Phase ι) :
     momFlip (driftStep m τ z) = driftStep m (-τ) (momFlip z) := by
   ext i <;> simp [momFlip, driftStep, neg_div]
 
+/-- Momentum reversal conjugates the method to its inverse. -/
 theorem verletStep_momFlip_symm (z : Phase ι) :
     momFlip (verletStep m F h (momFlip (verletStep m F h z))) = z := by
   have conjugate (x : Phase ι) : momFlip (verletStep m F h (momFlip x)) =
@@ -87,18 +101,23 @@ theorem verletStep_momFlip_symm (z : Phase ι) :
 
 variable [Fintype ι] [DecidableEq ι]
 
+/-- Jacobian in the combined phase coordinates. -/
 def jacobianPhase (Φ : Phase ι → Phase ι) (z : Phase ι) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   LinearMap.toMatrix' ((phaseEquiv ι).conj (fderiv ℝ Φ z).toLinearMap)
 
+/-- Jacobian matrix of the force field. -/
 def jacobianForce (F : (ι → ℝ) → (ι → ℝ)) (q : ι → ℝ) : Matrix ι ι ℝ :=
   LinearMap.toMatrix' (fderiv ℝ F q).toLinearMap
 
+/-- Force obtained from the negative potential gradient. -/
 def potentialForce (V : (ι → ℝ) → ℝ) (q : ι → ℝ) (i : ι) : ℝ :=
   -fderiv ℝ V q (Pi.single i 1)
 
+/-- Block matrix of a momentum kick. -/
 def kickMat (τ : ℝ) (A : Matrix ι ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   fromBlocks 1 0 (τ • A) 1
 
+/-- Block matrix of a position drift. -/
 def driftMat (m : ι → ℝ) (τ : ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   fromBlocks 1 (τ • diagonal (fun i => (m i)⁻¹)) 0 1
 
@@ -109,11 +128,12 @@ private theorem jacobianPhase_comp {f g : Phase ι → Phase ι} {z : Phase ι}
   rw [fderiv_comp z hg hf, ← LinearMap.toMatrix'_comp, ← LinearEquiv.conj_comp]
   rfl
 
-omit [DecidableEq ι] in
-private theorem kick_deriv (τ : ℝ) (z : Phase ι) (hq : DifferentiableAt ℝ F z.1) :
+omit [DecidableEq ι] [Fintype ι] in
+private theorem kick_deriv [Finite ι] (τ : ℝ) (z : Phase ι) (hq : DifferentiableAt ℝ F z.1) :
     HasFDerivAt (kickStep F τ)
       ((ContinuousLinearMap.fst ℝ _ _).prod ((ContinuousLinearMap.snd ℝ _ _) +
         τ • (fderiv ℝ F z.1).comp (ContinuousLinearMap.fst ℝ _ _))) z :=
+  let _ := Fintype.ofFinite ι
   hasFDerivAt_fst.prodMk (hasFDerivAt_snd.add
     ((hq.hasFDerivAt.comp z hasFDerivAt_fst).const_smul τ))
 
@@ -162,6 +182,7 @@ private theorem drift_jacobian (τ : ℝ) (z : Phase ι) :
     rfl
   | inr i => rfl
 
+/-- Jacobian factorization for the Verlet step. -/
 theorem jacobianPhase_verletStep (q p : ι → ℝ) (hq : DifferentiableAt ℝ F q)
     (hq' : DifferentiableAt ℝ F (driftStep m h (kickStep F (h / 2) (q, p))).1) :
     jacobianPhase (verletStep m F h) (q, p) =
@@ -179,6 +200,7 @@ theorem jacobianPhase_verletStep (q p : ι → ℝ) (hq : DifferentiableAt ℝ F
     kick_jacobian F (h / 2) _ hq', kick_jacobian F (h / 2) (q, p) hq,
     drift_jacobian, Matrix.mul_assoc]
 
+/-- Verlet preserves phase volume. -/
 theorem verletStep_det_eq_one (q p : ι → ℝ) (hq : DifferentiableAt ℝ F q)
     (hq' : DifferentiableAt ℝ F (driftStep m h (kickStep F (h / 2) (q, p))).1) :
     (jacobianPhase (verletStep m F h) (q, p)).det = 1 := by
@@ -195,6 +217,7 @@ private theorem drift_symplectic (τ : ℝ) :
   rw [SymplecticGroup.mem_iff']
   simp [driftMat, Matrix.J, Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply]
 
+/-- Symplecticity of the Verlet step for symmetric force derivatives. -/
 theorem verletStep_symplectic (q p : ι → ℝ) (hq : DifferentiableAt ℝ F q)
     (hq' : DifferentiableAt ℝ F (driftStep m h (kickStep F (h / 2) (q, p))).1)
     (hs : (jacobianForce F q)ᵀ = jacobianForce F q)
@@ -204,6 +227,7 @@ theorem verletStep_symplectic (q p : ι → ℝ) (hq : DifferentiableAt ℝ F q)
   rw [jacobianPhase_verletStep m F h q p hq hq']
   exact mul_mem (mul_mem (kick_symplectic _ _ hs') (drift_symplectic m h)) (kick_symplectic _ _ hs)
 
+/-- Preservation of the canonical symplectic matrix. -/
 theorem verletStep_preserves_J (q p : ι → ℝ) (hq : DifferentiableAt ℝ F q)
     (hq' : DifferentiableAt ℝ F (driftStep m h (kickStep F (h / 2) (q, p))).1)
     (hs : (jacobianForce F q)ᵀ = jacobianForce F q)
@@ -213,6 +237,7 @@ theorem verletStep_preserves_J (q p : ι → ℝ) (hq : DifferentiableAt ℝ F q
     Mᵀ * Matrix.J ι ℝ * M = Matrix.J ι ℝ :=
   SymplecticGroup.mem_iff'.mp (verletStep_symplectic m F h q p hq hq' hs hs')
 
+/-- Potential forces yield a symplectic Verlet step. -/
 theorem verletStep_symplectic_of_potential (V : (ι → ℝ) → ℝ) (hV : ContDiff ℝ 2 V)
     (hF : F = potentialForce V) (q p : ι → ℝ) :
     jacobianPhase (verletStep m F h) (q, p) ∈ Matrix.symplecticGroup ι ℝ := by
@@ -228,7 +253,8 @@ theorem verletStep_symplectic_of_potential (V : (ι → ℝ) → ℝ) (hV : Cont
     ext i j
     simp only [jacobianForce, Matrix.transpose_apply, LinearMap.toMatrix'_apply, (hf x).fderiv]
     exact congrArg Neg.neg (hV.contDiffAt.isSymmSndFDerivAt (by simp) _ _)
-  exact verletStep_symplectic m _ h q p (hf _).differentiableAt (hf _).differentiableAt (hs _) (hs _)
+  exact verletStep_symplectic m _ h q p (hf _).differentiableAt (hf _).differentiableAt
+    (hs _) (hs _)
 
 /-- Velocity Verlet for the scalar force `q ↦ -k * q`. -/
 def harmonicVerletStep (m k h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
@@ -236,17 +262,21 @@ def harmonicVerletStep (m k h : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   let qNext := z.1 + h * (pHalf / m)
   (qNext, pHalf + (h / 2) * (-k * qNext))
 
+/-- The harmonic update specializes the general Verlet step. -/
 theorem harmonicVerletStep_eq_verletStep (m k h q p : ℝ) :
     let z := verletStep (fun _ : Unit => m) (fun x _ => -k * x ()) h
       (fun _ => q, fun _ => p)
     harmonicVerletStep m k h (q, p) = (z.1 (), z.2 ()) := rfl
 
+/-- Physical energy of the harmonic oscillator. -/
 def harmonicEnergy (m k q p : ℝ) : ℝ :=
   p ^ 2 / (2 * m) + (1 / 2) * k * q ^ 2
 
+/-- Modified harmonic energy preserved by the integrator. -/
 def harmonicShadowEnergy (m k h q p : ℝ) : ℝ :=
   p ^ 2 / (2 * m) + (1 / 2) * k * (1 - k * h ^ 2 / (4 * m)) * q ^ 2
 
+/-- One-step conservation of the shadow energy. -/
 theorem harmonicShadowEnergy_step (m k h : ℝ) (hm : 0 < m) (z : ℝ × ℝ) :
     let z' := harmonicVerletStep m k h z
     harmonicShadowEnergy m k h z'.1 z'.2 = harmonicShadowEnergy m k h z.1 z.2 := by
@@ -254,6 +284,7 @@ theorem harmonicShadowEnergy_step (m k h : ℝ) (hm : 0 < m) (z : ℝ × ℝ) :
   field_simp [hm.ne']
   ring
 
+/-- Conservation of shadow energy over any number of steps. -/
 theorem harmonicShadowEnergy_conserved (m k h : ℝ) (hm : 0 < m) (z : ℝ × ℝ) (n : ℕ) :
     let zn := (harmonicVerletStep m k h)^[n] z
     harmonicShadowEnergy m k h zn.1 zn.2 = harmonicShadowEnergy m k h z.1 z.2 := by
@@ -263,6 +294,7 @@ theorem harmonicShadowEnergy_conserved (m k h : ℝ) (hm : 0 < m) (z : ℝ × �
     simpa only [Function.iterate_succ_apply'] using
       (harmonicShadowEnergy_step m k h hm ((harmonicVerletStep m k h)^[n] z)).trans ih
 
+/-- Positive definiteness in the stable step range. -/
 theorem harmonicShadowEnergy_pos_def (m k h q p : ℝ) (hm : 0 < m) (hk : 0 < k)
     (hstable : h ^ 2 * k < 4 * m) :
     0 ≤ harmonicShadowEnergy m k h q p ∧
@@ -305,6 +337,7 @@ private theorem harmonicEnergy_excess (m k h q p : ℝ) (hm : 0 < m) (hk : 0 < k
       ring
     exact sub_nonneg.mp (hid.symm ▸ mul_nonneg hr (by positivity))
 
+/-- Uniform bound on harmonic energy error over all steps. -/
 theorem harmonicEnergy_error_bound_all_time (m k h : ℝ) (hm : 0 < m) (hk : 0 < k)
     (hstable : h ^ 2 * k < 4 * m) (z : ℝ × ℝ) (n : ℕ) :
     let zn := (harmonicVerletStep m k h)^[n] z
@@ -322,6 +355,7 @@ theorem harmonicEnergy_error_bound_all_time (m k h : ℝ) (hm : 0 < m) (hk : 0 <
 
 end
 
+/-- Positive masses realize the mass assumptions. -/
 theorem massAssumptions_nonempty : Nonempty (MassAssumptions (fun _ : Fin 1 => (1 : ℝ))) :=
   ⟨⟨fun _ => zero_lt_one⟩⟩
 

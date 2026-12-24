@@ -1,4 +1,9 @@
-import Chemlib.Electrochemistry.TafelKinetics
+module
+
+public import FormalChem.Electrochemistry.OverpotentialDecomposition
+public import Chemlib.Electrochemistry.NernstQuantityBridge
+public import Chemlib.Foundations.Premises
+public import Chemlib.Electrochemistry.TafelKinetics
 
 /-!
 # Mixed potential of two Tafel reactions
@@ -16,6 +21,8 @@ approximation requires large anodic and cathodic drives so that reverse
 currents are negligible. The mixed potential need not lie between the two
 equilibrium potentials (see `mixedPotential_between_iff`).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.CorrosionMixedPotential
 
@@ -37,18 +44,24 @@ variable {ia ic a b ea ec E : ℝ}
 private theorem branch (i s d : ℝ) : partialCurrent i s d = i * Real.exp (d / s) := by
   simp [partialCurrent, Chemlib.Electrochemistry.bvForward, div_eq_mul_inv, mul_comm]
 
+/-- A positive exchange current gives positive partial current. -/
 theorem partialCurrent_pos (hi : 0 < ia) : 0 < partialCurrent ia a E :=
   Chemlib.Electrochemistry.bvForward_pos hi _ _ _
 
+/-- The logarithmic current ratio recovers the Tafel relation. -/
 theorem partialCurrent_log_ratio (hi : 0 < ia) {r : ℝ} (hr : 0 < r) :
-    Chemlib.Electrochemistry.TafelKinetics.tafelLog (partialCurrent ia a E) r = Real.log (ia / r) + E / a := by
+    Chemlib.Electrochemistry.TafelKinetics.tafelLog (partialCurrent ia a E) r =
+        Real.log (ia / r) + E / a := by
   simpa [partialCurrent, div_eq_mul_inv, mul_comm] using
-    (Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine (alpha := 1) (f := a⁻¹) (eta := E) hi hr)
+    (Chemlib.Electrochemistry.TafelKinetics.tafelLog_eq_affine (alpha := 1) (f := a⁻¹)
+        (eta := E) hi hr)
 
+/-- Zero net current is equivalent to equal partial currents. -/
 theorem netCurrent_zero_iff :
     netCurrent ia ic a b ea ec E = 0 ↔
       partialCurrent ia a (E - ea) = partialCurrent ic b (ec - E) := sub_eq_zero
 
+/-- At balance the dissolution current equals both partial current magnitudes. -/
 theorem corrosionCurrent_eq_common (hi : 0 < ia) (h : netCurrent ia ic a b ea ec E = 0) :
     0 < dissolutionCurrent ia a ea E ∧
     dissolutionCurrent ia a ea E = |partialCurrent ia a (E - ea)| ∧
@@ -63,6 +76,7 @@ private theorem balance (hi : 0 < ia) (hj : 0 < ic) :
   simp only [← Real.exp_add, Real.exp_injective.eq_iff, ← Real.exp_sub, Real.log_exp]
   constructor <;> intro h <;> linarith
 
+/-- The mixed potential is characterized by the explicit Tafel solution. -/
 theorem mixedPotential_iff (hi : 0 < ia) (hj : 0 < ic) (ha : 0 < a) (hb : 0 < b) :
     netCurrent ia ic a b ea ec E = 0 ↔
       E = ea + a * ((ec - ea) + b * Real.log (ic / ia)) / (a + b) := by
@@ -70,10 +84,12 @@ theorem mixedPotential_iff (hi : 0 < ia) (hj : 0 < ic) (ha : 0 < a) (hb : 0 < b)
   have hs := (add_pos ha hb).ne'
   constructor <;> intro h <;> field_simp [ha.ne', hb.ne', hs] at h ⊢ <;> linarith only [h]
 
+/-- The two Tafel branches have a unique mixed potential. -/
 theorem mixedPotential_existsUnique (hi : 0 < ia) (hj : 0 < ic) (ha : 0 < a) (hb : 0 < b) :
     ∃! E, netCurrent ia ic a b ea ec E = 0 :=
   ⟨_, (mixedPotential_iff hi hj ha hb).2 rfl, fun _ => (mixedPotential_iff hi hj ha hb).1⟩
 
+/-- Inverse Tafel slopes give a weighted expression for the mixed potential. -/
 theorem mixedPotential_inverse_slope_formula (hi : 0 < ia) (hj : 0 < ic)
     (ha : 0 < a) (hb : 0 < b) (h : netCurrent ia ic a b ea ec E = 0) :
     E = (ea / a + ec / b + Real.log (ic / ia)) / (1 / a + 1 / b) := by
@@ -82,6 +98,7 @@ theorem mixedPotential_inverse_slope_formula (hi : 0 < ia) (hj : 0 < ic)
   field_simp [ha.ne', hb.ne'] at H ⊢
   linarith only [H]
 
+/-- Characterization of the weighted mean formula for the mixed potential. -/
 theorem mixedPotential_weightedMean_iff (hi : 0 < ia) (hj : 0 < ic)
     (ha : 0 < a) (hb : 0 < b) (h : netCurrent ia ic a b ea ec E = 0) :
     E = (ea / a + ec / b) / (1 / a + 1 / b) ↔ ic = ia := by
@@ -90,6 +107,7 @@ theorem mixedPotential_weightedMean_iff (hi : 0 < ia) (hj : 0 < ic)
   rw [div_left_inj₀ hs.ne', add_eq_left, Real.log_div hj.ne' hi.ne', sub_eq_zero]
   exact ⟨Real.log_injOn_pos hj hi, congrArg Real.log⟩
 
+/-- Bounds on the exchange current ratio characterize an intermediate potential. -/
 theorem mixedPotential_between_iff (hi : 0 < ia) (hj : 0 < ic)
     (ha : 0 < a) (hb : 0 < b) (h : netCurrent ia ic a b ea ec E = 0) :
     (ea ≤ E ∧ E ≤ ec) ↔
@@ -113,6 +131,7 @@ theorem mixedPotential_between_iff (hi : 0 < ia) (hj : 0 < ic)
         (div_le_iff₀ (add_pos ha hb)).2 (by linarith only [hh])
       linarith only [hd]
 
+/-- Equal exchange currents place the mixed potential strictly between the endpoints. -/
 theorem equal_exchange_strictly_between (hi : 0 < ia) (ha : 0 < a) (hb : 0 < b)
     (he : ea < ec) (h : netCurrent ia ia a b ea ec E = 0) : ea < E ∧ E < ec := by
   rw [(mixedPotential_iff hi hi ha hb).1 h]
@@ -123,11 +142,13 @@ theorem equal_exchange_strictly_between (hi : 0 < ia) (ha : 0 < a) (hb : 0 < b)
       (div_lt_iff₀ (add_pos ha hb)).2 (by nlinarith only [mul_pos hb (sub_pos.mpr he)])
     linarith
 
+/-- Unequal exchange currents can move the potential beyond both endpoints. -/
 theorem mixedPotential_outside_example :
     netCurrent 1 (Real.exp 3) 1 1 0 1 2 = 0 ∧ (1 : ℝ) < 2 := by
   rw [mixedPotential_iff (by norm_num) (Real.exp_pos _) (by norm_num) (by norm_num)]
   norm_num
 
+/-- Explicit corrosion current at the mixed potential. -/
 theorem corrosionCurrent_formula (hi : 0 < ia) (hj : 0 < ic) (ha : 0 < a) (hb : 0 < b)
     (h : netCurrent ia ic a b ea ec E = 0) :
     dissolutionCurrent ia a ea E =
@@ -136,6 +157,7 @@ theorem corrosionCurrent_formula (hi : 0 < ia) (hj : 0 < ic) (ha : 0 < a) (hb : 
   congr 2
   field_simp
 
+/-- Increasing the cathodic exchange current increases the corrosion current. -/
 theorem corrosionCurrent_increases_exchange {ic' E' : ℝ} (hi : 0 < ia) (hj : 0 < ic)
     (ha : 0 < a) (hb : 0 < b) (hlt : ic < ic')
     (h : netCurrent ia ic a b ea ec E = 0) (h' : netCurrent ia ic' a b ea ec E' = 0) :
@@ -143,6 +165,7 @@ theorem corrosionCurrent_increases_exchange {ic' E' : ℝ} (hi : 0 < ia) (hj : 0
   rw [corrosionCurrent_formula hi hj ha hb h, corrosionCurrent_formula hi (hj.trans hlt) ha hb h']
   gcongr
 
+/-- Criterion for a steeper anodic slope to reduce corrosion current. -/
 theorem corrosionCurrent_decreases_slope_iff {a' E' : ℝ} (hi : 0 < ia) (hj : 0 < ic)
     (ha : 0 < a) (hb : 0 < b) (hlt : a < a')
     (h : netCurrent ia ic a b ea ec E = 0) (h' : netCurrent ia ic a' b ea ec E' = 0) :
@@ -158,6 +181,7 @@ theorem corrosionCurrent_decreases_slope_iff {a' E' : ℝ} (hi : 0 < ia) (hj : 0
   · intro hn
     exact mul_lt_mul_of_pos_left (show a + b < a' + b by linarith) hn
 
+/-- An example in which the usual slope dependence reverses. -/
 theorem corrosionCurrent_slope_reversal :
     ∃ E E' : ℝ, netCurrent 1 (Real.exp (-2)) 1 1 0 1 E = 0 ∧
       netCurrent 1 (Real.exp (-2)) 2 1 0 1 E' = 0 ∧
@@ -192,6 +216,7 @@ private theorem couple_strictMono {i α f : ℝ} (hi : 0 < i) (hf : 0 < f)
     (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hxy (mul_pos hα hf))) hi)
     (reverse_branch_strictAnti_overpotential hi hα' hf hxy)
 
+/-- The full net current increases strictly with potential. -/
 theorem fullNetCurrent_strictMono (hia : 0 < ia) (hic : 0 < ic) (hfa : 0 < fa) (hfc : 0 < fc)
     (hαa : 0 < αa) (hαa' : αa < 1) (hαc : 0 < αc) (hαc' : αc < 1) :
     StrictMono (fullNetCurrent ia αa fa Ea ic αc fc Ec) := by
@@ -232,12 +257,14 @@ theorem fullNetCurrent_existsUnique_zero (hia : 0 < ia) (hic : 0 < ic)
   have hb := (couple_atBot Ea hia hfa hαa hαa').atBot_add_atBot (couple_atBot Ec hic hfc hαc hαc')
   obtain ⟨E, hE⟩ := hc.surjective ht hb 0
   refine ⟨E, hE, fun x hx => ?_⟩
-  exact (fullNetCurrent_strictMono (Ea := Ea) (Ec := Ec) hia hic hfa hfc hαa hαa' hαc hαc').injective
+  exact (fullNetCurrent_strictMono (Ea := Ea) (Ec := Ec) hia hic hfa hfc hαa hαa'
+      hαc hαc').injective
     (hx.trans hE.symm)
 
 private theorem couple_zero (i α f : ℝ) : bvCurrent i α f 0 = 0 :=
   sub_eq_zero.mpr branches_intersect_at_zero
 
+/-- The full mixed potential lies between the equilibrium potentials. -/
 theorem fullMixedPotential_between (hia : 0 < ia) (hic : 0 < ic) (hfa : 0 < fa) (hfc : 0 < fc)
     (hαa : 0 < αa) (hαa' : αa < 1) (hαc : 0 < αc) (hαc' : αc < 1)
     (he : Ea < Ec) (hE : fullNetCurrent ia αa fa Ea ic αc fc Ec E = 0) :
@@ -273,6 +300,32 @@ theorem fullNetCurrent_sub_tafel_bound (hia : 0 ≤ ia) (hic : 0 ≤ ic)
     (abs_of_nonneg (mul_nonneg hia (Real.exp_pos _).le)))
 
 end ButlerVolmer
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Electrochemistry.NernstQuantityBridge
+
+/-- With the cathodic potential fixed, a Nernst correction on the anodic branch
+shifts the mixed potential by the cathodic slope fraction of that correction.
+The reaction quotient here is the surface-to-bulk activity ratio. -/
+theorem nernst_mixed_shift (s : NernstState) (surface bulk : PositiveActivity)
+    (hQ : s.Q.value = surface.a / bulk.a)
+    (hi : 0 < ia) (hj : 0 < ic) (ha : 0 < a) (hb : 0 < b)
+    (before after : Quantity ElectricPotential)
+    (h₀ : netCurrent ia ic a b s.E0.value ec before.value = 0)
+    (h₁ : netCurrent ia ic a b s.nernstPotentialQ.value ec after.value = 0) :
+    let slope : Quantity ElectricPotential :=
+      Quantity.cast (by dim_eq) ((s.R * s.T) / (s.n • s.F))
+    (after - before).value = -(b / (a + b)) *
+      (OverpotentialDecomposition.equilibrium s.E0.value slope.value surface.a -
+       OverpotentialDecomposition.equilibrium s.E0.value slope.value bulk.a) := by
+  dsimp only
+  rw [Quantity.sub_value, (mixedPotential_iff hi hj ha hb).mp h₁,
+    (mixedPotential_iff hi hj ha hb).mp h₀,
+    OverpotentialDecomposition.concentration_drop_eq_log_ratio _ _ surface.a_pos bulk.a_pos,
+    s.nernstPotentialQ_value, Chemlib.Electrochemistry.NernstEquation.nernst, hQ]
+  simp only [Quantity.cast_value, Quantity.div_value, Quantity.mul_value, Quantity.smul_value]
+  field_simp [add_pos ha hb]
+  ring
 
 end
 

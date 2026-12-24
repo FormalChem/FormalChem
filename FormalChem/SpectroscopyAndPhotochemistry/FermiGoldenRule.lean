@@ -1,8 +1,10 @@
-import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
-import Mathlib.Analysis.Fourier.Convolution
-import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+public import Mathlib.Analysis.Fourier.Convolution
+public import Mathlib.Analysis.Fourier.Inversion
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Fermi's golden rule and exponential depletion
@@ -16,11 +18,14 @@ is an additional kinetic assumption on the time interval of exponential decay.
 Reference: Cohen-Tannoudji, Diu and Laloë, *Quantum Mechanics*, Ch. XIII.
 -/
 
+@[expose] public section
+
 namespace FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule
 
 noncomputable section
 
-open Real MeasureTheory Set Filter FourierTransform Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+open Real MeasureTheory Set Filter FourierTransform
+    Chemlib.SpectroscopyAndPhotochemistry.TwoLevelRabi
 open scoped Topology Convolution Asymptotics
 
 private lemma mul_sinc (x : ℝ) : x * sinc x = sin x := by
@@ -58,7 +63,9 @@ theorem rabi_weak_coupling_limit (hbar v gap t : ℝ) :
     sinc (effectiveFrequency (2 * (a * v / hbar)) (gap / hbar) * t / 2) ^ 2
   have hF : Continuous F := by unfold F effectiveFrequency; fun_prop
   have hzero : F 0 = firstOrderProbability hbar v gap t := by
-    simp [F, firstOrderProbability, effectiveFrequency, Real.sqrt_sq_eq_abs]
+    simp only [effectiveFrequency, zero_mul, zero_div, mul_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, zero_add, sqrt_sq_eq_abs, firstOrderProbability,
+      mul_eq_mul_left_iff, mul_eq_zero, pow_eq_zero_iff, div_eq_zero_iff, F]
     rcases le_total 0 (gap / hbar) with h | h
     · simp [abs_of_nonneg h]
     · simp [abs_of_nonpos h, neg_mul, neg_div]
@@ -142,13 +149,14 @@ private lemma box_convolution (x : ℝ) :
     (box ⋆[ContinuousLinearMap.mul ℂ ℂ] box) x =
       ↑(max (min 1 (x + 1) - max (-1) (x - 1)) 0) := by
   let s := Icc (max (-1) (x - 1)) (min 1 (x + 1))
-  have h : (box ⋆[ContinuousLinearMap.mul ℂ ℂ] box) x = ∫ y in s, (1 : ℂ) := by
+  have h : (box ⋆[ContinuousLinearMap.mul ℂ ℂ] box) x = ∫ _y in s, (1 : ℂ) := by
     rw [convolution_def, ← integral_indicator (show MeasurableSet s from measurableSet_Icc)]
     apply integral_congr_ae
     filter_upwards with y
     have hm : y ∈ s ↔ y ∈ Icc (-1 : ℝ) 1 ∧ x - y ∈ Icc (-1 : ℝ) 1 := by
       simp only [s, mem_Icc, max_le_iff, le_min_iff]
-      constructor <;> rintro ⟨⟨_, _⟩, _, _⟩ <;> exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+      constructor <;> rintro ⟨⟨_, _⟩, _, _⟩ <;> exact ⟨⟨by linarith, by linarith⟩, by linarith,
+        by linarith⟩
     by_cases hy : y ∈ Icc (-1 : ℝ) 1 <;> by_cases hz : x - y ∈ Icc (-1 : ℝ) 1 <;>
       simp [box, hm, hy, hz]
   rw [h, setIntegral_const, Real.volume_real_Icc, Complex.real_smul, mul_one]

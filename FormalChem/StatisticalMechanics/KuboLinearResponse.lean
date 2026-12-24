@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Function.L2Space
-import Chemlib.StatisticalMechanics.BrownianLangevin
+module
+
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Chemlib.StatisticalMechanics.BrownianLangevin
 
 /-! # Classical Kubo response
 
@@ -7,6 +9,8 @@ Time differences are observation time minus perturbation time. The Fourier conve
 is exp(+iωt), so the imaginary part of a passive Debye susceptibility is positive
 at positive frequency. All time and frequency integrals use Lebesgue measure.
 -/
+
+@[expose] public section
 
 namespace FormalChem.StatisticalMechanics.KuboLinearResponse
 
@@ -18,12 +22,14 @@ noncomputable section
 /-- Extend a positive-lag response kernel by zero before the perturbation. -/
 def retarded (k : ℝ → ℝ) : ℝ → ℝ := (Ici 0).indicator k
 
+/-- The retarded kernel vanishes before the perturbation. -/
 theorem retarded_before (k : ℝ → ℝ) {t : ℝ} (ht : t < 0) : retarded k t = 0 :=
   indicator_of_notMem (not_le.mpr ht) _
 
 /-- Response in lag coordinates. -/
 def response (k f : ℝ → ℝ) (t : ℝ) := ∫ u in Ici 0, k u * f (t - u)
 
+/-- Response as an integral over past times. -/
 theorem response_history (k f : ℝ → ℝ) (t : ℝ) :
     response k f t = ∫ s in Iic t, retarded k (t - s) * f s := by
   unfold response
@@ -33,29 +39,35 @@ theorem response_history (k f : ℝ → ℝ) (t : ℝ) :
   filter_upwards with s
   by_cases hs : s ≤ t <;> simp [retarded, indicator, hs, sub_nonneg, sub_sub_cancel]
 
+/-- Linearity of the response to forcing. -/
 theorem response_linear (k f g : ℝ → ℝ) (a b t : ℝ)
-    (hf : IntegrableOn (fun u => k u * f (t-u)) (Ici 0))
-    (hg : IntegrableOn (fun u => k u * g (t-u)) (Ici 0)) :
+    (hf : IntegrableOn (fun u => k u * f (t - u)) (Ici 0))
+    (hg : IntegrableOn (fun u => k u * g (t - u)) (Ici 0)) :
     response k (fun s => a * f s + b * g s) t = a * response k f t + b * response k g t := by
   unfold response
   simp_rw [show ∀ u, k u * (a * f (t-u) + b * g (t-u)) =
     a * (k u * f (t-u)) + b * (k u * g (t-u)) from fun _ => by ring]
   rw [integral_add (hf.const_mul a) (hg.const_mul b), integral_const_mul, integral_const_mul]
 
+/-- The response depends only on past and present forcing. -/
 theorem response_causal (k f g : ℝ → ℝ) (t : ℝ) (h : EqOn f g (Iic t)) :
     response k f t = response k g t := by
   rw [response_history, response_history]
   exact setIntegral_congr_fun measurableSet_Iic fun s hs => by rw [h hs]
 
+/-- Time translations commute with response. -/
 theorem response_translate (k f : ℝ → ℝ) (a t : ℝ) :
     response k (fun s => f (s-a)) t = response k f (t-a) := by
   unfold response
   simp_rw [sub_right_comm t _ a]
 
+/-- Constant field switched off at zero. -/
 def stepOff (a : ℝ) : ℝ → ℝ := (Iic 0).indicator (fun _ => a)
 
+/-- Relaxation after switching off the field. -/
 def relaxation (k : ℝ → ℝ) (t : ℝ) := ∫ u in Ioi t, k u
 
+/-- Step response expressed through relaxation. -/
 theorem response_step (k : ℝ → ℝ) (a : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     response k (stepOff a) t = a * relaxation k t := by
   unfold response relaxation
@@ -65,6 +77,7 @@ theorem response_step (k : ℝ → ℝ) (a : ℝ) {t : ℝ} (ht : 0 ≤ t) :
   rw [setIntegral_indicator measurableSet_Ici, inter_eq_right.mpr (Ici_subset_Ici.mpr ht),
     integral_Ici_eq_integral_Ioi, integral_const_mul]
 
+/-- Time derivative of the relaxation integral. -/
 theorem relaxation_derivative {k : ℝ → ℝ} (hi : IntegrableOn k (Ioi 0))
     {t : ℝ} (ht : 0 < t) (hk : ContinuousAt k t) : HasDerivAt (relaxation k) (-k t) t := by
   have hd := intervalIntegral.integral_hasDerivAt_right
@@ -89,34 +102,48 @@ theorem relaxation_derivative_at_switch {k : ℝ → ℝ} (hi : IntegrableOn k (
   linarith
 
 /-- Connected equilibrium correlation of two observables evaluated at lag t and at zero. -/
+@[nolint unusedArguments]
 def equilibriumCorrelation {X : Type*} [MeasurableSpace X] (P : Measure X)
     [IsProbabilityMeasure P] (B : ℝ → X → ℝ) (A : X → ℝ) (t : ℝ) :=
   ∫ x, (B t x - ∫ y, B t y ∂P) * (A x - ∫ y, A y ∂P) ∂P
 
+/-- Inverse thermal energy. -/
 def inverseTemperature (kB T : ℝ) := (kB * T)⁻¹
 
+/-- Inverse temperature is positive. -/
 theorem inverseTemperature_pos {kB T : ℝ} (hk : 0 < kB) (hT : 0 < T) :
     0 < inverseTemperature kB T := inv_pos.mpr (mul_pos hk hT)
 
 /-- The input to classical FDT is the derivative of the connected equilibrium correlation
 on positive lags. The two-sided derivative at zero need not exist. -/
 structure ClassicalCorrelation where
+  /-- Inverse temperature. -/
   beta : ℝ
+  /-- Positive inverse temperature. -/
   beta_pos : 0 < beta
+  /-- Equilibrium correlation. -/
   corr : ℝ → ℝ
+  /-- Time derivative of the correlation. -/
   slope : ℝ → ℝ
+  /-- Continuity from time zero. -/
   continuous : ContinuousOn corr (Ici 0)
+  /-- Derivative at positive times. -/
   derivative : ∀ t > 0, HasDerivAt corr (slope t) t
+  /-- Decay at long times. -/
   decay : Tendsto corr atTop (𝓝 0)
+  /-- Integrability of the derivative. -/
   integrableSlope : IntegrableOn slope (Ioi 0)
 
+/-- Retarded kernel from a classical correlation. -/
 def classicalKernel (c : ClassicalCorrelation) : ℝ → ℝ :=
   retarded (fun t => -c.beta * c.slope t)
 
+/-- Classical fluctuation–dissipation identity. -/
 theorem classical_fdt (c : ClassicalCorrelation) {t : ℝ} (ht : 0 < t) :
     classicalKernel c t = -c.beta * deriv c.corr t := by
   simp [classicalKernel, retarded, ht.le, (c.derivative t ht).deriv]
 
+/-- Relaxation in terms of equilibrium correlation. -/
 theorem classical_relaxation (c : ClassicalCorrelation) {t : ℝ} (ht : 0 ≤ t) :
     relaxation (classicalKernel c) t = c.beta * c.corr t := by
   have h := integral_Ioi_of_hasDerivAt_of_tendsto
@@ -125,18 +152,22 @@ theorem classical_relaxation (c : ClassicalCorrelation) {t : ℝ} (ht : 0 ≤ t)
     (c.integrableSlope.mono_set (Ioi_subset_Ioi ht)) c.decay
   unfold relaxation
   rw [setIntegral_congr_fun measurableSet_Ioi (g := fun x => -c.beta * c.slope x)
-    (fun x (hx : t < x) => by simp [classicalKernel, retarded, ht.trans hx.le]), integral_const_mul, h]
+    (fun x (hx : t < x) => by simp [classicalKernel, retarded, ht.trans hx.le]), integral_const_mul,
+      h]
   ring
 
+/-- Static susceptibility from the initial correlation. -/
 theorem static_susceptibility (c : ClassicalCorrelation) :
     (∫ t in Ioi 0, classicalKernel c t) = c.beta * c.corr 0 :=
   classical_relaxation c le_rfl
 
+/-- Onsager regression after switch-off. -/
 theorem onsager_regression (c : ClassicalCorrelation) (a : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     response (classicalKernel c) (stepOff a) t = c.beta * a * c.corr t := by
   rw [response_step _ _ ht, classical_relaxation c ht]
   ring
 
+/-- Normalized relaxation follows normalized correlation. -/
 theorem normalized_regression (c : ClassicalCorrelation) {a t : ℝ} (ht : 0 ≤ t)
     (ha : a ≠ 0) (hc : c.corr 0 ≠ 0) :
     response (classicalKernel c) (stepOff a) t / response (classicalKernel c) (stepOff a) 0 =
@@ -154,7 +185,7 @@ variable {X : Type*} [MeasurableSpace X] (P : Measure X)
 the negative lag derivative. Mean-square differentiability of A suffices because
 pairing with B is continuous on the equilibrium L² space. -/
 theorem stationary_flux_response
-    (hstat : ∀ t s, inner ℝ (B t) (A s) = c.corr (t-s))
+    (hstat : ∀ t s, inner ℝ (B t) (A s) = c.corr (t - s))
     (hvel : HasDerivAt A V 0) {t : ℝ} (ht : 0 < t) :
     classicalKernel c t = c.beta * ∫ x, B t x * V x ∂P := by
   have hd := (innerSL ℝ (B t)).hasFDerivAt.comp_hasDerivAt 0 hvel
@@ -173,7 +204,7 @@ theorem stationary_flux_response
 /-- Average the microscopic impulse over both the perturbation history and the
 equilibrium ensemble. Fubini and stationarity give the macroscopic convolution. -/
 theorem equilibrium_history_response [IsProbabilityMeasure P] (f : ℝ → ℝ) (t : ℝ)
-    (hstat : ∀ u s, inner ℝ (B u) (A s) = c.corr (u-s))
+    (hstat : ∀ u s, inner ℝ (B u) (A s) = c.corr (u - s))
     (hvel : HasDerivAt A V 0)
     (hi : Integrable (fun z : X × ℝ => c.beta * (B z.2 z.1 * V z.1) * f (t-z.2))
       (P.prod (volume.restrict (Ioi 0)))) :
@@ -195,15 +226,19 @@ def gibbsPreparedMean {X : Type*} [MeasurableSpace X] (P : Measure X)
     (B A : X → ℝ) (q e : ℝ) :=
   (∫ x, B x * exp (e * (q * A x)) ∂P) / ∫ x, exp (e * (q * A x)) ∂P
 
-private theorem gibbsMoment_derivative {X : Type*} [Fintype X] [MeasurableSpace X]
+private theorem gibbsMoment_derivative {X : Type*} [Finite X] [MeasurableSpace X]
     [MeasurableSingletonClass X] (P : Measure X) [IsProbabilityMeasure P] (B Q : X → ℝ) :
     HasDerivAt (fun e => ∫ x, B x * exp (e * Q x) ∂P) (∫ x, B x * Q x ∂P) 0 := by
+  let := Fintype.ofFinite X
   simp_rw [integral_fintype (Integrable.of_finite), smul_eq_mul]
   apply HasDerivAt.fun_sum
   intro x _
   simpa using ((((hasDerivAt_id (0 : ℝ)).mul_const (Q x)).exp.const_mul (B x)).const_mul
     (P.real {x}))
 
+-- The Gibbs response theorems retain the finite enumeration used by their callers.
+set_option linter.unusedFintypeInType false in
+/-- Derivative of the Gibbs-prepared mean at zero perturbation. -/
 theorem gibbs_step_derivative {X : Type*} [Fintype X] [MeasurableSpace X]
     [MeasurableSingletonClass X] (P : Measure X) [IsProbabilityMeasure P]
     (B : ℝ → X → ℝ) (A : X → ℝ) (q t : ℝ) :
@@ -223,6 +258,7 @@ theorem gibbs_step_derivative {X : Type*} [Fintype X] [MeasurableSpace X]
   rw [integral_const_mul]
   ring
 
+set_option linter.unusedFintypeInType false in
 /-- Identify the retarded step response with the field derivative of a normalized
 Gibbs expectation whenever the equilibrium correlation has the stated decay. -/
 theorem gibbs_step_response {X : Type*} [Fintype X] [MeasurableSpace X]
@@ -236,10 +272,12 @@ theorem gibbs_step_response {X : Type*} [Fintype X] [MeasurableSpace X]
 
 private def phase (w t : ℝ) := Complex.exp ((w * t : ℝ) * Complex.I)
 
-def susceptibility (k : ℝ → ℝ) (w : ℝ) : ℂ :=
+/-- One-sided Fourier transform of the response kernel. -/
+@[no_expose] def susceptibility (k : ℝ → ℝ) (w : ℝ) : ℂ :=
   ∫ t in Ioi 0, phase w t * (k t : ℂ)
 
-def powerSpectrum (C : ℝ → ℝ) (w : ℝ) : ℂ := ∫ t, phase w t * (C t : ℂ)
+/-- Fourier transform of the correlation function. -/
+@[no_expose] def powerSpectrum (C : ℝ → ℝ) (w : ℝ) : ℂ := ∫ t, phase w t * (C t : ℂ)
 
 private theorem phase_neg (w t : ℝ) : phase (-w) t = conj (phase w t) := by
   simp [phase, ← Complex.exp_conj]
@@ -250,26 +288,31 @@ private theorem phase_integrable {f : ℝ → ℝ} {m : Measure ℝ} (hf : Integ
   · exact (show Continuous (phase w) by unfold phase; fun_prop).aestronglyMeasurable
   · exact ae_of_all _ fun t => (Complex.norm_exp_ofReal_mul_I _).le
 
+/-- Zero-frequency susceptibility. -/
 theorem susceptibility_zero (k : ℝ → ℝ) :
     susceptibility k 0 = (relaxation k 0 : ℂ) := by
   simp [susceptibility, phase, relaxation, integral_complex_ofReal]
 
+/-- Conjugate symmetry of susceptibility. -/
 theorem susceptibility_hermitian (k : ℝ → ℝ) (w : ℝ) :
     susceptibility k (-w) = conj (susceptibility k w) := by
   unfold susceptibility
   rw [← integral_conj]
   simp [phase_neg]
 
+/-- Parity of the real and imaginary parts. -/
 theorem susceptibility_parity (k : ℝ → ℝ) (w : ℝ) :
     (susceptibility k (-w)).re = (susceptibility k w).re ∧
     (susceptibility k (-w)).im = -(susceptibility k w).im := by
   simp [susceptibility_hermitian]
 
+/-- Cosine transform for the real component. -/
 theorem susceptibility_real {k : ℝ → ℝ} (hk : IntegrableOn k (Ioi 0)) (w : ℝ) :
     (susceptibility k w).re = ∫ t in Ioi 0, cos (w*t) * k t := by
   simpa [susceptibility, phase, ← Complex.ofReal_mul, Complex.exp_ofReal_mul_I_re] using
     (integral_re (phase_integrable hk w)).symm
 
+/-- Sine transform for the imaginary component. -/
 theorem susceptibility_imag {k : ℝ → ℝ} (hk : IntegrableOn k (Ioi 0)) (w : ℝ) :
     (susceptibility k w).im = ∫ t in Ioi 0, sin (w*t) * k t := by
   simpa [susceptibility, phase, ← Complex.ofReal_mul, Complex.exp_ofReal_mul_I_im] using
@@ -293,6 +336,7 @@ theorem even_power_spectrum {C : ℝ → ℝ} (he : Function.Even C) (hi : Integ
   apply Complex.ext <;> simp
   ring
 
+/-- Frequency-domain fluctuation–dissipation identity. -/
 theorem frequency_fdt (c : ClassicalCorrelation) (he : Function.Even c.corr)
     (hi : Integrable c.corr) (w : ℝ) :
     ((susceptibility (classicalKernel c) w).im : ℂ) =
@@ -330,7 +374,7 @@ theorem frequency_fdt (c : ClassicalCorrelation) (he : Function.Even c.corr)
   ring
 
 /-- Debye kernel parametrized by static susceptibility and positive decay rate. -/
-def debyeKernel (a g : ℝ) := retarded (fun t => a * g * exp (-g*t))
+def debyeKernel (a g : ℝ) := retarded (fun t => a * g * exp (-g * t))
 
 /-- An even exponential equilibrium correlation with variance v has static
 susceptibility βv. Its right derivative fixes the endpoint value of the kernel. -/
@@ -347,12 +391,13 @@ def debyeCorrelation (v beta g : ℝ) (hb : 0 < beta) (hg : 0 < g) : ClassicalCo
     simp [abs_of_pos hx]
   decay := by
     have h := tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hg))
-    apply (show Tendsto (fun t : ℝ => v * exp (-g*t)) atTop (𝓝 0) by
+    apply (show Tendsto (fun t : ℝ => v * exp (-g * t)) atTop (𝓝 0) by
       simpa using (tendsto_const_nhds (x := v)).mul h).congr'
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     rw [abs_of_nonneg ht]
   integrableSlope := (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hg) 0).const_mul _
 
+/-- Classical kernel for exponential decay. -/
 theorem debye_classical_kernel (v beta g : ℝ) (hb : 0 < beta) (hg : 0 < g) :
     classicalKernel (debyeCorrelation v beta g hb hg) = debyeKernel (beta * v) g := by
   unfold classicalKernel debyeKernel
@@ -361,8 +406,9 @@ theorem debye_classical_kernel (v beta g : ℝ) (hb : 0 < beta) (hg : 0 < g) :
   dsimp [debyeCorrelation]
   ring
 
+/-- Exponential Debye relaxation. -/
 theorem debye_relaxation (a : ℝ) {g t : ℝ} (hg : 0 < g) (ht : 0 ≤ t) :
-    relaxation (debyeKernel a g) t = a * exp (-g*t) := by
+    relaxation (debyeKernel a g) t = a * exp (-g * t) := by
   unfold relaxation
   rw [setIntegral_congr_fun measurableSet_Ioi (g := fun x => a * g * exp (-g*x))
     (fun x (hx : t < x) => by simp [debyeKernel, retarded, ht.trans hx.le]),
@@ -370,7 +416,7 @@ theorem debye_relaxation (a : ℝ) {g t : ℝ} (hg : 0 < g) (ht : 0 ≤ t) :
   field_simp
 
 private theorem exponential_transform {k : ℝ → ℝ} {g : ℝ} (hg : 0 < g) (b w : ℝ)
-    (h : ∀ t > 0, k t = b * exp (-g*t)) :
+    (h : ∀ t > 0, k t = b * exp (-g * t)) :
     susceptibility k w = (b : ℂ) / ((g : ℂ) - w * Complex.I) := by
   let z : ℂ := -(g : ℂ) + w * Complex.I
   have hz : z.re < 0 := by simpa [z] using hg
@@ -384,16 +430,19 @@ private theorem exponential_transform {k : ℝ → ℝ} {g : ℝ} (hg : 0 < g) (
     dsimp [z]
     ring
   unfold susceptibility
-  rw [setIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) (fun t ht => he t ht), integral_const_mul,
+  rw [setIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) (fun t ht => he t ht),
+    integral_const_mul,
     integral_exp_mul_complex_Ioi hz]
   have hz' : z = -((g : ℂ) - w * Complex.I) := by dsimp [z]; ring
   simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, hz', div_eq_mul_inv, inv_neg,
     neg_mul_neg, one_mul]
 
+/-- Frequency response of the Debye model. -/
 theorem debye_susceptibility (a : ℝ) {g : ℝ} (hg : 0 < g) (w : ℝ) :
     susceptibility (debyeKernel a g) w = (a * g : ℝ) / ((g : ℂ) - w * Complex.I) :=
   exponential_transform hg (a*g) w fun t ht => by simp [debyeKernel, retarded, ht.le]
 
+/-- Real and imaginary Debye response. -/
 theorem debye_components (a : ℝ) {g : ℝ} (hg : 0 < g) (w : ℝ) :
     (susceptibility (debyeKernel a g) w).re = a * g^2 / (g^2 + w^2) ∧
     (susceptibility (debyeKernel a g) w).im = a * g * w / (g^2 + w^2) := by
@@ -419,6 +468,7 @@ theorem debye_loss_peak {a g : ℝ} (ha : 0 < a) (hg : 0 < g) (w : ℝ) :
     · rintro rfl
       ring
 
+/-- Integrated Debye sum rule. -/
 theorem debye_sum_rule (a : ℝ) {g : ℝ} (hg : 0 < g) :
     ((2 / π * ∫ w in Ioi 0, (susceptibility (debyeKernel a g) w).im / w : ℝ) : ℂ) =
       susceptibility (debyeKernel a g) 0 := by
@@ -426,7 +476,8 @@ theorem debye_sum_rule (a : ℝ) {g : ℝ} (hg : 0 < g) :
       (a / g) * (1 + (g⁻¹ * w)^2)⁻¹ := by
     rw [(debye_components a hg w).2]
     field_simp [hg.ne', hw.ne']
-  rw [setIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) (fun w hw => h w hw), integral_const_mul,
+  rw [setIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) (fun w hw => h w hw),
+    integral_const_mul,
     integral_comp_mul_left_Ioi (fun x : ℝ => (1 + x^2)⁻¹) 0 (inv_pos.mpr hg),
     susceptibility_zero, debye_relaxation a hg le_rfl]
   simp [integral_Ioi_inv_one_add_sq]
@@ -437,6 +488,7 @@ itself. Its integral at zero frequency is the Green–Kubo diffusivity times β.
 def mobility (p : BrownianLangevin.ModelAssumptions) :=
   susceptibility (fun t => inverseTemperature p.k p.T * BrownianLangevin.covariance p t)
 
+/-- Mobility of the Ornstein–Uhlenbeck model. -/
 theorem ou_mobility (p : BrownianLangevin.ModelAssumptions) (w : ℝ) :
     mobility p w = 1 / ((p.m : ℂ) * (p.γ - w * Complex.I)) := by
   unfold mobility
@@ -446,6 +498,7 @@ theorem ou_mobility (p : BrownianLangevin.ModelAssumptions) (w : ℝ) :
     field_simp [p.k_pos.ne', p.T_pos.ne', p.m_pos.ne'])]
   simp [div_eq_mul_inv, mul_comm]
 
+/-- Einstein relation from the Kubo formula. -/
 theorem einstein_kubo (p : BrownianLangevin.ModelAssumptions) :
     mobility p 0 = (inverseTemperature p.k p.T * BrownianLangevin.diffusivity p : ℝ) ∧
     inverseTemperature p.k p.T * BrownianLangevin.diffusivity p = 1 / (p.m * p.γ) := by

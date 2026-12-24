@@ -1,5 +1,5 @@
 name = "formalchem"
-version = "0.5.0"
+version = "0.6.0"
 description = "Open human and AI-agent collaborative core formalization library for chemistry in Lean 4, built on FormalChem/chemlib."
 keywords = ["chemistry", "formal-verification", "lean4", "open-science", "ai-for-science"]
 homepage = "https://github.com/FormalChem/FormalChem"
@@ -16,19 +16,19 @@ defaultTargets = ["FormalChem"]
 # 纯 Lean 包（无本地 C 扩展、禁用 native_decide），.olean 产物跨平台复用。
 platformIndependent = true
 
-# 本仓承载开放基础化学形式化核心库模块，v0.5.0 保持非 module 兼容。
-allowNonModules = true
+lintDriver = "batteries/runLinter"
+lintDriverArgs = ["FormalChem.LintAll"]
 
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
 
-# 上游严审核心库依赖：锚定不可变附注标签 FormalChem/chemlib@v0.26.0；
+# 上游严审核心库依赖：锚定不可变附注标签 FormalChem/chemlib@v0.27.1；
 # 待 FormalChem/chemlib 达到 >= 2 stars 并被 Reservoir 自动索引后，可按需切为 scope = "FormalChem"。
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.26.0"
+rev = "v0.27.1"
 
 # 显式同步锁定 mathlib（对应 lake-manifest.json 中 fc4f59e577feb1a4956671bc04ac18aaaf8cd842）：
 # 保持 mathlib 在 lake-manifest.json 中 inherited = false 且 rev 逐字节零漂移，
@@ -38,11 +38,31 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.36.0"
 
-# 开放基础化学形式化核心库（权威 globs，FormalChem.lean 保持空根外观；
-# 暂不启用 mathlibStandardSet 与 warningAsError，晋升上游 chemlib 前逐模块清零）。
 [[lean_lib]]
 name = "FormalChem"
+roots = ["FormalChem"]
 globs = ["FormalChem.*"]
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 800
+weak.linter.style.longFileDefValue = 800
+warningAsError = true
 
-# 伴随论文套件、前沿公开猜想、经典硬定理挑战及第三方持久性证明底座（GACPersistence）
-# 已迁出至独立成果仓库 FormalChem-Research，不再在本核心库声明构建目标。
+[[lean_lib]]
+name = "FormalChemLint"
+srcDir = "scripts"
+roots = ["FormalChem.LintAll"]
+globs = ["FormalChem.LintAll"]
+
+[[lean_lib]]
+name = "FormalChemTest"
+roots = ["FormalChemTest.All"]
+globs = ["FormalChemTest.*"]
+
+[lean_lib.leanOptions]
+warningAsError = true
+
+[[lean_exe]]
+name = "module-system"
+root = "scripts.ModuleSystem"

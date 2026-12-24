@@ -1,8 +1,12 @@
-import FormalChem.Composition.PassiveNetworks.Dirichlet
+module
+
+public import FormalChem.Composition.PassiveNetworks.Dirichlet
 
 /-!
 # Phase banks, passive circuits and Lagrangian relations
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.PassiveNetworks
 
@@ -21,22 +25,26 @@ inductive Bank
 
 namespace Bank
 
+/-- Number of circuit ports. -/
 abbrev count : Bank → ℕ
   | .ports n => n
   | .pair a b => a.count + b.count
 
+/-- Dimension of the boundary representation. -/
 abbrev width : Bank → ℕ
   | .ports n => n + n
   | .pair a b => a.width + b.width
 
 end Bank
 
-private def first (m n : ℕ) : Vec (m + n) →ₗ[ℝ] Vec m where
+/-- Projection to the first group of coordinates. -/
+def first (m n : ℕ) : Vec (m + n) →ₗ[ℝ] Vec m where
   toFun x := x ∘ Fin.castAdd n
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private def last (m n : ℕ) : Vec (m + n) →ₗ[ℝ] Vec n where
+/-- Projection to the second group of coordinates. -/
+def last (m n : ℕ) : Vec (m + n) →ₗ[ℝ] Vec n where
   toFun x := x ∘ Fin.natAdd m
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -52,13 +60,16 @@ namespace Bank
 /-- Extract the potential or the oriented current coordinates from a phase bank. -/
 def coordinates (current : Bool) : (a : Bank) → Vec a.width →ₗ[ℝ] Vec a.count
   | .ports n => if current then last n n else first n n
-  | .pair a b => SignalFlowGraphs.join.comp
+  | .pair a b => GraphicalLinearAlgebra.appendSignals.comp
       (((coordinates current a).comp (first a.width b.width)).prod
        ((coordinates current b).comp (last a.width b.width)))
 
+/-- Voltage component of boundary data. -/
 def voltage := coordinates false
+/-- Flow component of boundary data. -/
 def flow := coordinates true
 
+/-- Power at a circuit boundary. -/
 def portPower (a : Bank) (x : Vec a.width) : ℝ := a.voltage x ⬝ᵥ a.flow x
 
 private theorem power_pair (a b : Bank) (x : Vec (a.pair b).width) :
@@ -72,7 +83,9 @@ def work (X : Bank) (x y : Vec X.width) := X.voltage x ⬝ᵥ X.flow y
 def reindex {m n : ℕ} (h : m = n) (x : Vec m) : Vec n := x ∘ Fin.cast h.symm
 
 private theorem reindex_cancel {m n : ℕ} (h : m = n) (x : Vec n) :
-    reindex h (reindex h.symm x) = x := by subst n; rfl
+    reindex h (reindex h.symm x) = x := by
+  subst n
+  rfl
 
 /-- A regrouping reindexes ordered coordinates by an equality of widths. The transported
 voltage-current pairing must agree for every pair of states. -/
@@ -80,7 +93,7 @@ structure Regroup (X Y : Bank) where
   width_eq : X.width = Y.width
   work_eq : ∀ x y, X.work x y = Y.work (reindex width_eq x) (reindex width_eq y)
 
-private theorem Regroup.reverse {X Y : Bank} (r : Regroup X Y) : Regroup Y X where
+theorem Regroup.reverse {X Y : Bank} (r : Regroup X Y) : Regroup Y X where
   width_eq := r.width_eq.symm
   work_eq x y := by simpa only [reindex_cancel] using
                       (r.work_eq (reindex r.width_eq.symm x) (reindex r.width_eq.symm y)).symm
@@ -92,11 +105,11 @@ private theorem work_append (X Y : Bank) (x u : Vec X.width) (y v : Vec Y.width)
   simp only [dot_append, first, last, LinearMap.coe_mk, AddHom.coe_mk,
     Function.comp_def, Fin.append_left, Fin.append_right, work]
 
-private theorem splitVec {m n : ℕ} (x : Vec (m+n)) :
+private theorem splitVec {m n : ℕ} (x : Vec (m + n)) :
     ∃ (a : Vec m) (b : Vec n), x = Fin.append a b :=
   ⟨first m n x,last m n x,Fin.append_castAdd_natAdd.symm⟩
 
-private theorem regroupAssoc (X Y Z : Bank) : Regroup ((X.pair Y).pair Z) (X.pair (Y.pair Z)) where
+theorem regroupAssoc (X Y Z : Bank) : Regroup ((X.pair Y).pair Z) (X.pair (Y.pair Z)) where
   width_eq := Nat.add_assoc ..
   work_eq x t := by
     obtain ⟨xy,z,rfl⟩ := splitVec x
@@ -112,7 +125,7 @@ private theorem empty_work (x y : Vec (ports 0).width) : (ports 0).work x y = 0 
   unfold work dotProduct
   exact Finset.sum_of_isEmpty _
 
-private theorem regroupLeft (X : Bank) : Regroup ((ports 0).pair X) X where
+theorem regroupLeft (X : Bank) : Regroup ((ports 0).pair X) X where
   width_eq := Nat.zero_add _
   work_eq x y := by
     obtain ⟨a,x,rfl⟩ := splitVec x
@@ -123,7 +136,7 @@ private theorem regroupLeft (X : Bank) : Regroup ((ports 0).pair X) X where
       rw [Fin.append_left_nil i v rfl]; rfl
     rw [h, h, empty_work a b, zero_add]
 
-private theorem regroupRight (X : Bank) : Regroup (X.pair (ports 0)) X where
+theorem regroupRight (X : Bank) : Regroup (X.pair (ports 0)) X where
   width_eq := Nat.add_zero _
   work_eq x y := by
     obtain ⟨x,a,rfl⟩ := splitVec x
@@ -137,12 +150,12 @@ end Bank
 variable {X Y Z U : Bank}
 
 /-- Concatenated input and output potentials, ordered inputs first. -/
-private def voltages (X Y : Bank) : (Vec X.width × Vec Y.width) →ₗ[ℝ] Vec (X.count + Y.count) :=
-  SignalFlowGraphs.join.comp (X.voltage.prodMap Y.voltage)
+def voltages (X Y : Bank) : (Vec X.width × Vec Y.width) →ₗ[ℝ] Vec (X.count + Y.count) :=
+  GraphicalLinearAlgebra.appendSignals.comp (X.voltage.prodMap Y.voltage)
 
 /-- Currents entering the device at both of its banks. -/
-private def currents (X Y : Bank) : (Vec X.width × Vec Y.width) →ₗ[ℝ] Vec (X.count + Y.count) :=
-  SignalFlowGraphs.join.comp (X.flow.prodMap (-Y.flow))
+def currents (X Y : Bank) : (Vec X.width × Vec Y.width) →ₗ[ℝ] Vec (X.count + Y.count) :=
+  GraphicalLinearAlgebra.appendSignals.comp (X.flow.prodMap (-Y.flow))
 
 private theorem oriented_work (x : Vec X.width) (y : Vec Y.width) :
     voltages X Y (x,y) ⬝ᵥ currents X Y (x,y) = X.portPower x - Y.portPower y := by
@@ -189,11 +202,33 @@ def Operates : {X Y : Bank} → Circuit X Y → Vec X.width → Vec Y.width → 
       g.Operates (last _ _ x) (last _ _ y) q ∧ d = p + q
 
 private theorem mem_reindex {m n : ℕ} (h : m = n) (x : Vec m) (y : Vec n) :
-    (x,y) ∈ SignalFlowGraphs.castRel rfl h (SignalFlowGraphs.identity ℝ _) ↔
-      y = Bank.reindex h x := by subst n; rfl
+    (x, y) ∈ SignalFlowGraphs.castRel rfl h (SignalFlowGraphs.identity ℝ _) ↔
+      y = Bank.reindex h x := by
+  subst n
+  rw [SignalFlowGraphs.mem_castRel, SignalFlowGraphs.mem_identity]
+  rfl
 
+private theorem mem_parallel {a b c d : ℕ} (R : Rel a b) (S : Rel c d)
+    (x : Vec (a + c)) (y : Vec (b + d)) :
+    (x,y) ∈ SignalFlowGraphs.tensor R S ↔
+      (first _ _ x, first _ _ y) ∈ R ∧ (last _ _ x, last _ _ y) ∈ S := by
+  obtain ⟨u,v,rfl⟩ : ∃ u v, x = Fin.append (m := a) (n := c) u v :=
+    ⟨_, _, Fin.append_castAdd_natAdd.symm⟩
+  obtain ⟨w,z,rfl⟩ : ∃ w z, y = Fin.append (m := b) (n := d) w z :=
+    ⟨_, _, Fin.append_castAdd_natAdd.symm⟩
+  rw [SignalFlowGraphs.mem_tensor]
+  simp [first, last, Function.comp_def]
+
+private theorem mem_swap {a b : ℕ} (x : Vec (a + b)) (y : Vec (b + a)) :
+    (x,y) ∈ SignalFlowGraphs.braiding ℝ a b ↔ y = Fin.append (last a b x) (first a b x) := by
+  obtain ⟨u,v,rfl⟩ : ∃ u v, x = Fin.append (m := a) (n := b) u v :=
+    ⟨_, _, Fin.append_castAdd_natAdd.symm⟩
+  rw [SignalFlowGraphs.mem_braiding]
+  simp [first, last, Function.comp_def]
+
+/-- Exact characterization of the circuit boundary relation. -/
 theorem blackBox_exact (f : Circuit X Y) (x : Vec X.width) (y : Vec Y.width) :
-    (x,y) ∈ f.blackBox ↔ ∃ d, f.Operates x y d := by
+    (x, y) ∈ f.blackBox ↔ ∃ d, f.Operates x y d := by
   induction f with
   | component N =>
     change (_, _) ∈ N.behavior ↔ _
@@ -201,29 +236,34 @@ theorem blackBox_exact (f : Circuit X Y) (x : Vec X.width) (y : Vec Y.width) :
     exact ⟨fun ⟨u,h,j⟩ => ⟨_, u, h, j, rfl⟩, fun ⟨_,u,h,j,_⟩ => ⟨u,h,j⟩⟩
   | regroup r => exact ⟨fun h => ⟨0,(mem_reindex ..).mp h,rfl⟩,
       fun ⟨_,h,_⟩ => (mem_reindex ..).mpr h⟩
-  | wire => exact ⟨fun h => ⟨0,h,rfl⟩, fun ⟨_,h,_⟩ => h⟩
-  | swap => exact ⟨fun h => ⟨0,h,rfl⟩, fun ⟨_,h,_⟩ => h⟩
+  | wire => simp [blackBox, Operates]
+  | swap => simp [blackBox, Operates, mem_swap]
   | series f g hf hg =>
-    change (∃ w, (x,w) ∈ f.blackBox ∧ (w,y) ∈ g.blackBox) ↔ _
+    rw [blackBox, SignalFlowGraphs.mem_comp]
     simp_rw [hf, hg]
     exact ⟨fun ⟨w,⟨p,h⟩,q,j⟩ => ⟨_,w,p,q,h,j,rfl⟩,
       fun ⟨_,w,p,q,h,j,_⟩ => ⟨w,⟨p,h⟩,q,j⟩⟩
   | tensor f g hf hg =>
-    change ((first _ _ x, first _ _ y) ∈ f.blackBox ∧ (last _ _ x, last _ _ y) ∈ g.blackBox) ↔ _
+    rw [blackBox, mem_parallel]
     rw [hf,hg]
     exact ⟨fun ⟨⟨p,h⟩,q,j⟩ => ⟨_,p,q,h,j,rfl⟩, fun ⟨_,p,q,h,j,_⟩ => ⟨⟨p,h⟩,q,j⟩⟩
 
+/-- Boundary behavior of a wire. -/
 theorem blackBox_wire (X : Bank) : (wire X).blackBox = SignalFlowGraphs.identity ℝ X.width := rfl
 
+/-- Boundary behavior of a swap. -/
 theorem blackBox_swap (X Y : Bank) :
     (swap X Y).blackBox = SignalFlowGraphs.braiding ℝ X.width Y.width := rfl
 
+/-- Boundary behavior of circuits in series. -/
 theorem blackBox_series (f : Circuit X Y) (g : Circuit Y Z) :
     (f.series g).blackBox = SignalFlowGraphs.comp f.blackBox g.blackBox := rfl
 
+/-- Boundary behavior of circuits in parallel. -/
 theorem blackBox_tensor (f : Circuit X Y) (g : Circuit Z U) :
     (f.tensor g).blackBox = SignalFlowGraphs.tensor f.blackBox g.blackBox := rfl
 
+/-- Power balance across the circuit. -/
 theorem power_balance (f : Circuit X Y) {x : Vec X.width} {y : Vec Y.width} {d : ℝ}
     (h : f.Operates x y d) : d = X.portPower x - Y.portPower y ∧ 0 ≤ d := by
   induction f generalizing d with
@@ -253,8 +293,9 @@ theorem power_balance (f : Circuit X Y) {x : Vec X.width} {y : Vec Y.width} {d :
     obtain ⟨hq,hqn⟩ := hg j
     exact ⟨by rw [Bank.power_pair, Bank.power_pair, hp, hq]; ring, add_nonneg hpn hqn⟩
 
+/-- Passivity of the circuit boundary relation. -/
 theorem blackBox_passive (f : Circuit X Y) {x : Vec X.width} {y : Vec Y.width}
-    (h : (x,y) ∈ f.blackBox) : 0 ≤ X.portPower x - Y.portPower y := by
+    (h : (x, y) ∈ f.blackBox) : 0 ≤ X.portPower x - Y.portPower y := by
   obtain ⟨d,hd⟩ := (f.blackBox_exact x y).mp h
   exact (f.power_balance hd).1 ▸ (f.power_balance hd).2
 
@@ -288,7 +329,8 @@ private theorem width_eq (a : Bank) : a.width = a.count + a.count := by
 private theorem coords_append (j : Bool) (a b : Bank) (x : Vec a.width) (y : Vec b.width) :
     coordinates j (a.pair b) (Fin.append x y) =
       Fin.append (coordinates j a x) (coordinates j b y) := by
-  change Fin.append (coordinates j a (first _ _ (Fin.append x y))) (coordinates j b (last _ _ (Fin.append x y))) = _
+  change Fin.append (coordinates j a (first _ _ (Fin.append x y))) (coordinates j b
+    (last _ _ (Fin.append x y))) = _
   rw [first_append,last_append]
 
 private theorem phase_surjective (a : Bank) :
@@ -371,7 +413,7 @@ end Bank
 /-- A relation equals its symplectic orthogonal in the signed product of
 input and output phase spaces. -/
 def SelfOrthogonal (X Y : Bank) (R : Rel X.width Y.width) : Prop :=
-  ∀ x y, (x,y) ∈ R ↔ ∀ u v, (u,v) ∈ R → X.form x u = Y.form y v
+  ∀ x y, (x, y) ∈ R ↔ ∀ u v, (u,v) ∈ R → X.form x u = Y.form y v
 
 private theorem packed_form (x u : Vec X.width) (y v : Vec Y.width) :
     symplectic (voltages X Y (x,y), currents X Y (x,y))
@@ -381,7 +423,8 @@ private theorem packed_form (x u : Vec X.width) (y v : Vec Y.width) :
   rw [dot_append,dot_append, dotProduct_neg, neg_dotProduct, Bank.form_apply,Bank.form_apply]
   ring
 
-private theorem pack_surjective (X Y : Bank) (p : Vec (X.count + Y.count) × Vec (X.count + Y.count)) :
+private theorem pack_surjective (X Y : Bank)
+    (p : Vec (X.count + Y.count) × Vec (X.count + Y.count)) :
     ∃ x y, (voltages X Y (x,y),currents X Y (x,y)) = p := by
   obtain ⟨v,i⟩ := p
   obtain ⟨x,hx⟩ := X.phase_surjective (first _ _ v, first _ _ i)
@@ -408,10 +451,11 @@ private theorem component_orthogonal (N : Network (X.count + Y.count) k e) :
 
 /-- Elimination of a shared phase bank preserves maximal isotropy. A
 functional vanishing on matched pairs factors through the mismatch map. -/
-private theorem series_orthogonal {R : Rel X.width Y.width} {S : Rel Y.width Z.width}
+theorem series_orthogonal {R : Rel X.width Y.width} {S : Rel Y.width Z.width}
     (hr : SelfOrthogonal X Y R) (hs : SelfOrthogonal Y Z S) :
     SelfOrthogonal X Z (SignalFlowGraphs.comp R S) := by
   intro x z
+  simp only [SignalFlowGraphs.mem_comp]
   constructor
   · rintro ⟨y,h,j⟩ u v ⟨w,hu,hv⟩
     exact ((hr x y).mp h u w hu).trans ((hs y z).mp j w v hv)
@@ -442,15 +486,17 @@ private theorem series_orthogonal {R : Rel X.width Y.width} {S : Rel Y.width Z.w
       change Y.form y (0 + -w) = X.form x 0 + -(Z.form z v) at hh
       simpa using hh
 
-private theorem tensor_orthogonal {R : Rel X.width Y.width} {S : Rel Z.width U.width}
+theorem tensor_orthogonal {R : Rel X.width Y.width} {S : Rel Z.width U.width}
     (hr : SelfOrthogonal X Y R) (hs : SelfOrthogonal Z U S) :
     SelfOrthogonal (X.pair Z) (Y.pair U) (SignalFlowGraphs.tensor R S) := by
   intro x y
   constructor
-  · rintro ⟨hx,hy⟩ u v ⟨hu,hv⟩
+  · simp only [Circuit.mem_parallel]
+    rintro ⟨hx,hy⟩ u v ⟨hu,hv⟩
     exact (Bank.form_pair ..).trans (((congrArg₂ (· + ·) ((hr _ _).mp hx _ _ hu)
       ((hs _ _).mp hy _ _ hv))).trans (Bank.form_pair ..).symm)
   · intro h
+    rw [Circuit.mem_parallel]
     constructor
     · apply (hr _ _).mpr
       intro u v huv
@@ -469,6 +515,7 @@ private theorem tensor_orthogonal {R : Rel X.width Y.width} {S : Rel Z.width U.w
         (eq.trans (Bank.form_pair Y U y (Fin.append 0 v)))
       simpa only [first_append, last_append, map_zero, zero_add] using eh
 
+/-- The circuit relation equals its symplectic orthogonal. -/
 theorem Circuit.blackBox_selfOrthogonal (f : Circuit X Y) : SelfOrthogonal X Y f.blackBox := by
   induction f with
   | component N => exact component_orthogonal N
@@ -497,7 +544,7 @@ theorem Circuit.blackBox_selfOrthogonal (f : Circuit X Y) : SelfOrthogonal X Y f
         (congrArg (Y.form _) hv)
   | wire X =>
     intro x y
-    change y = x ↔ _
+    simp only [blackBox_wire, SignalFlowGraphs.mem_identity]
     constructor
     · rintro rfl u v (rfl : v = u)
       rfl
@@ -505,6 +552,7 @@ theorem Circuit.blackBox_selfOrthogonal (f : Circuit X Y) : SelfOrthogonal X Y f
       exact X.form_injective (LinearMap.ext fun u => (h u u rfl).symm)
   | swap X Y =>
     intro x y
+    simp only [blackBox_swap, Circuit.mem_swap]
     change y = Bank.exchange X Y x ↔ _
     constructor
     · rintro rfl u v (rfl : v = Bank.exchange X Y u)
@@ -545,6 +593,7 @@ private theorem signed_injective (X Y : Bank) : Function.Injective (signedForm X
     have he := LinearMap.congr_fun eq (0,v)
     simpa [signedForm,LinearMap.coprod_apply] using he
 
+/-- Dimension of a self-orthogonal relation. -/
 theorem SelfOrthogonal.finrank_eq {R : Rel X.width Y.width} (h : SelfOrthogonal X Y R) :
     Module.finrank ℝ R = X.count + Y.count := by
   let a := LinearEquiv.ofInjectiveOfFinrankEq (signedForm X Y) (signed_injective X Y) (by simp)

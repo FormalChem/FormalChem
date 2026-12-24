@@ -1,10 +1,14 @@
-import Chemlib.Structure.PolyaEnumeration
-import Mathlib.GroupTheory.Perm.Cycle.Factors
-import Mathlib.GroupTheory.SpecificGroups.Alternating
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Chemlib.Structure.PolyaEnumeration
+public import Mathlib.GroupTheory.Perm.Cycle.Factors
+public import Mathlib.GroupTheory.SpecificGroups.Alternating
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Data.Matrix.Basic
 
 /-! # Signed axis permutations and colourings with fixed multiplicities -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.StereoisomerCounting
 
@@ -24,8 +28,10 @@ def octFull : Subgroup (Perm (Fin 6)) where
 instance (p : Perm (Fin 6)) : Decidable (p ∈ octFull) :=
   inferInstanceAs (Decidable (∀ x, p (opposite x) = opposite (p x)))
 
-private def axis (x : Fin 6) : Fin 3 := ⟨x.val % 3, Nat.mod_lt _ (by decide)⟩
-private def positive (a : Fin 3) : Fin 6 := a.castLE (by decide)
+/-- Axis containing a given site. -/
+def axis (x : Fin 6) : Fin 3 := ⟨x.val % 3, Nat.mod_lt _ (by decide)⟩
+/-- Positive endpoint of a coordinate axis. -/
+def positive (a : Fin 3) : Fin 6 := a.castLE (by decide)
 
 private theorem axis_cases (x : Fin 6) :
     positive (axis x) = x ∨ opposite (positive (axis x)) = x := by
@@ -56,7 +62,7 @@ def axisAction : octFull →* Perm (Fin 3) where
       rw [axis_map, p.val.apply_symm_apply]
       exact (by revert a; decide) }
   map_one' := Perm.ext (by decide)
-  map_mul' p q := Perm.ext fun a => (axis_map p (q.val (positive a))).symm
+  map_mul' p q := by exact Perm.ext fun a => (axis_map p (q.val (positive a))).symm
 
 /-- Determinant of a signed permutation. The sign on six endpoints records
 the parity of sign flips (an exchange of coordinate axes exchanges two pairs). -/
@@ -65,6 +71,7 @@ def orientation : octFull →* ℤˣ :=
 
 /-- Proper octahedral symmetries, embedded via the inclusion of the full group. -/
 abbrev octRot := orientation.ker
+/-- Tetrahedral rotation action. -/
 abbrev tetraRot := alternatingGroup (Fin 4)
 
 instance (p : octFull) : Decidable (p ∈ octRot) :=
@@ -94,7 +101,7 @@ private theorem factor_square (u : ℤˣ) : inversionFactor u * inversionFactor 
 
 /-- The full octahedral group splits as rotations times the two central
 operations (identity and inversion), parametrized by the integer units. -/
-def octahedralProduct : octRot × ℤˣ ≃* octFull where
+@[no_expose] def octahedralProduct : octRot × ℤˣ ≃* octFull where
   toFun a := a.1.val * inversionFactor a.2
   invFun p := (⟨p * inversionFactor (orientation p), by
     change orientation (_ * _) = 1
@@ -115,13 +122,15 @@ def octahedralProduct : octRot × ℤˣ ≃* octFull where
   map_mul' := by
     rintro ⟨r,u⟩ ⟨s,v⟩
     have mulFactor : inversionFactor (u*v) = inversionFactor u * inversionFactor v := by
-      rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl | rfl <;> decide
+      rcases Int.units_eq_one_or u with rfl | rfl <;> rcases Int.units_eq_one_or v with rfl |
+        rfl <;> decide
     have comm : inversionFactor u * s.val = s.val * inversionFactor u := by
       unfold inversionFactor
       split
       · simp
       · exact inversion_central _
-    change (r.val * s.val) * inversionFactor (u*v) = (r.val * inversionFactor u) * (s.val * inversionFactor v)
+    change (r.val * s.val) * inversionFactor (u*v) = (r.val * inversionFactor u) * (s.val *
+      inversionFactor v)
     rw [mulFactor]
     simp only [mul_assoc, ← mul_assoc (inversionFactor u) s.val, comm]
 
@@ -137,11 +146,12 @@ omit [Fintype C] in
 private theorem content_invariant (g : G) (f : S → C) : content (g • f) = content f :=
   Equiv.sum_comp (toPermHom G S g⁻¹) (fun i => Finsupp.single (f i) 1)
 
+/-- Assignments of colors to sites. -/
 abbrev Colourings (S : Type*) [Fintype S] {C : Type*} (d : C →₀ ℕ) :=
   {f : S → C // content f = d}
 
 instance {d : C →₀ ℕ} : MulAction G (Colourings S d) where
-  smul g f := ⟨g • f.val, (content_invariant g f.val).trans f.property⟩
+  smul g f := ⟨g • f.val, by exact (content_invariant g f.val).trans f.property⟩
   one_smul f := Subtype.ext (one_smul _ f.val)
   mul_smul g h f := Subtype.ext (mul_smul g h f.val)
 
@@ -150,7 +160,8 @@ private noncomputable def orbitContent (G : Type*) [Group G] [MulAction G S] :
   Quotient.lift content fun _ b ⟨g,h⟩ => h ▸ content_invariant g b
 
 private noncomputable def compositionEquiv (G : Type*) [Group G] [MulAction G S] (d : C →₀ ℕ) :
-    orbitRel.Quotient G (Colourings S d) ≃ {q : orbitRel.Quotient G (S → C) // orbitContent G q = d} :=
+    orbitRel.Quotient G (Colourings S d) ≃ {q : orbitRel.Quotient G (S → C) // orbitContent G q =
+      d} :=
   Equiv.ofBijective (Quotient.lift
     (fun f : Colourings S d => (⟨Quotient.mk _ f.val, f.property⟩ : {q // orbitContent G q = d}))
     (fun _ _ ⟨g,h⟩ => Subtype.ext (Quotient.sound ⟨g, congrArg Subtype.val h⟩))) (by

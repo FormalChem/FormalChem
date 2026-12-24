@@ -1,7 +1,9 @@
-import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Equilibrium point defects
@@ -17,6 +19,8 @@ low-temperature equivalents of the exact interior minimizers.
 Reference: C. Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 20.
 -/
 
+@[expose] public section
+
 namespace FormalChem.MaterialsAndSolidState.PointDefects
 
 noncomputable section
@@ -27,9 +31,11 @@ open scoped Topology
 def siteEntropy (N n : ℝ) : ℝ :=
   N * log N - n * log n - (N - n) * log (N - n)
 
+/-- Free energy for Schottky defects. -/
 def schottkyFreeEnergy (m N H k T n : ℝ) : ℝ :=
   n * H - m * k * T * siteEntropy N n
 
+/-- Free energy for Frenkel pairs. -/
 def frenkelFreeEnergy (N I H k T n : ℝ) : ℝ :=
   n * H - k * T * (siteEntropy N n + siteEntropy I n)
 
@@ -52,6 +58,7 @@ private theorem odds_deriv {N n : ℝ} (hn : n ∈ Ioo 0 N) :
 private theorem curvature_pos {N n : ℝ} (hn : n ∈ Ioo 0 N) : 0 < curvature N n :=
   add_pos (one_div_pos.mpr hn.1) (one_div_pos.mpr (sub_pos.mpr hn.2))
 
+/-- Schottky free energy derivative with respect to defect count. -/
 theorem schottkyFreeEnergy_hasDerivAt {m N H k T n : ℝ} (hn : n ∈ Ioo 0 N) :
     HasDerivAt (schottkyFreeEnergy m N H k T)
       (H + m * k * T * (log n - log (N - n))) n := by
@@ -62,6 +69,7 @@ private theorem split_sites {N I n : ℝ} (hn : n ∈ Ioo 0 (min N I)) :
     n ∈ Ioo 0 N ∧ n ∈ Ioo 0 I :=
   ⟨⟨hn.1, (lt_min_iff.mp hn.2).1⟩, ⟨hn.1, (lt_min_iff.mp hn.2).2⟩⟩
 
+/-- Frenkel free energy derivative with respect to pair count. -/
 theorem frenkelFreeEnergy_hasDerivAt {N I H k T n : ℝ} (hn : n ∈ Ioo 0 (min N I)) :
     HasDerivAt (frenkelFreeEnergy N I H k T)
       (H + k*T*((log n - log (N-n)) + (log n - log (I-n)))) n := by
@@ -81,6 +89,7 @@ theorem schottkyFreeEnergy_second {m N H k T n : ℝ} (hm : 0 < m) (hk : 0 < k)
       exact (schottkyFreeEnergy_hasDerivAt hx).deriv)
   exact ⟨h, h.deriv ▸ mul_pos (mul_pos (mul_pos hm hk) hT) (curvature_pos hn)⟩
 
+/-- Frenkel free energy has positive second derivative. -/
 theorem frenkelFreeEnergy_second {N I H k T n : ℝ} (hk : 0 < k) (hT : 0 < T)
     (hn : n ∈ Ioo 0 (min N I)) :
     HasDerivAt (deriv (frenkelFreeEnergy N I H k T))
@@ -106,6 +115,7 @@ private theorem stationary_log {f : ℝ → ℝ} {n H b r : ℝ} (hb : 0 < b) (h
     apply hd.congr_deriv
     linarith [(eq_div_iff hb.ne').1 h]
 
+/-- Schottky stationarity fixes the vacancy odds. -/
 theorem schottky_stationary_iff {m N H k T n : ℝ} (hm : 0 < m) (hk : 0 < k)
     (hT : 0 < T) (hn : n ∈ Ioo 0 N) :
     HasDerivAt (schottkyFreeEnergy m N H k T) 0 n ↔
@@ -114,6 +124,7 @@ theorem schottky_stationary_iff {m N H k T n : ℝ} (hm : 0 < m) (hk : 0 < k)
   rw [log_div hn.1.ne' (sub_pos.mpr hn.2).ne']
   exact schottkyFreeEnergy_hasDerivAt hn
 
+/-- Frenkel stationarity fixes the product of site odds. -/
 theorem frenkel_stationary_iff {N I H k T n : ℝ} (hk : 0 < k) (hT : 0 < T)
     (hn : n ∈ Ioo 0 (min N I)) :
     HasDerivAt (frenkelFreeEnergy N I H k T) 0 n ↔
@@ -140,28 +151,33 @@ private theorem strict_min_of_stationary {f : ℝ → ℝ} {D : Set ℝ} {x y : 
 /-- Reduced Boltzmann factor; θ is the formation enthalpy divided by m k. -/
 def weight (θ T : ℝ) := exp (-(θ / T))
 
+/-- Exact equilibrium Schottky defect count. -/
 def schottkyExact (m N H k T : ℝ) :=
   N * weight (H/(m*k)) T / (1 + weight (H/(m*k)) T)
 
+/-- Dilute Schottky defect count. -/
 def schottkyDilute (m N H k T : ℝ) := N * weight (H/(m*k)) T
 
+/-- Logistic expression for the Schottky population. -/
 theorem schottkyExact_eq (m N H k T : ℝ) :
     schottkyExact m N H k T = N / (1 + exp (H/(m*k*T))) := by
   rw [schottkyExact, weight, div_div, exp_neg]
-  have h := exp_pos (H / (m*k*T))
+  have _h := exp_pos (H / (m*k*T))
   field_simp
   ring
 
+/-- The closed population formula characterizes stationarity. -/
 theorem schottky_stationary_iff_closed_form {m N H k T n : ℝ} (hm : 0 < m) (hk : 0 < k)
     (hT : 0 < T) (hn : n ∈ Ioo 0 N) :
     HasDerivAt (schottkyFreeEnergy m N H k T) 0 n ↔ n = N / (1 + exp (H/(m*k*T))) := by
   rw [schottky_stationary_iff hm hk hT hn, ← schottkyExact_eq, schottkyExact,
     weight, div_div, neg_div]
   set q := exp (-(H/(m*k*T)))
-  have hq : 0 < q := exp_pos _
+  have _hq : 0 < q := exp_pos _
   rw [div_eq_iff (sub_pos.mpr hn.2).ne', eq_div_iff (show 0 < 1+q by positivity).ne']
   constructor <;> intro h <;> linarith
 
+/-- The exact Schottky population strictly minimizes free energy. -/
 theorem schottky_equilibrium {m N H k T : ℝ} (hm : 0 < m) (hN : 0 < N)
     (hk : 0 < k) (hT : 0 < T) :
     let n := schottkyExact m N H k T
@@ -189,8 +205,10 @@ Here q is the Boltzmann factor for half the pair enthalpy. -/
 def frenkelRoot (N I q : ℝ) :=
   2*q*N*I / (q*(N+I) + √(q^2*(N-I)^2 + 4*N*I))
 
+/-- Exact equilibrium Frenkel pair count. -/
 def frenkelExact (N I H k T : ℝ) := frenkelRoot N I (weight (H/(2*k)) T)
 
+/-- Dilute Frenkel pair count. -/
 def frenkelDilute (N I H k T : ℝ) := √(N*I) * weight (H/(2*k)) T
 
 private theorem root_properties {N I q : ℝ} (hN : 0 < N) (hI : 0 < I) (hq : 0 < q) :
@@ -219,11 +237,13 @@ private theorem weight_pair_sq (H k T : ℝ) :
   congr 1
   ring
 
+/-- The exact Frenkel population strictly minimizes free energy. -/
 theorem frenkel_equilibrium {N I H k T : ℝ} (hN : 0 < N) (hI : 0 < I)
     (hk : 0 < k) (hT : 0 < T) :
     let n := frenkelExact N I H k T
     n ∈ Ioo 0 (min N I) ∧ HasDerivAt (frenkelFreeEnergy N I H k T) 0 n ∧
-      ∀ y ∈ Ioo 0 (min N I), y ≠ n → frenkelFreeEnergy N I H k T n < frenkelFreeEnergy N I H k T y := by
+      ∀ y ∈ Ioo 0 (min N I),
+        y ≠ n → frenkelFreeEnergy N I H k T n < frenkelFreeEnergy N I H k T y := by
   obtain ⟨hn,hm⟩ := root_properties hN hI (exp_pos (-(H/(2*k)/T)))
   change frenkelExact N I H k T ∈ _ at hn
   have he : HasDerivAt (frenkelFreeEnergy N I H k T) 0 (frenkelExact N I H k T) := by
@@ -262,6 +282,7 @@ private theorem dilute_increasing {A θ : ℝ} (hA : 0 < A) (hθ : 0 < θ) :
   exact ⟨_, (weight_deriv hT).const_mul A,
     mul_pos hA (div_pos (mul_pos (exp_pos _) hθ) (sq_pos_of_pos hT))⟩
 
+/-- Both Schottky populations increase with temperature. -/
 theorem schottky_temperature {m N H k : ℝ} (hm : 0 < m) (hN : 0 < N) (hH : 0 < H)
     (hk : 0 < k) : increasingOnPositive (schottkyExact m N H k) ∧
       increasingOnPositive (schottkyDilute m N H k) := by
@@ -309,6 +330,7 @@ private theorem root_deriv {I Q : ℝ → ℝ} {N x i' q' : ℝ}
   simp only [Pi.mul_apply, Pi.sub_apply, Pi.pow_apply] at slope
   linear_combination slope
 
+/-- Both Frenkel populations increase with temperature. -/
 theorem frenkel_temperature {N I H k : ℝ} (hN : 0 < N) (hI : 0 < I) (hH : 0 < H)
     (hk : 0 < k) : increasingOnPositive (frenkelExact N I H k) ∧
       increasingOnPositive (frenkelDilute N I H k) := by
@@ -328,6 +350,7 @@ theorem frenkel_temperature {N I H k : ℝ} (hN : 0 < N) (hI : 0 < I) (hH : 0 < 
   change 0 < 2*Q T*(Q T*(H/(2*k))/T^2)*(N-_)*(I-_) / _
   positivity
 
+/-- Both Frenkel populations increase with interstitial capacity. -/
 theorem frenkel_capacity {N H k T : ℝ} (hN : 0 < N) :
     increasingOnPositive (fun I => frenkelExact N I H k T) ∧
       increasingOnPositive (fun I => frenkelDilute N I H k T) := by
@@ -348,6 +371,7 @@ theorem frenkel_capacity {N H k T : ℝ} (hN : 0 < N) :
     dsimp
     positivity
 
+/-- Dilute pair count scales with the square root of capacity. -/
 theorem frenkelDilute_scale (N I H k T : ℝ) {c : ℝ} (hc : 0 ≤ c) :
     frenkelDilute N (c*I) H k T = √c * frenkelDilute N I H k T := by
   simp only [frenkelDilute, mul_left_comm N c I, sqrt_mul hc, mul_assoc]
@@ -390,6 +414,7 @@ theorem schottky_site_fraction_dilute_limit {m N H k : ℝ} (hm : 0 < m) (hN : 0
   filter_upwards with T
   rw [div_div, schottkyDilute, weight, div_div, neg_div]
 
+/-- The dilute approximation becomes exact in relative terms on cooling. -/
 theorem frenkel_low_temperature {N I H k : ℝ} (hN : 0 < N) (hI : 0 < I) (hH : 0 < H)
     (hk : 0 < k) :
     Tendsto (fun T => frenkelExact N I H k T / frenkelDilute N I H k T) (𝓝[>] 0) (𝓝 1) ∧

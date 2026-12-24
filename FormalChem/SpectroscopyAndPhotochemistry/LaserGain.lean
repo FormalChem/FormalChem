@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
 /-!
 # Small-signal gain, laser threshold and homogeneous gain saturation
@@ -42,6 +44,8 @@ Three blocks are developed.
 Reference: O. Svelto, *Principles of Lasers*, 5th ed. (Springer, 2010), Ch. 2.
 -/
 
+@[expose] public section
+
 namespace FormalChem.SpectroscopyAndPhotochemistry.LaserGain
 
 open Filter
@@ -54,19 +58,26 @@ coefficients `B₁₂`, `B₂₁` and the statistical weights carried by `atom` 
 the weighted detailed-balance relation. `lineShape` collects the positive
 lineshape, photon-energy and group-velocity factors of the cross section. -/
 structure GainMedium where
+  /-- Atomic levels and statistical weights. -/
   atom : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions
+  /-- Absorption coefficient. -/
   B12 : ℝ
+  /-- Stimulated emission coefficient. -/
   B21 : ℝ
+  /-- Spectral factor in the cross section. -/
   lineShape : ℝ
+  /-- Positive emission coefficient. -/
   B21_pos : 0 < B21
+  /-- Positive spectral factor. -/
   lineShape_pos : 0 < lineShape
+  /-- Detailed balance of the weighted coefficients. -/
   einstein : atom.g1 * B12 = atom.g2 * B21
 
 namespace GainMedium
 
 variable (med : GainMedium)
 
-/-- Net stimulated stimulated-emission cross section, a positive multiple of `B₂₁`. -/
+/-- Net stimulated-emission cross section, a positive multiple of `B₂₁`. -/
 def crossSection : ℝ := med.lineShape * med.B21
 
 /-- Population inversion `ΔN = N₂ - (g₂/g₁) N₁`. -/
@@ -79,6 +90,7 @@ def linearGain (ΔN : ℝ) : ℝ := med.crossSection * ΔN
 `N₁ B₁₂`, driven by the photon field `u`. -/
 def netStimulatedRate (N1 N2 u : ℝ) : ℝ := (N2 * med.B21 - N1 * med.B12) * u
 
+/-- The stimulated emission cross section is positive. -/
 theorem crossSection_pos : 0 < med.crossSection :=
   mul_pos med.lineShape_pos med.B21_pos
 
@@ -189,24 +201,32 @@ theorem absorption_iff (med : GainMedium) {ΔN I0 L : ℝ} (hI0 : 0 < I0) (hL : 
 inversion: a medium in equilibrium cannot amplify. Reuses the upstream
 Boltzmann ratio from `Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium`. -/
 theorem thermal_no_inversion (med : GainMedium) {T N1 N2 A21 B12 B21 u : ℝ} (hT : 0 < T)
-    (eqm : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium med.atom T N1 N2 A21 B12 B21 u) :
+    (eqm : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium med.atom T N1 N2
+      A21 B12 B21 u) :
     med.inversion N1 N2 < 0 := by
   have hN1 : 0 < N1 := eqm.lower_pos
   have hr : 0 < med.atom.g2 / med.atom.g1 := div_pos med.atom.g2_pos med.atom.g1_pos
-  have hexp_lt : Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent med.atom T)) < 1 := by
+  have hexp_lt :
+      Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent
+        med.atom T)) < 1 := by
     rw [Real.exp_lt_one_iff, neg_lt_zero]
-    exact Real.one_lt_exp_iff.mp (Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_gt_one med.atom hT)
+    exact Real.one_lt_exp_iff.mp
+      (Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_gt_one med.atom
+      hT)
   have hN2 : N2 = N1 * (med.atom.g2 / med.atom.g1 *
-      Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent med.atom T))) := by
+      Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent
+        med.atom T))) := by
     have hb := eqm.boltzmann
     field_simp [hN1.ne'] at hb
     linear_combination hb
   rw [GainMedium.inversion, hN2]
   have hfac : N1 * (med.atom.g2 / med.atom.g1 *
-      Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent med.atom T)))
+      Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent
+        med.atom T)))
       - med.atom.g2 / med.atom.g1 * N1
       = med.atom.g2 / med.atom.g1 * N1
-        * (Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent med.atom T)) - 1) := by ring
+        * (Real.exp (-(Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponent
+          med.atom T)) - 1) := by ring
   rw [hfac]
   exact mul_neg_of_pos_of_neg (mul_pos hr hN1) (by linarith)
 
@@ -303,6 +323,7 @@ def ssInversion (ΔN0 Is I : ℝ) : ℝ := ΔN0 / (1 + I / Is)
 /-- Two-level steady-state balance: the small-signal inversion `ΔN₀` is depleted
 by stimulated emission, which removes `ΔN · (I/I_s)` of inversion. -/
 structure SaturationBalance (ΔN0 Is I ΔN : ℝ) : Prop where
+  /-- Steady population balance. -/
   balance : ΔN0 - ΔN = ΔN * (I / Is)
 
 /-- Solving the steady-state balance gives the saturated Lorentzian inversion. -/
@@ -390,7 +411,8 @@ theorem Iss_rest {g0 Is gth : ℝ} (hg0gt : gth < g0) (hgth : 0 < gth) (hIs : 0 
     (ccav : ℝ) : photonFlux g0 Is gth ccav (Iss g0 Is gth) = 0 := by
   rw [photonFlux, gain_clamping hg0gt hgth hIs]; ring
 
-/-! ### Below threshold: `I = 0` is the unique nonnegative rest point, with negative flux for `I > 0` -/
+/-! ### Below threshold: `I = 0` is the unique nonnegative rest point, with negative flux for `I >
+0` -/
 
 /-- Below (or at) threshold the saturated gain stays strictly under threshold for
 every positive intensity. -/
@@ -422,7 +444,8 @@ theorem below_threshold_unique_rest {g0 Is gth ccav : ℝ} (hg0le : g0 ≤ gth) 
     · exact heq.symm
   · intro h; rw [h]; exact photonFlux_zero g0 Is gth ccav
 
-/-! ### Above threshold: `I = 0` remains a rest point, and `I_ss` is the unique positive rest point -/
+/-! ### Above threshold: `I = 0` remains a rest point, and `I_ss` is the unique positive rest
+point -/
 
 /-- Above threshold `I = 0` is the unique nonnegative rest point apart from
 `I_ss`; the unique positive rest point is `I_ss`. -/

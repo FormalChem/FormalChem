@@ -1,11 +1,14 @@
-import Chemlib.Foundations.JensenConvexity
-import Chemlib.Foundations.Farkas
-import Mathlib.Analysis.Calculus.Deriv.AffineMap
-import Mathlib.Analysis.Convex.Continuous
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Data.EReal.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Chemlib.Foundations.JensenConvexity
+public import Chemlib.Foundations.Farkas
+public import Mathlib.Analysis.Calculus.Deriv.AffineMap
+public import Mathlib.Analysis.Convex.Continuous
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Data.EReal.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Affine constraints and Lagrangian duality
@@ -29,39 +32,55 @@ constraint slacks, including when the primal infimum is not attained.
 5. `feasible_convex` follows from the constraint rows alone, independently of the objective.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Foundations.KKTDuality
 
 noncomputable section
 open Set Matrix
 open scoped BigOperators
 
+/-- Real coordinate vectors of length `n`. -/
 abbrev Vec (n : Nat) := Fin n → ℝ
 
+/-- Objective and affine constraint data for a finite optimization problem. -/
 structure Program (n m : Nat) where
+  /-- Function to minimize. -/
   objective : Vec n → ℝ
+  /-- Affine constraint coefficients with the constant column first. -/
   rows : Matrix (Fin m) (Fin (n + 1)) ℝ
+  /-- Indices of constraints imposed as equalities. -/
   equalities : Set (Fin m)
 
 variable {n m : Nat} (P : Program n m)
 
+/-- Affine slack of constraint `i` at a candidate point. -/
 def slack (x : Vec n) (i : Fin m) : ℝ := P.rows i ⬝ᵥ vecCons 1 x
 
+/-- Nonnegative slacks with zero slack on equality constraints. -/
 def Feasible (x : Vec n) : Prop :=
   (∀ i, 0 ≤ slack P x i) ∧ ∀ i ∈ P.equalities, slack P x i = 0
 
+/-- Existence of a feasible point strict on all inequality constraints. -/
 def Slater : Prop := ∃ x, Feasible P x ∧ ∀ i ∉ P.equalities, 0 < slack P x i
 
+/-- Nonnegative multipliers on the inequality constraints. -/
 def DualFeasible (w : Vec m) : Prop := ∀ i ∉ P.equalities, 0 ≤ w i
 
+/-- Objective minus the multiplier-weighted sum of slacks. -/
 def lagrangian (w : Vec m) (x : Vec n) : ℝ :=
   P.objective x - ∑ i, w i * slack P x i
 
+/-- Infimum of the Lagrangian over primal points. -/
 def dualFunction (w : Vec m) : EReal := ⨅ x, (lagrangian P w x : EReal)
 
+/-- Infimum of the objective over feasible points. -/
 def primalValue : EReal := ⨅ x : {x // Feasible P x}, (P.objective x : EReal)
 
+/-- Supremum of the dual function over feasible multipliers. -/
 def dualValue : EReal := ⨆ w : {w // DualFeasible P w}, dualFunction P w
 
+/-- A feasible point minimizing the objective. -/
 def Optimal (x : Vec n) : Prop := Feasible P x ∧ ∀ y, Feasible P y → P.objective x ≤ P.objective y
 
 /-- Stationarity uses the actual Frechet derivative of the Lagrangian. -/
@@ -76,12 +95,14 @@ private theorem slack_mix (x y : Vec n) (a b : ℝ) (hab : a + b = 1) (i : Fin m
   simp [slack, dotProduct_add, dotProduct_smul, smul_eq_mul]
   linear_combination -vecHead (P.rows i) * hab
 
+/-- The feasible set is convex. -/
 theorem feasible_convex : Convex ℝ {x | Feasible P x} := by
   intro x hx y hy a b ha hb hab
   exact ⟨fun i => (slack_mix P x y a b hab i) ▸
     add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i)),
     fun i hi => by rw [slack_mix P x y a b hab, hx.2 i hi, hy.2 i hi]; ring⟩
 
+/-- A convex objective gives a convex Lagrangian for fixed multipliers. -/
 theorem lagrangian_convex (hf : ConvexOn ℝ univ P.objective) (w : Vec m) :
     ConvexOn ℝ univ (lagrangian P w) := by
   refine ⟨convex_univ, ?_⟩
@@ -98,14 +119,17 @@ private theorem term_nonneg {x : Vec n} {w : Vec m} (hx : Feasible P x)
   · simp [hx.2 i he]
   · exact mul_nonneg (hw i he) (hx.1 i)
 
+/-- Feasible primal and dual points bound the Lagrangian by the objective. -/
 theorem lagrangian_le_objective {x : Vec n} {w : Vec m} (hx : Feasible P x)
     (hw : DualFeasible P w) : lagrangian P w x ≤ P.objective x :=
   sub_le_self _ (Finset.sum_nonneg fun i _ => term_nonneg P hx hw i)
 
+/-- Every feasible dual value bounds every feasible objective from below. -/
 theorem weak_duality {x : Vec n} {w : Vec m} (hx : Feasible P x) (hw : DualFeasible P w) :
     dualFunction P w ≤ (P.objective x : EReal) :=
   (iInf_le _ x).trans (EReal.coe_le_coe_iff.mpr (lagrangian_le_objective P hx hw))
 
+/-- The dual optimum is bounded above by the primal optimum. -/
 theorem weak_duality_values : dualValue P ≤ primalValue P := by
   exact iSup_le fun w => le_iInf fun x => weak_duality P x.property w.property
 
@@ -151,7 +175,7 @@ private theorem affine_certificate (v : Vec (n + 1)) {x₀ : Vec n} (hx₀ : Fea
     · intro i hi
       have hn := hz (.inl (.inr i))
       change 0 ≤ extra i ⬝ᵥ z at hn
-      simp [extra, hi] at hn
+      simp only [hi, ↓reduceIte, neg_dotProduct, Left.nonneg_neg_iff, extra] at hn
       have hp := hz (.inl (.inl i))
       change 0 ≤ P.rows i ⬝ᵥ z at hp
       have := (scale (P.rows i)).symm.trans (le_antisymm hn hp)
@@ -279,6 +303,7 @@ theorem dual_attainment (hf : ConvexOn ℝ univ P.objective) {x₀ : Vec n} (hx�
   rw [← hc]
   exact le_iInf fun x => EReal.coe_le_coe_iff.mpr (h x)
 
+/-- Slater's condition gives equality of primal and dual values for a convex objective. -/
 theorem strong_duality_of_slater (hf : ConvexOn ℝ univ P.objective) (hs : Slater P) :
     dualValue P = primalValue P := by
   obtain ⟨x, hx, _⟩ := hs
@@ -293,6 +318,7 @@ private theorem tight_of_zero_gap {x : Vec n} {w : Vec m} (hx : Feasible P x)
   have eqn := le_antisymm (lagrangian_le_objective P hx hw) (h x)
   exact ⟨eqn, eqn ▸ h⟩
 
+/-- A zero duality gap forces complementary slackness. -/
 theorem complementary_slackness {x : Vec n} {w : Vec m} (hx : Feasible P x)
     (hw : DualFeasible P w) (he : dualFunction P w = (P.objective x : EReal)) :
     ∀ i, w i * slack P x i = 0 := by
@@ -324,6 +350,7 @@ private theorem stationary_of_min {x : Vec n} {w : Vec m} (hd : DifferentiableAt
     fun_prop
   simpa [hm.fderiv_eq_zero] using hd'.hasFDerivAt
 
+/-- An optimal point admits KKT multipliers under the regularity assumptions. -/
 theorem kkt_necessary (hf : ConvexOn ℝ univ P.objective) {x : Vec n}
     (hd : DifferentiableAt ℝ P.objective x) (hx : Optimal P x) :
     ∃ w, KKT P x w := by
@@ -345,16 +372,19 @@ private theorem min_of_stationary (hf : ConvexOn ℝ univ P.objective) {x : Vec 
   have hs := hc.le_slope_of_hasDerivAt (x := 0) (y := 1) (mem_univ _) (mem_univ _) zero_lt_one hd
   simpa [slope_def_field, h0, h1] using hs
 
+/-- The KKT conditions imply optimality for a convex objective. -/
 theorem kkt_sufficient (hf : ConvexOn ℝ univ P.objective) {x : Vec n} {w : Vec m}
     (h : KKT P x w) : Optimal P x := by
   have ht : lagrangian P w x = P.objective x := by simp [lagrangian, h.complementary]
   exact ⟨h.primal, fun y hy => ht ▸
     (min_of_stationary P hf h.stationary y).trans (lagrangian_le_objective P hy h.dual)⟩
 
+/-- Existence of KKT multipliers characterizes optimality under the stated assumptions. -/
 theorem optimal_iff_kkt (hf : ConvexOn ℝ univ P.objective) {x : Vec n}
     (hd : DifferentiableAt ℝ P.objective x) : Optimal P x ↔ ∃ w, KKT P x w :=
   ⟨kkt_necessary P hf hd, fun ⟨_, h⟩ => kkt_sufficient P hf h⟩
 
+/-- For feasible pairs the KKT conditions characterize a zero duality gap. -/
 theorem kkt_iff_zero_gap (hf : ConvexOn ℝ univ P.objective) {x : Vec n} {w : Vec m}
     (hd : DifferentiableAt ℝ P.objective x) (hx : Feasible P x) (hw : DualFeasible P w) :
     KKT P x w ↔ dualFunction P w = (P.objective x : EReal) := by
@@ -370,6 +400,7 @@ theorem kkt_iff_zero_gap (hf : ConvexOn ℝ univ P.objective) {x : Vec n} {w : V
     exact ⟨hx, hw, complementary_slackness P hx hw he,
       stationary_of_min P hd (tight_of_zero_gap P hx hw he).2⟩
 
+/-- Convexity, differentiability and strict feasibility of the program. -/
 structure ModelAssumptions (P : Program n m) : Prop where
   convex : ConvexOn ℝ univ P.objective
   differentiable : Differentiable ℝ P.objective
@@ -388,7 +419,8 @@ theorem active_with_zero_multiplier :
   have hstrict : Slater Q := ⟨1, ⟨fun i => by simp [hs], by simp [Q]⟩, fun i _ => by simp [hs]⟩
   have hc : ConvexOn ℝ univ Q.objective := by
     simpa [Q, Function.comp_def] using
-      Chemlib.Foundations.JensenConvexity.convex_sq.comp_linearMap (LinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 => ℝ) 0)
+      Chemlib.Foundations.JensenConvexity.convex_sq.comp_linearMap (LinearMap.proj
+          (R := ℝ) (φ := fun _ : Fin 1 => ℝ) 0)
   have hd : Differentiable ℝ Q.objective := by dsimp [Q]; simp only [pow_two]; fun_prop
   have opt : Optimal Q 0 := ⟨hx, fun y _ => by simpa [Q] using sq_nonneg (y 0)⟩
   have hw : DualFeasible Q 0 := fun _ _ => le_rfl
@@ -396,7 +428,8 @@ theorem active_with_zero_multiplier :
     simpa [lagrangian, Q] using sq_nonneg (y 0)
   have hk : KKT Q 0 0 := ⟨hx, hw, by simp, stationary_of_min Q (hd 0) minimum⟩
   have tight := (kkt_iff_zero_gap Q hc (hd 0) hx hw).mp hk
-  have upper : dualValue Q ≤ (Q.objective 0 : EReal) := iSup_le fun w => weak_duality Q hx w.property
+  have upper : dualValue Q ≤ (Q.objective 0 : EReal) := iSup_le fun w =>
+      weak_duality Q hx w.property
   exact ⟨Q, 0, 0, ⟨hc, hd, hstrict⟩, opt, hk,
     le_antisymm (le_iSup_of_le ⟨0, hw⟩ le_rfl) (tight ▸ upper), by simp [Q], hs 0 0, rfl⟩
 

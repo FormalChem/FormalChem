@@ -1,6 +1,11 @@
-import Chemlib.SurfaceAndCatalysis.ThermalDesorption
-import Chemlib.SurfaceAndCatalysis.EyringTST
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Chemlib.Kinetics.ActivatedRateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.SurfaceAndCatalysis.ThermalDesorption
+public import Chemlib.SurfaceAndCatalysis.EyringTST
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-! # Event counts for Polanyi–Wigner desorption
 
@@ -13,6 +18,8 @@ once per adsorbate, freeing `m` sites, whereas a recombination event is counted 
 unordered occupied edge and frees two. The recombinative channel is thus second order,
 and it takes the mean-field pair occupancy `θ²` as an input boundary: pair statistics
 correlated beyond the product of single-site occupancies are not derived here. -/
+
+@[expose] public section
 
 namespace FormalChem.SurfaceAndCatalysis.PolanyiWigner
 
@@ -31,6 +38,7 @@ per-site rate `m · (k · (M θ / m)) / M = k θ`. -/
 def multidentateDesorptionRatePerSite (M m : ℕ) (k θ : ℝ) : ℝ :=
   (m : ℝ) * (k * ((M : ℝ) * θ / m)) / M
 
+/-- A multidentate adsorbate can desorb with first-order kinetics. -/
 theorem multidentate_desorption_is_first_order {M m : ℕ} (hM : 0 < M) (hm : 0 < m)
     (k θ : ℝ) : multidentateDesorptionRatePerSite M m k θ = k * θ := by
   unfold multidentateDesorptionRatePerSite
@@ -49,16 +57,21 @@ theorem discrete_multidentate_desorption_rate {M m N_mol N_occ : ℕ} (hM : 0 < 
 
 /-- Each occupied edge reacts at rate `k_pair` and releases two sites; the pair
 occupancy is the mean-field product `θ ^ 2` of the single-site coverage. -/
+@[nolint unusedArguments]
 def recombinativeRatePerSite {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k_pair θ : ℝ) : ℝ :=
   2 * ((G.edgeFinset.card : ℝ) * θ ^ 2) * k_pair / (Fintype.card V : ℝ)
 
+-- The lattice counting identity retains the vertex equality decision procedure.
+set_option linter.unusedDecidableInType false in
 /-- Counting edge endpoints on a regular lattice gives the coordination factor. -/
+@[nolint unusedArguments]
 theorem twice_card_edges_eq_coordination_mul_card {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (z : ℕ) (hreg : G.IsRegularOfDegree z) :
     2 * G.edgeFinset.card = z * Fintype.card V := by
   simp [← G.sum_degrees_eq_twice_card_edges, hreg.degree_eq, Nat.mul_comm]
 
+/-- Recombination of two adsorbates gives second-order desorption. -/
 theorem recombinative_desorption_is_second_order {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (z : ℕ) (hreg : G.IsRegularOfDegree z)
     (hV : 0 < Fintype.card V) (k_pair θ : ℝ) :
@@ -69,6 +82,7 @@ theorem recombinative_desorption_is_second_order {V : Type*} [Fintype V] [Decida
   apply (div_eq_iff (Nat.cast_ne_zero.mpr hV.ne')).2
   linear_combination k_pair * θ ^ 2 * hcount
 
+/-- Agreement of the Eyring and Gibbs rate formulas. -/
 theorem eyring_firstOrder_rate_eq_gibbsRate {kB h R T E θ : ℝ} :
     arrhenius (kB * T / h) E R T * θ = gibbsRate kB h R T E * θ := by
   simp [arrhenius, gibbsRate, neg_div]
@@ -97,6 +111,23 @@ theorem desorption_lattice_nonempty :
     simpa using (SimpleGraph.IsRegularOfDegree.top (V := Fin 2))
   refine ⟨hreg, fun k θ => ⟨multidentate_desorption_is_first_order (by decide) (by decide) k θ, ?_⟩⟩
   simpa using recombinative_desorption_is_second_order _ 1 hreg (by decide) k θ
+
+open Chemlib.Kinetics.ActivatedRateClass
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+
+/-- Desorption frequency per site for a molar activated step. -/
+def activatedFlux {X : Type*} [ActivatedRateLaw X] (step : X) (state : ThermalState)
+    (M m : ℕ) (θ : Quantity Dimensionless) : Quantity Frequency :=
+  let rt : Quantity MolarEnergy := Quantity.cast (by dim_eq)
+    ((⟨state.R⟩ : Quantity MolarEntropy) * (⟨state.T⟩ : Quantity (base .temperature)))
+  ⟨multidentateDesorptionRatePerSite M m (ActivatedRateLaw.rate step rt.value) θ.value⟩
+
+/-- The molecular event count cancels denticity even with an activated rate. -/
+theorem activatedFlux_eq {X : Type*} [ActivatedRateLaw X] (step : X) (state : ThermalState)
+    {M m : ℕ} (hM : 0 < M) (hm : 0 < m) (θ : Quantity Dimensionless) :
+    (activatedFlux step state M m θ).value =
+      ActivatedRateLaw.rate step (state.R * state.T) * θ.value :=
+  multidentate_desorption_is_first_order hM hm _ _
 
 end
 end FormalChem.SurfaceAndCatalysis.PolanyiWigner

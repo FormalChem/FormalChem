@@ -133,6 +133,9 @@ def check_semantic_metadata(entries, rows, pre_audit=False):
     for key, item in metadata.items():
         require(isinstance(item, dict) and nonempty(item.get("record_id")),
                 f"invalid semantic record_id: {key}")
+        if pre_audit and key not in rows and item == {"record_id": "pending"}:
+            print(f"Pending semantic record: {key}")
+            continue
         depth = item.get("derivation_depth")
         require(depth in DEPTHS, f"invalid derivation_depth: {key}")
         depths[depth] += 1
@@ -685,7 +688,7 @@ def check_modules(entries=None):
         require(not (upstream / relative).exists(), f"duplicate module: {relative}")
         name = path.relative_to(ROOT).as_posix()
         require(name in registered, f"unregistered module: {name}")
-    require(not list(lean_tokens((ROOT / "FormalChem.lean").read_text())),
+    require([t for t, _ in lean_tokens((ROOT / "FormalChem.lean").read_text())] == ["module"],
             "FormalChem.lean must be an empty facade")
 
 
@@ -1116,6 +1119,8 @@ def main():
         quality = tomllib.load(stream)["quality"]
     forbid_bare_tactic = quality["require_zero_bare_mathlib_tactic_import"]
     require(type(forbid_bare_tactic) is bool, "require_zero_bare_mathlib_tactic_import must be boolean")
+    require(forbid_bare_tactic, "bare Mathlib.Tactic imports must be forbidden")
+    require(quality["hard_max_file_lines"] <= 800, "hard file limit must not exceed 800")
     check_line_limits(quality["hard_max_file_lines"])
     print("Registry, metadata and toolchain passed.", flush=True)
     if check_lean_sources(paths, proved_files, registered, forbid_bare_tactic):

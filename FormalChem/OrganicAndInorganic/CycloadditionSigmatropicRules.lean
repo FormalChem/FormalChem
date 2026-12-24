@@ -1,4 +1,6 @@
-import FormalChem.OrganicAndInorganic.AromaticityAndPericyclic
+module
+
+public import FormalChem.OrganicAndInorganic.AromaticityAndPericyclic
 
 /-!
 # Cycloaddition and sigmatropic selection rules
@@ -21,17 +23,21 @@ concerted path. Geometric accessibility and reaction rates lie outside the model
 Reference: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*.
 -/
 
+@[expose] public section
+
 namespace FormalChem.OrganicAndInorganic.CycloadditionSigmatropicRules
 
 open FormalChem.OrganicAndInorganic.AromaticityAndPericyclic
 
 noncomputable section
 
+/-- Suprafacial or antarafacial participation. -/
 inductive Face where
   | supra
   | antara
   deriving DecidableEq
 
+/-- Thermal or photochemical activation. -/
 inductive Activation where
   | thermal
   | photo
@@ -42,10 +48,12 @@ def Activation.promotion : Activation → ℕ
   | .thermal => 0
   | .photo => 1
 
+/-- Twist count contributed by a face. -/
 def Face.twists : Face → ℕ
   | .supra => 0
   | .antara => 1
 
+/-- Apply the face orientation to an overlap. -/
 def Face.orient (f : Face) (overlap : ℝ) : ℝ :=
   match f with
   | .supra => overlap
@@ -59,7 +67,7 @@ theorem terminal_phase_parity {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     (0 < terminalProduct n k ↔ k % 2 = 1) ∧ (terminalProduct n k < 0 ↔ k % 2 = 0) := by
   have hleft : 0 < linearCoeff n k 1 := by
     simp only [linearCoeff, Nat.cast_one, mul_one]
-    have hk' : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
+    have _hk' : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
     apply Real.sin_pos_of_pos_of_lt_pi (by positivity)
     apply (div_lt_iff₀ (by positivity)).2
     apply mul_lt_mul_of_pos_left _ Real.pi_pos
@@ -79,8 +87,11 @@ theorem terminal_phase_parity {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
 
 /-- A component carries its number of electron pairs and its mode of approach. -/
 structure Component where
+  /-- Number of electron pairs. -/
   pairs : ℕ
+  /-- Face of participation. -/
   face : Face
+  /-- Each component supplies an electron pair or more. -/
   pairs_pos : 0 < pairs
 
 /-- Counts a suprafacial (4q+2)-electron or an antarafacial (4r)-electron component. -/
@@ -140,33 +151,40 @@ private theorem cyclo_residue (a : Activation) (f : Face) {m n : ℕ}
     (hm : ClosedShellChain m) (hn : ClosedShellChain n) :
     CycloAllowed a f m n ↔ (m + n) % 4 = (if a.promotion = f.twists then 2 else 0) := by
   rw [cyclo_parity _ _ hm hn]
-  have he := hm.2
-  have he' := hn.2
+  have _he := hm.2
+  have _he' := hn.2
   cases a <;> cases f <;> simp [Activation.promotion, Face.twists] <;> omega
 
+/-- Thermal electron count rule for two suprafacial components. -/
 theorem thermal_supra_supra_iff {m n : ℕ} (hm : ClosedShellChain m) (hn : ClosedShellChain n) :
     CycloAllowed .thermal .supra m n ↔ (m + n) % 4 = 2 :=
   cyclo_residue _ _ hm hn
 
+/-- Photochemical rule for two suprafacial components. -/
 theorem photo_supra_supra_iff {m n : ℕ} (hm : ClosedShellChain m) (hn : ClosedShellChain n) :
     CycloAllowed .photo .supra m n ↔ (m + n) % 4 = 0 :=
   cyclo_residue _ _ hm hn
 
+/-- Thermal electron count rule with one antarafacial component. -/
 theorem thermal_supra_antara_iff {m n : ℕ} (hm : ClosedShellChain m) (hn : ClosedShellChain n) :
     CycloAllowed .thermal .antara m n ↔ (m + n) % 4 = 0 :=
   cyclo_residue _ _ hm hn
 
+/-- Photochemical rule with one antarafacial component. -/
 theorem photo_supra_antara_iff {m n : ℕ} (hm : ClosedShellChain m) (hn : ClosedShellChain n) :
     CycloAllowed .photo .antara m n ↔ (m + n) % 4 = 2 :=
   cyclo_residue _ _ hm hn
 
+/-- Thermal suprafacial Diels–Alder addition is allowed. -/
 theorem diels_alder_thermal : CycloAllowed .thermal .supra 4 2 :=
   (thermal_supra_supra_iff (by decide) (by decide)).2 (by decide)
 
+/-- Thermal suprafacial two-plus-two addition is forbidden. -/
 theorem two_plus_two_thermal_forbidden : ¬ CycloAllowed .thermal .supra 2 2 := by
   rw [thermal_supra_supra_iff (by decide) (by decide)]
   decide
 
+/-- Light allows suprafacial two-plus-two addition. -/
 theorem two_plus_two_photo_allowed : CycloAllowed .photo .supra 2 2 :=
   (photo_supra_supra_iff (by decide) (by decide)).2 (by decide)
 
@@ -174,21 +192,25 @@ theorem two_plus_two_photo_allowed : CycloAllowed .photo .supra 2 2 :=
 def HydrogenShiftAllowed (f : Face) (j : ℕ) : Prop :=
   0 < f.orient (terminalProduct j ((1 + j) / 2))
 
+/-- Suprafacial hydrogen shift criterion. -/
 theorem hydrogen_shift_supra_iff {j : ℕ} (hj : j % 2 = 1) :
     HydrogenShiftAllowed .supra j ↔ (1 + j) % 4 = 2 := by
   change 0 < terminalProduct j ((1 + j) / 2) ↔ _
   rw [(terminal_phase_parity (by omega) (by omega)).1]
   omega
 
+/-- Antarafacial hydrogen shift criterion. -/
 theorem hydrogen_shift_antara_iff {j : ℕ} (hj : j % 2 = 1) :
     HydrogenShiftAllowed .antara j ↔ (1 + j) % 4 = 0 := by
   change 0 < -terminalProduct j ((1 + j) / 2) ↔ _
   rw [neg_pos, (terminal_phase_parity (by omega) (by omega)).2]
   omega
 
+/-- Selection rule for a one-five hydrogen shift. -/
 theorem hydrogen_shift_one_five : HydrogenShiftAllowed .supra 5 :=
   (hydrogen_shift_supra_iff (by decide)).2 (by decide)
 
+/-- Selection rule for a one-three hydrogen shift. -/
 theorem hydrogen_shift_one_three :
     ¬ HydrogenShiftAllowed .supra 3 ∧ HydrogenShiftAllowed .antara 3 := by
   rw [hydrogen_shift_supra_iff (by decide), hydrogen_shift_antara_iff (by decide)]

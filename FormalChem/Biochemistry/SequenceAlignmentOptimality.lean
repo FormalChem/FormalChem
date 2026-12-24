@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Order.Group.Basic
-import Mathlib.Data.Nat.Find
-import Mathlib.Order.Bounds.Basic
+module
+
+public import Mathlib.Algebra.Order.Group.Basic
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Order.Bounds.Basic
 
 /-!
 # Optimal global and local sequence alignment
@@ -17,6 +19,8 @@ Reference: Durbin, Eddy, Krogh and Mitchison, Biological Sequence Analysis,
 chapter 2 (1998).
 -/
 
+@[expose] public section
+
 namespace FormalChem.Biochemistry.SequenceAlignmentOptimality
 
 universe u v w
@@ -30,15 +34,22 @@ inductive Boundary where
 
 /-- Substitution scores and the two directional opening and extension scores. -/
 structure Scoring (A : Type u) (B : Type v) (R : Type w) where
+  /-- Substitution score. -/
   subst : A → B → R
+  /-- Opening score for a left gap. -/
   openLeft : A → R
+  /-- Extension score for a left gap. -/
   extendLeft : A → R
+  /-- Opening score for a right gap. -/
   openRight : B → R
+  /-- Extension score for a right gap. -/
   extendRight : B → R
 
+/-- Left gap score given the preceding boundary. -/
 def Scoring.left (s : Scoring A B R) (q : Boundary) (x : A) : R :=
   if q = .leftGap then s.extendLeft x else s.openLeft x
 
+/-- Right gap score given the preceding boundary. -/
 def Scoring.right (s : Scoring A B R) (q : Boundary) (y : B) : R :=
   if q = .rightGap then s.extendRight y else s.openRight y
 
@@ -53,6 +64,7 @@ inductive Alignment (localMode : Bool) : List A → List B → Type (max u v) wh
 
 variable {m : Bool} {xs : List A} {ys : List B}
 
+/-- Score of an alignment with a specified boundary. -/
 def score [AddMonoid R] (s : Scoring A B R) :
     {xs : List A} → {ys : List B} → Alignment m xs ys → Boundary → R
   | _, _, .origin, _ => 0
@@ -114,7 +126,9 @@ private theorem cell_inner {F : List A → List B → Type w} (g : Grid F) (x : 
 /-- Each stored numerical value carries its traceback and a score certificate. -/
 structure Entry [AddMonoid R] (s : Scoring A B R) (m : Bool)
     (xs : List A) (ys : List B) (q : Boundary) where
+  /-- Stored alignment score. -/
   value : R
+  /-- Alignment attaining the stored score. -/
   path : Alignment m xs ys
   realizes : score s path q = value
 
@@ -179,21 +193,28 @@ private def alignmentGrid (m : Bool) : Grid (States s m) where
     (better Entry.value (goPair s q x y d.neutral)
       (better Entry.value (goLeft s q x n.leftGap) (goRight s q y w.rightGap)))
 
-def traceback (m : Bool) (xs : List A) (ys : List B) (q : Boundary) : Entry s m xs ys q :=
+/-- Optimal predecessor path stored by the alignment recurrence. -/
+@[no_expose] def traceback (m : Bool) (xs : List A) (ys : List B) (q : Boundary) :
+    Entry s m xs ys q :=
   stateAt s (cell (alignmentGrid s m) xs ys) q
 
+/-- Dynamic programming score at the current endpoint. -/
 def dp (m : Bool) (xs : List A) (ys : List B) (q : Boundary) := (traceback s m xs ys q).value
 
+/-- Initial score for empty sequences. -/
 theorem dp_origin (q : Boundary) : dp s m [] [] q = 0 := by cases q <;> rfl
 
+/-- Recurrence along the left boundary. -/
 theorem dp_left_boundary (x : A) (xs : List A) (q : Boundary) :
     dp s m (x :: xs) [] q = floorScore m (dp s m xs [] .leftGap + s.left q x) := by
   cases q <;> exact restart_value s
 
+/-- Recurrence along the right boundary. -/
 theorem dp_right_boundary (y : B) (ys : List B) (q : Boundary) :
     dp s m [] (y :: ys) q = floorScore m (dp s m [] ys .rightGap + s.right q y) := by
   cases q <;> exact restart_value s
 
+/-- Interior alignment recurrence. -/
 theorem dp_recurrence (x : A) (xs : List A) (y : B) (ys : List B) (q : Boundary) :
     dp s m (x :: xs) (y :: ys) q = floorScore m
       (max (dp s m xs ys .neutral + s.subst x y)
@@ -213,7 +234,8 @@ private theorem local_nonneg (xs : List A) (ys : List B) (q : Boundary) :
     dp_recurrence, floorScore]
 
 /-- Bellman's bound holds for every legal path and every boundary state. -/
-theorem score_le_dp [IsOrderedAddMonoid R] (p : Alignment m xs ys) (q : Boundary) : score s p q ≤ dp s m xs ys q := by
+theorem score_le_dp [IsOrderedAddMonoid R] (p : Alignment m xs ys) (q : Boundary) :
+    score s p q ≤ dp s m xs ys q := by
   induction p generalizing q with
   | origin => simp [score, dp_origin]
   | restart h => subst m; exact local_nonneg s _ _ _
@@ -235,27 +257,37 @@ theorem score_le_dp [IsOrderedAddMonoid R] (p : Alignment m xs ys) (q : Boundary
       rw [dp_recurrence]
       exact h.trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_floor _)))
 
+/-- Traceback realizes the dynamic programming score. -/
 theorem traceback_attains (q : Boundary) :
     score s (traceback s m xs ys q).path q = dp s m xs ys q := (traceback s m xs ys q).realizes
 
+/-- Global optimality of Needleman–Wunsch alignment. -/
 theorem needlemanWunsch_optimal [IsOrderedAddMonoid R] (xs : List A) (ys : List B) (q : Boundary) :
     IsGreatest (Set.range (fun p : Alignment false xs ys => score s p q)) (dp s false xs ys q) :=
   ⟨⟨_, traceback_attains s q⟩, fun _ ⟨p, hp⟩ => hp ▸ score_le_dp s p q⟩
 
-theorem smithWaterman_endpoint_optimal [IsOrderedAddMonoid R] (xs : List A) (ys : List B) (q : Boundary) :
+/-- Local optimality at a fixed endpoint. -/
+theorem smithWaterman_endpoint_optimal [IsOrderedAddMonoid R] (xs : List A) (ys : List B)
+    (q : Boundary) :
     IsGreatest (Set.range (fun p : Alignment true xs ys => score s p q)) (dp s true xs ys q) :=
   ⟨⟨_, traceback_attains s q⟩, fun _ ⟨p, hp⟩ => hp ▸ score_le_dp s p q⟩
 
 /-- A local traceback consumes one unbroken piece ending at each current prefix. -/
 structure Fragment (xs : List A) (ys : List B) where
+  /-- Aligned part of the first sequence. -/
   spanX : List A
+  /-- Aligned part of the second sequence. -/
   spanY : List B
+  /-- Older prefix of the first sequence. -/
   olderX : List A
+  /-- Older prefix of the second sequence. -/
   olderY : List B
   splitX : xs = spanX ++ olderX
   splitY : ys = spanY ++ olderY
+  /-- Alignment of the selected fragments. -/
   path : Alignment false spanX spanY
 
+/-- Aligned fragment obtained by removing the restart prefix. -/
 def fragment : {xs : List A} → {ys : List B} → Alignment true xs ys → Fragment xs ys
   | _, _, .origin => ⟨[], [], [], [], rfl, rfl, .origin⟩
   | xs, ys, .restart _ => ⟨[], [], xs, ys, rfl, rfl, .origin⟩
@@ -271,6 +303,7 @@ def fragment : {xs : List A} → {ys : List B} → Alignment true xs ys → Frag
     ⟨_, y :: f.spanY, _, _, f.splitX, congrArg (y :: ·) f.splitY, .right y f.path⟩
 
 omit [LinearOrder R] in
+/-- Extracting the fragment preserves its score. -/
 theorem fragment_score (p : Alignment true xs ys) (q : Boundary) :
     score s (fragment p).path q = score s p q := by
   induction p generalizing q <;> simp_all [fragment, score]
@@ -285,6 +318,7 @@ def attachOlder (tx : List A) (ty : List B) :
   | _, _, .right y p => .right y (attachOlder tx ty p)
 
 omit [LinearOrder R] in
+/-- Effect of attaching the older part of an alignment. -/
 theorem attachOlder_score (p : Alignment false xs ys) (tx : List A) (ty : List B) (q : Boundary) :
     score s (attachOlder tx ty p) q = score s p q := by
   induction p generalizing q <;> first | contradiction | simp_all [attachOlder, score]
@@ -292,12 +326,17 @@ theorem attachOlder_score (p : Alignment false xs ys) (tx : List A) (ty : List B
 /-- A local result records both endpoints and a traceback to both starts.
 Together with fragment.splitX and fragment.splitY these are two interval cuts. -/
 structure Located (s : Scoring A B R) [AddMonoid R] (xs : List A) (ys : List B) where
+  /-- Newer portion of the first sequence. -/
   newerX : List A
+  /-- Newer portion of the second sequence. -/
   newerY : List B
+  /-- First sequence at the chosen endpoint. -/
   endX : List A
+  /-- Second sequence at the chosen endpoint. -/
   endY : List B
   splitX : xs = newerX ++ endX
   splitY : ys = newerY ++ endY
+  /-- Traceback entry at that endpoint. -/
   entry : Entry s true endX endY .neutral
 
 private def locatedHere (e : Entry s true xs ys .neutral) : Located s xs ys :=
@@ -309,6 +348,7 @@ private def skipX (x : A) (w : Located s xs ys) : Located s (x :: xs) ys :=
 private def skipY (y : B) (w : Located s xs ys) : Located s xs (y :: ys) :=
   ⟨_, y :: w.newerY, _, _, w.splitX, congrArg (y :: ·) w.splitY, w.entry⟩
 
+/-- Score of a located alignment. -/
 def Located.value (w : Located s xs ys) := w.entry.value
 
 private structure LocalCell (xs : List A) (ys : List B) where
@@ -341,14 +381,17 @@ private def localGrid : Grid (LocalCell s) where
       better (Located.value s) (locatedHere s states.neutral)
         (better (Located.value s) (skipX s x n.winner) (skipY s y w.winner))⟩
 
-def localTraceback (xs : List A) (ys : List B) := (cell (localGrid s) xs ys).winner
+/-- Traceback over all possible local endpoints. -/
+@[no_expose] def localTraceback (xs : List A) (ys : List B) := (cell (localGrid s) xs ys).winner
 
+/-- Optimal score returned by local traceback. -/
 def smithWaterman (xs : List A) (ys : List B) := (localTraceback s xs ys).value s
 
 private theorem local_zero : smithWaterman s [] [] = dp s true [] [] .neutral := rfl
 
 private theorem local_down (x : A) (xs : List A) :
-    smithWaterman s (x :: xs) [] = max (dp s true (x :: xs) [] .neutral) (smithWaterman s xs []) := by
+    smithWaterman s (x :: xs) [] = max (dp s true (x :: xs) [] .neutral) (smithWaterman s xs
+      []) := by
   unfold smithWaterman localTraceback
   rw [cell_down]
   change Located.value s (better _ _ _) = _
@@ -357,7 +400,8 @@ private theorem local_down (x : A) (xs : List A) :
   rfl
 
 private theorem local_across (y : B) (ys : List B) :
-    smithWaterman s [] (y :: ys) = max (dp s true [] (y :: ys) .neutral) (smithWaterman s [] ys) := by
+    smithWaterman s [] (y :: ys) = max (dp s true [] (y :: ys) .neutral) (smithWaterman s
+      [] ys) := by
   unfold smithWaterman localTraceback
   rw [cell_across]
   change Located.value s (better _ _ _) = _
@@ -403,6 +447,7 @@ def SegmentScore (xs : List A) (ys : List B) (z : R) : Prop :=
   ∃ nx ny ax ay tx ty, xs = nx ++ (ax ++ tx) ∧ ys = ny ++ (ay ++ ty) ∧
     ∃ p : Alignment false ax ay, score s p .neutral = z
 
+/-- Local traceback attains the selected score. -/
 theorem localTraceback_attains (xs : List A) (ys : List B) :
     SegmentScore s xs ys (smithWaterman s xs ys) := by
   let w := localTraceback s xs ys
@@ -412,6 +457,7 @@ theorem localTraceback_attains (xs : List A) (ys : List B) :
     w.splitY.trans (congrArg (w.newerY ++ ·) f.splitY), f.path,
     (fragment_score s w.entry.path .neutral).trans w.entry.realizes⟩
 
+/-- Optimality of Smith–Waterman local alignment. -/
 theorem smithWaterman_optimal [IsOrderedAddMonoid R] (xs : List A) (ys : List B) :
     IsGreatest {z | SegmentScore s xs ys z} (smithWaterman s xs ys) := by
   refine ⟨localTraceback_attains s xs ys, ?_⟩
@@ -443,7 +489,8 @@ offset for every possible predecessor. This is Bellman's decomposition. -/
 theorem bellman_decomposition {ax : List A} {ay : List B} (p : Alignment false ax ay)
     (tail : Alignment m xs ys) (q : Boundary) :
     score s (appendPath p tail) q = score s tail (olderBoundary p q) + score s p q := by
-  induction p generalizing q <;> first | contradiction | simp_all [appendPath, olderBoundary, score, add_assoc]
+  induction p generalizing q <;> first | contradiction | simp_all [appendPath, olderBoundary,
+    score, add_assoc]
 
 /-- A single unit-cost edit in its actual left and right sequence context. -/
 inductive UnitEdit : List A → List A → Prop where
@@ -477,15 +524,18 @@ private theorem hasScript (xs ys : List A) : ∃ n, EditScript xs ys n := by
 /-- Levenshtein distance is the least number of insertions, deletions and substitutions. -/
 noncomputable def editDistance (xs ys : List A) : Nat := by
   classical
-  exact Nat.find (hasScript xs ys)
+  exact Nat.find (show ∃ n, EditScript xs ys n by exact hasScript xs ys)
 
+/-- Edit distance is the least attainable script cost. -/
 theorem editDistance_isLeast (xs ys : List A) :
     IsLeast {n | EditScript xs ys n} (editDistance xs ys) := by
   classical
   exact ⟨Nat.find_spec (hasScript xs ys), fun _ h => Nat.find_min' (hasScript xs ys) h⟩
 
+/-- Concatenating scripts yields the triangle inequality. -/
 theorem editDistance_triangle (xs ys zs : List A) :
     editDistance xs zs ≤ editDistance xs ys + editDistance ys zs :=
-  (editDistance_isLeast xs zs).2 (joinScripts (editDistance_isLeast xs ys).1 (editDistance_isLeast ys zs).1)
+  (editDistance_isLeast xs zs).2 (joinScripts (editDistance_isLeast xs ys).1
+    (editDistance_isLeast ys zs).1)
 
 end FormalChem.Biochemistry.SequenceAlignmentOptimality

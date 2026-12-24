@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.CenterManifold.Model
+module
+
+public import FormalChem.Dynamics.CenterManifold.Model
 
 /-!
 # Center graphs, quantitative reduction and the three-block splitting
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -30,7 +34,7 @@ private theorem normal_deriv (z : E × F) (t : ℝ) :
   (ContinuousLinearMap.snd ℝ E F).hasFDerivAt.comp_hasDerivAt t (m.ode z t)
 
 private theorem backward_bounded {h : E →ᵇ F} (hl : LipschitzWith 1 h)
-    (hi : ∀ x, (m.flow (-1) (x,h x)).2 = h (m.flow (-1) (x,h x)).1) (z : E × F) :
+    (hi : ∀ x, (m.flow (-1) (x, h x)).2 = h (m.flow (-1) (x, h x)).1) (z : E × F) :
     z.2 = h z.1 ↔ ∃ M : ℝ, ∀ n, ‖((m.flow (-1))^[n] z).2‖ ≤ M := by
   let T := m.flow (-1)
   let e (w : E × F) := dist w.2 (h w.1)
@@ -95,11 +99,13 @@ private theorem exists_dominatedGraph [CompleteSpace E] [CompleteSpace F] :
   have graph : TangentGraph (m.flow.reverse 1) h :=
     ⟨h0,hc,hd,hi,backward_bounded m hl hi⟩
   let f : (E × F) →ᵇ F := ofNormedAddCommGroup (fun z => -(m.forcing z).2)
-    (by fun_prop) ‖m.forcing‖ (fun z => by simpa using (norm_snd_le _).trans (m.forcing.norm_coe_le_norm z))
+    (by fun_prop) ‖m.forcing‖ (fun z => by
+        simpa using (norm_snd_le _).trans (m.forcing.norm_coe_le_norm z))
   have inv := tangentGraph_flow_invariant m.flow.reverse h graph (-m.stable) f
     (fun z t => by
       have d := (normal_deriv m z (-t)).scomp t (hasDerivAt_neg t)
-      simpa [Flow.reverse_apply, Function.comp_def,f,DominatedModel.velocity,neg_add,add_comm] using d)
+      simpa [Flow.reverse_apply, Function.comp_def, f, DominatedModel.velocity,
+          neg_add, add_comm] using d)
   have alltime (t : ℝ) (z : E × F) := inv (-t) z
   simp only [Flow.reverse_apply,neg_neg] at alltime
   refine ⟨h,hl,h0,hc,hd,alltime,fun x => ?_⟩
@@ -155,7 +161,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] {M : ModelAssumptions X Y}
 
 private theorem weighted_mono {f d : ℝ → ℝ} {a : ℝ} (hd : ∀ t, HasDerivAt f (d t) t)
-    (bound : ∀ t, 0 ≤ d t + a*f t) : Monotone (fun t => Real.exp (a*t)*f t) := by
+    (bound : ∀ t, 0 ≤ d t + a * f t) : Monotone (fun t => Real.exp (a*t)*f t) := by
   have de (t : ℝ) := (((hasDerivAt_id t).const_mul a).exp).mul (hd t)
   apply monotone_of_deriv_nonneg (fun t => (de t).differentiableAt)
   intro t
@@ -283,7 +289,8 @@ private theorem terminal_tracking (r : RateAssumptions M) {h : X → Y} (g : Cen
   have nonpos : ‖b s‖^2-‖e s‖^2 ≤ 0 := nonpos_of_mul_nonpos_right
     (H.trans (by
       rw [bz,norm_zero]
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by nlinarith [sq_nonneg ‖e T‖]))) (Real.exp_pos _)
+      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by
+          nlinarith [sq_nonneg ‖e T‖]))) (Real.exp_pos _)
   change ‖b s‖ ≤ ‖e s‖
   nlinarith [norm_nonneg (b s),norm_nonneg (e s)]
 
@@ -348,9 +355,10 @@ full and reduced equilibria. The stability equivalence also gives instability
 by negation, and the conjunction gives asymptotic stability. -/
 theorem reduction [FiniteDimensional ℝ X] (r : RateAssumptions M) {h : X → Y}
     (g : CenterGraph M h) (hl : LipschitzWith 1 h) :
-    (Chemlib.Dynamics.LaSalle.StableAt M.flow 0 ↔ Chemlib.Dynamics.LaSalle.StableAt (reducedFlow M g) 0) ∧
+    (Chemlib.Dynamics.LaSalle.StableAt M.flow 0 ↔ Chemlib.Dynamics.LaSalle.StableAt
+        (reducedFlow M g) 0) ∧
     (LocallyAttracting M.flow ↔ LocallyAttracting (reducedFlow M g)) := by
-  let R := reducedFlow M g
+  let _R := reducedFlow M g
   have graph_bd (x : X) : ‖(x,h x)‖ = ‖x‖ := max_eq_left (graph_norm hl g.zero x)
   have gap : 0 < r.α-2*(r.L : ℝ) := by linarith only [r.small,show 0 ≤ (r.L : ℝ) from r.L.2]
   refine ⟨⟨?_,?_⟩,⟨?_,?_⟩⟩
@@ -381,7 +389,8 @@ theorem reduction [FiniteDimensional ℝ X] (r : RateAssumptions M) {h : X → Y
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     apply squeeze_zero' (Eventually.of_forall fun t => norm_nonneg (M.flow t z))
       ((eventually_ge_atTop 0).mono (fun t ht => cmp t ht))
-    simpa only [Function.comp_def,neg_mul,id_eq,norm_zero,zero_mul,add_zero] using red.add (ex.mul_const (4*‖z‖))
+    simpa only [Function.comp_def, neg_mul, id_eq, norm_zero, zero_mul,
+        add_zero] using red.add (ex.mul_const (4*‖z‖))
 
 /-- Carr's approximation estimate. A C¹ trial graph with vanishing first
 jet and invariance defect of order p differs from the center graph by
@@ -389,7 +398,7 @@ order p. Only the germ of the defect enters the estimate. -/
 theorem carr_approximation [FiniteDimensional ℝ X] (r : RateAssumptions M) {h : X → Y}
     (g : CenterGraph M h) (hl : LipschitzWith 1 h) (φ : X → Y) (reg : ContDiff ℝ 1 φ)
     (φ0 : φ 0 = 0) (flat : HasFDerivAt φ (0 : X →L[ℝ] Y) 0) (p : ℕ) (hp : 2 ≤ p)
-    (res : graphResidual M φ =O[𝓝 0] (fun x => ‖x‖^p)) :
+    (res : graphResidual M φ =O[𝓝 0] (fun x => ‖x‖ ^ p)) :
     (fun x => h x-φ x) =O[𝓝 0] (fun x => ‖x‖^p) := by
   obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show p ≠ 0 by omega)
   let a := r.α-2*(r.L : ℝ)
@@ -408,7 +417,8 @@ theorem carr_approximation [FiniteDimensional ℝ X] (r : RateAssumptions M) {h 
     simpa [M.forcing_zero] using M.forcing_flat.isLittleO
   have lift : Tendsto (fun x => (x,h x)) (𝓝 0) (𝓝 0) := by
     change Tendsto _ _ (𝓝 ((0:X),(0:Y)))
-    simpa [g.zero] using (tendsto_id (x := 𝓝 (0:X))).prodMk_nhds g.regular.continuous.continuousAt.tendsto
+    simpa [g.zero] using (tendsto_id (x := 𝓝 (0:X))).prodMk_nhds
+        g.regular.continuous.continuousAt.tendsto
   have loc := (op.and hr).and (lift.eventually (isLittleO_iff.mp little hβ))
   obtain ⟨δ,hδ,bd⟩ := Metric.eventually_nhds_iff.mp loc
   let R := δ/2
@@ -418,7 +428,7 @@ theorem carr_approximation [FiniteDimensional ℝ X] (r : RateAssumptions M) {h 
   have ne : S.Nonempty := ⟨0,Metric.mem_closedBall_self hR.le⟩
   obtain ⟨y,_,ymax⟩ := compact.exists_isMaxOn ne cn.continuousOn
   let C := max (‖e y‖/R^(n+1)) (2*K/a) + 1
-  have Cpos : 0 < C := by
+  have _Cpos : 0 < C := by
     exact add_pos_of_nonneg_of_pos ((div_nonneg (norm_nonneg _) (pow_nonneg hR.le _)).trans
       (le_max_left _ _)) zero_lt_one
   have edge : ‖e y‖ ≤ C*R^(n+1) := (div_le_iff₀ (pow_pos hR _)).mp
@@ -444,7 +454,8 @@ theorem carr_approximation [FiniteDimensional ℝ X] (r : RateAssumptions M) {h 
     have interior : ‖x‖ < R := lt_of_le_of_ne hxR (by
       intro eqn
       exact (not_lt_of_ge ((ymax hx).trans edge)) (eqn ▸ exceeds))
-    have data := bd (y := x) (show dist x 0 < δ by rw [dist_zero_right]; exact interior.trans (half_lt_self hδ))
+    have data := bd (y := x) (show dist x 0 < δ by
+        rw [dist_zero_right]; exact interior.trans (half_lt_self hδ))
     have smallF : ‖M.forcing (x,h x)‖ ≤ β*‖x‖ := by
       simpa only [Prod.norm_def,max_eq_left (graph_norm hl g.zero x)] using data.2
     have radial : -β*‖x‖^2 ≤ ⟪x,V x⟫ := by
@@ -485,7 +496,8 @@ theorem carr_approximation [FiniteDimensional ℝ X] (r : RateAssumptions M) {h 
     have idw : C^2*((n:ℝ)+1)*(‖x‖^2)^n*(-β*‖x‖^2) = -(a/2)*(C*‖x‖^(n+1))^2 := by
       rw [← rate,pow_succ]; ring
     rw [idw] at lower
-    have lt := mul_lt_mul_of_pos_left (sq_lt_sq' (by linarith only [epos,show 0 ≤ C*‖x‖^(n+1) by positivity]) exceeds)
+    have lt := mul_lt_mul_of_pos_left (sq_lt_sq' (by
+        linarith only [epos, show 0 ≤ C*‖x‖^(n+1) by positivity]) exceeds)
       (half_pos ha)
     linarith only [lower,eqn,lt,upper]
   apply IsBigO.of_bound C
@@ -505,7 +517,8 @@ theorem ode_centerManifold [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
     ∃ (h : X →ᵇ Y) (g : CenterGraph o.model h), LipschitzWith 1 h ∧
       (∀ z t, 0 ≤ t → ‖(o.flow t z).2 - h (o.flow t z).1‖ ≤
         Real.exp (-(r.α-2*r.L)*t)*‖z.2-h z.1‖) ∧
-      (Chemlib.Dynamics.LaSalle.StableAt o.flow 0 ↔ Chemlib.Dynamics.LaSalle.StableAt (reducedFlow o.model g) 0) ∧
+      (Chemlib.Dynamics.LaSalle.StableAt o.flow 0 ↔ Chemlib.Dynamics.LaSalle.StableAt
+          (reducedFlow o.model g) 0) ∧
       (LocallyAttracting o.flow ↔ LocallyAttracting (reducedFlow o.model g)) := by
   obtain ⟨h,hl,g⟩ := exists_centerGraph o.model
   exact ⟨h,g,hl,exponential_attraction r g hl,reduction r g hl⟩
@@ -535,16 +548,20 @@ private theorem graph_intersection {a : E × U → S} {b : E × S → U}
   let pu := c.prod ((ContinuousLinearMap.snd ℝ S U).comp n)
   let f := fun z : P => ((0:E),a (pu z),b (ps z))
   have df : HasFDerivAt f (0 : P →L[ℝ] P) 0 := by
-    have d₁ := (show HasFDerivAt a (0 : (E × U) →L[ℝ] S) (pu 0) by simpa using da).comp 0 pu.hasFDerivAt
-    have d₂ := (show HasFDerivAt b (0 : (E × S) →L[ℝ] U) (ps 0) by simpa using db).comp 0 ps.hasFDerivAt
-    simpa [f,Function.comp_def] using! (hasFDerivAt_const (𝕜 := ℝ) (0:E) (0:P)).prodMk (d₁.prodMk d₂)
+    have d₁ := (show HasFDerivAt a (0 : (E × U) →L[ℝ] S) (pu 0) by simpa using da).comp
+        0 pu.hasFDerivAt
+    have d₂ := (show HasFDerivAt b (0 : (E × S) →L[ℝ] U) (ps 0) by simpa using db).comp
+        0 ps.hasFDerivAt
+    simpa [f, Function.comp_def] using! (hasFDerivAt_const (𝕜 := ℝ) (0:E) (0:P)).prodMk
+        (d₁.prodMk d₂)
   let D := fun z : P => z-f z
   let I := ContinuousLinearEquiv.refl ℝ P
   have dD : HasFDerivAt D I.toContinuousLinearMap 0 := by
     simpa [D,I] using! (hasFDerivAt_id (0:P)).sub df
   have reg : ContDiffAt ℝ 1 D 0 := by
     apply contDiffAt_id.sub
-    exact contDiffAt_const.prodMk ((ca.comp pu.contDiff).contDiffAt.prodMk (cb.comp ps.contDiff).contDiffAt)
+    exact contDiffAt_const.prodMk ((ca.comp pu.contDiff).contDiffAt.prodMk
+        (cb.comp ps.contDiff).contDiffAt)
   have zD : D 0 = 0 := by simp [D,f,a0,b0]
   let inv := reg.localInverse dD one_ne_zero
   let i := ContinuousLinearMap.inl ℝ E (S × U)
@@ -553,16 +570,20 @@ private theorem graph_intersection {a : E × U → S} {b : E × S → U}
     simpa only [zD] using reg.localInverse_apply_image dD one_ne_zero
   have ci : ContDiffAt ℝ 1 inv 0 := zD ▸ reg.to_localInverse dD one_ne_zero
   have strict := reg.hasStrictFDerivAt dD one_ne_zero
-  have di : HasFDerivAt inv I.symm.toContinuousLinearMap 0 := zD ▸ strict.to_localInverse.hasFDerivAt
+  have di : HasFDerivAt inv I.symm.toContinuousLinearMap 0 := zD ▸
+      strict.to_localInverse.hasFDerivAt
   have hd := (n.hasFDerivAt (x := inv (i 0))).comp (0:E)
-    ((show HasFDerivAt inv I.symm.toContinuousLinearMap (i 0) by simpa using di).comp (0:E) i.hasFDerivAt)
+    ((show HasFDerivAt inv I.symm.toContinuousLinearMap (i 0) by simpa using di).comp
+        (0:E) i.hasFDerivAt)
   have left : ∀ᶠ z in 𝓝 (0:P), inv (D z) = z := strict.eventually_left_inverse
   have right : ∀ᶠ z in 𝓝 (0:P), D (inv z) = z := zD ▸ strict.eventually_right_inverse
   have map : Tendsto (fun z : P => i (c z)) (𝓝 0) (𝓝 0) := by
-    simpa only [ContinuousLinearMap.coe_comp,Function.comp_def,map_zero] using (i.comp c).continuous.tendsto (0:P)
+    simpa only [ContinuousLinearMap.coe_comp, Function.comp_def,
+        map_zero] using (i.comp c).continuous.tendsto (0:P)
   refine ⟨h,by simp [h,iz],n.contDiff.contDiffAt.comp 0
     ((show ContDiffAt ℝ 1 inv (i 0) by simpa using ci).comp 0 i.contDiff.contDiffAt),?_,?_⟩
-  · have eq : n.comp (I.symm.toContinuousLinearMap.comp i) = 0 := ContinuousLinearMap.ext fun _ => rfl
+  · have eq : n.comp (I.symm.toContinuousLinearMap.comp i) =
+      0 := ContinuousLinearMap.ext fun _ => rfl
     rw [eq] at hd
     exact hd
   · filter_upwards [left,map.eventually right] with z hl hr
@@ -595,13 +616,17 @@ of one cutoff flow. Each base block contains the center and the other
 hyperbolic block. Nonlinearities may couple all three coordinates. -/
 structure ThreeBlockCutoff (E S U : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup S] [NormedSpace ℝ S] [NormedAddCommGroup U] [NormedSpace ℝ U] where
+  /-- Flow in center, stable and unstable coordinates. -/
   flow : Flow ℝ (E × S × U)
+  /-- Forward system with stable normal block. -/
   forward : DominatedODE (E × U) S
+  /-- Reversed system with unstable normal block. -/
   reverse : DominatedODE (E × S) U
   stable_coords : ∀ t (z : E × S × U), forward.flow t ((z.1,z.2.2),z.2.1) =
     (((flow t z).1,(flow t z).2.2),(flow t z).2.1)
   unstable_coords : ∀ t (z : E × S × U), reverse.flow (-t) ((z.1,z.2.1),z.2.2) =
     (((flow t z).1,(flow t z).2.1),(flow t z).2.2)
+  /-- Linear time-one map on the center block. -/
   centerBlock : E ≃L[ℝ] E
   center_growth : SubexponentialCenter centerBlock.toContinuousLinearMap
   forward_base : forward.baseBlock = centerBlock.symm.toContinuousLinearMap.prodMap
@@ -612,7 +637,8 @@ structure ThreeBlockCutoff (E S U : Type*) [NormedAddCommGroup E] [NormedSpace �
 private theorem normal_rate {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [NormedAddCommGroup W] [NormedSpace ℝ W] (o : DominatedODE V W) :
     o.u < 1 ∧ ∀ (n : ℕ) (y : W), ‖o.normalBlock.symm^[n] y‖ ≤ (o.u:ℝ)^n*‖y‖ := by
-  have hu : o.u < 1 := (le_mul_of_one_le_right (by positivity) (le_add_of_nonneg_right (by positivity))).trans_lt o.gap.normal
+  have hu : o.u < 1 := (le_mul_of_one_le_right (by positivity) (le_add_of_nonneg_right
+      (by positivity))).trans_lt o.gap.normal
   have lip := o.normalBlock.symm.toContinuousLinearMap.lipschitzWith.weaken
     (show ‖o.normalBlock.symm.toContinuousLinearMap‖₊ ≤ o.u from o.normal_bound)
   refine ⟨hu,fun n y => ?_⟩
@@ -628,18 +654,23 @@ private theorem return_linearization {V W : Type*} [NormedAddCommGroup V] [Norme
   simpa only [add_zero] using!
     ((m.baseBlock.prodMap m.normalBlock.toContinuousLinearMap).hasFDerivAt (x := 0)).add m.flat
 
-/-- In center–stable–unstable coordinates both time-one derivatives are block diagonal. The stable block decays forward and the
+/-- In center–stable–unstable coordinates both time-one derivatives are block diagonal. The
+stable block decays forward and the
 unstable block decays backward at geometric rates. -/
 theorem threeBlock_linearization (m : ThreeBlockCutoff E S U) :
     HasFDerivAt (m.reverse.flow (-1))
-      ((m.centerBlock.toContinuousLinearMap.prodMap m.forward.normalBlock.symm.toContinuousLinearMap).prodMap
+      ((m.centerBlock.toContinuousLinearMap.prodMap
+          m.forward.normalBlock.symm.toContinuousLinearMap).prodMap
         m.reverse.normalBlock.toContinuousLinearMap) 0 ∧
     HasFDerivAt (m.forward.flow (-1))
-      ((m.centerBlock.symm.toContinuousLinearMap.prodMap m.reverse.normalBlock.symm.toContinuousLinearMap).prodMap
+      ((m.centerBlock.symm.toContinuousLinearMap.prodMap
+          m.reverse.normalBlock.symm.toContinuousLinearMap).prodMap
         m.forward.normalBlock.toContinuousLinearMap) 0 ∧
     SubexponentialCenter m.centerBlock.toContinuousLinearMap ∧
-    (m.forward.u < 1 ∧ ∀ (n : ℕ) (y : S), ‖m.forward.normalBlock.symm^[n] y‖ ≤ (m.forward.u:ℝ)^n*‖y‖) ∧
-    (m.reverse.u < 1 ∧ ∀ (n : ℕ) (y : U), ‖m.reverse.normalBlock.symm^[n] y‖ ≤ (m.reverse.u:ℝ)^n*‖y‖) := by
+    (m.forward.u < 1 ∧ ∀ (n : ℕ) (y : S), ‖m.forward.normalBlock.symm^[n] y‖ ≤
+        (m.forward.u:ℝ)^n*‖y‖) ∧
+    (m.reverse.u < 1 ∧ ∀ (n : ℕ) (y : U), ‖m.reverse.normalBlock.symm^[n] y‖ ≤
+        (m.reverse.u:ℝ)^n*‖y‖) := by
   rw [← m.forward_base,← m.reverse_base]
   exact ⟨return_linearization m.reverse,return_linearization m.forward,
     m.center_growth,normal_rate m.forward,normal_rate m.reverse⟩
@@ -657,7 +688,8 @@ theorem threeBlock_centerManifold [CompleteSpace E] [CompleteSpace S] [CompleteS
   obtain ⟨r,hr,eqn⟩ := Metric.eventually_nhds_iff.mp graph
   obtain ⟨N,hN,cN⟩ := reg.contDiffOn le_rfl (by simp)
   obtain ⟨δ,hδ,sub⟩ := Metric.mem_nhds_iff.mp hN
-  refine ⟨h,min r δ,lt_min hr hδ,h0,cN.mono ((Metric.ball_subset_ball (min_le_right r δ)).trans sub),
+  refine ⟨h, min r δ, lt_min hr hδ, h0, cN.mono ((Metric.ball_subset_ball
+      (min_le_right r δ)).trans sub),
     dh,fun t z hz ht => ?_⟩
   replace hz := hz.trans_le (min_le_left r δ)
   replace ht := ht.trans_le (min_le_left r δ)
@@ -679,8 +711,8 @@ in the center chart preserves and reflects graph membership. -/
 theorem threeBlock_cutoff_pullback [CompleteSpace E] [CompleteSpace S] [CompleteSpace U]
     (m : ThreeBlockCutoff E S U) (original : E × S × U → E × S × U)
     {ρ : ℝ} (hρ : 0 < ρ)
-    (agree : ∀ z, ‖z‖ ≤ ρ → (((original z).1,(original z).2.2),(original z).2.1) =
-      m.forward.model.velocity ((z.1,z.2.2),z.2.1)) :
+    (agree : ∀ z, ‖z‖ ≤ ρ → (((original z).1, (original z).2.2), (original z).2.1) =
+      m.forward.model.velocity ((z.1, z.2.2), z.2.1)) :
     ∃ (h : E → S × U) (r : ℝ), 0 < r ∧ r ≤ ρ ∧ h 0 = 0 ∧ ContDiffOn ℝ 1 h (Metric.ball 0 r) ∧
       HasFDerivAt h (0 : E →L[ℝ] (S × U)) 0 ∧ ∀ (T : ℝ) (p : ℝ → E × S × U),
         ContinuousOn p (Icc 0 T) →

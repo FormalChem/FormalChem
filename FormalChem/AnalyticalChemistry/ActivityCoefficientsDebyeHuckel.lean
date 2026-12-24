@@ -1,5 +1,7 @@
-import Chemlib.Electrochemistry.DebyeHuckelActivity
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Chemlib.Electrochemistry.DebyeHuckelActivity
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Extended Debye–Hückel activities for a common distance of closest approach
@@ -16,6 +18,8 @@ is a dilute electrolyte in a continuous dielectric.
 
 Reference: Robinson and Stokes, *Electrolyte Solutions*, 2nd ed. (1959), Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel
 
@@ -81,6 +85,7 @@ def finiteChargingEnergy (eps κ a q : ℝ) : ℝ :=
   ∫ u in 0..q, exteriorPotential (u / (4 * π * eps) / (1 + κ * a)) κ a a -
     coulombPotential eps u a
 
+/-- Closed form of the finite-radius charging integral. -/
 theorem finiteChargingEnergy_eq {eps κ a : ℝ} (heps : 0 < eps) (hκ : 0 ≤ κ)
     (ha : 0 < a) (q : ℝ) :
     finiteChargingEnergy eps κ a q = chargingEnergy eps κ q / (1 + κ * a) := by
@@ -118,6 +123,7 @@ def extendedMeanActivity (A₁₀ B a zp zm I : ℝ) : ℝ :=
 
 private theorem log_ten_pos : 0 < log 10 := Real.log_pos (by norm_num)
 
+/-- The base-ten logarithm recovers the extended law. -/
 theorem log10_extendedMeanActivity (A₁₀ B a zp zm I : ℝ) :
     logb 10 (extendedMeanActivity A₁₀ B a zp zm I) = extendedLogMean A₁₀ B a zp zm I := by
   rw [Real.logb, extendedMeanActivity, Real.log_exp, mul_div_cancel_left₀ _ log_ten_pos.ne']
@@ -170,6 +176,7 @@ theorem meanActivity_from_charging {eps thermal a np nm zp zm : ℝ} (heps : 0 <
   congr 1
   field_simp [log_ten_pos.ne']
 
+/-- Mean squared charge under electroneutrality. -/
 theorem neutral_mean_squared_charge {np nm zp zm : ℝ} (hp : 0 < np) (hm : 0 < nm)
     (hzp : 0 < zp) (hzm : zm < 0) (hn : np * zp + nm * zm = 0) :
     (np * zp ^ 2 + nm * zm ^ 2) / (np + nm) = |zp * zm| := by
@@ -214,6 +221,7 @@ section Strength
 
 variable {A B a zp zm I : ℝ}
 
+/-- Ionic-strength derivative of the logarithmic law. -/
 theorem extendedLogMean_hasDerivAt (hB : 0 < B) (ha : 0 < a) (hI : 0 < I) :
     HasDerivAt (extendedLogMean A B a zp zm)
       (-A * |zp * zm| / (2 * sqrt I * (1 + B * a * sqrt I) ^ 2)) I := by
@@ -225,6 +233,7 @@ theorem extendedLogMean_hasDerivAt (hB : 0 < B) (ha : 0 < a) (hI : 0 < I) :
   · field_simp [(sqrt_pos.mpr hI).ne', (denominator_pos hB ha I).ne']
     ring
 
+/-- The logarithmic slope is negative. -/
 theorem extendedLogMean_deriv_neg (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
     (hp : zp ≠ 0) (hm : zm ≠ 0) (hI : 0 < I) :
     deriv (extendedLogMean A B a zp zm) I < 0 := by
@@ -232,6 +241,7 @@ theorem extendedLogMean_deriv_neg (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
   exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (neg_lt_zero.mpr hA)
     (abs_pos.mpr (mul_ne_zero hp hm))) (by positivity)
 
+/-- Log activity decreases strictly with ionic strength. -/
 theorem extendedLogMean_strictAntiOn (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
     (hp : zp ≠ 0) (hm : zm ≠ 0) :
     StrictAntiOn (extendedLogMean A B a zp zm) (Ioi 0) := by
@@ -240,19 +250,23 @@ theorem extendedLogMean_strictAntiOn (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
   · intro x hx
     exact extendedLogMean_deriv_neg hA hB ha hp hm (interior_subset hx)
 
+/-- Ionic-strength derivative of the mean activity coefficient. -/
 theorem extendedMeanActivity_hasDerivAt (hB : 0 < B) (ha : 0 < a) (hI : 0 < I) :
     HasDerivAt (extendedMeanActivity A B a zp zm)
       (extendedMeanActivity A B a zp zm I * (log 10 *
         (-A * |zp * zm| / (2 * sqrt I * (1 + B * a * sqrt I) ^ 2)))) I :=
   ((extendedLogMean_hasDerivAt hB ha hI).const_mul (log 10)).exp
 
+/-- The activity coefficient has negative slope. -/
 theorem extendedMeanActivity_deriv_neg (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
     (hp : zp ≠ 0) (hm : zm ≠ 0) (hI : 0 < I) :
     deriv (extendedMeanActivity A B a zp zm) I < 0 := by
-  rw [(extendedMeanActivity_hasDerivAt hB ha hI).deriv, ← (extendedLogMean_hasDerivAt hB ha hI).deriv]
+  rw [(extendedMeanActivity_hasDerivAt hB ha hI).deriv,
+    ← (extendedLogMean_hasDerivAt hB ha hI).deriv]
   exact mul_neg_of_pos_of_neg (exp_pos _) (mul_neg_of_pos_of_neg log_ten_pos
     (extendedLogMean_deriv_neg hA hB ha hp hm hI))
 
+/-- The mean coefficient decreases strictly on positive strengths. -/
 theorem extendedMeanActivity_strictAntiOn (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
     (hp : zp ≠ 0) (hm : zm ≠ 0) :
     StrictAntiOn (extendedMeanActivity A B a zp zm) (Ioi 0) := by
@@ -260,6 +274,7 @@ theorem extendedMeanActivity_strictAntiOn (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
   exact Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left
     (extendedLogMean_strictAntiOn hA hB ha hp hm hx hy hxy) log_ten_pos)
 
+/-- The mean coefficient lies strictly between zero and one. -/
 theorem extendedMeanActivity_bounds (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
     (hp : zp ≠ 0) (hm : zm ≠ 0) (hI : 0 < I) :
     0 < extendedMeanActivity A B a zp zm I ∧ extendedMeanActivity A B a zp zm I < 1 := by
@@ -275,6 +290,7 @@ private theorem denominator_tendsto_one (B a : ℝ) :
   simpa using (((Real.continuous_sqrt.tendsto (0 : ℝ)).const_mul (B * a)).const_add 1).mono_left
     nhdsWithin_le_nhds
 
+/-- Infinite dilution gives unit activity coefficient. -/
 theorem extendedMeanActivity_tendsto_one (A B a zp zm : ℝ) :
     Tendsto (extendedMeanActivity A B a zp zm) (𝓝[>] 0) (𝓝 1) := by
   have hnum := ((Real.continuous_sqrt.tendsto (0 : ℝ)).const_mul (-A * |zp * zm|)).mono_left
@@ -283,6 +299,7 @@ theorem extendedMeanActivity_tendsto_one (A B a zp zm : ℝ) :
   change Tendsto (fun I => exp (log 10 * extendedLogMean A B a zp zm I)) _ _
   simpa [extendedLogMean] using (h.const_mul (log 10)).rexp
 
+/-- High-strength limit of the extended logarithmic law. -/
 theorem extendedLogMean_tendsto_atTop (A zp zm : ℝ) {B a : ℝ} (hB : 0 < B) (ha : 0 < a) :
     Tendsto (extendedLogMean A B a zp zm) atTop (𝓝 (-A * |zp * zm| / (B * a))) := by
   have hi : Tendsto (fun I : ℝ => (sqrt I)⁻¹) atTop (𝓝 0) :=
@@ -295,6 +312,7 @@ theorem extendedLogMean_tendsto_atTop (A zp zm : ℝ) {B a : ℝ} (hB : 0 < B) (
   rw [div_eq_div_iff (by positivity) (denominator_pos hB ha I).ne']
   field_simp [(sqrt_pos.mpr hI).ne']
 
+/-- The logarithmic laws agree to leading order at dilution. -/
 theorem log_ratio_tendsto_one {A zp zm : ℝ} (hA : A ≠ 0) (hp : zp ≠ 0) (hm : zm ≠ 0)
     (B a : ℝ) :
     Tendsto (fun I => extendedLogMean A B a zp zm I / limitingLogMean A zp zm I)
@@ -309,6 +327,7 @@ theorem log_ratio_tendsto_one {A zp zm : ℝ} (hA : A ≠ 0) (hp : zp ≠ 0) (hm
   unfold extendedLogMean limitingLogMean
   rw [div_right_comm, div_self hn, one_div]
 
+/-- Difference between the extended and limiting laws. -/
 theorem finiteSizeCorrection_eq (A zp zm : ℝ) {B a I : ℝ} (hB : 0 < B) (ha : 0 < a)
     (hI : 0 ≤ I) :
     extendedLogMean A B a zp zm I - limitingLogMean A zp zm I =
@@ -317,19 +336,22 @@ theorem finiteSizeCorrection_eq (A zp zm : ℝ) {B a I : ℝ} (hB : 0 < B) (ha :
   field_simp [(denominator_pos hB ha I).ne']
   linear_combination A * |zp * zm| * B * a * Real.sq_sqrt hI
 
+/-- Finite ion size raises the logarithmic prediction. -/
 theorem finiteSizeCorrection_pos {A B a zp zm I : ℝ} (hA : 0 < A) (hB : 0 < B) (ha : 0 < a)
     (hp : zp ≠ 0) (hm : zm ≠ 0) (hI : 0 < I) :
     0 < extendedLogMean A B a zp zm I - limitingLogMean A zp zm I := by
   rw [finiteSizeCorrection_eq A zp zm hB ha hI.le]
-  have hz := abs_pos.mpr (mul_ne_zero hp hm)
+  have _hz := abs_pos.mpr (mul_ne_zero hp hm)
   positivity
 
+/-- The extended coefficient exceeds the limiting prediction. -/
 theorem limitingActivity_lt_extended {A B a zp zm I : ℝ} (hA : 0 < A) (hB : 0 < B)
     (ha : 0 < a) (hp : zp ≠ 0) (hm : zm ≠ 0) (hI : 0 < I) :
     exp (log 10 * limitingLogMean A zp zm I) < extendedMeanActivity A B a zp zm I :=
   Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left
     (sub_pos.mp (finiteSizeCorrection_pos hA hB ha hp hm hI)) log_ten_pos)
 
+/-- Leading finite-size correction per unit ionic strength. -/
 theorem finiteSizeCorrection_div_strength_tendsto (A zp zm : ℝ) {B a : ℝ}
     (hB : 0 < B) (ha : 0 < a) :
     Tendsto (fun I => (extendedLogMean A B a zp zm I - limitingLogMean A zp zm I) / I)
@@ -342,6 +364,7 @@ theorem finiteSizeCorrection_div_strength_tendsto (A zp zm : ℝ) {B a : ℝ}
   rw [finiteSizeCorrection_eq A zp zm hB ha hI.le, div_right_comm, mul_div_cancel_right₀ _ hI.ne']
   rfl
 
+/-- The correction grows strictly with ion size. -/
 theorem finiteSizeCorrection_strictMonoOn_size {A B zp zm I : ℝ} (hA : 0 < A) (hB : 0 < B)
     (hp : zp ≠ 0) (hm : zm ≠ 0) (hI : 0 < I) :
     StrictMonoOn (fun a => extendedLogMean A B a zp zm I - limitingLogMean A zp zm I) (Ioi 0) := by

@@ -1,7 +1,9 @@
-import Chemlib.Kinetics.FirstOrderRateLaws
-import FormalChem.Electrochemistry.FaradayLaws
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import FormalChem.Electrochemistry.FaradayLaws
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Coulometric analysis and Faraday's law
@@ -33,6 +35,8 @@ Applications, 2nd ed. (2001), Ch. 1.
   A zero rate leaves the initial amount unchanged. A positive net background
   charge increases the apparent amount by that charge divided by `z F`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.CoulometricAnalysis
 
@@ -71,11 +75,13 @@ private theorem first_order_trajectory {k : ℝ} {c : ℝ → ℝ}
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
   simpa using he
 
+/-- Faraday’s law expressed in terms of amount. -/
 theorem faraday_amount_iff (hz : 0 < z) (hF : 0 < F) :
     apparentAmount z F Q = n ↔ Q = faradayCharge z F n := by
   unfold apparentAmount faradayCharge
   rw [div_eq_iff (by positivity : (z : ℝ) * F ≠ 0), mul_comm n]
 
+/-- Charge delivered by a constant current. -/
 theorem charge_constant (I T : ℝ) : charge (fun _ => I) T = I * T := by
   simp [charge, mul_comm]
 
@@ -85,11 +91,13 @@ theorem constantCurrent_completion_iff (_hz : 0 < z) (_hF : 0 < F) (_hn : 0 < n)
     charge (fun _ => I) T = faradayCharge z F n ↔ T = faradayCharge z F n / I := by
   rw [charge_constant, eq_div_iff hI.ne', mul_comm I]
 
+/-- Higher current shortens the completion time. -/
 theorem completionTime_strictAnti (hz : 0 < z) (hF : 0 < F) (hn : 0 < n) :
     StrictAntiOn (fun i : ℝ => faradayCharge z F n / i) (Set.Ioi 0) := by
   intro i hi j _ hij
   exact div_lt_div_of_pos_left (by unfold faradayCharge; positivity) hi hij
 
+/-- Integrated charge during potentiostatic electrolysis. -/
 theorem potentiostatic_charge (initial T : ℝ) (hp : 0 < rate) :
     charge (potentiostaticCurrent initial rate) T =
       (initial / rate) * (1 - Real.exp (-rate * T)) := by
@@ -99,6 +107,7 @@ theorem potentiostatic_charge (initial T : ℝ) (hp : 0 < rate) :
   simp only [mul_zero, Real.exp_zero, smul_eq_mul, inv_neg]
   ring
 
+/-- Limiting charge under potentiostatic control. -/
 theorem potentiostatic_charge_limit (initial : ℝ) (hp : 0 < rate) :
     Tendsto (charge (potentiostaticCurrent initial rate)) atTop (𝓝 (initial / rate)) := by
   have decay : Tendsto (fun t : ℝ => Real.exp (-rate * t)) atTop (𝓝 0) :=
@@ -163,6 +172,7 @@ theorem exhaustive_amount_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : �
   rwa [show faradayCharge z F (n 0) / ((z : ℝ) * F) = n 0 from
     (faraday_amount_iff hz hF).2 rfl] at h
 
+/-- Faradaic charge derived from the electrolysis laws. -/
 theorem faradayCharge_of_faradayLaws {z : ℕ} {M T : ℝ} {I : ℝ → ℝ}
     (run : FormalChem.Electrochemistry.FaradayLaws.ModelAssumptions z M I 0 T) :
     charge I T = faradayCharge z Chemlib.Foundations.Units.faradayConstant.value
@@ -171,15 +181,18 @@ theorem faradayCharge_of_faradayLaws {z : ℕ} {M T : ℝ} {I : ℝ → ℝ}
 
 variable {analyte background : ℝ → ℝ}
 
+/-- Integration adds the component charges. -/
 theorem charge_add (ha : IntervalIntegrable analyte volume 0 T)
     (hb : IntervalIntegrable background volume 0 T) :
     charge (fun t => analyte t + background t) T = charge analyte T + charge background T :=
   intervalIntegral.integral_add ha hb
 
+/-- Unit efficiency means all charge goes to the target. -/
 theorem currentEfficiency_eq_one_iff {target : ℝ} (hQ : 0 < Q) :
     currentEfficiency target Q = 1 ↔ target = Q := by
   simp [currentEfficiency, div_eq_iff hQ.ne']
 
+/-- Exact absolute quantification characterizes unit efficiency. -/
 theorem absolute_amount_iff_unitEfficiency (hz : 0 < z) (hF : 0 < F) (hQ : 0 < Q) :
     apparentAmount z F Q = n ↔ currentEfficiency (faradayCharge z F n) Q = 1 := by
   rw [faraday_amount_iff hz hF, currentEfficiency_eq_one_iff hQ, eq_comm]
@@ -211,6 +224,7 @@ theorem apparentAmount_gt_of_efficiency_lt_one (hz : 0 < z) (hF : 0 < F) (hn : 0
   have h := apparentElectronNumber_gt_of_efficiency_lt_one hz hF hn hQ he
   simpa [mul_assoc, mul_comm n] using (lt_div_iff₀ (mul_pos hF hn)).mp h
 
+/-- Amount bias attributable to background charge. -/
 theorem amount_bias_eq_background (hz : 0 < z) (hF : 0 < F)
     (ha : IntervalIntegrable analyte volume 0 T) (hb : IntervalIntegrable background volume 0 T)
     (hfar : charge analyte T = faradayCharge z F n) :
@@ -220,6 +234,7 @@ theorem amount_bias_eq_background (hz : 0 < z) (hF : 0 < F)
     (faraday_amount_iff hz hF).2 hfar]
   ring
 
+/-- Positive background inflates the apparent amount. -/
 theorem apparentAmount_gt_of_pos_background (hz : 0 < z) (hF : 0 < F)
     (ha : IntervalIntegrable analyte volume 0 T) (hb : IntervalIntegrable background volume 0 T)
     (hfar : charge analyte T = faradayCharge z F n) (hpos : 0 < charge background T) :
@@ -228,6 +243,7 @@ theorem apparentAmount_gt_of_pos_background (hz : 0 < z) (hF : 0 < F)
   rw [amount_bias_eq_background hz hF ha hb hfar]
   exact div_pos hpos (by positivity)
 
+/-- Sign of the bias from a positive background. -/
 theorem positive_background_bias (hz : 0 < z) (hF : 0 < F) (hT : 0 < T)
     (ha : IntervalIntegrable analyte volume 0 T) (hb : ContinuousOn background (Set.Icc 0 T))
     (hnonneg : ∀ t ∈ Set.Ioc 0 T, 0 ≤ background t)

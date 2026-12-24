@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.Deriv.Add
-import FormalChem.AnalyticalChemistry.UncertaintyPropagation
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import FormalChem.AnalyticalChemistry.UncertaintyPropagation
 
 /-!
 # Two-isotope dilution mass spectrometry
@@ -15,6 +17,8 @@ Catalog reference: J. H. Gross, Mass Spectrometry: A Textbook, 3rd ed. (2017),
 Ch. 12 (Electrospray Ionization). Ch. 15 (Inorganic Mass Spectrometry)
 contains references on isotope dilution analysis.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.IsotopeDilutionMassSpectrometry
 
@@ -37,6 +41,7 @@ def amplification (x y r : ℝ) : ℝ := (y - x) * r / ((r - x) * (y - r))
 /-- Relative sensitivities to the certified sample and spike isotope ratios. -/
 def sampleRatioSensitivity (x r : ℝ) : ℝ := x * (1 + r) / ((1 + x) * (r - x))
 
+/-- Relative sensitivity to the spike isotope ratio. -/
 def spikeRatioSensitivity (y r : ℝ) : ℝ := y * (1 + r) / ((1 + y) * (y - r))
 
 /-- The ratio and the two-isotope total uniquely determine both inventories. -/
@@ -128,6 +133,7 @@ theorem amplification_hasDerivAt {x y r : ℝ} (hl : x < r) (hu : r < y) :
   · dsimp
     ring
 
+/-- Amplification is stationary exactly at the geometric mean. -/
 theorem amplification_stationary_iff {x y r : ℝ} (hx : 0 < x) (hl : x < r) (hu : r < y) :
     deriv (amplification x y) r = 0 ↔ r = Real.sqrt (x * y) := by
   have hr := hx.trans hl
@@ -272,8 +278,8 @@ theorem blend_variance_dominates {x y r ub ux uy ur : ℝ} (hx : 0 < x) (hl : x 
   obtain ⟨h1, h2, h3⟩ := blend_sensitivity_dominates hx hl hu
   have hr := hx.trans hl
   have hy := hr.trans hu
-  have hp := sub_pos.mpr hl
-  have hq := sub_pos.mpr hu
+  have _hp := sub_pos.mpr hl
+  have _hq := sub_pos.mpr hu
   have hs0 : 0 ≤ sampleRatioSensitivity x r := by unfold sampleRatioSensitivity; positivity
   have ht0 : 0 ≤ spikeRatioSensitivity y r := by unfold spikeRatioSensitivity; positivity
   have step {c d : ℝ} (hc : 0 ≤ c) (hd : d ∈ Set.Icc 0 ur) (h : c < amplification x y r) :

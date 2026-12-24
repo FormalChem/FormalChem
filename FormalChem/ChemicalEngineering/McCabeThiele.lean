@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Convex.Slope
-import Chemlib.ChemicalEngineering.BubbleDewPoint
-import FormalChem.ChemicalEngineering.Separations
+module
+
+public import Mathlib.Analysis.Convex.Slope
+public import Chemlib.ChemicalEngineering.BubbleDewPoint
+public import FormalChem.ChemicalEngineering.Separations
 
 /-! # McCabe–Thiele graphical stage construction for binary distillation
 
@@ -23,6 +25,8 @@ columns are still operating. At total reflux, Fenske's logarithmic value is a re
 requirement; the whole-stage count rounds it up.
 -/
 
+@[expose] public section
+
 namespace FormalChem.ChemicalEngineering.McCabeThiele
 
 open Chemlib.ChemicalEngineering FormalChem.ChemicalEngineering
@@ -40,38 +44,48 @@ def oddsRatio (x : ℝ) : ℝ := x / (1 - x)
 
 variable {α : ℝ}
 
+/-- Positivity of the vapor-curve denominator. -/
 theorem yStar_denom_pos (hα : 1 < α) {x : ℝ} (hx : 0 ≤ x) : 0 < 1 + (α - 1) * x := by
   nlinarith
 
+/-- Positivity of the inverse-curve denominator. -/
 theorem xStar_denom_pos (hα : 1 < α) {y : ℝ} (hy : y ≤ 1) : 0 < α - (α - 1) * y := by
   nlinarith
 
+/-- Vapor composition at zero liquid fraction. -/
 @[simp] theorem yStar_zero (α : ℝ) : yStar α 0 = 0 := by simp [yStar]
 
+/-- Liquid composition at zero vapor fraction. -/
 @[simp] theorem xStar_zero (α : ℝ) : xStar α 0 = 0 := by simp [xStar]
 
+/-- Vapor composition at unit liquid fraction. -/
 theorem yStar_one (hα : 1 < α) : yStar α 1 = 1 := by
   rw [yStar, show (1:ℝ) + (α - 1) * 1 = α by ring, mul_one, div_self (ne_of_gt (by linarith))]
 
+/-- Liquid composition at unit vapor fraction. -/
 theorem xStar_one : xStar α 1 = 1 := by
   rw [xStar, show α - (α - 1) * 1 = 1 by ring, div_one]
 
+/-- The vapor fraction is nonnegative. -/
 theorem yStar_nonneg (hα : 1 < α) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ yStar α x :=
   div_nonneg (by nlinarith) (yStar_denom_pos hα hx).le
 
+/-- The vapor fraction is at most one. -/
 theorem yStar_le_one (hα : 1 < α) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : yStar α x ≤ 1 := by
   rw [yStar, div_le_one (yStar_denom_pos hα hx0)]; nlinarith
 
+/-- The liquid fraction is nonnegative. -/
 theorem xStar_nonneg (hα : 1 < α) {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) : 0 ≤ xStar α y :=
   div_nonneg hy0 (xStar_denom_pos hα hy1).le
 
+/-- The liquid fraction is at most one. -/
 theorem xStar_le_one (hα : 1 < α) {y : ℝ} (hy1 : y ≤ 1) : xStar α y ≤ 1 := by
   rw [xStar, div_le_one (xStar_denom_pos hα hy1)]; nlinarith
 
 /-- `xStar` inverts `yStar` on the nonnegative liquid fractions. -/
 theorem xStar_yStar (hα : 1 < α) {x : ℝ} (hx : 0 ≤ x) : xStar α (yStar α x) = x := by
-  have hd : (0:ℝ) < 1 + (α - 1) * x := yStar_denom_pos hα hx
-  have ha : (0:ℝ) < α := by linarith
+  have _hd : (0 : ℝ) < 1 + (α - 1) * x := yStar_denom_pos hα hx
+  have _ha : (0 : ℝ) < α := by linarith
   have hden2 : α - (α - 1) * yStar α x = α / (1 + (α - 1) * x) := by
     rw [yStar]; field_simp; ring
   rw [xStar, hden2, yStar]
@@ -79,19 +93,21 @@ theorem xStar_yStar (hα : 1 < α) {x : ℝ} (hx : 0 ≤ x) : xStar α (yStar α
 
 /-- `yStar` inverts `xStar` on the vapor fractions at most `1`. -/
 theorem yStar_xStar (hα : 1 < α) {y : ℝ} (hy : y ≤ 1) : yStar α (xStar α y) = y := by
-  have hd : (0:ℝ) < α - (α - 1) * y := xStar_denom_pos hα hy
-  have ha : (0:ℝ) < α := by linarith
+  have hd : (0 : ℝ) < α - (α - 1) * y := xStar_denom_pos hα hy
+  have _ha : (0 : ℝ) < α := by linarith
   have hden2 : 1 + (α - 1) * xStar α y = α / (α - (α - 1) * y) := by
     rw [xStar]; field_simp; ring
   rw [yStar, hden2, xStar]
   field_simp
-  rw [mul_div_assoc, div_self (ne_of_gt (show (0:ℝ) < α - y * (α - 1) by nlinarith)), mul_one]
+  rw [mul_div_assoc, div_self (ne_of_gt (show (0 : ℝ) < α - y * (α - 1) by nlinarith)), mul_one]
 
+/-- The vapor equilibrium curve increases strictly. -/
 theorem yStar_strictMonoOn (hα : 1 < α) : StrictMonoOn (yStar α) (Set.Ici 0) := by
   intro a ha b hb hab
   rw [yStar, yStar, div_lt_div_iff₀ (yStar_denom_pos hα ha) (yStar_denom_pos hα hb)]
   nlinarith [ha, mul_pos (sub_pos.mpr hα) (sub_pos.mpr hab)]
 
+/-- The inverse equilibrium curve increases strictly. -/
 theorem xStar_strictMonoOn (hα : 1 < α) : StrictMonoOn (xStar α) (Set.Iic 1) := by
   intro a ha b hb hab
   rw [xStar, xStar, div_lt_div_iff₀ (xStar_denom_pos hα ha) (xStar_denom_pos hα hb)]
@@ -102,9 +118,11 @@ theorem yStar_gt_self (hα : 1 < α) {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) : x <
   rw [yStar, lt_div_iff₀ (yStar_denom_pos hα hx0.le)]
   nlinarith [mul_pos (mul_pos (sub_pos.mpr hα) hx0) (sub_pos.mpr hx1)]
 
+/-- The vapor curve preserves the unit interval. -/
 theorem yStar_mapsTo (hα : 1 < α) : Set.MapsTo (yStar α) (Set.Icc 0 1) (Set.Icc 0 1) :=
   fun _ hx => ⟨yStar_nonneg hα hx.1, yStar_le_one hα hx.1 hx.2⟩
 
+/-- The inverse curve preserves the unit interval. -/
 theorem xStar_mapsTo (hα : 1 < α) : Set.MapsTo (xStar α) (Set.Icc 0 1) (Set.Icc 0 1) :=
   fun _ hy => ⟨xStar_nonneg hα hy.1 hy.2, xStar_le_one hα hy.2⟩
 
@@ -116,9 +134,9 @@ theorem yStar_bijOn (hα : 1 < α) : Set.BijOn (yStar α) (Set.Icc 0 1) (Set.Icc
 /-- In the odds coordinate `x/(1-x)` the inverse equilibrium is division by `α`. -/
 theorem oddsRatio_xStar (hα : 1 < α) {y : ℝ} (hy1 : y < 1) :
     oddsRatio (xStar α y) = oddsRatio y / α := by
-  have hD : (0:ℝ) < α - (α - 1) * y := xStar_denom_pos hα hy1.le
-  have h1y : (0:ℝ) < 1 - y := by linarith
-  have ha : (0:ℝ) < α := by linarith
+  have hD : (0 : ℝ) < α - (α - 1) * y := xStar_denom_pos hα hy1.le
+  have _h1y : (0 : ℝ) < 1 - y := by linarith
+  have _ha : (0 : ℝ) < α := by linarith
   have hsub : (1:ℝ) - xStar α y = α * (1 - y) / (α - (α - 1) * y) := by
     rw [xStar, eq_comm, div_eq_iff hD.ne', sub_mul, one_mul, div_mul_cancel₀ _ hD.ne']
     ring
@@ -128,8 +146,8 @@ theorem oddsRatio_xStar (hα : 1 < α) {y : ℝ} (hy1 : y < 1) :
 /-- Expansion identity for the inverse equilibrium: `xStar` has slope `α/den²`. -/
 theorem xStar_sub (hα : 1 < α) {a b : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) :
     xStar α a - xStar α b = α * (a - b) / ((α - (α - 1) * a) * (α - (α - 1) * b)) := by
-  have hda : (0:ℝ) < α - (α - 1) * a := xStar_denom_pos hα ha
-  have hdb : (0:ℝ) < α - (α - 1) * b := xStar_denom_pos hα hb
+  have hda : (0 : ℝ) < α - (α - 1) * a := xStar_denom_pos hα ha
+  have hdb : (0 : ℝ) < α - (α - 1) * b := xStar_denom_pos hα hb
   rw [xStar, xStar, div_sub_div _ _ hda.ne' hdb.ne']
   congr 1
   ring
@@ -138,23 +156,23 @@ theorem xStar_sub (hα : 1 < α) {a b : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) :
 theorem xStar_sub_ge (hα : 1 < α) {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b)
     (hab : b ≤ a) : (a - b) / α ≤ xStar α a - xStar α b := by
   have hb1 : b ≤ 1 := hab.trans ha1
-  have hda : (0:ℝ) < α - (α - 1) * a := xStar_denom_pos hα ha1
-  have hdb : (0:ℝ) < α - (α - 1) * b := xStar_denom_pos hα hb1
-  have ha : (0:ℝ) < α := by linarith
-  have hDaα : α - (α - 1) * a ≤ α := by nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ α - 1) ha0]
-  have hDbα : α - (α - 1) * b ≤ α := by nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ α - 1) hb0]
+  have hda : (0 : ℝ) < α - (α - 1) * a := xStar_denom_pos hα ha1
+  have hdb : (0 : ℝ) < α - (α - 1) * b := xStar_denom_pos hα hb1
+  have ha : (0 : ℝ) < α := by linarith
+  have hDaα : α - (α - 1) * a ≤ α := by nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ α - 1) ha0]
+  have hDbα : α - (α - 1) * b ≤ α := by nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ α - 1) hb0]
   have hprod : (α - (α - 1) * a) * (α - (α - 1) * b) ≤ α * α :=
     mul_le_mul hDaα hDbα hdb.le ha.le
   rw [xStar_sub hα ha1 hb1, div_le_div_iff₀ ha (mul_pos hda hdb)]
-  nlinarith [mul_le_mul_of_nonneg_left hprod (show (0:ℝ) ≤ a - b by linarith)]
+  nlinarith [mul_le_mul_of_nonneg_left hprod (show (0 : ℝ) ≤ a - b by linarith)]
 
 private theorem chord_gap (hα : 1 < α) {a x b : ℝ} (ha : 0 ≤ a) (hax : a ≤ x) (hxb : x ≤ b) :
     (b - a) * yStar α x - ((b - x) * yStar α a + (x - a) * yStar α b)
       = α * (α - 1) * (x - a) * (b - x) * (b - a)
         / ((1 + (α - 1) * a) * (1 + (α - 1) * x) * (1 + (α - 1) * b)) := by
-  have hda : (0:ℝ) < 1 + (α - 1) * a := yStar_denom_pos hα ha
-  have hdx : (0:ℝ) < 1 + (α - 1) * x := yStar_denom_pos hα (ha.trans hax)
-  have hdb : (0:ℝ) < 1 + (α - 1) * b := yStar_denom_pos hα (ha.trans (hax.trans hxb))
+  have hda : (0 : ℝ) < 1 + (α - 1) * a := yStar_denom_pos hα ha
+  have hdx : (0 : ℝ) < 1 + (α - 1) * x := yStar_denom_pos hα (ha.trans hax)
+  have hdb : (0 : ℝ) < 1 + (α - 1) * b := yStar_denom_pos hα (ha.trans (hax.trans hxb))
   rw [yStar, yStar, yStar, ← mul_div_assoc, ← mul_div_assoc, ← mul_div_assoc,
       div_add_div _ _ hda.ne' hdb.ne', div_sub_div _ _ hdx.ne' (mul_pos hda hdb).ne',
       div_eq_div_iff (mul_pos hdx (mul_pos hda hdb)).ne' (mul_pos (mul_pos hda hdx) hdb).ne']
@@ -170,12 +188,14 @@ theorem yStar_strict_chord (hα : 1 < α) {a x b : ℝ} (ha : 0 ≤ a) (hax : a 
     (mul_pos (mul_pos (yStar_denom_pos hα ha) (yStar_denom_pos hα (ha.trans hax.le)))
       (yStar_denom_pos hα (ha.trans (hax.trans hxb).le)))
 
+/-- Strict concavity of the equilibrium curve. -/
 theorem yStar_strictConcaveOn (hα : 1 < α) : StrictConcaveOn ℝ (Set.Ici 0) (yStar α) := by
   apply strictConcaveOn_of_slope_strict_anti_adjacent (convex_Ici _)
   intro a x b ha _ hax hxb
   rw [div_lt_div_iff₀ (sub_pos.mpr hxb) (sub_pos.mpr hax)]
   linarith only [yStar_strict_chord hα ha hax hxb]
 
+/-- Concavity inequality for the equilibrium curve. -/
 theorem yStar_concave (hα : 1 < α) {a x b : ℝ} (ha : 0 ≤ a) (hax : a ≤ x) (hxb : x ≤ b) :
     (b - x) * yStar α a + (x - a) * yStar α b ≤ (b - a) * yStar α x := by
   rcases hax.eq_or_lt with rfl | hax
@@ -185,11 +205,12 @@ theorem yStar_concave (hα : 1 < α) {a x b : ℝ} (ha : 0 ≤ a) (hax : a ≤ x
   exact (yStar_strict_chord hα ha hax hxb).le
 
 /-- The binary Raoult–Dalton model in `BubbleDewPoint` gives the constant-volatility curve. -/
-theorem yStar_eq_relativeVolatility_vapor (n : Chemlib.ChemicalEngineering.BubbleDewPoint.ModelAssumptions Bool)
+theorem yStar_eq_relativeVolatility_vapor
+    (n : Chemlib.ChemicalEngineering.BubbleDewPoint.ModelAssumptions Bool)
     (hx0 : 0 < n.x true) (hx1 : n.x true < 1) (hyf : 0 < n.y false)
     (hα : 1 < n.sat true / n.sat false) :
     n.y true = yStar (n.sat true / n.sat false) (n.x true) := by
-  set α := n.sat true / n.sat false with hαdef
+  set α := n.sat true / n.sat false
   have hxf : 0 < n.x false := by
     have h := n.liquid_sum; rw [Fintype.sum_bool] at h; linarith
   have hrv := Chemlib.ChemicalEngineering.BubbleDewPoint.relative_volatility n true false hx0 hxf
@@ -197,18 +218,23 @@ theorem yStar_eq_relativeVolatility_vapor (n : Chemlib.ChemicalEngineering.Bubbl
   have hyf' : n.y false = 1 - n.y true := by
     have h := n.vapor_sum; rw [Fintype.sum_bool] at h; linarith
   have hxf' : n.x false = 1 - n.x true := by linarith
-  have h1x : (0:ℝ) < 1 - n.x true := by linarith
-  have h1y : (0:ℝ) < 1 - n.y true := by rw [← hyf']; exact hyf
+  have h1x : (0 : ℝ) < 1 - n.x true := by linarith
+  have h1y : (0 : ℝ) < 1 - n.y true := by rw [← hyf']; exact hyf
   rw [hxf', hyf'] at hrv
   field_simp [hx0.ne', h1x.ne', h1y.ne'] at hrv
   rw [yStar, eq_div_iff (yStar_denom_pos hα hx0.le).ne']
   linear_combination hrv
 
-/-- Binary column with saturated liquid feed, a total condenser, and constant relative volatility. -/
+/-- Binary column with saturated liquid feed, a total condenser, and constant relative volatility.
+-/
 structure Column where
+  /-- Relative volatility. -/
   vol : ℝ
+  /-- Bottoms mole fraction. -/
   bottoms : ℝ
+  /-- Feed mole fraction. -/
   feed : ℝ
+  /-- Distillate mole fraction. -/
   distillate : ℝ
   vol_gt_one : 1 < vol
   bottoms_pos : 0 < bottoms
@@ -241,10 +267,14 @@ private theorem span_feed : (c.feed - c.bottoms) * c.spanRatio = c.distillate - 
   unfold spanRatio
   field_simp [(sub_pos.mpr c.bottoms_lt_feed).ne']
 
+/-- Rectifying operating line. -/
 def rect (t x : ℝ) := x + t * (c.distillate - x)
-def strip (t x : ℝ) := x + t * ((x - c.bottoms) * c.spanRatio)
+/-- Stripping operating line. -/
+@[no_expose] def strip (t x : ℝ) := x + t * ((x - c.bottoms) * c.spanRatio)
+/-- Lower envelope of the rectifying and stripping lines. -/
 def operating (t x : ℝ) := min (c.rect t x) (c.strip t x)
 
+/-- Rectifying balance in reflux coordinates. -/
 theorem rect_balance {R : ℝ} (hR : 0 ≤ R) (x : ℝ) :
     c.rect (weight R) x = R/(R+1)*x + c.distillate/(R+1) := by
   unfold rect weight
@@ -253,7 +283,7 @@ theorem rect_balance {R : ℝ} (hR : 0 ≤ R) (x : ℝ) :
 
 /-- Total and light-component balances above a plate, with reflux L and product flow D. -/
 theorem rect_of_flow_balances {L D V x y : ℝ} (hL : 0 ≤ L) (hD : 0 < D)
-    (htotal : V = L + D) (hlight : V*y = L*x + D*c.distillate) :
+    (htotal : V = L + D) (hlight : V * y = L * x + D * c.distillate) :
     y = c.rect (weight (L / D)) x := by
   have hV : 0 < L + D := add_pos_of_nonneg_of_pos hL hD
   have hw : weight (L / D) = D / (L + D) := by
@@ -268,8 +298,8 @@ theorem rect_of_flow_balances {L D V x y : ℝ} (hL : 0 ≤ L) (hD : 0 < D)
 Overall product balance determines W/D, and the stripping balance determines y. -/
 theorem strip_of_flow_balances {L D W V x y : ℝ} (hL : 0 ≤ L) (hD : 0 < D)
     (hV : V = L + D)
-    (hproducts : D*c.distillate + W*c.bottoms = (D+W)*c.feed)
-    (hlight : V*y = (V+W)*x - W*c.bottoms) :
+    (hproducts : D * c.distillate + W * c.bottoms = (D + W) * c.feed)
+    (hlight : V * y = (V + W) * x - W * c.bottoms) :
     y = c.strip (weight (L/D)) x := by
   have hv := add_pos_of_nonneg_of_pos hL hD
   have hs : D * c.spanRatio = W := by
@@ -284,10 +314,13 @@ theorem strip_of_flow_balances {L D W V x y : ℝ} (hL : 0 ≤ L) (hD : 0 < D)
   field_simp [hv.ne']
   linear_combination hlight + (c.bottoms-x)*hs
 
-theorem rect_slope {R : ℝ} (hR : 0 < R) : R/(R+1) ∈ Set.Ioo (0:ℝ) 1 :=
+/-- Slope of the rectifying line. -/
+theorem rect_slope {R : ℝ} (hR : 0 < R) : R/(R+1) ∈ Set.Ioo (0 : ℝ) 1 :=
   ⟨div_pos hR (by linarith), (div_lt_one (by linarith)).2 (by linarith)⟩
 
+/-- The rectifying line fixes the distillate composition. -/
 @[simp] theorem rect_distillate (t : ℝ) : c.rect t c.distillate = c.distillate := by simp [rect]
+/-- The stripping line fixes the bottoms composition. -/
 @[simp] theorem strip_bottoms (t : ℝ) : c.strip t c.bottoms = c.bottoms := by simp [strip]
 
 /-- Intersection on the saturated-liquid q-line x = feed. -/
@@ -299,11 +332,13 @@ private theorem line_difference (t x : ℝ) :
   unfold strip rect
   linear_combination t * c.span_feed
 
+/-- Intersection criterion at the feed. -/
 theorem feed_intersection_iff {t x : ℝ} (ht : 0 < t) :
     c.strip t x = c.rect t x ↔ x = c.feed := by
   rw [← sub_eq_zero, c.line_difference, mul_eq_zero, mul_eq_zero]
   simp [ht.ne', (show 0 < 1 + c.spanRatio by linarith [c.span_pos]).ne', sub_eq_zero]
 
+/-- Operating line on the rectifying section. -/
 theorem operating_rect {t x : ℝ} (ht : 0 ≤ t) (hx : c.feed ≤ x) :
     c.operating t x = c.rect t x := by
   apply min_eq_left
@@ -311,6 +346,7 @@ theorem operating_rect {t x : ℝ} (ht : 0 ≤ t) (hx : c.feed ≤ x) :
   rw [c.line_difference]
   exact mul_nonneg ht (mul_nonneg (by linarith [c.span_pos]) (sub_nonneg.mpr hx))
 
+/-- Operating line on the stripping section. -/
 theorem operating_strip {t x : ℝ} (ht : 0 ≤ t) (hx : x ≤ c.feed) :
     c.operating t x = c.strip t x := by
   apply min_eq_right
@@ -319,12 +355,13 @@ theorem operating_strip {t x : ℝ} (ht : 0 ≤ t) (hx : x ≤ c.feed) :
   exact mul_nonpos_of_nonneg_of_nonpos ht
     (mul_nonpos_of_nonneg_of_nonpos (by linarith [c.span_pos]) (sub_nonpos.mpr hx))
 
-private theorem weight_bounds {R : ℝ} (hR : 0 ≤ R) : weight R ∈ Set.Ioc (0:ℝ) 1 :=
+private theorem weight_bounds {R : ℝ} (hR : 0 ≤ R) : weight R ∈ Set.Ioc (0 : ℝ) 1 :=
   ⟨one_div_pos.mpr (by linarith), (div_le_one (by linarith)).2 (by linarith)⟩
 
-private theorem weight_mem {R : ℝ} (hR : 0 ≤ R) : weight R ∈ Set.Icc (0:ℝ) 1 :=
+private theorem weight_mem {R : ℝ} (hR : 0 ≤ R) : weight R ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨(weight_bounds hR).1.le, (weight_bounds hR).2⟩
 
+/-- Pinch condition at the feed. -/
 theorem feed_pinch : c.rect (weight c.minReflux) c.feed = yStar c.vol c.feed := by
   have hd := sub_pos.mpr c.feed_gap
   have hf := sub_pos.mpr c.feed_lt_distillate
@@ -336,6 +373,7 @@ theorem feed_pinch : c.rect (weight c.minReflux) c.feed = yStar c.vol c.feed := 
   simp only [rect, weight, h, one_div, inv_div, div_mul_cancel₀ _ hf.ne']
   ring
 
+/-- Criterion for the feed point to lie below equilibrium. -/
 theorem feed_below_iff {R : ℝ} (hR : 0 ≤ R) :
     c.rect (weight R) c.feed < yStar c.vol c.feed ↔ c.minReflux < R := by
   unfold rect weight minReflux
@@ -344,7 +382,7 @@ theorem feed_below_iff {R : ℝ} (hR : 0 ≤ R) :
   constructor <;> intro h <;> linarith
 
 private theorem chord_below {a b x u v : ℝ} (ha : 0 ≤ a) (hx : x ∈ Set.Icc a b)
-    (hleft : u*a+v < yStar c.vol a) (hright : u*b+v < yStar c.vol b) :
+    (hleft : u * a + v < yStar c.vol a) (hright : u * b + v < yStar c.vol b) :
     u*x+v < yStar c.vol x := by
   rcases hx.1.eq_or_lt with he | hax
   · simpa [← he] using hleft
@@ -366,6 +404,7 @@ private theorem rect_below {t : ℝ} (hf : c.rect t c.feed < yStar c.vol c.feed)
   rw [← form, c.rect_distillate]
   exact yStar_gt_self c.vol_gt_one (c.bottoms_pos.trans c.bd) c.distillate_lt_one
 
+/-- Criterion for the rectifying line to lie below equilibrium. -/
 theorem rect_below_iff {R : ℝ} (hR : 0 ≤ R) :
     (∀ x ∈ Set.Ico c.feed c.distillate, c.rect (weight R) x < yStar c.vol x) ↔
       c.minReflux < R := by
@@ -398,11 +437,12 @@ def step (t x : ℝ) := xStar c.vol (c.operating t x)
 theorem feed_pinch_fixed : c.step (weight c.minReflux) c.feed = c.feed := by
   simp [step, operating, c.feed_intersection, c.feed_pinch, xStar_yStar c.vol_gt_one c.feed_pos.le]
 
+/-- Composition sequence along successive contacts. -/
 def traj (t : ℝ) : ℕ → ℝ
   | 0 => c.distillate
   | n+1 => c.step t (traj t n)
 
-private theorem op_mono {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) : Monotone (c.operating t) := by
+private theorem op_mono {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) : Monotone (c.operating t) := by
   intro x y h
   apply min_le_min
   · unfold rect
@@ -413,30 +453,32 @@ private theorem op_mono {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) : Monotone (c.o
 private theorem op_dist {t : ℝ} (ht : 0 ≤ t) : c.operating t c.distillate = c.distillate := by
   rw [c.operating_rect ht c.feed_lt_distillate.le, c.rect_distillate]
 
-private theorem op_le_dist {t x : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) (hx : x ≤ c.distillate) :
+private theorem op_le_dist {t x : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (hx : x ≤ c.distillate) :
     c.operating t x ≤ c.distillate := (c.op_mono ht hx).trans_eq (c.op_dist ht.1)
 
 private theorem inverse_lt {x : ℝ} (hx : 0 < x) (hx' : x < 1) : xStar c.vol x < x := by
   exact (xStar_strictMonoOn c.vol_gt_one hx'.le (yStar_le_one c.vol_gt_one hx.le hx'.le)
     (yStar_gt_self c.vol_gt_one hx hx')).trans_eq (xStar_yStar c.vol_gt_one hx.le)
 
-private theorem step_lt_dist {t x : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) (hx : x ≤ c.distillate) :
+private theorem step_lt_dist {t x : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (hx : x ≤ c.distillate) :
     c.step t x < c.distillate :=
   ((xStar_strictMonoOn c.vol_gt_one).monotoneOn
-    ((c.op_le_dist ht hx).trans c.distillate_lt_one.le) c.distillate_lt_one.le (c.op_le_dist ht hx)).trans_lt
+    ((c.op_le_dist ht hx).trans c.distillate_lt_one.le) c.distillate_lt_one.le
+      (c.op_le_dist ht hx)).trans_lt
     (c.inverse_lt (c.bottoms_pos.trans c.bd) c.distillate_lt_one)
 
-private theorem traj_le_dist {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :
+private theorem traj_le_dist {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) :
     c.traj t n ≤ c.distillate := by
   induction n with
   | zero => exact le_rfl
   | succ n ih => exact (c.step_lt_dist ht ih).le
 
+/-- Composition after the first contact. -/
 theorem first_contact {t : ℝ} (ht : 0 ≤ t) : c.traj t 1 = xStar c.vol c.distillate := by
   change xStar c.vol (c.operating t c.distillate) = _
   rw [c.op_dist ht]
 
-private theorem step_lt {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
+private theorem step_lt {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (hf : c.rect t c.feed < yStar c.vol c.feed) {x : ℝ}
     (hx : x ∈ Set.Icc c.bottoms c.distillate) : c.step t x < x := by
   have hx0 := c.bottoms_pos.le.trans hx.1
@@ -449,7 +491,7 @@ private theorem continuous_operating (t : ℝ) : Continuous (c.operating t) := b
   unfold operating rect strip
   fun_prop
 
-private theorem reaches_of_feed_below {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
+private theorem reaches_of_feed_below {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (hf : c.rect t c.feed < yStar c.vol c.feed) : ∃ n, c.traj t n ≤ c.bottoms := by
   let gap := fun x => x - c.step t x
   have hc : ContinuousOn gap (Set.Icc c.bottoms c.distillate) := by
@@ -480,7 +522,7 @@ private theorem reaches_of_feed_below {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
 theorem reaches_iff {R : ℝ} (hR : 0 ≤ R) :
     (∃ n, c.traj (weight R) n ≤ c.bottoms) ↔ c.minReflux < R := by
   have hw := weight_bounds hR
-  have ht : weight R ∈ Set.Icc (0:ℝ) 1 := ⟨hw.1.le, hw.2⟩
+  have ht : weight R ∈ Set.Icc (0 : ℝ) 1 := ⟨hw.1.le, hw.2⟩
   rw [← c.feed_below_iff hR]
   refine ⟨?_, c.reaches_of_feed_below ht⟩
   rintro ⟨n, hn⟩
@@ -501,6 +543,7 @@ theorem reaches_iff {R : ℝ} (hR : 0 ≤ R) :
 def stageCount (R : ℝ) (hR : 0 ≤ R) (h : c.minReflux < R) : ℕ :=
   Nat.find ((c.reaches_iff hR).mpr h)
 
+/-- First-passage characterization of the stage count. -/
 theorem stageCount_spec {R : ℝ} (hR : 0 ≤ R) (h : c.minReflux < R) :
     c.traj (weight R) (c.stageCount R hR h) ≤ c.bottoms ∧
     ∀ n < c.stageCount R hR h, c.bottoms < c.traj (weight R) n :=
@@ -537,7 +580,7 @@ private theorem operating_lt_weight {t u x : ℝ} (htu : t < u)
   · apply (min_le_right _ _).trans_lt
     exact add_lt_add_right (mul_lt_mul_of_pos_right htu (mul_pos (sub_pos.mpr hx.1) c.span_pos)) _
 
-private theorem traj_compare {t u : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) (hu : u ∈ Set.Icc (0:ℝ) 1)
+private theorem traj_compare {t u : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (hu : u ∈ Set.Icc (0 : ℝ) 1)
     (htu : t ≤ u) (n : ℕ) (h : ∀ j < n, c.bottoms < c.traj u j) :
     c.traj t n ≤ c.traj u n := by
   induction n with
@@ -552,9 +595,9 @@ private theorem traj_compare {t u : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) (hu : u 
 private theorem weight_anti {R S : ℝ} (hR : 0 ≤ R) (h : R < S) : weight S < weight R :=
   one_div_lt_one_div_of_lt (by linarith) (by linarith)
 
-private theorem traj_lt_of_weight_lt {t u : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
-    (hu : u ∈ Set.Icc (0:ℝ) 1) (htu : t < u) (n : ℕ)
-    (before : ∀ j ≤ n+1, c.bottoms < c.traj u j) : c.traj t (n+2) < c.traj u (n+2) := by
+private theorem traj_lt_of_weight_lt {t u : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (hu : u ∈ Set.Icc (0 : ℝ) 1) (htu : t < u) (n : ℕ)
+    (before : ∀ j ≤ n + 1, c.bottoms < c.traj u j) : c.traj t (n + 2) < c.traj u (n + 2) := by
   have hle := c.traj_compare ht hu htu.le (n+1) (fun j hj => before j hj.le)
   have hx := c.operating_lt_weight htu
     (show c.traj u (n+1) ∈ Set.Ioo c.bottoms c.distillate from
@@ -564,13 +607,15 @@ private theorem traj_lt_of_weight_lt {t u : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
     ((c.op_le_dist hu (c.traj_le_dist hu (n+1))).trans c.distillate_lt_one.le)
     ((c.op_mono ht hle).trans_lt hx)
 
-/-- Every contact from stage two through the lower-reflux column's first passage improves strictly. -/
+/-- Every contact from stage two through the lower-reflux column's first passage improves
+strictly. -/
 theorem traj_strictAnti_R {R S : ℝ} (hR : 0 ≤ R) (hRS : R < S) (h : c.minReflux < R)
-    (n : ℕ) (hn : n+1 < c.stageCount R hR h) :
+    (n : ℕ) (hn : n + 1 < c.stageCount R hR h) :
     c.traj (weight S) (n+2) < c.traj (weight R) (n+2) := by
   exact c.traj_lt_of_weight_lt (weight_mem (hR.trans hRS.le)) (weight_mem hR)
     (weight_anti hR hRS) n (fun j hj => (c.stageCount_spec hR h).2 j (hj.trans_lt hn))
 
+/-- Monotonic dependence of stage count on reflux. -/
 theorem stageCount_antitone {R S : ℝ} (hR : 0 ≤ R) (h : c.minReflux < R) (hRS : R ≤ S) :
     c.stageCount S (hR.trans hRS) (h.trans_le hRS) ≤ c.stageCount R hR h := by
   have hw : weight S ≤ weight R := by
@@ -581,11 +626,13 @@ theorem stageCount_antitone {R S : ℝ} (hR : 0 ≤ R) (h : c.minReflux < R) (hR
   apply Nat.find_min' ((c.reaches_iff (hR.trans hRS)).mpr (h.trans_le hRS))
   exact (c.traj_compare (weight_mem (hR.trans hRS)) (weight_mem hR) hw _ spec.2).trans spec.1
 
+/-- Operating line at total reflux. -/
 @[simp] theorem operating_total (x : ℝ) : c.operating 0 x = x := by simp [operating, rect, strip]
 
+/-- Single equilibrium step at total reflux. -/
 theorem total_step (x : ℝ) : c.step 0 x = xStar c.vol x := by simp [step]
 
-private theorem total_mem (n : ℕ) : c.traj 0 n ∈ Set.Ioo (0:ℝ) 1 := by
+private theorem total_mem (n : ℕ) : c.traj 0 n ∈ Set.Ioo (0 : ℝ) 1 := by
   induction n with
   | zero => exact ⟨c.bottoms_pos.trans c.bd, c.distillate_lt_one⟩
   | succ n ih =>
@@ -601,6 +648,7 @@ theorem total_odds (n : ℕ) : oddsRatio (c.traj 0 n) = oddsRatio c.distillate /
     change oddsRatio (c.step 0 (c.traj 0 n)) = _
     rw [c.total_step, oddsRatio_xStar c.vol_gt_one (c.total_mem n).2, ih, div_div, pow_succ]
 
+/-- Fenske identities for successive contacts. -/
 theorem fenske_equations :
     c.vol ^ Separations.fenskeNmin c.vol c.bottoms c.distillate =
         oddsRatio c.distillate / oddsRatio c.bottoms ∧
@@ -616,6 +664,7 @@ private theorem odds_le_iff {x y : ℝ} (hx : x < 1) (hy : y < 1) :
   rw [div_le_div_iff₀ (sub_pos.mpr hx) (sub_pos.mpr hy)]
   constructor <;> intro h <;> linarith
 
+/-- Condition for reaching the target at total reflux. -/
 theorem total_reaches_iff (n : ℕ) :
     c.traj 0 n ≤ c.bottoms ↔ Separations.fenskeStages c.vol c.bottoms c.distillate ≤ n := by
   have hv := zero_lt_one.trans c.vol_gt_one
@@ -626,6 +675,7 @@ theorem total_reaches_iff (n : ℕ) :
     ← Real.rpow_natCast, Real.rpow_le_rpow_left_iff c.vol_gt_one, Separations.fenskeStages,
     Nat.ceil_le]
 
+/-- Criterion for passing strictly below the target. -/
 theorem total_strictly_below_iff (n : ℕ) :
     c.traj 0 n < c.bottoms ↔ Separations.fenskeNmin c.vol c.bottoms c.distillate < (n : ℝ) := by
   have hv := zero_lt_one.trans c.vol_gt_one
@@ -638,6 +688,7 @@ theorem total_strictly_below_iff (n : ℕ) :
     ← div_lt_iff₀ ho, ← c.fenske_equations.1, ← Real.rpow_natCast,
     Real.rpow_lt_rpow_left_iff c.vol_gt_one]
 
+/-- Fenske lower bound on the number of stages. -/
 theorem stageCount_ge_fenske {R : ℝ} (hR : 0 ≤ R) (h : c.minReflux < R) :
     Separations.fenskeStages c.vol c.bottoms c.distillate ≤ c.stageCount R hR h := by
   have spec := c.stageCount_spec hR h
@@ -648,7 +699,7 @@ theorem stageCount_ge_fenske {R : ℝ} (hR : 0 ≤ R) (h : c.minReflux < R) :
 open Filter
 open scoped Topology
 
-private theorem trajectory_continuousAt {u : ℝ} (hu : u ∈ Set.Icc (0:ℝ) 1) (n : ℕ) :
+private theorem trajectory_continuousAt {u : ℝ} (hu : u ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) :
     ContinuousAt (fun t => c.traj t n) u := by
   induction n with
   | zero => exact continuousAt_const
@@ -662,10 +713,13 @@ private theorem trajectory_continuousAt {u : ℝ} (hu : u ∈ Set.Icc (0:ℝ) 1)
     exact (xStar_denom_pos c.vol_gt_one ((c.op_le_dist hu (c.traj_le_dist hu n)).trans
       c.distillate_lt_one.le)).ne'
 
+/-- Continuity of a finite trajectory in reflux. -/
 theorem traj_continuousAt_reflux {R : ℝ} (hR : 0 ≤ R) (n : ℕ) :
     ContinuousAt (fun S => c.traj (weight S) n) R := by
   apply (c.trajectory_continuousAt (weight_mem hR) n).comp
-  exact continuousAt_const.div (continuousAt_id.add continuousAt_const) (by change R+1 ≠ 0; linarith)
+  exact continuousAt_const.div (continuousAt_id.add continuousAt_const) (by
+    change R + 1 ≠ 0
+    linarith)
 
 /-- Finite-reflux stage compositions converge contact by contact to the Fenske trajectory. -/
 theorem tendsto_traj_total (n : ℕ) :
@@ -688,8 +742,9 @@ theorem eventually_stageCount_eq_fenske
 
 
 /-- An exact whole-stage hit at total reflux (after the reflux-independent first contact)
-requires an extra contact at every finite reflux. At sufficiently large reflux one extra suffices. -/
-theorem integral_total_reflux_boundary (n : ℕ) (hexact : c.traj 0 (n+2) = c.bottoms) :
+requires an extra contact at every finite reflux. At sufficiently large reflux one extra suffices.
+-/
+theorem integral_total_reflux_boundary (n : ℕ) (hexact : c.traj 0 (n + 2) = c.bottoms) :
     Separations.fenskeStages c.vol c.bottoms c.distillate = n+2 ∧
     (∀ R (hR : 0 ≤ R) (h : c.minReflux < R), n+2 < c.stageCount R hR h) ∧
     (∀ᶠ R in atTop, ∀ (hR : 0 ≤ R) (h : c.minReflux < R), c.stageCount R hR h = n+3) := by

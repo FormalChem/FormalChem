@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.CenterManifold.InvariantGraph
+module
+
+public import FormalChem.Dynamics.CenterManifold.InvariantGraph
 
 /-!
 # Planar center manifolds and stability under reduction
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -12,9 +16,11 @@ open scoped Topology NNReal BoundedContinuousFunction RealInnerProductSpace Cont
 namespace FormalChem.Dynamics.CenterManifold
 
 /-- Lyapunov stability together with attraction of a neighborhood of zero. -/
+@[nolint unusedArguments]
 def AsymptoticallyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (Φ : Flow ℝ V) : Prop := Chemlib.Dynamics.LaSalle.StableAt Φ 0 ∧ LocallyAttracting Φ
 
+/-- Asymptotic stability is equivalent to stability of the same kind on the center graph. -/
 theorem asymptoticallyStable_reduction {X Y : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] [FiniteDimensional ℝ X] [NormedAddCommGroup Y]
     [InnerProductSpace ℝ Y] {M : ModelAssumptions X Y} (r : RateAssumptions M)
@@ -44,6 +50,7 @@ theorem local_cutoff_pullback {E F : Type*} [NormedAddCommGroup E] [NormedSpace 
   intro t ht
   exact ⟨eqn ht, eqn ht ▸ g.invariant t (p 0)⟩
 
+/-- The linear example admits a Lipschitz center graph. -/
 theorem linearExample_centerManifold :
     ∃ h : ℝ →ᵇ ℝ, LipschitzWith 1 h ∧ CenterGraph linearExample.model h := by
   obtain ⟨h,g,hl,_⟩ := ode_centerManifold linearExample linearExampleRates
@@ -76,7 +83,8 @@ theorem flatGraph_equation (c x : ℝ) : deriv (flatGraph c) x * (-x^2) = -flatG
 /-- Exact solution through `(x,y)` on its maximal interval `1+t*x > 0`. -/
 def planarOrbit (x y t : ℝ) : ℝ × ℝ := (x / (1+t*x), Real.exp (-t)*y)
 
-theorem planarOrbit_solves (x y t : ℝ) (ht : 0 < 1+t*x) :
+/-- The explicit planar orbit solves the decoupled system before its pole. -/
+theorem planarOrbit_solves (x y t : ℝ) (ht : 0 < 1 + t * x) :
     HasDerivAt (planarOrbit x y) (-((planarOrbit x y t).1)^2,-(planarOrbit x y t).2) t := by
   have dx := (hasDerivAt_const t x).div (((hasDerivAt_id t).mul_const x).const_add 1) ht.ne'
   have dy := ((hasDerivAt_neg t).exp).mul_const y
@@ -88,21 +96,22 @@ theorem planarOrbit_solves (x y t : ℝ) (ht : 0 < 1+t*x) :
   · simpa [planarOrbit] using dy
 
 /-- Exact invariance in both time directions throughout the solution interval. -/
-theorem flatGraph_invariant (c x y t : ℝ) (ht : 0 < 1+t*x) :
+theorem flatGraph_invariant (c x y t : ℝ) (ht : 0 < 1 + t * x) :
     (planarOrbit x y t).2 = flatGraph c (planarOrbit x y t).1 ↔ y = flatGraph c x := by
   have eqn : flatGraph c (x / (1+t*x)) = Real.exp (-t) * flatGraph c x := by
     rcases le_or_gt x 0 with hx | hx
     · simp [flatGraph,expNegInvGlue.zero_of_nonpos hx,
         expNegInvGlue.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg hx ht.le)]
     · have he : -(x / (1+t*x))⁻¹ = -t + -x⁻¹ := by field_simp; ring
-      simp only [flatGraph,expNegInvGlue,ite_eq_right hx.not_ge,ite_eq_right (div_pos hx ht).not_ge,he,Real.exp_add]
+      simp only [flatGraph, expNegInvGlue, ite_eq_right hx.not_ge,
+          ite_eq_right (div_pos hx ht).not_ge, he, Real.exp_add]
       ring
   change Real.exp (-t)*y = flatGraph c (x / (1+t*x)) ↔ _
   rw [eqn,mul_right_inj' (Real.exp_pos _).ne']
 
 /-- Graph membership is preserved and reflected throughout the interval
 of the rational solution, including for negative time. -/
-theorem flatGraph_two_sided_invariant (c x y t : ℝ) (ht : 0 < 1+t*x) :
+theorem flatGraph_two_sided_invariant (c x y t : ℝ) (ht : 0 < 1 + t * x) :
     Real.exp (-t)*y = flatGraph c (x/(1+t*x)) ↔ y = flatGraph c x :=
   flatGraph_invariant c x y t ht
 
@@ -140,16 +149,19 @@ theorem quadratic_residual :
 
 private theorem cubic_instability (Φ : Flow ℝ ℝ) (V : ℝ → ℝ)
     (ode : ∀ x t, HasDerivAt (Φ · x) (V (Φ t x)) t)
-    (cubic : (fun x => V x-x^3) =O[𝓝 0] (fun x : ℝ => x^5)) : ¬ Chemlib.Dynamics.LaSalle.StableAt Φ 0 := by
-  obtain ⟨K,hK,err⟩ := isBigO_iff'.mp cubic
+    (cubic : (fun x => V x - x ^ 3) =O[𝓝 0] (fun x : ℝ =>
+        x ^ 5)) : ¬ Chemlib.Dynamics.LaSalle.StableAt Φ 0 := by
+  obtain ⟨K,_hK,err⟩ := isBigO_iff'.mp cubic
   have cont : Continuous (fun x : ℝ => K*x^2) := by fun_prop
   have small := cont.continuousAt (x := 0) |>.eventually_lt_const (by norm_num : K*(0:ℝ)^2 < 1/2)
   have outward : ∀ᶠ x in 𝓝 (0:ℝ), x^4 ≤ 2*x*V x := by
     filter_upwards [err,small] with x hx hsmall
     have he : |x*(V x-x^3)| ≤ x^4/2 := calc
       _ = |x| *|V x-x^3| := abs_mul ..
-      _ ≤ |x| *(K*|x|^5) := mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using hx) (abs_nonneg x)
-      _ = (K*x^2)*x^4 := by rw [show |x| *(K*|x|^5) = K*|x|^6 by ring, ← abs_pow,abs_of_nonneg (by positivity : 0 ≤ x^6)]; ring
+      _ ≤ |x| *(K*|x|^5) := mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using hx)
+          (abs_nonneg x)
+      _ = (K*x^2)*x^4 := by rw [show |x| *(K*|x|^5) = K*|x|^6 by
+          ring, ← abs_pow, abs_of_nonneg (by positivity : 0 ≤ x^6)]; ring
       _ ≤ _ := by linarith only [mul_le_mul_of_nonneg_right hsmall.le (show 0 ≤ x^4 by positivity)]
     linarith only [abs_le.mp he |>.1]
   obtain ⟨ε,hε,bd⟩ := Metric.eventually_nhds_iff.mp outward
@@ -163,7 +175,8 @@ private theorem cubic_instability (Φ : Flow ℝ ℝ) (V : ℝ → ℝ)
   let u (t : ℝ) := Φ t v
   have der (t : ℝ) : HasDerivAt (fun s => u s^2) (2*u t*V (u t)) t := by
     simpa [u] using! (ode v t).pow 2
-  have mono : MonotoneOn (fun s => u s^2) (Ici 0) := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+  have mono : MonotoneOn (fun s => u s^2) (Ici 0) := monotoneOn_of_hasDerivWithinAt_nonneg
+      (convex_Ici 0)
     (fun t _ => (der t).continuousAt.continuousWithinAt) (fun t _ => (der t).hasDerivWithinAt)
     (fun t ht => (show 0 ≤ u t^4 by positivity).trans (bd (near t (interior_subset ht))))
   have growth (t : ℝ) (ht : 0 ≤ t) : v^4 ≤ 2*u t*V (u t) := by
@@ -172,7 +185,8 @@ private theorem cubic_instability (Φ : Flow ℝ ℝ) (V : ℝ → ℝ)
     exact (by nlinarith only [sq_le_sq' (by nlinarith [sq_nonneg v,sq_nonneg (u t)]) H'] :
       v^4 ≤ u t^4).trans (bd (near t ht))
   have dd (t : ℝ) := (der t).sub ((hasDerivAt_id t).const_mul (v^4))
-  have linear : MonotoneOn (fun s => u s^2-v^4*s) (Ici 0) := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+  have linear : MonotoneOn (fun s => u s^2-v^4*s) (Ici 0) := monotoneOn_of_hasDerivWithinAt_nonneg
+      (convex_Ici 0)
     (fun t _ => (dd t).continuousAt.continuousWithinAt) (fun t _ => (dd t).hasDerivWithinAt)
     (fun t ht => by simpa using sub_nonneg.mpr (growth t (interior_subset ht)))
   let T := ε^2/v^4
@@ -188,11 +202,12 @@ private theorem cubic_instability (Φ : Flow ℝ ℝ) (V : ℝ → ℝ)
 graph has quartic error about x² and the reduced cubic has quintic error.
 Both the reduced and full equilibria are unstable. -/
 theorem quadratic_reduction (M : ModelAssumptions ℝ ℝ) (r : RateAssumptions M)
-    (localField : ∀ᶠ z in 𝓝 (0 : ℝ × ℝ), velocity M z = (z.1*z.2,-z.2+z.1^2)) :
+    (localField : ∀ᶠ z in 𝓝 (0 : ℝ × ℝ), velocity M z = (z.1 * z.2, -z.2 + z.1 ^ 2)) :
     ∃ (h : ℝ →ᵇ ℝ) (g : CenterGraph M h),
       ((fun x => h x-x^2) =O[𝓝 0] (fun x : ℝ => x^4)) ∧
       ((fun x => (velocity M (x,h x)).1-x^3) =O[𝓝 0] (fun x : ℝ => x^5)) ∧
-      ¬ Chemlib.Dynamics.LaSalle.StableAt (reducedFlow M g) 0 ∧ ¬ Chemlib.Dynamics.LaSalle.StableAt M.flow 0 := by
+      ¬ Chemlib.Dynamics.LaSalle.StableAt (reducedFlow M g) 0 ∧
+          ¬ Chemlib.Dynamics.LaSalle.StableAt M.flow 0 := by
   obtain ⟨h,hl,g⟩ := exists_centerGraph M
   let φ (x : ℝ) := x^2
   have phi0 : φ 0 = 0 := by norm_num [φ]
@@ -207,9 +222,11 @@ theorem quadratic_reduction (M : ModelAssumptions ℝ ℝ) (r : RateAssumptions 
     simp [graphResidual,hx,φ,smul_eq_mul,mul_comm]) .rfl
   have flat : HasDerivAt φ 0 0 := by simpa [φ] using! (hasDerivAt_id (0:ℝ)).pow 2
   have order := carr_approximation r g hl φ (by unfold φ; fun_prop) phi0
-    (by simpa using flat.hasFDerivAt) 4 (by decide) (by simpa only [← norm_pow] using res.norm_right)
+    (by simpa using flat.hasFDerivAt) 4 (by decide)
+        (by simpa only [← norm_pow] using res.norm_right)
   have approx : (fun x => h x-x^2) =O[𝓝 0] (fun x : ℝ => x^4) := by
-    exact (show (fun x => h x-x^2) =O[𝓝 0] (fun x : ℝ => ‖x^4‖) by simpa only [norm_pow] using order).of_norm_right
+    exact (show (fun x => h x-x^2) =O[𝓝 0] (fun x : ℝ =>
+        ‖x^4‖) by simpa only [norm_pow] using order).of_norm_right
   have cubic := ((isBigO_refl (fun x : ℝ => x) (𝓝 0)).mul approx).congr'
     (g₂ := fun x : ℝ => x^5) (f₂ := fun x => (velocity M (x,h x)).1-x^3) (by
       filter_upwards [along h.continuous g.zero] with x hx
@@ -221,6 +238,7 @@ theorem quadratic_reduction (M : ModelAssumptions ℝ ℝ) (r : RateAssumptions 
 system. The normal displacement from this graph satisfies e′ = −e. -/
 def polynomialGraph (x : ℝ) := x^2+x^4
 
+/-- Triangular vector field with an invariant polynomial graph. -/
 def triangularField (z : ℝ × ℝ) : ℝ × ℝ :=
   (z.1^3,(2*z.1+4*z.1^3)*z.1^3-(z.2-polynomialGraph z.1))
 
@@ -245,7 +263,8 @@ def triangularOrbit (x y t : ℝ) : ℝ × ℝ :=
   let u := x / Real.sqrt (1-2*t*x^2)
   (u,polynomialGraph u + Real.exp (-t)*(y-polynomialGraph x))
 
-theorem triangularOrbit_solves (x y t : ℝ) (ht : 0 < 1-2*t*x^2) :
+/-- The triangular orbit solves the system and preserves membership in the graph. -/
+theorem triangularOrbit_solves (x y t : ℝ) (ht : 0 < 1 - 2 * t * x ^ 2) :
     HasDerivAt (triangularOrbit x y) (triangularField (triangularOrbit x y t)) t ∧
     ((triangularOrbit x y t).2 = polynomialGraph (triangularOrbit x y t).1 ↔
       y = polynomialGraph x) := by
@@ -261,7 +280,8 @@ theorem triangularOrbit_solves (x y t : ℝ) (ht : 0 < 1-2*t*x^2) :
   refine ⟨dx.prodMk ?_,?_⟩
   · convert dy using 1
     · rfl
-    change (2*u t+4*(u t)^3)*(u t)^3-((polynomialGraph (u t)+Real.exp (-t)*(y-polynomialGraph x))-polynomialGraph (u t)) = _
+    change (2*u t+4*(u t)^3)*(u t)^3-((polynomialGraph (u t)+Real.exp
+        (-t)*(y-polynomialGraph x))-polynomialGraph (u t)) = _
     ring
   · change polynomialGraph (u t) + Real.exp (-t)*(y-polynomialGraph x) = polynomialGraph (u t) ↔ _
     simp [(Real.exp_pos (-t)).ne',sub_eq_zero]
@@ -274,7 +294,8 @@ theorem triangular_escape (δ : ℝ) (hδ : 0 < δ) :
       triangularOrbit x (polynomialGraph x) 0 = (x,polynomialGraph x) ∧
       (triangularOrbit x (polynomialGraph x) T).1 = 1 := by
   have near : ∀ᶠ x in 𝓝 (0:ℝ), ‖(x,polynomialGraph x)‖ < δ :=
-    (show Continuous (fun x : ℝ => ‖(x,polynomialGraph x)‖) by unfold polynomialGraph; fun_prop).continuousAt.eventually_lt_const
+    (show Continuous (fun x : ℝ => ‖(x, polynomialGraph x)‖) by
+        unfold polynomialGraph; fun_prop).continuousAt.eventually_lt_const
       (by simpa [polynomialGraph] using hδ)
   have pos : ∀ᶠ x in 𝓝[>] (0:ℝ), 0 < x := self_mem_nhdsWithin
   obtain ⟨x,hx,small,hx1⟩ := (pos.and

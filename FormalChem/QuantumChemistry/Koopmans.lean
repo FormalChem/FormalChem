@@ -1,4 +1,6 @@
-import Chemlib.QuantumChemistry.BrillouinTheorem
+module
+
+public import Chemlib.QuantumChemistry.BrillouinTheorem
 
 /-!
 # Koopmans' theorem for frozen spin orbitals
@@ -11,6 +13,8 @@ Any constant nuclear repulsion cancels in the energy differences.
 References: T. Koopmans, Physica **1** (1934), 104–113;
 A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, Ch. 3.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.Koopmans
 
@@ -27,7 +31,9 @@ def pairIntegral (i j : ι) : ℝ := g i j i j
 
 /-- The two integral symmetries needed for changing the occupation. -/
 structure PairLaws (g : ι → ι → ι → ι → ℝ) : Prop where
+  /-- The pair integral is symmetric. -/
   exchange : ∀ i j, pairIntegral g i j = pairIntegral g j i
+  /-- Self-interaction vanishes. -/
   self_zero : ∀ i, pairIntegral g i i = 0
 
 /-- Ordered sum: each unordered pair of distinct occupied orbitals occurs twice. -/
@@ -36,12 +42,14 @@ def pairSum (O : Finset ι) : ℝ := ∑ i ∈ O, ∑ j ∈ O, pairIntegral g i 
 /-- Electronic Hartree–Fock energy of the determinant with occupied set `O`. -/
 def hfEnergy (O : Finset ι) : ℝ := (∑ i ∈ O, h i i) + pairSum g O / 2
 
+/-- Fock matrix for a specified occupied set. -/
 def fockMatrix (O : Finset ι) : Matrix ι ι ℝ :=
   fun p q => h p q + ∑ j ∈ O, g p j q j
 
 /-- A diagonal Fock entry, hence an orbital eigenvalue in a canonical basis. -/
 def orbitalEnergy (O : Finset ι) (i : ι) : ℝ := fockMatrix h g O i i
 
+/-- Orbital energy sums count each occupied pair twice. -/
 theorem double_counting (O : Finset ι) :
     hfEnergy h g O = (∑ i ∈ O, orbitalEnergy h g O i) - pairSum g O / 2 ∧
     hfEnergy h g O = (∑ i ∈ O, (h i i + orbitalEnergy h g O i)) / 2 := by
@@ -59,6 +67,7 @@ theorem pairSum_insert (laws : PairLaws g) (O : Finset ι) {a : ι} (ha : a ∉ 
     Finset.sum_congr rfl fun i _ => laws.exchange i a]
   ring
 
+/-- Energy change on inserting a frozen orbital. -/
 theorem frozen_energy_insert (laws : PairLaws g) (O : Finset ι) {a : ι} (ha : a ∉ O) :
     hfEnergy h g (insert a O) = hfEnergy h g O + orbitalEnergy h g O a := by
   rw [hfEnergy, Finset.sum_insert ha, pairSum_insert g laws O ha]
@@ -73,12 +82,14 @@ theorem orbitalEnergy_erase (laws : PairLaws g) (O : Finset ι) {k : ι} (hk : k
   simpa [show g k k k k = 0 from laws.self_zero k] using
     (Finset.sum_erase_add O (fun j => g k j k j) hk)
 
+/-- Frozen ionization energy is the negative occupied orbital energy. -/
 theorem ionization_potential (laws : PairLaws g) (O : Finset ι) {k : ι} (hk : k ∈ O) :
     hfEnergy h g (O.erase k) - hfEnergy h g O = -orbitalEnergy h g O k := by
   have addBack := frozen_energy_insert h g laws (O.erase k) (Finset.notMem_erase k O)
   rw [Finset.insert_erase hk, orbitalEnergy_erase h g laws O hk] at addBack
   linarith
 
+/-- Frozen electron affinity is the negative virtual orbital energy. -/
 theorem electron_affinity (laws : PairLaws g) (O : Finset ι) {a : ι} (ha : a ∉ O) :
     hfEnergy h g O - hfEnergy h g (insert a O) = -orbitalEnergy h g O a := by
   rw [frozen_energy_insert h g laws O ha]
@@ -123,17 +134,21 @@ variable {n m : ℕ}
 def occupiedSet (n m : ℕ) : Finset (Orb n m) :=
   Finset.univ.map Function.Embedding.inl
 
+/-- Fock matrix evaluated on the indexed occupied set. -/
 theorem fockMatrix_occupiedSet (M : ModelAssumptions n m) :
-    fockMatrix M.h M.g (occupiedSet n m) = Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g := by
+    fockMatrix M.h M.g (occupiedSet n m) =
+      Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g := by
   ext p q
-  simp only [fockMatrix, occupiedSet, Chemlib.QuantumChemistry.BrillouinTheorem.fock, Finset.sum_map]
+  simp only [fockMatrix, occupiedSet, Chemlib.QuantumChemistry.BrillouinTheorem.fock,
+    Finset.sum_map]
   rfl
 
 /-- In a canonical occupied basis, the removal energy is the negative of the
 diagonal eigenvalue of the upstream Fock block. -/
 theorem canonical_ionization_potential (M : ModelAssumptions n m) (laws : PairLaws M.g)
     {eps : Fin n → ℝ}
-    (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
+    (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
+      M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
     (k : Fin n) :
     let O := occupiedSet n m
     hfEnergy M.h M.g (O.erase (.inl k)) - hfEnergy M.h M.g O = -eps k := by
@@ -146,7 +161,8 @@ theorem canonical_ionization_potential (M : ModelAssumptions n m) (laws : PairLa
 (Brillouin) implies that the full Fock action stays in the occupied space. -/
 theorem fock_occupied_action (M : ModelAssumptions n m) (u : Fin n → ℝ) :
     fockMatrix M.h M.g (occupiedSet n m) *ᵥ Sum.elim u (fun _ => 0) =
-      Sum.elim (((Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g).submatrix Sum.inl Sum.inl) *ᵥ u)
+      Sum.elim (((Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
+        M.g).submatrix Sum.inl Sum.inl) *ᵥ u)
         (fun _ => 0) := by
   rw [fockMatrix_occupiedSet]
   funext p
@@ -157,7 +173,8 @@ theorem fock_occupied_action (M : ModelAssumptions n m) (u : Fin n → ℝ) :
 Fock expectation between the extreme occupied energies. The vector can be
 any column of an occupied orthogonal rotation. -/
 theorem occupied_rayleigh_bounds (M : ModelAssumptions n m) (eps : Fin n → ℝ)
-    (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
+    (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
+      M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
     (lo hi : ℝ) (bounds : ∀ i, lo ≤ eps i ∧ eps i ≤ hi)
     (u : Fin n → ℝ) (unit : ∑ i, u i ^ 2 = 1) :
     let v : Orb n m → ℝ := Sum.elim u (fun _ => 0)
@@ -184,7 +201,8 @@ theorem occupied_rayleigh_bounds (M : ModelAssumptions n m) (eps : Fin n → ℝ
 by the actual frozen determinant energy differences for the HOMO and core. -/
 theorem single_hole_bracketing (M : ModelAssumptions n m) (laws : PairLaws M.g)
     {eps : Fin n → ℝ}
-    (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
+    (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
+      M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
     (core homo : Fin n) (ordered : ∀ i, eps core ≤ eps i ∧ eps i ≤ eps homo)
     (u : Fin n → ℝ) (unit : ∑ i, u i ^ 2 = 1) :
     let O := occupiedSet n m

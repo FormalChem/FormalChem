@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:MaterialsAndSolidState:begin -->
-13 proved entries; 264 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
+12 proved entries; 246 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
 <!-- generated:domain-summary:MaterialsAndSolidState:end -->
 
 <!-- generated:domain-table:MaterialsAndSolidState:begin -->
@@ -17,7 +17,6 @@
 | `M4-W13-GriffithFracture` | `FormalChem/MaterialsAndSolidState/GriffithFracture.lean` | 15 | 0 | Griffith criterion for brittle fracture |
 | `M4-W13-VoigtReussBounds` | `FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean` | 17 | 0 | Voigt and Reuss bounds for elastic composites |
 | `M4-W17-BlochTheorem` | `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` | 44 | 0 | Bloch theorem for periodic potentials |
-| `M5-W20-SolidStateDiffusion` | `FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean` | 18 | 0 | Fick's laws and diffusivity in solids |
 | `M5-W23-PointDefects` | `FormalChem/MaterialsAndSolidState/PointDefects.lean` | 20 | 0 | Point defect equilibria in crystals |
 | `M5-W23-ScheilSolidification` | `FormalChem/MaterialsAndSolidState/ScheilSolidification.lean` | 21 | 0 | Scheil solidification and solute segregation |
 | `M5-W27-DrudeConductivity` | `FormalChem/MaterialsAndSolidState/DrudeConductivity.lean` | 29 | 0 | Drude model and metallic conduction |

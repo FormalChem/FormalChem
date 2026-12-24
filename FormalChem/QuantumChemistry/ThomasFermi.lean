@@ -1,5 +1,7 @@
-import FormalChem.QuantumChemistry.ThomasFermi.Energy
-import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+module
+
+public import FormalChem.QuantumChemistry.ThomasFermi.Energy
+public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 
 /-!
 # Atomic Thomas–Fermi theory
@@ -12,6 +14,8 @@ Coulomb energy. Exchange, correlation, molecular binding and shell structure are
 outside its scope. Densities differing on a Lebesgue null set represent the same
 state. Variational statements concern finite integrals and positive electron number.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.ThomasFermi
 
@@ -61,8 +65,10 @@ theorem hartree_line (r d : Space → ℝ) (t : ℝ) (hr : Integrable (pairKerne
   rw [kernel_diag _ (he ▸ hi), he, kernel_diag _ hr, kernel_diag _ hd,
     ← kernel_integral d r hc']
   dsimp [k]
-  have sum₁ : Integrable (fun p => pairKernel r r p + t * pairKernel r d p) := hr.add (hc.const_mul t)
-  have sum₂ : Integrable (fun p => pairKernel r r p + t * pairKernel r d p + t * pairKernel d r p) :=
+  have sum₁ : Integrable (fun p => pairKernel r r p + t * pairKernel r d p) :=
+    hr.add (hc.const_mul t)
+  have sum₂ : Integrable (fun p => pairKernel r r p + t * pairKernel r d p +
+    t * pairKernel d r p) :=
     sum₁.add (hc'.const_mul t)
   rw [integral_add sum₂ (hd.const_mul _),
     integral_add sum₁ (hc'.const_mul t), integral_add hr (hc.const_mul t)]
@@ -79,10 +85,15 @@ private theorem nuclear_line (Z : ℝ) (r d : Space → ℝ) (t : ℝ)
 
 /-- Finite absolute Coulomb integrals for a line of trial densities. -/
 structure CoulombLine (Z : ℝ) (r d : Space → ℝ) : Prop where
+  /-- Integrability of the reference Coulomb kernel. -/
   self : Integrable (pairKernel r r)
+  /-- Integrability of the mixed Coulomb kernel. -/
   cross : Integrable (pairKernel r d)
+  /-- Integrability of the variation self-interaction. -/
   direction : Integrable (pairKernel d d)
+  /-- Integrable nuclear attraction for the reference density. -/
   nuclearBase : Integrable (fun x => (-Z / ‖x‖) * r x)
+  /-- Integrable nuclear attraction for the variation. -/
   nuclearDirection : Integrable (fun x => (-Z / ‖x‖) * d x)
 
 private theorem potential_line {Z : ℝ} {r d : Space → ℝ} (h : CoulombLine Z r d) (t : ℝ) :
@@ -142,7 +153,8 @@ private theorem gaussian_quadratic_nonneg {d : Space → ℝ} (hd : Integrable d
     change ‖|d p.1 * d p.2| * (c * gaussian b (p.1-p.2))‖ ≤ |d p.1 * d p.2| * c
     have hg : 0 < gaussian b (p.1-p.2) := Real.exp_pos _
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) (mul_nonneg hc.le hg.le))]
-    have h : gaussian b (p.1-p.2) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg ‖p.1-p.2‖])
+    have h : gaussian b (p.1-p.2) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg ‖p.1-p.2‖])
     exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hc.le h) (abs_nonneg _)
   have sq (u : Space) : (∫ p : Space × Space, f p u) =
       (∫ x, d x * gaussian (2*b) (u-x)) ^ 2 := by
@@ -178,7 +190,8 @@ theorem hartree_nonneg {d : Space → ℝ} (hd : Integrable d) (hk : Integrable 
     simp only [f, integral_const_mul, radial, pairKernel]
     ring
   have off : ∀ᵐ p : Space × Space ∂volume, p.1 ≠ p.2 := by
-    rw [Measure.volume_eq_prod, Measure.ae_prod_iff_ae_ae (p := fun p : Space × Space => p.1 ≠ p.2) (by measurability)]
+    rw [Measure.volume_eq_prod, Measure.ae_prod_iff_ae_ae (p :=
+      fun p : Space × Space => p.1 ≠ p.2) (by measurability)]
     exact .of_forall fun x => (volume.ae_ne x).mono fun _ h => h.symm
   have md : AEMeasurable (fun p : Space × Space => d p.1 * d p.2) volume :=
     hd.aemeasurable.comp_fst.mul hd.aemeasurable.comp_snd
@@ -244,7 +257,7 @@ theorem minimizer_unique_on {A : Set (Space → ℝ)} {Z N : ℝ} {r s : Space �
     (ir : Integrable r) (is' : Integrable s) (pr : 0 ≤ r) (ps : 0 ≤ s)
     (kr : Integrable (fun x => r x ^ (5 / 3 : ℝ)))
     (ks : Integrable (fun x => s x ^ (5 / 3 : ℝ)))
-    (mid : mix r s (1/2) (1/2) ∈ A)
+    (mid : mix r s (1 / 2) (1 / 2) ∈ A)
     (hc : CoulombLine Z r (s - r))
     (mr : IsMinOn (energy Z) {u ∈ A | ∫ x, u x = N} r)
     (ms : IsMinOn (energy Z) {u ∈ A | ∫ x, u x = N} s) : r =ᵐ[volume] s := by
@@ -265,9 +278,13 @@ theorem minimizer_unique_on {A : Set (Space → ℝ)} {Z N : ℝ} {r s : Space �
 /-- Absolute integrability for differentiation along a signed perturbation.
 The mixed power majorizes the local kinetic derivative for |t| < 1. -/
 structure RegularLine (Z : ℝ) (r d : Space → ℝ) : Prop extends CoulombLine Z r d where
+  /-- Measurability of the reference density. -/
   baseMeas : AEStronglyMeasurable r volume
+  /-- Measurability of the variation. -/
   dirMeas : AEStronglyMeasurable d volume
+  /-- Integrable kinetic energy density. -/
   power : Integrable (fun x => r x ^ (5/3 : ℝ))
+  /-- Integrable bound for the kinetic variation. -/
   majorant : Integrable (fun x => (|r x| + |d x|) ^ (2/3 : ℝ) * |d x|)
 
 private theorem variation_integral {Z : ℝ} {r d : Space → ℝ} (h : RegularLine Z r d) :
@@ -331,6 +348,7 @@ private theorem variation_integral {Z : ℝ} {r d : Space → ℝ} (h : RegularL
   convert! he using 1
   simp
 
+/-- First variation of the atomic energy along a density direction. -/
 theorem firstVariation {Z : ℝ} {r d : Space → ℝ} (h : RegularLine Z r d) :
     HasDerivAt (fun t => energy Z (line r d t)) (∫ x, marginal Z r x * d x) 0 :=
   (variation_integral h).2
@@ -345,6 +363,7 @@ theorem variational_inequality {Z : ℝ} {r d : Space → ℝ} (h : RegularLine 
   have e0 : line r d 0 = r := by ext x; simp [line]
   simpa [slope_def_field, e0] using div_nonneg (sub_nonneg.mpr ht) (le_of_lt hpos : 0 ≤ t)
 
+/-- Euler–Lagrange relation for a stationary density. -/
 theorem eulerLagrange {Z N : ℝ} {r : Space → ℝ} (hN : 0 < N) (hr : 0 ≤ r)
     (ir : Integrable r) (mass : (∫ x, r x) = N)
     (weighted : Integrable (fun x => marginal Z r x * r x))
@@ -415,6 +434,7 @@ theorem eulerLagrange {Z N : ℝ} {r : Space → ℝ} (hN : 0 < N) (hr : 0 ≤ r
   · intro he
     simpa [g, marginal, he, Real.zero_rpow (by norm_num : (2/3 : ℝ) ≠ 0)] using sub_nonneg.mp hx
 
+/-- Equivalence of the variational condition and the density formula. -/
 theorem density_formula_iff {r v μ : ℝ} (hr : 0 ≤ r) :
     ((0 < r → (5/3 : ℝ) * kineticCoefficient * r ^ (2/3 : ℝ) + v = μ) ∧
       (r = 0 → μ ≤ v)) ↔
@@ -460,14 +480,15 @@ private theorem dilation_finite {r : Space → ℝ} (hr : r ∈ finiteDensities)
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos ha]
     field_simp
   · convert! (hd.comp_smul ha.ne').const_mul (c ^ 2 * a) using 1
-    funext p
-    change c * r (a • p.1) * (c * r (a • p.2)) / ‖p.1 - p.2‖ =
-      c ^ 2 * a * (r (a • p.1) * r (a • p.2) / ‖a • p.1 - a • p.2‖)
-    rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ha]
-    field_simp
-    rw [Measure.volume_eq_prod]
-    infer_instance
+    · funext p
+      change c * r (a • p.1) * (c * r (a • p.2)) / ‖p.1 - p.2‖ =
+        c ^ 2 * a * (r (a • p.1) * r (a • p.2) / ‖a • p.1 - a • p.2‖)
+      rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ha]
+      field_simp
+    · rw [Measure.volume_eq_prod]
+      infer_instance
 
+/-- Atomic rescaling preserves the finite-energy density class. -/
 theorem atomic_mem_finiteDensities {Z : ℝ} (hZ : 0 < Z) {r : Space → ℝ}
     (hr : r ∈ finiteDensities) : atomicDensity Z r ∈ finiteDensities := by
   let a := Z ^ (1/3 : ℝ)
@@ -551,7 +572,8 @@ theorem atomic_scaling {Z N : ℝ} (hZ : 0 < Z) (hN : 0 < N) :
   have hm : 0 < m := Real.rpow_pos_of_pos (by positivity) _
   let z := (N/Z)/m
   have hz : 0 < z := div_pos (div_pos hN hZ) hm
-  refine ⟨atomicDensity z (gaussian 1), atomic_mem_finiteDensities hz gaussian_mem_finiteDensities, ?_⟩
+  refine ⟨atomicDensity z (gaussian 1), atomic_mem_finiteDensities hz gaussian_mem_finiteDensities,
+    ?_⟩
   rw [atomic_mass hz, gaussian_mass one_pos]
   exact div_mul_cancel₀ _ hm.ne'
 
@@ -620,7 +642,8 @@ private theorem profile_nuclear {r : Space → ℝ} (hr : Profile r) (Z : ℝ) :
   apply Eventually.of_forall
   intro x
   change ‖(-Z / ‖x‖) * r x‖ ≤ |Z| * (|r x| / ‖0-x‖)
-  rw [Real.norm_eq_abs, abs_mul, abs_div, abs_neg, abs_of_nonneg (norm_nonneg _), zero_sub, norm_neg]
+  rw [Real.norm_eq_abs, abs_mul, abs_div, abs_neg, abs_of_nonneg (norm_nonneg _),
+    zero_sub, norm_neg]
   exact le_of_eq (by ring)
 
 private theorem profile_finite {r : Space → ℝ} (hr : Profile r) (hn : 0 ≤ r) :
@@ -706,6 +729,7 @@ theorem minimizer_unique {Z N : ℝ} {r s : Space → ℝ}
     (profile_finite mid fun x => add_nonneg (mul_nonneg (by norm_num) (hr.1 x))
       (mul_nonneg (by norm_num) (hs.1 x))) (profile_regular pr pd hr.1).toCoulombLine mr ms
 
+/-- Virial identity for a minimizing density. -/
 theorem minimizer_virial {Z N : ℝ} {r : Space → ℝ} (hr : r ∈ finiteDensities)
     (nr : (∫ x, r x) = N)
     (hm : IsMinOn (energy Z) {u ∈ finiteDensities | (∫ x, u x) = N} r) :

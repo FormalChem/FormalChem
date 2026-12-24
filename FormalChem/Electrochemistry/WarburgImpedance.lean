@@ -1,7 +1,9 @@
-import FormalChem.Electrochemistry.RandlesSevcik
-import Mathlib.Analysis.RCLike.Sqrt
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import FormalChem.Electrochemistry.RandlesSevcik
+public import Mathlib.Analysis.RCLike.Sqrt
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Warburg impedance of semi-infinite planar diffusion
@@ -18,6 +20,8 @@ Randles–Sevcik data supply O's bulk concentration and diffusivity, the thermal
 and the Faradaic conversion factor. R has independent concentration and diffusivity.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Electrochemistry.WarburgImpedance
 
 open Complex Filter Set
@@ -25,8 +29,11 @@ open scoped Real Topology InnerProductSpace
 
 noncomputable section
 
+/-- Diffusion and concentration data for both members of the redox couple. -/
 structure ModelAssumptions extends RandlesSevcik.ModelAssumptions where
+  /-- Diffusion coefficient of the reduced species. -/
   Dred : ℝ
+  /-- Bulk concentration of the reduced species. -/
   Cred : ℝ
   Dred_pos : 0 < Dred
   Cred_pos : 0 < Cred
@@ -34,6 +41,7 @@ structure ModelAssumptions extends RandlesSevcik.ModelAssumptions where
 /-- Spatial wave number with positive real part for the decaying mode. -/
 def waveNumber (D ω : ℝ) : ℂ := (√(ω / (2 * D)) : ℝ) * (1 + I)
 
+/-- The squared wave number equals imaginary frequency divided by diffusivity. -/
 theorem waveNumber_sq {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) :
     waveNumber D ω ^ 2 = I * ω / D := by
   have hs := Real.sq_sqrt (show 0 ≤ ω / (2 * D) by positivity)
@@ -42,8 +50,10 @@ theorem waveNumber_sq {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) :
   push_cast
   ring
 
+/-- Complex concentration amplitude in the diffusion half-space. -/
 def concentration (D ω : ℝ) (c : ℂ) (x : ℝ) : ℂ := c * Complex.exp (-waveNumber D ω * x)
 
+/-- Spatial derivative of the harmonic concentration profile. -/
 theorem concentration_hasDerivAt (D ω : ℝ) (c : ℂ) (x : ℝ) :
     HasDerivAt (concentration D ω c) (-waveNumber D ω * concentration D ω c x) x := by
   have hx : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 x := by
@@ -52,6 +62,7 @@ theorem concentration_hasDerivAt (D ω : ℝ) (c : ℂ) (x : ℝ) :
   unfold concentration
   ring
 
+/-- The concentration amplitude satisfies the harmonic diffusion equation. -/
 theorem harmonic_diffusion {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) (c : ℂ) (x : ℝ) :
     I * ω * concentration D ω c x = D * deriv (deriv (concentration D ω c)) x := by
   have hd : deriv (concentration D ω c) = fun y => -waveNumber D ω * concentration D ω c y :=
@@ -61,12 +72,14 @@ theorem harmonic_diffusion {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) (c : ℂ) (x
     D * (waveNumber D ω ^ 2) * concentration D ω c x by ring, waveNumber_sq hD hω]
   field_simp [Complex.ofReal_ne_zero.mpr hD.ne']
 
+/-- Boundary value and spatial attenuation of the harmonic amplitude. -/
 theorem concentration_boundary (D ω : ℝ) (c : ℂ) :
     concentration D ω c 0 = c ∧ ∀ x, ‖concentration D ω c x‖ =
       ‖c‖ * Real.exp (-√(ω / (2 * D)) * x) := by
   exact ⟨by simp [concentration], fun x => by
     simp [concentration, Complex.norm_exp, waveNumber, mul_re]⟩
 
+/-- The harmonic perturbation vanishes far from the electrode. -/
 theorem concentration_decay {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) (c : ℂ) :
     Tendsto (concentration D ω c) atTop (𝓝 0) := by
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
@@ -132,6 +145,7 @@ theorem concentration_unique {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) (c : ℂ)
 /-- Outward Fick flux at the electrode, evaluated from the spatial derivative. -/
 def surfaceFlux (D ω : ℝ) (c : ℂ) : ℂ := -(D : ℂ) * deriv (concentration D ω c) 0
 
+/-- Explicit surface flux for harmonic forcing. -/
 theorem surfaceFlux_eq {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) (c : ℂ) :
     surfaceFlux D ω c = √(ω * D / 2) * (1 + I) * c := by
   have hs : D * √(ω / (2 * D)) = √(ω * D / 2) := by
@@ -142,6 +156,7 @@ theorem surfaceFlux_eq {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) (c : ℂ) :
     waveNumber, ← hs, ofReal_mul]
   ring
 
+/-- The surface flux uses the principal square root of complex frequency times diffusivity. -/
 theorem surfaceFlux_eq_principal_sqrt {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) (c : ℂ) :
     surfaceFlux D ω c = Complex.sqrt (I * (ω * D : ℝ)) * c := by
   rw [surfaceFlux_eq hD hω, Complex.sqrt_eq_real_add_ite]
@@ -166,6 +181,7 @@ theorem surfaceFlux_bijective {D ω : ℝ} (hD : 0 < D) (hω : 0 < ω) :
 def voltage (m : ModelAssumptions) (cO cR : ℂ) : ℂ :=
   RandlesSevcik.thermal m.toModelAssumptions * (cO / m.C - cR / m.Cred)
 
+/-- Linear response of the Nernst potential to concentration changes. -/
 theorem nernst_linearization (m : ModelAssumptions) (E₀ u v : ℝ) :
     HasDerivAt (fun t : ℝ => Chemlib.Electrochemistry.NernstEquation.nernst E₀ m.R m.T m.n m.F
       ((m.Cred + t * v) / (m.C + t * u)))
@@ -189,12 +205,15 @@ theorem nernst_linearization (m : ModelAssumptions) (E₀ u v : ℝ) :
     field_simp
     ring)
 
+/-- Complex Faradaic current associated with a molar flux. -/
 def faradaicCurrent (m : ModelAssumptions) (j : ℂ) : ℂ := (m.n * m.F * m.A : ℝ) * j
 
+/-- Warburg coefficient of the redox couple. -/
 def coefficient (m : ModelAssumptions) : ℝ :=
   m.R * m.T / (m.n ^ 2 * m.F ^ 2 * m.A * √2) *
     (1 / (m.C * √m.D) + 1 / (m.Cred * √m.Dred))
 
+/-- Semi-infinite Warburg impedance at angular frequency `ω`. -/
 def impedance (m : ModelAssumptions) (ω : ℝ) : ℂ := (coefficient m / √ω : ℝ) * (1 - I)
 
 private theorem coefficient_pos (m : ModelAssumptions) : 0 < coefficient m := by
@@ -239,11 +258,13 @@ theorem warburg_impedance (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω)
   simp only [div_eq_mul_inv, mul_inv, neg_mul, sub_neg_eq_add]
   field_simp [hj]
 
+/-- The real and imaginary components have opposite signs and equal magnitudes. -/
 theorem impedance_components (m : ModelAssumptions) (ω : ℝ) :
     (impedance m ω).re = coefficient m / √ω ∧
     (impedance m ω).im = -(coefficient m / √ω) := by
   simp [impedance, mul_re, mul_im]
 
+/-- Component magnitudes and norm of the impedance. -/
 theorem impedance_magnitudes (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
     0 < (impedance m ω).re ∧ (impedance m ω).im < 0 ∧
     |(impedance m ω).re| = coefficient m / √ω ∧
@@ -255,6 +276,7 @@ theorem impedance_magnitudes (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
   rw [hr, hi, abs_neg, abs_of_pos hp, impedance, norm_mul, Complex.norm_of_nonneg hp.le, hn]
   exact ⟨hp, neg_lt_zero.mpr hp, rfl, rfl, by ring⟩
 
+/-- The Warburg phase is minus one eighth of a turn. -/
 theorem impedance_arg (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
     (impedance m ω).arg = -Real.pi / 4 := by
   rw [impedance, arg_real_mul _ (div_pos (coefficient_pos m) (Real.sqrt_pos.mpr hω))]
@@ -271,6 +293,7 @@ private theorem neg_im_eq_re (m : ModelAssumptions) :
   funext ω
   simp [(impedance_components m ω).1, (impedance_components m ω).2]
 
+/-- Both Nyquist coordinates decrease strictly with frequency. -/
 theorem components_strictAntiOn (m : ModelAssumptions) :
     StrictAntiOn (fun ω => (impedance m ω).re) (Ioi 0) ∧
     StrictAntiOn (fun ω => -(impedance m ω).im) (Ioi 0) := by
@@ -281,6 +304,7 @@ theorem components_strictAntiOn (m : ModelAssumptions) :
   exact div_lt_div_of_pos_left (coefficient_pos m) (Real.sqrt_pos.mpr hx)
     (Real.sqrt_lt_sqrt (le_of_lt hx) hxy)
 
+/-- Frequency derivatives of the Nyquist coordinates. -/
 theorem components_hasDerivAt (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
     let slope := -coefficient m / (2 * ω * √ω)
     HasDerivAt (fun u => (impedance m u).re) slope ω ∧
@@ -297,6 +321,7 @@ theorem components_hasDerivAt (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
     ring)
   exact ⟨hs, hs, div_neg_of_neg_of_pos (neg_lt_zero.mpr (coefficient_pos m)) (by positivity)⟩
 
+/-- The Nyquist coordinates diverge at zero frequency and vanish at high frequency. -/
 theorem components_frequency_limits (m : ModelAssumptions) :
     Tendsto (fun ω => (impedance m ω).re) atTop (𝓝 0) ∧
     Tendsto (fun ω => -(impedance m ω).im) atTop (𝓝 0) ∧
@@ -327,6 +352,7 @@ theorem nyquist_ray (m : ModelAssumptions) (x y : ℝ) :
       simp [(impedance_components m _).1, (impedance_components m _).2, Real.sqrt_sq h.le,
         (coefficient_pos m).ne']
 
+/-- The Nyquist line has unit slope. -/
 theorem nyquist_slope (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
     deriv (fun u => -(impedance m u).im) ω / deriv (fun u => (impedance m u).re) ω = 1 := by
   obtain ⟨hr, hi, hn⟩ := components_hasDerivAt m hω
@@ -340,6 +366,7 @@ theorem randles_series_nyquist (m : ModelAssumptions) (Rs Rct ω : ℝ) :
   simp [(impedance_components m ω).1, (impedance_components m ω).2]
   ring
 
+/-- The two-species diffusion assumptions admit a realization. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   obtain ⟨oxidized⟩ := RandlesSevcik.modelAssumptions_nonempty
   exact ⟨⟨oxidized, 2, 1, by norm_num, one_pos⟩⟩

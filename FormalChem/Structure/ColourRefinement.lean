@@ -1,6 +1,8 @@
-import FormalChem.Structure.CanonicalLabelling
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+module
+
+public import FormalChem.Structure.CanonicalLabelling
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 
 /-! # Colour refinement on graphs and trees
 
@@ -14,6 +16,8 @@ Neighbour multiplicities supply a fresh vertex of the right colour. Acyclicity f
 each fresh vertex to have exactly one attachment to the old connected subgraph.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Structure.ColourRefinement
 
 open CanonicalLabelling Finset SimpleGraph
@@ -22,10 +26,12 @@ variable {V W : Type*} [Fintype V] [Fintype W]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 variable {H : SimpleGraph W} [DecidableRel H.Adj]
 
+/-- The new color determines the previous one. -/
 theorem refinement_projects (k : ℕ) {u v : V}
     (h : refine G (k + 1) u = refine G (k + 1) v) : refine G k u = refine G k v :=
   colorPartition_succ_le G k h
 
+/-- Criterion for an increase in the class count. -/
 theorem classes_increase_iff (k : ℕ) :
     numClasses G k < numClasses G (k + 1) ↔
       colorPartition G (k + 1) ≠ colorPartition G k := by
@@ -67,14 +73,17 @@ def histogram (k : ℕ) : Multiset (Color k) := univ.val.map (refine G k)
 /-- Graph order synchronizes the round indices across vertex types. -/
 def stableHistogram : (k : ℕ) × Multiset (Color k) := ⟨Fintype.card V, histogram G _⟩
 
+/-- Isomorphisms preserve colors. -/
 theorem colours_iso (e : G ≃g H) (k : ℕ) (v : V) :
     refine H k (e v) = refine G k v := refine_iso e k v
 
+/-- Isomorphisms preserve color histograms. -/
 theorem histogram_iso (e : G ≃g H) (k : ℕ) : histogram H k = histogram G k := by
   unfold histogram
   rw [← Finset.map_univ_equiv e.toEquiv, Finset.map_val, Multiset.map_map]
   exact Multiset.map_congr rfl fun v _ => refine_iso e k v
 
+/-- Isomorphisms preserve the stable histogram. -/
 theorem stableHistogram_iso (e : G ≃g H) : stableHistogram H = stableHistogram G := by
   unfold stableHistogram
   rw [← Fintype.card_congr e.toEquiv, histogram_iso G e]
@@ -190,12 +199,13 @@ private theorem extend_match {C : Type} [DecidableEq V] [DecidableEq W]
     · simpa only [gold hb] using p.colour b hb
 
 /-- Extend a connected partial match until it covers the entire source tree. -/
-private theorem complete_match {C : Type} [DecidableEq V] [DecidableEq W]
+private theorem complete_match {C : Type} [DecidableEq W]
     (c : V → C) (d : W → C) (hG : G.IsTree) (hH : H.IsTree)
     (balance : ∀ a b, c a = d b →
       (G.neighborFinset a).val.map c = (H.neighborFinset b).val.map d)
     (s : Finset V) (f : V → W) (p : MatchOn G H c d s f) :
     ∃ g, MatchOn G H c d univ g := by
+  classical
   by_cases hfull : s = univ
   · exact ⟨f, hfull ▸ p⟩
   obtain ⟨v, hv⟩ := Classical.not_forall.mp (Finset.eq_univ_iff_forall.not.mp hfull)
@@ -208,6 +218,7 @@ private theorem complete_match {C : Type} [DecidableEq V] [DecidableEq W]
   exact complete_match c d hG hH balance _ g pg
 termination_by Fintype.card V - s.card
 decreasing_by
+  classical
   have hlt := s.card_lt_iff_ne_univ.mpr hfull
   rw [Finset.card_insert_of_notMem hx]
   omega
@@ -229,7 +240,8 @@ private theorem trees_iso_at_round (hG : G.IsTree) (hH : H.IsTree) (k : ℕ)
     rw [← hh] at hb
     obtain ⟨z, _, hz⟩ := Multiset.mem_map.mp hb
     have he : refine G (k + 1) z = refine H (k + 1) b := hz
-    exact (stable_equitable G hs (hab.trans (congrArg Prod.fst he).symm)).trans (congrArg Prod.snd he)
+    exact (stable_equitable G hs (hab.trans (congrArg Prod.fst he).symm)).trans (congrArg Prod.snd
+      he)
   obtain ⟨a⟩ := hG.connected.nonempty
   have ha := mem_histogram G (k + 1) a
   rw [hh] at ha
@@ -252,6 +264,7 @@ private theorem trees_iso_at_round (hG : G.IsTree) (hH : H.IsTree) (k : ℕ)
   exact ⟨{ toEquiv := Equiv.ofBijective g bij
            map_rel_iff' := (pg.adj _ (mem_univ _) _ (mem_univ _)).symm }⟩
 
+/-- The stable histogram determines a tree up to isomorphism. -/
 theorem trees_iso_of_stableHistogram_eq (hG : G.IsTree) (hH : H.IsTree)
     (hh : stableHistogram G = stableHistogram H) : Nonempty (G ≃g H) := by
   have ho : Fintype.card V = Fintype.card W := congrArg Sigma.fst hh
@@ -270,9 +283,11 @@ def twoTriangles : SimpleGraph (Fin 6) where
 
 instance : DecidableRel twoTriangles.Adj := fun _ _ => inferInstanceAs (Decidable (_ ≠ _ ∧ _ = _))
 
+/-- Regularity of the six-cycle. -/
 theorem cycleSix_regular : (cycleGraph 6).IsRegularOfDegree 2 :=
   fun _ => cycleGraph_degree_three_le (n := 3)
 
+/-- Regularity of two disjoint triangles. -/
 theorem twoTriangles_regular : twoTriangles.IsRegularOfDegree 2 := by
   intro v
   rw [SimpleGraph.degree, neighborFinset_eq_filter]
@@ -299,6 +314,7 @@ theorem cycleSix_twoTriangles_colours (k : ℕ) (v w : Fin 6) :
     refine (cycleGraph 6) k v = refine twoTriangles k w :=
   (regular_colour _ cycleSix_regular k v).trans (regular_colour _ twoTriangles_regular k w).symm
 
+/-- The example graphs stabilize at the initial round. -/
 theorem cycleSix_twoTriangles_stable_zero (k : ℕ) :
     colorPartition (cycleGraph 6) k = colorPartition (cycleGraph 6) 0 ∧
     colorPartition twoTriangles k = colorPartition twoTriangles 0 := by
@@ -306,12 +322,14 @@ theorem cycleSix_twoTriangles_stable_zero (k : ℕ) :
   · exact ⟨fun _ => rfl, fun _ => regular_same_color _ cycleSix_regular k v w⟩
   · exact ⟨fun _ => rfl, fun _ => regular_same_color _ twoTriangles_regular k v w⟩
 
+/-- The example graphs have identical histograms. -/
 theorem cycleSix_twoTriangles_histogram :
     stableHistogram (cycleGraph 6) = stableHistogram twoTriangles := by
   have h (k : ℕ) : histogram (cycleGraph 6) k = histogram twoTriangles k :=
     Multiset.map_congr rfl fun v _ => cycleSix_twoTriangles_colours k v v
   exact congrArg (Sigma.mk (β := fun k => Multiset (Color k)) _) (h _)
 
+/-- The six-cycle is not isomorphic to two disjoint triangles. -/
 theorem cycleSix_twoTriangles_not_iso : ¬ Nonempty (cycleGraph 6 ≃g twoTriangles) := by
   rintro ⟨e⟩
   have noTriangle : ¬ ∃ a b c, (cycleGraph 6).Adj a b ∧

@@ -1,4 +1,6 @@
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Equilibrium binding in Scatchard coordinates
@@ -8,6 +10,8 @@ concentration parametrizes both coordinates of the mixture. Three ordered free
 concentrations give a chord test in the bound coordinate. For the statistical
 calculation the free concentration is exact and the bound reading has additive error.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.ScatchardAnalysis
 
@@ -19,6 +23,7 @@ open scoped BigOperators
 /-- Amount bound in a class with dissociation constant k and total capacity c. -/
 def bound (c k f : ℝ) : ℝ := c * f / (k + f)
 
+/-- Binding isotherm from the site balance. -/
 theorem isotherm_of_site_balance {c k f u v : ℝ} (hk : 0 < k) (hf : 0 < f)
     (hs : u + v = 1) (hb : f * v = k * u) : c * u = bound c k f := by
   have hu := coverage_eq_of_site_balance (ka := 1) hk.ne' hs (by simpa using hb)
@@ -26,17 +31,20 @@ theorem isotherm_of_site_balance {c k f u v : ℝ} (hk : 0 < k) (hf : 0 < f)
   unfold coverage langmuirK bound
   field_simp [hk.ne', (add_pos hk hf).ne']
 
+/-- Range of bound concentration. -/
 theorem bound_range {c k f : ℝ} (hc : 0 < c) (hk : 0 < k) (hf : 0 < f) :
     0 < bound c k f ∧ bound c k f < c := by
   unfold bound
   exact ⟨by positivity, (div_lt_iff₀ (add_pos hk hf)).2 (by nlinarith [mul_pos hc hk])⟩
 
+/-- Linear Scatchard relation for a single site class. -/
 theorem scatchard_line {c k f : ℝ} (hk : 0 < k) (hf : 0 < f) :
     bound c k f / f = (c - bound c k f) / k := by
   unfold bound
   field_simp [hk.ne', hf.ne', (add_pos hk hf).ne']
   ring
 
+/-- Slope of a Scatchard secant. -/
 theorem scatchard_secant_slope {c k f g : ℝ} (hk : 0 < k) (hf : 0 < f) (hg : 0 < g)
     (hd : bound c k f ≠ bound c k g) :
     (bound c k g / g - bound c k f / f) / (bound c k g - bound c k f) = -(1 / k) := by
@@ -54,11 +62,13 @@ variable {n : ℕ}
 /-- Independent classes contribute additively to the measured bound amount. -/
 def totalBound (c k : Fin n → ℝ) (f : ℝ) : ℝ := ∑ i, bound (c i) (k i) f
 
+/-- Total binding from the individual site balances. -/
 theorem totalBound_of_site_balances {c k u v : Fin n → ℝ} {f : ℝ}
     (hk : ∀ i, 0 < k i) (hf : 0 < f) (hs : ∀ i, u i + v i = 1)
     (hb : ∀ i, f * v i = k i * u i) : ∑ i, c i * u i = totalBound c k f := by
   exact Finset.sum_congr rfl fun i _ => isotherm_of_site_balance (hk i) hf (hs i) (hb i)
 
+/-- Total bound concentration divided by free concentration. -/
 theorem totalBound_over_free (c k : Fin n → ℝ) {f : ℝ} (hf : 0 < f) :
     totalBound c k f / f = ∑ i, c i / (k i + f) := by
   unfold totalBound bound
@@ -66,6 +76,7 @@ theorem totalBound_over_free (c k : Fin n → ℝ) {f : ℝ} (hf : 0 < f) :
   exact Finset.sum_congr rfl fun i _ => by
     rw [div_right_comm, mul_div_cancel_right₀ _ hf.ne']
 
+/-- Total binding increases strictly with free concentration. -/
 theorem totalBound_strictMonoOn [Nonempty (Fin n)] {c k : Fin n → ℝ}
     (hc : ∀ i, 0 < c i) (hk : ∀ i, 0 < k i) : StrictMonoOn (totalBound c k) (Set.Ioi 0) := by
   intro x (hx : 0 < x) y (hy : 0 < y) hxy
@@ -74,6 +85,7 @@ theorem totalBound_strictMonoOn [Nonempty (Fin n)] {c k : Fin n → ℝ}
   apply (div_lt_div_iff₀ (add_pos (hk i) hx) (add_pos (hk i) hy)).2
   nlinarith only [mul_pos (mul_pos (hc i) (hk i)) (sub_pos.mpr hxy)]
 
+/-- Equal affinities give a single Scatchard line. -/
 theorem equal_affinities_line (c : Fin n → ℝ) {k f : ℝ} (hk : 0 < k) (hf : 0 < f) :
     totalBound c (fun _ => k) f / f =
       ((∑ i, c i) - totalBound c (fun _ => k) f) / k := by
@@ -175,12 +187,14 @@ theorem cooperative_pair_above_chord {c k x y z f g h t : ℝ} (hk : 0 < k)
     linear_combination cooperative_ellipse hg h₂ - (1 - t) * cooperative_ellipse hf h₁ -
       t * cooperative_ellipse hh h₃ + (c - y - ((1 - t) * x + t * z)) * hy
   have positive := mul_pos (mul_pos ht (sub_pos.mpr ht'))
-    (add_pos_of_pos_of_nonneg (sq_pos_of_pos (sub_pos.mpr hxz)) (mul_nonneg hk.le (sq_nonneg (z / h - x / f))))
+    (add_pos_of_pos_of_nonneg (sq_pos_of_pos (sub_pos.mpr hxz)) (mul_nonneg hk.le (sq_nonneg
+      (z / h - x / f))))
   have hs := (mul_pos_iff_of_pos_left hk).mp (gap.symm ▸ positive)
   have hy' : 0 ≤ y := hy ▸ add_nonneg (mul_nonneg (sub_pos.mpr ht').le hx)
     (mul_nonneg ht.le (hx.trans hxz.le))
   have habs := (sq_lt_sq.mp (sub_pos.mp hs))
-  exact lt_of_le_of_lt (le_abs_self chord) (by simpa [abs_of_nonneg (div_nonneg hy' hg.le)] using habs)
+  exact lt_of_le_of_lt (le_abs_self chord) (by simpa [abs_of_nonneg (div_nonneg hy' hg.le)] using
+    habs)
 
 private theorem ordinate_error (b e f : ℝ) : (b + e) / f - b / f = e / f := by ring
 
@@ -269,7 +283,8 @@ theorem paired_ols_slope_bias {c k : ℝ} (hk : 0 < k) {f e : Fin n → ℝ} (hf
     -(1 / k) * ∑ i, ((xp i - mx) * (xp i - mx) + (xm i - mx) * (xm i - mx))
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   simp only [score]
-  have factor (i : Fin n) : 0 < 1 / f i + 1 / k := add_pos (one_div_pos.mpr (hf i)) (one_div_pos.mpr hk)
+  have factor (i : Fin n) : 0 < 1 / f i + 1 / k := add_pos (one_div_pos.mpr (hf i))
+    (one_div_pos.mpr hk)
   exact Finset.sum_pos' (fun i _ => mul_nonneg (by positivity) (factor i).le)
     ⟨j, Finset.mem_univ _, mul_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero he)) (factor j)⟩
 

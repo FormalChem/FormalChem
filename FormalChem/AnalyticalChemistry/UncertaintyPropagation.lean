@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Mul
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Propagation of uncertainty in derived analytical quantities
@@ -16,6 +18,8 @@ unit diagonal, symmetry and correlation bound ensure a nonnegative variance. The
 derivatives of products and quotients give the corresponding relative variance formulas.
 The propagation formulas describe the linearized response and exclude higher-order effects.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.UncertaintyPropagation
 
@@ -58,18 +62,22 @@ def sampleVariance {m : ℕ} (p : Fin m → ℝ) (X : Fin m → ℝ) : ℝ :=
 def sampleCovariance {m : ℕ} (p : Fin m → ℝ) (X Y : Fin m → ℝ) : ℝ :=
   ∑ j, p j * (X j - sampleExpectation p X) * (Y j - sampleExpectation p Y)
 
+/-- Double-sum expansion of the squared linearized deviation. -/
 theorem linearizedDeviation_sq_eq_double_sum {n : ℕ} (g delta : Fin n → ℝ) :
     linearizedDeviation g delta ^ 2 = ∑ i, ∑ j, (g i * delta i) * (g j * delta j) := by
   rw [linearizedDeviation, pow_two, Finset.sum_mul_sum]
 
+/-- Sum-of-squares formula for propagated variance. -/
 theorem propagatedVariance_eq_sum_squares {n : ℕ} (g sigma : Fin n → ℝ) :
     propagatedVariance g sigma = ∑ i, g i ^ 2 * sigma i ^ 2 := by
   simp [propagatedVariance, mul_pow]
 
+/-- Propagated variance is nonnegative. -/
 theorem propagatedVariance_nonneg {n : ℕ} (g sigma : Fin n → ℝ) :
     0 ≤ propagatedVariance g sigma := by
   exact Finset.sum_nonneg fun i _ => sq_nonneg (g i * sigma i)
 
+/-- Criterion for vanishing propagated variance. -/
 theorem propagatedVariance_zero_iff {n : ℕ} {g sigma : Fin n → ℝ} (h : ∀ i, 0 ≤ sigma i) :
     propagatedVariance g sigma = 0 ↔ ∀ i, g i = 0 ∨ sigma i = 0 := by
   rw [propagatedVariance, Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg (g i * sigma i))]
@@ -82,6 +90,7 @@ theorem propagatedVariance_zero_iff {n : ℕ} {g sigma : Fin n → ℝ} (h : ∀
   · rintro hz i _
     rcases hz i with hg | hs <;> simp [*]
 
+/-- Larger input deviations increase the variance bound. -/
 theorem propagatedVariance_mono_sigma {n : ℕ} {g sigma tau : Fin n → ℝ} (h : ∀ i, sigma i ≤ tau i)
     (h0 : ∀ i, 0 ≤ sigma i) :
     propagatedVariance g sigma ≤ propagatedVariance g tau := by
@@ -102,7 +111,8 @@ theorem sampleVariance_linearCombination {n m : ℕ} {p : Fin m → ℝ} {g : Fi
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   let centered (i : Fin n) (j : Fin m) := sampleExpectation p (fun s => delta i j - delta i s)
-  have hcentered (i : Fin n) (j : Fin m) : centered i j = delta i j - sampleExpectation p (delta i) := by
+  have hcentered (i : Fin n) (j : Fin m) : centered i j = delta i j - sampleExpectation p
+    (delta i) := by
     simp only [centered, sampleExpectation, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
       hsum, one_mul]
   have hcenter (j : Fin m) :
@@ -118,6 +128,7 @@ theorem sampleVariance_linearCombination {n m : ℕ} {p : Fin m → ℝ} {g : Fi
   rw [sampleCovariance, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by simp only [hcentered]; ring
 
+/-- Two-input covariance formula. -/
 theorem propagatedCovariance_binary {g sigma : Fin 2 → ℝ} {rho : Fin 2 → Fin 2 → ℝ} :
     propagatedCovariance g sigma rho =
       (g 0 * sigma 0) ^ 2 * rho 0 0 + (g 1 * sigma 1) ^ 2 * rho 1 1 +
@@ -125,6 +136,7 @@ theorem propagatedCovariance_binary {g sigma : Fin 2 → ℝ} {rho : Fin 2 → F
   simp only [propagatedCovariance, covarianceMatrix, Fin.sum_univ_two]
   ring
 
+/-- Propagation under unit correlation. -/
 theorem propagatedCovariance_unit_correlation {n : ℕ} (g sigma : Fin n → ℝ) :
     propagatedCovariance g sigma (unitCorrelation (n := n)) = propagatedVariance g sigma := by
   unfold propagatedCovariance propagatedVariance
@@ -164,10 +176,12 @@ theorem product_partial_deriv_second {x1 x2 : ℝ} :
     HasDerivAt (fun z => x1 * z) x1 x2 := by
   simpa using (hasDerivAt_id x2).const_mul x1
 
+/-- Partial derivative with respect to the numerator. -/
 theorem quotient_partial_deriv_first {x1 x2 : ℝ} :
     HasDerivAt (fun z => z / x2) (1 / x2) x1 := by
   simpa using (hasDerivAt_id x1).div_const x2
 
+/-- Partial derivative with respect to the denominator. -/
 theorem quotient_partial_deriv_second {x1 x2 : ℝ} (hx2 : x2 ≠ 0) :
     HasDerivAt (fun z => x1 / z) (-(x1 / x2 ^ 2)) x2 := by
   simpa [Pi.div_def, neg_div] using
@@ -182,6 +196,7 @@ theorem propagatedVariance_product_eq_relative {x1 x2 s1 s2 : ℝ} (hx1 : x1 ≠
   simp [propagatedVariance, productSensitivity, Fin.sum_univ_two]
   field_simp
 
+/-- Relative variance formula for a quotient. -/
 theorem propagatedVariance_quotient_eq_relative {x1 x2 s1 s2 : ℝ} (hx1 : x1 ≠ 0) (hx2 : x2 ≠ 0) :
     propagatedVariance (quotientSensitivity x1 x2) ![s1, s2] =
       (x1 / x2) ^ 2 * ((s1 / x1) ^ 2 + (s2 / x2) ^ 2) := by

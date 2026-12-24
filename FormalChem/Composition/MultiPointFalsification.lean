@@ -1,14 +1,16 @@
-import Chemlib.Foundations.Units
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.ChemicalEngineering.HenryLaw
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Chemlib.Electrochemistry.NernstEquation
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Falsifying shared parameters with bounded observations
@@ -37,6 +39,8 @@ two measurements when both are positive. The benchmarks are
 synthetic and use normalized constants except in the 298.15 K Nernst examples.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Composition.MultiPointFalsification
 
 open Chemlib.Foundations.Units
@@ -48,12 +52,19 @@ open Chemlib.ChemicalEngineering.HenryLaw
   (Equilibrium henryConstant pressure_eq_henry_mul_activity)
 open Real (log)
 
+/-- Two observations with ordered inputs and measurement tolerances. -/
 structure TwoPointObservationAssumptions where
+  /-- First input. -/
   x₁ : ℝ
+  /-- Second input. -/
   x₂ : ℝ
+  /-- First measured response. -/
   y₁ : ℝ
+  /-- Second measured response. -/
   y₂ : ℝ
+  /-- First error tolerance. -/
   δ₁ : ℝ
+  /-- Second error tolerance. -/
   δ₂ : ℝ
   x₁_pos : 0 < x₁
   x₂_pos : 0 < x₂
@@ -63,6 +74,7 @@ structure TwoPointObservationAssumptions where
   δ₁_nonneg : 0 ≤ δ₁
   δ₂_nonneg : 0 ≤ δ₂
 
+/-- A pair satisfying the observation assumptions. -/
 theorem twoPointObservationAssumptions_nonempty : Nonempty TwoPointObservationAssumptions := by
   refine ⟨⟨1, 10, 1 / 2, 10 / 11, 1 / 100, 1 / 100, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;> norm_num
 
@@ -71,6 +83,7 @@ def MultiPointRealizable {ι Θ X : Type*} (P : Θ → Prop) (f : Θ → X → �
     (xs : ι → X) (ys δs : ι → ℝ) : Prop :=
   ∃ θ, P θ ∧ ∀ i, |ys i - f θ (xs i)| ≤ δs i
 
+/-- Disjoint parameter intervals exclude a shared model. -/
 theorem falsification_of_disjoint_param_intervals {L₁ H₁ L₂ H₂ : ℝ}
     (h : H₁ < L₂ ∨ H₂ < L₁) :
     ¬ ∃ θ : ℝ, (L₁ ≤ θ ∧ θ ≤ H₁) ∧ (L₂ ≤ θ ∧ θ ≤ H₂) := by
@@ -86,6 +99,7 @@ def SlopeBandsDisjoint (u₁ u₂ u₃ L₁ H₁ L₂ H₂ L₃ H₃ : ℝ) : Pr
   (H₂ - L₁) / (u₂ - u₁) < (L₃ - H₂) / (u₃ - u₂) ∨
   (H₃ - L₂) / (u₃ - u₂) < (L₂ - H₁) / (u₂ - u₁)
 
+/-- Slope interval determined by two affine observations. -/
 theorem affine_two_point_slope_bounds {u₁ u₂ L₁ H₁ L₂ H₂ a b : ℝ} (hu : u₁ < u₂)
     (h₁ : L₁ ≤ a + b * u₁ ∧ a + b * u₁ ≤ H₁)
     (h₂ : L₂ ≤ a + b * u₂ ∧ a + b * u₂ ≤ H₂) :
@@ -93,6 +107,7 @@ theorem affine_two_point_slope_bounds {u₁ u₂ L₁ H₁ L₂ H₂ a b : ℝ} 
   rw [div_le_iff₀ (sub_pos.mpr hu), le_div_iff₀ (sub_pos.mpr hu)]
   constructor <;> linarith
 
+/-- Three-point exclusion criterion for an affine response. -/
 theorem affine_three_point_falsification {u₁ u₂ u₃ L₁ H₁ L₂ H₂ L₃ H₃ : ℝ}
     (h₁₂ : u₁ < u₂) (h₂₃ : u₂ < u₃)
     (h : SlopeBandsDisjoint u₁ u₂ u₃ L₁ H₁ L₂ H₂ L₃ H₃) :
@@ -103,6 +118,7 @@ theorem affine_three_point_falsification {u₁ u₂ u₃ L₁ H₁ L₂ H₂ L�
     ⟨b, affine_two_point_slope_bounds h₁₂ ⟨l₁, r₁⟩ ⟨l₂, r₂⟩,
       affine_two_point_slope_bounds h₂₃ ⟨l₂, r₂⟩ ⟨l₃, r₃⟩⟩
 
+/-- Symmetric three-point exclusion criterion. -/
 theorem affine_three_point_symmetric_falsification {u₁ u₂ u₃ z₁ z₂ z₃ ε₁ ε₂ ε₃ : ℝ}
     (h₁₂ : u₁ < u₂) (h₂₃ : u₂ < u₃)
     (h : SlopeBandsDisjoint u₁ u₂ u₃ (z₁ - ε₁) (z₁ + ε₁) (z₂ - ε₂) (z₂ + ε₂)
@@ -135,6 +151,7 @@ theorem arrhenius_two_temp_Ea_bounds_of_log_rates {A Ea R T₁ T₂ z₁ z₂ ε
   rw [log_rate hA] at e₁ e₂
   exact affine_two_point_slope_bounds (temp_order hR hT ht) (band e₁) (band e₂)
 
+/-- Activation-energy bounds from two temperatures. -/
 theorem arrhenius_two_temp_Ea_bounds {A Ea R T₁ T₂ y₁ y₂ ε₁ ε₂ : ℝ}
     (hA : 0 < A) (hR : 0 < R) (hT : 0 < T₁) (ht : T₁ < T₂)
     (_hy₁ : 0 < y₁) (_hy₂ : 0 < y₂) (_hε₁ : 0 ≤ ε₁) (_hε₂ : 0 ≤ ε₂)
@@ -158,6 +175,7 @@ theorem arrhenius_three_temp_log_falsification_of_log_rates {R T₁ T₂ T₃ z�
   exact affine_three_point_symmetric_falsification (temp_order hR hT h₁₂)
     (temp_order hR (hT.trans h₁₂) h₂₃) h ⟨log A, Ea, e₁, e₂, e₃⟩
 
+/-- Reject an Arrhenius fit using three logarithmic rates. -/
 theorem arrhenius_three_temp_log_falsification {R T₁ T₂ T₃ y₁ y₂ y₃ ε₁ ε₂ ε₃ : ℝ}
     (hR : 0 < R) (hT : 0 < T₁) (h₁₂ : T₁ < T₂) (h₂₃ : T₂ < T₃)
     (_hy₁ : 0 < y₁) (_hy₂ : 0 < y₂) (_hy₃ : 0 < y₃)
@@ -195,6 +213,7 @@ theorem arrhenius_three_temp_linear_falsification_of_pos_lower_bounds
     (temp_order hR (hT.trans h₁₂) h₂₃) h
     ⟨log A, Ea, l₁, r₁, l₂, r₂, log_band hA hy₃ e₃⟩
 
+/-- Reject an Arrhenius fit using three linear-scale measurements. -/
 theorem arrhenius_three_temp_linear_falsification {R T₁ T₂ T₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
     (hR : 0 < R) (hT : 0 < T₁) (h₁₂ : T₁ < T₂) (h₂₃ : T₂ < T₃)
     (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
@@ -220,6 +239,7 @@ theorem nernst_two_quotient_falsification_of_ne_zero {R T F n Q₁ Q₂ E₁ E�
   rw [abs_le] at e₁ e₂ ⊢
   constructor <;> linarith
 
+/-- Two-quotient exclusion test for Nernst potentials. -/
 theorem nernst_two_quotient_falsification {R T F n Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
     (_hR : 0 < R) (_hT : 0 < T) (_hF : 0 < F) (_hn : 0 < n)
     (hQ : 0 < Q₁) (hq : Q₁ < Q₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
@@ -244,6 +264,7 @@ theorem nernst_two_quotient_sign_falsification_of_pos_mul {R T F Q₁ Q₂ E₁ 
   rw [heq Q₁, heq Q₂] at hbad
   linarith
 
+/-- Sign inconsistency between two Nernst readings. -/
 theorem nernst_two_quotient_sign_falsification {R T F Q₁ Q₂ E₁ E₂ δ₁ δ₂ : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hF : 0 < F) (hQ : 0 < Q₁) (hq : Q₁ < Q₂)
     (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (h : E₁ + δ₁ ≤ E₂ - δ₂) :
@@ -265,6 +286,7 @@ theorem nernst_three_quotient_falsification_of_disjoint_slopes
   refine ⟨E0, -(R * T / (n * F)), ?_⟩
   simpa only [neg_mul, ← sub_eq_add_neg, nernst] using And.intro e₁ (And.intro e₂ e₃)
 
+/-- Three-quotient exclusion test for Nernst potentials. -/
 theorem nernst_three_quotient_falsification {R T F Q₁ Q₂ Q₃ E₁ E₂ E₃ δ₁ δ₂ δ₃ : ℝ}
     (_hR : 0 < R) (_hT : 0 < T) (_hF : 0 < F)
     (hQ : 0 < Q₁) (h₁₂ : Q₁ < Q₂) (h₂₃ : Q₂ < Q₃)
@@ -284,6 +306,7 @@ theorem langmuir_coverage_above_one_falsification_of_lower_bound {p y δ : ℝ}
   rintro ⟨K, hK, e⟩
   exact (coverage_lt_one hK hp).not_ge (h.trans (band e).1)
 
+/-- Coverage above unity excludes Langmuir adsorption. -/
 theorem langmuir_coverage_above_one_falsification {p y δ : ℝ}
     (hp : 0 < p) (_hδ : 0 ≤ δ) (h : 1 ≤ y - δ) :
     ¬ ∃ K : ℝ, 0 < K ∧ |y - coverage K p| ≤ δ :=
@@ -312,6 +335,7 @@ theorem langmuir_two_pressure_coverage_falsification_of_upper_bounds {p₁ p₂ 
   exact falsification_of_disjoint_param_intervals h
     ⟨K, coverage_bounds hK hp₁ hu₁ e₁, coverage_bounds hK hp₂ hu₂ e₂⟩
 
+/-- Incompatible two-pressure Langmuir coverages. -/
 theorem langmuir_two_pressure_coverage_falsification {p₁ p₂ y₁ y₂ δ₁ δ₂ : ℝ}
     (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
     (_hl₁ : 0 < y₁ - δ₁) (hu₁ : y₁ + δ₁ < 1)
@@ -347,6 +371,7 @@ theorem langmuir_three_pressure_adsorbed_falsification_of_pos_lower_bounds
     (one_div_lt_one_div_of_lt hp h₁₂) h
     ⟨1 / nMax, 1 / (nMax * K), l₃, r₃, l₂, r₂, reciprocal_band hn hK hp hl₁ e₁⟩
 
+/-- Three-pressure exclusion test for adsorbed amounts. -/
 theorem langmuir_three_pressure_adsorbed_falsification {p₁ p₂ p₃ y₁ y₂ y₃ δ₁ δ₂ δ₃ : ℝ}
     (hp : 0 < p₁) (h₁₂ : p₁ < p₂) (h₂₃ : p₂ < p₃)
     (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂) (_hδ₃ : 0 ≤ δ₃)
@@ -417,6 +442,7 @@ theorem henry_two_activity_falsification_of_disjoint_intervals {R T pRef x₁ x�
   exact falsification_of_disjoint_param_intervals h
     ⟨henryConstant R T pRef gas liq, henry_bounds hx₁ e₁, henry_bounds hx₂ e₂⟩
 
+/-- Incompatible Henry constants from two activities. -/
 theorem henry_two_activity_falsification {R T pRef x₁ x₂ y₁ y₂ δ₁ δ₂ : ℝ}
     (_hR : 0 < R) (_hT : 0 < T) (_hpRef : 0 < pRef)
     (hx₁ : 0 < x₁) (hx₂ : 0 < x₂) (_hδ₁ : 0 ≤ δ₁) (_hδ₂ : 0 ≤ δ₂)
@@ -425,6 +451,7 @@ theorem henry_two_activity_falsification {R T pRef x₁ x₂ y₁ y₂ δ₁ δ�
       |y₂ - henryConstant R T pRef gas liq * x₂| ≤ δ₂ :=
   henry_two_activity_falsification_of_disjoint_intervals hx₁ hx₂ h
 
+/-- Two equilibria excluding a common Henry constant. -/
 theorem henry_two_equilibrium_falsification {R T pRef x₁ x₂ y₁ y₂ δ₁ δ₂ : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef)
     (hx₁ : 0 < x₁) (hx₂ : 0 < x₂) (hδ₁ : 0 ≤ δ₁) (hδ₂ : 0 ≤ δ₂)
@@ -594,6 +621,7 @@ private theorem decade_drop :
     boltzmannConstant, elementaryCharge]
   constructor <;> linarith
 
+/-- Consistent Nernst example at 298 K. -/
 theorem nernst_298K_benchmark_consistent :
     ∃ E0 : ℝ, |0 - nernst E0 gasConstant.value 298.15 1 faradayConstant.value 1| ≤ 1 / 1000 ∧
       |-59 / 1000 - nernst E0 gasConstant.value 298.15 1 faradayConstant.value 10| ≤ 1 / 1000 := by
@@ -603,6 +631,7 @@ theorem nernst_298K_benchmark_consistent :
     rw [abs_le]
     constructor <;> linarith [decade_drop]
 
+/-- Inconsistent Nernst example at 298 K. -/
 theorem nernst_298K_benchmark_falsified :
     ¬ ∃ E0 : ℝ, |0 - nernst E0 gasConstant.value 298.15 1 faradayConstant.value 1| ≤ 1 / 1000 ∧
       |-45 / 1000 - nernst E0 gasConstant.value 298.15 1 faradayConstant.value 10| ≤ 1 / 1000 := by
@@ -611,6 +640,7 @@ theorem nernst_298K_benchmark_falsified :
   rw [div_one]
   exact lt_of_lt_of_le (by linarith [decade_drop]) (le_abs_self _)
 
+/-- Consistent three-temperature Arrhenius example. -/
 theorem arrhenius_three_temp_benchmark_consistent :
     ∃ A Ea : ℝ, 0 < A ∧ |log 1 - log (arrhenius A Ea 1 250)| ≤ 1 / 100 ∧
       |log 2 - log (arrhenius A Ea 1 300)| ≤ 1 / 100 ∧
@@ -626,6 +656,7 @@ theorem arrhenius_three_temp_benchmark_consistent :
     rw [log_arrhenius hA, h₆, abs_le] <;>
     constructor <;> linarith [Real.log_one, h₂, Real.log_two_gt_d9, Real.log_two_lt_d9]
 
+/-- Inconsistent three-temperature Arrhenius example. -/
 theorem arrhenius_three_temp_benchmark_falsified :
     ¬ ∃ A Ea : ℝ, 0 < A ∧ |log 1 - log (arrhenius A Ea 1 250)| ≤ 1 / 100 ∧
       |log 2 - log (arrhenius A Ea 1 300)| ≤ 1 / 100 ∧
@@ -638,23 +669,27 @@ theorem arrhenius_three_temp_benchmark_falsified :
   norm_num [h₃]
   linarith [Real.log_two_gt_d9]
 
+/-- Consistent two-pressure Langmuir example. -/
 theorem langmuir_two_pressure_benchmark_consistent :
     ∃ K : ℝ, 0 < K ∧ |1 / 2 - coverage K 1| ≤ 1 / 100 ∧
       |10 / 11 - coverage K 10| ≤ 1 / 100 := by
   refine ⟨1, ?_⟩
   norm_num [coverage]
 
+/-- Inconsistent two-pressure Langmuir example. -/
 theorem langmuir_two_pressure_benchmark_falsified :
     ¬ ∃ K : ℝ, 0 < K ∧ |1 / 2 - coverage K 1| ≤ 1 / 100 ∧
       |3 / 4 - coverage K 10| ≤ 1 / 100 := by
   apply langmuir_two_pressure_coverage_falsification <;> norm_num
 
+/-- Consistent two-activity Henry example. -/
 theorem henry_two_activity_benchmark_consistent :
     ∃ gas liq : ℝ, |1 - henryConstant 1 300 100 gas liq * (1 / 100)| ≤ 1 / 100 ∧
       |10 - henryConstant 1 300 100 gas liq * (1 / 10)| ≤ 1 / 100 := by
   refine ⟨0, 0, ?_⟩
   norm_num [henryConstant, Chemlib.Thermodynamics.ChemicalPotential.partitionConstant]
 
+/-- Inconsistent two-activity Henry example. -/
 theorem henry_two_activity_benchmark_falsified :
     ¬ ∃ gas liq : ℝ, |1 - henryConstant 1 300 100 gas liq * (1 / 100)| ≤ 1 / 100 ∧
       |12 - henryConstant 1 300 100 gas liq * (1 / 10)| ≤ 1 / 100 := by

@@ -27,12 +27,6 @@
 \uses{FormalChem.Kinetics.StochasticSimulation.MasterEquation}
 \proves{FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit}
 
-\section{Parallel competing reactions and product branching selectivity}
-\label{FormalChem.Kinetics.ParallelReactions}
-\lean{FormalChem.Kinetics.ParallelReactions}
-\leanok
-\proves{FormalChem.Kinetics.ParallelReactions.reactant_trajectory}
-
 \section{Second-order rate laws and inverse-concentration linearity}
 \label{FormalChem.Kinetics.SecondOrderRateLaws}
 \lean{FormalChem.Kinetics.SecondOrderRateLaws}
@@ -49,7 +43,6 @@
 \label{FormalChem.Kinetics.SurfaceCatalysis}
 \lean{FormalChem.Kinetics.SurfaceCatalysis}
 \leanok
-\uses{FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood}
 \proves{FormalChem.Kinetics.SurfaceCatalysis.campbell_summation}
 
 \section{Kramers escape rate and the friction turnover}
@@ -70,18 +63,6 @@
 \leanok
 \uses{FormalChem.Kinetics.MeanFieldLimit.Fluctuations}
 \proves{FormalChem.Kinetics.MeanFieldLimit.mass_action_drift}
-
-\section{Autocatalysis, bistability and ignition-extinction hysteresis}
-\label{FormalChem.Kinetics.Autocatalysis}
-\lean{FormalChem.Kinetics.Autocatalysis}
-\leanok
-\proves{FormalChem.Kinetics.Autocatalysis.three_steady_states}
-
-\section{Metabolic control analysis, control coefficients and summation theorems}
-\label{FormalChem.Kinetics.SensitivityControl}
-\lean{FormalChem.Kinetics.SensitivityControl}
-\leanok
-\proves{FormalChem.Kinetics.SensitivityControl.flux_control_summation}
 
 \section{Oscillatory instability and Hopf bifurcation in the Brusselator}
 \label{FormalChem.Kinetics.OscillatoryInstability}
@@ -106,7 +87,7 @@
 \label{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
 \lean{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
 \leanok
-\uses{FormalChem.Dynamics.Brusselator,FormalChem.Dynamics.PoincareBendixson,FormalChem.Kinetics.Autocatalysis}
+\uses{FormalChem.Dynamics.PoincareBendixson}
 
 \section{ReturnMap}
 \label{FormalChem.Kinetics.OscillatoryInstability.ReturnMap}

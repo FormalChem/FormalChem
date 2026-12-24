@@ -1,4 +1,6 @@
-import FormalChem.QuantumChemistry.CoordinateScaling.Dilation
+module
+
+public import FormalChem.QuantumChemistry.CoordinateScaling.Dilation
 
 /-!
 # Uniform coordinate scaling of density functionals
@@ -8,14 +10,16 @@ import FormalChem.QuantumChemistry.CoordinateScaling.Dilation
 Atomic units, positive compression parameters and Lebesgue volume are used throughout.
 Physical densities are nonnegative with fixed finite mass and finite energy. The
 integral identities also hold with Mathlib's total integral and division conventions.
-The smooth kinetic formulas use classical derivatives almost everywhere. The exchange kernel uses a single
-same-spin block; unrestricted exchange sums these blocks. The constrained search uses a common
-admissible density fiber transported by dilation. Existence, attainment, and
+The smooth kinetic formulas use classical derivatives almost everywhere. The exchange kernel uses
+a single same-spin block. Unrestricted exchange sums these blocks. The constrained search uses a
+common admissible density fiber transported by dilation. Existence, attainment, and
 differentiability, where needed, appear as separate hypotheses. Degenerate kinetic
 minimizers need not give strict correlation inequalities.
 
 Parr and Yang, *Density-Functional Theory of Atoms and Molecules* (1989).
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.CoordinateScaling
 
@@ -30,10 +34,15 @@ kinetic minimizer. Degenerate minimizers can have different Coulomb expectations
 Physical DFT additionally requires a reference with Coulomb expectation `J[ρ] + Eₓ[ρ]`,
 for example a Kohn–Sham determinant selected to realize this value. -/
 structure Search (State : Type*) where
+  /-- Kinetic energy on the constrained states. -/
   kinetic : State → ℝ
+  /-- Electron repulsion on the constrained states. -/
   repulsion : State → ℝ
+  /-- Reference minimizing state. -/
   reference : State
+  /-- The reference minimizes kinetic energy. -/
   kinetic_min : ∀ u, kinetic reference ≤ kinetic u
+  /-- Electron repulsion is nonnegative. -/
   repulsion_nonneg : ∀ u, 0 ≤ repulsion u
 
 namespace Search
@@ -47,6 +56,7 @@ def trial (a : ℝ) (u : State) : ℝ :=
   a ^ 2 * (S.kinetic u - S.kinetic S.reference) +
     a * (S.repulsion u - S.repulsion S.reference)
 
+/-- Constrained infimum of the correlation trials at a fixed scale. -/
 def correlation (a : ℝ) : ℝ := sInf (range (S.trial a))
 
 private theorem bounded {a : ℝ} (ha : 0 ≤ a) : BddBelow (range (S.trial a)) := by
@@ -103,17 +113,20 @@ theorem correlation_ratio_monotone :
     nlinarith [mul_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr (S.kinetic_min u))]
   exact (le_div_iff₀ hb).mp (hlo.trans step)
 
+/-- Linear lower bound on correlation under compression. -/
 theorem correlation_compression {a : ℝ} (ha : 1 ≤ a) :
     a * S.correlation 1 ≤ S.correlation a := by
   have hp : 0 < a := by linarith
-  have h := S.correlation_ratio_monotone (show (1 : ℝ) ∈ Ioi 0 by exact (one_pos : (0 : ℝ) < 1)) hp ha
+  have h := S.correlation_ratio_monotone (mem_Ioi.mpr (one_pos : (0 : ℝ) < 1)) hp ha
   simpa [mul_comm] using (le_div_iff₀ hp).mp h
 
+/-- Linear upper bound on correlation under expansion. -/
 theorem correlation_expansion {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
     S.correlation a ≤ a * S.correlation 1 := by
-  have h := S.correlation_ratio_monotone ha (show (1 : ℝ) ∈ Ioi 0 by exact (one_pos : (0 : ℝ) < 1)) ha1
+  have h := S.correlation_ratio_monotone ha (mem_Ioi.mpr (one_pos : (0 : ℝ) < 1)) ha1
   simpa [mul_comm] using (div_le_iff₀ ha).mp h
 
+/-- The derivative of correlation per unit scale is nonnegative. -/
 theorem correlation_ratio_deriv {a : ℝ} (ha : 0 < a) :
     0 ≤ deriv (fun b => S.correlation b / b) a := by
   rw [← derivWithin_of_isOpen isOpen_Ioi (show a ∈ Ioi 0 from ha)]
@@ -167,6 +180,7 @@ theorem correlation_virial (u : State) (hm : S.trial 1 u = S.correlation 1)
   simp at h
   linarith
 
+/-- Correlation cannot obey exact linear scaling at every scale. -/
 theorem correlation_not_linear (u : State) (hm : S.trial 1 u = S.correlation 1)
     (hk : S.kinetic S.reference < S.kinetic u) :
     ¬ ∀ a > 0, S.correlation a = a * S.correlation 1 := by
@@ -307,6 +321,7 @@ theorem xc_virial (Ts J : ℝ) (xc : (Space → ℝ) → ℝ) (v rho : Space →
     ((hasDerivAt_id (1 : ℝ)).mul_const J)).add hd.hasDerivAt).add (external_derivative v rho reg)
   simpa [sub_eq_add_neg] using he.unique h
 
+/-- Atomic virial identity from stationary density scaling. -/
 theorem atomic_virial (T U Z : ℝ) (rho : Space → ℝ)
     (h : HasDerivAt (fun a => a ^ 2 * T + a * U + nuclear Z (scale a rho)) 0 1) :
     let V := U + nuclear Z rho
@@ -349,6 +364,7 @@ private theorem minimizing_trial_stationary {n : ℕ} {A : Set (Configuration n 
     exact sub_nonneg.mpr (upper a ha)
   simpa using hloc.hasDerivAt_eq_zero (hd.sub hstat)
 
+/-- Virial relation for a stationary Levy–Lieb state. -/
 theorem levyLieb_stationary_virial {n : ℕ} {A : Set (Configuration n → ℂ)}
     (hA : ∀ b > 0, ∀ u ∈ A, compressState b u ∈ A) (rho v : Space → ℝ)
     (reg : ExternalRegular v rho) (u : fiber A rho)
@@ -370,7 +386,8 @@ theorem levyLieb_atomic_virial {n : ℕ} {A : Set (Configuration n → ℂ)}
     (hstat : HasDerivAt (fun a => levyLieb A (scale a rho) + nuclear Z (scale a rho)) 0 1) :
     let T := stateKinetic u.val
     let V := statePotential electronRepulsion u.val + nuclear Z rho
-    2 * T + V = 0 ∧ levyLieb A rho + nuclear Z rho = -T ∧ levyLieb A rho + nuclear Z rho = V / 2 := by
+    2 * T + V = 0 ∧ levyLieb A rho + nuclear Z rho = -T ∧ levyLieb A rho +
+      nuclear Z rho = V / 2 := by
   let T := stateKinetic u.val
   let U := statePotential electronRepulsion u.val
   have hd : HasDerivAt (fun a => a ^ 2 * T + a * U + nuclear Z (scale a rho))
@@ -403,8 +420,10 @@ theorem kohnSham_stationary_virial {n : ℕ} {A : Set (Configuration n → ℂ)}
   dsimp only
   rw [constrainedKinetic_scale hA ha rho hne, hartree_scale ha]
 
+/-- Density of a normalized hydrogenic orbital. -/
 def hydrogenDensity (z : ℝ) (x : Space) : ℝ := VirialTheorem.orbital z x ^ 2
 
+/-- Radial exponential formula for hydrogenic density. -/
 theorem hydrogenDensity_formula {z : ℝ} (hz : 0 < z) (x : Space) :
     hydrogenDensity z x = z ^ 3 / Real.pi * Real.exp (-(2 * z * ‖x‖)) := by
   rw [hydrogenDensity, VirialTheorem.orbital, mul_pow, Real.sq_sqrt (by positivity),
@@ -412,9 +431,11 @@ theorem hydrogenDensity_formula {z : ℝ} (hz : 0 < z) (x : Space) :
   congr 2
   ring
 
+/-- The hydrogenic density integrates to one. -/
 theorem hydrogen_mass {z : ℝ} (hz : 0 < z) : (∫ x, hydrogenDensity z x) = 1 :=
   VirialTheorem.orbital_normalized hz
 
+/-- Weizsäcker energy of a hydrogenic density. -/
 theorem hydrogen_weizsaecker {z : ℝ} (hz : 0 < z) :
     weizsaecker (hydrogenDensity z) = z ^ 2 / 2 := by
   let u := VirialTheorem.orbital z
@@ -437,9 +458,11 @@ theorem hydrogen_weizsaecker {z : ℝ} (hz : 0 < z) :
   dsimp [u]
   ring
 
+/-- Nuclear attraction energy of a hydrogenic density. -/
 theorem hydrogen_nuclear {z : ℝ} (hz : 0 < z) (Z : ℝ) :
     nuclear Z (hydrogenDensity z) = -Z * z := VirialTheorem.orbital_potential Z hz
 
+/-- Stationarity condition for hydrogenic scaling. -/
 theorem hydrogen_stationary {Z : ℝ} (hZ : 0 < Z) :
     HasDerivAt (fun z => weizsaecker (hydrogenDensity z) + nuclear Z (hydrogenDensity z)) 0 Z ∧
       2 * weizsaecker (hydrogenDensity Z) + nuclear Z (hydrogenDensity Z) = 0 := by
@@ -454,7 +477,6 @@ theorem hydrogen_stationary {Z : ℝ} (hZ : 0 < Z) :
     rw [hydrogen_weizsaecker hz, hydrogen_nuclear hz]
   · rw [hydrogen_weizsaecker hZ, hydrogen_nuclear hZ]
     ring
-
 
 end
 end FormalChem.QuantumChemistry.CoordinateScaling

@@ -1,4 +1,7 @@
-import FormalChem.Dynamics.HartmanGrobman.Conjugacy
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import FormalChem.Dynamics.HartmanGrobman.Conjugacy
 
 /-!
 # Hartman–Grobman linearization
@@ -14,6 +17,8 @@ parametrized by its unique crossing of the unit sphere.
 Reference: L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed.,
 §2.8 (2001).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.HartmanGrobman
 
@@ -149,7 +154,8 @@ theorem noninjective_perturbation :
   norm_num at he
 
 private theorem unique_zero {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    {q : ℝ≥0} (hq : q < 1) (A : W ≃L[ℝ] W) (hnorm : ‖A.toContinuousLinearMap‖ ≤ q) {x : W} (hx : A x = x) :
+    {q : ℝ≥0} (hq : q < 1) (A : W ≃L[ℝ] W) (hnorm : ‖A.toContinuousLinearMap‖ ≤ q)
+    {x : W} (hx : A x = x) :
     x = 0 := by
   by_contra hne
   have small : (q : ℝ) < 1 := by exact_mod_cast hq
@@ -209,7 +215,8 @@ private theorem symmetric_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace 
       le_rfl (fun s hs => hv s (Ico_subset_Icc_self hs)) a ⟨ha, le_rfl⟩
   rcases le_total 0 t with ht | ht
   · rw [abs_of_nonneg ht]
-    have h s (hs : s ∈ Icc 0 t) : |s| ≤ |t| := by simpa [abs_of_nonneg hs.1, abs_of_nonneg ht] using hs.2
+    have h s (hs : s ∈ Icc 0 t) : |s| ≤ |t| := by
+      simpa [abs_of_nonneg hs.1, abs_of_nonneg ht] using hs.2
     exact forward t ht f d (fun s hs => hd s (h s hs)) (fun s hs => hb s (h s hs))
   · have h s (hs : s ∈ Icc 0 (-t)) : |-s| ≤ |t| := by
       simpa [abs_of_nonneg hs.1, abs_of_nonpos ht] using hs.2
@@ -276,7 +283,6 @@ private theorem global_trajectory (v : P → P) (K : ℝ≥0) (lip : LipschitzWi
   filter_upwards [isOpen_Ioo.mem_nhds (mem t)] with z hz
   exact agree z t z (mem z) hz
 
-set_option maxHeartbeats 1000000 in
 private theorem global_flow (v : P → P) (K : ℝ≥0) (lip : LipschitzWith K v) (zero : v 0 = 0) :
     ∃ Φ : Flow ℝ P, ∀ x t, HasDerivAt (Φ · x) (v (Φ t x)) t := by
   choose y init der using global_trajectory v K lip zero
@@ -284,7 +290,8 @@ private theorem global_flow (v : P → P) (K : ℝ≥0) (lip : LipschitzWith K v
     have he := ODE_solution_unique_univ (s := fun _ => univ) (v := fun _ => v)
       (t₀ := 0) (f := fun s => y x (s + b)) (g := y (y x b))
       (fun _ => lip.lipschitzOnWith)
-      (fun t => ⟨by simpa [Function.comp_def] using (der x (t + b)).scomp t ((hasDerivAt_id t).add_const b), trivial⟩)
+      (fun t => ⟨by simpa [Function.comp_def] using
+        (der x (t + b)).scomp t ((hasDerivAt_id t).add_const b), trivial⟩)
       (fun t => ⟨der _ t, trivial⟩) (by simp [init])
     exact congrFun he a
   have distLE (x z : P) (t : ℝ) :
@@ -346,7 +353,8 @@ private theorem cutoff_flow_estimates (A : P →L[ℝ] P) (Ψ : Flow ℝ P)
     have he := symmetric_bound (t := 1) (K := K) (ε := k * (Real.exp K * dist x y))
       (fun s _ => hd s) (fun s hs => norm_add_le_of_le (operator _) (by
         rw [← dist_eq_norm]
-        exact (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left (bound s (by simpa using hs)) k.2)))
+        exact (hg.dist_le_mul _ _).trans
+          (mul_le_mul_of_nonneg_left (bound s (by simpa using hs)) k.2)))
     have h₀ : d 0 = 0 := by simp [d]
     rw [h₀, norm_zero, gronwallBound_of_K_ne_0 (NNReal.coe_ne_zero.mpr hK.ne'), abs_one] at he
     change ‖d 1‖ ≤ (k : ℝ) * _ * dist x y
@@ -435,7 +443,8 @@ theorem local_flow_conjugacy [DecidableEq m] [DecidableEq n]
     change ‖matrixFlow B (-1) x‖ ≤ Real.exp (-a.rate) * ‖x‖
     simpa using (block_contracts a).2.2 1 zero_le_one x
   have lin (x : P) (t : ℝ) : HasDerivAt (Ψ · x) (splitGenerator A B (Ψ t x)) t :=
-    (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt A x.1 t).prodMk (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt B x.2 t)
+    (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt A x.1 t).prodMk
+      (Chemlib.Dynamics.LinearSystems.trajectory_hasDerivAt B x.2 t)
   obtain ⟨Φ, h, N, w, K, hc, hN, h₀, agree, lip, sol⟩ := extended_flow v (splitGenerator A B) Ψ
     lin (fun t => ⟨((matrixTimeEquiv A t).prodCongr (matrixTimeEquiv B t)).toContinuousLinearMap,
       fun _ => rfl⟩) S U (fun _ => rfl) q hq hs hu zero smooth deriv
@@ -443,7 +452,8 @@ theorem local_flow_conjugacy [DecidableEq m] [DecidableEq n]
     have hw : w 0 = 0 := (agree h₀).symm.trans zero
     have he := ODE_solution_unique_univ (s := fun _ => univ) (v := fun _ => w)
       (f := (Φ · 0)) (g := fun _ => 0) (t₀ := 0) (fun _ => lip.lipschitzOnWith)
-      (fun t => ⟨sol 0 t, trivial⟩) (fun t => ⟨by simpa only [hw] using hasDerivAt_const t (0 : P), trivial⟩)
+      (fun t => ⟨sol 0 t, trivial⟩)
+        (fun t => ⟨by simpa only [hw] using hasDerivAt_const t (0 : P), trivial⟩)
       (Φ.map_zero_apply 0)
     exact congrFun he
   have hfixed : S.prodCongr U (h 0) = h 0 := by

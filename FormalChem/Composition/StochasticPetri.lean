@@ -1,11 +1,13 @@
-import Chemlib.Composition.TInvariants
-import Chemlib.Kinetics.MassAction
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Data.Nat.Choose.Cast
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Probability.Distributions.Exponential
-import Mathlib.Probability.Moments.Variance
+module
+
+public import Chemlib.Composition.TInvariants
+public import Chemlib.Kinetics.MassAction
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Stochastic mass action on Petri markings
@@ -17,6 +19,8 @@ lattice the conservative Q-matrix specifies the jump dynamics up to explosion.
 Reference: D. F. Anderson and T. G. Kurtz, *Stochastic Analysis of Biochemical
 Systems* (2015), Ch. 1.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.StochasticPetri
 
@@ -30,6 +34,7 @@ variable {S R : Type*} [Fintype S] [Fintype R]
 
 /-- A finite net with a nonnegative rate constant for each channel. -/
 structure Network (S R : Type*) [Fintype S] [Fintype R] extends Net S R where
+  /-- Reaction rate constant. -/
   rate : R → ℝ
   rate_nonneg : ∀ r, 0 ≤ rate r
 
@@ -39,9 +44,11 @@ variable (N : Network S R)
 def propensity (x : Marking S) (r : R) : ℝ :=
   N.rate r * ∏ s, ((x s).choose (N.input s r) : ℝ)
 
+/-- Stochastic propensities are nonnegative. -/
 theorem propensity_nonneg (x : Marking S) (r : R) : 0 ≤ propensity N x r :=
   mul_nonneg (N.rate_nonneg r) (Finset.prod_nonneg fun _ _ => Nat.cast_nonneg _)
 
+/-- An insufficient marking gives zero propensity. -/
 theorem propensity_zero_of_insufficient {x : Marking S} {r : R} {s : S}
     (h : x s < N.input s r) : propensity N x r = 0 := by
   classical
@@ -52,11 +59,13 @@ theorem propensity_zero_of_insufficient {x : Marking S} {r : R} {s : S}
 /-- On enabled channels this is the target of the ordinary Petri firing rule. -/
 def jump (x : Marking S) (r : R) : Marking S := N.output.col r + (x - N.input.col r)
 
+/-- Nonzero propensity enables the transition. -/
 theorem fire_of_propensity_ne_zero {x : Marking S} {r : R} (h : propensity N x r ≠ 0) :
     Fire N.toNet x r (jump N x r) := by
   refine ⟨x - N.input.col r, funext fun s => ?_, rfl⟩
   exact (Nat.add_sub_of_le (le_of_not_gt fun hlt => h (propensity_zero_of_insufficient N hlt))).symm
 
+/-- Infinitesimal generator acting on observables. -/
 def generator (f : Marking S → ℝ) (x : Marking S) : ℝ :=
   ∑ r, propensity N x r * (f (jump N x r) - f x)
 
@@ -114,6 +123,7 @@ def qMatrix (x y : Marking S) : ℝ := by
   exact ∑ r, ((if y = jump N x r then propensity N x r else 0) -
               (if y = x then propensity N x r else 0))
 
+/-- Off-diagonal transition rates are nonnegative. -/
 theorem qMatrix_nonneg_offDiagonal {x y : Marking S} (h : x ≠ y) : 0 ≤ qMatrix N x y := by
   classical
   simp only [qMatrix, h.symm, ↓reduceIte, sub_zero]
@@ -134,12 +144,15 @@ theorem hasSum_qMatrix_mul (f : Marking S → ℝ) (x : Marking S) :
     ext y
     split <;> simp_all
 
+/-- The generator annihilates the constant one. -/
 theorem generator_one (x : Marking S) : generator N (fun _ => 1) x = 0 := by
   simp [generator]
 
+/-- Each row of the rate matrix sums to zero. -/
 theorem qMatrix_conservative (x : Marking S) : HasSum (qMatrix N x) 0 := by
   simpa [generator_one] using hasSum_qMatrix_mul N (fun _ => 1) x
 
+/-- Unreachable states have zero transition rate. -/
 theorem qMatrix_zero_of_not_reachable {x y : Marking S} (h : ¬ Reachable N.toNet x y) :
     qMatrix N x y = 0 := by
   classical
@@ -155,11 +168,15 @@ theorem qMatrix_zero_of_not_reachable {x y : Marking S} (h : ¬ Reachable N.toNe
 /-- Within the forward reachability class no probability flux is discarded. -/
 theorem qMatrix_conservative_reachable {a x : Marking S} (hx : Reachable N.toNet a x) :
     HasSum (fun y : {y // Reachable N.toNet a y} => qMatrix N x y) 0 := by
-  apply (hasSum_subtype_iff_of_support_subset (s := {y | Reachable N.toNet a y}) ?_).mpr (qMatrix_conservative N x)
+  apply (hasSum_subtype_iff_of_support_subset (s := {y | Reachable N.toNet a y}) ?_).mpr
+    (qMatrix_conservative N x)
   intro y hy
   by_contra hn
   exact hy (qMatrix_zero_of_not_reachable N fun h => hn (reachable_trans hx h))
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
+/-- A displacement outside the incidence image has zero rate. -/
 theorem qMatrix_zero_outside_stoichImage [DecidableEq R] {x y : Marking S}
     (h : signedMarking y - signedMarking x ∉ Set.range (incidence N.toNet).mulVec) :
     qMatrix N x y = 0 := by
@@ -174,6 +191,7 @@ private theorem coordinate_jump {x : Marking S} {r : R} (h : propensity N x r �
   change (jump N x r s : ℤ) = x s + incidence N.toNet s r at he
   exact_mod_cast (show (jump N x r s : ℤ) - x s = incidence N.toNet s r by omega)
 
+/-- Generator applied to a species count. -/
 theorem generator_coordinate (s : S) (x : Marking S) :
     generator N (fun y => (y s : ℝ)) x = ∑ r, (incidence N.toNet s r : ℝ) * propensity N x r := by
   apply Finset.sum_congr rfl
@@ -198,6 +216,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasu
 /-- Marginal mean populations and mean firing intensities. -/
 def mean (X : ℝ → Ω → Marking S) (t : ℝ) (s : S) : ℝ := ∫ ω, (X t ω s : ℝ) ∂μ
 
+/-- Expected propensity of a reaction. -/
 def meanRate (X : ℝ → Ω → Marking S) (r : R) (t : ℝ) : ℝ :=
   ∫ ω, propensity N (X t ω) r ∂μ
 
@@ -207,6 +226,7 @@ variable [DecidableEq R]
 counts and the expectation of their intensity compensators. This allows infinite state
 support. The time integrability condition is imposed on each channel separately. -/
 structure CountingLaw (X : ℝ → Ω → Marking S) (initial : Marking S) (T : ℝ) where
+  /-- Ordered reaction history. -/
   history : ℝ → Ω → List R
   fires : ∀ t ∈ Icc 0 T, ∀ᵐ ω ∂μ, Fires N.toNet initial (history t ω) (X t ω)
   integrableCount : ∀ t ∈ Icc 0 T, ∀ r, Integrable (fun ω => ((history t ω).count r : ℝ)) μ
@@ -217,6 +237,7 @@ structure CountingLaw (X : ℝ → Ω → Marking S) (initial : Marking S) (T : 
 
 variable {X : ℝ → Ω → Marking S} {initial : Marking S} {T : ℝ}
 
+/-- Mean populations from integrated expected rates. -/
 theorem mean_eq_integral_rates (law : CountingLaw N μ X initial T)
     {t : ℝ} (ht : t ∈ Icc 0 T) (s : S) :
     mean μ X t s = initial s + ∑ r, (incidence N.toNet s r : ℝ) *
@@ -238,9 +259,9 @@ private theorem continuousOn_mean (law : CountingLaw N μ X initial T) (s : S) :
     ContinuousOn (fun t => mean μ X t s) (Icc 0 T) := by
   apply ContinuousOn.congr (continuousOn_const.add (continuousOn_finsetSum _ fun r _ =>
     continuousOn_const.mul (intervalIntegral.continuousOn_primitive_Icc (law.integrableRate r))))
-  intro t ht
-  simpa only [Pi.add_apply, Pi.mul_apply, intervalIntegral.integral_of_le ht.1, integral_Icc_eq_integral_Ioc] using
-    mean_eq_integral_rates N μ law ht s
+  · intro t ht
+    simpa only [Pi.add_apply, Pi.mul_apply, intervalIntegral.integral_of_le ht.1,
+      integral_Icc_eq_integral_Ioc] using mean_eq_integral_rates N μ law ht s
 
 /-- Differentiation of the integrated count equation at interior times of continuity
 of the expected intensities. The derivative is an incidence-weighted sum of true

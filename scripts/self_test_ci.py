@@ -17,6 +17,7 @@ from unittest.mock import patch
 import yaml
 
 import audit
+import fetch_cache
 import profile_heartbeats as profile
 from audit import internal_imports
 from check_repo import EXPR_AST, FINGERPRINT_LOCK, read_fingerprints
@@ -90,7 +91,7 @@ def prepare(root, env):
     (root / "docs/PROOFS.md").write_text(
         "| ID | Domain | Path | Verified Theorems | Axioms |\n|---|---|---|---|---|\n"
         f"| example | Foundations | {PROOF} | `exampleProof` | standard_only |\n")
-    (root / "FormalChem.lean").touch()
+    (root / "FormalChem.lean").write_text("module\n")
     (root / PROOF).write_text(
         "import Init\ntheorem exampleProof : True := True.intro\n")
     subprocess.run(["git", "init", "-q", "-b", "ci-probe"], cwd=root, env=env, check=True)
@@ -1164,7 +1165,11 @@ def audited_fixture(env):
         _git(snapshot, env, "checkout", "-q", "--detach", "cd7a36e68123b576ab6ba2300bacf98592e9af3c")
         upstream = Path(".lake/packages/chemlib")
         (snapshot / upstream).parent.mkdir(parents=True)
-        (snapshot / upstream).symlink_to(ROOT / upstream, target_is_directory=True)
+        # Historical audits must use the dependency pinned in the snapshot.
+        pin = audit.upstream_rev((snapshot / "lake-manifest.json").read_bytes())
+        _git(ROOT / upstream, env, "clone", "-q", "--shared", "--no-checkout",
+             str(ROOT / upstream), str(snapshot / upstream))
+        _git(snapshot / upstream, env, "checkout", "-q", "--detach", pin)
         # Exercise today's validators against the fixture, including the export subprocess.
         for name in ("audit.py", "check_repo.py", "export_corpus.py"):
             shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
@@ -1257,6 +1262,17 @@ end
            "missing public witness for HiddenAssumptions", reject=True)
 
 
+def check_native_cache():
+    base = "lib/lean/FormalChem/Example/Probe"
+    for suffix in (".olean.server", ".olean.private", ".ir", ".ir.sig"):
+        for ending in ("", ".hash"):
+            if not fetch_cache.allowed(base + suffix + ending):
+                raise ValueError(f"missing native cache artifact: {suffix}{ending}")
+    for suffix in (".olean.other", ".ir.sig.extra", "/../Probe.ir"):
+        if fetch_cache.allowed(base + suffix):
+            raise ValueError(f"unsafe cache artifact: {suffix}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--fast", action="store_true", help="run only the static checks")
@@ -1269,6 +1285,7 @@ def main():
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
+        check_native_cache()
         check_profiles()
         check_parsers()
         check_record_rules()

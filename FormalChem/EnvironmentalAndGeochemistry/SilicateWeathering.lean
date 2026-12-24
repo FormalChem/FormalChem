@@ -1,9 +1,11 @@
-import FormalChem.EnvironmentalAndGeochemistry.MineralDissolution
-import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
-import Chemlib.Kinetics.FirstOrderRateLaws
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import FormalChem.EnvironmentalAndGeochemistry.MineralDissolution
+public import Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Silicate weathering thermostat
@@ -18,9 +20,12 @@ pressure cutoff at zero absolute temperature. The runoff anchor is independent
 of the climate reference temperature that represents solar heating.
 
 The steady-state equation reduces to a quadratic in positive temperature.
-A physical forward trajectory exists from each physical initial pressure. The squared displacement from equilibrium decreases outside
+A physical forward trajectory exists from each physical initial pressure. The squared
+displacement from equilibrium decreases outside
 equilibrium and forces convergence of both pressure and temperature.
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.SilicateWeathering
 
@@ -31,14 +36,23 @@ open Chemlib.Kinetics.ArrheniusLaw
 
 /-- The fixed saturation ratio sets the effective amplitude of mineral dissolution. -/
 structure Model where
+  /-- Arrhenius prefactor before saturation correction. -/
   amplitude : ℝ
+  /-- Activation energy of dissolution. -/
   energy : ℝ
+  /-- Molar gas constant. -/
   gas : ℝ
+  /-- Mineral saturation ratio. -/
   saturation : ℝ
+  /-- Reference carbon dioxide pressure. -/
   pressureRef : ℝ
+  /-- Reference temperature for runoff. -/
   runoffRef : ℝ
+  /-- Pressure exponent in the weathering law. -/
   beta : ℝ
+  /-- Radiative forcing parameters. -/
   atmosphere : Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.ModelAssumptions
+  /-- Temperature response per unit radiative forcing. -/
   sensitivity : ℝ
   amplitude_pos : 0 < amplitude
   energy_pos : 0 < energy
@@ -50,28 +64,34 @@ structure Model where
 
 variable (M : Model)
 
+/-- Dissolution prefactor corrected for mineral saturation. -/
 def prefactor := M.amplitude * (1 - M.saturation)
 
 private theorem prefactor_pos : 0 < prefactor M :=
   mul_pos M.amplitude_pos (sub_pos.mpr M.undersaturated.2)
 
+/-- Net mineral dissolution rate at temperature `T`. -/
 def mineral (T : ℝ) : ℝ :=
   let a := arrhenius M.amplitude M.energy M.gas T
   MineralDissolution.netRate a a M.saturation
 
+/-- The net mineral rate has the corrected Arrhenius prefactor. -/
 theorem mineral_eq (T : ℝ) :
     mineral M T = arrhenius (prefactor M) M.energy M.gas T := by
   unfold mineral MineralDissolution.netRate arrhenius prefactor
   ring
 
+/-- Weathering flux combining dissolution, runoff and carbon dioxide pressure. -/
 def flux (r : ℝ → ℝ) (T p : ℝ) := mineral M T * r T * (p / M.pressureRef) ^ M.beta
 
+/-- Explicit temperature and pressure dependence of weathering flux. -/
 theorem flux_eq (r : ℝ → ℝ) (T p : ℝ) :
     flux M r T p = prefactor M * r T * Real.exp (-(M.energy / (M.gas * T))) *
       (p / M.pressureRef) ^ M.beta := by
   rw [flux, mineral_eq, arrhenius]
   ring
 
+/-- Positive runoff and pressure give positive flux. -/
 theorem flux_pos {r : ℝ → ℝ} {T p : ℝ} (hr : 0 < r T) (hp : 0 < p) :
     0 < flux M r T p := by
   unfold flux
@@ -79,6 +99,7 @@ theorem flux_pos {r : ℝ → ℝ} {T p : ℝ} (hr : 0 < r T) (hp : 0 < p) :
   exact mul_pos (mul_pos (arrhenius_pos (prefactor_pos M)) hr)
     (Real.rpow_pos_of_pos (div_pos hp M.pressureRef_pos) _)
 
+/-- Differentiability of the flux in temperature and pressure. -/
 theorem flux_differentiableAt {r : ℝ → ℝ} {T p : ℝ} (hT : 0 < T) (hp : 0 < p)
     (hr : DifferentiableAt ℝ r T) :
     DifferentiableAt ℝ (fun z : ℝ × ℝ => flux M r z.1 z.2) (T, p) := by
@@ -86,7 +107,8 @@ theorem flux_differentiableAt {r : ℝ → ℝ} {T p : ℝ} (hT : 0 < T) (hp : 0
   have hd : DifferentiableAt ℝ (fun u : ℝ => (u / M.pressureRef) ^ M.beta) p :=
     by
       simpa only [Function.comp_def, id_eq] using
-        ((Real.hasDerivAt_rpow_const (p := M.beta) (Or.inl (div_pos hp M.pressureRef_pos).ne')).comp p
+        ((Real.hasDerivAt_rpow_const (p := M.beta) (Or.inl
+            (div_pos hp M.pressureRef_pos).ne')).comp p
           ((hasDerivAt_id p).div_const M.pressureRef)).differentiableAt
   have hfst : DifferentiableAt ℝ Prod.fst (T, p) := differentiableAt_fst
   have hsnd : DifferentiableAt ℝ Prod.snd (T, p) := differentiableAt_snd
@@ -106,6 +128,7 @@ theorem flux_temperature_response {r : ℝ → ℝ} {T p d : ℝ} (hT : 0 < T) (
     (Real.rpow_pos_of_pos (div_pos hp M.pressureRef_pos) M.beta), ?_⟩
   simpa only [flux, mineral_eq] using h
 
+/-- Weathering increases with temperature under increasing runoff. -/
 theorem flux_strictMono_temperature {r : ℝ → ℝ} (hr : ∀ t > 0, 0 < r t)
     (hm : StrictMonoOn r (Ioi 0)) {p : ℝ} (hp : 0 < p) :
     StrictMonoOn (fun t => flux M r t p) (Ioi 0) := by
@@ -118,32 +141,44 @@ theorem flux_strictMono_temperature {r : ℝ → ℝ} (hr : ∀ t > 0, 0 < r t)
   exact (mul_lt_mul_of_pos_right hmnr (hr x hx)).trans
     (mul_lt_mul_of_pos_left (hm hx hy hxy) hypos)
 
+/-- Exponential runoff response relative to the reference temperature. -/
 def runoff (k T : ℝ) := Real.exp (k * (T - M.runoffRef))
 
-def climate (b p : ℝ) := b + M.sensitivity * Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing M.atmosphere M.pressureRef p
+/-- Temperature resulting from radiative forcing at the given pressure. -/
+def climate (b p : ℝ) := b + M.sensitivity *
+    Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing M.atmosphere M.pressureRef p
 
+/-- Temperature response per unit logarithmic pressure change. -/
 def gain := M.sensitivity * (M.atmosphere.contrast / M.atmosphere.decay)
 
 private theorem gain_pos : 0 < gain M :=
   mul_pos M.sensitivity_pos (div_pos M.atmosphere.contrast_pos M.atmosphere.decay_pos)
 
+/-- Climate temperature is affine in logarithmic pressure. -/
 theorem climate_eq {p : ℝ} (hp : 0 < p) (b : ℝ) :
     climate M b p = b + gain M * Real.log (p / M.pressureRef) := by
-  rw [climate, Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio _ M.pressureRef_pos hp, gain, mul_assoc]
+  rw [climate, Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio
+      _ M.pressureRef_pos hp, gain, mul_assoc]
 
+/-- Pressure derivative of climate temperature. -/
 theorem climate_hasDerivAt {p : ℝ} (hp : 0 < p) (b : ℝ) :
     HasDerivAt (climate M b) (gain M / p) p := by
-  apply (((Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_hasDerivAt _ M.pressureRef_pos hp).const_mul
+  apply (((Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_hasDerivAt
+      _ M.pressureRef_pos hp).const_mul
     M.sensitivity).const_add b).congr_deriv
   simp [gain, mul_div_assoc]
 
+/-- Climate temperature increases with pressure. -/
 theorem climate_strictMono (b : ℝ) : StrictMonoOn (climate M b) (Ioi 0) := by
   intro x hx y hy hxy
   exact add_lt_add_right (mul_lt_mul_of_pos_left
-    (Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono _ M.pressureRef_pos hx hy hxy) M.sensitivity_pos) _
+    (Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono _
+        M.pressureRef_pos hx hy hxy) M.sensitivity_pos) _
 
+/-- Pressures giving positive pressure and absolute temperature. -/
 def physical (b : ℝ) := {p : ℝ | 0 < p ∧ 0 < climate M b p}
 
+/-- Weathering flux along the climate and runoff curves. -/
 def coupled (b k p : ℝ) := flux M (runoff M k) (climate M b p) p
 
 private theorem runoff_derivative (k T : ℝ) :
@@ -154,6 +189,7 @@ private theorem runoff_derivative (k T : ℝ) :
 private theorem runoff_mono {k : ℝ} (hk : 0 < k) : StrictMono (runoff M k) :=
   fun _ _ h => Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left (sub_lt_sub_right h _) hk)
 
+/-- Increasing runoff gives a positive coupled pressure derivative. -/
 theorem coupled_runoff_response {r : ℝ → ℝ} {b p d : ℝ} (hp : p ∈ physical M b)
     (hr : 0 < r (climate M b p)) (hd : HasDerivAt r d (climate M b p)) (hpos : 0 < d) :
     ∃ v > 0, HasDerivAt (fun u => flux M r (climate M b u) u) v p := by
@@ -174,6 +210,7 @@ theorem coupled_runoff_response {r : ℝ → ℝ} {b p d : ℝ} (hp : p ∈ phys
       (mul_nonneg (mul_nonneg M.beta_nonneg (Real.rpow_pos_of_pos ratio _).le)
         (div_nonneg zero_le_one M.pressureRef_pos.le)))
 
+/-- The coupled flux has positive pressure derivative. -/
 theorem coupled_response {b k p : ℝ} (hk : 0 < k) (hp : p ∈ physical M b) :
     ∃ v > 0, HasDerivAt (coupled M b k) v p :=
   coupled_runoff_response M (r := runoff M k) hp (Real.exp_pos _) (runoff_derivative M k _)
@@ -184,6 +221,7 @@ private theorem direct_mono {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) :
   Real.rpow_le_rpow (div_pos hp M.pressureRef_pos).le
     (div_le_div_of_nonneg_right hpq M.pressureRef_pos.le) M.beta_nonneg
 
+/-- The coupled flux increases for an increasing runoff law. -/
 theorem coupled_runoff_strictMono (b : ℝ) {r : ℝ → ℝ} (hr : ∀ t > 0, 0 < r t)
     (hm : StrictMonoOn r (Ioi 0)) :
     StrictMonoOn (fun p => flux M r (climate M b p) p) (physical M b) := by
@@ -194,6 +232,7 @@ theorem coupled_runoff_strictMono (b : ℝ) {r : ℝ → ℝ} (hr : ∀ t > 0, 0
   rw [mineral_eq]
   exact (mul_pos (arrhenius_pos (prefactor_pos M)) (hr _ hq.2)).le
 
+/-- The exponential runoff model gives strictly increasing coupled flux. -/
 theorem coupled_strictMono (b : ℝ) {k : ℝ} (hk : 0 < k) :
     StrictMonoOn (coupled M b k) (physical M b) :=
   coupled_runoff_strictMono M b (r := runoff M k) (fun _ _ => Real.exp_pos _)
@@ -209,11 +248,13 @@ private theorem log_pressureAt (b T : ℝ) :
     Real.log (pressureAt M b T / M.pressureRef) = (T - b) / gain M := by
   simp [pressureAt, M.pressureRef_pos.ne']
 
+/-- The pressure corresponding to a temperature recovers that temperature. -/
 theorem climate_pressureAt (b T : ℝ) : climate M b (pressureAt M b T) = T := by
   rw [climate_eq M (pressureAt_pos M b T), log_pressureAt]
   field_simp [(gain_pos M).ne']
   ring
 
+/-- The physical pressures form an interval above a threshold. -/
 theorem physical_iff (b p : ℝ) : p ∈ physical M b ↔ pressureAt M b 0 < p := by
   have hc := pressureAt_pos M b 0
   constructor
@@ -222,7 +263,8 @@ theorem physical_iff (b p : ℝ) : p ∈ physical M b ↔ pressureAt M b 0 < p :
     simpa only [climate_pressureAt] using hp.2
   · intro h
     refine ⟨hc.trans h, ?_⟩
-    simpa only [climate_pressureAt] using climate_strictMono M b (a := pressureAt M b 0) hc (hc.trans h) h
+    simpa only [climate_pressureAt] using climate_strictMono M b (a := pressureAt M b 0) hc
+        (hc.trans h) h
 
 /-- The equilibrium equation in temperature coordinates has a positive quadratic root. -/
 private theorem exists_temperature {a c : ℝ} (ha : 0 < a) (hc : 0 < c) (y : ℝ) :
@@ -257,6 +299,7 @@ private theorem log_coupled_pressureAt (b k T : ℝ) :
     Real.log_mul (arrhenius_pos (prefactor_pos M)).ne' (Real.exp_pos _).ne', Real.log_exp,
     log_arrhenius (prefactor_pos M), log_pressureAt]
 
+/-- Physical pressure at which weathering balances degassing. -/
 def Steady (b k F p : ℝ) : Prop := p ∈ physical M b ∧ coupled M b k p = F
 
 /-- Every positive degassing flux is attained exactly once on the positive-temperature branch. -/
@@ -278,6 +321,7 @@ theorem existsUnique_steady (b : ℝ) {k F : ℝ} (hk : 0 < k) (hF : 0 < F) :
   exact ⟨p, ⟨hp, eqn⟩, fun q hq => (coupled_strictMono M b hk).injOn hq.1 hp
     (hq.2.trans eqn.symm)⟩
 
+/-- The coupled flux attains every positive value on the physical interval. -/
 theorem coupled_image (b : ℝ) {k : ℝ} (hk : 0 < k) :
     coupled M b k '' physical M b = Ioi 0 := by
   ext F
@@ -288,6 +332,7 @@ theorem coupled_image (b : ℝ) {k : ℝ} (hk : 0 < k) :
     obtain ⟨p, hp, _⟩ := existsUnique_steady M b hk hF
     exact ⟨p, hp.1, hp.2⟩
 
+/-- Greater degassing raises steady pressure and temperature. -/
 theorem degassing_response {b k F G p q : ℝ} (hk : 0 < k) (hFG : F < G)
     (hp : Steady M b k F p) (hq : Steady M b k G q) :
     p < q ∧ climate M b p < climate M b q := by
@@ -301,7 +346,8 @@ theorem solar_buffering {b c k F p q : ℝ} (hk : 0 < k) (hbc : b < c)
     (hp : Steady M b k F p) (hq : Steady M c k F q) :
     q < p ∧ 0 ≤ climate M c q - climate M b p ∧ climate M c q - climate M b p < c - b := by
   have temp : StrictMonoOn (fun t => flux M (runoff M k) t p) (Ioi 0) :=
-    flux_strictMono_temperature M (fun _ _ => Real.exp_pos _) ((runoff_mono M hk).strictMonoOn _) hp.1.1
+    flux_strictMono_temperature M (fun _ _ => Real.exp_pos _)
+        ((runoff_mono M hk).strictMonoOn _) hp.1.1
   have hw : climate M b p < climate M c p := by unfold climate; linarith
   have hcp : p ∈ physical M c := ⟨hp.1.1, hp.1.2.trans hw⟩
   have hqp : q < p := ((coupled_strictMono M c hk).lt_iff_lt hq.1 hcp).mp (by
@@ -344,6 +390,7 @@ theorem sensitivity_threshold {b k l F p q : ℝ} (hkl : k < l) (hl : 0 < l)
 /-- Carbon budget for a single atmospheric reservoir. -/
 def balance (b k F p : ℝ) := F - coupled M b k p
 
+/-- The carbon balance has a negative derivative at equilibrium. -/
 theorem feedback_jacobian {b k F a : ℝ} (hk : 0 < k) (ha : Steady M b k F a) :
     deriv (balance M b k F) a = -deriv (coupled M b k) a ∧
     deriv (balance M b k F) a < 0 := by
@@ -363,8 +410,7 @@ private theorem first_order_trajectory {q : ℝ} {c : ℝ → ℝ}
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
   simpa using he
 
-/-- Every signed perturbation of the linearized equation decays exponentially. --/
-
+/-- Every signed perturbation of the linearized equation decays exponentially. -/
 theorem linearized_decay {b k F a : ℝ} (hk : 0 < k) (ha : Steady M b k F a)
     {u : ℝ → ℝ} (hu : ∀ t, HasDerivAt u (deriv (balance M b k F) a * u t) t) :
     (∀ t, u t = u 0 * Real.exp (deriv (balance M b k F) a * t)) ∧ Tendsto u atTop (𝓝 0) := by
@@ -392,6 +438,7 @@ theorem lyapunov_descent {b k F a p : ℝ} (hk : 0 < k) (ha : Steady M b k F a)
   · exact mul_neg_of_pos_of_neg (mul_pos zero_lt_two (sub_pos.mpr h))
       (sub_neg.mpr (coupled_strictMono M b hk ha.1 hp h))
 
+/-- Derivative of squared pressure displacement along a trajectory. -/
 theorem lyapunov_hasDerivAt {b k F a t : ℝ} {x : ℝ → ℝ}
     (hx : HasDerivAt x (balance M b k F (x t)) t) :
     HasDerivAt (fun s => (x s - a) ^ 2) (2 * (x t - a) * balance M b k F (x t)) t := by

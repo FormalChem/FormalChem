@@ -1,4 +1,6 @@
-import FormalChem.Dynamics.HopfBifurcation.NormalForm
+module
+
+public import FormalChem.Dynamics.HopfBifurcation.NormalForm
 
 /-!
 # Smooth planar families, complete cutoff flows and radial examples
@@ -17,6 +19,8 @@ import FormalChem.Dynamics.HopfBifurcation.NormalForm
    the parameter, time and initial state. A compact cutoff provides such a flow locally.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.Dynamics.HopfBifurcation
@@ -25,10 +29,12 @@ open Chemlib.Dynamics
 open Filter Set Function
 open scoped Topology ContDiff
 
-protected theorem scalar_implicit {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+/-- A nonzero scalar partial derivative yields a local differentiable solution. -/
+protected theorem scalar_implicit {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E]
     {D : E × ℝ → ℝ} {x₀ : E} {v k : ℝ}
-    (hD : ContDiffAt ℝ 1 D (x₀,v)) (hk : k ≠ 0) (hzero : D (x₀,v) = 0)
-    (partial₂ : fderiv ℝ D (x₀,v) (0,1) = k) :
+    (hD : ContDiffAt ℝ 1 D (x₀, v)) (hk : k ≠ 0) (hzero : D (x₀, v) = 0)
+    (partial₂ : fderiv ℝ D (x₀, v) (0, 1) = k) :
     ∃ q : E → ℝ, q x₀ = v ∧ ContDiffAt ℝ 1 q x₀ ∧ ∀ᶠ r in 𝓝 x₀, D (r,q r) = 0 := by
   let L := fderiv ℝ D (x₀,v) ∘L (ContinuousLinearMap.inr ℝ E ℝ)
   have elem (x : ℝ) : L x = x*k := by
@@ -52,6 +58,7 @@ structure FlowAssumptions (F : ℝ → Plane → Plane) extends PlanarJet where
   positive_frequency : 0 < w
   crossing : d ≠ 0
   nondegenerate : toPlanarJet.a ≠ 0
+  /-- Flow of the planar field at each parameter. -/
   flow : ℝ → Flow ℝ Plane
   flow_smooth : ContDiff ℝ ∞ (fun p : (ℝ × ℝ) × Plane => flow p.1.1 p.1.2 p.2)
   fixed : ∀ μ t, flow μ t 0 = 0
@@ -95,7 +102,8 @@ private theorem postcomp_deriv (f : E → V) (hf : ContDiff ℝ ∞ f) (x : Path
   intro g d
   rw [hasFDerivAt_iff_isLittleO_nhds_zero,Asymptotics.isLittleO_iff]
   intro ε hε
-  have dc := (Metric.continuousAt_iff (α := Path E) (β := Path (E →L[ℝ] V))).mp ((ContinuousMap.continuous_postcomp d).continuousAt (x := x)) ε hε
+  have dc := (Metric.continuousAt_iff (α := Path E) (β := Path (E →L[ℝ] V))).mp
+      ((ContinuousMap.continuous_postcomp d).continuousAt (x := x)) ε hε
   obtain ⟨δ,hδ,near⟩ := dc
   filter_upwards [Metric.ball_mem_nhds (0 : Path E) hδ] with h hh
   rw [Metric.mem_ball,dist_zero_right] at hh
@@ -130,7 +138,8 @@ private theorem postcomp_smooth (f : E → V) (hf : ContDiff ℝ ∞ f) :
   | succ n ih =>
     have cd : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (by simp)
     apply contDiff_succ_iff_hasFDerivAt.mpr
-    refine ⟨fun x => pathOperator ((⟨fderiv ℝ f,cd.continuous⟩ : C(E,E →L[ℝ] V)).comp x),?_,postcomp_deriv f hf⟩
+    refine ⟨fun x => pathOperator ((⟨fderiv ℝ f, cd.continuous⟩ : C(E, E →L[ℝ] V)).comp x),
+        ?_, postcomp_deriv f hf⟩
     have hOp : ContDiff ℝ n (pathOperator (E := E) (V := V)) := ContinuousLinearMap.contDiff _
     exact hOp.comp (ih _ cd)
 
@@ -138,14 +147,16 @@ variable [CompleteSpace E]
 
 private def primitive (h : Path E) : Path E :=
   ⟨fun t => ∫ s in (0:ℝ)..t.val, IccExtend zero_le_one h s,
-    (intervalIntegral.continuous_primitive ((h.continuous.Icc_extend' (h := zero_le_one)).intervalIntegrable) 0).comp
+    (intervalIntegral.continuous_primitive ((h.continuous.Icc_extend'
+        (h := zero_le_one)).intervalIntegrable) 0).comp
       continuous_subtype_val⟩
 
 private def primitiveOperator : Path E →L[ℝ] Path E := by
   let L : Path E →ₗ[ℝ] Path E := {
     toFun := primitive
     map_add' := fun f g => ContinuousMap.ext fun t =>
-      intervalIntegral.integral_add ((f.continuous.Icc_extend' (h := zero_le_one)).intervalIntegrable 0 t)
+      intervalIntegral.integral_add ((f.continuous.Icc_extend'
+          (h := zero_le_one)).intervalIntegrable 0 t)
         ((g.continuous.Icc_extend' (h := zero_le_one)).intervalIntegrable 0 t)
     map_smul' := fun c f => ContinuousMap.ext fun t => intervalIntegral.integral_smul c _ }
   refine L.mkContinuous 1 (fun h => ?_)
@@ -181,7 +192,8 @@ private theorem solution_smooth_at_zero (v : E → E) (cv : ContDiff ℝ ∞ v) 
     change φ (t.val*0) x₀ = x₀; rw [mul_zero,initial]
   have curve (p : ℝ × E) (t : ℝ) :
       HasDerivAt (fun s => φ (s*p.1) p.2) (p.1 • v (φ (t*p.1) p.2)) t := by
-    simpa only [comp_def,id_eq,one_mul] using (ode p.2 (t*p.1)).scomp t ((hasDerivAt_id t).mul_const p.1)
+    simpa only [comp_def, id_eq, one_mul] using (ode p.2 (t*p.1)).scomp t
+        ((hasDerivAt_id t).mul_const p.1)
   have e (p : ℝ × E) (s : Interval) :
       φ (s.val*p.1) p.2 - p.2 = p.1 • primitive (V.comp (U p)) s := by
     have cont : Continuous (fun t => v (φ (t*p.1) p.2)) :=
@@ -193,7 +205,8 @@ private theorem solution_smooth_at_zero (v : E → E) (cv : ContDiff ℝ ∞ v) 
     apply congrArg (p.1 • ·)
     apply intervalIntegral.integral_congr
     intro t ht
-    have hts : t ∈ Icc (0:ℝ) 1 := (uIcc_of_le s.2.1 ▸ ht : t ∈ Icc 0 s.val) |>.imp id (·.trans s.2.2)
+    have hts : t ∈ Icc (0:ℝ) 1 := (uIcc_of_le s.2.1 ▸ ht : t ∈ Icc 0 s.val) |>.imp id
+        (·.trans s.2.2)
     rw [IccExtend_of_mem zero_le_one _ hts]
     rfl
   have solves (p : ℝ × E) : R (p,U p) = 0 := by
@@ -230,7 +243,8 @@ private theorem solution_smooth_at_zero (v : E → E) (cv : ContDiff ℝ ∞ v) 
     rw [partial₂]; exact ⟨ContinuousLinearEquiv.refl ℝ _,rfl⟩
   have pn : (∞ : ℕ∞ω) ≠ 0 := by simp
   let c := cR.contDiffAt (x := (p₀,u₀))
-  have near := (tendsto_id.prodMk_nhds lim).eventually (c.eventually_apply_eq_iff_implicitFunction pn inv)
+  have near := (tendsto_id.prodMk_nhds lim).eventually
+      (c.eventually_apply_eq_iff_implicitFunction pn inv)
   have eqn : U =ᶠ[𝓝 p₀] c.implicitFunction pn inv := by
     filter_upwards [near] with p hp
     exact (hp.mp (by change R (p,U p) = R (p₀,u₀); rw [solves,← init,solves])).symm
@@ -242,8 +256,8 @@ private theorem solution_smooth_at_zero (v : E → E) (cv : ContDiff ℝ ∞ v) 
 
 omit [CompleteSpace E] in
 private theorem global_smooth (φ : ℝ → E → E) (initial : ∀ x, φ 0 x = x)
-    (law : ∀ a b x, φ (a+b) x = φ a (φ b x)) (orbit : ∀ x, Continuous (φ · x))
-    (localSmooth : ∀ x, ContDiffAt ℝ ∞ φ.uncurry (0,x)) : ContDiff ℝ ∞ φ.uncurry := by
+    (law : ∀ a b x, φ (a + b) x = φ a (φ b x)) (orbit : ∀ x, Continuous (φ · x))
+    (localSmooth : ∀ x, ContDiffAt ℝ ∞ φ.uncurry (0, x)) : ContDiff ℝ ∞ φ.uncurry := by
   rw [contDiff_infty]
   intro n
   apply contDiff_iff_contDiffAt.mpr
@@ -256,7 +270,8 @@ private theorem global_smooth (φ : ℝ → E → E) (initial : ∀ x, φ 0 x = 
   have near (t : ℝ) : ∀ᶠ s in 𝓝 t, s ∈ S ↔ t ∈ S := by
     have loc := ((localSmooth (φ t x)).of_le (by simp : (n : ℕ∞ω) ≤ ∞)).eventually (by simp)
     have l₁ : Tendsto (fun s : ℝ => (s-t,φ t x)) (𝓝 t) (𝓝 (0,φ t x)) := by
-      simpa using (continuous_id.sub (continuous_const (y := t)) |>.prodMk (continuous_const (y := φ t x))).tendsto t
+      simpa using (continuous_id.sub (continuous_const (y := t)) |>.prodMk
+          (continuous_const (y := φ t x))).tendsto t
     have l₂ : Tendsto (fun s : ℝ => (t-s,φ s x)) (𝓝 t) (𝓝 (0,φ t x)) := by
       simpa using ((continuous_const (y := t)).sub continuous_id |>.prodMk (orbit x)).tendsto t
     filter_upwards [l₁.eventually loc,l₂.eventually loc] with s h₁ h₂
@@ -301,7 +316,9 @@ private theorem bounded_global_solution (v : E → E) (K B : ℝ≥0) (lip : Lip
   filter_upwards [isOpen_Ioo.mem_nhds (mem t)] with z hz
   exact agree z t z (mem z) hz
 
-protected theorem compact_field_flow (v : E → E) (cv : ContDiff ℝ ∞ v) (support : HasCompactSupport v) :
+/-- A smooth compactly supported field generates a smooth global flow. -/
+protected theorem compact_field_flow (v : E → E) (cv : ContDiff ℝ ∞ v)
+    (support : HasCompactSupport v) :
     ∃ Φ : Flow ℝ E, ContDiff ℝ ∞ Φ.toFun.uncurry ∧ ∀ x t, HasDerivAt (Φ · x) (v (Φ t x)) t := by
   obtain ⟨K,lip⟩ := ContDiff.lipschitzWith_of_hasCompactSupport support cv (by simp)
   obtain ⟨B,bd⟩ := support.exists_bound_of_continuous cv.continuous
@@ -311,7 +328,8 @@ protected theorem compact_field_flow (v : E → E) (cv : ContDiff ℝ ∞ v) (su
   have law (a b : ℝ) (x : E) : φ (a+b) x = φ a (φ b x) := by
     have he := ODE_solution_unique_univ (s := fun _ => univ) (v := fun _ => v)
       (t₀ := 0) (f := fun s => y x (s+b)) (g := y (y x b)) (fun _ => lip.lipschitzOnWith)
-      (fun t => ⟨by simpa [comp_def] using (der x (t+b)).scomp t ((hasDerivAt_id t).add_const b),trivial⟩)
+      (fun t => ⟨by
+          simpa [comp_def] using (der x (t+b)).scomp t ((hasDerivAt_id t).add_const b), trivial⟩)
       (fun t => ⟨der _ t,trivial⟩) (by simp [init])
     exact congrFun he a
   have cφ : ContDiff ℝ ∞ φ.uncurry := global_smooth φ init law
@@ -340,6 +358,7 @@ structure ModelAssumptions (F : ℝ → Plane → Plane) extends PlanarJet where
 section LocalFamily
 variable {F : ℝ → Plane → Plane} (M : ModelAssumptions F)
 
+/-- A cutoff preserves the jet and the field on the open unit ball. -/
 protected theorem cutoff_model :
     ∃ (G : ℝ → Plane → Plane) (N : FlowAssumptions G), N.toPlanarJet = M.toPlanarJet ∧
       ∀ p : ℝ × Plane, ‖p‖ < 1 → G p.1 p.2 = F p.1 p.2 := by
@@ -388,7 +407,8 @@ protected theorem cutoff_model :
     have eqn := χ.eventuallyEq_one_of_mem_ball (x := p) (by simpa [χ] using hp)
     change χ p • _ = _
     rw [eqn.self_of_nhds]; exact one_smul _ _
-  refine ⟨G,⟨M.toPlanarJet,cG,M.positive_frequency,M.crossing,M.nondegenerate,Ψ,cΨ,fixed,oΨ,?_⟩,rfl,agree⟩
+  refine ⟨G, ⟨M.toPlanarJet, cG, M.positive_frequency, M.crossing, M.nondegenerate,
+      Ψ, cΨ, fixed, oΨ, ?_⟩, rfl, agree⟩
   intro ν z
   apply (M.jet ν z).congr'
   have lim : Tendsto (fun r : ℝ => (r^2*ν,r • z)) (𝓝 0) (𝓝 (0 : ℝ × Plane)) := by
@@ -398,12 +418,14 @@ protected theorem cutoff_model :
     nhdsWithin_le_nhds] with r hr
   rw [agree _ hr]
 
+/-- Nearby trajectories remain in the unit ball over a fixed compact time interval. -/
 protected theorem compact_time_near {G : ℝ → Plane → Plane} (N : FlowAssumptions G) (b : ℝ) :
     ∀ᶠ p : ℝ × Plane in 𝓝 0, ∀ t ∈ Icc (0:ℝ) b, ‖(p.1,N.flow p.1 t p.2)‖ < 1 := by
   let S := {p : (ℝ × Plane) × ℝ | ‖(p.1.1,N.flow p.1.1 p.2 p.1.2)‖ < 1}
   have c := N.flow_smooth.continuous.comp
     (show Continuous (fun p : (ℝ × Plane) × ℝ => ((p.1.1,p.2),p.1.2)) by fun_prop)
-  have hS : IsOpen S := isOpen_lt ((continuous_fst.comp continuous_fst).prodMk c).norm continuous_const
+  have hS : IsOpen S := isOpen_lt ((continuous_fst.comp continuous_fst).prodMk c).norm
+      continuous_const
   obtain ⟨U,V,hU,_,h0,hK,sub⟩ := generalized_tube_lemma
     (isCompact_singleton (x := (0 : ℝ × Plane))) (isCompact_Icc (a := 0) (b := b)) hS
     (by rintro ⟨p,t⟩ ⟨rfl : p = 0,_⟩; simp [S,N.fixed])
@@ -414,9 +436,13 @@ protected theorem compact_time_near {G : ℝ → Plane → Plane} (N : FlowAssum
 field, and the transverse multipliers. The positive radius is measured
 at the section (r,0); the parameter along the branch is r² q(r). -/
 structure HopfBranch (F : ℝ → Plane → Plane) (J : PlanarJet) where
+  /-- Rescaled bifurcation parameter as a function of radius. -/
   q : ℝ → ℝ
+  /-- Return time in rescaled coordinates. -/
   time : Plane → ℝ
+  /-- Radial return map at fixed parameter. -/
   poincare : ℝ → ℝ → ℝ
+  /-- Solution starting on the horizontal section. -/
   trajectory : ℝ → ℝ → ℝ → Plane
   parameter : q 0 = -J.a/J.d
   regular : ContDiffAt ℝ 1 q 0
@@ -424,7 +450,8 @@ structure HopfBranch (F : ℝ → Plane → Plane) (J : PlanarJet) where
   period_limit : Tendsto (fun r => time (r,q r)) (𝓝 0) (𝓝 (2*Real.pi/J.w))
   section_hit : ∀ᶠ p : Plane in 𝓝 (0,-J.a/J.d), 0 < p.1 →
     let μ := p.1^2*p.2
-    0 < time p ∧ (∀ t ∈ Icc 0 (time p), HasDerivAt (trajectory μ p.1) (F μ (trajectory μ p.1 t)) t) ∧
+    0 < time p ∧ (∀ t ∈ Icc 0 (time p), HasDerivAt (trajectory μ p.1) (F μ
+        (trajectory μ p.1 t)) t) ∧
     trajectory μ p.1 (time p) = (poincare μ p.1,0)
   cycle : ∀ᶠ r in 𝓝[>] (0:ℝ), poincare (r^2*q r) r = r ∧
     BendixsonDulac.IsPeriodicOrbit (F (r^2*q r)) (trajectory (r^2*q r) r) (time (r,q r))
@@ -435,6 +462,7 @@ structure HopfBranch (F : ℝ → Plane → Plane) (J : PlanarJet) where
 
 /-- Concrete smooth data for arbitrary nonzero cubic coefficient and
 crossing speed. The quintic term and angular frequency correction are free. -/
+@[nolint defsWithUnderscore]
 def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) :
     ModelAssumptions (radialFamily d a b w c) := by
   let J : PlanarJet := {
@@ -456,13 +484,16 @@ def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 <
     filter_upwards [self_mem_nhdsWithin] with r hr
     have nr := ne_of_gt (show 0 < r from hr)
     apply Prod.ext <;> simp [A,rem,J,radialFamily,radiusSq,rotation,PlanarJet.C,PlanarJet.Q,
-      PlanarJet.linearVariation,cubicField,quadraticField,Quadratic.eval,Cubic.eval] <;> field_simp <;> ring
+      PlanarJet.linearVariation, cubicField, quadraticField, Quadratic.eval,
+          Cubic.eval] <;> field_simp <;> ring
 
+/-- A planar family realizes the Hopf model assumptions. -/
 theorem modelAssumptions_nonempty : ∃ F, Nonempty (ModelAssumptions F) :=
   ⟨_, ⟨radialFamily_model 1 (-1) 1 1 0 one_ne_zero (by norm_num) zero_lt_one⟩⟩
 
 end LocalFamily
 
+/-- A planar family realizes the smooth flow assumptions. -/
 theorem flowAssumptions_nonempty : ∃ F, Nonempty (FlowAssumptions F) := by
   obtain ⟨F, N, _⟩ := HopfBifurcation.cutoff_model
     (radialFamily_model 1 (-1) 1 1 0 one_ne_zero (by norm_num) zero_lt_one)

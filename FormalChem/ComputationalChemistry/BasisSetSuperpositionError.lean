@@ -1,5 +1,7 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Basis-set superposition error and the Boys-Bernardi counterpoise correction
@@ -26,6 +28,8 @@ fragment bases. The exact comparison uses ground energies in the ambient model.
    smaller trial set. It requires no dimer assumptions.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.ComputationalChemistry.BasisSetSuperpositionError
@@ -34,23 +38,30 @@ open Chemlib.QuantumChemistry.VariationalPrinciple
 
 variable {ι : Type*} {n a b d : ℕ}
 
+/-- State space for the variational calculation. -/
 abbrev State (n : ℕ) := EuclideanSpace ℂ (Fin (n + 1))
 
 /-- The orbital basis is the variable input to a fixed variational calculation. -/
 structure Calculation (ι : Type*) (n : ℕ) where
+  /-- Hamiltonian of the calculation. -/
   hamiltonian : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ
   hermitian : hamiltonian.IsHermitian
+  /-- Admissible trial states. -/
   states : Finset ι → Set (State n)
   nested : Monotone states
 
 variable (C : Calculation ι n)
 
+/-- Trial states supported by a basis. -/
 def Calculation.trials (B : Finset ι) : Set (State n) := {ψ | ψ ∈ C.states B ∧ ψ ≠ 0}
 
+/-- Energy values attainable in a basis. -/
 def Calculation.values (B : Finset ι) : Set ℝ := rayleigh C.hamiltonian '' C.trials B
 
+/-- Variational energy in a basis. -/
 def Calculation.energy (B : Finset ι) : ℝ := sInf (C.values B)
 
+/-- Unrestricted ground energy. -/
 def Calculation.ground : ℝ := groundEnergy C.hamiltonian C.hermitian
 
 private theorem trials_mono {B D : Finset ι} (h : B ⊆ D) : C.trials B ⊆ C.trials D :=
@@ -59,10 +70,12 @@ private theorem trials_mono {B D : Finset ι} (h : B ⊆ D) : C.trials B ⊆ C.t
 private theorem values_bddBelow (B : Finset ι) : BddBelow (C.values B) :=
   ⟨C.ground, fun _ ⟨ψ, hψ, he⟩ => he ▸ rayleigh_ge_groundEnergy _ C.hermitian ψ hψ.2⟩
 
+/-- A restricted basis gives an upper bound on ground energy. -/
 theorem basisEnergy_ge_groundEnergy {B : Finset ι} (hB : (C.trials B).Nonempty) :
     C.ground ≤ C.energy B :=
   le_csInf (hB.image _) fun _ ⟨ψ, hψ, he⟩ => he ▸ rayleigh_ge_groundEnergy _ C.hermitian ψ hψ.2
 
+/-- Enlarging the basis cannot increase the variational energy. -/
 theorem basisEnergy_antitone {B D : Finset ι} (hB : (C.trials B).Nonempty) (h : B ⊆ D) :
     C.energy D ≤ C.energy B :=
   csInf_le_csInf (values_bddBelow C D) (hB.image _) (Set.image_mono (trials_mono C h))
@@ -75,6 +88,7 @@ theorem basisEnergy_lt_iff_trial {B D : Finset ι} (hD : (C.trials D).Nonempty) 
   exact ⟨fun ⟨_, ⟨ψ, hψ, rfl⟩, hlt⟩ => ⟨ψ, hψ, hlt⟩,
     fun ⟨ψ, hψ, hlt⟩ => ⟨_, ⟨ψ, hψ, rfl⟩, hlt⟩⟩
 
+/-- A represented ground eigenstate yields the exact energy. -/
 theorem basisEnergy_eq_groundEnergy_of_eigenstate {B : Finset ι} {ψ : State n}
     (hψ : ψ ∈ C.trials B) (he : hermOp C.hamiltonian ψ = (C.ground : ℂ) • ψ) :
     C.energy B = C.ground := by
@@ -82,24 +96,34 @@ theorem basisEnergy_eq_groundEnergy_of_eigenstate {B : Finset ι} {ψ : State n}
   exact le_antisymm (csInf_le (values_bddBelow C B) ⟨ψ, hψ, h⟩)
     (basisEnergy_ge_groundEnergy C ⟨ψ, hψ⟩)
 
+/-- Fragment and complex calculations with their respective bases. -/
 structure Dimer (ι : Type*) (a b d : ℕ) where
+  /-- First fragment calculation. -/
   fragA : Calculation ι a
+  /-- Second fragment calculation. -/
   fragB : Calculation ι b
+  /-- Combined dimer calculation. -/
   complexAB : Calculation ι d
+  /-- Basis on the first fragment. -/
   basisA : Finset ι
+  /-- Basis on the second fragment. -/
   basisB : Finset ι
 
 variable [DecidableEq ι] (M : Dimer ι a b d)
 
+/-- Union of the fragment bases. -/
 def Dimer.full := M.basisA ∪ M.basisB
 
 /-- Hold the complex calculation fixed and choose the two fragment bases. -/
 def Dimer.interaction (A B : Finset ι) : ℝ :=
   M.complexAB.energy M.full - M.fragA.energy A - M.fragB.energy B
 
+/-- Interaction energy using separate fragment bases. -/
 abbrev Dimer.raw := M.interaction M.basisA M.basisB
+/-- Interaction energy with both fragments in the full basis. -/
 abbrev Dimer.counterpoise := M.interaction M.full M.full
 
+/-- Interaction energy from unrestricted ground energies. -/
 def Dimer.exactInteraction := M.complexAB.ground - M.fragA.ground - M.fragB.ground
 
 /-- Nonemptiness is required only in the three independently optimized calculations. -/
@@ -118,10 +142,12 @@ theorem counterpoise_shift :
   unfold Dimer.counterpoise Dimer.raw Dimer.interaction
   ring
 
+/-- Raw interaction is bounded above by the counterpoise value. -/
 theorem rawInteraction_le_counterpoise (h : ModelAssumptions M) : M.raw ≤ M.counterpoise := by
   linarith [counterpoise_shift M, basisEnergy_antitone _ h.ownA (left_full M),
     basisEnergy_antitone _ h.ownB (right_full M)]
 
+/-- Equality criterion for raw and counterpoise interactions. -/
 theorem counterpoise_eq_raw_iff (h : ModelAssumptions M) :
     M.counterpoise = M.raw ↔ M.fragA.energy M.full = M.fragA.energy M.basisA ∧
       M.fragB.energy M.full = M.fragB.energy M.basisB := by
@@ -141,6 +167,7 @@ theorem counterpoise_residual :
   unfold Dimer.counterpoise Dimer.exactInteraction Dimer.interaction
   ring
 
+/-- Cancellation of residual variational errors characterizes exact correction. -/
 theorem counterpoise_exact_iff :
     M.counterpoise = M.exactInteraction ↔ M.complexAB.energy M.full - M.complexAB.ground =
       (M.fragA.energy M.full - M.fragA.ground) + (M.fragB.energy M.full - M.fragB.ground) := by
@@ -157,6 +184,7 @@ theorem reference_error_decomposition (A B : Finset ι) :
   unfold Dimer.counterpoise Dimer.raw Dimer.interaction
   constructor <;> ring
 
+/-- Partial basis extensions interpolate between raw and corrected interactions. -/
 theorem referenceInteraction_bounds (h : ModelAssumptions M) {A B : Finset ι}
     (ha : M.basisA ⊆ A) (hA : A ⊆ M.full) (hb : M.basisB ⊆ B) (hB : B ⊆ M.full) :
     M.raw ≤ M.interaction A B ∧ M.interaction A B ≤ M.counterpoise := by
@@ -166,6 +194,7 @@ theorem referenceInteraction_bounds (h : ModelAssumptions M) {A B : Finset ι}
   · linarith [basisEnergy_antitone _ (h.ownA.mono (trials_mono _ ha)) hA,
       basisEnergy_antitone _ (h.ownB.mono (trials_mono _ hb)) hB]
 
+/-- Criterion for a strictly positive correction error. -/
 theorem correctionError_pos_iff {A B : Finset ι}
     (ha : (M.fragA.trials A).Nonempty) (hA : A ⊆ M.full)
     (hb : (M.fragB.trials B).Nonempty) (hB : B ⊆ M.full) :
@@ -192,9 +221,11 @@ theorem reference_split_nonunique (h : M.raw < M.counterpoise) :
     split M.basisA M.basisB ≠ split M.full M.full := by
   dsimp only
   change (_, _) = _ ∧ (_, _) = _ ∧
-    (M.raw - M.raw, M.counterpoise - M.raw) ≠ (M.counterpoise - M.raw, M.counterpoise - M.counterpoise)
+    (M.raw - M.raw, M.counterpoise - M.raw) ≠ (M.counterpoise - M.raw,
+      M.counterpoise - M.counterpoise)
   simp [sub_ne_zero.mpr h.ne', Ne.symm (sub_ne_zero.mpr h.ne')]
 
+/-- Variational bounds for the dimer and its fragments. -/
 theorem modelAssumptions_bridge (h : ModelAssumptions M) :
     M.raw ≤ M.counterpoise ∧ M.complexAB.ground ≤ M.complexAB.energy M.full ∧
       M.fragA.ground ≤ M.fragA.energy M.full ∧ M.fragB.ground ≤ M.fragB.energy M.full :=
@@ -269,7 +300,8 @@ private theorem coordinate_energy_one (R B : Finset (Fin 3)) {i : Fin 3}
       · exact (hψ.1 j (fun h => hj (hB h))).symm
     rw [rayleigh, he, inner_self_eq_norm_sq_to_K]
     change ((‖ψ‖ : ℂ) ^ 2).re / ‖ψ‖ ^ 2 = 1
-    rw [← Complex.ofReal_pow, Complex.ofReal_re, div_self (pow_ne_zero _ (norm_ne_zero_iff.mpr hψ.2))]
+    rw [← Complex.ofReal_pow, Complex.ofReal_re, div_self (pow_ne_zero _
+      (norm_ne_zero_iff.mpr hψ.2))]
   have hm := orbital_mem R B hi
   exact le_antisymm (csInf_le (values_bddBelow _ B) ⟨_, hm, hval _ hm⟩)
     (le_csInf ((show ((coordinateCalc R).trials B).Nonempty from ⟨_, hm⟩).image _)

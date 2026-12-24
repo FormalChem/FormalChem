@@ -1,0 +1,247 @@
+name: Docs and release cache
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure swap space
+        run: |
+          sudo fallocate -l 8G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          sudo sysctl -w vm.overcommit_memory=1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+      - uses: actions/cache@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: |
+            .lake/build/lib/lean
+            .lake/build/ir
+          key: ${{ runner.os }}-${{ runner.arch }}-formalchem-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-formalchem-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+      - uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/main'
+        with:
+          path: |
+            .lake/build/lib/lean
+            .lake/build/ir
+          key: ${{ runner.os }}-${{ runner.arch }}-formalchem-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-formalchem-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+      - run: lake build FormalChem
+      - run: python3 -B -m pip install pyyaml
+      - name: Build interactive Blueprint portal
+        run: python3 -B scripts/build_blueprint.py --web-out _site/blueprint
+      - uses: actions/cache@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: |
+            tools/docgen/.lake/build/doc-data
+            tools/docgen/.lake/build/api-docs.db
+          key: ${{ runner.os }}-${{ runner.arch }}-formalchem-docgen-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'tools/docgen/lakefile.toml', 'tools/docgen/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-formalchem-docgen-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'tools/docgen/lakefile.toml', 'tools/docgen/lake-manifest.json') }}-
+      - uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/main'
+        with:
+          path: |
+            tools/docgen/.lake/build/doc-data
+            tools/docgen/.lake/build/api-docs.db
+          key: ${{ runner.os }}-${{ runner.arch }}-formalchem-docgen-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'tools/docgen/lakefile.toml', 'tools/docgen/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-formalchem-docgen-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'tools/docgen/lakefile.toml', 'tools/docgen/lake-manifest.json') }}-
+      - name: Build doc-gen4 API documentation
+        working-directory: tools/docgen
+        shell: bash
+        run: |
+          python3 -B - <<'PY'
+          from pathlib import Path
+
+          root = Path("../..")
+          modules = sorted(
+              ".".join(path.relative_to(root).with_suffix("").parts)
+              for path in (root / "FormalChem").rglob("*.lean")
+          )
+          aggregate = root / "FormalChem" / "DocsAll.lean"
+          aggregate.write_text("".join(f"import {module}\n" for module in modules), encoding="utf-8")
+          PY
+          lake exe cache get
+          build=.lake/build
+          shopt -s nullglob
+          # HTML and bibPrepass outputs under $build/doc are not cached.
+          # Remove references.json* alongside $build/doc so Lake reruns bibPrepass
+          # and recreates $build/doc/references.bib before doc-gen4 fromDb.
+          rm -rf -- "$build/doc" "$build/doc-manifest.json" \
+            "$build"/doc-data/FormalChem.DocsAll--module.docs_built* "$build"/doc-data/references.json*
+          prev_sha=""
+          if [[ -f "$build/doc-data/source-commit" ]]; then
+            prev_sha=$(<"$build/doc-data/source-commit")
+          fi
+          if [[ "$prev_sha" != "$GITHUB_SHA" ]]; then
+            # Drop deleted modules and refresh commit-specific source links.
+            stale=("$build"/doc-data/FormalChem* "$build"/doc-data/declaration-data-FormalChem* "$build"/doc-data/backrefs-FormalChem*)
+            if (( ${#stale[@]} > 0 )); then
+              rm -rf -- "${stale[@]}"
+            fi
+            if [[ -f "$build/api-docs.db" ]]; then
+              python3 -B - "$build/api-docs.db" <<'PY2'
+          import sqlite3
+          import sys
+
+          with sqlite3.connect(sys.argv[1]) as db:
+              db.execute("PRAGMA foreign_keys = ON")
+              db.execute("DELETE FROM modules WHERE name = 'FormalChem' OR name LIKE 'FormalChem.%'")
+          PY2
+            fi
+          fi
+          taskset -c 0,1 lake build formalchem/FormalChem.DocsAll:docs
+          mkdir -p "$build/doc-data"
+          printf '%s\n' "$GITHUB_SHA" > "$build/doc-data/source-commit"
+      - name: Assemble GitHub Pages site
+        shell: bash
+        run: |
+          mkdir -p _site/docs
+          cp -R tools/docgen/.lake/build/doc/. _site/docs/
+          python3 -B - <<'PY'
+          from pathlib import Path
+
+          landing = """<!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>FormalChem</title>
+          <style>
+          :root { color-scheme: light; }
+          * { box-sizing: border-box; }
+          body { margin: 0; background: #f3f7f7; color: #173238; font: 16px/1.6 system-ui, sans-serif; }
+          header { background: #123f46; color: #f3f8f7; padding: 3rem max(6vw, 1.25rem); }
+          header h1 { margin: 0 0 .5rem; font: 600 clamp(2.1rem, 5vw, 3.6rem) Georgia, serif; }
+          header p { margin: 0; color: #c7dddb; max-width: 48rem; }
+          main { max-width: 960px; margin: 0 auto; padding: 2rem max(6vw, 1.25rem); display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+          a.card { display: block; padding: 1.25rem; background: #fff; border: 1px solid #d5e0e0; border-radius: 10px; color: #116879; text-decoration: none; }
+          a.card:hover, a.card:focus { border-color: #116879; }
+          a.card h2 { margin: 0 0 .35rem; font: 600 1.15rem Georgia, serif; color: #123f46; }
+          a.card p { margin: 0; color: #5d7276; font-size: .95rem; }
+          footer { max-width: 960px; margin: 0 auto; padding: 0 max(6vw, 1.25rem) 2.5rem; color: #5d7276; font-size: .9rem; }
+          </style>
+          </head>
+          <body>
+          <header>
+          <h1>FormalChem</h1>
+          <p>Machine-checked formalization of chemistry in Lean 4.</p>
+          </header>
+          <main>
+          <a class="card" href="./blueprint/"><h2>Interactive Blueprint</h2><p>Browse proved entries, semantic audit verdicts, assumptions and source links.</p></a>
+          <a class="card" href="./blueprint/dep_graph.html"><h2>Dependency Graph</h2><p>Explore Lean import relationships across FormalChem modules.</p></a>
+          <a class="card" href="./docs/"><h2>API Documentation</h2><p>doc-gen4 reference for FormalChem declarations and theorems.</p></a>
+          <a class="card" href="https://formalchem.github.io/"><h2>Organization Portal</h2><p>Project overview, domain coverage and companion research.</p></a>
+          </main>
+          <footer>Generated from the repository registry and Lean sources.</footer>
+          </body>
+          </html>
+          """
+          Path("_site/index.html").write_text(landing, encoding="utf-8")
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: docs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  release-cache:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure swap space
+        run: |
+          sudo fallocate -l 8G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          sudo sysctl -w vm.overcommit_memory=1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -B -m pip install pyyaml
+      - name: Check release versions
+        run: |
+          python3 -B - "${GITHUB_REF_NAME#v}" <<'PY'
+          from pathlib import Path
+          import sys
+          import tomllib
+          import yaml
+
+          for path, parse in (("lakefile.toml", tomllib.loads), ("CITATION.cff", yaml.safe_load)):
+              version = parse(Path(path).read_text(encoding="utf-8"))["version"]
+              if version != sys.argv[1]:
+                  sys.exit(f"{path} version {version!r} differs from tag v{sys.argv[1]}")
+          PY
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build/lib/lean
+            .lake/build/ir
+          key: ${{ runner.os }}-${{ runner.arch }}-formalchem-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-formalchem-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+      - run: lake build FormalChem
+      - run: python3 -B scripts/cache_release.py --tag "${GITHUB_REF_NAME}" --out-dir dist-cache
+      - run: python3 -B scripts/fetch_cache.py --tag "${GITHUB_REF_NAME}" --from-dir dist-cache --verify-only
+      - name: Publish cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist-cache/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist-cache/*
+          fi

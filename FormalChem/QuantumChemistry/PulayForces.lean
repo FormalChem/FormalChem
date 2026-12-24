@@ -1,6 +1,8 @@
-import Chemlib.QuantumChemistry.GaussianIntegrals
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import Chemlib.QuantumChemistry.GaussianIntegrals
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
 # Pulay forces and analytic gradients in finite basis sets
@@ -23,6 +25,8 @@ though its energy changes under a fixed rank-one Hamiltonian.
 P. Pulay, *Ab initio calculation of force constants and equilibrium geometries in
 polyatomic molecules I. Theory*, Molecular Physics **17** (1969), 197–204.
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.PulayForces
 

@@ -1,7 +1,10 @@
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Quantitative Tikhonov reduction on a finite time interval
@@ -21,6 +24,8 @@ Reference: A. N. Tikhonov, *Systems of differential equations containing small
 parameters in the derivatives*, Mat. Sbornik 31 (1952), 575–586.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.Dynamics.TikhonovReduction
@@ -36,19 +41,30 @@ The slow comparison bound follows, for example, from separate Lipschitz estimate
 for the reduced field and for the dependence on the fast variable. -/
 structure Model (E F H : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup H] [InnerProductSpace ℝ H] where
+  /-- Slow vector field. -/
   f : E → F → E
+  /-- Fast vector field before time rescaling. -/
   g : E → F → F
+  /-- Selected equilibrium branch of the fast system. -/
   h : E → F
+  /-- Linear map into the space measuring fast deviations. -/
   J : F →L[ℝ] H
+  /-- Coercivity constant controlling the original fast norm. -/
   κ : ℝ≥0
   coercive : ∀ z, ‖z‖ ≤ κ * ‖J z‖
+  /-- Fast dissipation rate. -/
   α : ℝ
   rate_pos : 0 < α
+  /-- Radius of the tube around the equilibrium branch. -/
   radius : ℝ
   radius_pos : 0 < radius
+  /-- Upper bound on the branch drift. -/
   M : ℝ≥0
+  /-- Slow comparison constant for the slow variables. -/
   L : ℝ≥0
+  /-- Coupling bound for the fast deviation. -/
   N : ℝ≥0
+  /-- Lipschitz bound for the selected branch. -/
   branchLip : ℝ≥0
   branch_lipschitz : LipschitzWith branchLip h
   branch_diff : Differentiable ℝ h
@@ -73,7 +89,8 @@ theorem root_iff {x : E} {y : F} (ht : ‖m.J (y - m.h x)‖ ≤ m.radius) :
     by_contra hn
     have := mul_neg_of_neg_of_pos (neg_lt_zero.mpr m.rate_pos) (sq_pos_of_ne_zero hn)
     linarith
-  exact sub_eq_zero.mp (norm_le_zero_iff.mp (by simpa only [hz, mul_zero] using m.coercive (y - m.h x)))
+  exact sub_eq_zero.mp (norm_le_zero_iff.mp (by
+      simpa only [hz, mul_zero] using m.coercive (y - m.h x)))
 
 /-- Reduced slow vector field. -/
 def reduced (x : E) := m.f x (m.h x)
@@ -191,7 +208,8 @@ theorem fast_energy_bound {ε T R : ℝ} {xInit : E} {x : ℝ → E} {y : ℝ �
   have hd := mul_le_mul_of_nonneg_left (m.dissipative _ _ hin) (inv_pos.mpr hε).le
   have hm := m.drift _ _ hin
   have hc := (real_inner_le_norm (w u) (-m.J (fderiv ℝ m.h (x u) (m.f (x u) (y u))))).trans
-    (show ‖w u‖ * ‖-m.J _‖ ≤ ‖w u‖ * m.M by rw [norm_neg]; exact mul_le_mul_of_nonneg_left hm (norm_nonneg _))
+    (show ‖w u‖ * ‖-m.J _‖ ≤ ‖w u‖ * m.M by
+        rw [norm_neg]; exact mul_le_mul_of_nonneg_left hm (norm_nonneg _))
   rw [inner_neg_right] at hc
   change 2 * ⟪w u, ε⁻¹ • m.J (m.g (x u) (y u)) -
     m.J (fderiv ℝ m.h (x u) (m.f (x u) (y u)))⟫_ℝ < _
@@ -260,7 +278,8 @@ theorem slow_bound {ε T R : ℝ} {xInit : E} {x x₀ : ℝ → E} {y : ℝ → 
         (Icc_mem_nhdsGE_of_mem hu)) (by simp [hi, s.initial, B]) hb _ ht
     intro u hu heq
     have hfast := m.fast_energy_bound s hε hR htube (Ico_subset_Icc_self hu)
-    have hin := hfast.trans ((add_le_add_left (mul_le_of_le_one_right hR0 (he u hu.1)) _).trans htube)
+    have hin := hfast.trans ((add_le_add_left (mul_le_of_le_one_right hR0
+        (he u hu.1)) _).trans htube)
     have hcouple := m.coupling (x u) (y u) (x₀ u) hin
     change ‖w u‖ = B u at heq
     change _ ≤ m.L * ‖w u‖ + _ at hcouple
@@ -338,7 +357,8 @@ theorem uniform_convergence {T R : ℝ} {xInit : E} {x : ℝ → ℝ → E} {x�
   have htube := ((hq.const_add R).eventually_lt_const (by simpa using hR : R + 0 < m.radius))
   constructor
   · refine Metric.tendstoUniformlyOn_iff.mpr fun δ hδ => ?_
-    filter_upwards [hs, self_mem_nhdsWithin, htube, hslow.eventually_lt_const hδ] with ε s hε ht hδ' t h
+    filter_upwards [hs, self_mem_nhdsWithin, htube,
+        hslow.eventually_lt_const hδ] with ε s hε ht hδ' t h
     rw [dist_comm, dist_eq_norm]
     exact (m.slow_bound s.1 hε s.2 ht.le hi hr h).trans_lt hδ'
   intro a ha
@@ -352,7 +372,8 @@ theorem uniform_convergence {T R : ℝ} {xInit : E} {x : ℝ → ℝ → E} {x�
   apply lt_of_le_of_lt _ hδ'
   have hR0 := (norm_nonneg _).trans s.2
   change _ ≤ m.κ * (R * exp (-(m.α / ε) * a) + _) + _
-  have he := Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left h.1 (neg_nonpos.mpr (div_pos m.rate_pos hε).le))
+  have he := Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left h.1 (neg_nonpos.mpr
+      (div_pos m.rate_pos hε).le))
   gcongr
 
 private theorem sup_error_limit {V : Type*} [NormedAddCommGroup V]
@@ -452,8 +473,10 @@ end Model
 open Matrix
 open scoped MatrixOrder
 
+set_option linter.unusedDecidableInType false in
 /-- The matrix Lyapunov inequality gives the pointwise dissipativity used in
 the tracking proof, in the Hilbert norm induced by `P`. -/
+@[nolint unusedArguments]
 theorem matrix_dissipative {n : Type*} [Fintype n] [DecidableEq n]
     (A P : Matrix n n ℝ) (hP : P.PosDef) (α : ℝ)
     (hA : Aᵀ * P + P * A ≤ (-2 * α) • P) (v : n → ℝ) :
@@ -494,7 +517,7 @@ def relaxation (c r : ℝ) (hr : 0 < r) : Model ℝ ℝ ℝ where
   branch_diff := differentiable_const _
   root := by simp
   dissipative := by
-    intro x y _
+    intro _x y _
     simp only [ContinuousLinearMap.id_apply, Real.inner_apply, Real.norm_eq_abs, sq_abs]
     linarith only [show (c - y) * (y - c) = -1 * (y - c) ^ 2 by ring]
   drift := by simp
@@ -510,10 +533,13 @@ theorem generator_action (c r : ℝ) (hr : 0 < r) (x y : ℝ) :
 
 /-- The upstream spectral criterion certifies asymptotic stability of the frozen fast generator. -/
 theorem generator_hurwitz :
-    (∀ z, Module.End.HasEigenvalue (Chemlib.Dynamics.LinearSystems.complexify generator).toLin' z → z.re < 0) ∧
+    (∀ z, Module.End.HasEigenvalue (Chemlib.Dynamics.LinearSystems.complexify generator).toLin' z →
+        z.re < 0) ∧
     Chemlib.Dynamics.LocallyAsymptoticallyStableWithin univ generator.mulVec 0 := by
-  suffices hs : ∀ z, Module.End.HasEigenvalue (Chemlib.Dynamics.LinearSystems.complexify generator).toLin' z →
-      z.re < 0 from ⟨hs, (Chemlib.Dynamics.LinearSystems.asymptoticallyStable_iff_spectrum _).mpr hs⟩
+  suffices hs : ∀ z, Module.End.HasEigenvalue (Chemlib.Dynamics.LinearSystems.complexify
+      generator).toLin' z →
+      z.re < 0 from ⟨hs, (Chemlib.Dynamics.LinearSystems.asymptoticallyStable_iff_spectrum
+          _).mpr hs⟩
   intro z hz
   obtain ⟨v, hv⟩ := hz.exists_hasEigenvector
   have hn : v 0 ≠ 0 := by
@@ -523,8 +549,9 @@ theorem generator_hurwitz :
     simpa [Subsingleton.elim i (0 : Fin 1)] using he
   have he := congrFun hv.apply_eq_smul 0
   change ((Chemlib.Dynamics.LinearSystems.complexify generator) *ᵥ v) 0 = z * v 0 at he
-  simp [Chemlib.Dynamics.LinearSystems.complexify, generator, Matrix.mulVec, dotProduct] at he
-  have hz' : z = -1 := mul_right_cancel₀ hn (by simpa using he.symm : z * v 0 = -1 * v 0)
+  have he' : -(v 0) = z * v 0 := by
+    simpa [Chemlib.Dynamics.LinearSystems.complexify, generator, Matrix.mulVec, dotProduct] using he
+  have hz' : z = -1 := mul_right_cancel₀ hn (by simpa using he'.symm : z * v 0 = -1 * v 0)
   simp [hz']
 
 /-- The unit metric solves the matrix Lyapunov equality with decay rate one. -/
@@ -556,7 +583,8 @@ theorem relaxation_solution (ε c r T xInit yInit : ℝ) (hε : 0 < ε) (hr : 0 
       ((relaxation c r hr).reduced xInit) (Icc 0 T) t := by
   refine ⟨⟨by simp [slowTrajectory], ?_, ?_⟩, by simp [fastTrajectory], ?_⟩
   · intro t _
-    have hd := ((((Model.decay_deriv ε⁻¹ t).const_sub 1).const_mul (ε * (yInit - c))).const_add xInit)
+    have hd := ((((Model.decay_deriv ε⁻¹ t).const_sub 1).const_mul (ε *
+        (yInit - c))).const_add xInit)
     apply HasDerivAt.hasDerivWithinAt
     convert hd using 1
     · rfl
@@ -589,8 +617,10 @@ theorem relaxation_errors (ε c xInit yInit t : ℝ) (hε : 0 < ε) (ht : 0 ≤ 
 
 /-- Compact-interval convergence of the explicit solutions, for every initial fast value. -/
 theorem relaxation_convergence (c T xInit yInit : ℝ) :
-    TendstoUniformlyOn (fun ε => slowTrajectory ε c xInit yInit) (fun _ => xInit) (𝓝[>] 0) (Icc 0 T) ∧
-    ∀ a > 0, TendstoUniformlyOn (fun ε => fastTrajectory ε c yInit) (fun _ => c) (𝓝[>] 0) (Icc a T) := by
+    TendstoUniformlyOn (fun ε => slowTrajectory ε c xInit yInit) (fun _ =>
+        xInit) (𝓝[>] 0) (Icc 0 T) ∧
+    ∀ a > 0, TendstoUniformlyOn (fun ε => fastTrajectory ε c yInit) (fun _ =>
+        c) (𝓝[>] 0) (Icc a T) := by
   let r := ‖yInit - c‖ + 1
   have hr : 0 < r := by dsimp [r]; positivity
   let m := relaxation c r hr

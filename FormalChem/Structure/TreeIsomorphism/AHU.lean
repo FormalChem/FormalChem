@@ -1,7 +1,11 @@
-import FormalChem.Structure.TreeIsomorphism.RootedTrees
-import FormalChem.Structure.TreeIsomorphism.Radix
+module
+
+public import FormalChem.Structure.TreeIsomorphism.RootedTrees
+public import FormalChem.Structure.TreeIsomorphism.Radix
 
 /-! # Level ranks, canonical words and work bounds for the AHU algorithm -/
+
+@[expose] public section
 
 namespace FormalChem.Structure.TreeIsomorphism
 
@@ -44,10 +48,12 @@ private theorem children_of_parent (xs : List (Item k)) (i : ℕ) (j : Fin xs.le
   | nil => exact Fin.elim0 j
   | cons x xs ih =>
     refine Fin.cases ?_ (fun j => ?_) j
-    · simp [nextFrom,List.filter_append,List.filter_map,Function.comp_def,later _ _ _ (Nat.lt_succ_self i)]
+    · simp [nextFrom,List.filter_append,List.filter_map,Function.comp_def,later _ _ _
+      (Nat.lt_succ_self i)]
     · have hn : i ≠ i + (j.val+1) := by omega
       have hb : (i == i + (j.val+1)) = false := beq_eq_false_iff_ne.mpr hn
-      simpa [nextFrom,List.filter_append,List.filter_map,Function.comp_def,Nat.add_assoc,Nat.add_comm 1,hb] using
+      simpa [nextFrom,List.filter_append, List.filter_map, Function.comp_def,
+        Nat.add_assoc, Nat.add_comm 1, hb] using
         ih (i+1) j
 
 private theorem parent_bound (xs : List (Item k)) (i : ℕ) (p : Item k) (h : p ∈ nextFrom i xs) :
@@ -87,7 +93,8 @@ private theorem stamp_bounds {β γ : Type*} [DecidableEq γ] (key : β → γ) 
       · have := ih _ h
         split_ifs at this <;> simp at * <;> omega
 
-private theorem stamp_order {β γ : Type*} [LinearOrder γ] [DecidableEq γ] (key : β → γ) (s : ℕ) (xs : List β)
+private theorem stamp_order {β γ : Type*} [LinearOrder γ] [DecidableEq γ]
+    (key : β → γ) (s : ℕ) (xs : List β)
     (hs : xs.Pairwise (fun x y => key x ≤ key y)) :
     ∀ p ∈ stamp key s xs, ∀ q ∈ stamp key s xs, p.1 ≤ q.1 ↔ key p.2 ≤ key q.2 := by
   induction xs generalizing s with
@@ -108,7 +115,8 @@ private theorem stamp_order {β γ : Type*} [LinearOrder γ] [DecidableEq γ] (k
         · simpa [t,he] using And.intro lo (And.intro ky (ih t hs.tail p h (t,y) hy))
         · have lt := lt_of_le_of_ne kx he
           have st : s < t := by simp [t,he]
-          exact ⟨st.le.trans lo,kx.trans ky,iff_of_false (by omega) (not_le.mpr (lt_of_lt_of_le lt ky))⟩
+          exact ⟨st.le.trans lo,kx.trans ky,iff_of_false (by omega) (not_le.mpr (lt_of_lt_of_le lt
+            ky))⟩
       change ∀ p ∈ (s,x)::tail, ∀ q ∈ (s,x)::tail, _
       intro p hp q hq
       rcases List.mem_cons.mp hp with rfl | hp <;> rcases List.mem_cons.mp hq with rfl | hq
@@ -137,7 +145,7 @@ private structure Hit (k : ℕ) where
   item : Item k
   emit : List ℕ → List ℕ
 
-private def compact (cap a : ℕ) : Fin (cap+1) := ⟨min a cap,by omega⟩
+private def compact (cap a : ℕ) : Fin (cap + 1) := ⟨min a cap,by omega⟩
 
 private def signature (x : Item k) (kids : List (Hit k)) := (label x.1).val :: kids.map Hit.rank
 
@@ -145,12 +153,12 @@ private def writer (x : Item k) (kids : List (Hit k)) (tail : List ℕ) :=
   0 :: ((label x.1).val + 2) :: kids.foldr (fun h acc => h.emit acc) (1 :: tail)
 
 private abbrev Payload (k : ℕ) := Item k × (List ℕ → List ℕ)
-private abbrev Input (k cap : ℕ) := List (Fin (cap+1)) × Payload k
+private abbrev Input (k cap : ℕ) := List (Fin (cap + 1)) × Payload k
 
 private def row (cap : ℕ) (x : Item k) (kids : List (Hit k)) : Input k cap :=
   ⟨(signature x kids).map (compact cap),x,writer x kids⟩
 
-private def orderKey {cap : ℕ} (x : Input k cap) := x.1.map Fin.val ++ [cap+1]
+private def orderKey {cap : ℕ} (x : Input k cap) := x.1.map Fin.val ++ [cap + 1]
 
 private def buckets (n : ℕ) (below : List (Hit k)) :=
   Radix.scatter (fun h : Hit k => compact n h.item.2) below (Vector.replicate _ [])
@@ -252,7 +260,7 @@ private theorem extend_lt {a b : List ℕ} (h : a < b) (hn : ¬ a <+: b) (s t : 
   induction h with
   | nil => simp at hn
   | rel h => exact List.Lex.rel h
-  | cons h ih =>
+  | cons _h ih =>
     apply List.Lex.cons
     apply ih
     simpa using hn
@@ -266,10 +274,11 @@ private theorem word_extend_lt {p q : RTree k} (h : canonString p < canonString 
 private def childText (hs : List (Hit k)) := (hs.map (fun h => canonString h.item.1)).flatten ++ [1]
 
 private theorem compare_children {cap : ℕ} (universeHits : List (Hit k))
-    (bound : ∀ h ∈ universeHits, h.rank < cap+1)
-    (ord : ∀ p ∈ universeHits, ∀ q ∈ universeHits, p.rank ≤ q.rank ↔ canonString p.item.1 ≤ canonString q.item.1)
+    (bound : ∀ h ∈ universeHits, h.rank < cap + 1)
+    (ord : ∀ p ∈ universeHits, ∀ q ∈ universeHits, p.rank ≤ q.rank ↔ canonString p.item.1 ≤
+      canonString q.item.1)
     (as bs : List (Hit k)) (ha : as ⊆ universeHits) (hb : bs ⊆ universeHits) :
-    as.map Hit.rank ++ [cap+1] < bs.map Hit.rank ++ [cap+1] ↔ childText as < childText bs := by
+    as.map Hit.rank ++ [cap + 1] < bs.map Hit.rank ++ [cap + 1] ↔ childText as < childText bs := by
   induction as generalizing bs with
   | nil =>
     cases bs with
@@ -291,11 +300,14 @@ private theorem compare_children {cap : ℕ} (universeHits : List (Hit k))
     | cons b bs =>
       have h₁ := ord a (ha (by simp)) b (hb (by simp))
       have h₂ := ord b (hb (by simp)) a (ha (by simp))
-      have ca : childText (a::as) = canonString a.item.1 ++ childText as := by simp [childText,List.append_assoc]
-      have cb : childText (b::bs) = canonString b.item.1 ++ childText bs := by simp [childText,List.append_assoc]
+      have ca : childText (a::as) = canonString a.item.1 ++ childText as :=
+          by simp [childText,List.append_assoc]
+      have cb : childText (b::bs) = canonString b.item.1 ++ childText bs :=
+          by simp [childText,List.append_assoc]
       rw [ca,cb]
       rcases lt_trichotomy a.rank b.rank with h | h | h
-      · exact iff_of_true (List.Lex.rel h) (word_extend_lt (lt_of_not_ge (fun e => h.not_ge (h₂.mpr e))) _ _)
+      · exact iff_of_true (List.Lex.rel h) (word_extend_lt (lt_of_not_ge (fun e =>
+        h.not_ge (h₂.mpr e))) _ _)
       · have he := le_antisymm (h₁.mp h.le) (h₂.mp h.ge)
         simp only [List.map_cons,List.cons_append,h,he]
         rw [show ∀ (s t : List ℕ) (n : ℕ), n::s < n::t ↔ s < t from fun _ _ _ => List.lex_cons_iff]
@@ -307,14 +319,16 @@ private theorem compare_children {cap : ℕ} (universeHits : List (Hit k))
       · exact iff_of_false (not_lt_of_gt (List.Lex.rel h))
           (not_lt_of_gt (word_extend_lt (lt_of_not_ge (fun e => h.not_ge (h₁.mpr e))) _ _))
 
-private theorem rows_index (xs : List (Item k)) (below : List (Hit k)) {p : Input k (k+below.length)}
+private theorem rows_index (xs : List (Item k)) (below : List (Hit k))
+    {p : Input k (k + below.length)}
     (hp : p ∈ rowsAt xs below) :
     ∃ i : Fin xs.length, p = row _ xs[i.val] ((buckets xs.length below)[i.val]'(by omega)) := by
   rw [rowsAt,List.mapFinIdx_eq_ofFn] at hp
   obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hp
   exact ⟨i,rfl⟩
 
-private theorem lift_correct (xs : List (Item k)) (below : List (Hit k)) (hc : Correct (nextFrom 0 xs) below) :
+private theorem lift_correct (xs : List (Item k)) (below : List (Hit k)) (hc :
+    Correct (nextFrom 0 xs) below) :
     Correct xs (liftLevel xs below) := by
   let cap := k + below.length
   let b := buckets xs.length below
@@ -336,10 +350,11 @@ private theorem lift_correct (xs : List (Item k)) (below : List (Hit k)) (hc : C
       rfl
     rw [comp]
     exact h
-  have hlen : xs.length = sorted.length := by simpa [sorted,rows,rowsAt] using sortPerm.length_eq.symm
+  have hlen : xs.length = sorted.length := by simpa [sorted,rows,rowsAt] using
+      sortPerm.length_eq.symm
   have belowLen := hc.perm.length_eq
   simp only [List.length_map] at belowLen
-  have small (h : Hit k) (hh : h ∈ below) : h.rank < cap+1 := by
+  have small (h : Hit k) (hh : h ∈ below) : h.rank < cap + 1 := by
     have := hc.bounded h hh
     dsimp [cap]; omega
   have localWords (i : Fin xs.length) : canonString xs[i.val].1 =
@@ -348,13 +363,13 @@ private theorem lift_correct (xs : List (Item k)) (below : List (Hit k)) (hc : C
     apply child_words _ _ perm
     exact ord.imp_of_mem (fun hp hq h => (hc.order _ (sub _ hp) _ (sub _ hq)).mp h)
   have compactKey (i : Fin xs.length) : orderKey (atRow i) =
-      (label xs[i.val].1).val :: ((kids i).map Hit.rank ++ [cap+1]) := by
+      (label xs[i.val].1).val :: ((kids i).map Hit.rank ++ [cap + 1]) := by
     have hlabel := (label xs[i.val].1).isLt
     have sub := (grouped_children xs below hc i).2.2
     simp only [orderKey,atRow,row,signature,List.map_cons,List.map_map,List.cons_append]
     apply congrArg₂ List.cons
     · exact Nat.min_eq_left (by dsimp [cap]; omega)
-    · apply congrArg (· ++ [cap+1])
+    · apply congrArg (· ++ [cap + 1])
       apply List.map_congr_left
       intro h hh
       exact Nat.min_eq_left (by have := small _ (sub _ hh); omega)
@@ -368,7 +383,8 @@ private theorem lift_correct (xs : List (Item k)) (below : List (Hit k)) (hc : C
     rcases lt_trichotomy (label xs[i.val].1).val (label xs[j.val].1).val with h | h | h
     · exact iff_of_true (List.Lex.rel h) (List.Lex.rel (by omega))
     · rw [h]
-      exact List.lex_cons_iff.trans ((compare_children below small hc.order (kids i) (kids j) it jt).trans
+      exact List.lex_cons_iff.trans ((compare_children below small hc.order (kids i)
+        (kids j) it jt).trans
         List.lex_cons_iff.symm)
     · exact iff_of_false (not_lt_of_gt (List.Lex.rel h))
         (asymm_of (List.Lex ((· < ·) : ℕ → ℕ → Prop)) (List.Lex.rel
@@ -393,14 +409,16 @@ private theorem lift_correct (xs : List (Item k)) (below : List (Hit k)) (hc : C
     obtain ⟨i,hi⟩ := rows_index _ _ (inRow _ ha)
     obtain ⟨j,hj⟩ := rows_index _ _ (inRow _ hb)
     rw [hi,hj]
-    change orderKey (atRow i) ≤ orderKey (atRow j) ↔ canonString xs[i.val].1 ≤ canonString xs[j.val].1
+    change orderKey (atRow i) ≤ orderKey (atRow j) ↔ canonString xs[i.val].1 ≤
+      canonString xs[j.val].1
     simpa only [not_lt] using not_congr (keyLt j i)
   · intro h hh tail
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hh
     obtain ⟨i,hi⟩ := rows_index _ _ (inRow _ hp)
     change p.2.2.2 tail = canonString p.2.2.1.1 ++ tail
     rw [hi]
-    exact writer_spec _ _ (localWords i) (fun q hq => hc.emits q ((grouped_children xs below hc i).2.2 q hq)) tail
+    exact writer_spec _ _ (localWords i) (fun q hq => hc.emits q ((grouped_children xs below hc
+      i).2.2 q hq)) tail
 
 private theorem number_correct (xs : List (Item k)) : Correct xs (number xs) := by
   cases xs with
@@ -410,9 +428,10 @@ termination_by weight xs
 decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons] at this; omega
 
 /-- Rank each occurrence in a common forest of rooted subtrees. -/
-def levelRanks (ts : List (RTree k)) :=
+@[no_expose] def levelRanks (ts : List (RTree k)) :=
   (number (ts.map (fun t => (t,0)))).map fun h => (h.rank,h.item.1)
 
+/-- Specification of ranks within a level. -/
 theorem levelRanks_spec (ts : List (RTree k)) :
     ((levelRanks ts).map Prod.snd).Perm ts ∧
     (∀ p ∈ levelRanks ts, p.1 < ts.length) ∧
@@ -430,11 +449,12 @@ theorem levelRanks_spec (ts : List (RTree k)) :
     exact hc.order a ha b hb
 
 /-- The two trees are numbered together, so a rank has a common meaning at a given depth. -/
-def rootIDs (s t : RTree k) : ℕ × ℕ :=
+@[no_expose] def rootIDs (s t : RTree k) : ℕ × ℕ :=
   let hs := number [(s,0),(t,1)]
   let idFor (i : ℕ) := ((hs.find? fun h => h.item.2 == i).map Hit.rank).getD 0
   (idFor 0,idFor 1)
 
+/-- Criterion for equal root identifiers. -/
 theorem rootIDs_eq_iff (s t : RTree k) :
     (rootIDs s t).1 = (rootIDs s t).2 ↔ canonString s = canonString t := by
   let xs : List (Item k) := [(s,0),(t,1)]
@@ -457,14 +477,16 @@ theorem rootIDs_eq_iff (s t : RTree k) :
   have a := hc.order p hp q hq
   have b := hc.order q hq p hp
   rw [ep,eq] at a b
-  exact ⟨fun h => le_antisymm (a.mp h.le) (b.mp h.ge),fun h => le_antisymm (a.mpr h.le) (b.mpr h.ge)⟩
+  exact ⟨fun h => le_antisymm (a.mp h.le) (b.mp h.ge),fun h => le_antisymm (a.mpr h.le)
+    (b.mpr h.ge)⟩
 
 /-- Emit the sorted bracket word by following the child order from the integer passes. -/
-def canonicalWord (t : RTree k) : List ℕ :=
+@[no_expose] def canonicalWord (t : RTree k) : List ℕ :=
   match number [(t,0)] with
   | [] => []
   | h::_ => h.emit []
 
+/-- Canonical word from the ranked levels. -/
 theorem canonicalWord_eq (t : RTree k) : canonicalWord t = canonString t := by
   have hc := number_correct [(t,0)]
   generalize he : number [(t,0)] = hs at hc
@@ -502,17 +524,21 @@ private theorem entries_count (xs : List (Item k)) :
 termination_by weight xs
 decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons] at this; omega
 
-def childRankEntries (t : RTree k) : ℕ := childEntries [(t,0)]
+/-- Rank entries of the child lists. -/
+@[no_expose] def childRankEntries (t : RTree k) : ℕ := childEntries [(t,0)]
 
+/-- There is one child rank entry per nonroot vertex. -/
 theorem childRankEntries_eq (t : RTree k) : childRankEntries t = size t - 1 := by
   have := entries_count [(t,0)]
   change childEntries [(t,0)] = _
   simp [weight] at this
   omega
 
-private theorem row_mass (xs : List (Item k)) (below : List (Hit k)) (hc : Correct (nextFrom 0 xs) below) :
+private theorem row_mass (xs : List (Item k)) (below : List (Hit k)) (hc :
+    Correct (nextFrom 0 xs) below) :
     ((rowsAt xs below).map (fun r => r.1.length)).sum = xs.length + (nextFrom 0 xs).length := by
-  have keys : (rowsAt xs below).map (fun r => r.1.length) = xs.map (fun x => (children x.1).length + 1) := by
+  have keys : (rowsAt xs below).map (fun r => r.1.length) = xs.map (fun x => (children x.1).length +
+      1) := by
     apply List.ext_getElem
     · simp [rowsAt]
     · intro i hi _
@@ -589,9 +615,11 @@ private theorem scan_bound {cap : ℕ} (xs : List (Input k cap)) :
       have h := comparisons_le (orderKey x) (orderKey y)
       have hlen : (orderKey x).length = x.1.length + 1 := by simp [orderKey]
       rw [hlen] at h
-      simp only [scanSteps,List.head?_cons, Option.map_some,Option.getD_some,List.length_cons,List.map_cons,
+      simp only [scanSteps,List.head?_cons,
+        Option.map_some,Option.getD_some,List.length_cons,List.map_cons,
         List.sum_cons] at ⊢
-      simp only [List.head?_cons,Option.map_some,Option.getD_some,List.length_cons,List.map_cons,List.sum_cons] at ih
+      simp only [List.head?_cons,Option.map_some,Option.getD_some, List.length_cons,
+        List.map_cons, List.sum_cons] at ih
       omega
 
 /-- Per-depth work for enumerating vertices and child entries, collecting children
@@ -601,7 +629,8 @@ private def levelSteps (xs : List (Item k)) (below : List (Hit k)) :=
   let rows := rowsAt xs below
   12 * xs.length + 14 * below.length + 5 + Radix.tupleSteps rows + scanSteps (Radix.sortTuples rows)
 
-private theorem level_bound (xs : List (Item k)) (below : List (Hit k)) (hc : Correct (nextFrom 0 xs) below) (nonempty : xs ≠ []) :
+private theorem level_bound (xs : List (Item k)) (below : List (Hit k)) (hc :
+    Correct (nextFrom 0 xs) below) (nonempty : xs ≠ []) :
     levelSteps xs below ≤ (11*k+116)*xs.length + 64*(nextFrom 0 xs).length + 28 := by
   let rows := rowsAt xs below
   have tuple := Radix.tupleSteps_bound rows
@@ -610,10 +639,12 @@ private theorem level_bound (xs : List (Item k)) (below : List (Hit k)) (hc : Co
   have lens := (perm.map (fun p => p.1.length)).sum_eq
   have er := perm.length_eq
   have hr : rows.length = xs.length := by simp [rows,rowsAt]
-  have hm : (rows.map (fun p => p.1.length)).sum = xs.length + (nextFrom 0 xs).length := row_mass xs below hc
+  have hm : (rows.map (fun p => p.1.length)).sum = xs.length + (nextFrom 0 xs).length :=
+      row_mass xs below hc
   have hb := hc.perm.length_eq
   simp only [List.length_map] at hb
-  change 12*xs.length + 14*below.length + 5 + Radix.tupleSteps rows + scanSteps (Radix.sortTuples rows) ≤ _
+  change 12*xs.length + 14*below.length + 5 + Radix.tupleSteps rows +
+    scanSteps (Radix.sortTuples rows) ≤ _
   have pos := List.length_pos_iff.mpr nonempty
   have hk : 11*k ≤ 11*k*xs.length := Nat.le_mul_of_pos_right _ pos
   rw [lens,er,hr,hm] at scan
@@ -676,17 +707,20 @@ decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons
 /-- Produce the canonical word and count the work on the same run. The final
 traversal charges one step per written token and a further step per token for
 traversal and reading the output. -/
-def canonicalWordWithSteps (t : RTree k) : List ℕ × ℕ :=
+@[no_expose] def canonicalWordWithSteps (t : RTree k) : List ℕ × ℕ :=
   let (roots,n) := counted [(t,0)]
   let w := match roots with | [] => [] | h::_ => h.emit []
   (w,n+2*w.length)
 
+/-- Correctness of the costed canonical word computation. -/
 theorem canonicalWordWithSteps_correct (t : RTree k) :
     (canonicalWordWithSteps t).1 = canonString t := by
   simpa [canonicalWordWithSteps,counted_spec,canonicalWord] using canonicalWord_eq t
 
+/-- Work of the AHU procedure. -/
 def ahuSteps (t : RTree k) : ℕ := (canonicalWordWithSteps t).2
 
+/-- Linear bound on AHU work. -/
 theorem ahuSteps_linear (t : RTree k) : ahuSteps t ≤ (11*k+214)*size t := by
   have h := forest_bound [(t,0)]
   simp only [weight,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Nat.add_zero] at h

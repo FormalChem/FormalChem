@@ -1,9 +1,13 @@
-import FormalChem.Kinetics.OscillatoryInstability.NormalForm
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+
+public import FormalChem.Kinetics.OscillatoryInstability.NormalForm
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
 # Trapping polygons and the two-crossing return map
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -16,9 +20,13 @@ open PoincareBendixson LaSalle BendixsonDulac
 
 /-- Left, bottom, top, and diagonal faces of a trapping polygon. -/
 structure Polygon (A B : ℝ) where
+  /-- Lower bound on the first concentration. -/
   left : ℝ
+  /-- Lower bound on the second concentration. -/
   bottom : ℝ
+  /-- Upper bound on the second concentration. -/
   top : ℝ
+  /-- Upper bound on the concentration sum. -/
   cap : ℝ
   left_pos : 0 < left
   bottom_pos : 0 < bottom
@@ -28,9 +36,11 @@ structure Polygon (A B : ℝ) where
   cap_in : A + top < cap
   top_pos : 0 < top
 
+/-- Region bounded by three coordinate faces and an upper bound on their sum. -/
 def trappingPolygon {A B : ℝ} (P : Polygon A B) : Set (ℝ × ℝ) :=
   {z | P.left ≤ z.1 ∧ P.bottom ≤ z.2 ∧ z.2 ≤ P.top ∧ z.1 + z.2 ≤ P.cap}
 
+/-- Construct an inward-pointing polygon for positive feed parameters. -/
 def positiveTrap {A B : ℝ} (hA : 0 < A) (hB : 0 < B) : Polygon A B := by
   let l := A/(2*(B+1))
   let H := (B+1)/l
@@ -56,12 +66,15 @@ private theorem closed_polygon (P : Polygon A B) : IsClosed (trappingPolygon P) 
     ((isClosed_le continuous_snd continuous_const).inter
     (isClosed_le (continuous_fst.add continuous_snd) continuous_const)))
 
+/-- The trapping polygon is compact. -/
 theorem compact_polygon (P : Polygon A B) : IsCompact (trappingPolygon P) := by
-  apply (isCompact_Icc (α := ℝ) (a := P.left) (b := P.cap)).prod isCompact_Icc
+  apply (isCompact_Icc (α := ℝ) (a := P.left) (b := P.cap)).prod (isCompact_Icc
+      (a := P.bottom) (b := P.top))
     |>.of_isClosed_subset (closed_polygon P)
   intro z ⟨hl,hb,ht,hc⟩
   exact ⟨⟨hl, by linarith [P.bottom_pos]⟩, hb, ht⟩
 
+/-- The equilibrium lies in the interior of the trapping polygon. -/
 theorem steadyState_interior (hA : 0 < A) (hB : 0 < B) (P : Polygon A B) :
     (A,B/A) ∈ interior (trappingPolygon P) := by
   have hl : P.left < A := by nlinarith [P.feed_in, mul_pos hB P.left_pos]
@@ -72,12 +85,16 @@ theorem steadyState_interior (hA : 0 < A) (hB : 0 < B) (P : Polygon A B) :
     nlinarith [P.top_in, mul_pos (sub_pos.mpr hl) P.top_pos])
   apply mem_interior_iff_mem_nhds.mpr
   have ho : IsOpen {z : ℝ × ℝ | P.left < z.1 ∧ P.bottom < z.2 ∧ z.2 < P.top ∧ z.1+z.2 < P.cap} :=
-    (isOpen_lt continuous_const continuous_fst).inter ((isOpen_lt continuous_const continuous_snd).inter
-    ((isOpen_lt continuous_snd continuous_const).inter (isOpen_lt (continuous_fst.add continuous_snd)
+    (isOpen_lt continuous_const continuous_fst).inter ((isOpen_lt continuous_const
+        continuous_snd).inter
+    ((isOpen_lt continuous_snd continuous_const).inter (isOpen_lt
+        (continuous_fst.add continuous_snd)
       continuous_const)))
-  exact mem_of_superset (ho.mem_nhds (show (A,B/A) ∈ _ from ⟨hl,hb,ht,by dsimp; linarith [P.cap_in]⟩))
+  exact mem_of_superset (ho.mem_nhds (show (A, B/A) ∈ _ from ⟨hl, hb, ht, by
+      dsimp; linarith [P.cap_in]⟩))
     (fun _ ⟨a,b,c,d⟩ => ⟨a.le,b.le,c.le,d.le⟩)
 
+/-- The velocity points inward on each face of the polygon. -/
 theorem inward_velocity (P : Polygon A B) {z : ℝ × ℝ} (hz : z ∈ trappingPolygon P) :
     let v := velocity A B z
     (z.1 = P.left → 0 < v.1) ∧ (z.2 = P.bottom → 0 < v.2) ∧
@@ -97,12 +114,13 @@ theorem inward_velocity (P : Polygon A B) {z : ℝ × ℝ} (hz : z ∈ trappingP
     nlinarith [mul_pos hx (sub_pos.mpr h)]
   · linarith [P.cap_in]
 
-private theorem stays_above {f : ℝ → ℝ} {v l t : ℝ} (h : HasDerivWithinAt f v (Ioi t) t)
+theorem stays_above {f : ℝ → ℝ} {v l t : ℝ} (h : HasDerivWithinAt f v (Ioi t) t)
     (hs : l ≤ f t) (hb : l = f t → 0 < v) : ∀ᶠ s in 𝓝[>] t, l ≤ f s := by
   rcases hs.lt_or_eq with hl | he
   · exact (h.continuousWithinAt.tendsto.eventually (Ioi_mem_nhds hl)).mono fun _ hh => le_of_lt hh
   · have lim := (hasDerivWithinAt_iff_tendsto_slope' (by simp : t ∉ Ioi t)).mp h
-    filter_upwards [lim.eventually (Ioi_mem_nhds (hb he)), self_mem_nhdsWithin] with s hv (ht : t < s)
+    filter_upwards [lim.eventually (Ioi_mem_nhds (hb he)),
+        self_mem_nhdsWithin] with s hv (ht : t < s)
     rw [slope_def_field] at hv
     change 0 < (f s - f t)/(s-t) at hv
     have := (div_pos_iff_of_pos_right (sub_pos.mpr ht)).mp hv
@@ -112,7 +130,8 @@ private theorem stays_above {f : ℝ → ℝ} {v l t : ℝ} (h : HasDerivWithinA
 inside the compact polygon. -/
 private theorem polygon_invariant_along (P : Polygon A B) {z : ℝ → ℝ × ℝ} {T : ℝ}
     (cc : ContinuousOn z (Icc 0 T))
-    (hz : ∀ t ∈ Icc 0 T, z t ∈ trappingPolygon P → HasDerivWithinAt z (velocity A B (z t)) (Icc 0 T) t)
+    (hz : ∀ t ∈ Icc 0 T, z t ∈ trappingPolygon P → HasDerivWithinAt z (velocity A B
+        (z t)) (Icc 0 T) t)
     (hi : z 0 ∈ trappingPolygon P) : MapsTo z (Icc 0 T) (trappingPolygon P) := by
   have closed : IsClosed ((z ⁻¹' trappingPolygon P) ∩ Icc 0 T) := by
     rw [inter_comm]
@@ -132,6 +151,7 @@ private theorem polygon_invariant_along (P : Polygon A B) {z : ℝ → ℝ × �
   filter_upwards [l,b',u,cap] with s h₁ h₂ h₃ h₄
   exact ⟨h₁,h₂,neg_le_neg_iff.mp h₃,neg_le_neg_iff.mp h₄⟩
 
+/-- Trajectories starting in the polygon remain inside it. -/
 theorem polygon_invariant (P : Polygon A B) {z : ℝ → ℝ × ℝ} {T : ℝ}
     (hz : ∀ t ∈ Icc 0 T, HasDerivWithinAt z (velocity A B (z t)) (Icc 0 T) t)
     (hi : z 0 ∈ trappingPolygon P) : MapsTo z (Icc 0 T) (trappingPolygon P) :=
@@ -139,7 +159,7 @@ theorem polygon_invariant (P : Polygon A B) {z : ℝ → ℝ × ℝ} {T : ℝ}
 
 /-- A bounded Lipschitz extension agrees with the polynomial kinetics on the
 entire trapping polygon. -/
-private theorem bounded_extension {S : Set (ℝ × ℝ)} (compact : IsCompact S) (A B : ℝ) :
+theorem bounded_extension {S : Set (ℝ × ℝ)} (compact : IsCompact S) (A B : ℝ) :
     ∃ (F : (ℝ × ℝ) → ℝ × ℝ) (K L : ℝ≥0), EqOn F (velocity A B) S ∧
       LipschitzWith K F ∧ ∀ x, ‖F x‖ ≤ L := by
   obtain ⟨R,hR,hs⟩ := compact.isBounded.subset_closedBall_lt 0 (0 : ℝ × ℝ)
@@ -156,12 +176,13 @@ private theorem bounded_extension {S : Set (ℝ × ℝ)} (compact : IsCompact S)
     fun z => (hL z).trans (Real.le_coe_toNNReal L)⟩
 
 /-- Glue finite Picard solutions on increasing time and initial-state boxes. -/
-private theorem complete_model {F : (ℝ × ℝ) → ℝ × ℝ} {K L : ℝ≥0} (lip : LipschitzWith K F)
+theorem complete_model {F : (ℝ × ℝ) → ℝ × ℝ} {K L : ℝ≥0} (lip : LipschitzWith K F)
     (bounded : ∀ x, ‖F x‖ ≤ L) : Nonempty (LaSalle.ModelAssumptions F) := by
   let box (n : ℝ≥0) := Metric.closedBall (0 : ℝ × ℝ) n ×ˢ Icc (-(n:ℝ)) n
   have segment (n : ℝ≥0) : ∃ γ : (ℝ × ℝ) × ℝ → ℝ × ℝ, ContinuousOn γ (box n) ∧
       ∀ x ∈ Metric.closedBall (0 : ℝ × ℝ) n, γ (x,0) = x ∧
-      ∀ t ∈ Icc (-(n:ℝ)) n, HasDerivWithinAt (fun s => γ (x,s)) (F (γ (x,t))) (Icc (-(n:ℝ)) n) t := by
+      ∀ t ∈ Icc (-(n:ℝ)) n, HasDerivWithinAt (fun s => γ (x, s)) (F (γ (x,
+          t))) (Icc (-(n:ℝ)) n) t := by
     let t₀ : Icc (-(n:ℝ)) n := ⟨0,neg_nonpos.mpr n.coe_nonneg,n.coe_nonneg⟩
     have pic : IsPicardLindelof (fun _ => F) t₀ 0 (L*n+n) n L K :=
       ⟨fun _ _ => lip.lipschitzOnWith,fun _ _ => continuousOn_const,fun _ _ x _ => bounded x,
@@ -179,7 +200,8 @@ private theorem complete_model {F : (ℝ × ℝ) → ℝ × ℝ} {K L : ℝ≥0}
     have hpos : 0 < a := (abs_nonneg t).trans_lt (lt_min ht hs)
     have ineq {s : ℝ} (h : s ∈ Ioo (-a) a) := abs_lt.mpr h
     apply ODE_solution_unique_of_mem_Ioo (v := fun _ => F) (s := fun _ => univ)
-      (fun _ _ => lip.lipschitzOnWith) (t₀ := 0) (show 0 ∈ Ioo (-a) a from ⟨neg_lt_zero.mpr hpos,hpos⟩)
+      (fun _ _ => lip.lipschitzOnWith) (t₀ := 0) (show 0 ∈ Ioo (-a) a from ⟨neg_lt_zero.mpr hpos,
+          hpos⟩)
       (fun _ h => ⟨deriv' hn ((ineq h).trans_le (min_le_left ..)), trivial⟩)
       (fun _ h => ⟨deriv' hm ((ineq h).trans_le (min_le_right ..)), trivial⟩)
       (((sol n x (by simpa using hn)).1).trans ((sol m x (by simpa using hm)).1).symm)
@@ -239,10 +261,12 @@ private theorem compact_orbit_crosses {F : (ℝ × ℝ) → ℝ × ℝ}
     ((eventually_ge_atTop 0).mono fun _ ht => inv ht hx)
   have sign (p : ℝ × ℝ) (hp : p ∈ S) : 0 ≤ σ*(p.1-A) := by
     have cl : IsClosed {z : ℝ × ℝ | 0 ≤ σ*(z.1-A)} := isClosed_le continuous_const (by fun_prop)
-    exact cl.mem_of_mapClusterPt ((mem_omegaLimit_singleton_iff_mapClusterPt atTop m.flow x p).mp hp)
+    exact cl.mem_of_mapClusterPt ((mem_omegaLimit_singleton_iff_mapClusterPt atTop
+        m.flow x p).mp hp)
       ((eventually_ge_atTop 0).mono hn)
   let total := fun p : ℝ × ℝ => σ*(p.1+p.2)
-  obtain ⟨p,hp,lo⟩ := compact.exists_isMinOn ne (show Continuous total by unfold total; fun_prop).continuousOn
+  obtain ⟨p, hp, lo⟩ := compact.exists_isMinOn ne (show Continuous total by
+      unfold total; fun_prop).continuousOn
   let z := fun t => m.flow t p
   have valid (t : ℝ) := sub (invar t hp)
   have sol (t : ℝ) := (m.solves p t).congr_deriv (eq (valid t))
@@ -264,8 +288,10 @@ private theorem compact_orbit_crosses {F : (ℝ × ℝ) → ℝ × ℝ}
     filter_upwards [Ioi_mem_nhds (zero_lt_one : (0:ℝ)<1)] with t (ht : 0<t)
     have he := mul_left_cancel₀ hs (show σ*((z t).1+(z t).2) = σ*((z 1).1+(z 1).2) from
       (eql t ht.le).trans (eql 1 zero_le_one).symm)
-    exact Prod.ext ((fst t ht).trans (fst 1 zero_lt_one).symm) (by linarith [fst t ht,fst 1 zero_lt_one])
-  exact reg _ (valid 1) ((m.solves p 1).unique ((hasDerivAt_const 1 (z 1)).congr_of_eventuallyEq constant))
+    exact Prod.ext ((fst t ht).trans (fst 1 zero_lt_one).symm) (by
+        linarith [fst t ht, fst 1 zero_lt_one])
+  exact reg _ (valid 1) ((m.solves p 1).unique ((hasDerivAt_const 1
+      (z 1)).congr_of_eventuallyEq constant))
 
 /-- A downward zero between opposite signs, allowing a horizontal tangent. -/
 private theorem downward_zero {f g : ℝ → ℝ} (h : ∀ t, HasDerivAt f (g t) t)
@@ -274,7 +300,8 @@ private theorem downward_zero {f g : ℝ → ℝ} (h : ∀ t, HasDerivAt f (g t)
   let Z := Icc a b ∩ f ⁻¹' {0}
   have cf := continuous_iff_continuousAt.mpr (fun t => (h t).continuousAt)
   have comp : IsCompact Z := isCompact_Icc.inter_right (isClosed_singleton.preimage cf)
-  obtain ⟨u,hu,he⟩ := intermediate_value_Icc' hab.le cf.continuousOn (show 0 ∈ Icc (f b) (f a) from ⟨hb.le,ha.le⟩)
+  obtain ⟨u, hu, he⟩ := intermediate_value_Icc' hab.le cf.continuousOn
+      (show 0 ∈ Icc (f b) (f a) from ⟨hb.le, ha.le⟩)
   obtain ⟨t,ht,least⟩ := comp.exists_isLeast (show Z.Nonempty from ⟨u,hu,he⟩)
   have zero : f t = 0 := ht.2
   have at' : a < t := lt_of_le_of_ne ht.1.1 (fun e => ha.ne' (e ▸ zero))
@@ -287,7 +314,8 @@ private theorem downward_zero {f g : ℝ → ℝ} (h : ∀ t, HasDerivAt f (g t)
     |>.1
   obtain ⟨w,hw,hw'⟩ := intermediate_value_Icc' hs.1.le cf.continuousOn
     (show 0 ∈ Icc (f s) (f a) from ⟨neg.le,ha.le⟩)
-  exact (least (show w ∈ Z from ⟨⟨hw.1,hw.2.trans (hs.2.le.trans tb.le)⟩,hw'⟩)).not_gt (hw.2.trans_lt hs.2)
+  exact (least (show w ∈ Z from ⟨⟨hw.1, hw.2.trans (hs.2.le.trans tb.le)⟩,
+      hw'⟩)).not_gt (hw.2.trans_lt hs.2)
 
 private def downHits {X : Type*} (f g : X × ℝ → ℝ) (x : X) : Set ℝ :=
   {t | 0 ≤ t ∧ f (x,t) = 0 ∧ g (x,t) ≤ 0}
@@ -306,9 +334,10 @@ private theorem downTime_least {X : Type*} [TopologicalSpace X] {f g : X × ℝ 
 /-- Continuity of a first downward hit. Compactness excludes earlier hits
 under perturbation. Transversality gives bracketing signs at the hit. -/
 private theorem continuous_downTime {X : Type*} [TopologicalSpace X] {f g : X × ℝ → ℝ}
-    (cf : Continuous f) (cg : Continuous g) (der : ∀ x t, HasDerivAt (fun s => f (x,s)) (g (x,t)) t)
+    (cf : Continuous f) (cg : Continuous g)
+    (der : ∀ x t, HasDerivAt (fun s => f (x, s)) (g (x, t)) t)
     {x : X} (ne : (downHits f g x).Nonempty)
-    (ht : 0 < downTime f g x) (neg : g (x,downTime f g x) < 0) :
+    (ht : 0 < downTime f g x) (neg : g (x, downTime f g x) < 0) :
     ContinuousAt (downTime f g) x := by
   let T := downTime f g x
   have least := downTime_least cf cg ne
@@ -319,15 +348,18 @@ private theorem continuous_downTime {X : Type*} [TopologicalSpace X] {f g : X ×
     obtain ⟨a,ha,ha'⟩ := ((ev.filter_mono (nhdsLT_le_nhdsNE _)).and (Ioo_mem_nhdsLT ht)).exists
     obtain ⟨b,hb,hb'⟩ := ((ev.filter_mono (nhdsGT_le_nhdsNE _)).and (Ioo_mem_nhdsGT hu)).exists
     rw [slope_def_field,zero,sub_zero] at ha hb
-    have pos : 0 < f (x,a) := ((div_neg_iff.mp ha).resolve_right (fun h => ha'.2.not_gt (sub_pos.mp h.2))).1
-    have neg' : f (x,b) < 0 := ((div_neg_iff.mp hb).resolve_left (fun h => hb'.1.not_gt (sub_neg.mp h.2))).1
-    filter_upwards [((cf.comp (continuous_id.prodMk continuous_const)).continuousAt.tendsto.eventually
-      (Ioi_mem_nhds pos)), ((cf.comp (continuous_id.prodMk continuous_const)).continuousAt.tendsto.eventually
+    have pos : 0 < f (x, a) := ((div_neg_iff.mp ha).resolve_right (fun h =>
+        ha'.2.not_gt (sub_pos.mp h.2))).1
+    have neg' : f (x, b) < 0 := ((div_neg_iff.mp hb).resolve_left (fun h =>
+        hb'.1.not_gt (sub_neg.mp h.2))).1
+    filter_upwards [((cf.comp (continuous_id.prodMk
+        continuous_const)).continuousAt.tendsto.eventually
+      (Ioi_mem_nhds pos)), ((cf.comp (continuous_id.prodMk
+          continuous_const)).continuousAt.tendsto.eventually
       (Iio_mem_nhds neg'))] with y h₁ h₂
     obtain ⟨s,hs,e,g'⟩ := downward_zero (der y) (ha'.2.trans hb'.1) h₁ h₂
     have mem : s ∈ downHits f g y := ⟨(ha'.1.trans hs.1).le,e,g'⟩
     exact ⟨s,mem,hs.2.trans hb'.2⟩
-
   apply tendsto_order.mpr
   constructor
   · intro l hl
@@ -335,14 +367,16 @@ private theorem continuous_downTime {X : Type*} [TopologicalSpace X] {f g : X ×
       apply isCompact_Icc.eventually_forall_of_forall_eventually
       intro t ht'
       have ho : IsOpen {w | f w ≠ 0 ∨ 0 < g w} :=
-        (isOpen_ne_fun cf (continuous_const (y := (0:ℝ)))).union (isOpen_lt (continuous_const (y := (0:ℝ))) cg)
+        (isOpen_ne_fun cf (continuous_const (y := (0:ℝ)))).union (isOpen_lt
+            (continuous_const (y := (0:ℝ))) cg)
       apply ho.mem_nhds
       change f (x,t) ≠ 0 ∨ 0 < g (x,t)
       by_contra! h
       exact (least.2 (show t ∈ downHits f g x from ⟨ht'.1,h⟩)).not_gt (ht'.2.trans_lt hl)
     filter_upwards [avoid,early (T+1) (by linarith)] with y hy ⟨s,hits,_⟩
     have mem := (downTime_least cf cg ⟨s,hits⟩).1
-    exact lt_of_not_ge fun h => (hy _ ⟨mem.1,h⟩).elim (fun hn => hn mem.2.1) (fun hp => hp.not_ge mem.2.2)
+    exact lt_of_not_ge fun h => (hy _ ⟨mem.1, h⟩).elim (fun hn => hn mem.2.1) (fun hp =>
+        hp.not_ge mem.2.2)
   · intro u hu
     filter_upwards [early u hu] with y ⟨s,mem,hs⟩
     exact ((downTime_least cf cg ⟨s,mem⟩).2 mem).trans_lt hs
@@ -372,7 +406,7 @@ private def nextPoint (A σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSall
 private theorem opposite_section {F : (ℝ × ℝ) → ℝ × ℝ} (hA : 0 < A) (m : LaSalle.ModelAssumptions F)
     (cF : Continuous F) {K : Set (ℝ × ℝ)} (hK : IsCompact K) (inv : IsForwardInvariant m.flow K)
     (reg : ∀ x ∈ K, F x ≠ 0) (eq : EqOn F (velocity A B) K)
-    {x : ℝ × ℝ} (hx : x ∈ K) (xa : x.1 = A) {σ : ℝ} (up : 0 < σ*(x.2-B/A)) :
+    {x : ℝ × ℝ} (hx : x ∈ K) (xa : x.1 = A) {σ : ℝ} (up : 0 < σ * (x.2 - B / A)) :
     let T := nextTime A σ m x
     let y := nextPoint A σ m x
     0 < T ∧ y ∈ K ∧ y.1 = A ∧ σ*(y.2-B/A) < 0 ∧ ContinuousAt (nextPoint A σ m) x := by
@@ -383,7 +417,8 @@ private theorem opposite_section {F : (ℝ × ℝ) → ℝ × ℝ} (hA : 0 < A) 
   have cf : Continuous f := by unfold f sectionHeight; fun_prop
   have cg : Continuous g := by unfold g sectionSpeed; fun_prop
   have d (w : ℝ × ℝ) (t : ℝ) : HasDerivAt (fun s => f (w,s)) (g (w,t)) t :=
-    (((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t (m.solves w t)).sub_const A).const_mul σ
+    (((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
+        (m.solves w t)).sub_const A).const_mul σ
   have sign {v : ℝ × ℝ} (hv : v ∈ K) (h : v.1 = A) :
       σ*(F v).1 = A^2*(σ*(v.2-B/A)) := by
     rw [eq hv, show v = (A,v.2) by exact Prod.ext h rfl, section_velocity hA]
@@ -405,16 +440,18 @@ private theorem opposite_section {F : (ℝ × ℝ) → ℝ × ℝ} (hA : 0 < A) 
   have hT : 0 < T := lt_of_le_of_ne mem.1 (fun e => sp.not_ge (e ▸ mem.2.2))
   have hy : y ∈ K := inv hT.le hx
   have ya : y.1 = A := sub_eq_zero.mp ((mul_eq_zero.mp mem.2.1).resolve_left hs)
-  have nz : y.2 ≠ B/A := fun hy' => reg y hy ((eq hy).trans ((velocity_zero_iff hA B y).2 (Prod.ext ya hy')))
+  have nz : y.2 ≠ B/A := fun hy' => reg y hy ((eq hy).trans ((velocity_zero_iff hA B y).2
+      (Prod.ext ya hy')))
   have neg : σ*(y.2-B/A) < 0 := by
     have bound : σ*(F y).1 ≤ 0 := mem.2.2
     rw [sign hy ya] at bound
-    exact lt_of_le_of_ne (nonpos_of_mul_nonpos_right bound (sq_pos_of_pos hA)) (mul_ne_zero hs (sub_ne_zero.mpr nz))
+    exact lt_of_le_of_ne (nonpos_of_mul_nonpos_right bound (sq_pos_of_pos hA))
+        (mul_ne_zero hs (sub_ne_zero.mpr nz))
   have gone : g (x,T) < 0 := (sign hy ya).trans_lt (mul_neg_of_pos_of_neg (sq_pos_of_pos hA) neg)
   have cont := continuous_downTime cf cg d ne hT gone
   exact ⟨hT,hy,ya,neg,m.flow.cont'.continuousAt.comp (cont.prodMk continuousAt_id)⟩
 
-private theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
     (P : Polygon A B) {K : Set (ℝ × ℝ)} (sub : K ⊆ trappingPolygon P)
     (agree : EqOn F (velocity A B) (trappingPolygon P))
     (inv : ∀ {T : ℝ} {z : ℝ → ℝ × ℝ}, z 0 ∈ K →
@@ -426,15 +463,16 @@ private theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : L
   have outer := polygon_invariant_along (T := t) P
     (fun s _ => (sol s).continuousAt.continuousWithinAt)
     (fun s _ hs => (sol s).hasDerivWithinAt.congr_deriv (agree hs)) (sub init)
-  exact inv init (fun s hs => (sol s).hasDerivWithinAt.congr_deriv (agree (outer hs))) (right_mem_Icc.mpr ht)
+  exact inv init (fun s hs => (sol s).hasDerivWithinAt.congr_deriv (agree (outer hs)))
+      (right_mem_Icc.mpr ht)
 
 /-- An ascending section interval in a compact regular invariant set gives
 a periodic orbit by the intermediate value theorem for its return map. -/
-private theorem cycle_of_section (hA : 0 < A) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+theorem cycle_of_section (hA : 0 < A) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
     (cF : Continuous F) {K : Set (ℝ × ℝ)} (hK : IsCompact K) (inv : IsForwardInvariant m.flow K)
     (reg : ∀ x ∈ K, F x ≠ 0) (eq : EqOn F (velocity A B) K)
     {l h : ℝ} (lh : l ≤ h)
-    (section_iff : ∀ y, y ∈ Icc l h ↔ (A,y) ∈ K ∧ B/A < y) :
+    (section_iff : ∀ y, y ∈ Icc l h ↔ (A, y) ∈ K ∧ B / A < y) :
     ∃ γ T, IsPeriodicOrbit (velocity A B) γ T ∧ range γ ⊆ K := by
   let down := nextPoint A 1 m
   let up := nextPoint A (-1) m
@@ -454,10 +492,12 @@ private theorem cycle_of_section (hA : 0 < A) {F : (ℝ × ℝ) → ℝ × ℝ} 
     exact ⟨hmem,ha',inI,(uc.comp dc).comp (continuousAt_const.prodMk continuousAt_id),
       _,add_pos hu ht,m.flow.map_add ..⟩
   obtain ⟨y,hy,fix⟩ := exists_mem_Icc_isFixedPt_of_mapsTo (f := fun y => (both y).2)
-    (fun s hs => (returns s hs).2.2.2.1.snd.continuousWithinAt) lh (fun s hs => (returns s hs).2.2.1)
+    (fun s hs => (returns s hs).2.2.2.1.snd.continuousWithinAt) lh (fun s hs =>
+        (returns s hs).2.2.1)
   obtain ⟨_,ha,_,_,T,hT,he⟩ := returns y hy
   have p : m.flow T (A,y) = (A,y) := he.trans (Prod.ext ha fix)
-  have per : Function.Periodic (fun s => m.flow s (A,y)) T := fun s => by dsimp only; rw [m.flow.map_add,p]
+  have per : Function.Periodic (fun s => m.flow s (A, y)) T := fun s => by
+      dsimp only; rw [m.flow.map_add, p]
   have contained (t : ℝ) : m.flow t (A,y) ∈ K := by
     obtain ⟨n,hn⟩ := exists_nat_gt (-t/T)
     have ht : 0 ≤ t+n*T := by have := (div_lt_iff₀ hT).mp hn; linarith

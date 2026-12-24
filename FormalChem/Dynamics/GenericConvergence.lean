@@ -1,6 +1,8 @@
-import FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+module
+
+public import FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # Order and convergence in cooperative semiflows
@@ -11,6 +13,8 @@ space, with its relative topology. Compactness of an orbit closure is taken in t
 References: M. W. Hirsch, *Systems of differential equations that are competitive or
 cooperative II* (1985); M. W. Hirsch and H. L. Smith, *Monotone dynamical systems*, §1.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.GenericConvergence
 
@@ -28,7 +32,8 @@ theorem dense_quasiconvergent (hD : IsOpen D) (hF : StronglyMonotone F)
     (hc : ∀ x, PrecompactOrbit F x) : Dense {x | Quasiconvergent F x} := by
   let B := Subtype.val '' {x | ¬ Quasiconvergent F x}
   have hnull : volume B = 0 := exceptional_volume_zero hD.measurableSet hF hc
-  have hd : Dense Bᶜ := interior_eq_empty_iff_dense_compl.mp (volume.interior_eq_empty_of_null hnull)
+  have hd : Dense Bᶜ := interior_eq_empty_iff_dense_compl.mp
+      (volume.interior_eq_empty_of_null hnull)
   apply dense_iff_inter_open.mpr
   intro U hU hne
   obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := hd.inter_open_nonempty _ (hD.isOpenMap_subtype_val U hU)
@@ -88,7 +93,8 @@ private theorem rate_gap {f : State n → State n} (hD : IsOpen D) (hseg : PConv
   let g := fun t : ℝ => ∑ i ∈ S, f (z t) i
   have hd {t} (ht : t ∈ Icc (0 : ℝ) 1) :
       HasDerivAt g (∑ i ∈ S, fderiv ℝ f (z t) v i) t := by
-    have hz : HasDerivAt z v t := by simpa [z] using ((hasDerivAt_id' t).smul_const v).const_add x.val
+    have hz : HasDerivAt z v t := by
+        simpa [z] using ((hasDerivAt_id' t).smul_const v).const_add x.val
     have hdf := ((hf _ (hdom ht)).contDiffAt (hD.mem_nhds (hdom ht))).differentiableAt one_ne_zero
     exact HasDerivAt.fun_sum fun i _ => hasDerivAt_pi.mp (hdf.hasFDerivAt.comp_hasDerivAt t hz) i
   obtain ⟨t, ht, hm⟩ := exists_deriv_eq_slope (f := g) zero_lt_one
@@ -123,7 +129,8 @@ private theorem no_meeting {f : State n → State n} (hD : IsOpen D) (hf : ContD
   obtain ⟨K, U, hU, hK⟩ := ((hf _ hza).contDiffAt (hD.mem_nhds hza)).exists_lipschitzOnWith
   have hxU := (trajectory_cont (F := F) x).tendsto a |>.eventually hU
   change U ∈ 𝓝 (trajectory F x a) at hU
-  have hyU : ∀ᶠ s in 𝓝 a, trajectory F y s ∈ U := (trajectory_cont (F := F) y).tendsto a |>.eventually (ha.2 ▸ hU)
+  have hyU : ∀ᶠ s in 𝓝 a, trajectory F y s ∈ U := (trajectory_cont (F := F) y).tendsto
+      a |>.eventually (ha.2 ▸ hU)
   have H := ODE_solution_unique_of_eventually (v := fun _ => f) (s := fun _ => U)
     (.of_forall fun _ => hK)
     (((lt_mem_nhds hapos).and hxU).mono fun s h => ⟨(hs x).2 s h.1, h.2⟩)
@@ -143,7 +150,8 @@ private theorem preserve_interior {f : State n → State n} (hD : IsOpen D) (hse
   have ho : IsOpen {s : ℝ | StrictlyBelow (trajectory F x s) (trajectory F y s)} := by
     simp only [StrictlyBelow, ofPred_forall]
     exact isOpen_iInter_of_finite fun i => isOpen_lt
-      ((continuous_apply i).comp (trajectory_cont x)) ((continuous_apply i).comp (trajectory_cont y))
+      ((continuous_apply i).comp (trajectory_cont x)) ((continuous_apply i).comp
+          (trajectory_cont y))
   have hcl : IsClosed B := isClosed_Ici.inter ho.isClosed_compl
   have hbd : BddBelow B := ⟨0, fun _ h => h.1⟩
   let a := sInf B
@@ -201,11 +209,13 @@ touching coordinates forces one touching rate to point strictly into the cone. -
 theorem stronglyMonotone_of_irreducible (hD : IsOpen D) (hseg : PConvex D)
     {f : State n → State n} (hf : ContDiffOn ℝ 1 f D)
     (hc : CooperativeOn f D) (hir : IrreducibleOn f D)
-    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ => (F t.toNNReal x).val)) :
+    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ =>
+        (F t.toNNReal x).val)) :
     StronglyMonotone F := by
   have hm (t : ℝ≥0) : Monotone (F t) := by
     intro x y hxy
-    have hlim := ((F.continuous_toFun t).tendsto y).comp ((shift_lim hD y).mono_left (nhdsWithin_le_nhds (s := Ioi 0)))
+    have hlim := ((F.continuous_toFun t).tendsto y).comp ((shift_lim hD y).mono_left
+        (nhdsWithin_le_nhds (s := Ioi 0)))
     apply ge_of_tendsto hlim
     filter_upwards [(shift_mem hD y).filter_mono (nhdsWithin_le_nhds (s := Ioi 0)),
       self_mem_nhdsWithin] with s hsD (hs' : 0 < s)
@@ -236,13 +246,16 @@ theorem stronglyMonotone_of_irreducible (hD : IsOpen D) (hseg : PConvex D)
 theorem hirsch_generic_convergence (hD : IsOpen D) (hseg : PConvex D)
     {f : State n → State n} (hf : ContDiffOn ℝ 1 f D)
     (hc : CooperativeOn f D) (hir : IrreducibleOn f D)
-    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ => (F t.toNNReal x).val))
+    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ =>
+        (F t.toNNReal x).val))
     (hcomp : ∀ x, PrecompactOrbit F x) :
     volume (Subtype.val '' {x | ¬ Quasiconvergent F x}) = 0 :=
-  exceptional_volume_zero hD.measurableSet (stronglyMonotone_of_irreducible hD hseg hf hc hir hs) hcomp
+  exceptional_volume_zero hD.measurableSet (stronglyMonotone_of_irreducible hD hseg
+      hf hc hir hs) hcomp
 
 private theorem field_zero_of_fixed {f : State n → State n}
-    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ => (F t.toNNReal x).val))
+    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ =>
+        (F t.toNNReal x).val))
     {p : D} (hp : Equilibrium F p) : f p.val = 0 := by
   have he (t : ℝ) : (F t.toNNReal p).val = p.val := congrArg Subtype.val (hp _)
   have hd := (hs p).2 1 zero_lt_one
@@ -254,9 +267,11 @@ neighborhood of the zeros of its vector field. -/
 theorem hirsch_approaches_equilibria (hD : IsOpen D) (hseg : PConvex D)
     {f : State n → State n} (hf : ContDiffOn ℝ 1 f D)
     (hc : CooperativeOn f D) (hir : IrreducibleOn f D)
-    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ => (F t.toNNReal x).val))
+    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ =>
+        (F t.toNNReal x).val))
     (hcomp : ∀ x, PrecompactOrbit F x) :
-    volume (Subtype.val '' {x : D | ¬ Tendsto (fun t => F t x) atTop (𝓝ˢ {p : D | f p.val = 0})}) = 0 := by
+    volume (Subtype.val '' {x : D | ¬ Tendsto (fun t => F t x) atTop (𝓝ˢ {p : D | f p.val =
+        0})}) = 0 := by
   apply measure_mono_null (image_mono ?_) (hirsch_generic_convergence hD hseg hf hc hir hs hcomp)
   intro x hbad hq
   apply hbad
@@ -269,7 +284,8 @@ zero set. Both equilibrium and trajectory convergence are stated in terms of the
 theorem hirsch_dense_open_convergence (hD : IsOpen D) (hseg : PConvex D)
     {f : State n → State n} (hf : ContDiffOn ℝ 1 f D)
     (hc : CooperativeOn f D) (hir : IrreducibleOn f D)
-    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ => (F t.toNNReal x).val))
+    (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (fun t : ℝ =>
+        (F t.toNNReal x).val))
     (hcomp : ∀ x, PrecompactOrbit F x) (hE : IsTotallyDisconnected {p : D | f p.val = 0}) :
     ∃ U : Set D, IsOpen U ∧ Dense U ∧
       ∀ x ∈ U, ∃ p : D, f p.val = 0 ∧ Tendsto (fun t => F t x) atTop (𝓝 p) := by
@@ -296,7 +312,7 @@ private theorem exchange_mean (t : ℝ) (x : State 2) : mean (exchange t x) = me
   ring
 
 /-- The explicit continuous semiflow on the whole plane for the exchange field. -/
-noncomputable def exchangeFlow : Flow ℝ≥0 (univ : Set (State 2)) where
+@[no_expose] noncomputable def exchangeFlow : Flow ℝ≥0 (univ : Set (State 2)) where
   toFun t x := ⟨exchange t x.val, mem_univ _⟩
   cont' := by
     apply Continuous.subtype_mk
@@ -319,12 +335,16 @@ private theorem exchange_deriv (x : State 2) (t : ℝ) :
     HasDerivAt (fun s => exchange s x) (exchangeField (exchange t x)) t := by
   apply hasDerivAt_pi.mpr
   intro i
-  have hd := ((((hasDerivAt_id' t).const_mul 2).neg.exp).const_mul (x i - mean x)).const_add (mean x)
-  convert hd using 1 <;> first | rfl | (unfold exchangeField exchange mean; simp only [Pi.neg_apply]; ring)
+  have hd := ((((hasDerivAt_id' t).const_mul 2).neg.exp).const_mul (x i -
+      mean x)).const_add (mean x)
+  convert hd using 1 <;> first
+    | rfl
+    | unfold exchangeField exchange mean; simp only [Pi.neg_apply]; ring
 
 /-- All forward exchange trajectories solve the ODE, including the right derivative at zero. -/
 theorem exchange_solution (x : (univ : Set (State 2))) :
-    Chemlib.Dynamics.IsGlobalForwardSolution exchangeField x.val (fun t : ℝ => (exchangeFlow t.toNNReal x).val) := by
+    Chemlib.Dynamics.IsGlobalForwardSolution exchangeField x.val (fun t : ℝ =>
+        (exchangeFlow t.toNNReal x).val) := by
   apply (Chemlib.Dynamics.isGlobalForwardSolution_iff_ici _ _ _).mpr
   constructor
   · ext i
@@ -367,9 +387,11 @@ theorem exchange_strongly_monotone : StronglyMonotone exchangeFlow := by
     rw [exchange_jac z i j h]
     norm_num
 
-/-- The equilibrium selected by the exchange dynamics has both coordinates equal to the initial mean. -/
+/-- The equilibrium selected by the exchange dynamics has both coordinates equal to the initial
+mean. -/
 theorem exchange_converges (x : (univ : Set (State 2))) :
-    Tendsto (fun t => (exchangeFlow t x).val) atTop (𝓝 (fun _ : Fin 2 => (x.val 0 + x.val 1) / 2)) := by
+    Tendsto (fun t => (exchangeFlow t x).val) atTop (𝓝 (fun _ : Fin 2 =>
+        (x.val 0 + x.val 1) / 2)) := by
   have ht : Tendsto (fun t : ℝ≥0 => 2 * (t : ℝ)) atTop atTop :=
     (tendsto_const_mul_atTop_of_pos (by norm_num : (0 : ℝ) < 2)).mpr
       (NNReal.tendsto_coe_atTop.mpr tendsto_id)

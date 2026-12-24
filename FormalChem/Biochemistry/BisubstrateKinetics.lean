@@ -1,13 +1,15 @@
-import Mathlib.Algebra.MvPolynomial.Division
-import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
-import Mathlib.Basic.Real.Basic
-import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.MvPolynomial.Division
+public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.RingTheory.Polynomial.UniqueFactorization
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Bisubstrate initial velocities
@@ -54,28 +56,39 @@ References: Segel, Enzyme Kinetics (1975), Ch. 9; Cleland, Biochim. Biophys.
 Acta 67 (1963), 104-137 and 173-187.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Biochemistry.BisubstrateKinetics
 
 noncomputable section
 
 /-- Four coefficients in the order constant, A, B, AB. -/
 structure Denominator where
+  /-- Constant term. -/
   c : ℝ
+  /-- Coefficient of the first substrate. -/
   a : ℝ
+  /-- Coefficient of the second substrate. -/
   b : ℝ
+  /-- Mixed substrate coefficient. -/
   ab : ℝ
 
+/-- Value of the bilinear rate denominator. -/
 def Denominator.value (d : Denominator) (A B : ℝ) : ℝ :=
   d.c + d.a * A + d.b * B + d.ab * A * B
 
+/-- Initial velocity for a two-substrate reaction. -/
 def initialRate (n : ℝ) (d : Denominator) (A B : ℝ) : ℝ :=
   n * A * B / d.value A B
 
+/-- Denominator for ordered sequential binding. -/
 def orderedDen (u r w s k : ℝ) : Denominator :=
   ⟨r * (s + k), u * (s + k), w * k, u * w⟩
 
+/-- Denominator for random sequential binding. -/
 def randomDen (a b c : ℝ) : Denominator := ⟨1, a, b, a * c⟩
 
+/-- Denominator for the ping-pong mechanism. -/
 def pingPongDen (Ka Kb k l : ℝ) : Denominator :=
   ⟨0, k * Kb, l * Ka, k + l⟩
 
@@ -122,6 +135,7 @@ theorem pingPong_steady_state {A B u r w s k l E EA F FB Et : ℝ}
 def line (n : ℝ) (d : Denominator) (y x : ℝ) : ℝ :=
   ((d.c * y + d.b) * x + (d.a * y + d.ab)) / n
 
+/-- Reciprocal form of the initial-rate law. -/
 theorem reciprocal_rate {A B n : ℝ} (d : Denominator)
     (hA : 0 < A) (hB : 0 < B) (hn : 0 < n) (hd : 0 < d.value A B) :
     1 / initialRate n d A B = line n d (1 / B) (1 / A) := by
@@ -172,6 +186,7 @@ def Noncompetitive (m c m' c' : ℝ) : Prop := m < m' ∧ c < c'
 def PureNoncompetitive (m c m' c' : ℝ) : Prop :=
   ∃ t : ℝ, 1 < t ∧ m' = t * m ∧ c' = t * c
 
+/-- Slope and intercept criteria for competitive and pure noncompetitive inhibition. -/
 theorem inhibition_conditions {m c dm dc : ℝ} (hc : 0 < c) :
     (Competitive m c (m + dm) (c + dc) ↔ dc = 0 ∧ 0 < dm) ∧
     (PureNoncompetitive m c (m + dm) (c + dc) ↔ 0 < dc ∧ dm * c = dc * m) := by
@@ -191,10 +206,15 @@ theorem inhibition_conditions {m c dm dc : ℝ} (hc : 0 < c) :
 The weights are 1, A, b*B, A*B and p. For b=1 both paths to EAB have unit
 association constants. For b=0 the B-first state has zero occupancy. -/
 structure ProductBindingState (A B p b Et : ℝ) where
+  /-- Free enzyme. -/
   E : ℝ
+  /-- Complex with the first substrate. -/
   EA : ℝ
+  /-- Complex with the second substrate. -/
   EB : ℝ
+  /-- Ternary complex. -/
   T : ℝ
+  /-- Enzyme–product complex. -/
   EP : ℝ
   bindA : EA = A * E
   bindB : EB = b * B * E
@@ -213,8 +233,10 @@ theorem free_enzyme_product_counterexample {A B p b Et : ℝ}
       1 / S.T = ((1 + b * B + p) / (Et * B)) * (1 / A) + (1 + B) / (Et * B) ∧
       1 / S.T = ((1 + A + p) / (Et * A)) * (1 / B) + (b + A) / (Et * A)) ∧
     (0 < p →
-      Competitive ((1 + b * B) / (Et * B)) ((1 + B) / (Et * B)) ((1 + b * B + p) / (Et * B)) ((1 + B) / (Et * B)) ∧
-      Competitive ((1 + A) / (Et * A)) ((b + A) / (Et * A)) ((1 + A + p) / (Et * A)) ((b + A) / (Et * A)) ∧
+      Competitive ((1 + b * B) / (Et * B)) ((1 + B) / (Et * B)) ((1 + b * B + p) / (Et *
+        B)) ((1 + B) / (Et * B)) ∧
+      Competitive ((1 + A) / (Et * A)) ((b + A) / (Et * A)) ((1 + A + p) / (Et * A)) ((b +
+        A) / (Et * A)) ∧
       ¬ PureNoncompetitive ((1 + A) / (Et * A)) ((b + A) / (Et * A))
           ((1 + A + p) / (Et * A)) ((b + A) / (Et * A))) := by
   have hbn : 0 ≤ b := by rcases hb with rfl | rfl <;> norm_num
@@ -313,7 +335,8 @@ theorem ordered_product_inhibition {A B Et u r w s k q : ℝ}
       apply mul_right_cancel₀ (show u * A * q ≠ 0 by positivity)
       linear_combination (k + u * A) * hm - (r + u * A) * hc
     · rintro rfl
-      refine ⟨1 + r * q / (r + u * A), by linarith [show 0 < r * q / (r + u * A) by positivity], ?_, ?_⟩ <;>
+      refine ⟨1 + r * q / (r + u * A), by linarith [show 0 < r * q / (r + u * A) by positivity],
+        ?_, ?_⟩ <;>
         field_simp <;> ring
 
 /-- The ordered model with unit rate constants and the random model with
@@ -374,6 +397,7 @@ private theorem affine_degree_le (c a b : ℝ) :
     · simpa using totalDegree_mul (C a : MvPolynomial Bool ℝ) (X false)
   · simpa using totalDegree_mul (C b : MvPolynomial Bool ℝ) (X true)
 
+/-- The mixed coefficient detects degree two. -/
 theorem denominator_degree_two_iff (d : Denominator) :
     d.polynomial.totalDegree = 2 ↔ d.ab ≠ 0 := by
   have hlow := affine_degree_le d.c d.a d.b
@@ -427,7 +451,7 @@ theorem four_form_degree_counterexample {A B E₁ E₂ F₁ F₂ Et : ℝ}
   · constructor
     · have hu := affine_degree_le 0 1 1
       simp at hu
-      simp [Denominator.polynomial]
+      simp only [Denominator.polynomial, map_zero, map_one, one_mul, zero_mul, zero_add, add_zero]
       by_contra hn
       have hz : (X false + X true : MvPolynomial Bool ℝ).totalDegree = 0 := by omega
       have hconst := totalDegree_eq_zero_iff_eq_C.mp hz
@@ -456,7 +480,8 @@ theorem elementary_haldane {A B₂ B₃ P₂ P₃ Q f g h k r s t u e i j l v : 
     (h₃ : v = (h * B₃) * j - (t * P₃) * l) (h₄ : v = k * l - (u * Q) * e) :
     v = 0 ↔ P₂ * P₃ * Q / (A * B₂ * B₃) = (f * g * h * k) / (r * s * t * u) := by
   have hflux := reversible_cycle_flux h₁ h₂ h₃ h₄
-  have hd : 0 < g * B₂ * (h * B₃) * k + r * (h * B₃) * k + r * (s * P₂) * k + r * (s * P₂) * (t * P₃) := by positivity
+  have hd : 0 < g * B₂ * (h * B₃) * k + r * (h * B₃) * k + r * (s * P₂) * k + r * (s * P₂) *
+    (t * P₃) := by positivity
   rw [div_eq_div_iff (mul_pos (mul_pos hA hB₂) hB₃).ne' (by positivity : 0 < r * s * t * u).ne']
   constructor
   · intro hz

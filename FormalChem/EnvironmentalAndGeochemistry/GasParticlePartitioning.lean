@@ -1,6 +1,8 @@
-import Chemlib.Foundations.Premises
-import Chemlib.ChemicalEngineering.HenryLaw
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Absorptive gas–particle partitioning
@@ -21,6 +23,8 @@ Reference: J. F. Pankow, *An absorption model of gas/particle partitioning of or
 compounds in the atmosphere*, Atmospheric Environment 28 (1994), 185–188.
 -/
 
+@[expose] public section
+
 namespace FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning
 
 open Chemlib.Foundations.Premises
@@ -31,17 +35,29 @@ noncomputable section
 
 /-- Observations and phase balances for one equilibrium state. -/
 structure ModelAssumptions extends ThermalState where
+  /-- Reference pressure. -/
   pRef : ℝ
+  /-- Standard gas-phase chemical potential. -/
   gas : ℝ
+  /-- Standard liquid-phase chemical potential. -/
   liq : ℝ
+  /-- Gas-phase partial pressure. -/
   p : ℝ
+  /-- Pure liquid vapor pressure. -/
   pL : ℝ
+  /-- Activity coefficient in the organic phase. -/
   gamma : ℝ
+  /-- Mole fraction in the absorbing phase. -/
   x : ℝ
+  /-- Organic fraction of the suspended matter. -/
   f : ℝ
+  /-- Total suspended particle concentration. -/
   tsp : ℝ
+  /-- Mean molar mass of the absorbing phase. -/
   M : ℝ
+  /-- Gas-phase mass concentration. -/
   cg : ℝ
+  /-- Particle-phase mass concentration. -/
   cp : ℝ
   pRef_pos : 0 < pRef
   p_pos : 0 < p
@@ -71,12 +87,14 @@ theorem modified_raoult (m : ModelAssumptions) : m.p = m.x * m.gamma * m.pL := b
     (mul_pos m.gamma_pos m.x_range.1) m.equilibrium, ← hpure]
   ring
 
+/-- The partition coefficient agrees with the Pankow formula. -/
 theorem partitionCoefficient_eq_pankow (m : ModelAssumptions) :
     partitionCoefficient m.cp m.tsp m.cg = pankowCoefficient m.R m.T m.f m.M m.gamma m.pL := by
   rw [partitionCoefficient, pankowCoefficient, m.ideal_gas, m.particle_balance, modified_raoult]
   field_simp [m.x_range.1.ne', m.tsp_pos.ne', m.M_pos.ne', m.gamma_pos.ne', m.pL_pos.ne',
     m.R_pos.ne', m.T_pos.ne']
 
+/-- Density form of the equilibrium partition coefficient. -/
 theorem partitionCoefficient_eq_density_form (m : ModelAssumptions) {rho Vm : ℝ}
     (hm : m.M = rho * Vm) :
     partitionCoefficient m.cp m.tsp m.cg = m.R * m.T * m.f / (rho * Vm * m.gamma * m.pL) := by
@@ -95,6 +113,7 @@ abbrev boundFraction (K tsp : ℝ) : ℝ := Chemlib.SurfaceAndCatalysis.Langmuir
 
 variable {K tsp cg cp total R T f M gamma pL : ℝ}
 
+/-- Mass balance determines the particle-bound fraction. -/
 theorem fraction_of_mass_balance (hg : 0 < cg)
     (hTotal : total = cg + cp) (hPart : cp = K * tsp * cg) :
     cp / total = boundFraction K tsp := by
@@ -108,9 +127,11 @@ theorem equilibrium_boundFraction (m : ModelAssumptions) (hTotal : total = m.cg 
   rw [← partitionCoefficient_eq_pankow m, partitionCoefficient]
   field_simp [hg.ne', m.tsp_pos.ne']
 
+/-- The bound fraction lies strictly between zero and one. -/
 theorem boundFraction_mem_Ioo (hK : 0 < K) (hs : 0 < tsp) : boundFraction K tsp ∈ Ioo 0 1 :=
   ⟨coverage_pos hK hs, coverage_lt_one hK hs⟩
 
+/-- Criterion for equal partition between gas and particles. -/
 theorem boundFraction_half_iff (hK : 0 < K) (hs : 0 < tsp) :
     boundFraction K tsp = 1 / 2 ↔ K * tsp = 1 := by
   rw [boundFraction, coverage, div_eq_div_iff (by positivity) (by norm_num)]
@@ -119,6 +140,7 @@ theorem boundFraction_half_iff (hK : 0 < K) (hs : 0 < tsp) :
 private theorem fraction_swap (a b : ℝ) : boundFraction a b = boundFraction b a := by
   simp only [boundFraction, coverage, mul_comm a b]
 
+/-- Derivative of bound fraction with respect to suspended particle loading. -/
 theorem boundFraction_hasDerivAt_tsp (hK : 0 < K) (hs : 0 < tsp) :
     HasDerivAt (boundFraction K) (K / (1 + K * tsp) ^ 2) tsp ∧ 0 < K / (1 + K * tsp) ^ 2 := by
   refine ⟨?_, by positivity⟩
@@ -127,27 +149,34 @@ theorem boundFraction_hasDerivAt_tsp (hK : 0 < K) (hs : 0 < tsp) :
   dsimp
   ring
 
+/-- Derivative of bound fraction with respect to the partition coefficient. -/
 theorem boundFraction_hasDerivAt_coefficient (hK : 0 < K) (hs : 0 < tsp) :
     HasDerivAt (fun k => boundFraction k tsp) (tsp / (1 + tsp * K) ^ 2) K ∧
       0 < tsp / (1 + tsp * K) ^ 2 := by
-  rw [show (fun k => boundFraction k tsp) = boundFraction tsp from funext fun k => fraction_swap k tsp]
+  rw [show (fun k => boundFraction k tsp) = boundFraction tsp from funext fun k =>
+      fraction_swap k tsp]
   exact boundFraction_hasDerivAt_tsp hs hK
 
+/-- Bound fraction increases with suspended particle loading. -/
 theorem boundFraction_strictMonoOn_tsp (hK : 0 < K) : StrictMonoOn (boundFraction K) (Ioi 0) :=
   coverage_strictMonoOn hK
 
+/-- Bound fraction increases with the partition coefficient. -/
 theorem boundFraction_strictMonoOn_coefficient (hs : 0 < tsp) :
     StrictMonoOn (fun k => boundFraction k tsp) (Ioi 0) := by
-  rw [show (fun k => boundFraction k tsp) = boundFraction tsp from funext fun k => fraction_swap k tsp]
+  rw [show (fun k => boundFraction k tsp) = boundFraction tsp from funext fun k =>
+      fraction_swap k tsp]
   exact coverage_strictMonoOn hs
 
 private theorem fraction_continuousAt_zero (K : ℝ) : ContinuousAt (boundFraction K) 0 := by
   unfold boundFraction coverage
   fun_prop (disch := norm_num)
 
+/-- Bound fraction vanishes as particle loading tends to zero. -/
 theorem boundFraction_tendsto_tsp_zero (K : ℝ) : Tendsto (boundFraction K) (𝓝[>] 0) (𝓝 0) := by
   simpa [boundFraction] using (fraction_continuousAt_zero K).tendsto.mono_left nhdsWithin_le_nhds
 
+/-- Bound fraction tends to one at large particle loading. -/
 theorem boundFraction_tendsto_tsp_atTop (hK : 0 < K) : Tendsto (boundFraction K) atTop (𝓝 1) :=
   coverage_tendsto_one hK
 
@@ -173,6 +202,7 @@ private theorem inverse_fraction_slope {a s q : ℝ} (ha : 0 < a) (hs : 0 < s) (
   obtain ⟨hd, hpos⟩ := boundFraction_hasDerivAt_tsp hs (div_pos ha hq)
   exact ⟨hd.comp q hi, mul_neg_of_pos_of_neg hpos (neg_lt_zero.mpr (by positivity))⟩
 
+/-- Pressure derivative of the particle fraction. -/
 theorem particleFraction_hasDerivAt_pressure (hR : 0 < R) (hT : 0 < T) (hf : 0 < f)
     (hM : 0 < M) (hg : 0 < gamma) (hp : 0 < pL) (hs : 0 < tsp) :
     let a := R * T * f / (M * gamma)
@@ -181,6 +211,7 @@ theorem particleFraction_hasDerivAt_pressure (hR : 0 < R) (hT : 0 < T) (hf : 0 <
   simp only [fraction_as_inverse]
   exact inverse_fraction_slope (by positivity) hs hp
 
+/-- Activity coefficient derivative of the particle fraction. -/
 theorem particleFraction_hasDerivAt_gamma (hR : 0 < R) (hT : 0 < T) (hf : 0 < f)
     (hM : 0 < M) (hg : 0 < gamma) (hp : 0 < pL) (hs : 0 < tsp) :
     let a := R * T * f / (M * pL)
@@ -200,16 +231,20 @@ private theorem decreasing_of_negative_slope {g : ℝ → ℝ}
     obtain ⟨_, hd, hneg⟩ := h x (interior_subset hx)
     rwa [hd.deriv]
 
+/-- Particle fraction decreases with vapor pressure. -/
 theorem particleFraction_strictAntiOn_pressure (hR : 0 < R) (hT : 0 < T) (hf : 0 < f)
     (hM : 0 < M) (hg : 0 < gamma) (hs : 0 < tsp) :
     StrictAntiOn (fun p => particleFraction R T f M gamma p tsp) (Ioi 0) :=
-  decreasing_of_negative_slope fun _ h => ⟨_, particleFraction_hasDerivAt_pressure hR hT hf hM hg h hs⟩
+  decreasing_of_negative_slope fun _ h =>
+      ⟨_, particleFraction_hasDerivAt_pressure hR hT hf hM hg h hs⟩
 
+/-- Particle fraction decreases with activity coefficient. -/
 theorem particleFraction_strictAntiOn_gamma (hR : 0 < R) (hT : 0 < T) (hf : 0 < f)
     (hM : 0 < M) (hp : 0 < pL) (hs : 0 < tsp) :
     StrictAntiOn (fun g => particleFraction R T f M g pL tsp) (Ioi 0) :=
   decreasing_of_negative_slope fun _ h => ⟨_, particleFraction_hasDerivAt_gamma hR hT hf hM h hp hs⟩
 
+/-- Particle fraction increases with organic content. -/
 theorem particleFraction_strictMonoOn_organicFraction (hR : 0 < R) (hT : 0 < T) (hM : 0 < M)
     (hg : 0 < gamma) (hp : 0 < pL) (hs : 0 < tsp) :
     StrictMonoOn (fun u => particleFraction R T u M gamma pL tsp) (Ioi 0) := by
@@ -221,6 +256,7 @@ theorem particleFraction_strictMonoOn_organicFraction (hR : 0 < R) (hT : 0 < T) 
     positivity
   · exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hab (mul_pos hR hT)) (by positivity)
 
+/-- Particle fraction tends to one as vapor pressure vanishes. -/
 theorem particleFraction_tendsto_pressure_zero (hR : 0 < R) (hT : 0 < T) (hf : 0 < f)
     (hM : 0 < M) (hg : 0 < gamma) (hs : 0 < tsp) :
     Tendsto (fun p => particleFraction R T f M gamma p tsp) (𝓝[>] 0) (𝓝 1) := by
@@ -230,6 +266,7 @@ theorem particleFraction_tendsto_pressure_zero (hR : 0 < R) (hT : 0 < T) (hf : 0
   simpa only [div_eq_mul_inv] using tendsto_inv_nhdsGT_zero.const_mul_atTop
     (show 0 < R * T * f / (M * gamma) by positivity)
 
+/-- Particle fraction vanishes at high vapor pressure. -/
 theorem particleFraction_tendsto_pressure_atTop :
     Tendsto (fun p => particleFraction R T f M gamma p tsp) atTop (𝓝 0) := by
   simp only [fraction_as_inverse]
@@ -250,6 +287,7 @@ theorem log_pankowCoefficient_hasDerivAt (hR : 0 < R) (hT : 0 < T) (hf : 0 < f)
 
 end
 
+/-- The partition assumptions admit a realization. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   refine ⟨{
     R := 1, T := 1, pRef := 1, gas := 0, liq := 0

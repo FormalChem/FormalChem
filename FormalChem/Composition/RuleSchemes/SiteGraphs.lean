@@ -1,51 +1,70 @@
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Basic.Finite.Sum
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Basic.Finite.Sum
+public import Mathlib.Data.Fintype.Pi
 
 /-! # Site graphs, embeddings and overlaps of placements -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.RuleSchemes
 
 noncomputable section
-open scoped Classical
 open Function
 
+/-- The two possible sites of an agent. -/
 abbrev Port := Bool
+/-- Optional pair of initial and final site states. -/
 abbrev Edit := Option (Bool × Bool)
 
 /-- The vertex carrier is independent for each pattern and host. -/
 structure Graph (V : Type) where
+  /-- Type of each agent. -/
   kind : V → Bool
+  /-- Bonds between ports. -/
   bond : SimpleGraph (V × Port)
   bond_unique : ∀ ⦃x y z⦄, bond.Adj x y → bond.Adj x z → y = z
+  /-- Optional state at each site. -/
   state : V → Port → Option Bool
 
+open scoped Classical in
 instance {V : Type} [Fintype V] : Fintype (Graph V) :=
   Fintype.ofInjective (fun G : Graph V => (G.kind, G.bond, G.state)) (by
     rintro ⟨_, _, _, _⟩ ⟨_, _, _, _⟩ h
     simpa using h)
 
+/-- State edits on a fixed typed bond graph. -/
 structure Rule (V : Type) where
+  /-- Agent types required by the rule. -/
   kind : V → Bool
+  /-- Bonds required by the rule. -/
   bond : SimpleGraph (V × Port)
   bond_unique : ∀ ⦃x y z⦄, bond.Adj x y → bond.Adj x z → y = z
+  /-- State edits at the sites. -/
   edit : V → Port → Edit
 
 variable {V W X Y : Type}
 
+/-- Pattern required before the edit. -/
 def lhs (r : Rule V) : Graph V :=
   ⟨r.kind, r.bond, r.bond_unique, fun i p => (r.edit i p).map Prod.fst⟩
 
+/-- Pattern produced by the edit. -/
 def rhs (r : Rule V) : Graph V :=
   ⟨r.kind, r.bond, r.bond_unique, fun i p => (r.edit i p).map Prod.snd⟩
 
+/-- Compatibility of a site requirement with a host state. -/
 def SiteFits (u v : Option Bool) : Prop := u = none ∨ u = v
 
+/-- Preservation of agent types, bonds and specified states. -/
 def Preserves (P : Graph V) (G : Graph W) (f : V ↪ W) : Prop :=
-  (∀ i, P.kind i = G.kind (f i)) ∧ P.bond ≤ G.bond.comap (f.prodMap (Function.Embedding.refl Port)) ∧
+  (∀ i, P.kind i = G.kind (f i)) ∧ P.bond ≤ G.bond.comap (f.prodMap (Function.Embedding.refl
+    Port)) ∧
     ∀ i p, SiteFits (P.state i p) (G.state (f i) p)
 
+/-- Injective pattern match in a host graph. -/
 abbrev Embedding (P : Graph V) (G : Graph W) := {f : V ↪ W // Preserves P G f}
 
 private theorem fits_trans {u v w : Option Bool} (h : SiteFits u v) (k : SiteFits v w) :
@@ -54,18 +73,22 @@ private theorem fits_trans {u v w : Option Bool} (h : SiteFits u v) (k : SiteFit
   · exact Or.inl h
   · exact k
 
+/-- Composition of pattern embeddings. -/
 def composeEmbedding {P : Graph V} {G : Graph W} {H : Graph X}
     (e : Embedding P G) (f : Embedding G H) : Embedding P H :=
   ⟨e.val.trans f.val, fun i => (e.property.1 i).trans (f.property.1 _),
     fun _ _ h => f.property.2.1 (e.property.2.1 h),
-    fun i p => fits_trans (e.property.2.2 i p) (f.property.2.2 _ p)⟩
+    fun i p => by exact fits_trans (e.property.2.2 i p) (f.property.2.2 _ p)⟩
 
 /-- Each scheme specifies a finite labelled species space (all sizes through capacity)
 and finitely many rules, each with its own left-pattern size. -/
 structure RuleScheme where
+  /-- Maximum species size. -/
   capacity : ℕ
+  /-- Rules in the scheme. -/
   rules : Finset (Σ n : ℕ, Rule (Fin n))
 
+/-- Labelled site graph within the scheme capacity. -/
 abbrev Species (S : RuleScheme) := Σ n : Fin (S.capacity + 1), Graph (Fin n.val)
 
 /-- A partial overlap is an equivalence relation on the disjoint union that
@@ -74,19 +97,24 @@ def Overlap (V W : Type) := {k : Setoid (V ⊕ W) //
   Injective (fun i : V => Quotient.mk k (.inl i)) ∧
   Injective (fun j : W => Quotient.mk k (.inr j))}
 
+/-- Vertex set obtained by identifying overlapping agents. -/
 abbrev Carrier (k : Overlap V W) := Quotient k.val
 
+/-- Placement of the first pattern in the overlap. -/
 def left (k : Overlap V W) : V ↪ Carrier k := ⟨_, k.property.1⟩
+/-- Placement of the second pattern in the overlap. -/
 def right (k : Overlap V W) : W ↪ Carrier k := ⟨_, k.property.2⟩
 
 instance [Finite V] [Finite W] : Finite (Overlap V W) := by
   have : Finite (Setoid (V ⊕ W)) :=
-    Finite.of_injective (@Setoid.r (V ⊕ W)) (fun _ _ h => Setoid.ext fun i j => congrFun (congrFun h i) j ▸ Iff.rfl)
+    Finite.of_injective (@Setoid.r (V ⊕ W)) (fun _ _ h => Setoid.ext fun i j => congrFun
+      (congrFun h i) j ▸ Iff.rfl)
   exact Subtype.finite
 
 instance [Finite V] [Finite W] : Fintype (Overlap V W) := Fintype.ofFinite _
 
-private def splitPlacements (z : Σ k : Overlap V W, Carrier k ↪ X) : (V ↪ X) × (W ↪ X) :=
+/-- Restrict a placement of the glued graph to its two components. -/
+def splitPlacements (z : Σ k : Overlap V W, Carrier k ↪ X) : (V ↪ X) × (W ↪ X) :=
   ((left z.1).trans z.2, (right z.1).trans z.2)
 
 private theorem quotient_pair (k : Overlap V W) (f : Carrier k ↪ X) :
@@ -97,8 +125,8 @@ private theorem quotient_pair (k : Overlap V W) (f : Carrier k ↪ X) :
 
 /-- The kernel of the two placements recovers their unique overlap. The remaining
 choice is exactly one injective placement of the glued vertex set in the host. -/
-def placementEquiv : (Σ k : Overlap V W, Carrier k ↪ X) ≃ (V ↪ X) × (W ↪ X) := by
-  apply Equiv.ofBijective splitPlacements
+def placementEquiv : (Σ k : Overlap V W, Carrier k ↪ X) ≃ (V ↪ X) × (W ↪ X) :=
+  Equiv.ofBijective splitPlacements (by
   constructor
   · rintro ⟨k, f⟩ ⟨l, g⟩ h
     have eq := congrArg (fun z : (V ↪ X) × (W ↪ X) => Sum.elim z.1 z.2) h
@@ -126,7 +154,7 @@ def placementEquiv : (Σ k : Overlap V W, Carrier k ↪ X) ≃ (V ↪ X) × (W �
       | _ i =>
         induction b using Quotient.ind with
         | _ j => exact fun h => Quotient.sound h⟩
-    exact ⟨⟨k, t⟩, rfl⟩
+    exact ⟨⟨k, t⟩, rfl⟩)
 
 /-- Two edits are compatible precisely when a site written by the first and
 read by the second has the required intermediate state. -/
@@ -134,6 +162,7 @@ def compatible : Edit → Edit → Prop
   | some (_, b), some (c, _) => b = c
   | _, _ => True
 
+/-- Sequential fusion of two site edits. -/
 def fuse : Edit → Edit → Edit
   | some (a, _), some (_, d) => some (a, d)
   | none, v => v
@@ -160,6 +189,7 @@ def dimer (a b : Bool) : Graph (Fin 2) where
   bond_unique := by decide
   state i p := if p then none else some (if i = 0 then a else b)
 
+/-- Bond relation of the two-agent dimer. -/
 theorem dimer_bond (a b : Bool) : (dimer a b).bond.Adj (0, true) (1, true) :=
   ⟨rfl, rfl, by decide⟩
 

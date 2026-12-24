@@ -1,9 +1,12 @@
-import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Valence-shell electron-pair repulsion
@@ -33,6 +36,8 @@ predicts only the direction of angular deformation.
    arrangement are geometric results independent of the two repulsion weights.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction
@@ -40,6 +45,7 @@ namespace FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction
 open scoped RealInnerProductSpace
 open Finset
 
+/-- Three-dimensional space for electron-domain directions. -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 
 /-- Pair energy in units where the Coulomb constant and domain charges are one. -/
@@ -50,6 +56,7 @@ def energy {n : ℕ} (p : Fin n → Space) : ℝ :=
 def Admissible {n : ℕ} (p : Fin n → Space) : Prop :=
   (∀ i, ‖p i‖ = 1) ∧ Function.Injective p
 
+/-- Optimality of a site configuration under the repulsion criterion. -/
 def Minimizes {n : ℕ} (p : Fin n → Space) : Prop :=
   Admissible p ∧ ∀ x : Fin n → Space, Admissible x → energy p ≤ energy x
 
@@ -89,12 +96,15 @@ theorem centered_simplex_minimizes {n : ℕ} (p : Fin n → Space) (hp : Admissi
   nlinarith [mul_neg_of_pos_of_neg (show 0 < 2 * r ^ 3 by positivity) hn',
     sq_nonneg ‖∑ i, x i‖]
 
+/-- Two opposite sites. -/
 def linearSites : Fin 2 → Space := ![!₂[0, 0, 1], !₂[0, 0, -1]]
 
+/-- Three planar sites with trigonal symmetry. -/
 def trigonalSites : Fin 3 → Space :=
   let s := Real.sqrt 3 / 2
   ![!₂[1, 0, 0], !₂[-1/2, s, 0], !₂[-1/2, -s, 0]]
 
+/-- Four tetrahedrally arranged sites. -/
 def tetrahedralSites : Fin 4 → Space :=
   let s := Real.sqrt 3 / 3
   ![!₂[s, s, s], !₂[s, -s, -s], !₂[-s, s, -s], !₂[-s, -s, s]]
@@ -127,6 +137,7 @@ private theorem trigonal_angle_value : Real.arccos (-(1/2 : ℝ)) = 2 * Real.pi 
     (by linarith [Real.pi_pos])]
   ring
 
+/-- Optimality and angular separation of the linear arrangement. -/
 theorem linear_minimum_angle : Minimizes linearSites ∧ ∀ i j, i ≠ j →
     InnerProductGeometry.angle (linearSites i) (linearSites j) = Real.pi := by
   rw [← Real.arccos_neg_one]
@@ -137,6 +148,7 @@ theorem linear_minimum_angle : Minimizes linearSites ∧ ∀ i j, i ≠ j →
     rw [PiLp.inner_apply]
     fin_cases i <;> fin_cases j <;> norm_num [linearSites, PiLp.inner_apply, Fin.sum_univ_succ]
 
+/-- Optimality and angular separation of the trigonal arrangement. -/
 theorem trigonal_minimum_angle : Minimizes trigonalSites ∧ ∀ i j, i ≠ j →
     InnerProductGeometry.angle (trigonalSites i) (trigonalSites j) = 2 * Real.pi / 3 := by
   rw [← trigonal_angle_value]
@@ -148,6 +160,7 @@ theorem trigonal_minimum_angle : Minimizes trigonalSites ∧ ∀ i j, i ≠ j �
     fin_cases i <;> fin_cases j <;> norm_num [trigonalSites, PiLp.inner_apply, Fin.sum_univ_succ,
       Real.inner_apply] <;> nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
 
+/-- Optimality and angular separation of the tetrahedral arrangement. -/
 theorem tetrahedral_minimum_angle : Minimizes tetrahedralSites ∧ ∀ i j, i ≠ j →
     InnerProductGeometry.angle (tetrahedralSites i) (tetrahedralSites j) =
       Real.arccos (-(1/3 : ℝ)) := by
@@ -200,6 +213,7 @@ inter-axis contacts. Orthogonal axes attain the lower bound on each group. -/
 def antipodalEnergy (u v w : Space) : ℝ :=
   3 / 2 + axisEnergy u v + axisEnergy u w + axisEnergy v w
 
+/-- Six sites in three antipodal pairs. -/
 def antipodalSites (u v w : Space) : Fin 6 → Space := ![u, -u, v, -v, w, -w]
 
 private theorem antipodal_split (u v w : Space) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1) :
@@ -256,9 +270,11 @@ theorem octahedral_minimum (u v w : Space) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
     rw [axis_orthogonal hu hv a, axis_orthogonal hu hw b, axis_orthogonal hv hw c]
     ring
 
+/-- Parent electron-domain geometry. -/
 inductive Parent
   | linear | trigonalPlanar | tetrahedral | trigonalBipyramidal | octahedral
 
+/-- Number of sites of the parent geometry. -/
 def Parent.sites : Parent → ℕ
   | .linear => 2
   | .trigonalPlanar => 3
@@ -282,13 +298,17 @@ theorem steric_number_unique_parent (m k : ℕ) (lo : 2 ≤ m + k) (hi : m + k �
 /-- Effective positive charges at fixed separation. The empirical input is
 the larger angular demand of a lone domain. -/
 structure ModelAssumptions (bond lone : ℝ) : Prop where
+  /-- Bond repulsion strength is positive. -/
   bond_pos : 0 < bond
+  /-- A lone pair repels more strongly than a bond. -/
   bond_lt_lone : bond < lone
 
+/-- Lone-pair strength is positive and exceeds bond strength. -/
 theorem modelAssumptions_bridge {bond lone : ℝ} (h : ModelAssumptions bond lone) :
     0 < lone ∧ 1 < lone / bond :=
   ⟨h.bond_pos.trans h.bond_lt_lone, (one_lt_div h.bond_pos).2 h.bond_lt_lone⟩
 
+/-- Repulsion increases with the number of lone pairs in a contact. -/
 theorem pair_repulsion_order {bond lone r : ℝ} (h : ModelAssumptions bond lone) (hr : 0 < r) :
     bond * bond / r < lone * bond / r ∧ lone * bond / r < lone * lone / r :=
   ⟨div_lt_div_of_pos_right (mul_lt_mul_of_pos_right h.bond_lt_lone h.bond_pos) hr,
@@ -338,7 +358,7 @@ private theorem pyramidal_cosine_bounds {z : ℝ} (hz : 0 ≤ z) (hz' : z < 1) :
 /-- At an interior energy minimum the bond-bond angle of AX3E is strictly
 smaller than the regular AX4 angle. No numerical deformation is fitted. -/
 theorem pyramidal_bond_angle_compression {bond lone z : ℝ} (h : ModelAssumptions bond lone)
-    (hz : 0 ≤ z) (hz' : z < 1) (hm : IsLocalMin (pyramidalEnergy (lone/bond)) z) :
+    (hz : 0 ≤ z) (hz' : z < 1) (hm : IsLocalMin (pyramidalEnergy (lone / bond)) z) :
     Real.arccos ((3*z^2-1)/2) < Real.arccos (-(1/3 : ℝ)) := by
   have q := (modelAssumptions_bridge h).2
   have station := pyramidal_stationarity hz hz' hm
@@ -362,11 +382,16 @@ theorem bipyramid_right_angles (i j : Fin 5) :
     Fin.sum_univ_succ, Real.inner_apply] <;>
     nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
 
+/-- Counts of the different contact types. -/
 structure Contacts where
+  /-- Lone-pair contacts. -/
   ll : ℕ
+  /-- Lone-pair to bond contacts. -/
   lb : ℕ
+  /-- Bond to bond contacts. -/
   bb : ℕ
 
+/-- Contact records are equal when all three counts agree. -/
 local instance : DecidableEq Contacts := fun x y =>
   decidable_of_iff (x.ll = y.ll ∧ x.lb = y.lb ∧ x.bb = y.bb) (by
     cases x
@@ -407,6 +432,7 @@ private theorem bipyramid_counts (a : Fin 3) (e : Fin 4) :
   revert a e
   decide
 
+/-- Preference condition for bipyramidal site counts. -/
 def BipyramidPreferred (a : Fin 3) (e : Fin 4) : Prop :=
   ∀ (a' : Fin 3) (e' : Fin 4), a.val + e.val = a'.val + e'.val →
     (bipyramidContacts a e).AtMost (bipyramidContacts a' e')
@@ -468,6 +494,7 @@ private theorem octahedral_counts (d s : Fin 4) (h : d.val + s.val ≤ 3) :
   revert d s
   decide
 
+/-- Preference condition for octahedral site counts. -/
 def OctahedralPreferred (d s : Fin 4) : Prop :=
   d.val + s.val ≤ 3 ∧ ∀ (d' s' : Fin 4), d'.val + s'.val ≤ 3 →
     2*d.val+s.val = 2*d'.val+s'.val →
@@ -493,6 +520,7 @@ theorem octahedral_trans_before_cis :
     octahedral_counts _ _ (by decide : (0 : Fin 4).val + (2 : Fin 4).val ≤ 3)]
   decide
 
+/-- Unit bond strength and double lone-pair strength realize the model. -/
 theorem modelAssumptions_nonempty : ModelAssumptions 1 2 :=
   ⟨zero_lt_one, by norm_num⟩
 

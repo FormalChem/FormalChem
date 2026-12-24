@@ -1,12 +1,16 @@
-import FormalChem.OrganicAndInorganic.BensonGroupAdditivity
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Data.Multiset.Basic
+module
+
+public import FormalChem.OrganicAndInorganic.BensonGroupAdditivity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 Labelled first coordination shells determine Benson group occurrences and their
 additive contributions.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.GraphGroupAdditivity
 open FormalChem.OrganicAndInorganic.BensonGroupAdditivity
@@ -14,34 +18,40 @@ open scoped BigOperators
 noncomputable section
 
 /-- Labelled first coordination shell of `v`: multiset of `(neighbor_label, bond_order)`. -/
+@[nolint unusedArguments]
 def firstShell {V L : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L) (v : V) : Multiset (L × ℕ) :=
   (A.neighborFinset v).val.map (fun w => (label w, bondOrder v w))
 
+/-- Central label and first coordination shell at a vertex. -/
 def vertexEnv {V L : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L) (v : V) : L × Multiset (L × ℕ) :=
   (label v, firstShell A bondOrder label v)
 
+/-- Group assigned by the local environment classifier. -/
 def groupAt {V L G : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L)
     (classify : L × Multiset (L × ℕ) → G) (v : V) : G :=
   classify (vertexEnv A bondOrder label v)
 
+/-- Multiset of classified vertex groups. -/
 def groupMultiset {V L G : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L)
     (classify : L × Multiset (L × ℕ) → G) : Multiset G :=
   Finset.univ.val.map (groupAt A bondOrder label classify)
 
+/-- Group occurrences in the chosen vertex order. -/
 def occurrencesList {V L G : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L)
     (classify : L × Multiset (L × ℕ) → G) (enum : List V) : List G :=
   enum.map (groupAt A bondOrder label classify)
 
+/-- A labeled graph isomorphism preserves the first shell. -/
 theorem firstShell_map_iso {V V' L : Type*} [Fintype V] [DecidableEq V]
     [Fintype V'] [DecidableEq V']
     {A : SimpleGraph V} {A' : SimpleGraph V'} [DecidableRel A.Adj] [DecidableRel A'.Adj]
@@ -64,6 +74,7 @@ theorem firstShell_map_iso {V V' L : Type*} [Fintype V] [DecidableEq V]
   change (label' (e w), bondOrder' (e v) (e w)) = _
   rw [hlabel, hbond]
 
+/-- Transport of the full local environment under an isomorphism. -/
 theorem vertexEnv_map_iso {V V' L : Type*} [Fintype V] [DecidableEq V]
     [Fintype V'] [DecidableEq V']
     {A : SimpleGraph V} {A' : SimpleGraph V'} [DecidableRel A.Adj] [DecidableRel A'.Adj]
@@ -75,13 +86,15 @@ theorem vertexEnv_map_iso {V V' L : Type*} [Fintype V] [DecidableEq V]
     vertexEnv A' bondOrder' label' (e v) = vertexEnv A bondOrder label v := by
   simp only [vertexEnv, hlabel, firstShell_map_iso e hbond hlabel]
 
-private theorem sum_enum {V M : Type*} [Fintype V] [DecidableEq V] [AddCommMonoid M]
+private theorem sum_enum {V M : Type*} [Fintype V] [AddCommMonoid M]
     (enum : List V) (hnodup : enum.Nodup) (hmem : ∀ v, v ∈ enum) (f : V → M) :
     (enum.map f).sum = ∑ v, f v := by
+  classical
   have he : enum.toFinset = Finset.univ := Finset.eq_univ_of_forall fun v =>
     List.mem_toFinset.mpr (hmem v)
   rw [← List.sum_toFinset f hnodup, he]
 
+/-- The group estimate is a sum over vertices plus a correction. -/
 theorem estimate_eq_vertexSum {V L G : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L)
@@ -93,6 +106,7 @@ theorem estimate_eq_vertexSum {V L G : Type*} [Fintype V] [DecidableEq V]
   simp only [estimate, occurrencesList, List.map_map, sum_enum enum hnodup hmem,
     Function.comp_apply]
 
+/-- Element counts are sums over vertices. -/
 theorem composition_eq_vertexSum {V L G E : Type*} [Fintype V] [DecidableEq V]
     (A : SimpleGraph V) [DecidableRel A.Adj]
     (bondOrder : V → V → ℕ) (label : V → L)
@@ -104,6 +118,7 @@ theorem composition_eq_vertexSum {V L G E : Type*} [Fintype V] [DecidableEq V]
   simp only [composition, occurrencesList, List.map_map, sum_enum enum hnodup hmem,
     Function.comp_apply]
 
+/-- Isomorphic graphs give permuted group lists. -/
 theorem occurrences_perm_of_iso {V V' L G : Type*} [Fintype V] [DecidableEq V]
     [Fintype V'] [DecidableEq V']
     {A : SimpleGraph V} {A' : SimpleGraph V'} [DecidableRel A.Adj] [DecidableRel A'.Adj]
@@ -125,8 +140,10 @@ theorem occurrences_perm_of_iso {V V' L G : Type*} [Fintype V] [DecidableEq V]
   have hg : groupAt A' bondOrder' label' classify ∘ e = groupAt A bondOrder label classify := by
     funext v
     exact congrArg classify (vertexEnv_map_iso e hbond hlabel v)
-  simpa only [occurrencesList, List.map_map, hg] using he.map (groupAt A' bondOrder' label' classify)
+  simpa only [occurrencesList, List.map_map,
+    hg] using he.map (groupAt A' bondOrder' label' classify)
 
+/-- The additive estimate is invariant under graph isomorphism. -/
 theorem estimate_eq_of_iso {V V' L G : Type*} [Fintype V] [DecidableEq V]
     [Fintype V'] [DecidableEq V']
     {A : SimpleGraph V} {A' : SimpleGraph V'} [DecidableRel A.Adj] [DecidableRel A'.Adj]
@@ -145,6 +162,7 @@ theorem estimate_eq_of_iso {V V' L G : Type*} [Fintype V] [DecidableEq V]
     hbond hlabel enum hnodup hmem enum' hnodup' hmem'
   exact congrArg (c + ·) (hp.map w).sum_eq
 
+/-- The composition is invariant under graph isomorphism. -/
 theorem composition_eq_of_iso {V V' L G E : Type*} [Fintype V] [DecidableEq V]
     [Fintype V'] [DecidableEq V']
     {A : SimpleGraph V} {A' : SimpleGraph V'} [DecidableRel A.Adj] [DecidableRel A'.Adj]

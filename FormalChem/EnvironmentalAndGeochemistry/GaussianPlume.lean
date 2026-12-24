@@ -1,5 +1,7 @@
-import FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion
-import Mathlib.Analysis.Calculus.Deriv.Shift
+module
+
+public import FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion
+public import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # Gaussian plume from a continuous point source
@@ -16,12 +18,15 @@ Reference: J. M. Stockie, *The mathematics of atmospheric dispersion modeling*
 (2011), SIAM Review 53, 349–372.
 -/
 
+@[expose] public section
+
 namespace FormalChem.EnvironmentalAndGeochemistry.GaussianPlume
 
 open Real Set MeasureTheory
 
 noncomputable section
 
+/-- Positive source strength, wind speed and transverse diffusivities. -/
 structure ModelAssumptions (Q u Ky Kz : ℝ) : Prop where
   rate_pos : 0 < Q
   wind_pos : 0 < u
@@ -44,6 +49,7 @@ def reflectedPlume (Q u Ky Kz H x y z : ℝ) : ℝ :=
 
 variable {Q u Ky Kz H x D t : ℝ}
 
+/-- Plume spread scales with the square root of downwind distance. -/
 theorem spread_sqrt_distance (hD : 0 < D) (hu : 0 < u) (x : ℝ) :
     spread D u x = √(2 * D / u) * √x := by
   rw [spread, show 2 * D * x / u = (2 * D / u) * x by ring, Real.sqrt_mul (by positivity)]
@@ -147,10 +153,12 @@ theorem centreline_ground (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ
   ring_nf
   rw [Real.sq_sqrt (by positivity)]
 
+/-- Ground-level centerline concentration for a ground source. -/
 theorem centreline_ground_source (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) :
     reflectedPlume Q u Ky Kz 0 x 0 0 = Q / (π * u * spread Ky u x * spread Kz u x) := by
   simp [centreline_ground h hx]
 
+/-- The centerline concentration is positive. -/
 theorem centreline_pos (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
     0 < reflectedPlume Q u Ky Kz H x 0 0 := by
   rw [centreline_ground h hx, spread, spread]
@@ -224,7 +232,8 @@ private theorem centreline_distance (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x
   rw [centreline_ground h hx]
   have hs : spread Kz u x ^ 2 = 2 * Kz * x / u := by
     unfold spread
-    exact Real.sq_sqrt (div_nonneg (by have := h.vertical_diffusivity_pos; positivity) h.wind_pos.le)
+    exact Real.sq_sqrt (div_nonneg (by
+        have := h.vertical_diffusivity_pos; positivity) h.wind_pos.le)
   rw [hs, spread_sqrt_distance h.crosswind_diffusivity_pos h.wind_pos,
     spread_sqrt_distance h.vertical_diffusivity_pos h.wind_pos,
     show π * u * (√(2 * Ky / u) * √x) * (√(2 * Kz / u) * √x) =

@@ -1,12 +1,15 @@
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Reaction Q values, thresholds and centre-of-mass energy
 
-Rest energy is mass times the square of the speed of light, and a non-relativistic projectile carries
+Rest energy is mass times the square of the speed of light, and a non-relativistic projectile
+carries
 kinetic energy one half its mass times the square of its speed. Energy conservation across the two
 channels defines the released energy of a reaction as the initial rest energy less the final rest
 energy, and the textbook mass-difference form then follows as a theorem. For a projectile striking a
@@ -18,12 +21,15 @@ kinematic energy-conservation threshold exactly when the available centre-of-mas
 the released energy is nonnegative, which is a genuine inequality on the laboratory kinetic
 energy only once combined with the physical requirement of a nonnegative laboratory kinetic
 energy: the physical threshold is the larger of zero and the algebraic root of the
-centre-of-mass condition (no reaction channel, coupling, or cross-section dynamics is modeled). For an endothermic reaction the root is positive and
+centre-of-mass condition (no reaction channel, coupling, or cross-section dynamics is modeled).
+For an endothermic reaction the root is positive and
 the physical threshold equals it, exceeding minus the released energy by the projectile-to-target
 mass ratio, while for an exothermic reaction the root is negative and the physical threshold is
 zero. Ground-state masses and a stationary target are assumed; excitation of the residual nucleus,
 relativistic corrections and momentum carried by emitted photons are not modelled.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold
 
@@ -72,16 +78,19 @@ theorem releasedEnergy_eq_massDifference (mInit mFinal c : ℝ) :
   unfold releasedEnergy restEnergy
   ring
 
+/-- Mass loss characterizes positive release. -/
 theorem releasedEnergy_pos_iff_exothermic {mInit mFinal c : ℝ} (hc : c ≠ 0) :
     0 < releasedEnergy mInit mFinal c ↔ mFinal < mInit := by
   rw [releasedEnergy_eq_massDifference, mul_pos_iff_of_pos_right (sq_pos_of_ne_zero hc), sub_pos]
 
+/-- Mass gain characterizes negative release. -/
 theorem releasedEnergy_neg_iff_endothermic {mInit mFinal c : ℝ} (hc : c ≠ 0) :
     releasedEnergy mInit mFinal c < 0 ↔ mInit < mFinal := by
   rw [releasedEnergy_eq_massDifference]
   simpa only [zero_mul, sub_neg] using
     (mul_lt_mul_iff_left₀ (a := c ^ 2) (b := mInit - mFinal) (c := 0) (sq_pos_of_ne_zero hc))
 
+/-- Increasing final mass reduces the release. -/
 theorem releasedEnergy_strictAnti_finalMass {mInit c : ℝ} (hc : c ≠ 0) :
     StrictAnti (fun mFinal => releasedEnergy mInit mFinal c) := by
   intro a b hab
@@ -117,14 +126,16 @@ theorem feasible_iff_physicalThreshold_le {Q Tlab ma mA : ℝ} (hma : 0 < ma) (h
 
 /-- For an endothermic reaction the physical threshold is the positive algebraic root, exceeding
 minus the released energy by the projectile-to-target mass ratio. -/
-theorem physicalThreshold_eq_of_endothermic {Q ma mA : ℝ} (hQ : Q < 0) (hma : 0 < ma) (hmA : 0 < mA) :
+theorem physicalThreshold_eq_of_endothermic {Q ma mA : ℝ} (hQ : Q < 0) (hma :
+    0 < ma) (hmA : 0 < mA) :
     physicalThreshold Q ma mA = -Q * (1 + ma / mA) := by
   apply max_eq_right
   exact mul_nonneg (neg_nonneg.mpr hQ.le) (by positivity)
 
 /-- For an exothermic reaction the physical threshold is zero: no laboratory kinetic energy is
 required, and the negative algebraic root is not a physical threshold. -/
-theorem physicalThreshold_eq_zero_of_exothermic {Q ma mA : ℝ} (hQ : 0 ≤ Q) (hma : 0 < ma) (hmA : 0 < mA) :
+theorem physicalThreshold_eq_zero_of_exothermic {Q ma mA : ℝ} (hQ :
+    0 ≤ Q) (hma : 0 < ma) (hmA : 0 < mA) :
     physicalThreshold Q ma mA = 0 := by
   apply max_eq_left
   exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hQ) (by positivity)
@@ -142,6 +153,7 @@ theorem physicalThreshold_eq_max {Q ma mA : ℝ} (hma : 0 < ma) (hmA : 0 < mA) :
     unfold centreOfMassRoot
     exact (div_pos (mul_pos (neg_pos.mpr hQ) (add_pos hma hmA)) hmA).le
 
+/-- The physical threshold is nonnegative. -/
 theorem physicalThreshold_nonneg (Q ma mA : ℝ) : 0 ≤ physicalThreshold Q ma mA := by
   exact le_max_left _ _
 
@@ -151,22 +163,26 @@ theorem comKineticEnergy_at_physicalThreshold {Q ma mA : ℝ} (hma : 0 < ma) (hm
     0 ≤ comKineticEnergy (physicalThreshold Q ma mA) ma mA + Q := by
   exact (feasible_iff_physicalThreshold_le hma hmA (physicalThreshold_nonneg Q ma mA)).2 le_rfl
 
+/-- Center-of-mass kinetic energy is bounded by lab energy. -/
 theorem comKineticEnergy_le_lab {Tlab ma mA : ℝ} (hTlab : 0 ≤ Tlab) (hma : 0 ≤ ma) (hmA : 0 < mA) :
     comKineticEnergy Tlab ma mA ≤ Tlab := by
   unfold comKineticEnergy
   rw [div_le_iff₀ (add_pos_of_nonneg_of_pos hma hmA)]
   exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hma) hTlab
 
+/-- Fraction of lab energy available in the center-of-mass frame. -/
 theorem comKineticEnergy_ratio {Tlab ma mA : ℝ} (hTlab : Tlab ≠ 0) (hma : 0 < ma) (hmA : 0 < mA) :
     comKineticEnergy Tlab ma mA / Tlab = mA / (ma + mA) := by
   unfold comKineticEnergy
   field_simp [hTlab, ne_of_gt (add_pos hma hmA)]
 
+/-- Available energy increases with lab energy. -/
 theorem comKineticEnergy_strictMono_lab {ma mA : ℝ} (hma : 0 < ma) (hmA : 0 < mA) :
     StrictMono (fun Tlab => comKineticEnergy Tlab ma mA) := by
   intro a b hab
   exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_right hab hmA) (add_pos hma hmA)
 
+/-- Positive incident energy gives positive available energy. -/
 theorem comKineticEnergy_pos {Tlab ma mA : ℝ} (hTlab : 0 < Tlab) (hma : 0 < ma) (hmA : 0 < mA) :
     0 < comKineticEnergy Tlab ma mA := by
   exact div_pos (mul_pos hTlab hmA) (add_pos hma hmA)

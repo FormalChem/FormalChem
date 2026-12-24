@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Grunwald-Winstein solvent scale
@@ -18,54 +20,82 @@ rate ratio defines Y relative to a chosen standard solvent. All logarithms
 of rates below act on dimensionless ratios. Scatter refers to exact data.
 -/
 
+@[expose] public section
+
 namespace FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale
 
 noncomputable section
 
+/-- Solvent coordinates for the two response channels. -/
 structure Solvent where
+  /-- Ionising solvent coordinate. -/
   ionising : ℝ
+  /-- Specific solvent coordinate. -/
   specific : ℝ
 
+/-- Energy and solvent response parameters of a chemical state. -/
 structure State where
+  /-- Intrinsic state energy. -/
   intrinsic : ℝ
+  /-- Charge response coefficient. -/
   charge : ℝ
+  /-- Specific response coefficient. -/
   specific : ℝ
 
+/-- State energy in a specified solvent. -/
 def State.energy (a : State) (s : Solvent) : ℝ :=
   a.intrinsic - a.charge * s.ionising - a.specific * s.specific
 
+/-- Reactant and transition states with kinetic parameters. -/
 structure Reaction where
+  /-- Reactant state. -/
   reactant : State
+  /-- Transition state. -/
   transition : State
+  /-- Rate prefactor. -/
   prefactor : ℝ
+  /-- The rate prefactor is positive. -/
   prefactor_pos : 0 < prefactor
 
+/-- Change in charge separation on activation. -/
 def Reaction.chargeSeparation (r : Reaction) : ℝ := r.transition.charge - r.reactant.charge
 
+/-- Change in the specific solvent response on activation. -/
 def Reaction.specificResponse (r : Reaction) : ℝ := r.transition.specific - r.reactant.specific
 
+/-- Reaction rate in a specified solvent. -/
 def Reaction.rate (r : Reaction) (rt : ℝ) (s : Solvent) : ℝ :=
   r.prefactor * Real.exp (-(r.transition.energy s - r.reactant.energy s) / rt)
 
+/-- Logarithmic rate change relative to a standard solvent. -/
 def Reaction.logRateRatio (r : Reaction) (rt : ℝ) (o s : Solvent) : ℝ :=
   Real.logb 10 (r.rate rt s / r.rate rt o)
 
+/-- Reference reaction and thermal scale for solvent calibration. -/
 structure ModelAssumptions where
+  /-- Thermal energy scale. -/
   thermalEnergy : ℝ
+  /-- The thermal energy is positive. -/
   thermalEnergy_pos : 0 < thermalEnergy
+  /-- Reference reaction for calibration. -/
   reference : Reaction
+  /-- The reference changes charge separation. -/
   reference_charge_ne : reference.chargeSeparation ≠ 0
+  /-- The reference has no specific response. -/
   reference_specific_zero : reference.specificResponse = 0
 
+/-- Solvent ionising power measured by the reference reaction. -/
 def ionisingPower (M : ModelAssumptions) (o s : Solvent) : ℝ :=
   M.reference.logRateRatio M.thermalEnergy o s
 
+/-- Charge response relative to the reference reaction. -/
 def sensitivity (M : ModelAssumptions) (r : Reaction) : ℝ :=
   r.chargeSeparation / M.reference.chargeSeparation
 
 private theorem scale_ne (M : ModelAssumptions) : M.thermalEnergy * Real.log 10 ≠ 0 :=
   (mul_pos M.thermalEnergy_pos (Real.log_pos (by norm_num))).ne'
 
+/-- The reaction rate is positive. -/
 theorem rate_pos (r : Reaction) (rt : ℝ) (s : Solvent) : 0 < r.rate rt s :=
   mul_pos r.prefactor_pos (Real.exp_pos _)
 
@@ -80,18 +110,22 @@ theorem logRateRatio_of_state_energies (r : Reaction) (rt : ℝ) (o s : Solvent)
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- The standard solvent has zero ionising power. -/
 theorem ionisingPower_at_standard (M : ModelAssumptions) (o : Solvent) :
     ionisingPower M o o = 0 := by
   simp [ionisingPower, logRateRatio_of_state_energies]
 
+/-- Calibration formula for the reference solvent response. -/
 theorem ionisingPower_of_reference (M : ModelAssumptions) (o s : Solvent) :
     ionisingPower M o s = M.reference.chargeSeparation * (s.ionising - o.ionising) /
       (M.thermalEnergy * Real.log 10) := by
   simp [ionisingPower, logRateRatio_of_state_energies, M.reference_specific_zero]
 
+/-- The reference reaction has unit sensitivity. -/
 theorem reference_unit_sensitivity (M : ModelAssumptions) : sensitivity M M.reference = 1 :=
   div_self M.reference_charge_ne
 
+/-- Two-parameter solvent dependence of the log rate ratio. -/
 theorem two_parameter_relation (M : ModelAssumptions) (r : Reaction) (o s : Solvent) :
     r.logRateRatio M.thermalEnergy o s = sensitivity M r * ionisingPower M o s +
       r.specificResponse / (M.thermalEnergy * Real.log 10) * (s.specific - o.specific) := by
@@ -117,10 +151,12 @@ theorem sensitivity_from_solvent_pair (M : ModelAssumptions) (r : Reaction) (o a
   rw [(grunwaldWinstein_relation M r o a).2 ha, (grunwaldWinstein_relation M r o b).2 hb,
     ← mul_sub, mul_div_cancel_right₀ _ (sub_ne_zero.mpr hy)]
 
+/-- Equal sensitivities characterize equal charge separation changes. -/
 theorem sensitivity_eq_iff_charge_separation_eq (M : ModelAssumptions) (a b : Reaction) :
     sensitivity M a = sensitivity M b ↔ a.chargeSeparation = b.chargeSeparation := by
   simp [sensitivity, M.reference_charge_ne]
 
+/-- Rate ratio invariance under matched solvent responses. -/
 theorem equal_sensitivity_rate_ratio (M : ModelAssumptions) (a b : Reaction) (o s : Solvent)
     (hm : sensitivity M a = sensitivity M b)
     (hn : a.specificResponse = b.specificResponse ∨ s.specific = o.specific) :
@@ -214,7 +250,8 @@ theorem collinear_series_counterexample :
   let ground : State := ⟨0, 0, 0⟩
   let ref : Reaction := ⟨ground, ⟨1, Real.log 10, 0⟩, 1, one_pos⟩
   let r : Reaction := ⟨ground, ⟨1, Real.log 10, Real.log 10⟩, 1, one_pos⟩
-  let M : ModelAssumptions := ⟨1, one_pos, ref, by simpa only [ref, ground, Reaction.chargeSeparation, sub_zero] using hq,
+  let M : ModelAssumptions := ⟨1, one_pos, ref, by simpa only [ref, ground,
+    Reaction.chargeSeparation, sub_zero] using hq,
     by simp [ref, ground, Reaction.specificResponse]⟩
   refine ⟨M, r, ⟨0, 0⟩, fun t => ⟨t, t⟩, ?_, ?_, fun t => ⟨sub_zero _, ?_, ?_⟩⟩
   · simpa only [r, ground, Reaction.specificResponse, sub_zero] using hq
@@ -226,6 +263,7 @@ theorem collinear_series_counterexample :
     field_simp [hq]
     ring
 
+/-- Calibration and rate identities under the model assumptions. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) (r : Reaction) (o s : Solvent) :
     0 < M.reference.rate M.thermalEnergy s ∧ sensitivity M M.reference = 1 ∧
     (ionisingPower M o s = 0 ↔ s.ionising = o.ionising) ∧

@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Steady geothermal heat conduction
@@ -12,6 +14,8 @@ balance includes neither advection nor time dependence.
 Reference: Turcotte and Schubert, Geodynamics, 3rd ed. (2014), Ch. 4.
 -/
 
+@[expose] public section
+
 namespace FormalChem.EnvironmentalAndGeochemistry.GeothermalConduction
 
 open Set
@@ -20,8 +24,11 @@ noncomputable section
 
 /-- Temperature, its depth gradient, and the upward component of the heat flux. -/
 structure Fields where
+  /-- Temperature as a function of depth. -/
   temperature : ℝ → ℝ
+  /-- Temperature gradient along the depth coordinate. -/
   gradient : ℝ → ℝ
+  /-- Conductive heat flux. -/
   flux : ℝ → ℝ
 
 /-- The differential and constitutive laws are required only in the layer. -/

@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:StatisticalMechanics:begin -->
-10 proved entries; 274 kernel-verified theorems in the `StatisticalMechanics` namespace.
+10 proved entries; 278 kernel-verified theorems in the `StatisticalMechanics` namespace.
 <!-- generated:domain-summary:StatisticalMechanics:end -->
 
 <!-- generated:domain-table:StatisticalMechanics:begin -->
@@ -16,9 +16,9 @@
 | `M5-W28-KuboLinearResponse` | `FormalChem/StatisticalMechanics/KuboLinearResponse.lean` | 33 | 0 | Kubo linear response and equilibrium correlation functions |
 | `M5-W31-HardSphereFluid` | `FormalChem/StatisticalMechanics/HardSphereFluid.lean` | 22 | 0 | Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation |
 | `M5-W33-BlockSpinRG` | `FormalChem/StatisticalMechanics/BlockSpinRG.lean` | 26 | 0 | Block-spin renormalization, fixed points and scaling exponents |
-| `M5-W33-LandauTheory` | `FormalChem/StatisticalMechanics/LandauTheory.lean` | 28 | 0 | Landau free energy expansion and second-order phase transitions |
-| `M5-W34-LatticeGas` | `FormalChem/StatisticalMechanics/LatticeGas.lean` | 27 | 0 | Lattice gas, Langmuir isotherm and Ising correspondence |
-| `M5-W35-NonequilibriumWork` | `FormalChem/StatisticalMechanics/NonequilibriumWork.lean` | 47 | 0 | Jarzynski equality, Crooks theorem and nonequilibrium work relations |
+| `M5-W33-LandauTheory` | `FormalChem/StatisticalMechanics/LandauTheory.lean` | 29 | 0 | Landau free energy expansion and second-order phase transitions |
+| `M5-W34-LatticeGas` | `FormalChem/StatisticalMechanics/LatticeGas.lean` | 29 | 0 | Lattice gas, Langmuir isotherm and Ising correspondence |
+| `M5-W35-NonequilibriumWork` | `FormalChem/StatisticalMechanics/NonequilibriumWork.lean` | 48 | 0 | Jarzynski equality, Crooks theorem and nonequilibrium work relations |
 <!-- generated:domain-table:StatisticalMechanics:end -->
 
 *Assumptions.* The canonical ensemble has finitely many microstates with at least one state; energies are fixed real numbers and degeneracy is allowed; temperature is positive and **volume is fixed**, in units where $k_B = 1$ and $\beta = 1/T$. The Gibbs inequality compares a probability distribution, which may vanish on some states, with a strictly positive one. The gas is classical, monatomic, nonrelativistic and noninteracting with at least one particle; the corrected entropy uses the Stirling approximation in the thermodynamic limit, and the algebra holds exactly for that formula at each positive argument. The adiabatic path is quasistatic with a constant heat-capacity ratio greater than one. The Carnot bound is a separate hypothesis set: it assumes the Clausius inequality with positive heat input and ordered positive reservoir temperatures. The grand ensemble has positive inverse temperature, fixed real energies, and one state for each particle count from zero through a finite cutoff.

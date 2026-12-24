@@ -1,19 +1,23 @@
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Finite lattice Hamiltonians and Hohenberg–Kohn theory
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators
@@ -120,11 +124,13 @@ private theorem expectation_smul (H : Matrix ι ι 𝕜) (c : 𝕜) (x : ι → 
   rw [mulVec_smul, star_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul,
     ← mul_assoc, RCLike.star_def, RCLike.conj_mul, ← RCLike.ofReal_pow, RCLike.re_ofReal_mul]
 
+omit [DecidableEq ι] in
 /-- A normalized minimizer lies in the kernel of the shifted Hamiltonian. -/
 private theorem ground_kernel (H : Matrix ι ι 𝕜) (hH : H.IsHermitian) (E : ℝ)
     (hg : ∀ y : ι → 𝕜, ∑ i, density y i = 1 → E ≤ expectation H y)
     (x : ι → 𝕜) (hx : ∑ i, density x i = 1) (he : expectation H x = E) :
     H *ᵥ x = (E : 𝕜) • x := by
+  classical
   let A := H - diagonal (fun _ => (E : 𝕜))
   have hA : A.IsHermitian := hH.sub (diagonal_real fun _ => E)
   have action (y : ι → 𝕜) : A *ᵥ y = H *ᵥ y - (E : 𝕜) • y := by
@@ -350,6 +356,7 @@ theorem hk_first (T : Matrix ι ι ℝ) (v v' : ι → ℝ) (ψ ψ' : ι → ℝ
   rw [Real.norm_eq_abs] at hc
   rcases eq_or_eq_neg_of_abs_eq (hc.trans (abs_one.symm)) with h' | h' <;> simp [h, h']
 
+/-- Equal ground densities determine the potential up to an additive constant. -/
 theorem hk_first_const (T : Matrix ι ι ℝ) (v v' : ι → ℝ) (ψ : ι → ℝ) (E E' : ℝ)
     (heig : (hamiltonian T v).mulVec ψ = E • ψ)
     (heig' : (hamiltonian T v').mulVec ψ = E' • ψ)
@@ -372,6 +379,7 @@ theorem hk_counterexample :
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] at hD
   exact ⟨hD, h.2.1, h'.2.1, hv⟩
 
+/-- The ground density attains the density-functional energy bound. -/
 theorem hk_second (T : Matrix ι ι ℝ) (v : ι → ℝ) (ψ : ι → ℝ) (E : ℝ)
     (hT : Matrix.transpose T = T) (hψ : ∑ i, ψ i ^ 2 = 1)
     (heig : (hamiltonian T v).mulVec ψ = E • ψ)
@@ -385,6 +393,7 @@ theorem hk_second (T : Matrix ι ι ℝ) (v : ι → ℝ) (ψ : ι → ℝ) (E :
   simpa only [Hermitian.levyLieb, Hermitian.density, Real.norm_eq_abs, sq_abs, levyLieb]
     using! Hermitian.hk_second (real_ground hψ heig hgnd) ρ hρsum hρ
 
+/-- First-site occupation decreases with the site bias. -/
 theorem twoSiteN1_strictAnti (t : ℝ) (ht : t ≠ 0) : StrictAntiOn (twoSiteN1 t) Set.univ := by
   apply StrictAnti.strictAntiOn
   apply strictAnti_of_deriv_neg
@@ -403,17 +412,21 @@ theorem twoSiteN1_strictAnti (t : ℝ) (ht : t ≠ 0) : StrictAntiOn (twoSiteN1 
   field_simp
   nlinarith [sq_pos_of_ne_zero ht]
 
+/-- The two-site density determines the bias. -/
 theorem twoSite_density_injective (t : ℝ) (ht : t ≠ 0) (Δ Δ' : ℝ)
     (h : twoSiteN1 t Δ = twoSiteN1 t Δ') : Δ = Δ' := by
   exact (twoSiteN1_strictAnti t ht).injOn (Set.mem_univ Δ) (Set.mem_univ Δ') h
 
+/-- Degeneracy in the two-site model. -/
 theorem twoSite_degenerate : ¬ Function.Injective (twoSiteN1 0) := by
   intro hinj
   have h : twoSiteN1 0 1 = twoSiteN1 0 2 := by
-    have h4 : Real.sqrt 4 = 2 := (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
+    have h4 : Real.sqrt 4 = 2 :=
+      (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
     norm_num [twoSiteN1, h4]
   exact (by norm_num : (1 : ℝ) ≠ 2) (hinj h)
 
+/-- A ground state realizes the specified site populations. -/
 theorem twoSiteN1_ground_density (t Δ : ℝ) (ht : 0 < t) :
     ∃ ψ : Fin 2 → ℝ, (∀ i, ψ i * ψ i = if i = 0 then twoSiteN1 t Δ else 1 - twoSiteN1 t Δ) ∧
       ∑ i, ψ i ^ 2 = 1 ∧
@@ -429,7 +442,7 @@ theorem twoSiteN1_ground_density (t Δ : ℝ) (ht : 0 < t) :
     exact sq_lt_sq.mp (by nlinarith [sq_pos_of_pos ht])
   obtain ⟨hlo, hhi⟩ := abs_lt.mp habs
   have hplus : 0 < r + Δ := by linarith
-  have hminus : 0 < r - Δ := by linarith
+  have _hminus : 0 < r - Δ := by linarith
   have hprod : (r + Δ) * (r - Δ) = 4 * t ^ 2 := by nlinarith
   let x := Real.sqrt ((r - Δ) / (2 * r))
   let y := -(r + Δ) * x / (2 * t)
@@ -458,7 +471,8 @@ theorem twoSiteN1_ground_density (t Δ : ℝ) (ht : 0 < t) :
   · intro φ hn
     simp only [Fin.sum_univ_two] at hn
     change -(r / 2) ≤ _
-    simp [twoSiteH, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    change -(r / 2) ≤ φ 0 * (Δ / 2 * φ 0 + t * φ 1) + φ 1 * (t * φ 0 + -(Δ / 2) * φ 1)
     apply (le_of_mul_le_mul_left _ hplus)
     nlinarith only [sq_nonneg ((r + Δ) * φ 0 + 2 * t * φ 1),
       show (r + Δ) * (r - Δ) * φ 1 ^ 2 = 4 * t ^ 2 * φ 1 ^ 2 by rw [hprod],
@@ -578,7 +592,9 @@ theorem twoSiteN1_eq_of_ground {t : ℂ} {Δ E : ℝ} {ψ : Fin 2 → ℂ} (ht :
       t * y 1 = ((E : ℂ) - (v 0 : ℂ)) * y 0 := by
     have h := congrFun hy 0
     simp only [H, hamiltonian, add_mulVec, Pi.add_apply, mulVec_diagonal] at h
-    simp [twoSiteKinetic, mulVec, dotProduct, Fin.sum_univ_two] at h
+    simp only [mulVec, dotProduct, twoSiteKinetic, Fin.isValue, of_apply, cons_val',
+      cons_val_fin_one, cons_val_zero, Fin.sum_univ_two, zero_mul, cons_val_one, zero_add,
+      Complex.coe_algebraMap, Pi.smul_apply, smul_eq_mul] at h
     rw [sub_mul]
     exact eq_sub_of_add_eq h
   have hrow := row x (by rw [hE]; exact hx.2.1)

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Data.Matrix.ColumnRowPartitioned
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 /-!
 # Schur complements and the constrained Hessian
@@ -9,6 +11,8 @@ completion. For a real Hessian with constraint Jacobian [P Q], group the
 multipliers with the dependent coordinates selected by the nonsingular minor P.
 Eliminating this bordered pivot leaves exactly the Hessian on feasible directions.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.SchurComplement
 
@@ -68,6 +72,7 @@ theorem block_complete_square (hA : IsUnit A) (hs : A.IsHermitian)
     vecMul_sub, Matrix.mul_assoc, hs.eq, conjTranspose_nonsing_inv, star_mulVec]
   abel
 
+set_option linter.unusedFintypeInType false in
 omit [DecidableEq n] in
 /-- Exact criterion including the compatibility of the two off-diagonal blocks. -/
 theorem block_posSemidef_iff (hA : IsUnit A) :
@@ -89,6 +94,8 @@ theorem block_posSemidef_iff (hA : IsUnit A) :
     rw [← Sum.elim_comp_inl_inr v, block_complete_square A B D hA ha.isHermitian]
     exact add_nonneg (ha.dotProduct_mulVec_nonneg _) (hs.dotProduct_mulVec_nonneg _)
 
+set_option linter.unusedFintypeInType false in
+set_option linter.unusedDecidableInType false in
 /-- Strict positivity also requires a nonsingular Schur complement. -/
 theorem block_posDef_iff (hA : IsUnit A) :
     (fromBlocks A B C D).PosDef ↔
@@ -194,7 +201,8 @@ theorem borderedSchur_eq_pullback (hP : IsUnit P) :
 /-- The bordered determinant is the pivot determinant times the tangent determinant. -/
 theorem bordered_det_factorization (hP : IsUnit P) :
     (fromBlocks (borderedPivot P E) (fromRows Q F) (fromCols Qᵀ Fᵀ) D).det =
-      (borderedPivot P E).det * ((tangentLift P Q)ᵀ * fromBlocks E F Fᵀ D * tangentLift P Q).det := by
+      (borderedPivot P E).det * ((tangentLift P Q)ᵀ * fromBlocks E F Fᵀ D *
+          tangentLift P Q).det := by
   rw [← borderedSchur_eq_pullback P E Q F D hP]
   exact block_det_factorization _ _ _ _ (borderedPivot_isUnit P E hP)
 
@@ -205,11 +213,17 @@ theorem tangent_quadratic_eq (hP : IsUnit P) (y : n → ℝ) :
   rw [borderedSchur_eq_pullback P E Q F D hP, ← mulVec_mulVec, ← mulVec_mulVec,
     dotProduct_mulVec y, vecMul_transpose]
 
-private theorem borderedHermitian (hP : IsUnit P) (hE : E.IsHermitian) (hD : D.IsHermitian) :
+omit [Fintype n] [DecidableEq n] in
+private theorem borderedHermitian [Finite n] (hP : IsUnit P) (hE : E.IsHermitian)
+    (hD : D.IsHermitian) :
     (borderedSchur P E Q F D).IsHermitian := by
+  classical
+  let := Fintype.ofFinite n
   rw [borderedSchur_eq_pullback P E Q F D hP, ← conjTranspose_eq_transpose_of_trivial]
-  exact isHermitian_conjTranspose_mul_mul _ (hE.fromBlocks (conjTranspose_eq_transpose_of_trivial F) hD)
+  exact isHermitian_conjTranspose_mul_mul _ (hE.fromBlocks
+      (conjTranspose_eq_transpose_of_trivial F) hD)
 
+set_option linter.unusedDecidableInType false in
 /-- Strict constrained negativity is equivalent to positive definiteness after negation. -/
 theorem constrained_negative_iff (hP : IsUnit P) (hE : E.IsHermitian) (hD : D.IsHermitian) :
     NegativeOnKernel (fromCols P Q) (fromBlocks E F Fᵀ D) ↔
@@ -219,7 +233,8 @@ theorem constrained_negative_iff (hP : IsUnit P) (hE : E.IsHermitian) (hD : D.Is
   constructor
   · intro h
     refine .of_dotProduct_mulVec_pos (borderedHermitian P E Q F D hP hE hD).neg fun y hy => ?_
-    have hz : tangentLift P Q *ᵥ y ≠ 0 := fun e => hy <| tangentLift_injective P Q <| by simpa using e
+    have hz : tangentLift P Q *ᵥ y ≠ 0 := fun e =>
+        hy <| tangentLift_injective P Q <| by simpa using e
     have hv := h _ ((constraint_iff_tangentLift P Q hP _).mpr (by rw [tail])) hz
     rw [tangent_quadratic_eq P E Q F D hP] at hv
     simpa [neg_mulVec] using hv
@@ -258,7 +273,8 @@ private theorem negative_iff_coefficients {S : Matrix n n ℝ} (hS : S.IsHermiti
           | zero => simpa [mul_coeff_zero, coeff_sub] using hzero.le
           | succ k =>
             rw [coeff_X_sub_C_mul]
-            exact sub_nonneg.mpr ((mul_nonpos_of_nonpos_of_nonneg (he i).le (ih.2 _)).trans (ih.2 _))
+            exact sub_nonneg.mpr ((mul_nonpos_of_nonpos_of_nonneg (he i).le
+                (ih.2 _)).trans (ih.2 _))
     rw [hS.charpoly_eq]
     exact ⟨(coeffs .univ).1, fun k _ => (coeffs .univ).2 k⟩
   · rintro ⟨hzero, hc⟩ i
@@ -279,7 +295,8 @@ All tests use only the characteristic polynomial of the computed Schur complemen
 theorem constrained_negative_iff_finite (hP : IsUnit P) (hE : E.IsHermitian) (hD : D.IsHermitian) :
     NegativeOnKernel (fromCols P Q) (fromBlocks E F Fᵀ D) ↔
       0 < (borderedSchur P E Q F D).charpoly.coeff 0 ∧
-        ∀ k ∈ Finset.range (Fintype.card n + 1), 0 ≤ (borderedSchur P E Q F D).charpoly.coeff k := by
+        ∀ k ∈ Finset.range (Fintype.card n + 1), 0 ≤
+            (borderedSchur P E Q F D).charpoly.coeff k := by
   rw [constrained_negative_iff P E Q F D hP hE hD]
   exact negative_iff_coefficients (borderedHermitian P E Q F D hP hE hD)
 

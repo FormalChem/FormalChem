@@ -1,8 +1,13 @@
-import Chemlib.Electrochemistry.LimitingCurrent
-import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Convex.SpecificFunctions.Pow
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Electrochemistry.LimitingCurrent
+public import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Cottrell current for a planar potential step
@@ -26,6 +31,8 @@ matches the instantaneous surface flux to the steady planar limiting current den
 Reference: Bard and Faulkner, *Electrochemical Methods*, 2nd ed., Ch. 5.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Electrochemistry.CottrellResponse
 
 open Chemlib.Electrochemistry
@@ -36,6 +43,7 @@ open Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 
 noncomputable section
 
+/-- Positivity of the electrochemical and transport parameters in the Cottrell model. -/
 structure ModelAssumptions (n F A cb D : ℝ) : Prop where
   electrons_pos : 0 < n
   faraday_pos : 0 < F
@@ -49,22 +57,23 @@ def erf (u : ℝ) : ℝ := 1 - erfc u
 /-- Splitting the Gaussian mass at u gives the usual integral definition of erf. -/
 theorem erf_eq_integral (u : ℝ) :
     erf u = (2 / √π) * ∫ z in (0 : ℝ)..u, exp (-(z ^ 2)) := by
-  let g := fun z : ℝ => exp (-(z ^ 2))
-  have hg : Integrable g := by simpa [g] using integrable_exp_neg_mul_sq (b := 1) zero_lt_one
-  have hsplit := intervalIntegral.integral_interval_add_Ioi (a := 0) (b := u)
-    hg.integrableOn hg.integrableOn
-  have hnorm : 2 / √π * (∫ z in Ioi (0 : ℝ), g z) = 1 := erfc_zero
-  change 1 - 2 / √π * (∫ z in Ioi u, g z) = 2 / √π * ∫ z in (0 : ℝ)..u, g z
-  rw [← hnorm, ← hsplit, mul_add, add_sub_cancel_right]
+  have hc : Continuous (fun z : ℝ => -(2 / √π) * exp (-(z ^ 2))) := by fun_prop
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := u)
+    (fun z _ => erfc_hasDerivAt z) (hc.intervalIntegrable ..)
+  rw [intervalIntegral.integral_const_mul, erfc_zero, neg_mul] at h
+  unfold erf
+  linarith
 
 /-- Similarity solution for the remaining reactant concentration at positive times. -/
 def concentration (cb D x t : ℝ) : ℝ := cb * erf (x / (2 * √(D * t)))
 
+/-- The concentration deficit is proportional to the complementary error function. -/
 theorem depletion_eq_erfc (cb D x t : ℝ) :
     cb - concentration cb D x t = cb * erfc (x / (2 * √(D * t))) := by
   unfold concentration erf
   ring
 
+/-- The absorbing surface has zero concentration. -/
 theorem concentration_surface (cb D t : ℝ) : concentration cb D 0 t = 0 := by
   simp [concentration, erf, erfc_zero]
 
@@ -109,12 +118,14 @@ private theorem erf_tendsto_atTop : Tendsto erf atTop (𝓝 1) := by
   unfold erf
   simpa using erfc_tendsto_atTop.const_sub 1
 
+/-- The concentration approaches its bulk value far from the surface. -/
 theorem concentration_bulk (cb : ℝ) {D t : ℝ} (hD : 0 < D) (ht : 0 < t) :
     Tendsto (fun x => concentration cb D x t) atTop (𝓝 cb) := by
   have hw : 0 < (2 * √(D * t))⁻¹ := by positivity
   simpa [concentration, div_eq_mul_inv, Function.comp_def] using
     (erf_tendsto_atTop.comp (tendsto_id.atTop_mul_const hw)).const_mul cb
 
+/-- The initial concentration away from the surface is the bulk value. -/
 theorem concentration_initial (cb : ℝ) {D x : ℝ} (hD : 0 < D) (hx : 0 < x) :
     Tendsto (concentration cb D x) (𝓝[>] 0) (𝓝 cb) := by
   have h : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
@@ -148,11 +159,13 @@ private theorem surfaceFlux_split (cb : ℝ) (hD : 0 < D) (t : ℝ) :
   have hs := (Real.sqrt_pos.mpr hD).ne'
   field_simp [hs]
 
+/-- The surface flux follows the inverse square root law. -/
 theorem surfaceFlux_eq (cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
     surfaceFlux cb D t = cb * √(D / (π * t)) := by
   rw [surfaceFlux_split cb hD, Real.sqrt_div hD.le, Real.sqrt_mul' π ht.le]
   ring
 
+/-- The surface flux gives the Cottrell current. -/
 theorem cottrell_current (n F A cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
     current n F A cb D t = n * F * A * cb * √(D / (π * t)) := by
   rw [current, surfaceFlux_eq cb hD ht]
@@ -170,10 +183,12 @@ private theorem coefficient_pos (h : ModelAssumptions n F A cb D) :
   unfold cottrellCoefficient
   positivity
 
+/-- Multiplication by the square root of time removes the time dependence. -/
 theorem current_scaling (n F A cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
     current n F A cb D t * √t = cottrellCoefficient n F A cb D := by
   rw [current_split n F A cb hD, div_mul_cancel₀ _ (Real.sqrt_pos.mpr ht).ne']
 
+/-- The current strictly decreases for positive time. -/
 theorem current_strictAntiOn (h : ModelAssumptions n F A cb D) :
     StrictAntiOn (current n F A cb D) (Ioi 0) := by
   intro a ha b _ hab
@@ -192,6 +207,7 @@ private theorem current_hasDerivAt (n F A cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
     (cottrellCoefficient n F A cb D)).congr_of_eventuallyEq
   filter_upwards [lt_mem_nhds ht] with s hs using current_rpow n F A cb hD hs.le
 
+/-- The current has positive second derivative for positive time. -/
 theorem current_second_deriv_pos (h : ModelAssumptions n F A cb D) (ht : 0 < t) :
     0 < deriv (deriv (current n F A cb D)) t := by
   have he : deriv (current n F A cb D) =ᶠ[𝓝 t] fun s =>
@@ -204,12 +220,14 @@ theorem current_second_deriv_pos (h : ModelAssumptions n F A cb D) (ht : 0 < t) 
   exact mul_pos_of_neg_of_neg (by norm_num) (mul_neg_of_neg_of_pos (by norm_num)
     (Real.rpow_pos_of_pos ht _))
 
+/-- The current is strictly convex for positive time. -/
 theorem current_strictConvexOn (h : ModelAssumptions n F A cb D) :
     StrictConvexOn ℝ (Ioi 0) (current n F A cb D) :=
   strictConvexOn_of_deriv2_pos' (convex_Ioi _)
     (fun _ ht => (current_hasDerivAt n F A cb h.diffusivity_pos ht).continuousAt.continuousWithinAt)
     (fun _ ht => current_second_deriv_pos h ht)
 
+/-- The current diverges immediately after the potential step. -/
 theorem current_tendsto_zero_time (h : ModelAssumptions n F A cb D) :
     Tendsto (current n F A cb D) (𝓝[>] 0) atTop := by
   have hi := Real.tendsto_sqrt_atTop.comp (tendsto_inv_nhdsGT_zero (𝕜 := ℝ))
@@ -217,6 +235,7 @@ theorem current_tendsto_zero_time (h : ModelAssumptions n F A cb D) :
   simpa [current_split n F A cb h.diffusivity_pos, div_eq_mul_inv, Function.comp_def,
     Real.sqrt_inv] using hi.const_mul_atTop (coefficient_pos h)
 
+/-- The current vanishes in the long-time limit. -/
 theorem current_tendsto_infty (n F A cb : ℝ) (hD : 0 < D) :
     Tendsto (current n F A cb D) atTop (𝓝 0) := by
   have hi := tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop
@@ -236,6 +255,7 @@ theorem current_intervalIntegrable (n F A cb : ℝ) (hD : 0 < D) (ht : 0 ≤ t) 
 /-- Charge passed from the instant of the step to time t. -/
 def charge (n F A cb D t : ℝ) : ℝ := ∫ s in 0..t, current n F A cb D s
 
+/-- Charge scales with the square root of elapsed time. -/
 theorem charge_scaling (n F A cb : ℝ) (hD : 0 < D) (ht : 0 ≤ t) :
     charge n F A cb D t = 2 * cottrellCoefficient n F A cb D * √t := by
   unfold charge
@@ -250,18 +270,21 @@ theorem charge_scaling (n F A cb : ℝ) (hD : 0 < D) (ht : 0 ≤ t) :
       simp only [Real.sqrt_zero, sub_zero]
       ring
 
+/-- Integrating the Cottrell current gives the total transferred charge. -/
 theorem integrated_charge (n F A cb : ℝ) (hD : 0 < D) (ht : 0 ≤ t) :
     charge n F A cb D t = 2 * n * F * A * cb * √(D * t / π) := by
   rw [charge_scaling n F A cb hD ht, Real.sqrt_div (mul_nonneg hD.le ht), Real.sqrt_mul hD.le]
   unfold cottrellCoefficient
   ring
 
+/-- The accumulated charge increases strictly in time. -/
 theorem charge_strictMonoOn (h : ModelAssumptions n F A cb D) :
     StrictMonoOn (charge n F A cb D) (Ici 0) := by
   intro a ha b hb hab
   rw [charge_scaling n F A cb h.diffusivity_pos ha, charge_scaling n F A cb h.diffusivity_pos hb]
   exact mul_lt_mul_of_pos_left (Real.sqrt_lt_sqrt ha hab) (mul_pos zero_lt_two (coefficient_pos h))
 
+/-- The accumulated charge is strictly concave in time. -/
 theorem charge_strictConcaveOn (h : ModelAssumptions n F A cb D) :
     StrictConcaveOn ℝ (Ici 0) (charge n F A cb D) := by
   refine ⟨convex_Ici _, ?_⟩
@@ -302,6 +325,32 @@ theorem worked_example : ModelAssumptions 1 1 1 1 π ∧
   refine ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, pi_pos⟩, ?_, ?_⟩
   · simp [cottrell_current 1 1 1 1 pi_pos (t := 1) zero_lt_one, pi_pos.ne']
   · simp [integrated_charge 1 1 1 1 pi_pos (t := 1) zero_le_one, pi_pos.ne']
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.LinearTransportLaw
+
+/-- At any positive time the Cottrell current is electrode area times the
+linear diffusion-film current density at complete surface depletion. -/
+theorem current_eq_film (film : DiffusionFilm) (bulk : PositiveConcentration)
+    (area : Quantity Area) (time : Quantity (base .time)) (ht : 0 < time.value)
+    (hδ : film.δ = effectiveThickness film.D time.value) :
+    let j : Quantity (base .current - Area) := ⟨J film bulk.c⟩
+    (Quantity.cast (by dim_eq) (area * j) : Quantity (base .current)).value =
+      current film.n film.F area.value bulk.c film.D time.value := by
+  change area.value * J film bulk.c = _
+  rw [film_limitingCurrent, hδ, current_eq_limitingCurrent _ _ _ _ film.D_pos ht]
+
+/-- At a time satisfying the Sand product, the Cottrell current density is
+2/π times the imposed constant current density. -/
+theorem current_at_sand_time {j τ : ℝ} (hD : 0 < D) (hτ : 0 < τ)
+    (hs : j * √τ = n * F * cb * √(π * D) / 2) :
+    current n F 1 cb D τ = 2 / π * j := by
+  apply mul_right_cancel₀ (Real.sqrt_pos.mpr hτ).ne'
+  rw [current_scaling _ _ _ _ hD hτ, mul_assoc (2 / π), hs, cottrellCoefficient,
+    Real.sqrt_mul pi_pos.le, mul_one]
+  have _hπ := Real.sqrt_pos.mpr pi_pos
+  field_simp
+  rw [Real.sq_sqrt pi_pos.le]
 
 end
 end FormalChem.Electrochemistry.CottrellResponse

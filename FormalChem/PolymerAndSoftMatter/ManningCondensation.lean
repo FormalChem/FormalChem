@@ -1,9 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Topology.Order.LeftRight
-import Mathlib.Order.Filter.AtTopBot.Field
-import Chemlib.Electrochemistry.DebyeHuckelActivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Topology.Order.LeftRight
+public import Mathlib.Order.Filter.AtTopBot.Field
+public import Chemlib.Electrochemistry.DebyeHuckelActivity
 
 /-!
 # Manning counterion condensation on polyelectrolytes
@@ -47,6 +49,8 @@ Reference: G. S. Manning, Limiting laws and counterion condensation in polyelect
 solutions I, J. Chem. Phys. 51 (1969), 924-933.
 -/
 
+@[expose] public section
+
 namespace FormalChem.PolymerAndSoftMatter.ManningCondensation
 
 open Filter
@@ -64,6 +68,7 @@ def bjerrumLength (eps thermal e : ℝ) : ℝ := e ^ 2 / (4 * Real.pi * eps * th
 /-- Manning parameter `ξ = ℓ_B / b` for axial charge spacing `b`. -/
 def manningParameter (eps thermal e b : ℝ) : ℝ := bjerrumLength eps thermal e / b
 
+/-- The Bjerrum length is positive. -/
 theorem bjerrumLength_pos (eps thermal e : ℝ) (hε : 0 < eps) (ht : 0 < thermal)
     (he : e ≠ 0) : 0 < bjerrumLength eps thermal e := by
   unfold bjerrumLength
@@ -78,9 +83,10 @@ theorem coulombPotential_bjerrumLength (eps thermal e : ℝ) (he : e ≠ 0) (hε
     coulombPotential eps (e ^ 2) (bjerrumLength eps thermal e) = thermal := by
   unfold coulombPotential bjerrumLength
   have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  have he2 : e ^ 2 ≠ 0 := pow_ne_zero 2 he
+  have _he2 : e ^ 2 ≠ 0 := pow_ne_zero 2 he
   field_simp
 
+/-- The Manning parameter is positive. -/
 theorem manningParameter_pos (eps thermal e b : ℝ) (hε : 0 < eps) (ht : 0 < thermal)
     (he : e ≠ 0) (hb : 0 < b) : 0 < manningParameter eps thermal e b :=
   div_pos (bjerrumLength_pos eps thermal e hε ht he) hb
@@ -178,10 +184,12 @@ theorem configIntegral_diverges_of_one_le (α R : ℝ) (hR : 0 < R) (hα : 1 ≤
 /-! ## Condensed fraction and effective charge saturation
 
 The two-state limiting law: counterions condense until the effective Manning parameter is
-pinned at the threshold value `1 / z`. `θ*` counts condensed z-valent counterions per bare monomer charge.
+pinned at the threshold value `1 / z`. `θ*` counts condensed z-valent counterions per bare
+monomer charge.
 The neutralised charge fraction above threshold is z θ* = 1 - 1/(zξ). -/
 
-/-- Condensed z-valent counterions per bare monomer charge `θ*`: `0` below threshold, `(1/z)(1 - 1/(zξ))` above. For `z = 1`
+/-- Condensed z-valent counterions per bare monomer charge `θ*`: `0` below threshold, `(1/z)(1 -
+1/(zξ))` above. For `z = 1`
 this is `1 - 1/ξ = 1 - b/ℓ_B`. -/
 def condensedFraction (z ξ : ℝ) : ℝ := if z * ξ ≤ 1 then 0 else (1 / z) * (1 - 1 / (z * ξ))
 
@@ -193,12 +201,14 @@ def effectiveManning (z ξ : ℝ) : ℝ := if z * ξ ≤ 1 then ξ else 1 / z
 spacing `b` (so `ξ = ℓB / b`). -/
 def effectiveSpacing (ℓB b z : ℝ) : ℝ := ℓB / effectiveManning z (ℓB / b)
 
+/-- No counterions condense up to threshold. -/
 theorem condensedFraction_of_le_one (z ξ : ℝ) (h : z * ξ ≤ 1) :
     condensedFraction z ξ = 0 := by
   unfold condensedFraction
   split_ifs
   rfl
 
+/-- Condensed fraction above threshold. -/
 theorem condensedFraction_of_one_lt (z ξ : ℝ) (h : 1 < z * ξ) :
     condensedFraction z ξ = (1 / z) * (1 - 1 / (z * ξ)) := by
   unfold condensedFraction
@@ -216,12 +226,14 @@ theorem condensedFraction_monovalent_spacing (ℓB b : ℝ) (hb : 0 < b) (h : b 
     condensedFraction 1 (ℓB / b) = 1 - b / ℓB := by
   rw [condensedFraction_monovalent _ ((one_lt_div₀ hb).mpr h), one_div_div]
 
+/-- The bare Manning parameter persists up to threshold. -/
 theorem effectiveManning_of_le_one (z ξ : ℝ) (h : z * ξ ≤ 1) :
     effectiveManning z ξ = ξ := by
   unfold effectiveManning
   split_ifs
   rfl
 
+/-- Condensation pins the effective parameter at inverse valence. -/
 theorem effectiveManning_of_one_lt (z ξ : ℝ) (h : 1 < z * ξ) :
     effectiveManning z ξ = 1 / z := by
   unfold effectiveManning
@@ -235,6 +247,7 @@ theorem effectiveManning_indep_above (z ξ₁ ξ₂ : ℝ) (h1 : 1 < z * ξ₁) 
     effectiveManning z ξ₁ = effectiveManning z ξ₂ := by
   rw [effectiveManning_of_one_lt z ξ₁ h1, effectiveManning_of_one_lt z ξ₂ h2]
 
+/-- Charge spacing is unchanged up to threshold. -/
 theorem effectiveSpacing_of_le_one (ℓB b z : ℝ) (hb : 0 < b) (hℓ : 0 < ℓB)
     (h : z * (ℓB / b) ≤ 1) : effectiveSpacing ℓB b z = b := by
   unfold effectiveSpacing
@@ -254,6 +267,7 @@ theorem effectiveSpacing_monovalent_eq_bjerrum (ℓB b : ℝ) (h : 1 < ℓB / b)
     effectiveSpacing ℓB b 1 = ℓB := by
   rw [effectiveSpacing_of_one_lt ℓB b 1 one_pos (by simpa using h)]; ring
 
+/-- Above threshold effective spacing is independent of bare spacing. -/
 theorem effectiveSpacing_indep_above (ℓB b₁ b₂ z : ℝ) (hz : 0 < z)
     (h1 : 1 < z * (ℓB / b₁)) (h2 : 1 < z * (ℓB / b₂)) :
     effectiveSpacing ℓB b₁ z = effectiveSpacing ℓB b₂ z := by
@@ -343,12 +357,14 @@ def osmoticCoefficient (z ξ : ℝ) : ℝ :=
 `1 / (z b)` counterions per unit length, with `ξ = ℓB / b`. -/
 def osmoticPressurePerLength (z ℓB b : ℝ) : ℝ := osmoticCoefficient z (ℓB / b) / (z * b)
 
+/-- Osmotic coefficient up to threshold. -/
 theorem osmoticCoefficient_of_le_one (z ξ : ℝ) (h : z * ξ ≤ 1) :
     osmoticCoefficient z ξ = 1 - (1 / 2) * (z * ξ) := by
   unfold osmoticCoefficient
   split_ifs
   rfl
 
+/-- Osmotic coefficient above threshold. -/
 theorem osmoticCoefficient_of_one_lt (z ξ : ℝ) (h : 1 < z * ξ) :
     osmoticCoefficient z ξ = 1 / (2 * (z * ξ)) := by
   unfold osmoticCoefficient
@@ -397,15 +413,15 @@ theorem osmoticCoefficient_tendsto_threshold (z ξ₀ : ℝ) (hz : 0 < z) (hthr 
 /-- `φ` is strictly decreasing on `(0, ∞)`. -/
 theorem osmoticCoefficient_strictAntiOn (z : ℝ) (hz : 0 < z) :
     StrictAntiOn (osmoticCoefficient z) (Set.Ioi 0) := by
-  intro x hx y hy hxy
-  have hx0 : 0 < x := Set.mem_Ioi.mp hx
+  intro x hx y _hy hxy
+  have _hx0 : 0 < x := Set.mem_Ioi.mp hx
   have hzxy : z * x < z * y := mul_lt_mul_of_pos_left hxy hz
   rcases le_or_gt (z * x) 1 with hx1 | hx1
   · rcases le_or_gt (z * y) 1 with hy1 | hy1
     · rw [osmoticCoefficient_of_le_one z x hx1, osmoticCoefficient_of_le_one z y hy1]
       linarith
     · rw [osmoticCoefficient_of_le_one z x hx1, osmoticCoefficient_of_one_lt z y hy1]
-      have hzy0 : 0 < z * y := by linarith
+      have _hzy0 : 0 < z * y := by linarith
       have ha : 1 / (2 * (z * y)) < 1 / 2 :=
         one_div_lt_one_div_of_lt (by norm_num) (by linarith)
       linarith
@@ -441,7 +457,8 @@ theorem freeCounterionOsmotic_eq_half (z ξ : ℝ) (hz : 0 < z) (h : 1 < z * ξ)
 threshold: it is `1/2` for every above-threshold coupling. -/
 theorem freeCounterionOsmotic_indep_above (z ξ₁ ξ₂ : ℝ) (hz : 0 < z)
     (h1 : 1 < z * ξ₁) (h2 : 1 < z * ξ₂) :
-    osmoticCoefficient z (effectiveManning z ξ₁) = osmoticCoefficient z (effectiveManning z ξ₂) := by
+    osmoticCoefficient z (effectiveManning z ξ₁) =
+      osmoticCoefficient z (effectiveManning z ξ₂) := by
   rw [freeCounterionOsmotic_eq_half z ξ₁ hz h1, freeCounterionOsmotic_eq_half z ξ₂ hz h2]
 
 /-- Saturation invariant (b): above threshold the osmotic pressure per unit rod length is

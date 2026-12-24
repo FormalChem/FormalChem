@@ -1,10 +1,12 @@
-import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.StatisticalMechanics.HarmonicOscillatorEnsemble
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Recoil and the Lamb–Mössbauer factor
@@ -24,11 +26,32 @@ absolute; zero occupation at T = 0 leaves the ground-state variance.
 
 ## Physical scope
 
-- **Dimensions and positivity**: Boltzmann constant `kB` (`J·K⁻¹`, `0 < kB`); nuclear mass `mass` (`kg`, `0 < mass`), speed of light `c` (`m·s⁻¹`, `0 < c`), reduced Planck constant `hbar` (`J·s`, `0 < hbar`), Debye temperature `theta` (`K`, `0 < theta`), photon wavenumber `k` (`m⁻¹`, `0 < k`), and photon energy `photon` (`J`) linked by `photon = hbar * k * c`.
-- **Model choices**: Lattice vibrations follow an isotropic harmonic Debye spectrum `3 * x^2 dx` on `0 < x ≤ 1` with cutoff `ℏ * ω_D = kB * theta` (`cutoffVariance`, `debyeVariance`), Bose–Einstein mode occupation (`gibbsOccupation`, `oscillator_mean_occupation`), and a centered Gaussian nuclear displacement distribution (`gaussian_elastic_fraction`). Anharmonicity, localized defect modes, crystal anisotropy, and finite line-tail overlaps are excluded.
-- **Validity window**: Free-nucleus nonrelativistic recoil is controlled by the dimensionless ratio `E / (mass * c^2) ≪ 1` with explicit error bound `(recoil R E)^2 / (2 * R)` (`nonrelativistic_recoil_error`), while lattice thermal suppression is controlled by reduced temperature `T / theta ≥ 0` (`thermalKernel`, `debye_spectral_decomposition`) with cold limit `T → 0⁺` (`debye_variance_cold_limit`, `debye_fraction_cold_limit`).
-- **Failure modes**: Departing from the harmonic Debye spectrum or Gaussian displacement law invalidates `debye_fraction_zero`; negative `T` lies outside the physical model and the `T ≥ 0` hypotheses of `debye_spectral_decomposition` and `debye_fraction_strictAntiOn` (the totalized definitions extend constantly to the `T = 0` value on `T ≤ 0`, so the spectral-decomposition equality still holds formally there while strict anti-monotonicity fails). Independently of the Debye lattice assumptions, the free-nucleus conservation theorems (`relativistic_recoil_of_conservation`, `nonrelativistic_recoil_error`, `free_line_centers_of_conservation`) and the general Gaussian elastic identity `gaussian_elastic_fraction` still hold.
+- **Dimensions and positivity**: Boltzmann constant `kB` (`J·K⁻¹`, `0 < kB`); nuclear mass `mass`
+  (`kg`, `0 < mass`), speed of light `c` (`m·s⁻¹`, `0 < c`), reduced Planck constant `hbar`
+  (`J·s`, `0 < hbar`), Debye temperature `theta` (`K`, `0 < theta`), photon wavenumber `k`
+  (`m⁻¹`, `0 < k`), and photon energy `photon` (`J`) linked by `photon = hbar * k * c`.
+- **Model choices**: Lattice vibrations follow an isotropic harmonic Debye spectrum `3 * x^2 dx`
+  on `0 < x ≤ 1` with cutoff `ℏ * ω_D = kB * theta` (`cutoffVariance`, `debyeVariance`),
+  Bose–Einstein mode occupation (`gibbsOccupation`, `oscillator_mean_occupation`), and a centered
+  Gaussian nuclear displacement distribution (`gaussian_elastic_fraction`). Anharmonicity,
+  localized defect modes, crystal anisotropy, and finite line-tail overlaps are excluded.
+- **Validity window**: Free-nucleus nonrelativistic recoil is controlled by the dimensionless
+  ratio `E / (mass * c^2) ≪ 1` with explicit error bound `(recoil R E)^2 / (2 * R)`
+  (`nonrelativistic_recoil_error`), while lattice thermal suppression is controlled by reduced
+  temperature `T / theta ≥ 0` (`thermalKernel`, `debye_spectral_decomposition`) with cold limit
+  `T → 0⁺` (`debye_variance_cold_limit`, `debye_fraction_cold_limit`).
+- **Failure modes**: Departing from the harmonic Debye spectrum or Gaussian displacement law
+  invalidates `debye_fraction_zero`; negative `T` lies outside the physical model and the `T ≥ 0`
+  hypotheses of `debye_spectral_decomposition` and `debye_fraction_strictAntiOn` (the totalized
+  definitions extend constantly to the `T = 0` value on `T ≤ 0`, so the spectral-decomposition
+  equality still holds formally there while strict anti-monotonicity fails). Independently of the
+  Debye lattice assumptions, the free-nucleus conservation theorems
+  (`relativistic_recoil_of_conservation`, `nonrelativistic_recoil_error`,
+  `free_line_centers_of_conservation`) and the general Gaussian elastic identity
+  `gaussian_elastic_fraction` still hold.
 -/
+
+@[expose] public section
 
 namespace FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
 
@@ -53,6 +76,7 @@ theorem relativistic_recoil_of_conservation {R c E p K : ℝ} (htot : 0 ≤ R + 
   rw [relativisticRecoil, ← hshell, Real.sqrt_sq htot]
   ring
 
+/-- Momentum conservation gives the nonrelativistic recoil energy. -/
 theorem nonrelativistic_recoil_of_conservation {M c E p : ℝ} (hc : 0 < c)
     (hmom : p * c = -E) :
     p ^ 2 / (2 * M) = recoil (M * c ^ 2) E := by
@@ -81,6 +105,7 @@ theorem nonrelativistic_recoil_error {R : ℝ} (hR : 0 < R) (E : ℝ) :
 /-- Ground-state rest energy R and upper-state rest energy R+Δ. -/
 def emissionCenter (R Δ : ℝ) := Δ - recoil (R + Δ) Δ
 
+/-- Free absorption line center including recoil. -/
 def absorptionCenter (R Δ : ℝ) := Δ + recoil R Δ
 
 /-- Eliminate the final nuclear four-momentum from each energy balance. -/
@@ -88,7 +113,7 @@ theorem free_line_centers_of_conservation {R Δ e a : ℝ} (hR : 0 < R) (hΔ : 0
     (hem : (R + Δ - e) ^ 2 = R ^ 2 + e ^ 2)
     (hab : (R + a) ^ 2 = (R + Δ) ^ 2 + a ^ 2) :
     e = emissionCenter R Δ ∧ a = absorptionCenter R Δ := by
-  have hsum := add_pos hR hΔ
+  have _hsum := add_pos hR hΔ
   unfold emissionCenter absorptionCenter recoil
   constructor <;> field_simp <;> nlinarith
 
@@ -107,11 +132,13 @@ ground-state Boltzmann factor canceled from numerator and denominator. -/
 def gibbsOccupation (u : ℝ) :=
   (∑' n : ℕ, (n : ℝ) * Real.exp (-u) ^ n) / (∑' n : ℕ, Real.exp (-u) ^ n)
 
+/-- Gibbs mean occupation of a harmonic mode. -/
 theorem oscillator_mean_occupation {u : ℝ} (hu : 0 < u) :
     gibbsOccupation u = 1 / (Real.exp u - 1) := by
   simpa only [meanOccupation, excitationPartition, neg_mul, neg_mul_eq_mul_neg,
     Real.exp_nat_mul, gibbsOccupation] using meanOccupation_eq hu
 
+/-- Recoil-free probability for a given displacement variance. -/
 def recoilFreeFraction (k v : ℝ) := Real.exp (-(k ^ 2 * v))
 
 /-- Elastic intensity equals the squared modulus of the thermal displacement amplitude. -/
@@ -123,6 +150,7 @@ theorem gaussian_elastic_fraction (k : ℝ) (v : ℝ≥0) :
   simp [← Complex.ofReal_pow]
   ring
 
+/-- Vanishing variance gives unit recoil-free probability. -/
 theorem fraction_tendsto_one_of_variance_tendsto_zero {α : Type*} {l : Filter α}
     {v : α → ℝ} (k : ℝ) (hv : Tendsto v l (𝓝 0)) :
     Tendsto (fun t => recoilFreeFraction k (v t)) l (𝓝 1) := by
@@ -139,6 +167,7 @@ def cutoffVariance (ℏ M kB θ : ℝ) := ℏ ^ 2 / (2 * M * kB * θ)
 (a + a†)|n⟩. The two components lie in orthogonal number states. -/
 def ladderVariance (n : ℕ) := Real.sqrt (n : ℝ) ^ 2 + Real.sqrt ((n : ℝ) + 1) ^ 2
 
+/-- Thermal oscillator factor in the displacement variance. -/
 def gibbsVarianceFactor (u : ℝ) :=
   (∑' n : ℕ, ladderVariance n * Real.exp (-u) ^ n) / (∑' n : ℕ, Real.exp (-u) ^ n)
 
@@ -184,7 +213,8 @@ private theorem kernel_integrable {t : ℝ} (ht : 0 ≤ t) :
   · unfold thermalKernel
     split_ifs <;> apply Measurable.aestronglyMeasurable <;> fun_prop
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc] with x hx
-    simpa [Real.norm_eq_abs, abs_of_nonneg (kernel_bounds ht hx.1).1] using (kernel_bounds ht hx.1).2
+    simpa [Real.norm_eq_abs, abs_of_nonneg (kernel_bounds ht hx.1).1] using
+      (kernel_bounds ht hx.1).2
 
 /-- Integrating the Debye density against the mode variance separates its
 zero-point contribution ∫₀¹ x dx and its thermal occupation integral. -/
@@ -204,10 +234,12 @@ theorem debye_spectral_decomposition {A θ T : ℝ} (hθ : 0 < θ) (hT : 0 ≤ T
         field_simp [ne_of_gt hx.1]
     _ = _ := by
       rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add
-        (show IntervalIntegrable (fun x : ℝ => x) volume 0 1 from continuous_id.intervalIntegrable ..) ((kernel_integrable (div_nonneg hT hθ.le)).const_mul 2),
+        (show IntervalIntegrable (fun x : ℝ => x) volume 0 1 from continuous_id.intervalIntegrable
+          ..) ((kernel_integrable (div_nonneg hT hθ.le)).const_mul 2),
         intervalIntegral.integral_const_mul, integral_id]
       norm_num
 
+/-- The Debye zero-point variance is positive. -/
 theorem debye_zero_point_variance {A θ : ℝ} (hA : 0 < A) (hθ : 0 < θ) :
     debyeVariance A θ 0 = 3 * A / 2 ∧ 0 < debyeVariance A θ 0 := by
   rw [debye_spectral_decomposition hθ le_rfl]
@@ -226,7 +258,8 @@ private theorem thermal_integral_tendsto_zero {θ : ℝ} (hθ : 0 < θ) :
     Tendsto (fun T => ∫ x in (0 : ℝ)..1, thermalKernel (T / θ) x) (𝓝[>] 0) (𝓝 0) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (show Tendsto (fun T : ℝ => T / θ) (𝓝[>] 0) (𝓝 0) by
-      simpa using (show Tendsto (fun T : ℝ => T) (𝓝[>] 0) (𝓝 0) from nhdsWithin_le_nhds).div_const θ)
+      simpa using (show Tendsto (fun T :
+        ℝ => T) (𝓝[>] 0) (𝓝 0) from nhdsWithin_le_nhds).div_const θ)
   · filter_upwards [self_mem_nhdsWithin] with T hT
     exact thermal_integral_nonneg (div_nonneg (le_of_lt hT) hθ.le)
   · filter_upwards [self_mem_nhdsWithin] with T hT
@@ -235,6 +268,7 @@ private theorem thermal_integral_tendsto_zero {θ : ℝ} (hθ : 0 < θ) :
       (kernel_integrable ht) (intervalIntegrable_const (c := T / θ))
       (fun x hx => (kernel_bounds ht hx.1).2)
 
+/-- Cold limit of the Debye variance. -/
 theorem debye_variance_cold_limit (A : ℝ) {θ : ℝ} (hθ : 0 < θ) :
     Tendsto (debyeVariance A θ) (𝓝[>] 0) (𝓝 (3 * A / 2)) := by
   have hh := (tendsto_const_nhds (x := 3 * A)).mul
@@ -261,6 +295,7 @@ theorem debye_fraction_zero {ℏ M kB θ k : ℝ} (hh : 0 < ℏ) (hM : 0 < M)
     ring
   · exact ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (by positivity))⟩
 
+/-- Cold limit of the recoil-free fraction. -/
 theorem debye_fraction_cold_limit (k A : ℝ) {θ : ℝ} (hθ : 0 < θ) :
     Tendsto (fun T => recoilFreeFraction k (debyeVariance A θ T)) (𝓝[>] 0)
       (𝓝 (recoilFreeFraction k (3 * A / 2))) :=
@@ -277,6 +312,7 @@ private theorem kernel_strict_in_temperature {s t x : ℝ} (hs : 0 ≤ s) (hst :
       (Real.exp_lt_exp.mpr (div_lt_div_of_pos_left hx h hst)) 1)
   · exact div_pos hx hd
 
+/-- Heating strictly reduces the Debye recoil-free fraction. -/
 theorem debye_fraction_strictAntiOn {k A θ : ℝ} (hk : 0 < k) (hA : 0 < A) (hθ : 0 < θ) :
     StrictAntiOn (fun T => recoilFreeFraction k (debyeVariance A θ T)) (Ici 0) := by
   intro S hS T hT hST

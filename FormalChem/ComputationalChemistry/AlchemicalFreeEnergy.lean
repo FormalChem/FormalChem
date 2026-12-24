@@ -1,7 +1,9 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Chemlib.Foundations.JensenConvexity
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Chemlib.Foundations.JensenConvexity
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Alchemical free-energy changes on a finite state space
@@ -20,6 +22,8 @@ Fermi acceptances. Its population score has zero mean at the true free-energy di
 The variance comparison concerns the leading relative variance of bridge sampling.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.ComputationalChemistry.AlchemicalFreeEnergy
@@ -29,10 +33,13 @@ open scoped BigOperators
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
+/-- Free energy difference between two Hamiltonians. -/
 def deltaF (β : ℝ) (A B : ι → ℝ) : ℝ := freeEnergy β B - freeEnergy β A
 
+/-- Boltzmann expectation of an observable. -/
 def mean (β : ℝ) (A f : ι → ℝ) : ℝ := ∑ i, boltz β A i * f i
 
+/-- Partition-function ratio in terms of the free energy difference. -/
 theorem exp_neg_deltaF {β : ℝ} (hβ : 0 < β) (A B : ι → ℝ) :
     Real.exp (-(β * deltaF β A B)) = Z β B / Z β A := by
   rw [← Real.exp_log (div_pos (Z_pos β B hβ) (Z_pos β A hβ)),
@@ -61,6 +68,7 @@ theorem perturbation_reweighting {β : ℝ} (hβ : 0 < β) (A B f : ι → ℝ) 
   field_simp [(Z_pos β A hβ).ne', (Z_pos β B hβ).ne']
   linear_combination (f i) * switch_weight β A B i
 
+/-- Zwanzig exponential reweighting formula. -/
 theorem zwanzig {β : ℝ} (hβ : 0 < β) (A B : ι → ℝ) :
     deltaF β A B = -(1 / β) * Real.log
       (mean β A (fun i => Real.exp (-(β * (B i - A i))))) := by
@@ -70,12 +78,14 @@ theorem zwanzig {β : ℝ} (hβ : 0 < β) (A B : ι → ℝ) :
   field_simp
 
 omit [Nonempty ι] in
+/-- Derivative of the partition function along a coupling path. -/
 theorem partition_hasDerivAt {β t : ℝ} {H D : ℝ → ι → ℝ}
     (hD : ∀ i, HasDerivAt (fun u => H u i) (D t i) t) :
     HasDerivAt (fun u => Z β (H u))
       (∑ i, Real.exp (-(β * H t i)) * (-(β * D t i))) t :=
   HasDerivAt.fun_sum (u := Finset.univ) fun i _ => ((hD i).const_mul β).neg.exp
 
+/-- Thermodynamic integration formula for the free energy derivative. -/
 theorem freeEnergy_hasDerivAt {β t : ℝ} (hβ : 0 < β) {H D : ℝ → ι → ℝ}
     (hD : ∀ i, HasDerivAt (fun u => H u i) (D t i) t) :
     HasDerivAt (fun u => freeEnergy β (H u)) (mean β (H t) (D t)) t := by
@@ -98,9 +108,12 @@ theorem thermodynamic_integration {β : ℝ} (hβ : 0 < β) (H D : ℝ → ι �
 /-- Each prefix of this schedule is a finite protocol. Stationarity is only required
 for the Hamiltonian reached at that step. -/
 structure ModelAssumptions (ι : Type*) [Fintype ι] where
+  /-- Inverse temperature. -/
   β : ℝ
   beta_pos : 0 < β
+  /-- Hamiltonian at each protocol stage. -/
   H : ℕ → ι → ℝ
+  /-- Transition kernel at each stage. -/
   K : ℕ → ι → ι → ℝ
   nonneg : ∀ n i j, 0 ≤ K n i j
   stochastic : ∀ n i, ∑ j, K n i j = 1
@@ -115,29 +128,34 @@ instance historyFintype (ι : Type*) [Fintype ι] : (n : ℕ) → Fintype (Histo
   | 0 => ‹Fintype ι›
   | n+1 => @instFintypeProd _ _ (historyFintype ι n) ‹Fintype ι›
 
+/-- Terminal state of a protocol history. -/
 def lastState : (n : ℕ) → History ι n → ι
   | 0, i => i
   | _+1, p => p.2
 
 variable (M : ModelAssumptions ι)
 
+/-- Probability of a discrete switching path. -/
 def pathWeight : (n : ℕ) → History ι n → ℝ
   | 0, i => boltz M.β (M.H 0) i
   | n+1, p => pathWeight n p.1 * M.K n (lastState n p.1) p.2
 
+/-- Accumulated work of Hamiltonian updates. -/
 def work : (n : ℕ) → History ι n → ℝ
   | 0, _ => 0
   | n+1, p => work n p.1 + (M.H (n+1) (lastState n p.1) - M.H n (lastState n p.1))
 
+/-- Path probabilities are nonnegative. -/
 theorem pathWeight_nonneg : ∀ n (p : History ι n), 0 ≤ pathWeight M n p
   | 0, i => (boltz_pos M.β (M.H 0) M.beta_pos i).le
   | n+1, p => mul_nonneg (pathWeight_nonneg n p.1) (M.nonneg n _ _)
 
 omit [Nonempty ι] in
-private theorem sum_history_succ {n : ℕ} (f : History ι (n+1) → ℝ) :
+private theorem sum_history_succ {n : ℕ} (f : History ι (n + 1) → ℝ) :
     ∑ p, f p = ∑ q : History ι n, ∑ j : ι, f (q, j) :=
   Fintype.sum_prod_type _
 
+/-- The path distribution is normalized. -/
 theorem pathWeight_sum_one : ∀ n, ∑ p, pathWeight M n p = 1
   | 0 => boltz_sum_one M.β (M.H 0) M.beta_pos
   | n+1 => by
@@ -179,12 +197,14 @@ theorem weighted_endpoint : ∀ n (f : ι → ℝ),
         rw [perturbation_reweighting M.beta_pos, hstep]
         field_simp [(Z_pos _ (M.H n) M.beta_pos).ne']
 
+/-- Jarzynski equality for the switching protocol. -/
 theorem jarzynski (n : ℕ) :
     (∑ p, pathWeight M n p * Real.exp (-(M.β * work M n p))) =
       Real.exp (-(M.β * deltaF M.β (M.H 0) (M.H n))) := by
   have h := weighted_endpoint M n (fun _ => 1)
   simpa [mean, exp_neg_deltaF M.beta_pos, boltz_sum_one _ _ M.beta_pos] using h
 
+/-- Mean work bounds the free energy increase. -/
 theorem second_law (n : ℕ) :
     deltaF M.β (M.H 0) (M.H n) ≤ ∑ p, pathWeight M n p * work M n p := by
   have h := Chemlib.Foundations.JensenConvexity.jensen convexOn_exp
@@ -200,6 +220,7 @@ theorem second_law (n : ℕ) :
 def acceptance (β a b d : ℝ) (A B : ι → ℝ) (i : ι) : ℝ :=
   (1 + a / b * Real.exp (β * (B i - A i - d)))⁻¹
 
+/-- Logistic form of the Bennett acceptance function. -/
 theorem bennett_acceptance_logistic {β a b : ℝ} (hβ : 0 < β) (ha : 0 < a) (hb : 0 < b)
     (A B : ι → ℝ) (i : ι) :
     acceptance β a b (deltaF β A B) A B i =
@@ -214,7 +235,7 @@ theorem bennett_acceptance_logistic {β a b : ℝ} (hβ : 0 < β) (ha : 0 < a) (
   rw [acceptance, he]
   have hp := boltz_pos β A hβ i
   have hq := boltz_pos β B hβ i
-  have hsum : 0 < a * boltz β A i + b * boltz β B i := by positivity
+  have _hsum : 0 < a * boltz β A i + b * boltz β B i := by positivity
   field_simp
   ring
 
@@ -245,7 +266,7 @@ def bridgeVariance (a b : ℝ) (p q r : ι → ℝ) : ℝ :=
 
 private theorem variance_term {p q a b m s : ℝ} (hp : 0 < p) (hq : 0 < q)
     (ha : 0 < a) (hb : 0 < b)
-    (hs : (1 / (a*p) + 1 / (b*q)) * s = 1 / m) (r : ℝ) :
+    (hs : (1 / (a * p) + 1 / (b * q)) * s = 1 / m) (r : ℝ) :
     p/a * (r/p - 1)^2 + q/b * (r/q - 1)^2 -
       (p/a * (s/p - 1)^2 + q/b * (s/q - 1)^2) =
       (1/(a*p) + 1/(b*q)) * (r-s)^2 + (2/m - 2/a - 2/b) * (r-s) := by
@@ -317,6 +338,7 @@ theorem model_exists : ∃ (N : ModelAssumptions Bool) (u v : History Bool 1),
   · exact mul_pos (boltz_pos 1 (H 0) zero_lt_one true) (boltz_pos 1 (H 1) zero_lt_one false)
   · norm_num [work, lastState, N, H]
 
+/-- Normalization and work identities under the protocol assumptions. -/
 theorem modelAssumptions_bridge (n : ℕ) :
     (∑ p, pathWeight M n p = 1) ∧
     (∑ p, pathWeight M n p * Real.exp (-(M.β * work M n p))) =

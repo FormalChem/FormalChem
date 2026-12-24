@@ -1,39 +1,55 @@
-import FormalChem.QuantumChemistry.LowdinOrthogonalization
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Chemlib.QuantumChemistry.LowdinOrthogonalization
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Closed-shell integral models and the Kohn–Sham variational problem
 -/
 
+@[expose] public section
+
 namespace FormalChem.QuantumChemistry.RoothaanHall
 
 noncomputable section
-open Matrix LowdinOrthogonalization
+open Matrix Chemlib.QuantumChemistry.LowdinOrthogonalization
 open scoped Matrix
 
+/-- Real square matrix indexed by basis functions. -/
 abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 
 /-- Core Hamiltonian and the Coulomb/exchange response to a spin-summed density. -/
 structure Model (n : ℕ) where
+  /-- Core Hamiltonian. -/
   core : Mat n
+  /-- The core Hamiltonian is symmetric. -/
   core_symm : coreᵀ = core
+  /-- Linear response to the density. -/
   response : Mat n →ₗ[ℝ] Mat n
+  /-- The response preserves symmetry. -/
   response_symm : ∀ P, Pᵀ = P → (response P)ᵀ = response P
+  /-- Trace reciprocity of the response. -/
   reciprocal : ∀ A B, ((response A) * B).trace = (A * response B).trace
 
 variable {n : ℕ}
 
+/-- Fock matrix from the core and density response. -/
 def fock (M : Model n) (P : Mat n) := M.core + M.response P
 
+/-- The Fock matrix is symmetric on symmetric densities. -/
 theorem fock_symmetric (M : Model n) {P : Mat n} (hP : Pᵀ = P) :
     (fock M P)ᵀ = fock M P := by
   simp only [fock, transpose_add, M.core_symm, M.response_symm _ hP]
 
 /-- Chemists' real spatial-orbital electron-repulsion integrals. -/
 structure Integrals (n : ℕ) where
+  /-- Electron repulsion integrals. -/
   eri : Fin n → Fin n → Fin n → Fin n → ℝ
+  /-- Symmetry within the first index pair. -/
   swap : ∀ i j k l, eri j i k l = eri i j k l
+  /-- Symmetry under exchange of index pairs. -/
   pair : ∀ i j k l, eri k l i j = eri i j k l
 
 /-- Spin-summed RHF kernel, with half exchange. -/
@@ -54,6 +70,7 @@ private theorem kernel_pair (g : Integrals n) (i j k l : Fin n) :
   unfold kernel
   rw [g.pair i j k l, g.swap i k, eri_last g i k j l]
 
+/-- Coulomb and exchange contribution to the response. -/
 def coulombExchange (g : Integrals n) : Mat n →ₗ[ℝ] Mat n where
   toFun P i j := ∑ k, ∑ l, kernel g i j k l * P k l
   map_add' A B := by
@@ -104,11 +121,13 @@ def modelOfIntegrals (H : Mat n) (hh : Hᵀ = H) (g : Integrals n) : Model n whe
     rw [kernel_pair g j i l k, kernel_flip g i j k l]
     ring
 
+/-- Diagonal projector onto occupied indices. -/
 def occupation (s : Finset (Fin n)) : Mat n := diagonal fun i => if i ∈ s then 1 else 0
 
 /-- Unoccupied columns of the full coefficient matrix are set to zero. -/
 def occupied (C : Mat n) (s : Finset (Fin n)) := C * occupation s
 
+/-- Closed-shell density matrix from occupied columns. -/
 def density (C : Mat n) (s : Finset (Fin n)) : Mat n :=
   (2 : ℝ) • (occupied C s * (occupied C s)ᵀ)
 
@@ -147,6 +166,7 @@ def twoOrbitalIntegrals : Integrals 2 where
   swap _ _ _ _ := by simp [eq_comm]
   pair _ _ _ _ := by simp [and_comm]
 
+/-- An explicit two-orbital realization. -/
 def twoOrbitalModel : Model 2 :=
   modelOfIntegrals (diagonal ![-2, 0]) (diagonal_transpose _) twoOrbitalIntegrals
 
@@ -190,18 +210,25 @@ def ensemble (N : ℕ) (Γ : Mat n) : Prop :=
 /-- Site populations in the fixed orthonormal basis. -/
 def density (Γ : Mat n) : Fin n → ℝ := Γ.diag
 
+/-- The site density is the diagonal of the state matrix. -/
 theorem density_apply (Γ : Mat n) (i : Fin n) : density Γ i = Γ i i := rfl
 
 /-- The core and the Hartree, exchange and correlation functional in atomic units. -/
 structure KSModel (n : ℕ) where
+  /-- One-particle core matrix. -/
   core : Mat n
+  /-- The core matrix is symmetric. -/
   symmetric : coreᵀ = core
+  /-- Hartree and exchange-correlation functional. -/
   hxc : (Fin n → ℝ) → ℝ
+  /-- Continuity of the density functional. -/
   continuous : Continuous hxc
 
+/-- Discrete Kohn–Sham energy. -/
 def ksEnergy (M : KSModel n) (Γ : Mat n) : ℝ :=
   (M.core * Γ).trace + M.hxc (density Γ)
 
+/-- Variational criterion for a minimizing state. -/
 def minimizes (M : KSModel n) (N : ℕ) (Γ : Mat n) : Prop :=
   ensemble N Γ ∧ ∀ D, ensemble N D → ksEnergy M Γ ≤ ksEnergy M D
 
@@ -265,6 +292,7 @@ theorem exists_minimizer (M : KSModel n) (N : ℕ) (hn : N ≤ n) :
 /-- Two degenerate sites with vanishing core and Hxc energy. -/
 def freeModel : KSModel 2 := ⟨0, transpose_zero, fun _ => 0, continuous_const⟩
 
+/-- Potential of the free model at zero density. -/
 theorem free_potential : potential freeModel (fun _ => 0) := by
   intro ρ d
   simpa [freeModel] using (hasDerivAt_const (0 : ℝ) (0 : ℝ))

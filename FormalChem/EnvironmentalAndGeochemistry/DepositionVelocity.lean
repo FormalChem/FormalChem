@@ -1,4 +1,6 @@
-import FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate
+module
+
+public import FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate
 
 /-!
 # Dry deposition velocity and pollutant removal
@@ -27,6 +29,8 @@ and the deposition reference concentration equals the bulk concentration.
 5. `layerResistance_pos` uses ordered endpoints and continuous positive diffusivity alone.
 -/
 
+@[expose] public section
+
 namespace FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity
 
 noncomputable section
@@ -43,6 +47,7 @@ structure FluxBalance (ra rb rc Cz F C₁ Cs : ℝ) : Prop where
   sublayer : F = (C₁ - Cs) / rb
   uptake : F = Cs / rc
 
+/-- Deposition velocity through three resistances in series. -/
 def velocity (ra rb rc : ℝ) : ℝ := 1 / (ra + rb + rc)
 
 /-- Summing the three concentration drops determines the flux, and working
@@ -122,6 +127,7 @@ theorem fluxBalance_of_diffusiveLayers (ha : DiffusiveLayer z1 z2 F Ka C)
 
 end Diffusion
 
+/-- The resistance balances determine a unique flux solution. -/
 theorem existsUnique_fluxBalance (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) (Cz : ℝ) :
     ∃! p : ℝ × ℝ × ℝ, FluxBalance ra rb rc Cz p.1 p.2.1 p.2.2 := by
   let flux := velocity ra rb rc * Cz
@@ -131,6 +137,7 @@ theorem existsUnique_fluxBalance (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) (Cz :
   obtain ⟨rfl, rfl, rfl⟩ := (fluxBalance_iff ha hb hc).1 h
   rfl
 
+/-- Positive resistances give positive deposition velocity. -/
 theorem velocity_pos (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) :
     0 < velocity ra rb rc := by unfold velocity; positivity
 
@@ -139,6 +146,7 @@ private theorem reciprocal_strictAntiOn {s : ℝ} (hs : 0 < s) :
   intro x hx y _ hxy
   exact one_div_lt_one_div_of_lt (add_pos hx hs) (by linarith)
 
+/-- Increasing resistance strictly reduces deposition velocity. -/
 theorem velocity_strictAntiOn (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) :
     StrictAntiOn (fun x => velocity x rb rc) (Ioi 0) ∧
     StrictAntiOn (fun x => velocity ra x rc) (Ioi 0) ∧
@@ -154,6 +162,7 @@ private theorem reciprocal_hasDerivAt (x s : ℝ) (h : x + s ≠ 0) :
     HasDerivAt (fun y : ℝ => 1 / (y + s)) (-1 / (x + s) ^ 2) x := by
   simpa [one_div, Pi.inv_def] using ((hasDerivAt_id x).add_const s).inv h
 
+/-- Derivative of deposition velocity with respect to resistance. -/
 theorem velocity_hasDerivAt (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) :
     let slope := -1 / (ra + rb + rc) ^ 2
     HasDerivAt (fun x => velocity x rb rc) slope ra ∧
@@ -168,6 +177,7 @@ theorem velocity_hasDerivAt (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) :
   · simpa only [velocity, add_assoc, add_left_comm, add_comm] using
       reciprocal_hasDerivAt rc (ra + rb) (by positivity)
 
+/-- Bounds on the effective deposition velocity. -/
 theorem velocity_bounds (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) :
     1 / (3 * max (max ra rb) rc) ≤ velocity ra rb rc ∧
     velocity ra rb rc ≤ min (min (1 / ra) (1 / rb)) (1 / rc) := by
@@ -210,6 +220,7 @@ theorem parallel_surface_iff {rs rk r : ℝ} (hs : 0 < rs) (hk : 0 < rk)
 /-- Dry deposition e-folding time at constant mixing height. -/
 def lifetime (H ra rb rc : ℝ) : ℝ := H / velocity ra rb rc
 
+/-- Lifetime in terms of the column height and loss processes. -/
 theorem lifetime_eq (H ra rb rc : ℝ) : lifetime H ra rb rc = H * (ra + rb + rc) := by
   simp [lifetime, velocity, div_eq_mul_inv]
 
@@ -227,6 +238,7 @@ structure ModelAssumptions (H ra rb rc J : ℝ) (C flux lower surface : ℝ → 
 
 variable {C flux lower surface : ℝ → ℝ}
 
+/-- The column balance yields a first-order loss equation. -/
 theorem column_firstOrderLoss (m : ModelAssumptions H ra rb rc J C flux lower surface) :
     FirstOrderLoss (velocity ra rb rc / H + J) C := by
   refine ⟨m.continuous, fun u hu => ?_⟩
@@ -240,16 +252,19 @@ theorem column_firstOrderLoss (m : ModelAssumptions H ra rb rc J C flux lower su
       field_simp [m.height_pos.ne']
       ring)
 
+/-- The deposition assumptions imply the column loss model. -/
 theorem modelAssumptions_bridge (m : ModelAssumptions H ra rb rc J C flux lower surface)
     (ht : 0 ≤ t) : C t = C 0 * Real.exp (-(velocity ra rb rc / H + J) * t) :=
   concentration_eq_exponential (column_firstOrderLoss m) ht
 
+/-- The total loss rate is positive. -/
 theorem modelAssumptions_totalLoss_pos (m : ModelAssumptions H ra rb rc J C flux lower surface) :
     0 < velocity ra rb rc / H + J :=
   add_pos_of_pos_of_nonneg
     (div_pos (velocity_pos m.aerodynamic_pos m.sublayer_pos m.surface_pos) m.height_pos)
     m.photolysis_nonneg
 
+/-- Column concentration vanishes in the long-time limit. -/
 theorem modelAssumptions_tendsto_zero (m : ModelAssumptions H ra rb rc J C flux lower surface) :
     Tendsto C atTop (𝓝 0) := by
   have h := Real.tendsto_exp_atBot.comp
@@ -274,17 +289,20 @@ theorem loss_unique {k : ℝ} {C D : ℝ → ℝ} (hC : FirstOrderLoss k C)
   intro u hu
   rw [concentration_eq_exponential hC hu, concentration_eq_exponential hD hu, initial]
 
+/-- Exponential decay of the depositing column. -/
 theorem deposition_decay (h : FirstOrderLoss (velocity ra rb rc / H) C) (ht : 0 ≤ t) :
     C t = C 0 * Real.exp (-t / lifetime H ra rb rc) := by
   rw [concentration_eq_exponential h ht, lifetime]
   simp [div_eq_mul_inv, mul_comm, mul_left_comm]
 
+/-- Characterization of the time for a factor of Euler's number decrease. -/
 theorem deposition_eFoldingTime_iff (h : FirstOrderLoss (velocity ra rb rc / H) C)
     (h₀ : 0 < C 0) (hH : 0 < H) (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc)
     (ht : 0 ≤ t) : C t = C 0 * Real.exp (-1) ↔ t = lifetime H ra rb rc := by
   simpa [lifetime, div_eq_mul_inv, mul_comm] using
     eFoldingTime_iff h h₀ (div_pos (velocity_pos ha hb hc) hH) ht
 
+/-- Characterization of the deposition half-life. -/
 theorem deposition_halfLife_iff (h : FirstOrderLoss (velocity ra rb rc / H) C)
     (h₀ : 0 < C 0) (hH : 0 < H) (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc)
     (ht : 0 ≤ t) : C t = C 0 / 2 ↔ t = Real.log 2 * lifetime H ra rb rc := by
@@ -311,6 +329,7 @@ theorem deposition_photolysis_lifetime {a b : ℝ} {σ q light events : ℝ → 
 
 end
 
+/-- The column assumptions admit a realization. -/
 theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions 1 1 1 1 0 (fun _ => 0) (fun _ => 0)
       (fun _ => 0) (fun _ => 0)) := by

@@ -1,16 +1,21 @@
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Probability.CentralLimitTheorem
-import Mathlib.Probability.Distributions.Binomial
-import Mathlib.Probability.Distributions.Exponential
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Distributions.Poisson.Basic
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Probability.CentralLimitTheorem
+public import Mathlib.Probability.Distributions.Binomial
+public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # The chemical master equation, finite histories and empirical endpoint laws
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -19,25 +24,33 @@ namespace FormalChem.Kinetics.StochasticSimulation
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped BigOperators ENNReal Matrix
 
+/-- State updates and nonnegative propensities for a reaction system. -/
 structure ReactionSystem (S R : Type*) where
+  /-- State after firing a channel. -/
   jump : S → R → S
+  /-- Reaction propensity at a given state. -/
   rate : S → R → ℝ
   nonneg : ∀ x r, 0 ≤ rate x r
 
 variable {S R : Type*} [Fintype R]
 
+/-- Total propensity at a state. -/
 def total (D : ReactionSystem S R) (x : S) := ∑ r, D.rate x r
 
+/-- Share of the total propensity assigned to a channel. -/
 def weight (D : ReactionSystem S R) (x : S) (r : R) := D.rate x r / total D x
 
+/-- The channel weights sum to one at an active state. -/
 theorem weights_sum (D : ReactionSystem S R) (x : S) (h : 0 < total D x) :
     ∑ r, weight D x r = 1 := by
   simp only [weight, ← Finset.sum_div]
   exact div_self h.ne'
 
+/-- An inactive channel has zero weight. -/
 theorem inactive_weight (D : ReactionSystem S R) (x : S) (r : R) (h : D.rate x r = 0) :
     weight D x r = 0 := by simp [weight, h]
 
+/-- Joint firing density factors into waiting density and channel weight. -/
 theorem joint_density_factorization (D : ReactionSystem S R) (x : S) (r : R)
     (h : 0 < total D x) (t : ℝ) :
     D.rate x r * Real.exp (-(total D x * t)) =
@@ -54,18 +67,22 @@ def generator (D : ReactionSystem S R) : Matrix S S ℝ := fun x y =>
   (∑ r, if D.jump x r = y then D.rate x r else 0) - if x = y then total D x else 0
 
 omit [Fintype S] in
+/-- Off-diagonal generator entries sum all rates to the target state. -/
 theorem generator_off_diagonal (D : ReactionSystem S R) {x y : S} (h : x ≠ y) :
     generator D x y = ∑ r, if D.jump x r = y then D.rate x r else 0 := by simp [generator, h]
 
+/-- Each row of the generator sums to zero. -/
 theorem generator_row_sum (D : ReactionSystem S R) (x : S) : ∑ y, generator D x y = 0 := by
   simp only [generator, Finset.sum_sub_distrib]
   rw [Finset.sum_comm]; simp [total]
 
+/-- The diagonal generator entry is the negative total exit rate. -/
 theorem generator_diagonal (D : ReactionSystem S R) (x : S) :
     generator D x x = -∑ y ∈ Finset.univ.erase x, generator D x y := by
   have := Finset.sum_erase_add Finset.univ (generator D x) (Finset.mem_univ x)
   linarith [generator_row_sum D x]
 
+/-- Transition gain after a single reaction. -/
 def gain (D : ReactionSystem S R) (P : Matrix S S ℝ) (x y : S) :=
   ∑ r, D.rate x r * P (D.jump x r) y
 
@@ -117,7 +134,9 @@ private theorem integral_delay (b t : ℝ) (g : ℝ → ℝ) :
       apply intervalIntegral.integral_congr
       intro s _
       simp only [f, ← mul_assoc, ← Real.exp_add]; ring_nf
-    _ = _ := by simpa only [sub_self, sub_zero] using intervalIntegral.integral_comp_sub_left (a := 0) (b := t) f t
+    _ = _ := by
+      simpa only [sub_self, sub_zero] using
+        intervalIntegral.integral_comp_sub_left (a := 0) (b := t) f t
 
 private theorem exp_slope (b t : ℝ) :
     HasDerivAt (fun s => Real.exp (b * s)) (b * Real.exp (b * t)) t := by
@@ -130,7 +149,8 @@ private theorem delay_iff {b c : ℝ} {f g : ℝ → ℝ} (hf : ContinuousOn f (
     f 0 = c ∧ ∀ t, 0 ≤ t → HasDerivWithinAt f (g t - b * f t) (Ici 0) t := by
   let G := fun s : ℝ => Real.exp (b * s) * g (max s 0)
   have hG : Continuous G := (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul
-    (hg.comp_continuous (continuous_id.max continuous_const) (fun x => (le_max_right x 0 : 0 ≤ max x 0)))
+    (hg.comp_continuous (continuous_id.max continuous_const) (fun x =>
+        (le_max_right x 0 : 0 ≤ max x 0)))
   have eqI (t : ℝ) (ht : 0 ≤ t) : (∫ s in 0..t, Real.exp (b * s) * g s) = ∫ s in 0..t, G s := by
     apply intervalIntegral.integral_congr
     intro s hs
@@ -205,6 +225,7 @@ private theorem linear_unique {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     (fun u hu => (hg u hu.1).mono (Ici_subset_Ici.mpr hu.1)) hi
   exact ⟨ht, le_rfl⟩
 
+/-- The first-jump equation characterizes the transition matrix. -/
 theorem firstJump_iff_transition (D : ReactionSystem S R) (P : ℝ → Matrix S S ℝ)
     (hc : ContinuousOn P (Ici 0)) :
     FirstJump D P ↔ EqOn P (transition D) (Ici 0) := by
@@ -221,6 +242,7 @@ theorem firstJump_iff_transition (D : ReactionSystem S R) (P : ℝ → Matrix S 
     rw [h ht]
     exact (hd t).hasDerivWithinAt.congr (fun _ hu => h hu) (h ht)
 
+/-- The first-jump equation is equivalent to the forward equation. -/
 theorem firstJump_iff_forward (D : ReactionSystem S R) (P : ℝ → Matrix S S ℝ)
     (hc : ContinuousOn P (Ici 0)) :
     FirstJump D P ↔ P 0 = 1 ∧ ∀ t, 0 ≤ t →
@@ -242,18 +264,21 @@ theorem firstJump_iff_forward (D : ReactionSystem S R) (P : ℝ → Matrix S S �
 def cme (D : ReactionSystem S R) (p₀ : S → ℝ) (t : ℝ) :=
   NormedSpace.exp (t • (generator D)ᵀ) *ᵥ p₀
 
+/-- The distribution evolves by the transposed generator. -/
 theorem cme_derivative (D : ReactionSystem S R) (p₀ : S → ℝ) (t : ℝ) :
     HasDerivAt (cme D p₀) ((generator D)ᵀ *ᵥ cme D p₀ t) t := by
   let L := ((Matrix.mulVecBilin ℝ ℝ (m := S) (n := S) (A := ℝ)).flip p₀).toContinuousLinearMap
   rw [cme, Matrix.mulVec_mulVec]
   exact L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_exp_smul_const' (generator D)ᵀ t)
 
+/-- Uniqueness of the chemical master equation for fixed initial data. -/
 theorem cme_unique (D : ReactionSystem S R) {p : ℝ → S → ℝ}
     (hd : ∀ t, 0 ≤ t → HasDerivWithinAt p ((generator D)ᵀ *ᵥ p t) (Ici 0) t) :
     EqOn p (cme D (p 0)) (Ici 0) :=
   linear_unique (generator D)ᵀ.mulVecLin.toContinuousLinearMap hd
     (fun t _ => (cme_derivative D _ t).hasDerivWithinAt) (by simp [cme])
 
+/-- A point initial state gives the corresponding transition row. -/
 theorem cme_from_state (D : ReactionSystem S R) (x y : S) (t : ℝ) :
     cme D (Pi.single x 1) t y = transition D t x y := by
   simp [cme, transition, ← Matrix.transpose_smul, Matrix.exp_transpose]
@@ -288,18 +313,21 @@ private theorem continuous_histories (D : ReactionSystem S R) (k : ℕ) :
     intro y
     change Continuous (fun t => Real.exp (-(total D x * t)) * (1 : Matrix S S ℝ) x y +
       ∫ s in 0..t, Real.exp (-(total D x * s)) * gain D (finiteHistories D k (t - s)) x y)
-    have replace (t : ℝ) := integral_delay (total D x) t (fun v => gain D (finiteHistories D k v) x y)
+    have replace (t : ℝ) := integral_delay (total D x) t (fun v =>
+        gain D (finiteHistories D k v) x y)
     conv => arg 1; intro t; rw [replace t]
     have hg := continuous_gain D ih x y
     have hc : Continuous (fun t => Real.exp (total D x * t) * gain D (finiteHistories D k t) x y) :=
       (Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul hg
     have hi := (intervalIntegral.differentiable_integral_of_continuous (a := 0) hc).continuous
-    exact ((Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).mul continuous_const).add
+    exact ((Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).mul
+        continuous_const).add
       ((Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).mul hi)
 
 private theorem continuous_transition (D : ReactionSystem S R) : Continuous (transition D) :=
   continuous_iff_continuousAt.mpr fun t => (hasDerivAt_exp_smul_const (generator D) t).continuousAt
 
+/-- The transition matrix satisfies the first-jump equation. -/
 theorem transition_firstJump (D : ReactionSystem S R) : FirstJump D (transition D) :=
   (firstJump_iff_transition D _ (continuous_transition D).continuousOn).mpr fun _ _ => rfl
 
@@ -308,7 +336,8 @@ private theorem jump_mass (b t : ℝ) :
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := t)
     (fun s _ => @hasDerivAt_neg_exp_mul_exp b s)
     (show IntervalIntegrable (fun s => b * Real.exp (-(b * s))) volume 0 t from
-      (continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg)).intervalIntegrable ..)
+      (continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul
+          continuous_id).neg)).intervalIntegrable ..)
   simpa using h.trans (by simp; ring)
 
 /-- On a bounded time interval, each first-jump integral has total mass
@@ -324,8 +353,10 @@ private theorem renew_bound (D : ReactionSystem S R) {P H : ℝ → Matrix S S �
   let f := fun s => d s * gain D (P (t - s)) x y
   let g := fun s => d s * gain D (H (t - s)) x y
   have hd : Continuous d := Real.continuous_exp.comp (continuous_const.mul continuous_id).neg
-  have hf : Continuous f := hd.mul ((continuous_gain D hP x y).comp (continuous_const.sub continuous_id))
-  have hg : Continuous g := hd.mul ((continuous_gain D hH x y).comp (continuous_const.sub continuous_id))
+  have hf : Continuous f := hd.mul ((continuous_gain D hP x y).comp
+      (continuous_const.sub continuous_id))
+  have hg : Continuous g := hd.mul ((continuous_gain D hH x y).comp
+      (continuous_const.sub continuous_id))
   have diff : renewStep D P t x y - renewStep D H t x y = ∫ s in 0..t, (f s - g s) := by
     rw [intervalIntegral.integral_sub (hf.intervalIntegrable ..) (hg.intervalIntegrable ..)]
     simp [renewStep, f, g, d, b]
@@ -367,11 +398,13 @@ theorem finiteHistories_converge (D : ReactionSystem S R) {T : ℝ} (hT : 0 ≤ 
   have hq' : q < 1 := sub_lt_self _ (Real.exp_pos _)
   let size := fun t => ∑ i : S, ∑ j : S, |transition D t i j|
   have hc := continuous_transition D
-  have hsize : Continuous size := continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
+  have hsize : Continuous size := continuous_finsetSum _ fun i _ =>
+      continuous_finsetSum _ fun j _ =>
     ((continuous_apply j).comp ((continuous_apply i).comp hc)).abs
   obtain ⟨C, hC⟩ := isCompact_Icc.bddAbove_image (K := Icc 0 T) hsize.continuousOn
   have coord (t) (ht : t ∈ Icc 0 T) (i j : S) : |transition D t i j| ≤ C := calc
-    _ ≤ ∑ l : S, |transition D t i l| := Finset.single_le_sum (fun l _ => abs_nonneg _) (Finset.mem_univ j)
+    _ ≤ ∑ l : S, |transition D t i l| := Finset.single_le_sum (fun l _ =>
+        abs_nonneg _) (Finset.mem_univ j)
     _ ≤ size t := Finset.single_le_sum (f := fun l => ∑ j : S, |transition D t l j|)
       (fun l _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ i)
     _ ≤ C := hC (mem_image_of_mem size ht)
@@ -393,6 +426,7 @@ theorem finiteHistories_converge (D : ReactionSystem S R) {T : ℝ} (hT : 0 ≤ 
   exact squeeze_zero (fun _ => norm_nonneg _) (fun k => bound k T ⟨hT, le_rfl⟩ x y)
     (by simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq hq').const_mul C)
 
+/-- Transition probabilities are nonnegative at nonnegative times. -/
 theorem transition_nonneg (D : ReactionSystem S R) {t : ℝ} (ht : 0 ≤ t) (x y : S) :
     0 ≤ transition D t x y := by
   have pos (k : ℕ) : ∀ s, 0 ≤ s → ∀ i j, 0 ≤ finiteHistories D k s i j := by
@@ -407,6 +441,7 @@ theorem transition_nonneg (D : ReactionSystem S R) {t : ℝ} (ht : 0 ≤ t) (x y
   exact le_of_tendsto_of_tendsto' tendsto_const_nhds (finiteHistories_converge D ht x y)
     (fun k => pos k t ht x y)
 
+/-- Each transition row has unit mass. -/
 theorem transition_row_sum (D : ReactionSystem S R) (t : ℝ) (x : S) :
     ∑ y, transition D t x y = 1 := by
   have deriv (s : ℝ) : HasDerivAt (fun u => ∑ y, transition D u x y) 0 s := by
@@ -435,6 +470,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [MeasurableSingle
 /-- The occupation indicator of a single trajectory observed at the specified time. -/
 def hit (X : Ω → S) (y : S) : Ω → ℝ := (X ⁻¹' {y}).indicator 1
 
+/-- Empirical frequency of a state in a finite sample. -/
 def frequency (X : ℕ → Ω → S) (y : S) (M : ℕ) (ω : Ω) : ℝ :=
   (M : ℝ)⁻¹ * (∑ i ∈ Finset.range M, hit (X i) y) ω
 
@@ -472,6 +508,7 @@ theorem empirical_moments (X : ℕ → Ω → S) (y : S) (p : ℝ)
   · rw [hvar, div_le_div_iff₀ hpos (by positivity)]
     nlinarith [mul_nonneg hpos.le (sq_nonneg (2 * p - 1))]
 
+/-- Chebyshev bound for the deviation of the empirical frequency. -/
 theorem empirical_chebyshev (X : ℕ → Ω → S) (y : S) (p : ℝ)
     (hm : ∀ i, Measurable (X i)) (hi : iIndepFun X μ)
     (hp : ∀ i, μ.real (X i ⁻¹' {y}) = p) {M : ℕ} (hM : 0 < M) {ε : ℝ} (hε : 0 < ε) :

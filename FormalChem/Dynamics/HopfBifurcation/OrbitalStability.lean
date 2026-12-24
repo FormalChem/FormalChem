@@ -1,8 +1,12 @@
-import FormalChem.Dynamics.HopfBifurcation.ReturnMap
+module
+
+public import FormalChem.Dynamics.HopfBifurcation.ReturnMap
 
 /-!
 # Return multipliers and orbital stability of the local Hopf branch
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -39,7 +43,8 @@ theorem hopf_bifurcation : Nonempty (HopfBranch F M.toPlanarJet) := by
     have hc : Continuous (fun p : Plane => (p.1^2*p.2,(p.1,(0:ℝ)))) := by fun_prop
     simpa [Prod.zero_eq_mk] using hc.tendsto (0,ν₀)
   have window := input.eventually (HopfBifurcation.compact_time_near N (T₀+1))
-  have period := (limT.eventually_const_lt pos).and (limT.eventually_lt_const (by linarith : T₀ < T₀+1))
+  have period := (limT.eventually_const_lt pos).and (limT.eventually_lt_const
+      (by linarith : T₀ < T₀+1))
   let γ (μ r t : ℝ) := N.flow μ t (r,0)
   refine ⟨⟨q,T,P,γ,q₀,cq,fun _ _ => Flow.map_zero_apply ..,tlim,?_,?_,mult,contract,expand⟩⟩
   · filter_upwards [window,period,hit] with p h ht hh
@@ -50,9 +55,10 @@ theorem hopf_bifurcation : Nonempty (HopfBranch F M.toPlanarJet) := by
     exact N.ode _ _ _
   · have limq : Tendsto (fun r : ℝ => (r,q r)) (𝓝 0) (𝓝 (0,ν₀)) :=
       tendsto_id.prodMk_nhds (by simpa only [q₀,ν₀] using cq.continuousAt.tendsto)
-    filter_upwards [cycle,(limq.eventually (window.and period)).filter_mono nhdsWithin_le_nhds] with r hc h
+    filter_upwards [cycle, (limq.eventually (window.and period)).filter_mono
+        nhdsWithin_le_nhds] with r hc h
     let μ := r^2*q r
-    let τ := T (r,q r)
+    let _τ := T (r,q r)
     let curve := γ μ r
     refine ⟨hc.1,fun t => ?_,hc.2.positive,hc.2.periodic,hc.2.nonconstant⟩
     have hm := toIcoMod_mem_Ico' hc.2.positive t
@@ -81,7 +87,8 @@ private theorem return_stable {P : ℝ → ℝ} {r m : ℝ} (fix : P r = r)
     rcases eq_or_ne x r with rfl | ne
     · simp [fix]
     · have e := H (show dist x r < δ from hx) (show x ∈ ({r}ᶜ : Set ℝ) from ne)
-      simpa [slope,fix,smul_eq_mul,← div_eq_inv_mul,abs_div,div_le_iff₀ (abs_pos.mpr (sub_ne_zero.mpr ne))]
+      simpa [slope, fix, smul_eq_mul, ← div_eq_inv_mul, abs_div,
+          div_le_iff₀ (abs_pos.mpr (sub_ne_zero.mpr ne))]
         using e.le
   refine ⟨δ,hδ,k,⟨hk₀,hk'⟩,fun x hx n => ?_⟩
   induction n with
@@ -106,13 +113,16 @@ private theorem return_unstable {P : ℝ → ℝ} {r m : ℝ} (fix : P r = r)
     induction n with
     | zero => simp
     | succ n ih =>
-      have pos : 0 < k^n*|x-r| := mul_pos (pow_pos (by linarith) _) (abs_pos.mpr (sub_ne_zero.mpr ne))
+      have pos : 0 < k^n*|x-r| := mul_pos (pow_pos (by linarith) _) (abs_pos.mpr
+          (sub_ne_zero.mpr ne))
       have nz := abs_pos.mp (pos.trans_le ih)
-      have e := H (show dist (P^[n] x) r < δ from stay n) (show P^[n] x ∈ ({r}ᶜ : Set ℝ) from sub_ne_zero.mp nz)
+      have e := H (show dist (P^[n] x) r < δ from stay n) (show P^[n] x ∈
+          ({r}ᶜ : Set ℝ) from sub_ne_zero.mp nz)
       rw [slope,smul_eq_mul,← div_eq_inv_mul,abs_div,fix,lt_div_iff₀ (abs_pos.mpr nz)] at e
       rw [iterate_succ_apply',pow_succ',mul_assoc]
       exact (mul_le_mul_of_nonneg_left ih (by linarith)).trans e.le
-  have lim := (tendsto_pow_atTop_atTop_of_one_lt hk').atTop_mul_const (abs_pos.mpr (sub_ne_zero.mpr ne))
+  have lim := (tendsto_pow_atTop_atTop_of_one_lt hk').atTop_mul_const (abs_pos.mpr
+      (sub_ne_zero.mpr ne))
   obtain ⟨n,hn⟩ := (lim.eventually (eventually_ge_atTop δ)).exists
   exact (stay n).not_ge (hn.trans (growth n))
 
@@ -143,10 +153,12 @@ theorem branch_return_stability {J : PlanarJet} (B : HopfBranch F J) :
     filter_upwards [near,B.expanding ha] with r h hm
     exact return_unstable h.2.1 ((differentiableAt_of_deriv_ne_zero h.1.ne').hasDerivAt) hm
 
+/-- A quintic radial family realizes a supercritical Hopf branch. -/
 theorem supercritical_quintic : Nonempty (HopfBranch (radialFamily 1 (-1) 1 1 0)
     (radialFamily_model 1 (-1) 1 1 0 one_ne_zero (by norm_num) zero_lt_one).toPlanarJet) :=
   hopf_bifurcation _
 
+/-- A quintic radial family realizes a subcritical Hopf branch. -/
 theorem subcritical_quintic : Nonempty (HopfBranch (radialFamily 1 1 (-1) 1 0)
     (radialFamily_model 1 1 (-1) 1 0 one_ne_zero one_ne_zero zero_lt_one).toPlanarJet) :=
   hopf_bifurcation _
@@ -164,9 +176,9 @@ private theorem periodic_range_compact {γ : ℝ → Plane} (cγ : Continuous γ
   exact isCompact_Icc.image cγ
 
 private theorem section_capture (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 < T)
-    (per : Periodic (Φ · (r,0)) T) (hw : w ≠ 0)
+    (per : Periodic (Φ · (r, 0)) T) (hw : w ≠ 0)
     (smooth : ContDiff ℝ 1 (fun p : Plane × ℝ => Φ p.2 p.1))
-    (trans : ∀ z t, Φ t z = (r,0) → HasDerivAt (fun s => (Φ s z).2) w t)
+    (trans : ∀ z t, Φ t z = (r, 0) → HasDerivAt (fun s => (Φ s z).2) w t)
     {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
     let K := range (Φ · (r,0))
     ∃ δ > (0:ℝ), ∀ z k, k ∈ K → dist z k < δ →
@@ -184,7 +196,8 @@ private theorem section_capture (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 < T)
     have ret : Φ u k = (r,0) := by
       have eqn : Φ u (r,0) = Φ (-a) (r,0) := per.sub_zsmul_eq (toIcoDiv hT (T/2) (-a))
       change Φ u (Φ a (r,0)) = _
-      rw [← Flow.map_add,add_comm,Flow.map_add,eqn,← Flow.map_add,add_neg_cancel,Flow.map_zero_apply]
+      rw [← Flow.map_add, add_comm, Flow.map_add, eqn, ← Flow.map_add, add_neg_cancel,
+          Flow.map_zero_apply]
     let D (p : Plane × ℝ) := (Φ p.2 p.1).2
     have cD : ContDiffAt ℝ 1 D (k,u) := smooth.snd.contDiffAt
     have part : fderiv ℝ D (k,u) (0,1) = w :=
@@ -201,11 +214,13 @@ private theorem section_capture (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 < T)
         smooth.continuous.dist (Φ.cont'.comp (continuous_snd.prodMk continuous_const))
       exact c.continuousAt.eventually_lt continuousAt_const (by simpa)
     apply mem_interior_iff_mem_nhds.mpr
-    filter_upwards [lim.eventually (Ioo_mem_nhds hu.1 hu.2),(continuous_fst.continuousAt.tendsto.comp place).eventually
+    filter_upwards [lim.eventually (Ioo_mem_nhds hu.1 hu.2),
+        (continuous_fst.continuousAt.tendsto.comp place).eventually
       (Metric.ball_mem_nhds r hη),root,path] with z ht hx he hp
     exact ⟨τ z,⟨ht.1.le,ht.2.le⟩,_,hx,Prod.ext rfl he,fun t h =>
       ⟨Φ t k,⟨t+a,Φ.map_add ..⟩,hp t ⟨h.1,h.2.trans ht.2.le⟩⟩⟩
-  have compact := periodic_range_compact (Φ.cont'.comp (continuous_id.prodMk continuous_const)) hT per
+  have compact := periodic_range_compact (Φ.cont'.comp (continuous_id.prodMk
+      continuous_const)) hT per
   obtain ⟨δ,hδ,H⟩ := compact.exists_thickening_subset_open isOpen_interior sub
   exact ⟨δ,hδ,fun z k hk hz => interior_subset (H (Metric.mem_thickening_iff.mpr ⟨k,hk,hz⟩))⟩
 
@@ -222,7 +237,7 @@ private theorem section_flow_window (Φ : Flow ℝ Plane) (r b ε : ℝ) (hε : 
 
 private theorem section_clock (Φ : Flow ℝ Plane) (P τ : ℝ → ℝ) (x l b : ℝ) (hl : 0 < l)
     (steps : ∀ n : ℕ, let s := P^[n] x
-      τ s ∈ Icc l b ∧ Φ (τ s) (s,0) = (P s,0)) :
+      τ s ∈ Icc l b ∧ Φ (τ s) (s, 0) = (P s, 0)) :
     ∃ S : ℕ → ℝ, S 0 = 0 ∧ Tendsto S atTop atTop ∧ ∀ n,
       Φ (S n) (x,0) = (P^[n] x,0) ∧ S (n+1) ≤ S n+b := by
   let S (n : ℕ) := ∑ i ∈ Finset.range n, τ (P^[i] x)
@@ -231,7 +246,8 @@ private theorem section_clock (Φ : Flow ℝ Plane) (P τ : ℝ → ℝ) (x l b 
     induction n with
     | zero => simp [S]
     | succ n ih => rw [succ,Nat.cast_succ,add_mul,one_mul]; exact add_le_add ih (steps n).1.1
-  refine ⟨S,by simp [S],tendsto_atTop_mono lb (tendsto_natCast_atTop_atTop.atTop_mul_const hl),fun n => ⟨?_,?_⟩⟩
+  refine ⟨S, by simp [S], tendsto_atTop_mono lb (tendsto_natCast_atTop_atTop.atTop_mul_const hl),
+      fun n => ⟨?_, ?_⟩⟩
   · induction n with
     | zero => simp [S]
     | succ n ih => rw [succ,add_comm,Flow.map_add,ih,iterate_succ_apply']; exact (steps n).2
@@ -240,13 +256,13 @@ private theorem section_clock (Φ : Flow ℝ Plane) (P τ : ℝ → ℝ) (x l b 
 /-- Geometric contraction at a transverse periodic return implies stability
 and attraction for the continuous flow from all initial phases. -/
 theorem attracting_periodic_section (Φ : Flow ℝ Plane) {r T w l b : ℝ} (hT : 0 < T)
-    (per : Periodic (Φ · (r,0)) T) (hw : w ≠ 0)
+    (per : Periodic (Φ · (r, 0)) T) (hw : w ≠ 0)
     (smooth : ContDiff ℝ 1 (fun p : Plane × ℝ => Φ p.2 p.1))
-    (trans : ∀ z t, Φ t z = (r,0) → HasDerivAt (fun s => (Φ s z).2) w t)
+    (trans : ∀ z t, Φ t z = (r, 0) → HasDerivAt (fun s => (Φ s z).2) w t)
     (P τ : ℝ → ℝ) (hl : 0 < l)
-    (hit : ∀ᶠ x in 𝓝 r, τ x ∈ Icc l b ∧ Φ (τ x) (x,0) = (P x,0))
-    {d k : ℝ} (hd : 0 < d) (hk : k ∈ Ico (0:ℝ) 1)
-    (contract : ∀ x, |x-r| < d → ∀ n : ℕ, |P^[n] x-r| ≤ k^n*|x-r|) :
+    (hit : ∀ᶠ x in 𝓝 r, τ x ∈ Icc l b ∧ Φ (τ x) (x, 0) = (P x, 0))
+    {d k : ℝ} (hd : 0 < d) (hk : k ∈ Ico (0 : ℝ) 1)
+    (contract : ∀ x, |x - r| < d → ∀ n : ℕ, |P^[n] x - r| ≤ k ^ n*|x - r|) :
     OrbitallyStable Φ (range (Φ · (r,0))) ∧ OrbitallyAttracting Φ (range (Φ · (r,0))) := by
   obtain ⟨e,he,E⟩ := Metric.eventually_nhds_iff.mp hit
   have bound {x : ℝ} (hx : |x-r| < d) (n : ℕ) : |P^[n] x-r| ≤ |x-r| :=
@@ -258,7 +274,7 @@ theorem attracting_periodic_section (Φ : Flow ℝ Plane) {r T w l b : ℝ} (hT 
     obtain ⟨η,hη,W⟩ := section_flow_window Φ r b ε hε
     obtain ⟨δ,hδ,H⟩ := section_capture Φ hT per hw smooth trans (lt_min (lt_min hd he) hη) hε
     refine ⟨δ,hδ,fun z y hy hz t ht => ?_⟩
-    obtain ⟨u,hu,x,hx,hitx,start⟩ := H z y hy hz
+    obtain ⟨u,_hu,x,hx,hitx,start⟩ := H z y hy hz
     by_cases before : t ≤ u
     · exact start t ⟨ht,before⟩
     have small := hx.trans_le (min_le_left ..)
@@ -286,8 +302,8 @@ theorem attracting_periodic_section (Φ : Flow ℝ Plane) {r T w l b : ℝ} (hT 
     exact ⟨_,⟨s,rfl⟩,W _ ((contract x (hx.trans_le (min_le_left ..)) n).trans_lt (hN n hn)) s hs⟩
 
 private theorem isolated_section (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 < T)
-    (per : Periodic (Φ · (r,0)) T) (hw : w ≠ 0)
-    (trans : ∀ z t, Φ t z = (r,0) → HasDerivAt (fun s => (Φ s z).2) w t) :
+    (per : Periodic (Φ · (r, 0)) T) (hw : w ≠ 0)
+    (trans : ∀ z t, Φ t z = (r, 0) → HasDerivAt (fun s => (Φ s z).2) w t) :
     ∀ᶠ x in 𝓝 r, (x,0) ∈ range (Φ · (r,0)) → x = r := by
   let γ := (Φ · (r,0))
   have cγ : Continuous γ := Φ.cont'.comp (continuous_id.prodMk continuous_const)
@@ -312,11 +328,11 @@ private theorem isolated_section (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 < T
 /-- Finite escape on the section contradicts stability of the entire cycle.
 Compactness separates the intervening closed section annulus from the orbit. -/
 theorem repelling_periodic_section (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 < T)
-    (per : Periodic (Φ · (r,0)) T) (hw : w ≠ 0)
-    (trans : ∀ z t, Φ t z = (r,0) → HasDerivAt (fun s => (Φ s z).2) w t)
+    (per : Periodic (Φ · (r, 0)) T) (hw : w ≠ 0)
+    (trans : ∀ z t, Φ t z = (r, 0) → HasDerivAt (fun s => (Φ s z).2) w t)
     (P τ : ℝ → ℝ) (cP : ContinuousAt P r) (fixP : P r = r)
-    (hit : ∀ᶠ x in 𝓝 r, 0 ≤ τ x ∧ Φ (τ x) (x,0) = (P x,0))
-    {d : ℝ} (hd : 0 < d) (escape : ∀ x ≠ r, ∃ n : ℕ, d ≤ |P^[n] x-r|) :
+    (hit : ∀ᶠ x in 𝓝 r, 0 ≤ τ x ∧ Φ (τ x) (x, 0) = (P x, 0))
+    {d : ℝ} (hd : 0 < d) (escape : ∀ x ≠ r, ∃ n : ℕ, d ≤ |P^[n] x - r|) :
     ¬ OrbitallyStable Φ (range (Φ · (r,0))) := by
   let K := range (Φ · (r,0))
   have compact : IsCompact K := periodic_range_compact
@@ -336,7 +352,8 @@ theorem repelling_periodic_section (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 <
     by_cases z₂ : z.2 = 0
     · by_cases far : e/2 < |z.1-r|
       · exact Or.inr (Or.inr far)
-      · have eqn := iso (y := z.1) (show dist z.1 r < e by rw [Real.dist_eq]; linarith) (by rw [show (z.1,0) = z from Prod.ext rfl z₂.symm]; exact hz)
+      · have eqn := iso (y := z.1) (show dist z.1 r < e by
+        rw [Real.dist_eq]; linarith) (by rw [show (z.1, 0) = z from Prod.ext rfl z₂.symm]; exact hz)
         exact Or.inr (Or.inl (by simpa [eqn] using ha))
     · exact Or.inl z₂
   obtain ⟨ε,hε,A⟩ := compact.exists_thickening_subset_open op sub
@@ -344,10 +361,12 @@ theorem repelling_periodic_section (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 <
   obtain ⟨δ,hδ,B⟩ := stable ε hε
   let x := r + min δ a / 2
   have hmin : 0 < min δ a := lt_min hδ ha
-  have distance : |x-r| = min δ a/2 := by dsimp [x]; rw [add_sub_cancel_left,abs_of_pos (by positivity)]
+  have distance : |x-r| = min δ a/2 := by
+      dsimp [x]; rw [add_sub_cancel_left, abs_of_pos (by positivity)]
   have xs : |x-r| < a := by rw [distance]; linarith [min_le_right δ a]
   have xd : dist ((x,0):Plane) (r,0) < δ := by
-    simp only [Prod.dist_eq,dist_self,Real.dist_eq,distance,max_eq_left (by positivity : (0:ℝ) ≤ min δ a/2)]
+    simp only [Prod.dist_eq, dist_self, Real.dist_eq, distance,
+        max_eq_left (by positivity : (0:ℝ) ≤ min δ a/2)]
     linarith [min_le_left δ a]
   have stay (t : ℝ) (ht : 0 ≤ t) : Φ t (x,0) ∈ W :=
     A (Metric.mem_thickening_iff.mpr (B _ _ ⟨0,Φ.map_zero_apply _⟩ xd t ht))
@@ -362,7 +381,8 @@ theorem repelling_periodic_section (Φ : Flow ℝ Plane) {r T w : ℝ} (hT : 0 <
       have inside := stay _ htime
       rw [val] at inside
       rw [iterate_succ_apply']
-      exact ⟨inside.elim (fun h => (h rfl).elim) (fun h => h.resolve_right near'.le.not_gt),_,htime,val⟩
+      exact ⟨inside.elim (fun h => (h rfl).elim) (fun h => h.resolve_right near'.le.not_gt),
+          _, htime, val⟩
   obtain ⟨n,hn⟩ := escape x (by dsimp [x]; linarith)
   exact (induct n).1.not_ge ((min_le_right ..).trans hn)
 
@@ -378,7 +398,8 @@ private theorem axis_transverse {F : ℝ → Plane → Plane} (M : FlowAssumptio
   filter_upwards [(lim.eventually_const_lt M.positive_frequency).filter_mono nhdsWithin_le_nhds,
     self_mem_nhdsWithin] with r hv hr
   have eqn := congrArg Prod.snd (H (q r) e r)
-  simp [e,rotation] at eqn
+  simp only [Prod.smul_mk, smul_eq_mul, mul_one, mul_zero, rotation, Prod.snd_add,
+      Prod.smul_snd, e] at eqn
   rw [eqn]
   convert mul_pos (show 0 < r from hr) hv using 1
   dsimp [f,e]; ring
@@ -392,14 +413,18 @@ private theorem flow_window_gronwall {F : ℝ → Plane → Plane} (M : FlowAssu
   have cU : IsCompact U := cK.cthickening
   let S := Φ.toFun.uncurry '' (Icc 0 b ×ˢ U)
   have cS : IsCompact S := (isCompact_Icc.prod cU).image Φ.cont'
-  have sm : ContDiff ℝ 1 (F μ) := (M.smooth.comp (contDiff_const.prodMk contDiff_id)).of_le (by simp)
-  obtain ⟨L,lip⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact cS sm.locallyLipschitz.locallyLipschitzOn
+  have sm : ContDiff ℝ 1 (F μ) := (M.smooth.comp (contDiff_const.prodMk contDiff_id)).of_le
+      (by simp)
+  obtain ⟨L, lip⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact cS
+      sm.locallyLipschitz.locallyLipschitzOn
   refine ⟨Real.exp (L*b),Real.exp_pos _,fun z k hk hz t ht => ?_⟩
   have uk : k ∈ U := Metric.self_subset_cthickening K hk
-  have uz : z ∈ U := Metric.thickening_subset_cthickening 1 K (Metric.mem_thickening_iff.mpr ⟨k,hk,hz⟩)
+  have uz : z ∈ U := Metric.thickening_subset_cthickening 1 K (Metric.mem_thickening_iff.mpr ⟨k,
+      hk, hz⟩)
   have bound := dist_le_of_trajectories_ODE_of_mem (v := fun _ => F μ) (s := fun _ => S)
     (fun _ _ => lip) (HasDerivAt.continuousOn fun s _ => M.ode μ z s)
-    (fun s _ => (M.ode μ z s).hasDerivWithinAt) (fun s hs => ⟨(s,z),⟨Ico_subset_Icc_self hs,uz⟩,rfl⟩)
+    (fun s _ => (M.ode μ z s).hasDerivWithinAt) (fun s hs => ⟨(s, z),
+        ⟨Ico_subset_Icc_self hs, uz⟩, rfl⟩)
     (HasDerivAt.continuousOn fun s _ => M.ode μ k s) (fun s _ => (M.ode μ k s).hasDerivWithinAt)
     (fun s hs => ⟨(s,k),⟨Ico_subset_Icc_self hs,uk⟩,rfl⟩)
     (by simp : dist (Φ 0 z) (Φ 0 k) ≤ dist z k) t ht
@@ -418,10 +443,11 @@ def FirstSectionHit (Φ : Flow ℝ Plane) (K : Set Plane) (r T : ℝ) : Prop :=
 has a first intersection with the positive ray. Its radius can be confined
 to any prescribed interval about the branch radius. -/
 theorem branch_first_section_hit {F : ℝ → Plane → Plane} (M : FlowAssumptions F)
-    (B : HopfBranch F M.toPlanarJet) (flow : ∀ μ r t, B.trajectory μ r t = M.flow μ t (r,0)) :
+    (B : HopfBranch F M.toPlanarJet) (flow : ∀ μ r t, B.trajectory μ r t = M.flow μ t (r, 0)) :
     ∀ᶠ r in 𝓝[>] (0:ℝ), let μ := r^2*B.q r
       FirstSectionHit (M.flow μ) (range (B.trajectory μ r)) r (B.time (r,B.q r)) := by
-  filter_upwards [HopfBifurcation.cycle_axis_unique M B flow,B.cycle,axis_transverse M B.regular.continuousAt,
+  filter_upwards [HopfBifurcation.cycle_axis_unique M B flow, B.cycle,
+      axis_transverse M B.regular.continuousAt,
     self_mem_nhdsWithin] with r unique cyc transverse hr
   let μ := r^2*B.q r
   let Φ := M.flow μ
@@ -430,9 +456,11 @@ theorem branch_first_section_hit {F : ℝ → Plane → Plane} (M : FlowAssumpti
   have eqn : B.trajectory μ r = (Φ · (r,0)) := funext (flow μ r)
   have per : Periodic (Φ · (r,0)) T := eqn ▸ cyc.2.periodic
   have compact : IsCompact K := periodic_range_compact
-    (continuous_iff_continuousAt.mpr fun t => (cyc.2.trajectory t).continuousAt) cyc.2.positive cyc.2.periodic
+    (continuous_iff_continuousAt.mpr fun t =>
+        (cyc.2.trajectory t).continuousAt) cyc.2.positive cyc.2.periodic
   have sm : ContDiff ℝ 1 (fun p : Plane × ℝ => Φ p.2 p.1) :=
-    (M.flow_smooth.comp (show ContDiff ℝ ∞ (fun p : Plane × ℝ => ((μ,p.2),p.1)) by fun_prop)).of_le (by simp)
+    (M.flow_smooth.comp (show ContDiff ℝ ∞ (fun p : Plane × ℝ =>
+        ((μ, p.2), p.1)) by fun_prop)).of_le (by simp)
   have pos : 0 < r := hr
   obtain ⟨d,hd,cap⟩ := section_capture Φ cyc.2.positive per transverse.ne' sm (fun z t h => by
     rw [← h]; exact (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t (M.ode μ z t))
@@ -445,7 +473,8 @@ theorem branch_first_section_hit {F : ℝ → Plane → Plane} (M : FlowAssumpti
     change IsOpen ({p : Plane | p.2 ≠ 0} ∪ ({p : Plane | p.1 < 0} ∪
       ({p : Plane | 0 < p.1} ∩ {p : Plane | |p.1-r| < η})))
     exact (isOpen_ne_fun continuous_snd continuous_const).union
-      ((isOpen_lt continuous_fst continuous_const).union ((isOpen_lt continuous_const continuous_fst).inter
+      ((isOpen_lt continuous_fst continuous_const).union ((isOpen_lt continuous_const
+          continuous_fst).inter
       (isOpen_lt abscont continuous_const)))
   have sub : K ⊆ U := by
     rintro _ ⟨a,rfl⟩
@@ -536,7 +565,8 @@ theorem branch_orbital_stability {F : ℝ → Plane → Plane} (M : FlowAssumpti
     obtain ⟨d,hd,k,hk,H⟩ := H
     let μ := r^2*q r
     have sm : ContDiff ℝ 1 (fun p : Plane × ℝ => M.flow μ p.2 p.1) :=
-      (M.flow_smooth.comp (show ContDiff ℝ ∞ (fun p : Plane × ℝ => ((μ,p.2),p.1)) by fun_prop)).of_le (by simp)
+      (M.flow_smooth.comp (show ContDiff ℝ ∞ (fun p : Plane × ℝ =>
+          ((μ, p.2), p.1)) by fun_prop)).of_le (by simp)
     refine ⟨first,fun _ => attracting_periodic_section (M.flow μ) C.2.positive C.2.periodic V.ne' sm
       (fun z t h => ?_) (P μ) _ (half_pos pos) D hd hk H,fun h => (ha.asymm h).elim⟩
     rw [← h]
@@ -544,9 +574,11 @@ theorem branch_orbital_stability {F : ℝ → Plane → Plane} (M : FlowAssumpti
   · filter_upwards [expanding ha,expand ha,localData,cycle,positive,firstHit] with r H m D C V first
     obtain ⟨d,hd,H⟩ := H
     let μ := r^2*q r
-    refine ⟨first,fun h => (ha.asymm h).elim,fun _ => repelling_periodic_section (M.flow μ) C.2.positive
+    refine ⟨first, fun h => (ha.asymm h).elim, fun _ => repelling_periodic_section
+        (M.flow μ) C.2.positive
       C.2.periodic V.ne' (fun z t h => ?_) (P μ) _ (differentiableAt_of_deriv_ne_zero
-        ((lt_trans zero_lt_one m).ne')).continuousAt C.1 (D.mono fun _ h => ⟨(half_pos pos).le.trans h.1.1,h.2⟩) hd H⟩
+        ((lt_trans zero_lt_one m).ne')).continuousAt C.1 (D.mono fun _ h =>
+            ⟨(half_pos pos).le.trans h.1.1, h.2⟩) hd H⟩
     rw [← h]
     exact (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t (M.ode μ z t)
 
@@ -579,10 +611,12 @@ private theorem stable_local_transfer (Φ Ψ : Flow ℝ Plane) (K U : Set Plane)
   · intro ε hε
     obtain ⟨v,hv,H⟩ := S ε hε
     exact ⟨min v δ,lt_min hv hδ,fun z k hk hz t ht => by
-      rw [← same hk (hz.trans_le (min_le_right ..)) t ht]; exact H z k hk (hz.trans_le (min_le_left ..)) t ht⟩
+      rw [← same hk (hz.trans_le (min_le_right ..)) t ht]; exact H z k hk
+          (hz.trans_le (min_le_left ..)) t ht⟩
   · rintro ⟨v,hv,H⟩
     refine ⟨min v δ,lt_min hv hδ,fun z k hk hz ε hε => ?_⟩
-    filter_upwards [H z k hk (hz.trans_le (min_le_left ..)) ε hε,eventually_ge_atTop (0:ℝ)] with t h ht
+    filter_upwards [H z k hk (hz.trans_le (min_le_left ..)) ε hε,
+        eventually_ge_atTop (0:ℝ)] with t h ht
     rwa [← same hk (hz.trans_le (min_le_right ..)) t ht]
 
 /-- A smooth local Hopf family admits a complete cutoff flow. Its branch
@@ -617,7 +651,8 @@ theorem local_branch_orbital_stability {F : ℝ → Plane → Plane} (M : ModelA
   have along : ∀ᶠ r in 𝓝[>] (0:ℝ), ∀ t, ‖(r^2*B.q r,B.trajectory (r^2*B.q r) r t)‖ < 1 := by
     have limq : Tendsto (fun r : ℝ => (r,B.q r)) (𝓝 0) (𝓝 (0,ν)) :=
       tendsto_id.prodMk_nhds (by simpa only [B.parameter,ν] using B.regular.continuousAt.tendsto)
-    filter_upwards [B.cycle,(limq.eventually (window.and period)).filter_mono nhdsWithin_le_nhds] with r hc h
+    filter_upwards [B.cycle, (limq.eventually (window.and period)).filter_mono
+        nhdsWithin_le_nhds] with r hc h
     intro t
     have hm := toIcoMod_mem_Ico' hc.2.positive t
     have eqn := hc.2.periodic.sub_zsmul_eq (x := t) (toIcoDiv hc.2.positive 0 t)
@@ -646,7 +681,8 @@ theorem local_branch_orbital_stability {F : ℝ → Plane → Plane} (M : ModelA
   let K := range (B.trajectory μ r)
   let U := {z : Plane | ‖(μ,z)‖ < 1}
   have comp : IsCompact K := periodic_range_compact
-    (continuous_iff_continuousAt.mpr fun t => (hc.2.trajectory t).continuousAt) hc.2.positive hc.2.periodic
+    (continuous_iff_continuousAt.mpr fun t =>
+        (hc.2.trajectory t).continuousAt) hc.2.positive hc.2.periodic
   have op : IsOpen U := isOpen_lt (continuous_const.prodMk continuous_id).norm continuous_const
   have sub : K ⊆ U := by rintro _ ⟨t,rfl⟩; exact inside t
   dsimp only
@@ -654,8 +690,10 @@ theorem local_branch_orbital_stability {F : ℝ → Plane → Plane} (M : ModelA
   let Φ := N.flow μ
   have cΦ (z : Plane) : Continuous (Φ · z) := Φ.cont'.comp (continuous_id.prodMk continuous_const)
   have cΨ (z : Plane) : Continuous (Ψ · z) := Ψ.cont'.comp (continuous_id.prodMk continuous_const)
-  have cF : ContDiff ℝ 1 (F μ) := (M.smooth.comp (contDiff_const.prodMk contDiff_id)).of_le (by simp)
-  have cG : ContDiff ℝ 1 (G μ) := (N.smooth.comp (contDiff_const.prodMk contDiff_id)).of_le (by simp)
+  have cF : ContDiff ℝ 1 (F μ) := (M.smooth.comp (contDiff_const.prodMk contDiff_id)).of_le
+      (by simp)
+  have cG : ContDiff ℝ 1 (G μ) := (N.smooth.comp (contDiff_const.prodMk contDiff_id)).of_le
+      (by simp)
   constructor
   · intro ha
     obtain ⟨S,A⟩ := H.2.1 ha

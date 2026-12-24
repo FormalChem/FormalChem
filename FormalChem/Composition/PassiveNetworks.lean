@@ -1,8 +1,9 @@
-import Batteries.Tactic.OpenPrivate
-import FormalChem.Composition.PassiveNetworks.Dirichlet
-import FormalChem.Composition.PassiveNetworks.RLGraph
-import FormalChem.Composition.PassiveNetworks.Circuit
-import Mathlib.CategoryTheory.Monoidal.Transport
+module
+
+public import FormalChem.Composition.PassiveNetworks.Dirichlet
+public import FormalChem.Composition.PassiveNetworks.RLGraph
+public import FormalChem.Composition.PassiveNetworks.Circuit
+public import Mathlib.CategoryTheory.Monoidal.Transport
 
 /-!
 # Passive linear networks, Dirichlet forms and black-boxing
@@ -39,23 +40,240 @@ Reference: J. C. Baez and B. Fong, *A compositional framework for passive
 linear networks*, Theory and Applications of Categories 33 (2018), 1158–1222.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Composition.PassiveNetworks
 
 noncomputable section
 
-open Matrix Chemlib.Composition
+open Chemlib.Composition
 open scoped Matrix
 open SignalFlowGraphs (Signal)
 
 variable {b k e : ℕ}
 variable {X Y Z U : Bank}
 
-open private Bank.Regroup.reverse Bank.regroupAssoc Bank.regroupLeft Bank.regroupRight
-  series_orthogonal tensor_orthogonal voltages currents
-  from FormalChem.Composition.PassiveNetworks.Circuit
-
 open CategoryTheory
 open scoped MonoidalCategory
+
+-- Adapted from Chemlib.Composition.SignalFlowGraphs (FormalChem Contributors, Apache 2.0).
+-- The upstream monoidal and symmetric instances hide their data across module boundaries.
+-- Use the public linear relations and their laws for the concrete bank widths below.
+namespace BankSignals
+
+open Chemlib.Composition.SignalFlowGraphs
+
+variable {K : Type*} {m n p q r s k l : ℕ}
+
+private theorem splitSignal (x : Signal K (m + n)) :
+    ∃ a b, x = Fin.append (m := m) (n := n) a b :=
+  ⟨x ∘ Fin.castAdd n, x ∘ Fin.natAdd m, Fin.append_castAdd_natAdd.symm⟩
+
+variable [Field K]
+
+/-- Width objects are natural numbers. The field parameter keeps the category
+instance local to the chosen signal space. -/
+def Width (_K : Type*) := ℕ
+
+open CategoryTheory
+
+instance : Category (Width K) where
+  Hom m n := LinRel K m n
+  id m := identity K m
+  comp f g := comp f g
+  id_comp := identity_comp
+  comp_id := comp_identity
+  assoc := comp_assoc
+
+private def transport (K : Type*) [Field K] {m n : ℕ} (h : m = n) : LinRel K m n :=
+  castRel rfl h (identity K m)
+
+private theorem transport_natural {a b c d : ℕ} (h : a = c) (j : b = d)
+    (R : LinRel K a b) (S : LinRel K c d)
+    (agree : ∀ x y, (x, y) ∈ R ↔ (x ∘ Fin.cast h.symm, y ∘ Fin.cast j.symm) ∈ S) :
+    comp R (transport K j) = comp (transport K h) S := by
+  subst c d
+  change comp R (identity K b) = comp (identity K a) S
+  rw [comp_identity, identity_comp]
+  ext ⟨x, y⟩
+  exact agree x y
+
+omit [Field K] in
+private theorem cast_assoc (a : Signal K m) (b : Signal K n) (c : Signal K k) :
+    Fin.append (Fin.append a b) c ∘ Fin.cast (Nat.add_assoc m n k).symm =
+      Fin.append a (Fin.append b c) := by
+  rw [Fin.append_assoc]
+  rfl
+
+private theorem assoc_natural (R : LinRel K m n) (S : LinRel K p q) (T : LinRel K r s) :
+    comp (tensor (tensor R S) T) (transport K (Nat.add_assoc n q s)) =
+      comp (transport K (Nat.add_assoc m p r)) (tensor R (tensor S T)) := by
+  apply transport_natural
+  intro x y
+  obtain ⟨x, c, rfl⟩ := splitSignal x
+  obtain ⟨a, b, rfl⟩ := splitSignal x
+  obtain ⟨y, f, rfl⟩ := splitSignal y
+  obtain ⟨d, e, rfl⟩ := splitSignal y
+  simp [cast_assoc, and_assoc]
+
+private theorem left_natural (R : LinRel K m n) :
+    comp (tensor (identity K 0) R) (transport K (Nat.zero_add n)) =
+      comp (transport K (Nat.zero_add m)) R := by
+  apply transport_natural
+  intro x y
+  obtain ⟨a, b, rfl⟩ := splitSignal x
+  obtain ⟨c, d, rfl⟩ := splitSignal y
+  rw [mem_tensor, mem_identity]
+  rw [Fin.append_left_nil a b rfl, Fin.append_left_nil c d rfl]
+  exact and_iff_right (Subsingleton.elim c a)
+
+private theorem right_natural (R : LinRel K m n) :
+    comp (tensor R (identity K 0)) (transport K (Nat.add_zero n)) =
+      comp (transport K (Nat.add_zero m)) R := by
+  apply transport_natural
+  intro x y
+  obtain ⟨a, b, rfl⟩ := splitSignal x
+  obtain ⟨c, d, rfl⟩ := splitSignal y
+  rw [mem_tensor, mem_identity]
+  rw [Fin.append_right_nil a b rfl, Fin.append_right_nil c d rfl]
+  exact and_iff_left (Subsingleton.elim d b)
+
+private theorem tensor_transport {a b c d : ℕ} (h : a = c) (j : b = d) :
+    tensor (transport K h) (transport K j) = transport K (congrArg₂ Nat.add h j) := by
+  subst c d
+  exact tensor_identity
+
+private theorem comp_transport {a b c : ℕ} (h : a = b) (j : b = c) :
+    comp (transport K h) (transport K j) = transport K (h.trans j) := by
+  subst b c
+  exact identity_comp _
+
+/-- Relabel equal port counts by transporting each signal. -/
+@[no_expose] def transportIso {a b : Width K} (h : a = b) : a ≅ b where
+  hom := transport K h
+  inv := transport K h.symm
+  hom_inv_id := comp_transport h h.symm
+  inv_hom_id := comp_transport h.symm h
+
+instance : MonoidalCategoryStruct (Width K) where
+  tensorObj m n := Nat.add m n
+  tensorUnit := (0 : ℕ)
+  tensorHom {_ _ _ _} f g := tensor f g
+  whiskerLeft x {_ _} f := tensor (identity K x) f
+  whiskerRight f x := tensor f (identity K x)
+  associator x y z := transportIso (Nat.add_assoc x y z)
+  leftUnitor x := transportIso (Nat.zero_add x)
+  rightUnitor x := transportIso (Nat.add_zero x)
+
+instance : MonoidalCategory (Width K) := MonoidalCategory.ofTensorHom
+  (fun _ _ => tensor_identity) (by intros; rfl) (by intros; rfl)
+  (fun f g h i => (tensor_comp f h g i).symm)
+  (fun f g h => by exact assoc_natural f g h)
+  (fun f => by exact left_natural f) (fun f => by exact right_natural f)
+  (by
+    intro a b c d
+    change ℕ at a b c d
+    change comp (tensor (transport K (Nat.add_assoc a b c)) (transport K (rfl : d = d)))
+      (comp (transport K (Nat.add_assoc a (Nat.add b c) d))
+        (tensor (transport K (rfl : a = a)) (transport K (Nat.add_assoc b c d)))) =
+      comp (transport K (Nat.add_assoc (Nat.add a b) c d))
+        (transport K (Nat.add_assoc a b (Nat.add c d)))
+    rw [tensor_transport, tensor_transport, comp_transport, comp_transport, comp_transport])
+  (by
+    intro a b
+    change ℕ at a b
+    change comp (transport K (Nat.add_assoc a 0 b))
+      (tensor (transport K (rfl : a = a)) (transport K (Nat.zero_add b))) =
+      tensor (transport K (Nat.add_zero a)) (transport K (rfl : b = b))
+    rw [tensor_transport, tensor_transport, comp_transport])
+
+/-- The coherence isomorphisms are equality transports in the additive monoid
+of arities. In particular the monoidal structure is strict. -/
+private theorem arity_strict (a b c : Width K) :
+    MonoidalCategory.associator a b c = eqToIso (C := Width K) (Nat.add_assoc a b c) ∧
+    MonoidalCategory.leftUnitor a = eqToIso (C := Width K) (Nat.zero_add a) ∧
+    MonoidalCategory.rightUnitor a = eqToIso (C := Width K) (Nat.add_zero a) := by
+  have ht {i j : Width K} (h : i = j) : transportIso h = eqToIso h := by
+    subst j
+    rfl
+  exact ⟨ht _, ht _, ht _⟩
+
+private def Produces (R : LinRel K m n) (x : Signal K m) (y : Signal K n) :=
+  ∀ v, (x, v) ∈ R ↔ v = y
+
+private theorem produces_comp {R : LinRel K m n} {S : LinRel K n p}
+    {x : Signal K m} {u : Signal K n} {y : Signal K p} (h : Produces R x u)
+    (j : Produces S u y) : Produces (comp R S) x y := by
+  intro v
+  unfold Produces at h j
+  simp [mem_comp, h, j]
+
+private theorem produces_tensor {R : LinRel K m n} {S : LinRel K p q}
+    {x : Signal K m} {y : Signal K n} {u : Signal K p} {v : Signal K q}
+    (h : Produces R x y) (j : Produces S u v) :
+    Produces (tensor R S) (Fin.append x u) (Fin.append y v) := by
+  intro w
+  obtain ⟨a, b, rfl⟩ := splitSignal w
+  unfold Produces at h j
+  rw [mem_tensor, h, j, ← mem_identity (Fin.append y v), ← tensor_identity, mem_tensor,
+    mem_identity, mem_identity]
+
+private theorem produces_id (x : Signal K m) : Produces (identity K m) x x := mem_identity x
+private theorem produces_swap (x : Signal K m) (y : Signal K n) :
+    Produces (braiding K m n) (Fin.append x y) (Fin.append y x) := mem_braiding x y
+
+private theorem produces_transport {a b : ℕ} (h : a = b) (x : Signal K a) :
+    Produces (transport K h) x (x ∘ Fin.cast h.symm) := by
+  subst b
+  exact produces_id x
+
+private theorem produces_assoc (x : Signal K m) (y : Signal K n) (z : Signal K k) :
+    Produces (transport K (Nat.add_assoc m n k)) (Fin.append (Fin.append x y) z)
+      (Fin.append x (Fin.append y z)) :=
+  cast_assoc x y z ▸ produces_transport _ _
+
+private theorem produces_unassoc (x : Signal K m) (y : Signal K n) (z : Signal K k) :
+    Produces (transport K (Nat.add_assoc m n k).symm) (Fin.append x (Fin.append y z))
+      (Fin.append (Fin.append x y) z) := by
+  rw [Fin.append_assoc]
+  exact produces_transport _ _
+
+private theorem rel_ext {R S : LinRel K m n} (h : ∀ x y, (x, y) ∈ R ↔ (x, y) ∈ S) : R = S :=
+  SetLike.ext fun ⟨x, y⟩ => h x y
+
+instance : SymmetricCategory (Width K) where
+  braiding x y := {
+    hom := braiding K x y
+    inv := braiding K y x
+    hom_inv_id := braiding_involution
+    inv_hom_id := braiding_involution }
+  braiding_naturality_right x _ _ f := braiding_naturality (identity K x) f
+  braiding_naturality_left f z := braiding_naturality f (identity K z)
+  symmetry _ _ := braiding_involution
+  hexagon_forward a b c := by
+    apply rel_ext (K := K)
+    intro x y
+    obtain ⟨v, z, rfl⟩ := splitSignal x
+    obtain ⟨u, w, rfl⟩ := splitSignal v
+    exact ((produces_comp (produces_assoc u w z)
+      (produces_comp (produces_swap u (Fin.append w z)) (produces_assoc w z u))) y).trans
+      (((produces_comp (produces_tensor (produces_swap u w) (produces_id z))
+        (produces_comp (produces_assoc w u z)
+          (produces_tensor (produces_id w) (produces_swap u z)))) y).symm)
+  hexagon_reverse a b c := by
+    apply rel_ext (K := K)
+    intro x y
+    obtain ⟨u, v, rfl⟩ := splitSignal x
+    obtain ⟨w, z, rfl⟩ := splitSignal v
+    exact ((produces_comp (produces_unassoc u w z)
+      (produces_comp (produces_swap (Fin.append u w) z) (produces_unassoc z u w))) y).trans
+      (((produces_comp (produces_tensor (produces_id u) (produces_swap w z))
+        (produces_comp (produces_unassoc u z w)
+          (produces_tensor (produces_swap u z) (produces_id w)))) y).symm)
+
+end BankSignals
+
+open Matrix
 
 /-- Circuits are identified when they have the same physical terminal states
 and dissipate the same power at each such state. By `Circuit.power_balance`,
@@ -63,6 +281,7 @@ the terminal states uniquely determine the dissipation `d`. -/
 def CircuitEquiv (f g : Circuit X Y) : Prop :=
   ∀ x y d, f.Operates x y d ↔ g.Operates x y d
 
+/-- Boundary semantics respect circuit equivalence. -/
 theorem blackBox_respects {f g : Circuit X Y} :
     CircuitEquiv f g ↔ f.blackBox = g.blackBox := by
   constructor
@@ -81,6 +300,7 @@ theorem blackBox_respects {f g : Circuit X Y} :
 
 /-- A phase bank viewed as an object of the category of linear Lagrangian relations. -/
 structure LagRel where
+  /-- Space of boundary data. -/
   bank : Bank
 
 namespace LagRel
@@ -89,7 +309,8 @@ namespace LagRel
 abbrev Hom (A B : LagRel) :=
   {R : Rel A.bank.width B.bank.width // SelfOrthogonal A.bank B.bank R}
 
-private def ofCircuit (f : Circuit X Y) : Hom ⟨X⟩ ⟨Y⟩ :=
+/-- Lagrangian relation realized by a circuit. -/
+def ofCircuit (f : Circuit X Y) : Hom ⟨X⟩ ⟨Y⟩ :=
   ⟨f.blackBox, f.blackBox_selfOrthogonal⟩
 
 instance : Category LagRel where
@@ -100,34 +321,37 @@ instance : Category LagRel where
   comp_id f := Subtype.ext (SignalFlowGraphs.comp_identity f.val)
   assoc f g h := Subtype.ext (SignalFlowGraphs.comp_assoc f.val g.val h.val)
 
-private def underlying : LagRel ⥤ SignalFlowGraphs.Arity ℝ where
+/-- Forget maximal isotropy and keep the underlying signal relation. -/
+def underlying : LagRel ⥤ BankSignals.Width ℝ where
   obj A := A.bank.width
   map f := f.val
 
 instance : underlying.Faithful where
   map_injective := Subtype.ext
 
-private def tensor {A B C D : LagRel} (f : A ⟶ B) (g : C ⟶ D) :
+/-- Parallel composition on pairs of phase banks. -/
+def tensor {A B C D : LagRel} (f : A ⟶ B) (g : C ⟶ D) :
     Hom ⟨A.bank.pair C.bank⟩ ⟨B.bank.pair D.bank⟩ :=
   ⟨SignalFlowGraphs.tensor f.val g.val, tensor_orthogonal f.property g.property⟩
 
 private theorem regroup_map (r : Bank.Regroup X Y) :
     underlying.map (ofCircuit (.regroup r)) =
-      eqToHom (C := SignalFlowGraphs.Arity ℝ) r.width_eq := by
+      eqToHom (C := BankSignals.Width ℝ) r.width_eq := by
   change SignalFlowGraphs.castRel rfl r.width_eq (SignalFlowGraphs.identity ℝ _) = _
-  exact (show ∀ (i j : SignalFlowGraphs.Arity ℝ) (h : i = j),
+  exact (show ∀ (i j : BankSignals.Width ℝ) (h : i = j),
     SignalFlowGraphs.castRel rfl h (SignalFlowGraphs.identity ℝ i) = eqToHom h
     from fun i j h => by subst j; rfl) _ _ _
 
-private def regroupIso (r : Bank.Regroup X Y) : (⟨X⟩ : LagRel) ≅ ⟨Y⟩ where
+/-- The isomorphism induced by a regrouping of phase banks. -/
+def regroupIso (r : Bank.Regroup X Y) : (⟨X⟩ : LagRel) ≅ ⟨Y⟩ where
   hom := ofCircuit (.regroup r)
   inv := ofCircuit (.regroup (Bank.Regroup.reverse r))
   hom_inv_id := underlying.map_injective (by
     rw [Functor.map_comp, regroup_map, regroup_map]
-    exact eqToHom_trans (C := SignalFlowGraphs.Arity ℝ) r.width_eq r.width_eq.symm)
+    exact eqToHom_trans (C := BankSignals.Width ℝ) r.width_eq r.width_eq.symm)
   inv_hom_id := underlying.map_injective (by
     rw [Functor.map_comp, regroup_map, regroup_map]
-    exact eqToHom_trans (C := SignalFlowGraphs.Arity ℝ) r.width_eq.symm r.width_eq)
+    exact eqToHom_trans (C := BankSignals.Width ℝ) r.width_eq.symm r.width_eq)
 
 instance : MonoidalCategoryStruct LagRel where
   tensorObj A B := ⟨A.bank.pair B.bank⟩
@@ -139,11 +363,12 @@ instance : MonoidalCategoryStruct LagRel where
   leftUnitor X := regroupIso (Bank.regroupLeft X.bank)
   rightUnitor X := regroupIso (Bank.regroupRight X.bank)
 
-private theorem identity_padding {m n : ℕ} (R : Rel m n) :
+theorem identity_padding {m n : ℕ} (R : Rel m n) :
     R = SignalFlowGraphs.comp (SignalFlowGraphs.identity ℝ m)
       (SignalFlowGraphs.comp R (SignalFlowGraphs.identity ℝ n)) := by simp
 
-private def inducing : Monoidal.InducingFunctorData underlying where
+/-- Coherence data for transport of the monoidal structure. -/
+def inducing : Monoidal.InducingFunctorData underlying where
   μIso _ _ := Iso.refl _
   εIso := Iso.refl _
   tensorHom_eq _ _ := identity_padding _
@@ -151,35 +376,39 @@ private def inducing : Monoidal.InducingFunctorData underlying where
   whiskerRight_eq _ _ := identity_padding _
   associator_eq X Y Z := by
     apply (regroup_map (Bank.regroupAssoc X.bank Y.bank Z.bank)).trans
-    have coherence (a b c : SignalFlowGraphs.Arity ℝ) :
+    have coherence (a b c : BankSignals.Width ℝ) :
         (α_ a b c).hom = (𝟙 _ ≫ (𝟙 (a ⊗ b) ⊗ₘ 𝟙 c)) ≫
           (α_ a b c).hom ≫ ((𝟙 a ⊗ₘ 𝟙 (b ⊗ c)) ≫ 𝟙 _) := by simp
-    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K := ℝ) X.bank.width Y.bank.width Z.bank.width).1.symm).trans
+    exact (congrArg Iso.hom (BankSignals.arity_strict (K :=
+      ℝ) X.bank.width Y.bank.width Z.bank.width).1.symm).trans
       (coherence _ _ _)
   leftUnitor_eq X := by
     apply (regroup_map (Bank.regroupLeft X.bank)).trans
-    have coherence (a : SignalFlowGraphs.Arity ℝ) :
+    have coherence (a : BankSignals.Width ℝ) :
         (λ_ a).hom = (𝟙 _ ≫ (𝟙 (𝟙_ _) ⊗ₘ 𝟙 a)) ≫ (λ_ a).hom := by simp
-    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K := ℝ) X.bank.width X.bank.width X.bank.width).2.1.symm).trans
+    exact (congrArg Iso.hom (BankSignals.arity_strict (K :=
+      ℝ) X.bank.width X.bank.width X.bank.width).2.1.symm).trans
       (coherence _)
   rightUnitor_eq X := by
     apply (regroup_map (Bank.regroupRight X.bank)).trans
-    have coherence (a : SignalFlowGraphs.Arity ℝ) :
+    have coherence (a : BankSignals.Width ℝ) :
         (ρ_ a).hom = (𝟙 _ ≫ (𝟙 a ⊗ₘ 𝟙 (𝟙_ _))) ≫ (ρ_ a).hom := by simp
-    exact (congrArg Iso.hom (SignalFlowGraphs.arity_strict (K := ℝ) X.bank.width X.bank.width X.bank.width).2.2.symm).trans
+    exact (congrArg Iso.hom (BankSignals.arity_strict (K :=
+      ℝ) X.bank.width X.bank.width X.bank.width).2.2.symm).trans
       (coherence _)
 
 instance : MonoidalCategory LagRel := Monoidal.induced underlying inducing
 
 instance : underlying.Monoidal := Monoidal.fromInducedMonoidal underlying inducing
 
-private def swapIso (X Y : LagRel) : X ⊗ Y ≅ Y ⊗ X where
+/-- Interchange the two phase banks. -/
+def swapIso (X Y : LagRel) : X ⊗ Y ≅ Y ⊗ X where
   hom := ofCircuit (.swap X.bank Y.bank)
   inv := ofCircuit (.swap Y.bank X.bank)
   hom_inv_id := Subtype.ext SignalFlowGraphs.braiding_involution
   inv_hom_id := Subtype.ext SignalFlowGraphs.braiding_involution
 
-private theorem swap_preserved (X Y : LagRel) :
+theorem swap_preserved (X Y : LagRel) :
     Functor.LaxMonoidal.μ underlying X Y ≫ underlying.map (swapIso X Y).hom =
       (β_ (underlying.obj X) (underlying.obj Y)).hom ≫
         Functor.LaxMonoidal.μ underlying Y X := by
@@ -203,37 +432,44 @@ abbrev CircuitCat := Bank
 
 namespace CircuitCat
 
-private def behaviorSetoid (X Y : Bank) : Setoid (Circuit X Y) :=
+/-- Identify circuits with equal boundary behavior. -/
+def behaviorSetoid (X Y : Bank) : Setoid (Circuit X Y) :=
   ⟨CircuitEquiv, ⟨fun _ => blackBox_respects.mpr rfl,
     fun h => blackBox_respects.mpr (blackBox_respects.mp h).symm,
     fun h j => blackBox_respects.mpr ((blackBox_respects.mp h).trans (blackBox_respects.mp j))⟩⟩
 
+/-- Circuit morphisms modulo equivalence. -/
 def Hom (X Y : Bank) := Quotient (behaviorSetoid X Y)
 
+/-- Morphism represented by a circuit. -/
 def ofCircuit (f : Circuit X Y) : Hom X Y := Quot.mk _ f
 
+/-- Boundary semantics on circuit classes. -/
 def blackBoxQuot : Hom X Y → Rel X.width Y.width := Quot.lift Circuit.blackBox
   (fun _ _ h => blackBox_respects.mp h)
 
-private theorem faithful : Function.Injective (@blackBoxQuot X Y) := by
+theorem faithful : Function.Injective (@blackBoxQuot X Y) := by
   intro f g
   exact Quot.inductionOn f fun _ => Quot.inductionOn g fun _ h =>
     Quot.sound (blackBox_respects.mpr h)
 
-private def compose (f : Hom X Y) (g : Hom Y Z) : Hom X Z :=
+/-- Serial composition of circuit classes. -/
+def compose (f : Hom X Y) (g : Hom Y Z) : Hom X Z :=
   Quotient.map₂ Circuit.series (fun a b hf c d hg => blackBox_respects.mpr (by
-    rw [Circuit.blackBox_series, Circuit.blackBox_series, blackBox_respects.mp (show CircuitEquiv a b from hf),
+    rw [Circuit.blackBox_series, Circuit.blackBox_series, blackBox_respects.mp
+      (show CircuitEquiv a b from hf),
       blackBox_respects.mp (show CircuitEquiv c d from hg)])) f g
 
-private def tensor (f : Hom X Y) (g : Hom Z U) : Hom (X.pair Z) (Y.pair U) :=
+/-- Parallel composition on pairs of phase banks. -/
+def tensor (f : Hom X Y) (g : Hom Z U) : Hom (X.pair Z) (Y.pair U) :=
   Quotient.map₂ Circuit.tensor (fun _ _ hf _ _ hg => blackBox_respects.mpr
     (congrArg₂ SignalFlowGraphs.tensor (blackBox_respects.mp hf) (blackBox_respects.mp hg))) f g
 
-private theorem map_compose (f : Hom X Y) (g : Hom Y Z) :
+theorem map_compose (f : Hom X Y) (g : Hom Y Z) :
     blackBoxQuot (compose f g) = SignalFlowGraphs.comp (blackBoxQuot f) (blackBoxQuot g) :=
   Quot.inductionOn f fun _ => Quot.inductionOn g fun _ => rfl
 
-private theorem map_tensor (f : Hom X Y) (g : Hom Z U) :
+theorem map_tensor (f : Hom X Y) (g : Hom Z U) :
     blackBoxQuot (tensor f g) = SignalFlowGraphs.tensor (blackBoxQuot f) (blackBoxQuot g) :=
   Quot.inductionOn f fun _ => Quot.inductionOn g fun _ => rfl
 
@@ -255,7 +491,8 @@ def blackBoxFunctor : CircuitCat ⥤ LagRel where
 instance : blackBoxFunctor.Faithful where
   map_injective h := faithful (congrArg Subtype.val h)
 
-private def regroupIso (r : Bank.Regroup X Y) : X ≅ Y where
+/-- The isomorphism induced by a regrouping of phase banks. -/
+def regroupIso (r : Bank.Regroup X Y) : X ≅ Y where
   hom := ofCircuit (.regroup r)
   inv := ofCircuit (.regroup (Bank.Regroup.reverse r))
   hom_inv_id := blackBoxFunctor.map_injective (by
@@ -275,7 +512,8 @@ instance : MonoidalCategoryStruct CircuitCat where
   leftUnitor X := regroupIso (Bank.regroupLeft X)
   rightUnitor X := regroupIso (Bank.regroupRight X)
 
-private def inducing : Monoidal.InducingFunctorData blackBoxFunctor where
+/-- Coherence data for transport of the monoidal structure. -/
+def inducing : Monoidal.InducingFunctorData blackBoxFunctor where
   μIso _ _ := Iso.refl _
   εIso := Iso.refl _
   tensorHom_eq f g := Subtype.ext ((map_tensor f g).trans (LagRel.identity_padding _))
@@ -303,13 +541,14 @@ instance : MonoidalCategory CircuitCat := Monoidal.induced blackBoxFunctor induc
 
 instance : blackBoxFunctor.Monoidal := Monoidal.fromInducedMonoidal blackBoxFunctor inducing
 
-private def swapIso (X Y : CircuitCat) : X ⊗ Y ≅ Y ⊗ X where
+/-- Interchange the two phase banks. -/
+def swapIso (X Y : CircuitCat) : X ⊗ Y ≅ Y ⊗ X where
   hom := ofCircuit (.swap X Y)
   inv := ofCircuit (.swap Y X)
   hom_inv_id := faithful SignalFlowGraphs.braiding_involution
   inv_hom_id := faithful SignalFlowGraphs.braiding_involution
 
-private theorem swap_preserved (X Y : CircuitCat) :
+theorem swap_preserved (X Y : CircuitCat) :
     Functor.LaxMonoidal.μ blackBoxFunctor X Y ≫ blackBoxFunctor.map (swapIso X Y).hom =
       (β_ (blackBoxFunctor.obj X) (blackBoxFunctor.obj Y)).hom ≫
         Functor.LaxMonoidal.μ blackBoxFunctor Y X := by
@@ -324,30 +563,34 @@ instance : blackBoxFunctor.Braided where
 
 instance : SymmetricCategory CircuitCat := SymmetricCategory.ofFaithful blackBoxFunctor
 
+/-- Identity law for quotient semantics. -/
 theorem blackBoxQuot_id (X : CircuitCat) :
     blackBoxQuot (𝟙 X) = SignalFlowGraphs.identity ℝ X.width := rfl
 
+/-- Composition law for quotient semantics. -/
 theorem blackBoxQuot_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
     blackBoxQuot (f ≫ g) = SignalFlowGraphs.comp (blackBoxQuot f) (blackBoxQuot g) :=
   map_compose f g
 
+/-- Tensor law for quotient semantics. -/
 theorem blackBoxQuot_tensor (f : X ⟶ Y) (g : Z ⟶ U) :
     blackBoxQuot (f ⊗ₘ g) = SignalFlowGraphs.tensor (blackBoxQuot f) (blackBoxQuot g) :=
   map_tensor f g
 
+/-- Braiding law for quotient semantics. -/
 theorem blackBoxQuot_braiding (X Y : CircuitCat) :
     blackBoxQuot (β_ X Y).hom = SignalFlowGraphs.braiding ℝ X.width Y.width := rfl
 
 /-- The image consists of passive, maximal Lagrangian linear relations. -/
 theorem image_lagrangian_passive (f : X ⟶ Y) :
     SelfOrthogonal X Y (blackBoxQuot f) ∧ Module.finrank ℝ (blackBoxQuot f) = X.count + Y.count ∧
-      ∀ x y, (x,y) ∈ blackBoxQuot f → 0 ≤ X.portPower x - Y.portPower y :=
+      ∀ x y, (x, y) ∈ blackBoxQuot f → 0 ≤ X.portPower x - Y.portPower y :=
   Quot.inductionOn f fun a => ⟨a.blackBox_lagrangian.1, a.blackBox_lagrangian.2,
     fun _ _ h => a.blackBox_passive h⟩
 
 /-- Each black-box morphism dissipates nonnegative power in its original bank coordinates. -/
 theorem image_passive (f : X ⟶ Y) {x : Vec X.width} {y : Vec Y.width}
-    (h : (x,y) ∈ (blackBoxFunctor.map f).val) : 0 ≤ X.portPower x - Y.portPower y :=
+    (h : (x, y) ∈ (blackBoxFunctor.map f).val) : 0 ≤ X.portPower x - Y.portPower y :=
   (image_lagrangian_passive f).2.2 x y h
 
 end CircuitCat
@@ -361,6 +604,7 @@ def branches (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) : ResistorGraph 2 0 e wh
   conductance := g
   nonneg := h
 
+/-- Voltage and current packed into a terminal vector. -/
 def terminal (v i : ℝ) : Vec (Bank.ports 1).width := ![v,i]
 
 private theorem terminal_eta (x : Vec (Bank.ports 1).width) : terminal (x 0) (x 1) = x := by
@@ -391,9 +635,11 @@ private theorem branches_current (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v :
     simp [G, branches, ResistorGraph.weightedIncidence, ResistorGraph.incidence,
       ← mul_assoc, Real.mul_self_sqrt (h a)]
 
+/-- Parallel connection of two devices. -/
 def parallelDevice (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) :
     Circuit (.ports 1) (.ports 1) := .component (branches g h).network
 
+/-- Boundary law for the parallel device. -/
 theorem parallelDevice_law (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v i w j : ℝ) :
     (terminal v i, terminal w j) ∈ (parallelDevice g h).blackBox ↔
       i = (∑ a, g a) * (v - w) ∧ j = i := by
@@ -420,6 +666,7 @@ theorem parallelDevice_law (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v i w j :
   · rintro ⟨rfl,rfl⟩
     exact ⟨0, Subsingleton.elim .., rfl⟩
 
+/-- Power of the parallel device. -/
 theorem parallelDevice_power (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v w : ℝ) :
     let i := (∑ a, g a) * (v - w)
     (parallelDevice g h).Operates (terminal v i) (terminal w i) ((∑ a, g a) * (v - w)^2) := by
@@ -433,9 +680,11 @@ theorem parallelDevice_power (g : Fin e → ℝ) (h : ∀ a, 0 ≤ g a) (v w : �
   linarith only [eq, show v * ((∑ a, g a) * (v-w)) - w * ((∑ a, g a) * (v-w)) =
     (∑ a, g a) * (v-w)^2 by ring]
 
+/-- Resistor as a circuit device. -/
 def resistor (r : ℝ) (hr : 0 < r) : Circuit (.ports 1) (.ports 1) :=
   parallelDevice (e := 1) (fun _ => r⁻¹) (fun _ => inv_nonneg.mpr hr.le)
 
+/-- Resistor current–voltage law. -/
 theorem resistor_law {r : ℝ} (hr : 0 < r) (v i w j : ℝ) :
     (terminal v i, terminal w j) ∈ (resistor r hr).blackBox ↔ v - w = r * i ∧ j = i := by
   rw [resistor, parallelDevice_law]
@@ -446,6 +695,7 @@ theorem resistor_law {r : ℝ} (hr : 0 < r) (v i w j : ℝ) :
   · rintro ⟨h,rfl⟩
     exact ⟨by rw [h, ← mul_assoc, inv_mul_cancel₀ hr.ne', one_mul], rfl⟩
 
+/-- Effective resistance of a series connection. -/
 theorem series_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ) :
     (terminal v i, terminal w j) ∈ ((resistor r hr).series (resistor s hs)).blackBox ↔
       v - w = (r + s) * i ∧ j = i := by
@@ -461,6 +711,7 @@ theorem series_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ) 
     exact ⟨terminal (v - r*j) j, (resistor_law hr ..).mpr ⟨by ring,rfl⟩,
       (resistor_law hs ..).mpr ⟨by linarith,rfl⟩⟩
 
+/-- Effective resistance of a parallel connection. -/
 theorem parallel_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ) :
     let g : Fin 2 → ℝ := ![r⁻¹,s⁻¹]
     let h : ∀ a, 0 ≤ g a := by
@@ -485,6 +736,7 @@ theorem parallel_resistance {r s : ℝ} (hr : 0 < r) (hs : 0 < s) (v i w j : ℝ
 def rlBranch (r l w : ℝ) (hr : 0 < r) (_hl : 0 ≤ l) : ResistorGraph 2 0 1 :=
   branches (fun _ => (rlImpedance r l w)⁻¹.re) (fun _ => rl_passive hr.le l w)
 
+/-- Dirichlet representation of the RL device. -/
 theorem rl_dirichlet {r l : ℝ} (hr : 0 < r) (hl : 0 ≤ l) (w : ℝ) (v : Vec 2) :
     let N := (rlBranch r l w hr hl).network
     N.energy v 0 = (r / (r^2 + (w*l)^2)) * (v 0 - v 1)^2 / 2 ∧

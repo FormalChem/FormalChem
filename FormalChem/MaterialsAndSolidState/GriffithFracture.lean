@@ -1,7 +1,9 @@
-import Chemlib.Thermodynamics.LegendreStability
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+
+public import Chemlib.Thermodynamics.LegendreStability
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Griffith fracture of an infinite plate
@@ -15,6 +17,8 @@ the two exposed faces together have area 4a. Energies are changes from the
 uncracked state. Signed loads give the algebraic continuation of this model;
 the tensile threshold concerns nonnegative loads.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.GriffithFracture
 
@@ -46,12 +50,14 @@ def totalEnergy (E surface stress a : ℝ) : ℝ :=
 def criticalStress (E surface a : ℝ) : ℝ :=
   sInf {stress : ℝ | 0 ≤ stress ∧ deriv (totalEnergy E surface stress) a ≤ 0}
 
+/-- Opening volume is linear in applied stress. -/
 theorem openingVolume_eq (E stress a : ℝ) :
     openingVolume E stress a = (2 * Real.pi * a ^ 2 / E) * stress := by
   unfold openingVolume opening
   rw [intervalIntegral.integral_const_mul, integral_sqrt_one_sub_sq]
   ring
 
+/-- Elastic energy released by a crack of half-length a. -/
 theorem releasedEnergy_eq (E stress a : ℝ) :
     releasedEnergy E stress a = Real.pi * stress ^ 2 / E * a ^ 2 := by
   simp only [releasedEnergy, openingVolume_eq]
@@ -65,6 +71,7 @@ private theorem releasedEnergy_hasDerivAt (E stress a : ℝ) :
   simp
   ring
 
+/-- Energy release rate for a central crack. -/
 theorem energyReleaseRate_eq (E stress a : ℝ) :
     energyReleaseRate E stress a = Real.pi * stress ^ 2 * a / E := by
   have inner : HasDerivAt (fun area : ℝ => area / 2) (1 / 2) (2 * a) :=
@@ -74,6 +81,7 @@ theorem energyReleaseRate_eq (E stress a : ℝ) :
   rw [show deriv (fun area : ℝ => releasedEnergy E stress (area / 2)) (2 * a) = _ from h.deriv]
   ring
 
+/-- Total energy derivative with respect to crack half-length. -/
 theorem totalEnergy_hasDerivAt (E surface stress a : ℝ) :
     HasDerivAt (totalEnergy E surface stress)
       (4 * surface - 2 * energyReleaseRate E stress a) a := by
@@ -97,6 +105,7 @@ private theorem slope_factored {E a : ℝ} (hE : 0 < E) (ha : 0 < a) (surface st
   field_simp [hE.ne', ha.ne', Real.pi_ne_zero]
   ring
 
+/-- Griffith critical stress in closed form. -/
 theorem criticalStress_eq {E a : ℝ} (hE : 0 < E) (surface : ℝ) (ha : 0 < a) :
     criticalStress E surface a = Real.sqrt (2 * E * surface / (Real.pi * a)) := by
   have hk : 0 < 2 * Real.pi * a / E := by positivity
@@ -106,6 +115,7 @@ theorem criticalStress_eq {E a : ℝ} (hE : 0 < E) (surface : ℝ) (ha : 0 < a) 
     simp [slope_factored hE ha, Real.sqrt_le_iff, mul_nonpos_iff, hk.le, hk.not_ge]
   exact (congrArg sInf loads).trans csInf_Ici
 
+/-- Stationarity occurs at critical stress magnitude. -/
 theorem stationary_iff_criticalStress {E surface a : ℝ} (hE : 0 < E) (hg : 0 ≤ surface)
     (ha : 0 < a) (stress : ℝ) :
     deriv (totalEnergy E surface stress) a = 0 ↔ |stress| = criticalStress E surface a := by
@@ -115,13 +125,16 @@ theorem stationary_iff_criticalStress {E surface a : ℝ} (hE : 0 < E) (hg : 0 �
     Real.sq_sqrt (by positivity)]
   exact eq_comm
 
+/-- Crack growth lowers energy above the critical stress. -/
 theorem favourable_iff_above_criticalStress {E surface a : ℝ} (hE : 0 < E) (hg : 0 ≤ surface)
     (ha : 0 < a) (stress : ℝ) :
     deriv (totalEnergy E surface stress) a < 0 ↔ criticalStress E surface a < |stress| := by
   have hk : 0 < 2 * Real.pi * a / E := by positivity
-  rw [slope_factored hE ha, criticalStress_eq hE surface ha, Real.sqrt_lt (by positivity) (abs_nonneg _), sq_abs]
+  rw [slope_factored hE ha, criticalStress_eq hE surface ha,
+    Real.sqrt_lt (by positivity) (abs_nonneg _), sq_abs]
   simp [mul_neg_iff, hk, hk.not_gt]
 
+/-- Longer cracks lower the critical stress. -/
 theorem criticalStress_strictAntiOn_halfLength {E surface : ℝ} (hE : 0 < E) (hg : 0 < surface) :
     StrictAntiOn (criticalStress E surface) (Ioi 0) := by
   intro a ha b hb hab
@@ -132,6 +145,7 @@ theorem criticalStress_strictAntiOn_halfLength {E surface : ℝ} (hE : 0 < E) (h
   exact div_lt_div_of_pos_left (by positivity) (by positivity)
     (mul_lt_mul_of_pos_left hab Real.pi_pos)
 
+/-- Higher surface energy raises the critical stress. -/
 theorem criticalStress_strictMonoOn_surfaceEnergy {E a : ℝ} (hE : 0 < E) (ha : 0 < a) :
     StrictMonoOn (fun surface => criticalStress E surface a) (Ici 0) := by
   intro g₁ h₁ g₂ h₂ hlt
@@ -163,6 +177,7 @@ theorem energy_increment (E surface stress a step : ℝ) :
   simp only [totalEnergy, releasedEnergy_eq]
   ring
 
+/-- The stationary crack is a strict global energy maximum. -/
 theorem stationary_strictGlobalMaximum {E surface stress a : ℝ} (hE : 0 < E)
     (hs : stress ≠ 0) (hstat : deriv (totalEnergy E surface stress) a = 0) {b : ℝ} (hb : b ≠ a) :
     totalEnergy E surface stress b < totalEnergy E surface stress a := by
@@ -173,9 +188,11 @@ theorem stationary_strictGlobalMaximum {E surface stress a : ℝ} (hE : 0 < E)
       (sq_pos_of_ne_zero (sub_ne_zero.mpr hb))
   linarith
 
+/-- Energy decreases beyond the critical crack length. -/
 theorem totalEnergy_strictAntiOn_beyond_criticalLength {E stress : ℝ} (hE : 0 < E)
     (hs : stress ≠ 0) (surface : ℝ) :
-    StrictAntiOn (totalEnergy E surface stress) (Ici (2 * E * surface / (Real.pi * stress ^ 2))) := by
+    StrictAntiOn (totalEnergy E surface stress) (Ici (2 * E * surface /
+      (Real.pi * stress ^ 2))) := by
   intro a ha b _ hab
   have hk : 0 < Real.pi * stress ^ 2 := mul_pos Real.pi_pos (sq_pos_of_ne_zero hs)
   have ha' := (div_le_iff₀ hk).mp ha

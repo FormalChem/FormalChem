@@ -1,7 +1,9 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Foundations.Units
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.Units
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Osmotic virial expansion for a dilute protein solution
@@ -21,12 +23,54 @@ Reference: Cantor and Schimmel, Biophysical Chemistry Part III (1980), Ch. 16.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (`extends PositiveTemperature`; 2 inherited fields `T` [`K`], `T_pos : 0 < T` and 20 local fields: solute molar mass `M` [`kg·mol⁻¹`, `mass_pos`], solvent partial molar volume `v` [`m³·mol⁻¹`, `volume_pos`], dimensionless radial pair weight `weight : ℝ → ℝ` with `integrable : IntegrableOn (shellDeficit weight) (Ioi 0)`, concentration-indexed functions `activity` [`m⁻³`], `mu` [`J·mol⁻¹`], `pressure` [`Pa`], `pressureTail`, and `countTail` [`m³`], and an activity-indexed cluster remainder `tail` [`m⁻³`, evaluated as `tail (activity c)`], obeying eight dilute-limit hypotheses `activity_zero`, `pressureTail_zero`, `countTail_zero`, `tail_value`, `tail_deriv`, `solvent_balance`, `solvent_cluster`, and `particle_count` on `𝓝[>] 0`); physical constants `boltzmannConstant.value`, `avogadroConstant.value`, and `gasConstant.value` come from `Chemlib.Foundations.Units` (giving `secondVirial` in `m³` per particle and `massVirial` in `mol·m³·kg⁻²` for mass concentration `c` in `kg·m⁻³`).
-- **Physical idealizations**: Encodes the McMillan–Mayer grand-canonical cluster expansion at fixed solvent chemical potential up to connected pair interactions (`logGrand`, `pairCluster`, `secondVirial`) for an unaggregated neutral solute in an incompressible solvent of constant partial molar volume `v`, with spherically symmetric integrable pair deficit (`shellDeficit`, `integrable`) and `o(activity^2)` higher-cluster tails; separately formalizes ideal monovalent Donnan equilibrium (`donnan_ion_excess`, `donnan_mass_coefficient`) assuming unit ion activity coefficients and positive reservoir salt molarity `s`.
-- **Validity regime**: Asymptotically valid in the dilute limit `c → 0⁺` (`𝓝[>] 0`, where the dimensionless virial correction `|M * massVirial M weight * c| ≪ 1`), yielding `osmoticPressure_from_solvent`, `osmoticPressure_expansion`, `reducedPressure_slope`, `reducedPressure_dilute`, and `modelAssumptions_bridge`, plus `repulsive_pressure_excess` (under `attraction m.weight < repulsion m.weight`) and `attractive_pressure_deficit` (under `repulsion m.weight < attraction m.weight`); for the truncated quadratic osmotic pressure with `A = massVirial M weight < 0`, positive osmotic stiffness `0 < deriv P c` holds if and only if `c < (1 / M) / (-(2 * A))` (dimensionless `-2 * M * A * c < 1`, proved in `quadratic_osmotic_stability`, without locating a phase transition of the full solution).
-- **Failure modes**: Dropping `T_pos`, `mass_pos`, or `volume_pos` removes the hypotheses of `osmoticPressure_from_solvent`, `reducedPressure_slope`, `reducedPressure_dilute`, `repulsive_pressure_excess`, `attractive_pressure_deficit`, `quadratic_osmotic_stability`, and `modelAssumptions_bridge` (e.g., `T ≤ 0` reverses or zeroes the pressure-excess and stiffness signs, while `v = 0` prevents cancelling `m.v` in `osmoticPressure_from_solvent`); violating `integrable` (such as unscreened `1/r` potentials) breaks `secondVirial_split`, `secondVirial_pos_iff`, `secondVirial_neg_iff`, `theta_iff`, and `modelAssumptions_bridge`; violating the `o(activity^2)` tail or activity limits breaks `osmoticPressure_expansion` and `reducedPressure_slope`; and taking `s ≤ 0` or `M ≤ 0` breaks `donnan_mass_coefficient` (at `s = 0` the totalized limit expression `0` disagrees with the diverging `O(1/c)` excess for `z ≠ 0`).
-- **Regime-independent results**: `secondVirial_of_meanForce` holds for any finite state space, `0 < β`, and arbitrary radial energies `E` without integrability or `ModelAssumptions`; `secondVirial_split`, `secondVirial_pos_iff`, `secondVirial_neg_iff`, and `theta_iff` require only `IntegrableOn (shellDeficit g) (Ioi 0)`; `hardSphere_secondVirial` requires only `0 ≤ d`; `donnan_ion_excess` and `donnan_mass_coefficient` are independent of `ModelAssumptions`; and `quadratic_osmotic_stability` holds for all `c ≥ 0` using only `m.mass_pos` and `m.T_pos` (though `ModelAssumptions` bundles the dilute-limit fields).
+- **Premise structure**: `ModelAssumptions` (`extends PositiveTemperature`; 2 inherited fields `T`
+  [`K`], `T_pos : 0 < T` and 20 local fields: solute molar mass `M` [`kg·mol⁻¹`, `mass_pos`],
+  solvent partial molar volume `v` [`m³·mol⁻¹`, `volume_pos`], dimensionless radial pair weight
+  `weight : ℝ → ℝ` with `integrable : IntegrableOn (shellDeficit weight) (Ioi 0)`,
+  concentration-indexed functions `activity` [`m⁻³`], `mu` [`J·mol⁻¹`], `pressure` [`Pa`],
+  `pressureTail`, and `countTail` [`m³`], and an activity-indexed cluster remainder `tail` [`m⁻³`,
+  evaluated as `tail (activity c)`], obeying eight dilute-limit hypotheses `activity_zero`,
+  `pressureTail_zero`, `countTail_zero`, `tail_value`, `tail_deriv`, `solvent_balance`,
+  `solvent_cluster`, and `particle_count` on `𝓝[>] 0`); physical constants
+  `boltzmannConstant.value`, `avogadroConstant.value`, and `gasConstant.value` come from
+  `Chemlib.Foundations.Units` (giving `secondVirial` in `m³` per particle and `massVirial` in
+  `mol·m³·kg⁻²` for mass concentration `c` in `kg·m⁻³`).
+- **Physical idealizations**: Encodes the McMillan–Mayer grand-canonical cluster expansion at
+  fixed solvent chemical potential up to connected pair interactions (`logGrand`, `pairCluster`,
+  `secondVirial`) for an unaggregated neutral solute in an incompressible solvent of constant
+  partial molar volume `v`, with spherically symmetric integrable pair deficit (`shellDeficit`,
+  `integrable`) and `o(activity^2)` higher-cluster tails; separately formalizes ideal monovalent
+  Donnan equilibrium (`donnan_ion_excess`, `donnan_mass_coefficient`) assuming unit ion activity
+  coefficients and positive reservoir salt molarity `s`.
+- **Validity regime**: Asymptotically valid in the dilute limit `c → 0⁺` (`𝓝[>] 0`, where the
+  dimensionless virial correction `|M * massVirial M weight * c| ≪ 1`), yielding
+  `osmoticPressure_from_solvent`, `osmoticPressure_expansion`, `reducedPressure_slope`,
+  `reducedPressure_dilute`, and `modelAssumptions_bridge`, plus `repulsive_pressure_excess` (under
+  `attraction m.weight < repulsion m.weight`) and `attractive_pressure_deficit` (under `repulsion
+  m.weight < attraction m.weight`); for the truncated quadratic osmotic pressure with `A =
+  massVirial M weight < 0`, positive osmotic stiffness `0 < deriv P c` holds if and only if `c <
+  (1 / M) / (-(2 * A))` (dimensionless `-2 * M * A * c < 1`, proved in
+  `quadratic_osmotic_stability`, without locating a phase transition of the full solution).
+- **Failure modes**: Dropping `T_pos`, `mass_pos`, or `volume_pos` removes the hypotheses of
+  `osmoticPressure_from_solvent`, `reducedPressure_slope`, `reducedPressure_dilute`,
+  `repulsive_pressure_excess`, `attractive_pressure_deficit`, `quadratic_osmotic_stability`, and
+  `modelAssumptions_bridge` (e.g., `T ≤ 0` reverses or zeroes the pressure-excess and stiffness
+  signs, while `v = 0` prevents cancelling `m.v` in `osmoticPressure_from_solvent`); violating
+  `integrable` (such as unscreened `1/r` potentials) breaks `secondVirial_split`,
+  `secondVirial_pos_iff`, `secondVirial_neg_iff`, `theta_iff`, and `modelAssumptions_bridge`;
+  violating the `o(activity^2)` tail or activity limits breaks `osmoticPressure_expansion` and
+  `reducedPressure_slope`; and taking `s ≤ 0` or `M ≤ 0` breaks `donnan_mass_coefficient` (at `s =
+  0` the totalized limit expression `0` disagrees with the diverging `O(1/c)` excess for `z ≠ 0`).
+- **Regime-independent results**: `secondVirial_of_meanForce` holds for any finite state space, `0
+  < β`, and arbitrary radial energies `E` without integrability or `ModelAssumptions`;
+  `secondVirial_split`, `secondVirial_pos_iff`, `secondVirial_neg_iff`, and `theta_iff` require
+  only `IntegrableOn (shellDeficit g) (Ioi 0)`; `hardSphere_secondVirial` requires only `0 ≤ d`;
+  `donnan_ion_excess` and `donnan_mass_coefficient` are independent of `ModelAssumptions`; and
+  `quadratic_osmotic_stability` holds for all `c ≥ 0` using only `m.mass_pos` and `m.T_pos`
+  (though `ModelAssumptions` bundles the dilute-limit fields).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Biochemistry.OsmoticVirial
 
@@ -50,6 +94,7 @@ def secondVirial (g : ℝ → ℝ) : ℝ :=
 def repulsion (g : ℝ → ℝ) : ℝ :=
   ∫ r in Ioi (0 : ℝ), (Real.toNNReal (shellDeficit g r) : ℝ)
 
+/-- Attractive contribution to the pair integral. -/
 def attraction (g : ℝ → ℝ) : ℝ :=
   ∫ r in Ioi (0 : ℝ), (Real.toNNReal (-shellDeficit g r) : ℝ)
 
@@ -66,20 +111,24 @@ private theorem cluster_neg (g : ℝ → ℝ) : -pairCluster g = secondVirial g 
   simp_rw [show ∀ r : ℝ, (g r - 1) * r ^ 2 = -((1 - g r) * r ^ 2) by intro r; ring]
   rw [integral_neg, mul_neg, neg_neg]
 
+/-- Separation of repulsive and attractive contributions. -/
 theorem secondVirial_split {g : ℝ → ℝ} (hg : IntegrableOn (shellDeficit g) (Ioi 0)) :
     secondVirial g = 2 * Real.pi * (repulsion g - attraction g) := by
   exact congrArg (2 * Real.pi * ·) (integral_eq_integral_pos_part_sub_integral_neg_part hg)
 
+/-- Criterion for a positive second virial coefficient. -/
 theorem secondVirial_pos_iff {g : ℝ → ℝ} (hg : IntegrableOn (shellDeficit g) (Ioi 0)) :
     0 < secondVirial g ↔ attraction g < repulsion g := by
   rw [secondVirial_split hg, mul_pos_iff_of_pos_left (by positivity), sub_pos]
 
+/-- Criterion for a negative second virial coefficient. -/
 theorem secondVirial_neg_iff {g : ℝ → ℝ} (hg : IntegrableOn (shellDeficit g) (Ioi 0)) :
     secondVirial g < 0 ↔ repulsion g < attraction g := by
   have hp : 0 < 2 * Real.pi := by positivity
   rw [secondVirial_split hg, mul_neg_iff]
   simp [hp, hp.not_gt, sub_neg]
 
+/-- The theta condition balances attraction and repulsion. -/
 theorem theta_iff {g : ℝ → ℝ} (hg : IntegrableOn (shellDeficit g) (Ioi 0)) :
     secondVirial g = 0 ↔ repulsion g = attraction g := by
   rw [secondVirial_split hg, mul_eq_zero, or_iff_right (by positivity), sub_eq_zero]
@@ -87,6 +136,7 @@ theorem theta_iff {g : ℝ → ℝ} (hg : IntegrableOn (shellDeficit g) (Ioi 0))
 /-- The hard core excludes relative separations up to the contact diameter. -/
 def hardSphereWeight (d r : ℝ) : ℝ := if r ≤ d then 0 else 1
 
+/-- Excluded-volume integral for hard spheres. -/
 theorem hardSphere_secondVirial {d : ℝ} (hd : 0 ≤ d) :
     secondVirial (hardSphereWeight d) = 2 * Real.pi * d ^ 3 / 3 := by
   have hfun : shellDeficit (hardSphereWeight d) =
@@ -137,17 +187,26 @@ def logGrand (g : ℝ → ℝ) (tail : ℝ → ℝ) (a : ℝ) : ℝ := a + pairC
 are normalized by activity squared. mu is the solvent chemical potential change
 at reservoir pressure, and v is the constant solvent partial molar volume. -/
 structure ModelAssumptions extends Chemlib.Foundations.Premises.PositiveTemperature where
+  /-- Solute molar mass. -/
   M : ℝ
+  /-- Solvent partial molar volume. -/
   v : ℝ
   mass_pos : 0 < M
   volume_pos : 0 < v
+  /-- Radial pair weight. -/
   weight : ℝ → ℝ
   integrable : IntegrableOn (shellDeficit weight) (Ioi 0)
+  /-- Solute activity as a function of concentration. -/
   activity : ℝ → ℝ
+  /-- Solvent chemical potential. -/
   mu : ℝ → ℝ
+  /-- Osmotic pressure. -/
   pressure : ℝ → ℝ
+  /-- Higher-order cluster remainder. -/
   tail : ℝ → ℝ
+  /-- Pressure expansion remainder. -/
   pressureTail : ℝ → ℝ
+  /-- Particle-count remainder. -/
   countTail : ℝ → ℝ
   activity_zero : Tendsto activity (𝓝[>] 0) (𝓝 0)
   pressureTail_zero : Tendsto pressureTail (𝓝[>] 0) (𝓝 0)
@@ -177,6 +236,7 @@ private theorem particle_count_expansion : ∀ᶠ c in 𝓝[>] 0, avogadroConsta
   dsimp
   ring
 
+/-- Osmotic pressure from solvent equilibrium. -/
 theorem osmoticPressure_from_solvent : ∀ᶠ c in 𝓝[>] 0, m.pressure c =
     boltzmannConstant.value * m.T *
       (m.activity c + (pairCluster m.weight + m.pressureTail c) * m.activity c ^ 2) := by
@@ -194,7 +254,8 @@ private theorem activity_per_mass_limit :
   have hlim := (tendsto_const_nhds (x := avogadroConstant.value / m.M)).div hf one_ne_zero
   rw [div_one] at hlim
   apply hlim.congr'
-  filter_upwards [particle_count_expansion m, self_mem_nhdsWithin, hf.eventually_ne one_ne_zero] with c h hc hn
+  filter_upwards [particle_count_expansion m, self_mem_nhdsWithin,
+    hf.eventually_ne one_ne_zero] with c h hc hn
   exact (div_eq_div_iff hn (ne_of_gt (show 0 < c from hc))).2 h
 
 /-- Subtracting the particle-count equation reverses the connected pair term.
@@ -213,9 +274,11 @@ private theorem reduced_slope_formula : ∀ᶠ c in 𝓝[>] 0,
   filter_upwards [osmoticPressure_expansion m, self_mem_nhdsWithin] with c hp hc
   have hc' : c ≠ 0 := ne_of_gt (show 0 < c from hc)
   rw [hp, gasConstant_value_eq]
-  field_simp [avogadroConstant_pos.ne', boltzmannConstant_pos.ne', m.temp_pos.ne', m.mass_pos.ne', hc']
+  field_simp [avogadroConstant_pos.ne', boltzmannConstant_pos.ne', m.temp_pos.ne',
+    m.mass_pos.ne', hc']
   ring
 
+/-- Dilute slope of the reduced pressure. -/
 theorem reducedPressure_slope :
     Tendsto (fun c => (m.pressure c / (gasConstant.value * m.T * c) - 1 / m.M) / c)
       (𝓝[>] 0) (𝓝 (massVirial m.M m.weight)) := by
@@ -229,6 +292,7 @@ theorem reducedPressure_slope :
   apply (h.div_const avogadroConstant.value).congr'
   filter_upwards [reduced_slope_formula m] with c hc using hc.symm
 
+/-- Infinite-dilution limit of the reduced pressure. -/
 theorem reducedPressure_dilute :
     Tendsto (fun c => m.pressure c / (gasConstant.value * m.T * c))
       (𝓝[>] 0) (𝓝 (1 / m.M)) := by
@@ -241,6 +305,7 @@ theorem reducedPressure_dilute :
   rw [div_mul_cancel₀ _ (ne_of_gt (show 0 < c from hc))]
   ring
 
+/-- Repulsion raises the dilute pressure above the ideal value. -/
 theorem repulsive_pressure_excess (hg : attraction m.weight < repulsion m.weight) :
     ∀ᶠ c in 𝓝[>] 0, gasConstant.value * m.T * c / m.M < m.pressure c := by
   have hb := (secondVirial_pos_iff m.integrable).2 hg
@@ -252,6 +317,7 @@ theorem repulsive_pressure_excess (hg : attraction m.weight < repulsion m.weight
   have h' := (lt_div_iff₀ ht).mp (sub_pos.mp ((div_pos_iff_of_pos_right hc').mp h))
   simpa only [div_eq_mul_inv, one_mul, mul_comm m.M⁻¹] using h'
 
+/-- Attraction lowers the dilute pressure below the ideal value. -/
 theorem attractive_pressure_deficit (hg : repulsion m.weight < attraction m.weight) :
     ∀ᶠ c in 𝓝[>] 0, m.pressure c < gasConstant.value * m.T * c / m.M := by
   have hb := (secondVirial_neg_iff m.integrable).2 hg
@@ -260,7 +326,8 @@ theorem attractive_pressure_deficit (hg : repulsion m.weight < attraction m.weig
   filter_upwards [(reducedPressure_slope m).eventually_lt_const hm, self_mem_nhdsWithin] with c h hc
   have hc' : 0 < c := hc
   have ht : 0 < gasConstant.value * m.T * c := mul_pos (mul_pos gasConstant_pos m.temp_pos) hc'
-  have h' := (div_lt_iff₀ ht).mp (sub_neg.mp (by simpa only [zero_mul] using (div_lt_iff₀ hc').mp h))
+  have h' := (div_lt_iff₀ ht).mp (sub_neg.mp (by
+    simpa only [zero_mul] using (div_lt_iff₀ hc').mp h))
   simpa only [div_eq_mul_inv, one_mul, mul_comm m.M⁻¹] using h'
 
 /-- Positive osmotic stiffness for the second-order truncation. A negative pair
@@ -307,6 +374,7 @@ theorem modelAssumptions_bridge :
 end
 
 open Filter MeasureTheory Chemlib.Foundations.Units in
+/-- A realization of the osmotic model. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   have shell : shellDeficit (fun _ => 1) = fun _ => 0 := by
     funext r

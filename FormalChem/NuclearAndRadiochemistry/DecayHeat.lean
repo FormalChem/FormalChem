@@ -1,8 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Decay heat after shutdown
@@ -32,6 +34,8 @@ the late-time limit of a fixed finite inventory are different limits.
    `T`, independently of the inventory and the assumed distribution of decay rates.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.NuclearAndRadiochemistry.DecayHeat
@@ -51,10 +55,15 @@ def heatPower (energy rate : ι → ℝ) (N : ι → ℝ → ℝ) (t : ℝ) : �
 
 /-- An active finite inventory, with nonnegative deposited energies and populations. -/
 structure ModelAssumptions (energy rate : ι → ℝ) (N : ι → ℝ → ℝ) : Prop where
+  /-- Post-shutdown inventory obeys the depletion law. -/
   depletion : Decays rate N
+  /-- All decay rates are positive. -/
   rate_pos : ∀ i, 0 < rate i
+  /-- Energy released per decay is nonnegative. -/
   energy_nonneg : ∀ i, 0 ≤ energy i
+  /-- Initial species populations are nonnegative. -/
   initial_nonneg : ∀ i, 0 ≤ N i 0
+  /-- A populated species releases positive energy. -/
   active : ∃ i, 0 < energy i ∧ 0 < N i 0
 
 private theorem exp_deriv (r t : ℝ) :
@@ -62,6 +71,7 @@ private theorem exp_deriv (r t : ℝ) :
   simpa using ((hasDerivAt_id t).const_mul r).exp
 
 omit [Fintype ι] in
+/-- Each inventory decays exponentially after shutdown. -/
 theorem inventory_after_shutdown {rate : ι → ℝ} {N : ι → ℝ → ℝ}
     (h : Decays rate N) (i : ι) {t : ℝ} (ht : 0 ≤ t) :
     N i t = N i 0 * exp (-rate i * t) := by
@@ -72,10 +82,11 @@ theorem inventory_after_shutdown {rate : ι → ℝ} {N : ι → ℝ → ℝ}
   have eq := constant_of_has_deriv_right_zero (a := 0) (b := t) (f := f)
     (fun s hs => (hd s hs.1).continuousWithinAt.mono Icc_subset_Ici_self)
     (fun s hs => (hd s hs.1).mono (Ici_subset_Ici.mpr hs.1)) t ⟨ht, le_rfl⟩
-  simp [f] at eq
+  simp only [mul_zero, exp_zero, mul_one, f] at eq
   rw [neg_mul, exp_neg, ← div_eq_mul_inv, eq_div_iff (exp_pos _).ne']
   exact eq
 
+/-- Decay heat as a weighted sum of exponentials. -/
 theorem heatPower_exponential_sum {rate : ι → ℝ} {N : ι → ℝ → ℝ}
     (h : Decays rate N) (energy : ι → ℝ) {t : ℝ} (ht : 0 ≤ t) :
     heatPower energy rate N t =
@@ -222,6 +233,7 @@ private theorem kernel_integrable {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
   simpa only [rpow_one, neg_mul] using integrableOn_rpow_mul_exp_neg_mul_rpow
     (p := 1) (s := a - 1) (by linarith) zero_lt_one ht
 
+/-- The equilibrium spectrum yields power-law cooling. -/
 theorem equilibrium_spectrum_power_law {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     (∫ r in Ioi (0 : ℝ), spectralKernel a t r) = Gamma a * t ^ (-a) := by
   unfold spectralKernel
@@ -315,6 +327,7 @@ theorem finite_irradiation_power_law {a t T : ℝ} (ha : 0 < a) (ht : 0 < t) (hT
   rw [integral_sub (kernel_integrable ha ht) (kernel_integrable ha hsum),
     equilibrium_spectrum_power_law ha ht, equilibrium_spectrum_power_law ha hsum, mul_sub]
 
+/-- Long irradiation recovers the equilibrium power law. -/
 theorem long_irradiation_limit {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     Tendsto (fun T => irradiationPower a T t) atTop (𝓝 (Gamma a * t ^ (-a))) := by
   have h := (tendsto_rpow_neg_atTop ha).comp (tendsto_atTop_add_const_left atTop t tendsto_id)
@@ -413,6 +426,7 @@ end
 
 namespace FormalChem.NuclearAndRadiochemistry.DecayHeat
 
+/-- A single species realizes the shutdown assumptions. -/
 theorem modelAssumptions_nonempty :
     ∃ N : Unit → ℝ → ℝ, Nonempty (ModelAssumptions (fun _ => 1) (fun _ => 1) N) := by
   obtain ⟨N, h, _⟩ := firstHour_fraction_arbitrary (q := 1) one_pos

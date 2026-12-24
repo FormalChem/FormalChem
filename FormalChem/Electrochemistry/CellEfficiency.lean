@@ -1,5 +1,7 @@
-import Chemlib.Electrochemistry.NernstEquation
-import FormalChem.Electrochemistry.OverpotentialDecomposition
+module
+
+public import Chemlib.Electrochemistry.NernstEquation
+public import FormalChem.Electrochemistry.OverpotentialDecomposition
 
 /-!
 # Electrical efficiencies of a steady-state cell
@@ -67,6 +69,8 @@ Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 
   OhmicPotentialProfile from OverpotentialDecomposition.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Electrochemistry.CellEfficiency
 
 noncomputable section
@@ -109,11 +113,13 @@ theorem drivenVoltage_nernst_eq_gibbs_add_loss {dG0 R T n F Q loss : ℝ}
   rw [drivenVoltage, Chemlib.Electrochemistry.NernstEquation.nernst_eq_gibbs
     _hR _hT _hn _hF _hQ]
 
+/-- Faradaic efficiency lies between zero and one. -/
 theorem faradaicEfficiency_mem_unitInterval {target side current : ℝ}
     (ht : 0 ≤ target) (hs : 0 ≤ side) (hi : 0 < current) (hb : current = target + side) :
     faradaicEfficiency target current ∈ Set.Icc 0 1 := by
   exact ⟨div_nonneg ht hi.le, (div_le_one hi).2 (by linarith)⟩
 
+/-- Unit Faradaic efficiency is equivalent to zero side current. -/
 theorem faradaicEfficiency_eq_one_iff {target side current : ℝ}
     (_ht : 0 ≤ target) (_hs : 0 ≤ side)
     (hi : 0 < current) (hb : current = target + side) :
@@ -121,6 +127,7 @@ theorem faradaicEfficiency_eq_one_iff {target side current : ℝ}
   rw [faradaicEfficiency, div_eq_iff hi.ne', one_mul]
   constructor <;> intro h <;> linarith
 
+/-- Driven voltage efficiency lies between zero and one. -/
 theorem driven_voltageEfficiency_mem_unitInterval {reversible loss : ℝ}
     (he : 0 < reversible) (hl : 0 ≤ loss) :
     voltageEfficiency reversible (drivenVoltage reversible loss) ∈ Set.Icc 0 1 := by
@@ -134,6 +141,7 @@ theorem energyEfficiency_eq_voltage_mul_faradaic (reversible terminal target cur
       voltageEfficiency reversible terminal * faradaicEfficiency target current := by
   exact (div_mul_div_comm reversible terminal target current).symm
 
+/-- Driven energy efficiency lies between zero and one. -/
 theorem driven_energyEfficiency_mem_unitInterval {reversible loss target side current : ℝ}
     (he : 0 < reversible) (hl : 0 ≤ loss) (ht : 0 ≤ target) (hs : 0 ≤ side)
     (hi : 0 < current) (hb : current = target + side) :
@@ -165,6 +173,7 @@ theorem input_sub_useful_power {reversible loss target side current : ℝ}
   unfold power drivenVoltage
   ring
 
+/-- Driven energy efficiency is one exactly when loss and side current both vanish. -/
 theorem driven_energyEfficiency_eq_one_iff {reversible loss target side current : ℝ}
     (he : 0 < reversible) (hl : 0 ≤ loss) (ht : 0 ≤ target) (hs : 0 ≤ side)
     (hi : 0 < current) (hb : current = target + side) :
@@ -183,6 +192,7 @@ theorem driven_energyEfficiency_eq_one_iff {reversible loss target side current 
   · rintro ⟨rfl, rfl⟩
     linarith
 
+/-- Increasing the overpotential strictly reduces energy efficiency. -/
 theorem energyEfficiency_strictAntiOn_overpotential {reversible target current : ℝ}
     (he : 0 < reversible) (ht : 0 < target) (hi : 0 < current) :
     StrictAntiOn (fun loss => energyEfficiency reversible (drivenVoltage reversible loss)
@@ -193,6 +203,7 @@ theorem energyEfficiency_strictAntiOn_overpotential {reversible target current :
     (mul_pos (add_pos_of_pos_of_nonneg he ha) hi)
     (mul_lt_mul_of_pos_right (by change reversible + a < reversible + b; linarith) hi)
 
+/-- Increasing the reversible voltage strictly improves efficiency under positive loss. -/
 theorem energyEfficiency_strictMonoOn_reversibleVoltage {loss target current : ℝ}
     (hl : 0 < loss) (ht : 0 < target) (hi : 0 < current) :
     StrictMonoOn (fun reversible => energyEfficiency reversible (drivenVoltage reversible loss)
@@ -210,6 +221,7 @@ theorem energyEfficiency_strictMonoOn_reversibleVoltage {loss target current : �
   apply (div_lt_div_iff₀ (add_pos ha hl) (add_pos hb hl)).2
   nlinarith [mul_pos (sub_pos.mpr hab) hl]
 
+/-- Discharge voltage efficiency lies between zero and one under the loss bound. -/
 theorem discharge_voltageEfficiency_mem_unitInterval {reversible loss : ℝ}
     (he : 0 < reversible) (hl : 0 ≤ loss) (hload : loss ≤ reversible) :
     voltageEfficiency (dischargeVoltage reversible loss) reversible ∈ Set.Icc 0 1 := by
@@ -224,6 +236,7 @@ theorem ohmicPower_peak_gap {resistance : ℝ} (hr : 0 < resistance) (reversible
   field_simp [hr.ne']
   ring
 
+/-- Ohmic discharge power is bounded by its peak value. -/
 theorem ohmicPower_le_peak {resistance : ℝ} (hr : 0 < resistance) (reversible current : ℝ)
     (he : 0 < reversible) (hi : 0 ≤ current) :
     ohmicPower reversible resistance current ≤ reversible ^ 2 / (4 * resistance) := by

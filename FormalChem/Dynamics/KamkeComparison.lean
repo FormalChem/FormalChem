@@ -1,8 +1,10 @@
-import FormalChem.Dynamics.Gronwall
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Dynamics.OmegaLimit
-import Mathlib.Topology.MetricSpace.Sequences
+module
+
+public import FormalChem.Dynamics.Gronwall
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Dynamics.OmegaLimit
+public import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
 # Kamke comparison theorem for cooperative systems
@@ -15,6 +17,8 @@ by letting its initial displacement and forcing tend to zero on each finite time
 Reference: H. L. Smith, *Monotone Dynamical Systems* (1995), Chapter 1.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Dynamics.KamkeComparison
 
 open Set Filter Metric
@@ -22,6 +26,7 @@ open scoped Topology Matrix NNReal
 
 variable {n : ℕ}
 
+/-- Componentwise ordered states with `n` real coordinates. -/
 abbrev State (n : ℕ) := Fin n → ℝ
 
 /-- Strict order in every coordinate. -/
@@ -205,7 +210,8 @@ theorem kamke_comparison (hq : Quasimonotone f) {K : ℝ≥0} (hK : LipschitzWit
 
 /-- The solution map of a Lipschitz cooperative field preserves the pointwise order. -/
 theorem solutions_ordered (hq : Quasimonotone f) {K : ℝ≥0} (hK : LipschitzWith K f)
-    {u v : State n} (hx : Chemlib.Dynamics.IsForwardSolutionIci f u x) (hy : Chemlib.Dynamics.IsForwardSolutionIci f v y)
+    {u v : State n} (hx : Chemlib.Dynamics.IsForwardSolutionIci f u x)
+        (hy : Chemlib.Dynamics.IsForwardSolutionIci f v y)
     (huv : u ≤ v) (t : ℝ) (ht : 0 ≤ t) : x t ≤ y t :=
   kamke_comparison hq hK hx.2 hy.2 (fun _ _ => le_rfl) (fun _ _ => le_rfl)
     (hx.1 ▸ hy.1 ▸ huv) t ht
@@ -221,7 +227,8 @@ theorem solutions_ordered_of_offDiagonal (hf : ContDiff ℝ 1 f) (hJ : OffDiagon
     0 (0 : State n)
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
     (isCompact_closedBall (0 : State n) (1 + R)) hf.locallyLipschitz.locallyLipschitzOn
-  apply comparison_of_increment_bound (quasimonotone_of_offDiagonal (hf.differentiable one_ne_zero) hJ)
+  apply comparison_of_increment_bound (quasimonotone_of_offDiagonal
+      (hf.differentiable one_ne_zero) hJ)
     (K := K) _ hx.2 hy.2 (fun _ _ => le_rfl) (fun _ _ => le_rfl) (hx.1 ▸ hy.1 ▸ huv)
   intro s hs z hz
   have hys : dist (y s) 0 ≤ R := hR (mem_image_of_mem _ hs)
@@ -244,7 +251,8 @@ theorem metzler_exp_monotone (A : Matrix (Fin n) (Fin n) ℝ)
     · exact mul_le_mul_of_nonneg_left (hxy j) (hA i j hij)
   intro u v huv
   exact solutions_ordered hq A.mulVecLin.toContinuousLinearMap.lipschitzWith
-    (Chemlib.Dynamics.LinearSystems.trajectory_globalForward A u).1 (Chemlib.Dynamics.LinearSystems.trajectory_globalForward A v).1
+    (Chemlib.Dynamics.LinearSystems.trajectory_globalForward A u).1
+        (Chemlib.Dynamics.LinearSystems.trajectory_globalForward A v).1
     huv t ht
 
 /-- A Metzler semigroup leaves the nonnegative orthant invariant. -/

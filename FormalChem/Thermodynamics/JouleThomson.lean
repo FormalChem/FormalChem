@@ -1,5 +1,11 @@
-import Chemlib.Thermodynamics.MaxwellRelations
-import Chemlib.Thermodynamics.VanDerWaals
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import FormalChem.Thermodynamics.VirialExpansion
+public import Chemlib.Thermodynamics.MaxwellRelations
+public import Chemlib.Thermodynamics.VanDerWaals
 
 /-!
 # Joule–Thomson throttling at fixed composition
@@ -15,12 +21,56 @@ Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop` (no parent; 5 local fields: endpoint continuity `continuous : ContinuousOn θ (Icc lo hi)`, constant enthalpy `enthalpy_eq : ∀ p ∈ Icc lo hi, gibbsEnthalpy G (θ p, p) = H₀`, interior smoothness `smooth : ∀ p ∈ Ioo lo hi, ContDiffAt ℝ 2 G (θ p, p)`, interior differentiability `temperature_diff : ∀ p ∈ Ioo lo hi, DifferentiableAt ℝ θ p`, and nonzero interior isobaric heat capacity `capacity_ne : ∀ p ∈ Ioo lo hi, heatCapacity G (θ p, p) ≠ 0`, with `State = ℝ × ℝ` representing `(T, p)` in `(K, Pa)`, `G` and `gibbsEnthalpy` in `J` or `J·mol⁻¹`, `heatCapacity` in `J·K⁻¹` or `J·mol⁻¹·K⁻¹`, and `coefficient` in `K·Pa⁻¹`).
-- **Physical idealizations**: Models steady adiabatic throttling of a single-phase, fixed-composition fluid with negligible kinetic and potential energy changes as a regular isenthalp `T = θ(p)` in `(T, p)` Gibbs coordinates (`isenthalpic_slope`, `ModelAssumptions`), using `C²` smoothness of `G` to invoke Maxwell symmetry (`entropy_pressure_partial`, `enthalpy_pressure_partial`); fluid-specific theorems assume locally ideal-gas (`idealGas_responses`, `idealGas_throttling`), truncated second-virial (`virial_responses`, `virial_vanDerWaals_inversion`), or single-branch van der Waals (`vanDerWaals_inversion`) equations of state, excluding two-phase throttling and phase boundaries.
-- **Validity regime**: Applies on any regular single-phase pressure interval `[lo, hi]` with `heatCapacity ≠ 0`, strictly cooling on pressure drop when `lo < hi` and `0 < coefficient` on `(lo, hi)` (`pressureDrop_cools`) and strictly heating when `lo < hi` and `coefficient < 0` on `(lo, hi)` (`pressureDrop_heats`, whereas at `lo = hi` open-interval sign hypotheses hold vacuously with `θ lo = θ hi`); for a van der Waals fluid (`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R`) on the physical branch `b < V` (dimensionless `b / V ∈ (0, 1)`), `inversionPressure` peaks uniquely at `V = 3 * b` with `p = a / (3 * b^2)` (`inversionPressure_maximum`), and given a critical-point proof `hc : Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc` attains `9 * p_c` and `T = 3 * T_c` (`inversionPeak_critical_ratios`), while `inversionTemperature` stays strictly below its dilute upper limit `2 * a / (R * b) = 2 * T_B` (`inversionTemperature_lt_dilute_limit`, `inversionTemperature_dilute_limit`, `virial_boyle_iff`, `virial_vanDerWaals_inversion`).
-- **Failure modes**: Violating `capacity_ne` (`heatCapacity G z = 0`) makes `coefficient G z` collapse to `0` by division-by-zero totalization, so `isenthalpic_slope`, `inversion_iff` (which fails whenever `z.1 * ∂V/∂T ≠ V`), `virial_responses`, `virial_vanDerWaals_inversion`, `inversion_iff_pressure_partials`, `vanDerWaals_inversion`, `pressureDrop_cools`, and `pressureDrop_heats` no longer apply; losing `ContDiffAt ℝ 2 G` at a phase transition or critical singularity invalidates `entropy_pressure_partial`, `enthalpy_pressure_partial`, and `isenthalpic_slope`; breaking `continuous`, `enthalpy_eq`, or `temperature_diff` removes `pressureDrop_cools`, `pressureDrop_heats`, and `idealGas_throttling`; and violating `b < V` or `Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions` breaks `vanDerWaals_inversion`, `inversionPressure_maximum`, `inversionPeak_critical_ratios`, and `inversionTemperature_lt_dilute_limit`.
-- **Regime-independent results**: `entropy_pressure_partial` and `enthalpy_pressure_partial` require only local `ContDiffAt ℝ 2 G z` (and `gibbsChart_enthalpy_response` requires only `ContDiffAt ℝ 2 U x` and `ChartAt (tp U) q x`), `inversion_iff` requires only `heatCapacity G z ≠ 0`, and `isenthalpic_slope`, `idealGas_responses`, `idealGas_thermal_expansion`, `virial_responses`, `virial_vanDerWaals_inversion`, `inversion_iff_pressure_partials`, and `vanDerWaals_inversion` are pointwise results independent of the interval record `ModelAssumptions`; moreover, `virial_boyle_iff` requires only `b ≠ 0`, `R ≠ 0`, `t ≠ 0`, and `inversionTemperature_dilute_limit` holds unconditionally for all real `a`, `b`, `R`.
+- **Premise structure**: `ModelAssumptions (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop` (no
+  parent; 5 local fields: endpoint continuity `continuous : ContinuousOn θ (Icc lo hi)`, constant
+  enthalpy `enthalpy_eq : ∀ p ∈ Icc lo hi, gibbsEnthalpy G (θ p, p) = H₀`, interior smoothness
+  `smooth : ∀ p ∈ Ioo lo hi, ContDiffAt ℝ 2 G (θ p, p)`, interior differentiability
+  `temperature_diff : ∀ p ∈ Ioo lo hi, DifferentiableAt ℝ θ p`, and nonzero interior isobaric heat
+  capacity `capacity_ne : ∀ p ∈ Ioo lo hi, heatCapacity G (θ p, p) ≠ 0`, with `State = ℝ × ℝ`
+  representing `(T, p)` in `(K, Pa)`, `G` and `gibbsEnthalpy` in `J` or `J·mol⁻¹`, `heatCapacity`
+  in `J·K⁻¹` or `J·mol⁻¹·K⁻¹`, and `coefficient` in `K·Pa⁻¹`).
+- **Physical idealizations**: Models steady adiabatic throttling of a single-phase,
+  fixed-composition fluid with negligible kinetic and potential energy changes as a regular
+  isenthalp `T = θ(p)` in `(T, p)` Gibbs coordinates (`isenthalpic_slope`, `ModelAssumptions`),
+  using `C²` smoothness of `G` to invoke Maxwell symmetry (`entropy_pressure_partial`,
+  `enthalpy_pressure_partial`); fluid-specific theorems assume locally ideal-gas
+  (`idealGas_responses`, `idealGas_throttling`), truncated second-virial (`virial_responses`,
+  `virial_vanDerWaals_inversion`), or single-branch van der Waals (`vanDerWaals_inversion`)
+  equations of state, excluding two-phase throttling and phase boundaries.
+- **Validity regime**: Applies on any regular single-phase pressure interval `[lo, hi]` with
+  `heatCapacity ≠ 0`, strictly cooling on pressure drop when `lo < hi` and `0 < coefficient` on
+  `(lo, hi)` (`pressureDrop_cools`) and strictly heating when `lo < hi` and `coefficient < 0` on
+  `(lo, hi)` (`pressureDrop_heats`, whereas at `lo = hi` open-interval sign hypotheses hold
+  vacuously with `θ lo = θ hi`); for a van der Waals fluid
+  (`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R`) on the physical branch `b < V`
+  (dimensionless `b / V ∈ (0, 1)`), `inversionPressure` peaks uniquely at `V = 3 * b` with `p = a
+  / (3 * b^2)` (`inversionPressure_maximum`), and given a critical-point proof `hc :
+  Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc` attains `9 * p_c` and `T = 3 * T_c`
+  (`inversionPeak_critical_ratios`), while `inversionTemperature` stays strictly below its dilute
+  upper limit `2 * a / (R * b) = 2 * T_B` (`inversionTemperature_lt_dilute_limit`,
+  `inversionTemperature_dilute_limit`, `virial_boyle_iff`, `virial_vanDerWaals_inversion`).
+- **Failure modes**: Violating `capacity_ne` (`heatCapacity G z = 0`) makes `coefficient G z`
+  collapse to `0` by division-by-zero totalization, so `isenthalpic_slope`, `inversion_iff` (which
+  fails whenever `z.1 * ∂V/∂T ≠ V`), `virial_responses`, `virial_vanDerWaals_inversion`,
+  `inversion_iff_pressure_partials`, `vanDerWaals_inversion`, `pressureDrop_cools`, and
+  `pressureDrop_heats` no longer apply; losing `ContDiffAt ℝ 2 G` at a phase transition or
+  critical singularity invalidates `entropy_pressure_partial`, `enthalpy_pressure_partial`, and
+  `isenthalpic_slope`; breaking `continuous`, `enthalpy_eq`, or `temperature_diff` removes
+  `pressureDrop_cools`, `pressureDrop_heats`, and `idealGas_throttling`; and violating `b < V` or
+  `Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions` breaks `vanDerWaals_inversion`,
+  `inversionPressure_maximum`, `inversionPeak_critical_ratios`, and
+  `inversionTemperature_lt_dilute_limit`.
+- **Regime-independent results**: `entropy_pressure_partial` and `enthalpy_pressure_partial`
+  require only local `ContDiffAt ℝ 2 G z` (and `gibbsChart_enthalpy_response` requires only
+  `ContDiffAt ℝ 2 U x` and `ChartAt (tp U) q x`), `inversion_iff` requires only `heatCapacity G z
+  ≠ 0`, and `isenthalpic_slope`, `idealGas_responses`, `idealGas_thermal_expansion`,
+  `virial_responses`, `virial_vanDerWaals_inversion`, `inversion_iff_pressure_partials`, and
+  `vanDerWaals_inversion` are pointwise results independent of the interval record
+  `ModelAssumptions`; moreover, `virial_boyle_iff` requires only `b ≠ 0`, `R ≠ 0`, `t ≠ 0`, and
+  `inversionTemperature_dilute_limit` holds unconditionally for all real `a`, `b`, `R`.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.JouleThomson
 
@@ -29,9 +79,13 @@ open scoped Topology
 
 noncomputable section
 
+/-- Entropy from the Gibbs potential. -/
 def entropy (G : Field) : Field := -firstPartial G
+/-- Volume from the Gibbs potential. -/
 abbrev volume (G : Field) : Field := secondPartial G
+/-- Enthalpy reconstructed from the Gibbs potential. -/
 def gibbsEnthalpy (G : Field) (z : State) : ℝ := G z + z.1 * entropy G z
+/-- Heat capacity at constant pressure. -/
 def heatCapacity (G : Field) : Field := firstPartial (gibbsEnthalpy G)
 
 /-- The state-function expression for the coefficient; its path interpretation is proved below. -/
@@ -58,6 +112,7 @@ theorem entropy_pressure_partial (hG : ContDiffAt ℝ 2 G z) :
   rw [← mixedPartials_commute hG]
   simp [entropy, secondPartial, fderiv_neg]
 
+/-- Pressure derivative of enthalpy. -/
 theorem enthalpy_pressure_partial (hG : ContDiffAt ℝ 2 G z) :
     secondPartial (gibbsEnthalpy G) z = volume G z - z.1 * firstPartial (volume G) z := by
   have h := (hG.differentiableAt (by decide)).hasFDerivAt.add
@@ -119,6 +174,7 @@ theorem isenthalpic_slope {θ : ℝ → ℝ} {p H₀ : ℝ}
   refine ⟨hs, ?_⟩
   rw [hs, enthalpy_pressure_partial hG, coefficient, neg_sub]
 
+/-- Criterion for a Joule–Thomson inversion. -/
 theorem inversion_iff (hc : heatCapacity G z ≠ 0) :
     coefficient G z = 0 ↔ z.1 * firstPartial (volume G) z = volume G z := by
   simp [coefficient, div_eq_zero_iff, hc, sub_eq_zero]
@@ -139,6 +195,7 @@ theorem idealGas_responses (hG : ContDiffAt ℝ 2 G z) {n R : ℝ} (hp : z.2 ≠
     ring
   simp [hd, enthalpy_pressure_partial hG, coefficient, ← hval]
 
+/-- Thermal expansion of an ideal gas. -/
 theorem idealGas_thermal_expansion (hG : ContDiffAt ℝ 2 G z) {n R : ℝ}
     (hp : z.2 ≠ 0) (ht : z.1 ≠ 0)
     (heos : ∀ᶠ t in 𝓝 z.1, z.2 * volume G (t, z.2) = n * R * t) :
@@ -149,10 +206,15 @@ theorem idealGas_thermal_expansion (hG : ContDiffAt ℝ 2 G z) {n R : ℝ}
 /-- One pressure interval on a single regular isenthalp. Endpoint continuity
 suffices; all response hypotheses are needed only in the interior. -/
 structure ModelAssumptions (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop where
+  /-- Continuity along the pressure interval. -/
   continuous : ContinuousOn θ (Icc lo hi)
+  /-- Constant enthalpy along the path. -/
   enthalpy_eq : ∀ p ∈ Icc lo hi, gibbsEnthalpy G (θ p, p) = H₀
+  /-- Twice differentiable Gibbs field. -/
   smooth : ∀ p ∈ Ioo lo hi, ContDiffAt ℝ 2 G (θ p, p)
+  /-- Differentiable temperature path. -/
   temperature_diff : ∀ p ∈ Ioo lo hi, DifferentiableAt ℝ θ p
+  /-- Nonzero heat capacity. -/
   capacity_ne : ∀ p ∈ Ioo lo hi, heatCapacity G (θ p, p) ≠ 0
 
 /-- A quadratic Gibbs field has positive heat capacity along the unit isotherm. -/
@@ -192,11 +254,13 @@ private theorem mean_slope (M : ModelAssumptions G θ lo hi H₀) (h : lo < hi) 
     (fun s hs => (M.temperature_diff s hs).differentiableWithinAt)
   exact ⟨p, hp, (path_slope M hp).symm.trans he⟩
 
+/-- Cooling under a pressure drop. -/
 theorem pressureDrop_cools (M : ModelAssumptions G θ lo hi H₀) (h : lo < hi)
     (hc : ∀ p ∈ Ioo lo hi, 0 < coefficient G (θ p, p)) : θ lo < θ hi := by
   obtain ⟨p, hp, he⟩ := mean_slope M h
   exact sub_pos.mp ((div_pos_iff_of_pos_right (sub_pos.mpr h)).1 (he ▸ hc p hp))
 
+/-- Heating under a pressure drop. -/
 theorem pressureDrop_heats (M : ModelAssumptions G θ lo hi H₀) (h : lo < hi)
     (hc : ∀ p ∈ Ioo lo hi, coefficient G (θ p, p) < 0) : θ hi < θ lo := by
   obtain ⟨p, hp, he⟩ := mean_slope M h
@@ -237,14 +301,17 @@ theorem virial_responses (hG : ContDiffAt ℝ 2 G z) {B : ℝ → ℝ} {R B' : �
     ring
   exact ⟨he, by rw [he]; simp [div_eq_zero_iff, hc, sub_eq_zero]⟩
 
+/-- Second virial coefficient of the model. -/
 def secondVirial (a b R t : ℝ) : ℝ := b - a / (R * t)
 
+/-- Boyle condition in the virial approximation. -/
 theorem virial_boyle_iff {a b R t : ℝ} (hb : b ≠ 0) (hR : R ≠ 0) (ht : t ≠ 0) :
     secondVirial a b R t = 0 ↔ t = a / (R * b) := by
   unfold secondVirial
   rw [sub_eq_zero, eq_div_iff (mul_ne_zero hR ht), eq_div_iff (mul_ne_zero hR hb)]
   ring_nf
 
+/-- Inversion condition for the van der Waals virial coefficient. -/
 theorem virial_vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) {a b R : ℝ}
     (hb : b ≠ 0) (hR : R ≠ 0) (ht : z.1 ≠ 0) (hc : heatCapacity G z ≠ 0)
     (heos : (fun t => volume G (t, z.2)) =ᶠ[𝓝 z.1]
@@ -295,12 +362,15 @@ theorem inversion_iff_pressure_partials (hG : ContDiffAt ℝ 2 G z) (hc : heatCa
     apply mul_right_cancel₀ hV
     linear_combination z.1 * he - hinv
 
+/-- Temperature along the inversion curve. -/
 def inversionTemperature (a b R V : ℝ) : ℝ := (2 * a / (R * b)) * (1 - b / V) ^ 2
+/-- Pressure along the inversion curve. -/
 def inversionPressure (a b V : ℝ) : ℝ := (a / b ^ 2) * (2 * b / V - 3 * (b / V) ^ 2)
 
 /-- Exact inversion locus on a physical, differentiable van der Waals branch. -/
 theorem vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z ≠ 0)
-    {a b R : ℝ} (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hV : b < volume G z)
+    {a b R : ℝ} (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hV : b <
+      volume G z)
     (heos : ∀ᶠ t in 𝓝 z.1, (z.2 + a / volume G (t, z.2) ^ 2) *
       (volume G (t, z.2) - b) = R * t) :
     coefficient G z = 0 ↔ z.1 = inversionTemperature a b R (volume G z) ∧
@@ -346,7 +416,8 @@ theorem vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z
   ring
 
 /-- The peak is unique; completing the square in reciprocal volume gives the bound. -/
-theorem inversionPressure_maximum {a b R V : ℝ} (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R)
+theorem inversionPressure_maximum {a b R V : ℝ} (M :
+    Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R)
     (hV : b < V) :
     inversionPressure a b V ≤ a / (3 * b ^ 2) ∧
     (inversionPressure a b V = a / (3 * b ^ 2) ↔ V = 3 * b) := by
@@ -363,11 +434,13 @@ theorem inversionPressure_maximum {a b R V : ℝ} (M : Chemlib.Thermodynamics.Va
 
 /-- Peak pressure and temperature expressed in the critical constants of the same EOS. -/
 theorem inversionPeak_critical_ratios {a b R Tc Vc : ℝ}
-    (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hc : Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc) :
+    (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hc :
+      Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc) :
     inversionPressure a b (3 * b) = 9 * Chemlib.Thermodynamics.VanDerWaals.pressure a b R Tc Vc ∧
     inversionTemperature a b R (3 * b) = 8 * a / (9 * R * b) ∧
     inversionTemperature a b R (3 * b) = 3 * Tc := by
-  rw [Chemlib.Thermodynamics.VanDerWaals.critical_pressure M hc, ((Chemlib.Thermodynamics.VanDerWaals.isCritical_iff M).1 hc).1]
+  rw [Chemlib.Thermodynamics.VanDerWaals.critical_pressure M hc,
+    ((Chemlib.Thermodynamics.VanDerWaals.isCritical_iff M).1 hc).1]
   unfold inversionPressure inversionTemperature
   constructor
   · field_simp [M.excludedVolume_pos.ne']
@@ -394,6 +467,7 @@ theorem inversionTemperature_dilute_limit (a b R : ℝ) :
     simpa using (tendsto_const_nhds (x := a / b ^ 2)).mul
       ((hv.const_mul 2).sub ((hv.pow 2).const_mul 3))
 
+/-- Upper bound from the dilute inversion temperature. -/
 theorem inversionTemperature_lt_dilute_limit {a b R V : ℝ}
     (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hV : b < V) :
     inversionTemperature a b R V < 2 * a / (R * b) := by
@@ -404,6 +478,44 @@ theorem inversionTemperature_lt_dilute_limit {a b R V : ℝ}
     (mul_pos M.gasConstant_pos M.excludedVolume_pos)
   apply mul_lt_of_lt_one_right hk
   nlinarith [mul_pos hx (show 0 < 2 - b / V by linarith)]
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Thermodynamics.EquationOfStateClass
+open Chemlib.Thermodynamics.VanDerWaals (VanDerWaalsFluid)
+
+/-- The finite-volume inversion temperature is below twice the Boyle temperature. -/
+theorem inversion_boyle_bound (m : VanDerWaalsFluid) (v : Quantity MolarVolume)
+    (hv : EquationOfState.minVolume m < v.value) :
+    inversionTemperature m.a m.b m.R v.value <
+      2 * VirialExpansion.vdwBoyle m.a m.b (EquationOfState.gasConstant m) := by
+  rw [VirialExpansion.vdwBoyle, ← mul_div_assoc]
+  exact inversionTemperature_lt_dilute_limit
+    (VanDerWaalsFluid.assumptions m.toGasConstant m.a_pos m.b_pos) hv
+
+/-- The throttling virial is positive exactly above the Boyle temperature. -/
+theorem secondVirial_pos_iff (m : VanDerWaalsFluid) (t : PositiveTemperature) :
+    0 < secondVirial m.a m.b m.R t.T ↔ VirialExpansion.vdwBoyle m.a m.b m.R < t.T :=
+  (VirialExpansion.vdwSecond_sign
+    (VanDerWaalsFluid.assumptions m.toGasConstant m.a_pos m.b_pos) t.T_pos).2
+
+/-- Along a regular isobar, inversion occurs when the isochoric thermal
+pressure increment equals the isothermal bulk modulus. -/
+theorem inversion_iff_bulkModulus {M : Type*} [EquationOfState M] (model : M)
+    (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z ≠ 0)
+    (hP : DifferentiableAt ℝ (fun x : State => EquationOfState.pressure model x.1 x.2)
+      (z.1, volume G z))
+    (ht : isochoricSlope model z.1 (volume G z) ≠ 0)
+    (heos : (fun t => EquationOfState.pressure model t (volume G (t, z.2))) =ᶠ[𝓝 z.1]
+      fun _ => z.2) :
+    coefficient G z = 0 ↔
+      z.1 * isochoricSlope model z.1 (volume G z) =
+        isothermalBulkModulus model z.1 (volume G z) := by
+  have h := inversion_iff_pressure_partials hG hc hP (by
+    rw [firstPartial_eq_deriv _ _ hP]
+    exact ht) heos
+  rw [firstPartial_eq_deriv _ _ hP, secondPartial_eq_deriv _ _ hP, add_eq_zero_iff_eq_neg] at h
+  rw [isothermalBulkModulus, neg_mul]
+  exact h
 
 end
 

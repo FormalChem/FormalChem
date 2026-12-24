@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.Abs
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Abs
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Linear Jahn–Teller coupling in an orbital doublet
@@ -19,6 +21,8 @@ linear E ⊗ e Hamiltonian, with no higher-order warping or spin interactions.
 The symmetry tests for a linear molecule and an isolated Kramers pair below
 use their respective half-turn and time-reversal actions explicitly.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -46,6 +50,7 @@ theorem symmetric_channels_rotation (c s u v : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
   refine ⟨?_, by ring, by ring⟩
   linear_combination (u ^ 2 + v ^ 2) * h
 
+/-- Radial distortion amplitude. -/
 def radius (q : ℝ × ℝ) := Real.sqrt (q.1 ^ 2 + q.2 ^ 2)
 
 /-- Determinant of λI minus the traceless linear electronic Hamiltonian.
@@ -57,6 +62,7 @@ def secular (F : ℝ) (q : ℝ × ℝ) (l : ℝ) :=
 private theorem radius_sq (q : ℝ × ℝ) : (radius q) ^ 2 = q.1 ^ 2 + q.2 ^ 2 :=
   Real.sq_sqrt (by positivity)
 
+/-- Factorization of the two-level secular equation. -/
 theorem secular_factorization (F : ℝ) (q : ℝ × ℝ) (l : ℝ) :
     secular F q l = (l + |F| * radius q) * (l - |F| * radius q) := by
   unfold secular
@@ -64,21 +70,27 @@ theorem secular_factorization (F : ℝ) (q : ℝ × ℝ) (l : ℝ) :
   have ha := sq_abs F
   linear_combination F ^ 2 * h + (radius q) ^ 2 * ha
 
+/-- Electronic energy levels at fixed distortion. -/
 theorem electronic_levels (F : ℝ) (q : ℝ × ℝ) (l : ℝ) :
     secular F q l = 0 ↔ l = -(|F| * radius q) ∨ l = |F| * radius q := by
   rw [secular_factorization, mul_eq_zero, add_eq_zero_iff_eq_neg, sub_eq_zero]
 
+/-- Lower adiabatic energy as a function of radius. -/
 def radialEnergy (K F r : ℝ) := K * r ^ 2 / 2 - |F| * r
 
+/-- Lower adiabatic sheet in the distortion plane. -/
 def lowerSheet (K F : ℝ) (q : ℝ × ℝ) := radialEnergy K F (radius q)
 
+/-- Upper adiabatic sheet in the distortion plane. -/
 def upperSheet (K F : ℝ) (q : ℝ × ℝ) := K * (radius q) ^ 2 / 2 + |F| * radius q
 
+/-- The energy gap grows linearly with radius. -/
 theorem conical_gap (K F : ℝ) (q : ℝ × ℝ) :
     upperSheet K F q - lowerSheet K F q = 2 * |F| * radius q := by
   unfold upperSheet lowerSheet radialEnergy
   ring
 
+/-- The sheets intersect only at the origin. -/
 theorem sheets_meet_iff (K F : ℝ) (hF : F ≠ 0) (q : ℝ × ℝ) :
     upperSheet K F q = lowerSheet K F q ↔ q = (0, 0) := by
   constructor
@@ -92,6 +104,7 @@ theorem sheets_meet_iff (K F : ℝ) (hF : F ≠ 0) (q : ℝ × ℝ) :
   · rintro rfl
     simp [upperSheet, lowerSheet, radialEnergy, radius]
 
+/-- Completed square for the lower radial energy. -/
 theorem completed_square (K F r : ℝ) (hK : 0 < K) :
     radialEnergy K F r = K / 2 * (r - |F| / K) ^ 2 - F ^ 2 / (2 * K) := by
   unfold radialEnergy
@@ -101,6 +114,7 @@ theorem completed_square (K F r : ℝ) (hK : 0 < K) :
 private theorem axis_radius (x : ℝ) : radius (0, x) = |x| := by
   simp [radius, Real.sqrt_sq_eq_abs]
 
+/-- The minima form a circle. -/
 theorem minimum_circle (K F : ℝ) (hK : 0 < K) (q : ℝ × ℝ) :
     (∀ p, lowerSheet K F q ≤ lowerSheet K F p) ↔ radius q = |F| / K := by
   have hr : 0 ≤ |F| / K := by positivity
@@ -118,11 +132,13 @@ theorem minimum_circle (K F : ℝ) (hK : 0 < K) (q : ℝ × ℝ) :
     simp only [zero_pow, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, mul_zero]
     positivity
 
+/-- Minimizing distortions on the coordinate axes. -/
 theorem axis_minimizers (K F x : ℝ) (hK : 0 < K) :
     (∀ p, lowerSheet K F (0, x) ≤ lowerSheet K F p) ↔
       x = |F| / K ∨ x = -(|F| / K) := by
   rw [minimum_circle K F hK, axis_radius, abs_eq (by positivity : 0 ≤ |F| / K)]
 
+/-- Energy gained by relaxing from the origin. -/
 theorem stabilization_energy (K F : ℝ) (hK : 0 < K) :
     lowerSheet K F (0, 0) - lowerSheet K F (0, |F| / K) = F ^ 2 / (2 * K) := by
   simp [lowerSheet, axis_radius, abs_of_nonneg (show 0 ≤ |F| / K by positivity),
@@ -141,6 +157,7 @@ theorem arbitrarily_small_descent (K F ε : ℝ) (hK : 0 < K) (hF : F ≠ 0) (h�
   simp only [lowerSheet, radialEnergy, axis_radius, abs_of_pos hx, abs_zero]
   nlinarith [mul_le_mul_of_nonneg_right hk hx.le, mul_pos (abs_pos.mpr hF) hx]
 
+/-- The lower sheet has a cusp at the origin. -/
 theorem conical_cusp (K F : ℝ) (hF : F ≠ 0) :
     ¬ DifferentiableAt ℝ (lowerSheet K F) (0, 0) := by
   intro h
@@ -170,7 +187,9 @@ theorem kramers_scalar (a d : ℝ) (b : ℂ)
   have h := timeEven 1 0
   have hb := congrArg Prod.fst h
   have hd := congrArg Prod.snd h
-  simp at hb hd
+  simp only [star_zero, neg_zero, mul_zero, star_one, mul_one, zero_add, RCLike.star_def,
+    add_zero, RingHomCompTriple.comp_apply, RingHom.id_apply, Complex.conj_ofReal,
+    Complex.ofReal_inj] at hb hd
   exact ⟨by simpa using hd.symm, by linear_combination (norm := ring_nf) hb / 2⟩
 
 end FormalChem.OrganicAndInorganic.JahnTellerTheorem

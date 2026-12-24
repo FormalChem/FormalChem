@@ -1,12 +1,14 @@
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.WettingCapillarity
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.WettingCapillarity
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Köhler activation of a spherical solution droplet
@@ -27,12 +29,33 @@ exactly as the square root and inverse square root of dry solute volume, respect
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`, `T_pos : 0 < T`); surface tension `γ` (`J·m⁻²`, `γ_pos`), water molar mass `M` (`kg·mol⁻¹`, `M_pos`), water density `ρ` (`kg·m⁻³`, `ρ_pos`), van 't Hoff factor `i` (dimensionless, `i_pos`), solute moles `n` (`mol`, `n_pos`), droplet radius `r` (`m`, `r_pos`), pressure jump `dp` (`Pa`), `waterMoles` (`mol`), and dimensionless `kelvinFactor`, `waterActivity`, `saturationRatio`. Five constitutive propositions (`stationary`, `water_content`, `kelvin_law`, `dilute_raoult`, `equilibrium`) couple these quantities.
-- **Model choices**: The droplet is a pure-water-volume sphere (`water_content`) in Young–Laplace mechanical equilibrium (`stationary`) with constant `γ` and `ρ`, combining the exponential Kelvin law (`kelvin_law`) with the dilute exponential Raoult activity `exp(-(i * n / waterMoles))` (`dilute_raoult`, `equilibrium`). Growth dynamics (`growthRate`) take a constant positive kinetic prefactor `G` (`m·s⁻¹`).
-- **Validity window**: Dilute solute mole ratio `i * n / waterMoles ≪ 1` (`raoultLog_firstOrder`) and small supersaturation `|log S| ≪ 1` (`excessSaturation_firstOrder`); droplet activation is controlled by ambient log-supersaturation relative to `criticalSupersaturation A B`, separating `subcriticalEquilibria` (`0 < ambient < s_c`) from `supercriticalGrowth` (`ambient > s_c`).
-- **Failure modes**: Violating `dilute_raoult`, `water_content`, or `stationary` (such as concentrated solutions or variable surface tension) invalidates `kohlerCurve`, and taking `ambient ≤ criticalSupersaturation A B` breaks `supercriticalGap` and `supercriticalGrowth`. For any positive `A` and `B` independently of `ModelAssumptions`, the analytical Köhler curve properties (`logSupersaturation_deriv`, `stationary_iff`, `strictBranches`, `criticalValue`, `strictGlobalMaximum`, `soluteScaling`, `dryRadiusScaling`) and `raoultLog_firstOrder` still hold.
+- **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`,
+  `T_pos : 0 < T`); surface tension `γ` (`J·m⁻²`, `γ_pos`), water molar mass `M` (`kg·mol⁻¹`,
+  `M_pos`), water density `ρ` (`kg·m⁻³`, `ρ_pos`), van 't Hoff factor `i` (dimensionless,
+  `i_pos`), solute moles `n` (`mol`, `n_pos`), droplet radius `r` (`m`, `r_pos`), pressure jump
+  `dp` (`Pa`), `waterMoles` (`mol`), and dimensionless `kelvinFactor`, `waterActivity`,
+  `saturationRatio`. Five constitutive propositions (`stationary`, `water_content`, `kelvin_law`,
+  `dilute_raoult`, `equilibrium`) couple these quantities.
+- **Model choices**: The droplet is a pure-water-volume sphere (`water_content`) in Young–Laplace
+  mechanical equilibrium (`stationary`) with constant `γ` and `ρ`, combining the exponential
+  Kelvin law (`kelvin_law`) with the dilute exponential Raoult activity `exp(-(i * n /
+  waterMoles))` (`dilute_raoult`, `equilibrium`). Growth dynamics (`growthRate`) take a constant
+  positive kinetic prefactor `G` (`m·s⁻¹`).
+- **Validity window**: Dilute solute mole ratio `i * n / waterMoles ≪ 1` (`raoultLog_firstOrder`)
+  and small supersaturation `|log S| ≪ 1` (`excessSaturation_firstOrder`); droplet activation is
+  controlled by ambient log-supersaturation relative to `criticalSupersaturation A B`, separating
+  `subcriticalEquilibria` (`0 < ambient < s_c`) from `supercriticalGrowth` (`ambient > s_c`).
+- **Failure modes**: Violating `dilute_raoult`, `water_content`, or `stationary` (such as
+  concentrated solutions or variable surface tension) invalidates `kohlerCurve`, and taking
+  `ambient ≤ criticalSupersaturation A B` breaks `supercriticalGap` and `supercriticalGrowth`.
+  For any positive `A` and `B` independently of `ModelAssumptions`, the analytical Köhler curve
+  properties (`logSupersaturation_deriv`, `stationary_iff`, `strictBranches`, `criticalValue`,
+  `strictGlobalMaximum`, `soluteScaling`, `dryRadiusScaling`) and `raoultLog_firstOrder` still
+  hold.
 - **Prerequisite structure**: `ModelAssumptions` (22 local fields; `extends ThermalState`).
 -/
+
+@[expose] public section
 
 namespace FormalChem.EnvironmentalAndGeochemistry.KohlerActivation
 
@@ -43,10 +66,13 @@ open Set Filter
 open scoped Topology
 noncomputable section
 
+/-- Kelvin curvature coefficient. -/
 def kelvinCoefficient (γ M ρ R T : ℝ) : ℝ := 2 * γ * M / (ρ * R * T)
 
+/-- Coefficient of the solute contribution to the Köhler curve. -/
 def soluteCoefficient (i n M ρ : ℝ) : ℝ := 3 * i * n * M / (4 * Real.pi * ρ)
 
+/-- Logarithmic supersaturation as a function of droplet radius. -/
 def logSupersaturation (A B r : ℝ) : ℝ := A / r - B / r ^ 3
 
 /-- With q effective solute moles per mole of water, ideal Raoult activity
@@ -60,13 +86,21 @@ theorem raoultLog_firstOrder :
 
 /-- Local equilibrium and dilute composition at one wet radius. -/
 structure ModelAssumptions extends ThermalState where
+  /-- Surface tension. -/
   γ : ℝ
+  /-- Molar mass of water. -/
   M : ℝ
+  /-- Liquid water density. -/
   ρ : ℝ
+  /-- Van 't Hoff factor. -/
   i : ℝ
+  /-- Amount of dissolved solute. -/
   n : ℝ
+  /-- Droplet radius. -/
   r : ℝ
+  /-- Pressure difference across the interface. -/
   dp : ℝ
+  /-- Amount of water in the droplet. -/
   waterMoles : ℝ
   γ_pos : 0 < γ
   M_pos : 0 < M
@@ -76,13 +110,17 @@ structure ModelAssumptions extends ThermalState where
   r_pos : 0 < r
   stationary : deriv (normalEnergy γ dp (1 / r) (1 / r)) 0 = 0
   water_content : waterMoles = (4 * Real.pi * r ^ 3 / 3) * ρ / M
+  /-- Curvature enhancement of equilibrium vapor pressure. -/
   kelvinFactor : ℝ
+  /-- Water activity in the solution. -/
   waterActivity : ℝ
+  /-- Equilibrium saturation ratio of the droplet. -/
   saturationRatio : ℝ
   kelvin_law : kelvinFactor = Real.exp (dp * M / (ρ * R * T))
   dilute_raoult : waterActivity = Real.exp (-(i * n / waterMoles))
   equilibrium : saturationRatio = kelvinFactor * waterActivity
 
+/-- The curvature and solute contributions give the Köhler curve. -/
 theorem kohlerCurve (m : ModelAssumptions) :
     let A := kelvinCoefficient m.γ m.M m.ρ m.R m.T
     let B := soluteCoefficient m.i m.n m.M m.ρ
@@ -119,10 +157,13 @@ theorem excessSaturation_firstOrder :
     HasDerivAt (fun s : ℝ => Real.exp s - 1) 1 0 := by
   simpa using (Real.hasDerivAt_exp (0 : ℝ)).sub_const 1
 
+/-- Droplet radius at peak supersaturation. -/
 def criticalRadius (A B : ℝ) : ℝ := Real.sqrt (3 * B / A)
 
+/-- Maximum supersaturation of the Köhler curve. -/
 def criticalSupersaturation (A B : ℝ) : ℝ := Real.sqrt (4 * A ^ 3 / (27 * B))
 
+/-- Radius derivative of logarithmic supersaturation. -/
 theorem logSupersaturation_hasDerivAt (A B : ℝ) {r : ℝ} (hr : 0 < r) :
     HasDerivAt (logSupersaturation A B) (-A / r ^ 2 + 3 * B / r ^ 4) r := by
   have hd := ((hasDerivAt_const r A).div (hasDerivAt_id r) hr.ne').sub
@@ -132,6 +173,7 @@ theorem logSupersaturation_hasDerivAt (A B : ℝ) {r : ℝ} (hr : 0 < r) :
   field_simp [hr.ne']
   ring
 
+/-- Formula for the derivative of logarithmic supersaturation. -/
 theorem logSupersaturation_deriv (A B : ℝ) {r : ℝ} (hr : 0 < r) :
     deriv (logSupersaturation A B) r = (3 * B - A * r ^ 2) / r ^ 4 := by
   rw [(logSupersaturation_hasDerivAt A B hr).deriv]
@@ -159,11 +201,13 @@ private theorem slope_sign (hA : 0 < A) (hB : 0 < B) {r : ℝ} (hr : 0 < r) :
   simp [fac, div_pos_iff_of_pos_right (pow_pos hr 4), div_lt_iff₀ (pow_pos hr 4),
     mul_pos_iff_of_pos_right hp, mul_neg_iff, hp, hp.not_gt]
 
+/-- The critical radius is the unique positive stationary point. -/
 theorem stationary_iff (hA : 0 < A) (hB : 0 < B) {r : ℝ} (hr : 0 < r) :
     deriv (logSupersaturation A B) r = 0 ↔ r = criticalRadius A B := by
   obtain ⟨hp, hn⟩ := slope_sign hA hB hr
   grind
 
+/-- The Köhler branches are strictly monotone on either side of the peak. -/
 theorem strictBranches (hA : 0 < A) (hB : 0 < B) :
     StrictMonoOn (logSupersaturation A B) (Ioc 0 (criticalRadius A B)) ∧
     StrictAntiOn (logSupersaturation A B) (Ici (criticalRadius A B)) := by
@@ -179,6 +223,7 @@ theorem strictBranches (hA : 0 < A) (hB : 0 < B) :
     rw [interior_Ici] at hr
     exact (slope_sign hA hB ((radius_pos hA hB).trans hr)).2.mpr hr
 
+/-- Value of the Köhler curve at the critical radius. -/
 theorem criticalValue (hA : 0 < A) (hB : 0 < B) :
     logSupersaturation A B (criticalRadius A B) = criticalSupersaturation A B ∧
     criticalSupersaturation A B = 2 * A / (3 * criticalRadius A B) ∧
@@ -196,6 +241,7 @@ theorem criticalValue (hA : 0 < A) (hB : 0 < B) :
   have hp : 0 < criticalSupersaturation A B := by rw [h₂]; positivity
   exact ⟨h₁.trans h₂.symm, h₂, hp, Real.one_lt_exp_iff.mpr hp⟩
 
+/-- The critical radius gives a strict global maximum. -/
 theorem strictGlobalMaximum (hA : 0 < A) (hB : 0 < B) {r : ℝ} (hr : 0 < r)
     (hne : r ≠ criticalRadius A B) : logSupersaturation A B r < criticalSupersaturation A B := by
   rw [← (criticalValue hA hB).1]
@@ -224,6 +270,7 @@ theorem soluteScaling (A B : ℝ) {k : ℝ} (hk : 0 < k) :
     congr 1
     ring
 
+/-- Critical radius scales inversely with the square root of the curvature coefficient. -/
 theorem curvatureScaling (A B : ℝ) {k : ℝ} (hk : 0 < k) :
     criticalRadius (k * A) B = criticalRadius A B / Real.sqrt k := by
   unfold criticalRadius
@@ -245,6 +292,7 @@ theorem dryRadiusScaling (A b d : ℝ) {k : ℝ} (hk : 0 < k) :
   rw [hs] at hr hc
   exact ⟨hr, by rw [hc, Real.rpow_neg hk.le, div_eq_inv_mul]⟩
 
+/-- Critical supersaturation decreases with the solute coefficient. -/
 theorem criticalSupersaturation_strictAnti (hA : 0 < A) :
     StrictAntiOn (criticalSupersaturation A) (Ioi 0) := by
   intro x hx y hy hxy
@@ -255,6 +303,7 @@ theorem criticalSupersaturation_strictAnti (hA : 0 < A) :
   exact div_lt_div_of_pos_left (by positivity) (by positivity)
     (mul_lt_mul_of_pos_left hxy (by norm_num))
 
+/-- Droplet growth rate driven by the supersaturation difference. -/
 def growthRate (A B G ambient r : ℝ) : ℝ := G * (ambient - logSupersaturation A B r)
 
 private theorem branch_roots (hA : 0 < A) (hB : 0 < B) {ambient : ℝ}
@@ -279,7 +328,8 @@ private theorem branch_roots (hA : 0 < A) (hB : 0 < B) {ambient : ℝ}
       simpa [mul_comm] using (div_lt_iff₀ h₀).mp hur)
     exact (sub_lt_self _ (div_pos hB (pow_pos hu 3))).trans h
   have cont {l v : ℝ} (hl : 0 < l) : ContinuousOn (logSupersaturation A B) (Icc l v) :=
-    fun r hr => (logSupersaturation_hasDerivAt A B (hl.trans_le hr.1)).continuousAt.continuousWithinAt
+    fun r hr => (logSupersaturation_hasDerivAt A B
+        (hl.trans_le hr.1)).continuousAt.continuousWithinAt
   obtain ⟨x, hx, hxe⟩ := intermediate_value_Icc (show c / 2 ≤ c by linarith)
     (cont (by positivity)) (show ambient ∈ Icc _ _ from ⟨(hleft.trans h₀).le, hpeak.le⟩)
   obtain ⟨y, hy, hye⟩ := intermediate_value_Icc' hcu.le (cont hc)
@@ -324,6 +374,7 @@ theorem subcriticalEquilibria (hA : 0 < A) (hB : 0 < B) {G ambient : ℝ} (hG : 
   · intro r hr
     exact mul_pos hG (sub_pos.mpr ((dec hy' (hy'.trans hr.le) hr).trans_eq hey))
 
+/-- A supercritical environment gives a positive growth margin. -/
 theorem supercriticalGap (hA : 0 < A) (hB : 0 < B) {ambient r : ℝ}
     (hamb : criticalSupersaturation A B < ambient) (hr : 0 < r) :
     0 < ambient - criticalSupersaturation A B ∧
@@ -351,7 +402,8 @@ theorem supercriticalGrowth (hA : 0 < A) (hB : 0 < B) {ambient G : ℝ} (hG : 0 
       (fun x hx => (hd x hx).differentiableAt.differentiableWithinAt)
       (C := v) (fun x hx => by
         rw [(hd x hx).deriv]
-        exact mul_le_mul_of_nonneg_left (supercriticalGap hA hB hamb (hr x (interior_subset hx))).2 hG.le)
+        exact mul_le_mul_of_nonneg_left (supercriticalGap hA hB hamb (hr x
+            (interior_subset hx))).2 hG.le)
       0 self_mem_Ici t ht ht
     linarith
   refine ⟨bound, tendsto_atTop.2 fun b => ?_⟩
@@ -376,7 +428,8 @@ theorem exists_supercriticalTrajectory (hA : 0 < A) (hB : 0 < B) {ambient G init
   have hc : Continuous speed := by
     unfold speed growthRate logSupersaturation
     have hm : Continuous (fun x : ℝ => max initial x) := continuous_const.max continuous_id
-    exact continuous_const.mul (continuous_const.sub ((continuous_const.div hm fun x => (hx x).ne').sub
+    exact continuous_const.mul (continuous_const.sub ((continuous_const.div hm fun x =>
+        (hx x).ne').sub
       (continuous_const.div (hm.pow 3) fun x => pow_ne_zero 3 (hx x).ne')))
   let upper := G * (ambient + B / initial ^ 3)
   have hu (x : ℝ) : speed x ≤ upper := by
@@ -391,7 +444,8 @@ theorem exists_supercriticalTrajectory (hA : 0 < A) (hB : 0 < B) {ambient G init
   have ht (x : ℝ) : HasDerivAt time (speed x)⁻¹ x :=
     ((hc.inv₀ fun y => (hspeed y).ne').integral_hasStrictDerivAt initial x).hasDerivAt
   have hi₀ : time initial = 0 := by simp [time]
-  have hm : StrictMono time := strictMono_of_deriv_pos fun x => (ht x).deriv ▸ inv_pos.mpr (hspeed x)
+  have hm : StrictMono time := strictMono_of_deriv_pos fun x =>
+      (ht x).deriv ▸ inv_pos.mpr (hspeed x)
   have hdiff : Differentiable ℝ time := fun x => (ht x).differentiableAt
   have span {x y : ℝ} (hxy : x ≤ y) : upper⁻¹ * (y - x) ≤ time y - time x :=
     mul_sub_le_image_sub_of_le_deriv hdiff (fun z => (ht z).deriv ▸
@@ -423,6 +477,7 @@ theorem exists_supercriticalTrajectory (hA : 0 < A) (hB : 0 < B) {ambient G init
 
 end
 
+/-- The activation model admits a realization. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   let water := 4 * Real.pi / 3
   refine ⟨{

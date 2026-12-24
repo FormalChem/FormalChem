@@ -1,9 +1,13 @@
-import FormalChem.QuantumChemistry.VirialTheorem
-import Mathlib.Analysis.Calculus.ParametricIntegral
+module
+
+public import FormalChem.QuantumChemistry.VirialTheorem
+public import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Dilation of densities, many-electron states and constrained energies
 -/
+
+@[expose] public section
 
 namespace FormalChem.QuantumChemistry.CoordinateScaling
 
@@ -16,25 +20,30 @@ open VirialTheorem (Space)
 /-- Uniform compression of a three-dimensional density. -/
 def scale (a : ℝ) (rho : Space → ℝ) (x : Space) : ℝ := a ^ 3 * rho (a • x)
 
+/-- Unit dilation leaves the density unchanged. -/
 theorem scale_one (rho : Space → ℝ) : scale 1 rho = rho := by
   funext x
   simp [scale]
 
+/-- Coordinate scaling preserves total particle number. -/
 theorem scale_mass {a : ℝ} (ha : 0 < a) (rho : Space → ℝ) :
     (∫ x, scale a rho x) = ∫ x, rho x := by
   unfold scale
   rw [integral_const_mul, Measure.integral_comp_smul_of_nonneg volume rho a (hR := ha.le)]
   simp [smul_eq_mul, ha.ne']
 
+/-- Weizsäcker gradient energy of a density. -/
 def weizsaecker (rho : Space → ℝ) : ℝ :=
   (∫ x, ‖fderiv ℝ rho x‖ ^ 2 / rho x) / 8
 
+/-- The Weizsäcker energy scales quadratically. -/
 theorem weizsaecker_scale {a : ℝ} (ha : 0 < a) (rho : Space → ℝ) :
     weizsaecker (scale a rho) = a ^ 2 * weizsaecker rho := by
   have h (x : Space) : ‖fderiv ℝ (scale a rho) x‖ ^ 2 / scale a rho x =
       a ^ 2 * scale a (fun y => ‖fderiv ℝ rho y‖ ^ 2 / rho y) x := by
     change ‖fderiv ℝ ((a ^ 3) • (fun y => rho (a • y))) x‖ ^ 2 / _ = _
-    simp only [fderiv_const_smul_field, Pi.smul_apply, fderiv_comp_smul, norm_smul, Real.norm_eq_abs,
+    simp only [fderiv_const_smul_field, Pi.smul_apply, fderiv_comp_smul,
+      norm_smul, Real.norm_eq_abs,
       abs_of_pos ha, abs_of_pos (pow_pos ha 3), scale]
     simp only [div_eq_mul_inv, mul_inv_rev]
     field_simp [ha.ne']
@@ -43,8 +52,10 @@ theorem weizsaecker_scale {a : ℝ} (ha : 0 < a) (rho : Space → ℝ) :
   rw [integral_const_mul, scale_mass ha]
   ring
 
+/-- Thomas–Fermi kinetic energy functional. -/
 def thomasFermi (C : ℝ) (rho : Space → ℝ) : ℝ := C * ∫ x, rho x ^ (5 / 3 : ℝ)
 
+/-- Dirac local exchange functional. -/
 def diracExchange (C : ℝ) (rho : Space → ℝ) : ℝ := -C * ∫ x, rho x ^ (4 / 3 : ℝ)
 
 private theorem power_scale {a : ℝ} (ha : 0 < a) (rho : Space → ℝ)
@@ -59,25 +70,30 @@ private theorem power_scale {a : ℝ} (ha : 0 < a) (rho : Space → ℝ)
   simp_rw [h]
   rw [integral_const_mul, scale_mass ha]
 
+/-- Thomas–Fermi kinetic energy scales quadratically. -/
 theorem thomasFermi_scale {a : ℝ} (ha : 0 < a) (C : ℝ) (rho : Space → ℝ)
     (hr : ∀ x, 0 ≤ rho x) : thomasFermi C (scale a rho) = a ^ 2 * thomasFermi C rho := by
   unfold thomasFermi
   rw [power_scale ha rho hr _ 2 (by norm_num)]
   ring
 
+/-- Dirac exchange scales linearly. -/
 theorem diracExchange_scale {a : ℝ} (ha : 0 < a) (C : ℝ) (rho : Space → ℝ)
     (hr : ∀ x, 0 ≤ rho x) : diracExchange C (scale a rho) = a * diracExchange C rho := by
   unfold diracExchange
   rw [power_scale ha rho hr _ 1 (by norm_num)]
   ring
 
+/-- Energy in an external potential. -/
 def external (v rho : Space → ℝ) : ℝ := ∫ x, v x * rho x
 
+/-- Transfer a density dilation to the external potential. -/
 theorem external_pullback {a : ℝ} (ha : 0 < a) (v rho : Space → ℝ) :
     external v (scale a rho) = ∫ x, v (a⁻¹ • x) * rho x := by
   rw [← scale_mass ha (fun x => v (a⁻¹ • x) * rho x)]
   simp [external, scale, smul_smul, ha.ne', mul_left_comm]
 
+/-- External energy scaling for a homogeneous potential. -/
 theorem external_homogeneous {a k : ℝ} (ha : 0 < a) (v rho : Space → ℝ)
     (hv : ∀ b > 0, ∀ x, v (b • x) = b ^ k * v x) :
     external v (scale a rho) = a ^ (-k) * external v rho := by
@@ -85,8 +101,10 @@ theorem external_homogeneous {a k : ℝ} (ha : 0 < a) (v rho : Space → ℝ)
   simp_rw [hv _ (inv_pos.mpr ha), mul_assoc, Real.inv_rpow ha.le, ← Real.rpow_neg ha.le]
   exact integral_const_mul _ _
 
+/-- Attraction to a point nucleus. -/
 def nuclear (Z : ℝ) := external (fun x => -Z / ‖x‖)
 
+/-- Nuclear attraction scales linearly. -/
 theorem nuclear_scale {a : ℝ} (ha : 0 < a) (Z : ℝ) (rho : Space → ℝ) :
     nuclear Z (scale a rho) = a * nuclear Z rho := by
   unfold nuclear
@@ -111,8 +129,10 @@ private theorem pair_scale {a : ℝ} (ha : 0 < a) (P Q : Space → Space → ℝ
   rw [← scale_mass ha (fun x => ∫ y, P x y / ‖x - y‖)]
   simp only [scale, integral_const_mul]
 
+/-- Classical Coulomb self-energy of the density. -/
 def hartree (rho : Space → ℝ) : ℝ := coulombPair (fun x y => rho x * rho y) / 2
 
+/-- The Hartree energy scales linearly. -/
 theorem hartree_scale {a : ℝ} (ha : 0 < a) (rho : Space → ℝ) :
     hartree (scale a rho) = a * hartree rho := by
   unfold hartree
@@ -123,12 +143,15 @@ theorem hartree_scale {a : ℝ} (ha : 0 < a) (rho : Space → ℝ) :
 def exchangeKernel {n : ℕ} (orb : Fin n → Space → ℂ) (x y : Space) : ℂ :=
   ∑ i, orb i x * star (orb i y)
 
+/-- Orbital exchange integral. -/
 def fockExchange {n : ℕ} (orb : Fin n → Space → ℂ) : ℝ :=
   -(coulombPair (fun x y => ‖exchangeKernel orb x y‖ ^ 2)) / 2
 
+/-- Norm-preserving dilation of a spatial orbital. -/
 def scaleOrbital (a : ℝ) (u : Space → ℂ) (x : Space) : ℂ :=
   (Real.sqrt (a ^ 3) : ℂ) * u (a • x)
 
+/-- Fock exchange scales linearly. -/
 theorem fockExchange_scale {n : ℕ} {a : ℝ} (ha : 0 < a) (orb : Fin n → Space → ℂ) :
     fockExchange (fun i => scaleOrbital a (orb i)) = a * fockExchange orb := by
   have hk (x y : Space) : exchangeKernel (fun i => scaleOrbital a (orb i)) x y =
@@ -151,9 +174,11 @@ theorem fockExchange_scale {n : ℕ} {a : ℝ} (ha : 0 < a) (orb : Fin n → Spa
 its squared modulus to the real Dirichlet form. -/
 abbrev Configuration (n : ℕ) := EuclideanSpace ℝ (Fin n × Fin 3)
 
+/-- Dilation of a many-electron wavefunction. -/
 def compressState {n : ℕ} (a : ℝ) (u : Configuration n → ℂ) : Configuration n → ℂ :=
   Real.sqrt (a ^ (n * 3)) • (fun x => u (a • x))
 
+/-- Kinetic energy of a many-electron state. -/
 def stateKinetic {n : ℕ} (u : Configuration n → ℂ) : ℝ :=
   (∫ x, ∑ j : Fin n × Fin 3, ‖fderiv ℝ u x (EuclideanSpace.single j 1)‖ ^ 2) / 2
 
@@ -162,12 +187,14 @@ private theorem config_mass {n : ℕ} {a : ℝ} (ha : 0 < a) (f : Configuration 
   rw [integral_const_mul, Measure.integral_comp_smul_of_nonneg volume f a (hR := ha.le)]
   simp [smul_eq_mul, ha.ne']
 
+/-- Dilation preserves the squared norm of a state. -/
 theorem state_mass {n : ℕ} {a : ℝ} (ha : 0 < a) (u : Configuration n → ℂ) :
     (∫ x, ‖compressState a u x‖ ^ 2) = ∫ x, ‖u x‖ ^ 2 := by
   simpa only [compressState, Pi.smul_apply, norm_smul, Real.norm_eq_abs,
     abs_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt (pow_nonneg ha.le _)]
     using config_mass ha (fun x => ‖u x‖ ^ 2)
 
+/-- State kinetic energy scales quadratically. -/
 theorem stateKinetic_scale {n : ℕ} {a : ℝ} (ha : 0 < a) (u : Configuration n → ℂ) :
     stateKinetic (compressState a u) = a ^ 2 * stateKinetic u := by
   let q := fun (x : Configuration n) => ∑ j : Fin n × Fin 3,
@@ -188,9 +215,11 @@ theorem stateKinetic_scale {n : ℕ} {a : ℝ} (ha : 0 < a) (u : Configuration n
   dsimp [q]
   ring
 
+/-- Potential energy expectation in a configuration state. -/
 def statePotential {n : ℕ} (W : Configuration n → ℝ) (u : Configuration n → ℂ) : ℝ :=
   ∫ x, W x * ‖u x‖ ^ 2
 
+/-- Potential energy scaling for a Coulomb-type interaction. -/
 theorem statePotential_scale {n : ℕ} {a : ℝ} (ha : 0 < a)
     (W : Configuration n → ℝ) (hW : ∀ x, a * W (a • x) = W x)
     (u : Configuration n → ℂ) :
@@ -215,6 +244,7 @@ private theorem position_smul {n : ℕ} (i : Fin n) (a : ℝ) (x : Configuration
 def electronRepulsion {n : ℕ} (x : Configuration n) : ℝ :=
   ∑ i : Fin n, ∑ j ∈ Finset.Iio i, ‖position i x - position j x‖⁻¹
 
+/-- Electron repulsion scales linearly under dilation. -/
 theorem electronRepulsion_scale {n : ℕ} {a : ℝ} (ha : 0 < a) (x : Configuration n) :
     a * electronRepulsion (a • x) = electronRepulsion x := by
   simp only [electronRepulsion, Finset.mul_sum, position_smul, ← smul_sub,
@@ -231,6 +261,7 @@ def HasDensity {n : ℕ} (u : Configuration n → ℂ) (rho : Space → ℝ) : P
   ∀ v : Space → ℝ, Continuous v → (∃ M : ℝ, ∀ x, |v x| ≤ M) →
     (∫ x, (∑ i, v (position i x)) * ‖u x‖ ^ 2) = external v rho
 
+/-- A compressed state realizes the scaled density. -/
 theorem HasDensity.compress {n : ℕ} {u : Configuration n → ℂ} {rho : Space → ℝ}
     (hu : HasDensity u rho) {a : ℝ} (ha : 0 < a) :
     HasDensity (compressState a u) (scale a rho) := by
@@ -265,6 +296,7 @@ energy. A positive dilation and its inverse preserve these constraints. -/
 def fiber {n : ℕ} (A : Set (Configuration n → ℂ)) (rho : Space → ℝ) :=
   {u ∈ A | HasDensity u rho}
 
+/-- Dilation identifies the constrained state spaces. -/
 theorem scaled_fiber {n : ℕ} {A : Set (Configuration n → ℂ)}
     (hA : ∀ b > 0, ∀ u ∈ A, compressState b u ∈ A)
     {a : ℝ} (ha : 0 < a) (rho : Space → ℝ) :
@@ -282,6 +314,7 @@ theorem scaled_fiber {n : ℕ} {A : Set (Configuration n → ℂ)}
 def constrainedKinetic {n : ℕ} (A : Set (Configuration n → ℂ)) (rho : Space → ℝ) : ℝ :=
   sInf (stateKinetic '' fiber A rho)
 
+/-- Quadratic scaling of the constrained kinetic infimum. -/
 theorem constrainedKinetic_scale {n : ℕ} {A : Set (Configuration n → ℂ)}
     (hA : ∀ b > 0, ∀ u ∈ A, compressState b u ∈ A)
     {a : ℝ} (ha : 0 < a) (rho : Space → ℝ) (hne : (fiber A rho).Nonempty) :
@@ -324,24 +357,36 @@ theorem levyLieb_scale {n : ℕ} {A : Set (Configuration n → ℂ)}
 /-- Directional derivative along x, equivalently x dotted with the gradient. -/
 def externalMoment (v rho : Space → ℝ) : ℝ := ∫ x, rho x * fderiv ℝ v x x
 
+/-- Derivative of the potential under coordinate pullback. -/
 def pullbackDerivative (v rho : Space → ℝ) (a : ℝ) (x : Space) : ℝ :=
   fderiv ℝ v (a⁻¹ • x) ((-(a ^ 2)⁻¹) • x) * rho x
 
 /-- Local hypotheses for differentiating the pulled-back external integral.
 The spatial derivative may fail on a null set, including the Coulomb center. -/
 structure ExternalRegular (v rho : Space → ℝ) where
+  /-- Admissible dilation factors. -/
   scales : Set ℝ
+  /-- Admissible factors contain a neighborhood of one. -/
   neighborhood : scales ∈ 𝓝 1
+  /-- Every admissible scale is positive. -/
   positive : scales ⊆ Ioi 0
+  /-- Measurability of the scaled integrand near one. -/
   measurable : ∀ᶠ a in 𝓝 (1 : ℝ),
     AEStronglyMeasurable (fun x => v (a⁻¹ • x) * rho x) volume
+  /-- Integrability of the original potential energy density. -/
   integrable : Integrable (fun x => v x * rho x)
+  /-- Measurability of the derivative at unit scale. -/
   derivativeMeasurable : AEStronglyMeasurable (pullbackDerivative v rho 1) volume
+  /-- Spatial differentiability along almost every dilation path. -/
   smooth : ∀ᵐ x ∂volume, ∀ a ∈ scales, DifferentiableAt ℝ v (a⁻¹ • x)
+  /-- Common bound on the derivative. -/
   bound : Space → ℝ
+  /-- The scale derivatives obey the common bound almost everywhere. -/
   dominated : ∀ᵐ x ∂volume, ∀ a ∈ scales, ‖pullbackDerivative v rho a x‖ ≤ bound x
+  /-- The bound is integrable. -/
   boundIntegrable : Integrable bound
 
+/-- Scale derivative of the external energy. -/
 theorem external_derivative (v rho : Space → ℝ) (reg : ExternalRegular v rho) :
     HasDerivAt (fun a => external v (scale a rho)) (-externalMoment v rho) 1 := by
   let F := fun (a : ℝ) (x : Space) => v (a⁻¹ • x) * rho x

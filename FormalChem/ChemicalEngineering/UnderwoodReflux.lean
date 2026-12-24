@@ -1,6 +1,8 @@
-import FormalChem.ChemicalEngineering.McCabeThiele
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Topology.Algebra.Order.Field
+module
+
+public import FormalChem.ChemicalEngineering.McCabeThiele
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Topology.Algebra.Order.Field
 
 /-! # Underwood equations for minimum reflux
 
@@ -40,6 +42,8 @@ Reference: A. J. V. Underwood, *Fractional distillation of multicomponent mixtur
 Chemical Engineering Progress **44** (1948), 603–614.
 -/
 
+@[expose] public section
+
 namespace FormalChem.ChemicalEngineering.UnderwoodReflux
 
 noncomputable section
@@ -51,9 +55,13 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Volatilities, feed composition, and two adjacent keys in order of increasing volatility. -/
 structure ModelAssumptions (ι : Type*) [Fintype ι] where
+  /-- Component volatilities. -/
   vol : ι → ℝ
+  /-- Feed composition. -/
   feed : ι → ℝ
+  /-- Heavy key component. -/
   heavy : ι
+  /-- Light key component. -/
   light : ι
   vol_pos : ∀ i, 0 < vol i
   distinct : Function.Injective vol
@@ -90,6 +98,7 @@ theorem sum_strictMonoOn (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (hp : ∃ i, 0
     (mul_nonneg (m.vol_pos i).le (hx i))) ⟨j, Finset.mem_univ j,
     mul_lt_mul_of_pos_left (hinv j) (mul_pos (m.vol_pos j) hj)⟩
 
+/-- The Underwood feed function increases between the keys. -/
 theorem feed_strictMonoOn : StrictMonoOn (underwoodSum m.vol m.feed)
     (Ioo (m.vol m.heavy) (m.vol m.light)) :=
   sum_strictMonoOn m _ (fun i => (m.feed_pos i).le) ⟨_, m.feed_pos m.heavy⟩
@@ -117,8 +126,10 @@ theorem feed_tendsto_atBot : Tendsto (underwoodSum m.vol m.feed) (𝓝[>] (m.vol
     refine ⟨?_, ?_⟩
     · simpa [id_def] using (tendsto_const_nhds (x := m.vol j)).sub
         (continuousWithinAt_id.tendsto : Tendsto (fun t : ℝ => t) (𝓝[>] (m.vol j)) (𝓝 (m.vol j)))
-    · filter_upwards [self_mem_nhdsWithin] with t ht using (show m.vol j - t < 0 from sub_neg.mpr ht)
-  have hp := (tendsto_inv_nhdsLT_zero.comp hz).const_mul_atBot (mul_pos (m.vol_pos j) (m.feed_pos j))
+    · filter_upwards [self_mem_nhdsWithin] with t ht using
+        (show m.vol j - t < 0 from sub_neg.mpr ht)
+  have hp := (tendsto_inv_nhdsLT_zero.comp hz).const_mul_atBot (mul_pos (m.vol_pos j)
+    (m.feed_pos j))
   convert (regularPart m j).continuousWithinAt.tendsto.add_atBot hp using 1
   funext t
   simpa only [underwoodSum, div_eq_mul_inv, Function.comp_apply] using
@@ -134,8 +145,10 @@ theorem feed_tendsto_atTop : Tendsto (underwoodSum m.vol m.feed) (𝓝[<] (m.vol
     refine ⟨?_, ?_⟩
     · simpa [id_def] using (tendsto_const_nhds (x := m.vol j)).sub
         (continuousWithinAt_id.tendsto : Tendsto (fun t : ℝ => t) (𝓝[<] (m.vol j)) (𝓝 (m.vol j)))
-    · filter_upwards [self_mem_nhdsWithin] with t ht using (show 0 < m.vol j - t from sub_pos.mpr ht)
-  have hp := (tendsto_inv_nhdsGT_zero.comp hz).const_mul_atTop (mul_pos (m.vol_pos j) (m.feed_pos j))
+    · filter_upwards [self_mem_nhdsWithin] with t ht using
+        (show 0 < m.vol j - t from sub_pos.mpr ht)
+  have hp := (tendsto_inv_nhdsGT_zero.comp hz).const_mul_atTop (mul_pos (m.vol_pos j)
+    (m.feed_pos j))
   convert (regularPart m j).continuousWithinAt.tendsto.add_atTop hp using 1
   funext t
   simpa only [underwoodSum, div_eq_mul_inv, Function.comp_apply] using
@@ -156,9 +169,11 @@ theorem existsUnique_root (q : ℝ) : ∃! t, t ∈ Ioo (m.vol m.heavy) (m.vol m
 /-- The unique Underwood root for the selected active key interval. -/
 def root (q : ℝ) : ℝ := (existsUnique_root m q).exists.choose
 
+/-- Location and equation of the selected root. -/
 theorem root_spec (q : ℝ) : root m q ∈ Ioo (m.vol m.heavy) (m.vol m.light) ∧
     underwoodSum m.vol m.feed (root m q) = 1 - q := (existsUnique_root m q).exists.choose_spec
 
+/-- The Underwood root decreases strictly with feed quality. -/
 theorem root_strictAnti : StrictAnti (root m) := by
   intro q r h
   apply ((feed_strictMonoOn m).lt_iff_lt (root_spec m r).1 (root_spec m q).1).mp
@@ -191,6 +206,7 @@ theorem polynomial_eq_zero_iff (a z : ι → ℝ) (q t : ℝ) (h : ∀ i, a i - 
 /-- Algebraic feed-pinch threshold on the chosen branch, in moles reflux per mole distillate. -/
 def minReflux (x : ι → ℝ) (q : ℝ) : ℝ := underwoodSum m.vol x (root m q) - 1
 
+/-- Underwood equation for reflux. -/
 theorem reflux_equation (x : ι → ℝ) (q : ℝ) :
     minReflux m x q + 1 = underwoodSum m.vol x (root m q) := by simp [minReflux]
 
@@ -288,6 +304,7 @@ theorem minReflux_nonneg_iff (x : ι → ℝ) (q : ℝ) (hx : ∑ i, x i = 1) :
   simp only [minReflux, underwoodSum, hterm, Finset.sum_add_distrib, ← Finset.mul_sum, hx]
   rw [add_comm, add_sub_cancel_right, mul_nonneg_iff_of_pos_left ht]
 
+/-- Nonnegativity for a sharp split. -/
 theorem sharp_split_nonneg (x : ι → ℝ) (q : ℝ) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 1)
     (sharp : ∀ i, m.vol i ≤ m.vol m.heavy → x i = 0) : 0 ≤ minReflux m x q := by
   apply (minReflux_nonneg_iff m x q hs).2
@@ -297,6 +314,7 @@ theorem sharp_split_nonneg (x : ι → ℝ) (q : ℝ) (hx : ∀ i, 0 ≤ x i) (h
   · simp [sharp i hi]
   · exact div_nonneg (hx i) (sub_nonneg.mpr ((root_spec m q).1.2.le.trans hi))
 
+/-- Minimum reflux decreases with feed quality. -/
 theorem minReflux_strictAnti_quality (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 1) :
     StrictAnti (minReflux m x) := by
   have hp := (Finset.sum_pos_iff_of_nonneg (fun i (_ : i ∈ Finset.univ) => hx i)).mp
@@ -312,6 +330,7 @@ def enrich (x : ι → ℝ) (p : ℝ) (i : ι) : ℝ := by
   classical
   exact x i + (if i = m.light then p else 0) - (if i = m.heavy then p else 0)
 
+/-- Effect of enrichment on minimum reflux. -/
 theorem minReflux_enrich (x : ι → ℝ) (q p : ℝ) :
     minReflux m (enrich m x p) q = minReflux m x q +
       (m.vol m.light / (m.vol m.light - root m q) -
@@ -321,6 +340,7 @@ theorem minReflux_enrich (x : ι → ℝ) (q p : ℝ) :
     Finset.sum_sub_distrib, Finset.sum_add_distrib]
   ring
 
+/-- Increasing product purity raises minimum reflux. -/
 theorem minReflux_strictMono_purity (x : ι → ℝ) (q : ℝ) :
     StrictMono (fun p => minReflux m (enrich m x p) q) := by
   intro p r h
@@ -394,11 +414,13 @@ private theorem binary_sum_liquid {a z : ℝ} (ha : 1 < a) (hz : z ∈ Ioo 0 1) 
   rw [he]
   ring
 
+/-- Binary root for a saturated liquid feed. -/
 theorem binary_root_liquid {a z : ℝ} (ha : 1 < a) (hz : z ∈ Ioo 0 1) :
     root (binaryModel a z ha hz) 1 = a / (1 + (a - 1) * z) := by
   apply root_eq_of_solution _ (binary_bounds ha hz)
   simpa [binaryModel] using binary_sum_liquid ha hz z
 
+/-- Binary minimum reflux for a saturated liquid feed. -/
 theorem binary_reflux_liquid {a z : ℝ} (ha : 1 < a) (hz : z ∈ Ioo 0 1) (x : ℝ) :
     minReflux (binaryModel a z ha hz) (binaryFraction x) 1 =
       (x - McCabeThiele.yStar a z) / (McCabeThiele.yStar a z - z) := by
@@ -417,7 +439,8 @@ theorem binary_eq_mccabeThiele (c : McCabeThiele.Column) :
 relative volatility grows, with exact value `1 / ((a - 1) * z)`. -/
 theorem binary_pure_reflux {a z : ℝ} (ha : 1 < a) (hz : z ∈ Ioo 0 1) :
     minReflux (binaryModel a z ha hz) (binaryFraction 1) 1 = 1 / ((a - 1) * z) := by
-  rw [binary_reflux_liquid, div_eq_div_iff (sub_pos.mpr (McCabeThiele.yStar_gt_self ha hz.1 hz.2)).ne'
+  rw [binary_reflux_liquid, div_eq_div_iff (sub_pos.mpr (McCabeThiele.yStar_gt_self ha
+    hz.1 hz.2)).ne'
     (mul_pos (sub_pos.mpr ha) hz.1).ne', McCabeThiele.yStar]
   set d := 1 + (a - 1) * z with he
   have hd : 0 < d := McCabeThiele.yStar_denom_pos ha hz.1.le
@@ -425,6 +448,7 @@ theorem binary_pure_reflux {a z : ℝ} (ha : 1 < a) (hz : z ∈ Ioo 0 1) :
   rw [he]
   ring
 
+/-- Pure-product limit of the binary reflux formula. -/
 theorem tendsto_binary_pure_reflux {z : ℝ} (hz : z ∈ Ioo 0 1) :
     Tendsto (fun a : Ioi (1 : ℝ) => minReflux (binaryModel a z a.property hz) (binaryFraction 1) 1)
       atTop (𝓝 0) := by

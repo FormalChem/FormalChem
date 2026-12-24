@@ -1,16 +1,20 @@
-import Chemlib.Dynamics.LinearSystems
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.Analysis.Normed.Module.Normalize
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Dynamics.OmegaLimit
-import Mathlib.Analysis.Normed.Group.CocompactMap
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+module
+
+public import Chemlib.Dynamics.LinearSystems
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Normed.Module.Normalize
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Dynamics.OmegaLimit
+public import Mathlib.Analysis.Normed.Group.CocompactMap
+public import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 
 /-!
 # Time-preserving conjugacies for contractions and bounded perturbations
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.HartmanGrobman
 
@@ -27,11 +31,13 @@ def Conjugates (Φ : Flow ℝ X) (Ψ : Flow ℝ Y) (h : X ≃ₜ Y) : Prop :=
 
 variable {Φ : Flow ℝ X} {Ψ : Flow ℝ Y} {Θ : Flow ℝ Z} {h : X ≃ₜ Y}
 
+/-- Conjugacy is symmetric. -/
 theorem Conjugates.symm (hc : Conjugates Φ Ψ h) : Conjugates Ψ Φ h.symm := by
   intro t y
   apply h.injective
   simp [hc t]
 
+/-- Conjugacies compose. -/
 theorem Conjugates.trans {k : Y ≃ₜ Z} (hc : Conjugates Φ Ψ h) (hd : Conjugates Ψ Θ k) :
     Conjugates Φ Θ (h.trans k) := fun t x => (congrArg k (hc t x)).trans (hd t (h x))
 
@@ -40,6 +46,7 @@ theorem Conjugates.image_orbit (hc : Conjugates Φ Ψ h) (I : Set ℝ) (x : X) :
     h '' ((fun t => Φ t x) '' I) = (fun t => Ψ t (h x)) '' I := by
   simp only [image_image, hc _ _]
 
+/-- Conjugacy preserves and reflects equilibria. -/
 theorem Conjugates.equilibrium_iff (hc : Conjugates Φ Ψ h) (x : X) :
     (∀ t, Φ t x = x) ↔ ∀ t, Ψ t (h x) = h x := by
   simp only [← hc _ _, h.injective.eq_iff]
@@ -48,6 +55,7 @@ theorem Conjugates.equilibrium_iff (hc : Conjugates Φ Ψ h) (x : X) :
 theorem Conjugates.returnTime_iff (hc : Conjugates Φ Ψ h) (x : X) (t : ℝ) :
     Φ t x = x ↔ Ψ t (h x) = h x := by rw [← hc, h.injective.eq_iff]
 
+/-- Conjugacy preserves and reflects least periods. -/
 theorem Conjugates.leastPeriod_iff (hc : Conjugates Φ Ψ h) (x : X) (T : ℝ) :
     IsLeast {t | 0 < t ∧ Φ t x = x} T ↔ IsLeast {t | 0 < t ∧ Ψ t (h x) = h x} T := by
   simp only [← hc _ _, h.injective.eq_iff]
@@ -65,7 +73,8 @@ theorem Conjugates.image_limitSet (hc : Conjugates Φ Ψ h) (f : Filter ℝ) (s 
   · exact (mapsTo_omegaLimit s (mapsTo_image h s) hc h.continuous).image_subset
   · intro y hy
     have hs : MapsTo h.symm (h '' s) s := by rintro _ ⟨x, hx, rfl⟩; simpa
-    exact ⟨h.symm y, mapsTo_omegaLimit (h '' s) hs hc.symm h.symm.continuous hy, h.apply_symm_apply y⟩
+    exact ⟨h.symm y, mapsTo_omegaLimit (h '' s) hs hc.symm h.symm.continuous hy,
+        h.apply_symm_apply y⟩
 
 open scoped Matrix Matrix.Norms.Operator
 open NormedSpace
@@ -95,6 +104,7 @@ def Contracts (φ : Flow ℝ E) (α : ℝ) : Prop :=
 /-- A hyperbolic splitting of a block diagonal real generator in adapted norms. -/
 structure HyperbolicSplitting {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] (A : Matrix m m ℝ) (B : Matrix n n ℝ) where
+  /-- Common exponential rate of forward and backward contraction. -/
   rate : ℝ
   rate_pos : 0 < rate
   stable : ∀ t ≥ 0, ‖exp (t • A)‖ ≤ Real.exp (-rate * t)
@@ -111,7 +121,8 @@ private theorem flow_zero (c : Contracts φ α) (t : ℝ) : φ t 0 = 0 := by
   have hn (s : ℝ) (hs : 0 ≤ s) : φ s 0 = 0 := norm_le_zero_iff.mp (by simpa using c.2 s hs 0)
   rcases le_total 0 t with ht | ht
   · exact hn t ht
-  · rw [← hn (-t) (neg_nonneg.mpr ht), ← φ.map_add, add_neg_cancel, φ.map_zero_apply, hn (-t) (neg_nonneg.mpr ht)]
+  · rw [← hn (-t) (neg_nonneg.mpr ht), ← φ.map_add, add_neg_cancel, φ.map_zero_apply,
+      hn (-t) (neg_nonneg.mpr ht)]
 
 omit [NormedSpace ℝ E] in
 private theorem norm_orbit_strictAnti (c : Contracts φ α) {x : E} (hx : x ≠ 0) :
@@ -120,7 +131,7 @@ private theorem norm_orbit_strictAnti (c : Contracts φ α) {x : E} (hx : x ≠ 
   have ha : φ a x ≠ 0 := by
     intro h
     have := congrArg (φ (-a)) h
-    simp [← φ.map_add, flow_zero c] at this
+    simp only [← φ.map_add, neg_add_cancel, Flow.map_zero, id_eq, flow_zero c] at this
     exact hx this
   have h := c.2 (b - a) (sub_nonneg.mpr hab.le) (φ a x)
   rw [cancel_time] at h
@@ -170,10 +181,11 @@ private theorem radial_bijective (c : Contracts φ α) : Bijective (radial φ) :
       simp [radial, ← φ.map_add, norm_normalize hz]
     have hx' := hnorm x hx
     rw [h] at hx'
-    have ht := (norm_orbit_strictAnti c (radial_ne_zero c hy)).injective (hx'.trans (hnorm y hy).symm)
+    have ht := (norm_orbit_strictAnti c (radial_ne_zero c hy)).injective
+        (hx'.trans (hnorm y hy).symm)
     have hr : ‖x‖ = ‖y‖ := (Real.log_injOn_pos (norm_pos_iff.mpr hx) (norm_pos_iff.mpr hy) ht)
     have hd := congrArg (φ (Real.log ‖y‖)) h
-    simp [radial, ht, ← φ.map_add] at hd
+    simp only [radial, ht, ← φ.map_add, add_neg_cancel, Flow.map_zero, id_eq] at hd
     calc x = ‖x‖ • normalize x := (norm_smul_normalize x).symm
          _ = y := by rw [hr, hd, norm_smul_normalize]
   · intro y
@@ -195,7 +207,8 @@ private theorem radial_continuous (c : Contracts φ α) : Continuous (radial φ)
         simpa [Function.comp_def, Real.zero_rpow c.1.ne'] using
           ((Real.continuous_rpow_const c.1.le).comp continuous_norm).continuousAt
             (x := (0 : E)) |>.tendsto)
-    filter_upwards [(continuous_norm.continuousAt (x := (0 : E))).tendsto.eventually_lt_const (by simp : ‖(0 : E)‖ < 1)]
+    filter_upwards [(continuous_norm.continuousAt (x := (0 : E))).tendsto.eventually_lt_const
+        (by simp : ‖(0 : E)‖ < 1)]
       with x hx
     by_cases h0 : x = 0
     · simp [h0, radial_zero, Real.zero_rpow c.1.ne']
@@ -237,7 +250,8 @@ theorem conjugate_scalarDecay [ProperSpace E] (c : Contracts φ α) :
   by_cases hx : x = 0
   · simp [hx, radial_zero, flow_zero c]
   simp [radial, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
-    normalize_smul_of_pos (Real.exp_pos _), Real.log_mul (Real.exp_ne_zero _) (norm_ne_zero_iff.mpr hx),
+    normalize_smul_of_pos (Real.exp_pos _), Real.log_mul (Real.exp_ne_zero _)
+        (norm_ne_zero_iff.mpr hx),
     ← φ.map_add, add_comm]
 
 /-- A linear isomorphism in radial coordinates identifies equal-dimensional contracting factors. -/
@@ -294,7 +308,8 @@ private theorem contracting_step (T : P ≃ₜ P) (f g : V) (q k : ℝ≥0)
     exact mul_le_mul_of_nonneg_left (dist_coe_le_dist _) k.2
   have h₁ (z : P) : dist (S (u z).1) (S (v z).1) ≤ q * D :=
     (S.toContinuousLinearMap.dist_le_opNorm _ _).trans
-      (mul_le_mul hs ((le_max_left _ _).trans (dist_coe_le_dist z)) dist_nonneg q.2)
+      (mul_le_mul hs ((le_max_left _ _).trans (show dist (u z) (v z) ≤ D from dist_coe_le_dist z))
+        dist_nonneg q.2)
   have h₂ (z : P) : dist (forcing f g u z).1 (forcing f g v z).1 ≤ k * D :=
     (le_max_left _ _).trans (hd z)
   have h₃ : dist ((u (T x)).2 - (forcing f g u x).2) ((v (T x)).2 - (forcing f g v x).2)
@@ -302,7 +317,8 @@ private theorem contracting_step (T : P ≃ₜ P) (f g : V) (q k : ℝ≥0)
     rw [sub_eq_add_neg, sub_eq_add_neg]
     apply (dist_add_add_le _ _ _ _).trans
     rw [dist_neg_neg]
-    exact add_le_add ((le_max_right _ _).trans (dist_coe_le_dist (T x)))
+    exact add_le_add ((le_max_right _ _).trans
+      (show dist (u (T x)) (v (T x)) ≤ D from dist_coe_le_dist (T x)))
       ((le_max_right _ _).trans (hd x))
   change max _ _ ≤ ((q + k : ℝ≥0) : ℝ) * D
   rw [NNReal.coe_add, add_mul]
@@ -311,7 +327,8 @@ private theorem contracting_step (T : P ≃ₜ P) (f g : V) (q k : ℝ≥0)
   apply (mul_le_mul hu h₃ dist_nonneg q.2).trans
   rw [mul_add]
   have hq : (q : ℝ) ≤ 1 := by exact_mod_cast (le_self_add.trans hsmall.le : q ≤ 1)
-  exact add_le_add_right (mul_le_of_le_one_left (mul_nonneg k.2 (dist_nonneg (x := u) (y := v))) hq) _
+  exact add_le_add_right (mul_le_of_le_one_left (mul_nonneg k.2 (dist_nonneg (x := u)
+      (y := v))) hq) _
 
 private theorem step_fixed_iff (T : P ≃ₜ P) (f g u : V)
     (hT : ∀ x, T x = S.prodCongr U x + f x) :

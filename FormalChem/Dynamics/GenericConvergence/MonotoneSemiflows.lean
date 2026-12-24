@@ -1,11 +1,15 @@
-import FormalChem.Dynamics.KamkeComparison
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Topology.MetricSpace.HausdorffDistance
+module
+
+public import FormalChem.Dynamics.KamkeComparison
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
 # Limit sets and generic convergence for strongly monotone semiflows
 -/
+
+@[expose] public section
 
 namespace FormalChem.Dynamics.GenericConvergence
 
@@ -26,7 +30,8 @@ def StronglyMonotone (F : Flow ℝ≥0 D) : Prop :=
 theorem cooperative_solution_map_monotone {f : State n → State n}
     (hf : ContDiff ℝ 1 f) (hJ : OffDiagonalNonnegative f)
     {F : Flow ℝ≥0 D} (hsol : ∀ x : D, ∀ T : ℝ≥0,
-      Chemlib.Dynamics.IsForwardSolutionSegment f x.val (fun t : ℝ => (F t.toNNReal x).val) T) (t : ℝ≥0) :
+      Chemlib.Dynamics.IsForwardSolutionSegment f x.val (fun t : ℝ =>
+          (F t.toNNReal x).val) T) (t : ℝ≥0) :
     Monotone (F t) := by
   intro x y hxy
   simpa using solutions_ordered_of_offDiagonal hf hJ (hsol x t) (hsol y t) hxy
@@ -34,6 +39,7 @@ theorem cooperative_solution_map_monotone {f : State n → State n}
 
 variable {F : Flow ℝ≥0 D}
 
+/-- Strong monotonicity implies order preservation. -/
 theorem StronglyMonotone.monotone (hF : StronglyMonotone F) (t : ℝ≥0) : Monotone (F t) := by
   rcases eq_or_ne t 0 with rfl | ht
   · simpa using (monotone_id : Monotone (id : D → D))
@@ -87,7 +93,8 @@ private theorem multiples_cover_tail {a b : ℝ≥0} (ha : 0 < a) (hab : a < b) 
   have hk' : 0 < (k : ℝ≥0) := by exact_mod_cast (show 0 < k by omega)
   have hlo : k * a ≤ t := (le_div_iff₀ ha).mp (Nat.floor_le zero_le)
   have hhi : t < (k + 1 : ℝ≥0) * a := (div_lt_iff₀ ha).mp (Nat.lt_floor_add_one _)
-  refine ⟨k, t / k, ⟨(le_div_iff₀ hk').mpr (by simpa only [mul_comm a] using hlo), (div_lt_iff₀ hk').mpr ?_⟩,
+  refine ⟨k, t / k, ⟨(le_div_iff₀ hk').mpr (by simpa only [mul_comm a] using hlo),
+      (div_lt_iff₀ hk').mpr ?_⟩,
     (mul_div_cancel₀ _ hk'.ne').symm⟩
   apply hhi.trans_le
   change ((k : ℝ) + 1) * a ≤ (b : ℝ) * k
@@ -135,7 +142,8 @@ private theorem omega_le_of_rise (hF : StronglyMonotone F) {x p q : D} {a b : �
   let d := b - a
   have hd : 0 < d := tsub_pos_of_lt hab
   have he : F d (F a x) = F b x := by rw [← F.map_add, tsub_add_cancel_of_le hab.le]
-  have hcont : Continuous (fun t : ℝ≥0 => F t (F a x)) := F.continuous continuous_id continuous_const
+  have hcont : Continuous (fun t : ℝ≥0 => F t (F a x)) := F.continuous continuous_id
+      continuous_const
   have hnear := strong_eventually (tendsto_const_nhds (x := F a x)) (hcont.tendsto d) (he ▸ hr)
   obtain ⟨e, hde, hI⟩ := exists_Ico_subset_of_mem_nhds hnear (exists_gt d)
   have hm := fun t (u v : D) (h : u ≤ v) => hF.monotone t h
@@ -572,7 +580,8 @@ theorem exceptional_volume_zero (hD : MeasurableSet D) (hF : StronglyMonotone F)
   obtain ⟨s, h⟩ := hs.exists
   have he : volume ((fun w : State n => w + (fun _ => s)) ⁻¹' B) = 0 :=
     by simpa only [not_not, preimage, Pi.add_def] using ae_iff.mp h
-  rwa [(measurePreserving_add_right volume (fun _ : Fin n => s)).measure_preimage hm.nullMeasurableSet] at he
+  rwa [(measurePreserving_add_right volume (fun _ : Fin n =>
+      s)).measure_preimage hm.nullMeasurableSet] at he
 
 /-- The omega-limit of a precompact continuous-time orbit is connected. -/
 theorem omega_connected {x : D} (hx : PrecompactOrbit F x) : IsConnected (omega F x) := by
@@ -616,7 +625,8 @@ private theorem lower_sequence [NeZero n] (hD : IsOpen D) (hF : StronglyMonotone
       ∀ i j, i < j → StrictlyBelow (z i).val (z j).val := by
   let B := {s : ℝ | (fun i => x.val i + s) ∈ Subtype.val '' {y | ¬ Quasiconvergent F y}}
   have hnull : volume B = 0 := (line_section_countable hF hc x.val).measure_zero _
-  have hd : Dense Bᶜ := interior_eq_empty_iff_dense_compl.mp (volume.interior_eq_empty_of_null hnull)
+  have hd : Dense Bᶜ := interior_eq_empty_iff_dense_compl.mp
+      (volume.interior_eq_empty_of_null hnull)
   let u := fun s : ℝ => fun i => x.val i + s
   have hu : Tendsto u (𝓝 0) (𝓝 x.val) := by
     have hc : Continuous u := by unfold u; fun_prop
@@ -681,7 +691,8 @@ private theorem interior_near_exception [NeZero n] (hD : IsOpen D) (hF : Strongl
   have H : StrictlyBelow p.val (F 1 a).val := hpfix 1 ▸ hF hpa zero_lt_one
   obtain ⟨t₀, _, ht₀⟩ := omega_visit (invariant_omega x 1 ha)
     (strong_eventually (tendsto_const_nhds (x := p)) tendsto_id H) 0
-  have hn := strong_eventually (tendsto_const_nhds (x := p)) (((F.continuous_toFun t₀).tendsto x).comp hz) ht₀
+  have hn := strong_eventually (tendsto_const_nhds (x := p))
+      (((F.continuous_toFun t₀).tendsto x).comp hz) ht₀
   obtain ⟨N, hN⟩ := eventually_atTop.mp hn
   have heq (j : ℕ) (hj : N ≤ j) : e j = p := by
     apply (hle j).antisymm

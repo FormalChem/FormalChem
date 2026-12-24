@@ -1,4 +1,6 @@
-import Chemlib.Kinetics.ArrheniusLaw
+module
+
+public import Chemlib.Kinetics.ArrheniusLaw
 
 /-!
 # General acid-base catalysis and solvent leveling
@@ -24,6 +26,8 @@ As `Ka` grows, the molecular contribution then vanishes and the rate tends
 to the solvated-proton coefficient. At unit slope a residual molecular
 contribution remains.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.AcidBaseCatalysis
 
@@ -72,9 +76,13 @@ theorem observedRate_eq_weighted_totals {ι : Type*} (s : Finset ι)
 
 /-- A homologous family shares an Arrhenius prefactor, reference barrier and temperature. -/
 structure Family where
+  /-- Arrhenius prefactor. -/
   prefactor : ℝ
+  /-- Reference activation barrier. -/
   barrier : ℝ
+  /-- Molar gas constant. -/
   gasConstant : ℝ
+  /-- Absolute temperature. -/
   temperature : ℝ
 
 /-- Interpolate the two endpoint activation energies at a given dissociation energy. -/
@@ -103,7 +111,8 @@ theorem bronsted_log_affine (f : Family) (hp : 0 < f.prefactor) {u v : ℝ}
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hs : 0 < u + v) (energy K : ℝ)
     (hK : K = Real.exp (-(energy / (f.gasConstant * f.temperature)))) :
     let a := v / (u + v)
-    a ∈ Set.Icc (0 : ℝ) 1 ∧ Real.log (f.rate a energy) = Real.log (f.rate a 0) + a * Real.log K := by
+    a ∈ Set.Icc (0 : ℝ) 1 ∧ Real.log (f.rate a energy) = Real.log (f.rate a 0) +
+        a * Real.log K := by
   refine ⟨bronsted_slope_mem_Icc hu hv hs, ?_⟩
   rw [hK, Real.log_exp, log_rate f hp, log_rate f hp]
   ring
@@ -112,10 +121,11 @@ private theorem log_intrinsic (f : Family) (hp : 0 < f.prefactor)
     (ht : f.gasConstant * f.temperature ≠ 0) (a x : ℝ) :
     Real.log (f.intrinsic a x) = Real.log (f.rate a 0) + a * x := by
   rw [Family.intrinsic, log_rate f hp, log_rate f hp]
-  generalize hscale : f.gasConstant * f.temperature = scale at *
+  generalize _hscale : f.gasConstant * f.temperature = scale at *
   field_simp [ht]
   ring
 
+/-- Logarithmic derivative of the intrinsic rate. -/
 theorem intrinsic_log_hasDerivAt (f : Family) (hp : 0 < f.prefactor)
     (ht : f.gasConstant * f.temperature ≠ 0) (a x : ℝ) :
     HasDerivAt (fun y => Real.log (f.intrinsic a y)) a x := by
@@ -130,6 +140,7 @@ theorem intrinsic_slope_tendsto_zero_iff (f : Family) (hp : 0 < f.prefactor)
     funext fun x => (intrinsic_log_hasDerivAt f hp ht a x).deriv
   rw [heq, tendsto_const_nhds_iff]
 
+/-- The reference rate and exponential response determine the intrinsic rate. -/
 theorem intrinsic_eq_reference_mul_exp (f : Family) (hp : 0 < f.prefactor)
     (ht : f.gasConstant * f.temperature ≠ 0) (a x : ℝ) :
     f.intrinsic a x = f.rate a 0 * Real.exp (a * x) := by
@@ -142,6 +153,7 @@ def molecularChannel (k : ℝ → ℝ) (b x : ℝ) : ℝ := k x * (b / (b + Real
 /-- Solvated-proton channel per transferable proton. -/
 def solvatedChannel (p b x : ℝ) : ℝ := p * (Real.exp x / (b + Real.exp x))
 
+/-- Total rate for molecular and solvated catalytic channels. -/
 def leveledRate (k : ℝ → ℝ) (p b x : ℝ) : ℝ :=
   molecularChannel k b x + solvatedChannel p b x
 
@@ -183,14 +195,17 @@ theorem molecularChannel_tendsto_zero (k : ℝ → ℝ) {c a b : ℝ}
     Tendsto (molecularChannel k b) atTop (𝓝 0) := by
   change Tendsto (fun x => molecularChannel k b x) _ _
   simp only [fun x => molecular_scaled k hk b x hb]
-  simpa [Pi.div_def] using (((decay (sub_neg.mpr ha)).const_mul (c * b)).div (solvent_den_limit b) one_ne_zero)
+  simpa [Pi.div_def] using (((decay (sub_neg.mpr ha)).const_mul (c *
+      b)).div (solvent_den_limit b) one_ne_zero)
 
+/-- The solvated channel approaches the specific catalytic rate. -/
 theorem solvatedChannel_tendsto_specific (p : ℝ) {b : ℝ} (hb : 0 < b) :
     Tendsto (solvatedChannel p b) atTop (𝓝 p) := by
   change Tendsto (fun x => solvatedChannel p b x) _ _
   simp only [fun x => solvated_scaled p b x hb]
   simpa [Pi.div_def] using (tendsto_const_nhds (x := p)).div (solvent_den_limit b) one_ne_zero
 
+/-- The leveled rate approaches the specific catalytic rate. -/
 theorem leveledRate_tendsto_specific (k : ℝ → ℝ) {c a b : ℝ} (p : ℝ)
     (hk : ∀ x, k x = c * Real.exp (a * x)) (ha : a < 1) (hb : 0 < b) :
     Tendsto (leveledRate k p b) atTop (𝓝 p) := by
@@ -220,7 +235,8 @@ theorem leveled_logSlope_tendsto_zero (k : ℝ → ℝ) {c a p b : ℝ}
     Tendsto (deriv (fun y => Real.log (leveledRate k p b y))) atTop (𝓝 0) := by
   change Tendsto (fun x => deriv _ x) _ _
   simp only [fun x => leveled_logSlope k hk hc hp hb x]
-  have hd := (((Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot).mul_const (-1)).const_mul b).div
+  have hd := (((Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot).mul_const
+      (-1)).const_mul b).div
     (solvent_den_limit b) one_ne_zero
   have hden : Tendsto (fun x : ℝ => b * (Real.exp (-x) * (-1)) / (1 + b * Real.exp (-x)))
       atTop (𝓝 0) := by simpa [Pi.div_def, Function.comp_def] using hd

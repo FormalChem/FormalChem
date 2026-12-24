@@ -1,7 +1,9 @@
-import Chemlib.Dynamics.Flow
-import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+module
+
+public import Chemlib.Dynamics.Flow
+public import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Streeter–Phelps oxygen sag in a river
@@ -16,6 +18,8 @@ Time zero is the mixing section. The analysis excludes photosynthesis, sediment 
 and downstream inputs. Following Streeter and Phelps, *Public Health Bulletin* 146 (1925).
 -/
 
+@[expose] public section
+
 namespace FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps
 
 open Real Set Filter Chemlib.Dynamics
@@ -27,6 +31,7 @@ noncomputable section
 /-- Plug-flow transit is the nonsorbing case of the advective arrival time. -/
 def travelTime (x u : ℝ) : ℝ := ContaminantTransport.arrivalTime x u 1 0 0
 
+/-- Travel time equals distance divided by stream speed. -/
 theorem travelTime_eq (x u : ℝ) : travelTime x u = x / u := by
   unfold travelTime ContaminantTransport.arrivalTime ContaminantTransport.frontVelocity
     ContaminantTransport.retardation
@@ -59,10 +64,12 @@ deficit l and z. The divided difference covers coincident rate constants. -/
 def deficit (d a l z t : ℝ) : ℝ :=
   d * l * exp (-d * t) * t * expRatio ((d - a) * t) + z * exp (-a * t)
 
+/-- Oxygen deficit when the two rate constants coincide. -/
 theorem deficit_equal (d l z t : ℝ) :
     deficit d d l z t = (d * l * t + z) * exp (-d * t) := by
   simp [deficit, ratio_zero]; ring
 
+/-- Oxygen deficit for distinct rate constants. -/
 theorem deficit_distinct {d a : ℝ} (h : a ≠ d) (l z t : ℝ) :
     deficit d a l z t =
       d * l / (a - d) * (exp (-d * t) - exp (-a * t)) + z * exp (-a * t) := by
@@ -75,6 +82,7 @@ theorem deficit_distinct {d a : ℝ} (h : a ≠ d) (l z t : ℝ) :
   ring_nf at he ⊢
   linear_combination (d * l * (a - d)) * he
 
+/-- The deficit is continuous as the rate constants coalesce. -/
 theorem deficit_rate_limit (d l z t : ℝ) :
     Tendsto (fun a => deficit d a l z t) (𝓝 d) (𝓝 ((d * l * t + z) * exp (-d * t))) := by
   rw [← deficit_equal]
@@ -95,6 +103,7 @@ private theorem exp_linear (c t : ℝ) :
     HasDerivAt (fun s => exp (c * s)) (c * exp (c * t)) t := by
   simpa [mul_comm] using ((hasDerivAt_id t).const_mul c).exp
 
+/-- Biochemical oxygen demand satisfies first-order decay. -/
 theorem bod_hasDerivAt (d l t : ℝ) : HasDerivAt (bod d l) (-d * bod d l t) t := by
   exact ((exp_linear (-d) t).const_mul l).congr_deriv (by unfold bod; ring)
 
@@ -112,18 +121,21 @@ theorem deficit_hasDerivAt (d a l z t : ℝ) :
       (d * l / (a - d))).add ((exp_linear (-a) t).const_mul z)).congr_deriv
     dsimp [bod]; field_simp [sub_ne_zero.mpr h]; ring
 
+/-- Nonnegative initial data give a nonnegative deficit. -/
 theorem deficit_nonneg {d l z t : ℝ} (a : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l) (hz : 0 ≤ z)
     (ht : 0 ≤ t) : 0 ≤ deficit d a l z t := by
   unfold deficit
   have := ratio_pos ((d - a) * t)
   positivity
 
+/-- Strict positivity of the oxygen deficit under positive demand or initial deficit. -/
 theorem deficit_pos {d l z t : ℝ} (a : ℝ) (hd : 0 < d) (hl : 0 ≤ l) (hz : 0 ≤ z)
     (ht : 0 < t) (hn : 0 < l ∨ 0 < z) : 0 < deficit d a l z t := by
   unfold deficit
   have := ratio_pos ((d - a) * t)
   rcases hn with h | h <;> positivity
 
+/-- Oxygen deficit vanishes in the long-time limit. -/
 theorem deficit_recovery {d a : ℝ} (hd : 0 < d) (ha : 0 < a) (l z : ℝ) :
     Tendsto (deficit d a l z) atTop (𝓝 0) := by
   have hlim (k : ℝ) (hk : 0 < k) : Tendsto (fun t => exp (-k * t)) atTop (𝓝 0) := by
@@ -141,11 +153,14 @@ theorem deficit_recovery {d a : ℝ} (hd : 0 < d) (ha : 0 < a) (l z : ℝ) :
 /-- Coordinates are remaining BOD (true) and oxygen deficit (false). -/
 def state (l z : ℝ) : Bool → ℝ := fun i => if i then l else z
 
+/-- Coupled oxygen demand and deficit balance equations. -/
 def balances (d a : ℝ) (y : Bool → ℝ) : Bool → ℝ :=
   state (-d * y true) (d * y true - a * y false)
 
+/-- Explicit state trajectory for oxygen demand and deficit. -/
 def trajectory (d a l z t : ℝ) : Bool → ℝ := state (bod d l t) (deficit d a l z t)
 
+/-- The trajectory solves the coupled initial value problem. -/
 theorem trajectory_solves (d a l z : ℝ) :
     IsGlobalForwardSolution (balances d a) (state l z) (trajectory d a l z) := by
   apply (isGlobalForwardSolution_iff_ici ..).2
@@ -167,6 +182,7 @@ private theorem homogeneous_zero {f : ℝ → ℝ} {k : ℝ} (h0 : f 0 = 0)
     (fun s hs => (hh s hs.1).mono (Ici_subset_Ici.mpr hs.1)) t ⟨ht, le_rfl⟩
   simpa [h0, exp_ne_zero] using hc
 
+/-- The coupled initial value problem determines the trajectory uniquely. -/
 theorem trajectory_unique {d a l z : ℝ} {y : ℝ → Bool → ℝ}
     (hy : IsGlobalForwardSolution (balances d a) (state l z) y) :
     EqOn y (trajectory d a l z) (Ici 0) := by
@@ -195,6 +211,7 @@ def criticalTime (d a l z : ℝ) : ℝ :=
   if a = d then 1 / d - z / (d * l)
   else log (a / d * (1 - z * (a - d) / (d * l))) / (a - d)
 
+/-- Oxygen deficit at the critical time. -/
 def criticalDeficit (d a l z : ℝ) : ℝ := deficit d a l z (criticalTime d a l z)
 
 private def scaledSlope (d a l z t : ℝ) : ℝ :=
@@ -225,6 +242,7 @@ private theorem logArg_pos {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤
   apply mul_pos (div_pos ha hd) (sub_pos.mpr ((div_lt_one (mul_pos hd hl)).mpr ?_))
   nlinarith [mul_nonneg hz hd.le]
 
+/-- The deficit is stationary at the critical time. -/
 theorem critical_stationary {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤ z)
     (hr : a * z < d * l) :
     d * bod d l (criticalTime d a l z) - a * criticalDeficit d a l z = 0 := by
@@ -245,6 +263,7 @@ theorem critical_stationary {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 �
     rw [bod, deficit_distinct h, he']
     field_simp [sub_ne_zero.mpr h]; ring
 
+/-- An initially rising deficit has positive critical time. -/
 theorem criticalTime_pos {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤ z)
     (hr : a * z < d * l) : 0 < criticalTime d a l z := by
   by_contra! hn
@@ -255,6 +274,7 @@ theorem criticalTime_pos {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤ z
   simp [bod, deficit] at h
   linarith
 
+/-- Critical deficit from the balance between consumption and reaeration. -/
 theorem criticalDeficit_eq {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤ z)
     (hr : a * z < d * l) :
     criticalDeficit d a l z = d / a * l * exp (-d * criticalTime d a l z) := by
@@ -271,6 +291,7 @@ private theorem scaledSlope_eq (d a l z t : ℝ) :
     scaledSlope d a l z t = exp (a * t) * deriv (deficit d a l z) t := by
   rw [(deficit_hasDerivAt ..).deriv]; rfl
 
+/-- The critical time is the unique stationary time in the rising case. -/
 theorem stationary_iff_criticalTime {d a l z t : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤ z)
     (hr : a * z < d * l) :
     deriv (deficit d a l z) t = 0 ↔ t = criticalTime d a l z := by
@@ -304,6 +325,7 @@ theorem critical_strict_max {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 �
     rw [hc, scaledSlope_eq] at hp
     exact neg_of_mul_neg_right hp (exp_pos _).le
 
+/-- A nonrising initial deficit decreases strictly under the stated conditions. -/
 theorem deficit_strictAnti_of_nonrising {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a)
     (hl : 0 ≤ l) (_hz : 0 ≤ z) (hn : 0 < l ∨ 0 < z) (hr : d * l ≤ a * z) :
     StrictAntiOn (deficit d a l z) (Ici 0) := by
@@ -323,8 +345,10 @@ theorem deficit_strictAnti_of_nonrising {d a l z : ℝ} (hd : 0 < d) (ha : 0 < a
     rw [scaledSlope_eq] at hh
     exact neg_of_mul_neg_right (hh.trans_le h0) (exp_pos _).le
 
+/-- Zero initial demand and deficit give zero deficit throughout. -/
 theorem deficit_zero_data (d a t : ℝ) : deficit d a 0 0 t = 0 := by simp [deficit]
 
+/-- The initial deficit bounds all later values in the nonrising case. -/
 theorem boundary_max {d a l z t : ℝ} (hd : 0 < d) (ha : 0 < a) (hl : 0 ≤ l)
     (hz : 0 ≤ z) (hr : d * l ≤ a * z) (ht : 0 ≤ t) : deficit d a l z t ≤ z := by
   by_cases hn : 0 < l ∨ 0 < z
@@ -347,6 +371,7 @@ private theorem ratio_deriv_identity (x : ℝ) :
   rw [heq] at hh
   simpa using hh.unique ((hasDerivAt_exp x).sub_const 1)
 
+/-- Derivative of the exponential divided difference. -/
 theorem expRatio_deriv (x : ℝ) : deriv expRatio x =
     if x = 0 then 1 / 2 else (1 + (x - 1) * exp x) / x ^ 2 := by
   by_cases hx : x = 0
@@ -493,6 +518,7 @@ theorem criticalDeficit_sensitivity_signs {d a l z : ℝ} (hd : 0 < d) (ha : 0 <
         (ratio_deriv_pos _))
       (mul_nonneg (mul_nonneg hz ht.le) (exp_pos _).le))⟩
 
+/-- The peak deficit increases with initial organic load. -/
 theorem criticalDeficit_load_strictMono {d a z : ℝ} (hd : 0 < d) (ha : 0 < a) (hz : 0 ≤ z) :
     StrictMonoOn (fun l => criticalDeficit d a l z) {l | a * z < d * l} := by
   intro x hx y _ hxy
@@ -505,6 +531,7 @@ theorem criticalDeficit_load_strictMono {d a z : ℝ} (hd : 0 < d) (ha : 0 < a) 
   have hh := hr s (interior_subset hs)
   exact (criticalDeficit_sensitivity_signs hd ha hz hh).1
 
+/-- The peak deficit decreases with the reaeration rate. -/
 theorem criticalDeficit_rate_strictAnti {d l z : ℝ} (hd : 0 < d) (hz : 0 ≤ z) :
     StrictAntiOn (fun a => criticalDeficit d a l z) {a | 0 < a ∧ a * z < d * l} := by
   intro x hx y hy hxy

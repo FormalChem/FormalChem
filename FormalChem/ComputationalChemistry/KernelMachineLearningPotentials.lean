@@ -1,10 +1,14 @@
-import Chemlib.ComputationalChemistry.Equivariance
-import Mathlib.Analysis.InnerProductSpace.Reproducing
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
-import Mathlib.Probability.ConditionalExpectation
-import Mathlib.Probability.UniformOn
-import Mathlib.Probability.CondVar
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+public import Chemlib.ComputationalChemistry.Equivariance
+public import Mathlib.Analysis.InnerProductSpace.Reproducing
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+public import Mathlib.Probability.ConditionalExpectation
+public import Mathlib.Probability.UniformOn
+public import Mathlib.Probability.CondVar
 
 /-! # Real kernel regression and atom-centred potentials
 
@@ -24,6 +28,8 @@ prediction error; joint Gaussianity identifies it with the conditional variance.
    establish Gaussian conditional laws.
 5. `expansion_evaluation` evaluates a finite kernel expansion by the reproducing property alone.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -55,20 +61,24 @@ def ridgeMatrix (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Co
     [RKHS ℝ H X ℝ] [DecidableEq I] (x : I → X) (r : ℝ) : Matrix I I ℝ :=
   gram ℝ (fun i => sectionAt H (x i)) + r • 1
 
+/-- Regularized least-squares loss. -/
 def ridgeLoss (x : I → X) (y : I → ℝ) (r : ℝ) (f : H) : ℝ :=
   (∑ i, (f (x i) - y i) ^ 2) + r * ‖f‖ ^ 2
 
+/-- Evaluation of a kernel expansion. -/
 theorem expansion_evaluation (x : I → X) (a : I → ℝ) (z : X) :
     (expansion x a : H) z = ∑ i, a i * (RKHS.kernel H z (x i)) 1 := by
-  change RKHS.eval H z (∑ i, a i • sectionAt H (x i)) = _
+  rw [← RKHS.eval_apply, expansion, map_sum]
   simp [sectionAt]
 
 variable [DecidableEq I]
 
 omit [Fintype I] in
+/-- Positive definiteness of the regularized Gram matrix. -/
 theorem ridgeMatrix_posDef (x : I → X) {r : ℝ} (hr : 0 < r) : (ridgeMatrix H x r).PosDef :=
   Matrix.PosDef.posSemidef_add (posSemidef_gram ..) (Matrix.PosDef.one.smul hr)
 
+/-- Uniqueness of the ridge coefficients. -/
 theorem ridge_coefficients_unique (x : I → X) (y : I → ℝ) {r : ℝ} (hr : 0 < r) :
     ∃! a, ridgeMatrix H x r *ᵥ a = y := by
   have h := ridgeMatrix_posDef (H := H) x hr
@@ -115,7 +125,8 @@ theorem ridge_representer (x : I → X) (y : I → ℝ) {r : ℝ} (hr : 0 < r) (
       g = expansion x ((ridgeMatrix H x r)⁻¹ *ᵥ y) := by
   let a := (ridgeMatrix H x r)⁻¹ *ᵥ y
   let f : H := expansion x a
-  have gap (v : H) := ridge_excess x y a r (solve_system (ridgeMatrix_posDef (H := H) x hr) y) (v - f)
+  have gap (v : H) := ridge_excess x y a r (solve_system (ridgeMatrix_posDef (H :=
+    H) x hr) y) (v - f)
   change (∀ z : H, ridgeLoss x y r g ≤ ridgeLoss x y r z) ↔ g = f
   have bound (z : H) : r * ‖z - f‖ ^ 2 ≤ ridgeLoss x y r z - ridgeLoss x y r f := by
     have hz := gap z
@@ -153,6 +164,7 @@ open Chemlib.ComputationalChemistry.Equivariance
 
 variable {N S D : Type*} [Fintype N]
 
+/-- Squared distance between two sites. -/
 def pairSq (q : Config N) (i j : N) : ℝ := (q i - q j) ⬝ᵥ (q i - q j)
 
 /-- Each channel can incorporate species dependence and a radial cutoff. -/
@@ -173,10 +185,12 @@ theorem atomicEnergy_invariant (s : N → S) (desc : Config N → N → D) (read
   rw [← Equiv.sum_comp p (fun i => readout (s i) (desc q i))]
   simp only [hd, hs]
 
+/-- Energy assembled from local atomic contributions. -/
 def localEnergy (s : N → S) (channel : D → S → S → ℝ → ℝ) (readout : S → (D → ℝ) → ℝ)
     (q : Config N) : ℝ := atomicEnergy s (descriptor s channel) readout q
 
 omit [Fintype N] in
+/-- Rigid motions preserve squared distances. -/
 theorem pairSq_rigid (Q : Matrix (Fin 3) (Fin 3) ℝ) (hQ : Q ∈ orthogonalGroup _ ℝ)
     (t : Fin 3 → ℝ) (q : Config N) (i j : N) :
     pairSq (translate t (applyOrth Q q)) i j = pairSq q i j := by
@@ -192,16 +206,20 @@ private theorem descriptor_relabel (s : N → S) (channel : D → S → S → �
   rw [← Equiv.sum_comp p (fun j => channel d (s (p i)) (s j) (pairSq q (p i) j))]
   simp [hs, pairSq]
 
+/-- Relabeling the atoms preserves local energy. -/
 theorem localEnergy_relabel (s : N → S) (channel : D → S → S → ℝ → ℝ)
     (readout : S → (D → ℝ) → ℝ) (p : Equiv.Perm N) (hs : ∀ i, s (p i) = s i) (q : Config N) :
     localEnergy s channel readout (q ∘ p) = localEnergy s channel readout q := by
   exact atomicEnergy_invariant s _ readout p hs (descriptor_relabel s channel p hs q)
 
+/-- Rigid motions preserve local energy. -/
 theorem localEnergy_rigid (s : N → S) (channel : D → S → S → ℝ → ℝ)
     (readout : S → (D → ℝ) → ℝ) (Q : Matrix (Fin 3) (Fin 3) ℝ) (hQ : Q ∈ orthogonalGroup _ ℝ)
     (t : Fin 3 → ℝ) (q : Config N) :
-    localEnergy s channel readout (translate t (applyOrth Q q)) = localEnergy s channel readout q := by
-  have hd (i : N) : descriptor s channel (translate t (applyOrth Q q)) i = descriptor s channel q i := by
+    localEnergy s channel readout (translate t (applyOrth Q q)) =
+      localEnergy s channel readout q := by
+  have hd (i : N) : descriptor s channel (translate t (applyOrth Q q)) i =
+    descriptor s channel q i := by
     funext d
     simp [descriptor, pairSq_rigid Q hQ]
   exact atomicEnergy_invariant s _ readout (Equiv.refl N) (fun _ => rfl) hd
@@ -217,9 +235,11 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbability
 def observationCov (P : Measure Ω) (Y : Ω → I → ℝ) : Matrix I I ℝ :=
   .of fun i j => cov[fun ω => Y ω i, fun ω => Y ω j; P]
 
+/-- Covariance of observations with the query. -/
 def queryCov (P : Measure Ω) (Y : Ω → I → ℝ) (T : Ω → ℝ) (i : I) : ℝ :=
   cov[fun ω => Y ω i, T; P]
 
+/-- Linear prediction from the observed values. -/
 def predict (b : I → ℝ) (Y : Ω → I → ℝ) (ω : Ω) : ℝ := b ⬝ᵥ Y ω
 
 omit [IsProbabilityMeasure P] in
@@ -253,7 +273,8 @@ theorem residual_uncorrelated (hY : ∀ i, MemLp (fun ω => Y ω i) 2 P) (hT : M
   rw [covariance_comm, covariance_sub_right (hY i) hT (predict_lp hY b), cov_row hY, hb]
   exact sub_self _
 
-private theorem variance_error (hY : ∀ i, MemLp (fun ω => Y ω i) 2 P) (hT : MemLp T 2 P) (b : I → ℝ) :
+private theorem variance_error (hY : ∀ i, MemLp (fun ω => Y ω i) 2 P) (hT : MemLp T 2 P)
+    (b : I → ℝ) :
     Var[T - predict b Y; P] =
       Var[T; P] - 2 * (b ⬝ᵥ queryCov P Y T) + b ⬝ᵥ (observationCov P Y *ᵥ b) := by
   have hv : queryCov P Y (predict b Y) = observationCov P Y *ᵥ b := funext (cov_row hY b)
@@ -263,6 +284,7 @@ private theorem variance_error (hY : ∀ i, MemLp (fun ω => Y ω i) 2 P) (hT : 
 
 variable [DecidableEq I]
 
+/-- Variance of the optimal linear prediction error. -/
 theorem linear_prediction_variance (hY : ∀ i, MemLp (fun ω => Y ω i) 2 P) (hT : MemLp T 2 P)
     (hC : (observationCov P Y).PosDef) :
     let k := queryCov P Y T
@@ -329,7 +351,8 @@ theorem gaussian_posterior (hG : HasGaussianLaw (fun ω => (T ω, Y ω)) P)
     (mY : ∀ i, ∫ ω, Y ω i ∂P = 0) (mT : ∫ ω, T ω ∂P = 0) (hC : (observationCov P Y).PosDef) :
     let k := queryCov P Y T
     let b := (observationCov P Y)⁻¹ *ᵥ k
-    (P[T | observedSigma Y] =ᵐ[P] predict b Y) ∧ (Var[T; P | observedSigma Y] =ᵐ[P] fun _ => Var[T; P] - k ⬝ᵥ b) := by
+    (P[T | observedSigma Y] =ᵐ[P] predict b Y) ∧
+      (Var[T; P | observedSigma Y] =ᵐ[P] fun _ => Var[T; P] - k ⬝ᵥ b) := by
   have hm : (observedSigma Y) ≤ mΩ := hYm.comap_le
   let k := queryCov P Y T
   let b := (observationCov P Y)⁻¹ *ᵥ k
@@ -352,9 +375,12 @@ theorem gaussian_posterior (hG : HasGaussianLaw (fun ω => (T ω, Y ω)) P)
   have hrm : Measurable[MeasurableSpace.comap R inferInstance] R := Measurable.of_comap_le le_rfl
   have hzero := condExp_indep_eq hRm.comap_le hm hrm.stronglyMeasurable hind
   have hsq := condExp_indep_eq hRm.comap_le hm (hrm.pow_const 2).stronglyMeasurable hind
-  have hsub := condExp_sub (hT.integrable one_le_two) (hpred.integrable one_le_two) (observedSigma Y)
-  rw [condExp_of_stronglyMeasurable hm hpmeas.stronglyMeasurable (hpred.integrable one_le_two)] at hsub
-  change (P[T | observedSigma Y] =ᵐ[P] predict b Y) ∧ (Var[T; P | observedSigma Y] =ᵐ[P] fun _ => Var[T; P] - k ⬝ᵥ b)
+  have hsub := condExp_sub (hT.integrable one_le_two) (hpred.integrable one_le_two)
+    (observedSigma Y)
+  rw [condExp_of_stronglyMeasurable hm hpmeas.stronglyMeasurable (hpred.integrable
+    one_le_two)] at hsub
+  change (P[T | observedSigma Y] =ᵐ[P] predict b Y) ∧
+    (Var[T; P | observedSigma Y] =ᵐ[P] fun _ => Var[T; P] - k ⬝ᵥ b)
   have hpost : P[T | observedSigma Y] =ᵐ[P] predict b Y := by
     filter_upwards [hsub, hzero] with ω h₁ h₂
     change _ = (P[T | observedSigma Y]) ω - predict b Y ω at h₁
@@ -385,6 +411,7 @@ structure ModelAssumptions (P : Measure Ω) (Y : Ω → I → ℝ) (T : Ω → �
   training_mean : ∀ i, ∫ ω, Y ω i ∂P = 0
   query_mean : ∫ ω, T ω ∂P = 0
 
+/-- Prediction bounds under the covariance assumptions. -/
 theorem modelAssumptions_bridge {K : Matrix I I ℝ} {k : I → ℝ} {r : ℝ}
     (h : ModelAssumptions P Y T K k r) :
     let b := (K + r • 1)⁻¹ *ᵥ k
@@ -444,8 +471,10 @@ theorem covariance_only_counterexample :
     simpa [hz] using hv
   · have hY : Measurable[observedSigma Y] Y := Measurable.of_comap_le le_rfl
     have hT : Measurable[observedSigma Y] T := by
-      exact (measurable_const.mul (((measurable_pi_apply ()).comp hY).pow_const 2)).sub measurable_const
-    have hle : observedSigma Y ≤ (inferInstance : MeasurableSpace (Fin 3)) := (Measurable.of_discrete (f := Y)).comap_le
+      exact (measurable_const.mul (((measurable_pi_apply ()).comp hY).pow_const 2)).sub
+        measurable_const
+    have hle : observedSigma Y ≤ (inferInstance : MeasurableSpace (Fin 3)) :=
+      (Measurable.of_discrete (f := Y)).comap_le
     change Var[T; P | observedSigma Y] = 0
     rw [condVar, condExp_of_stronglyMeasurable hle hT.stronglyMeasurable (.of_finite), sub_self]
     simp

@@ -1,9 +1,12 @@
-import Batteries.Tactic.OpenPrivate
-import FormalChem.QuantumChemistry.JahnTeller.Triangle
+module
+
+public import FormalChem.QuantumChemistry.JahnTeller.Triangle
 
 /-!
 # Nuclear stabilizers and tetrahedral displacements
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -14,19 +17,13 @@ open scoped Matrix BigOperators ComplexConjugate
 
 variable {G : Type} [Group G] {d : ℕ}
 
-open private FreeOrbit.cartesian_character FreeOrbit.multiplicities_add FreeOrbit.quotient_character
-  FreeOrbit.rigid_inj FreeOrbit.prod_character FreeOrbit.cross_orthogonal
-  from FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
-
-open private Triangle.frame_injective Triangle.frame_covariance Triangle.polar_apply
-  Triangle.planarAction Triangle.planar_tensor
-  from FormalChem.QuantumChemistry.JahnTeller.Triangle
-
 namespace OrbitStabilizer
 open MulAction FreeOrbit
-open scoped Classical
+
 variable {X : Type} [Fintype X] [MulAction G X]
 
+open Classical in
+/-- Permutation character as the number of fixed sites. -/
 theorem permutation_character (g : G) :
     (ofMulAction ℂ G X).character g = ∑ x : X, if g • x = x then 1 else 0 := by
   rw [Representation.character, LinearMap.trace_eq_matrix_trace ℂ (MonoidAlgebra.basis X ℂ)]
@@ -35,6 +32,7 @@ theorem permutation_character (g : G) :
   change (∑ x : X, (Finsupp.single (g • x) (1 : ℂ)) x) = _
   simp [Finsupp.single_apply]
 
+open Classical in
 /-- The fixed-coset formula for induction, with s choosing a transporter from
 the representative x to each site. Its conjugated element belongs to Stab(x). -/
 def inducedCharacter (x : X) (s : X → G) (hs : ∀ y, s y • x = y)
@@ -44,6 +42,8 @@ def inducedCharacter (x : X) (s : X → G) (hs : ∀ y, s y • x = y)
     simp only [mul_smul, hs, h]
     exact (inv_smul_eq_iff).2 (hs y).symm⟩ else 0
 
+open Classical in
+/-- The Cartesian character equals the induced stabilizer character. -/
 theorem orbit_induced_character (T : G →* SpatialMatrix) (x : X) (s : X → G)
     (hs : ∀ y, s y • x = y) (g : G) :
     (cartesian X T).character g =
@@ -58,6 +58,7 @@ theorem orbit_induced_character (T : G →* SpatialMatrix) (x : X) (s : X → G)
 
 variable [Fintype G]
 
+open Classical in
 private theorem weighted_sites (T : G →* SpatialMatrix) (i : IrrepIndex G) :
     characterInner (Representation.character (model i).ρ) (cartesian X T).character =
       (Nat.card G : ℂ)⁻¹ * ∑ x : X, ∑ h : stabilizer G x,
@@ -73,7 +74,8 @@ private theorem weighted_sites (T : G →* SpatialMatrix) (i : IrrepIndex G) :
   exact Finset.sum_subtype (p := fun g : G => g ∈ stabilizer G x) _
     (fun g => by simp [mem_stabilizer_iff]) _
 
-private theorem orbit_weight (f : G → ℂ) (hf : ∀ g k, f (k*g*k⁻¹) = f g)
+open Classical in
+private theorem orbit_weight (f : G → ℂ) (hf : ∀ g k, f (k * g * k⁻¹) = f g)
     (x : X) :
     (Nat.card G : ℂ)⁻¹ * (∑ y : orbit G x, ∑ h : stabilizer G (y : X), f h.val) =
       (Nat.card (stabilizer G x) : ℂ)⁻¹ * ∑ h : stabilizer G x, f h.val := by
@@ -91,13 +93,19 @@ private theorem orbit_weight (f : G → ℂ) (hf : ∀ g k, f (k*g*k⁻¹) = f g
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.card_eq_fintype_card]
   rw [← card_orbit_mul_card_stabilizer_eq_card_group G x, Nat.cast_mul]
   let : Nonempty (orbit G x) := ⟨⟨x, mem_orbit_self x⟩⟩
-  field_simp [NeZero.ne (Fintype.card (orbit G x) : ℂ), NeZero.ne (Fintype.card (stabilizer G x) : ℂ)]
+  field_simp [NeZero.ne (Fintype.card (orbit G x) : ℂ),
+    NeZero.ne (Fintype.card (stabilizer G x) : ℂ)]
 
+open Classical in
 /-- Inner product of the restricted orbital and polar characters on the site stabilizer. -/
 def stabilizerAverage (T : G →* SpatialMatrix) (x : X) (i : IrrepIndex G) : ℂ :=
   characterInner (fun h : stabilizer G x => (Representation.character (model i).ρ) h.val)
     (fun h => (polar T).character h.val)
 
+-- Retain the public enumeration parameters used by the finite sums in the proofs.
+set_option linter.unusedFintypeInType false in
+open Classical in
+/-- Orbit multiplicity as a stabilizer character average. -/
 theorem orbit_reciprocity (T : G →* SpatialMatrix) (x : X)
     (transitive : ∀ y : X, y ∈ orbit G x) (i : IrrepIndex G) :
     (multiplicity i (cartesian X T) : ℂ) = stabilizerAverage T x i := by
@@ -109,6 +117,7 @@ theorem orbit_reciprocity (T : G →* SpatialMatrix) (x : X)
   · exact Fintype.sum_equiv e _ _ (fun _ => rfl)
   · rfl
 
+open Classical in
 /-- Applied to a single orbit in a possibly intransitive molecule, the induction
 and reciprocity formulas require no choice of transporter from the caller. -/
 theorem single_orbit (T : G →* SpatialMatrix) (x : X) (i : IrrepIndex G) :
@@ -124,6 +133,7 @@ theorem single_orbit (T : G →* SpatialMatrix) (x : X) (i : IrrepIndex G) :
   refine ⟨⟨s, hs, funext (orbit_induced_character T a s hs)⟩, ?_⟩
   exact orbit_reciprocity T a (fun y => ⟨s y, hs y⟩) i
 
+open Classical in
 /-- Each distinct nuclear orbit contributes one stabilizer average. The two
 rigid characters are removed once for a noncollinear configuration. -/
 theorem vibration_multiplicity (T : G →* SpatialMatrix) (ht : ∀ g, (T g)ᵀ = T g⁻¹)
@@ -161,7 +171,9 @@ end OrbitStabilizer
 
 namespace Tetrahedral
 
+/-- Tetrahedral group acting by vertex permutations. -/
 abbrev Td := Equiv.Perm (Fin 4)
+/-- Nuclear sites of the tetrahedral geometry. -/
 abbrev Site := Option (Fin 4)
 
 /-- The four vertices are the sign triples with positive product. -/
@@ -169,7 +181,7 @@ def vertex : Fin 4 → Fin 3 → ℤ :=
   ![![1,1,1], ![1,-1,-1], ![-1,1,-1], ![-1,-1,1]]
 
 /-- Axis j bisects the pair of radii through vertex zero and vertex j+1. -/
-private def axes (g : Td) : Matrix (Fin 3) (Fin 3) ℤ := fun i j =>
+def axes (g : Td) : Matrix (Fin 3) (Fin 3) ℤ := fun i j =>
   if vertex (g 0) i = vertex (g j.succ) i then vertex (g 0) i else 0
 
 private theorem axes_vertex : ∀ (g : Td) (v : Fin 4), axes g *ᵥ vertex v = vertex (g v) := by
@@ -182,17 +194,20 @@ private theorem determined {A B : Matrix (Fin 3) (Fin 3) ℤ}
   have b := congrFun (h j.succ) i
   fin_cases j <;> simp [vertex, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at a b ⊢ <;> omega
 
+/-- Integer matrix action of vertex permutations. -/
 def integral : Td →* Matrix (Fin 3) (Fin 3) ℤ where
   toFun := axes
   map_one' := by apply determined; simp [axes_vertex]
   map_mul' g h := by apply determined; simp [← Matrix.mulVec_mulVec, axes_vertex]
 
+/-- Spatial representation of the tetrahedral group. -/
 def spatial : Td →* FreeOrbit.SpatialMatrix :=
   (Int.castRingHom ℝ).mapMatrix.toMonoidHom.comp integral
 
 private theorem integral_orthogonal : ∀ g : Td, (axes g)ᵀ = axes g⁻¹ := by
   decide +kernel
 
+/-- Spatial matrices are orthogonal. -/
 theorem orthogonal (g : Td) : (spatial g)ᵀ = spatial g⁻¹ :=
   congrArg (Int.castRingHom ℝ).mapMatrix (integral_orthogonal g)
 
@@ -201,10 +216,12 @@ instance : MulAction Td Site where
   one_smul x := by cases x <;> rfl
   mul_smul g h x := by cases x <;> rfl
 
+/-- Coordinates of the tetrahedral nuclear sites. -/
 def position : Site → Fin 3 → ℝ
   | none => 0
   | some v => fun i => vertex v i
 
+/-- The spatial action transports nuclear positions. -/
 theorem position_covariant (g : Td) (x : Site) :
     position (g • x) = spatial g *ᵥ position x := by
   cases x with
@@ -214,16 +231,18 @@ theorem position_covariant (g : Td) (x : Site) :
     have e := congrArg (Int.castRingHom ℝ) (congrFun (axes_vertex g v).symm i)
     simpa [Matrix.mulVec, dotProduct, spatial, integral, position] using e
 
+/-- The tetrahedral positions are noncollinear. -/
 theorem nonlinear : FreeOrbit.Nonlinear position := by
   refine ⟨some 0, some 1, some 2, fun h => ?_⟩
   norm_num [position, vertex, cross_apply] at h
 
+/-- Number of nuclear sites fixed by a symmetry. -/
 def fixedCount (g : Td) : ℤ :=
   (∑ x : Fin 4, if g x = x then 1 else 0) + 1
 
 /-- The images of the first two axes determine the permutation of opposite
 edge pairs. The nonzero entry of each column gives the target axis. -/
-private def labels (g : Td) : C3v :=
+def labels (g : Td) : C3v :=
   if axes g 0 0 ≠ 0 then (if axes g 1 1 ≠ 0 then .r 0 else .sr 1)
   else if axes g 1 0 ≠ 0 then (if axes g 0 1 ≠ 0 then .sr 0 else .r 1)
   else if axes g 0 1 ≠ 0 then .r 2 else .sr 2
@@ -236,6 +255,7 @@ private theorem axis_support : ∀ (g : Td) (i j : Fin 3),
     decide +kernel
   exact fun g i j => h g (i,j)
 
+/-- Induced action on opposite edge pairs. -/
 def edgeAction : Td →* C3v where
   toFun := labels
   map_one' := rfl
@@ -252,6 +272,7 @@ def edgeAction : Td →* C3v where
       exact mul_eq_zero_of_right _ (not_ne_iff.mp (mt (axis_support h k j).mp (Ne.symm hk)))
     · simp
 
+/-- Orders of the nuclear site stabilizers. -/
 theorem stabilizer_orders (x : Site) :
     Nat.card (MulAction.stabilizer Td x) = if x.isSome then 6 else 24 := by
   classical
@@ -264,6 +285,7 @@ theorem stabilizer_orders (x : Site) :
       if y.isSome then 6 else 24 := by decide
   exact h x
 
+/-- No nuclear site has a trivial stabilizer. -/
 theorem no_free_orbit : ¬ ∃ x : Site, ∀ g : Td, g • x = x → g = 1 := by
   classical
   rintro ⟨x, hx⟩
@@ -273,6 +295,7 @@ theorem no_free_orbit : ¬ ∃ x : Site, ∀ g : Td, g • x = x → g = 1 := by
   rw [Nat.card_eq_fintype_card, h] at hx'
   split at hx' <;> contradiction
 
+/-- The spatial representation is faithful. -/
 theorem faithful : Function.Injective spatial := by
   intro g h e
   apply Equiv.ext
@@ -287,6 +310,7 @@ theorem faithful : Function.Injective spatial := by
   change (vertex (g v) i : ℝ) = (vertex (h v) i : ℝ) at hi
   exact_mod_cast hi
 
+/-- Distinct tetrahedral vertices are equidistant. -/
 theorem regular_vertices (u v : Fin 4) (h : u ≠ v) :
     ∑ i, (position (some u) i - position (some v) i)^2 = 8 := by
   fin_cases u <;> fin_cases v <;> norm_num [position, vertex, Fin.sum_univ_three] at *
@@ -300,12 +324,16 @@ theorem full_vertex_symmetry (A : FreeOrbit.SpatialMatrix) (g : Td)
   ext i j
   have a := congrFun (eqn 0) i
   have b := congrFun (eqn j.succ) i
-  fin_cases j <;> simp [position, vertex, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at a b ⊢ <;>
+  fin_cases j <;> simp [position, vertex, Matrix.mulVec, dotProduct,
+    Fin.sum_univ_three] at a b ⊢ <;>
     linarith
 
+/-- Real spatial displacement vector. -/
 abbrev Vector := Fin 3 → ℝ
+/-- Real displacement field on the nuclear sites. -/
 abbrev Cartesian := Site → Vector
 
+/-- Cartesian action on real displacements. -/
 def realCartesian : Representation ℝ Td Cartesian where
   toFun g :=
     { toFun := fun D x => spatial g *ᵥ D (g⁻¹ • x)
@@ -314,6 +342,7 @@ def realCartesian : Representation ℝ Td Cartesian where
   map_one' := by ext D x i; simp
   map_mul' g h := by ext D x i; simp [mul_smul, Matrix.mulVec_mulVec]
 
+/-- Rigid displacement from translation and infinitesimal rotation. -/
 def rigid : Vector × Vector →ₗ[ℝ] Cartesian where
   toFun p x := p.1 + p.2 ⨯₃ position x
   map_add' a b := by funext x; simp [add_assoc, add_comm, add_left_comm]
@@ -338,6 +367,7 @@ private theorem rigid_transform (g : Td) (w v : Vector) :
   apply FreeOrbit.cross_orthogonal
   rw [orthogonal, ← map_mul, mul_inv_cancel, map_one]
 
+/-- Subrepresentation of rigid motions. -/
 def rigidSubspace : Subrepresentation realCartesian where
   toSubmodule := rigid.range
   apply_mem_toSubmodule g := by
@@ -347,9 +377,12 @@ def rigidSubspace : Subrepresentation realCartesian where
     change _ + _ ⨯₃ position x = spatial g *ᵥ (t + w ⨯₃ position (g⁻¹ • x))
     rw [Matrix.mulVec_add, ← rigid_transform, ← position_covariant, smul_inv_smul]
 
+/-- Displacements modulo rigid motions. -/
 abbrev Internal := Cartesian ⧸ rigid.range
+/-- Real representation on internal displacements. -/
 abbrev realVibration : Representation ℝ Td Internal := rigidSubspace.quotient
 
+/-- Real dimensions of the Cartesian, rigid and internal spaces. -/
 theorem real_dimensions :
     finrank ℝ Cartesian = 15 ∧ finrank ℝ rigid.range = 6 ∧ finrank ℝ Internal = 9 := by
   have c : finrank ℝ Cartesian = 15 := by
@@ -366,11 +399,13 @@ def strain : (Fin 2 → ℝ) →ₗ[ℝ] Cartesian where
   map_add' a b := by ext x i; simp [mul_add]
   map_smul' c a := by ext x i; simp [mul_left_comm]
 
+/-- Strain mode projected to the internal quotient. -/
 def internalMode : (Fin 2 → ℝ) →ₗ[ℝ] Internal := rigid.range.mkQ.comp strain
 
 private def diagonalComponent (D : Cartesian) (i : Fin 3) : ℝ :=
   ∑ v : Fin 4, (vertex v i : ℝ) * D (some v) i
 
+/-- Projection preserves independent strain coordinates. -/
 theorem internalMode_injective : Function.Injective internalMode := by
   apply LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr ?_)
   intro q h
@@ -406,8 +441,10 @@ private theorem axis_coefficients : ∀ (g : Td) (v : Fin 4) (i j : Fin 3),
 
 private theorem root_sq_real : (Real.sqrt 3)^2 = 3 := Real.sq_sqrt (by norm_num)
 
-abbrev realOrbitals := (Triangle.planar (Real.sqrt 3) root_sq_real).comp edgeAction
+/-- Real orbital matrices for the active doublet. -/
+abbrev realOrbitals := (Triangle.planar (Real.sqrt 3) (by exact root_sq_real)).comp edgeAction
 
+/-- Strain transforms under the orbital action. -/
 theorem strain_covariant (g : Td) (q : Fin 2 → ℝ) :
     realCartesian g (strain q) = strain (realOrbitals g *ᵥ q) := by
   funext x
@@ -424,18 +461,23 @@ theorem strain_covariant (g : Td) (q : Fin 2 → ℝ) :
     let c := edgeAction g
     have cov := congrFun (Triangle.frame_covariance root_sq_real c q) i
     rw [Triangle.polar_apply] at cov
-    change (∑ j, ((integral g i j : ℤ) : ℝ) * ((vertex v j : ℝ) * Triangle.frame (Real.sqrt 3) q j)) =
-      (vertex (g v) i : ℝ) * Triangle.frame (Real.sqrt 3) (Triangle.planarAction (Real.sqrt 3) c *ᵥ q) i
+    change (∑ j, ((integral g i j : ℤ) : ℝ) * ((vertex v j :
+      ℝ) * Triangle.frame (Real.sqrt 3) q j)) =
+      (vertex (g v) i : ℝ) * Triangle.frame (Real.sqrt 3) (Triangle.planarAction
+        (Real.sqrt 3) c *ᵥ q) i
     rw [cov]
     simp_rw [← mul_assoc, ← Int.cast_mul, axis_coefficients]
     simp [apply_ite (Int.cast : ℤ → ℝ), ite_mul, c]
 
+/-- Projection to internal modes intertwines the orbital and vibration actions. -/
 theorem internalMode_equivariant (g : Td) (q : Fin 2 → ℝ) :
     realVibration g (internalMode q) = internalMode (realOrbitals g *ᵥ q) :=
   congrArg rigid.range.mkQ (strain_covariant g q)
 
+/-- First-order doublet perturbation from a distortion. -/
 def derivative (F : ℝ) (q : Fin 2 → ℝ) := RealDoublet.operator (F*q 0,-F*q 1)
 
+/-- The doublet perturbation transforms by conjugation. -/
 theorem derivative_covariant (F : ℝ) (g : Td) (q : Fin 2 → ℝ) :
     derivative F (realOrbitals g *ᵥ q) = realOrbitals g * derivative F q * (realOrbitals g)ᵀ := by
   have h := Triangle.planar_tensor root_sq_real (edgeAction g) (F • q)
@@ -443,6 +485,7 @@ theorem derivative_covariant (F : ℝ) (g : Td) (q : Fin 2 → ℝ) :
   simp only [derivative, RealDoublet.operator, neg_mul]
   exact h
 
+/-- Splitting induced by the internal distortion. -/
 theorem internal_splitting (E K F : ℝ) (hK : 0 < K) (hF : F ≠ 0) :
     internalMode ![1,0] ≠ 0 ∧ (∀ t : ℝ, internalMode (t • ![1,0]) = t • internalMode ![1,0] ∧
       derivative F (t • ![1,0]) = t • RealDoublet.operator (F,0)) ∧
@@ -454,8 +497,10 @@ theorem internal_splitting (E K F : ℝ) (hK : 0 < K) (hF : F ≠ 0) :
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [derivative, RealDoublet.operator, mul_comm]
 
-private abbrev realPolar := FreeOrbit.realElectronic spatial
-private def realAxial : Representation ℝ Td Vector where
+/-- Polar action on real displacement vectors. -/
+abbrev realPolar := FreeOrbit.realElectronic spatial
+/-- Axial action on real rotation vectors. -/
+def realAxial : Representation ℝ Td Vector where
   toFun g := (spatial g).det • realPolar g
   map_one' := by simp
   map_mul' g h := by simp [Matrix.det_mul, smul_smul, mul_comm]
@@ -470,7 +515,7 @@ private def realRigidMap : IntertwiningMap (realPolar.prod realAxial) realCartes
     rw [Matrix.mulVec_add, ← rigid_transform, ← position_covariant, smul_inv_smul]
     rfl
 
-private theorem real_trace_add (g : Td) : realCartesian.character g =
+theorem real_trace_add (g : Td) : realCartesian.character g =
     realPolar.character g + realAxial.character g + realVibration.character g := by
   let ρ := realPolar.prod realAxial
   let I := realRigidMap
@@ -498,16 +543,18 @@ private theorem real_trace_add (g : Td) : realCartesian.character g =
   exact h.trans ((LinearMap.trace_prodMap' _ _).trans
     (congrArg (· + realVibration.character g) (LinearMap.trace_prodMap' _ _)))
 
-private theorem cart_coords {k : Type} [Field k] (A : Matrix Site (Fin 3) k) (x : Site) (i : Fin 3) :
+private theorem cart_coords {k : Type} [Field k] (A : Matrix Site (Fin 3) k) (x :
+    Site) (i : Fin 3) :
     (Matrix.stdBasis k Site (Fin 3)).repr A (x,i) = A x i := by
   let b := Matrix.stdBasis k Site (Fin 3)
   have h := congrArg (fun M : Matrix Site (Fin 3) k => M x i) (b.sum_repr A)
   simpa [b, Fintype.sum_prod_type, Matrix.stdBasis_eq_single, Matrix.single_apply,
     Matrix.sum_apply, ite_and] using h
 
-private theorem complex_cartesian_trace (g : Td) :
+theorem complex_cartesian_trace (g : Td) :
     (realCartesian.character g : ℂ) = (FreeOrbit.cartesian Site spatial).character g := by
-  change (LinearMap.trace ℝ (Matrix Site (Fin 3) ℝ) _ : ℂ) = LinearMap.trace ℂ (Matrix Site (Fin 3) ℂ) _
+  change (LinearMap.trace ℝ (Matrix Site (Fin 3) ℝ) _ :
+    ℂ) = LinearMap.trace ℂ (Matrix Site (Fin 3) ℂ) _
   erw [LinearMap.trace_eq_matrix_trace ℝ (Matrix.stdBasis ℝ Site (Fin 3)),
     LinearMap.trace_eq_matrix_trace ℂ (Matrix.stdBasis ℂ Site (Fin 3))]
   simp only [Matrix.trace, Matrix.diag_apply, Complex.ofReal_sum]

@@ -1,7 +1,11 @@
-import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
-import Mathlib.Analysis.Convolution
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Probability.Distributions.Gaussian.Real
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+public import Mathlib.Analysis.Convolution
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Doppler broadening of an isolated spectral line
@@ -17,6 +21,8 @@ broadening and saturation. Reference: Demtroeder, Laser Spectroscopy,
 Vol. 1: Basic Principles, 4th ed. (2008), Ch. 3.
 -/
 
+@[expose] public section
+
 namespace FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening
 
 noncomputable section
@@ -24,10 +30,13 @@ noncomputable section
 open Real Filter MeasureTheory
 open scoped Topology Convolution
 
+/-- Thermal velocity scale. -/
 def thermalSpeed (k T m : ℝ) : ℝ := √(k * T / m)
 
+/-- Frequency shifted by the line-of-sight velocity. -/
 def dopplerFrequency (ν₀ c v : ℝ) : ℝ := ν₀ * (1 + v / c)
 
+/-- Standard deviation in frequency space. -/
 def dopplerSigma (ν₀ c k T m : ℝ) : ℝ := (ν₀ / c) * thermalSpeed k T m
 
 private def standardNormal (x : ℝ) : ℝ := exp (-(x ^ 2) / 2) / √(2 * π)
@@ -37,15 +46,18 @@ private def standardLorentz (x : ℝ) : ℝ := (1 + x ^ 2)⁻¹ / π
 private def rescale (f : ℝ → ℝ) (s x : ℝ) : ℝ := f (x / s) / s
 
 /-- Centered Gaussian density with standard deviation s. -/
-def gaussian (s : ℝ) : ℝ → ℝ := rescale standardNormal s
+@[no_expose] def gaussian (s : ℝ) : ℝ → ℝ := rescale standardNormal s
 
 /-- Centered Lorentzian density with half-width at half maximum g. -/
-def lorentzian (g : ℝ) : ℝ → ℝ := rescale standardLorentz g
+@[no_expose] def lorentzian (g : ℝ) : ℝ → ℝ := rescale standardLorentz g
 
+/-- Gaussian density of the velocity component. -/
 def velocityDensity (k T m : ℝ) : ℝ → ℝ := gaussian (thermalSpeed k T m)
 
+/-- Doppler profile in frequency space. -/
 def dopplerLine (ν₀ s ν : ℝ) : ℝ := gaussian s (ν - ν₀)
 
+/-- Half width at half maximum. -/
 def halfWidth (s : ℝ) : ℝ := s * √(2 * log 2)
 
 /-- Separation of the two half-height frequencies, in frequency units. -/
@@ -53,6 +65,7 @@ def fwhm (ν₀ c k T m : ℝ) : ℝ :=
   let h := halfWidth (dopplerSigma ν₀ c k T m)
   (ν₀ + h) - (ν₀ - h)
 
+/-- Voigt profile with Doppler broadening. -/
 def voigt (s g : ℝ) : ℝ → ℝ :=
   gaussian s ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] lorentzian g
 
@@ -110,6 +123,7 @@ theorem doppler_changeOfVariables {ν₀ c : ℝ} (hν : 0 < ν₀) (hc : 0 < c)
   unfold dopplerFrequency
   ring
 
+/-- The Doppler profile has unit integral. -/
 theorem dopplerLine_integral (ν₀ : ℝ) {s : ℝ} (hs : 0 < s) :
     ∫ ν, dopplerLine ν₀ s ν = 1 := by
   unfold dopplerLine
@@ -119,10 +133,12 @@ theorem dopplerLine_integral (ν₀ : ℝ) {s : ℝ} (hs : 0 < s) :
 private theorem gaussian_even (s x : ℝ) : gaussian s (-x) = gaussian s x := by
   simp [gaussian, rescale, standardNormal, neg_div]
 
+/-- Reflection about the line center preserves the profile. -/
 theorem dopplerLine_symmetric (ν₀ s x : ℝ) :
     dopplerLine ν₀ s (ν₀ - x) = dopplerLine ν₀ s (ν₀ + x) := by
   simpa [dopplerLine, sub_sub_cancel_left] using gaussian_even s x
 
+/-- The line center is the unique maximum. -/
 theorem dopplerLine_unique_peak (ν₀ : ℝ) {s ν : ℝ} (hs : 0 < s) (hν : ν ≠ ν₀) :
     dopplerLine ν₀ s ν < dopplerLine ν₀ s ν₀ := by
   simp only [dopplerLine, gaussian, rescale, standardNormal, sub_self, zero_div,
@@ -136,7 +152,7 @@ theorem dopplerLine_unique_peak (ν₀ : ℝ) {s ν : ℝ} (hs : 0 < s) (hν : �
 /-- This equivalence identifies both half-height points and excludes all others. -/
 theorem dopplerLine_halfMaximum_iff (ν₀ ν : ℝ) {s : ℝ} (hs : 0 < s) :
     dopplerLine ν₀ s ν = dopplerLine ν₀ s ν₀ / 2 ↔ |ν - ν₀| = halfWidth s := by
-  have hlog : 0 < log 2 := log_pos (by norm_num)
+  have _hlog : 0 < log 2 := log_pos (by norm_num)
   have hroot : 0 < √(2 * π) := by positivity
   have he : exp (-(log 2)) = 1 / 2 := by rw [exp_neg, exp_log (by norm_num)]; ring
   simp only [dopplerLine, gaussian, rescale, standardNormal, sub_self, zero_div,
@@ -152,6 +168,7 @@ theorem dopplerLine_halfMaximum_iff (ν₀ ν : ℝ) {s : ℝ} (hs : 0 < s) :
       rw [sq_eq_sq_iff_abs_eq_abs, abs_div, abs_of_pos hs, abs_of_nonneg (sqrt_nonneg _),
         div_eq_iff hs.ne', halfWidth, mul_comm]
 
+/-- Full width at half maximum of the Gaussian line. -/
 theorem fwhm_eq {ν₀ c k T m : ℝ} (hc : 0 < c) (hk : 0 < k) (hT : 0 < T) (hm : 0 < m) :
     fwhm ν₀ c k T m = 2 * ν₀ * √(2 * k * T * log 2 / (m * c ^ 2)) := by
   have h : 2 * k * T * log 2 / (m * c ^ 2) = (k * T / m) * (2 * log 2) / c ^ 2 := by ring
@@ -159,12 +176,14 @@ theorem fwhm_eq {ν₀ c k T m : ℝ} (hc : 0 < c) (hk : 0 < k) (hT : 0 < T) (hm
   unfold fwhm halfWidth dopplerSigma thermalSpeed
   ring
 
+/-- Temperature scaling of the Doppler width. -/
 theorem fwhm_temperature_scale (ν₀ c k T m : ℝ) {a : ℝ} (ha : 0 < a) :
     fwhm ν₀ c k (a * T) m = √a * fwhm ν₀ c k T m := by
   unfold fwhm halfWidth dopplerSigma thermalSpeed
   rw [show k * (a * T) / m = a * (k * T / m) by ring, sqrt_mul ha.le]
   ring
 
+/-- Mass scaling of the Doppler width. -/
 theorem fwhm_mass_scale (ν₀ c k T m : ℝ) {a : ℝ} (ha : 0 < a) :
     fwhm ν₀ c k T (a * m) = fwhm ν₀ c k T m / √a := by
   unfold fwhm halfWidth dopplerSigma thermalSpeed
@@ -178,9 +197,11 @@ theorem fwhm_molar (ν₀ c k T m : ℝ) {N : ℝ} (hN : 0 < N) :
   unfold fwhm halfWidth dopplerSigma thermalSpeed
   rw [mul_assoc N, mul_div_mul_left _ _ hN.ne']
 
+/-- Convolution representation of the Voigt profile. -/
 theorem voigt_convolution (s g x : ℝ) :
     voigt s g x = ∫ t, gaussian s t * lorentzian g (x - t) := rfl
 
+/-- Normalization of the Voigt profile. -/
 theorem voigt_integral {s g : ℝ} (hs : 0 < s) (hg : 0 < g) : ∫ x, voigt s g x = 1 := by
   have hG : ∫ x, gaussian s x = 1 := integral_rescale_one _ hs integral_standardNormal
   have hL : ∫ x, lorentzian g x = 1 := integral_rescale_one _ hg integral_standardLorentz
@@ -189,6 +210,7 @@ theorem voigt_integral {s g : ℝ} (hs : 0 < s) (hg : 0 < g) : ∫ x, voigt s g 
     (Integrable.of_integral_ne_zero (by rw [hL]; norm_num)), hG, hL]
   norm_num
 
+/-- Reflection symmetry of the Voigt profile. -/
 theorem voigt_symmetric (s g x : ℝ) : voigt s g (-x) = voigt s g x := by
   unfold voigt
   apply convolution_neg_of_neg_eq (L := ContinuousLinearMap.mul ℝ ℝ) (μ := volume)
@@ -228,7 +250,8 @@ theorem voigt_tendsto_gaussian {s : ℝ} (hs : 0 < s) (x : ℝ) :
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     apply div_le_div_of_nonneg_right _ hs.le
     apply div_le_div_of_nonneg_right _ (sqrt_nonneg _)
-    exact exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by norm_num))
+    exact exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _))
+      (by norm_num))
   apply (narrow_kernel_limit standardLorentz _ integral_standardLorentz hc _ hb x).congr
   intro g
   rw [voigt, convolution_mul_swap]
@@ -248,6 +271,32 @@ theorem voigt_tendsto_lorentzian {g : ℝ} (hg : 0 < g) (x : ℝ) :
     apply div_le_div_of_nonneg_right _ pi_pos.le
     exact inv_le_one_of_one_le₀ (by nlinarith [sq_nonneg (y / g)])
   exact narrow_kernel_limit standardNormal _ integral_standardNormal hc _ hb x
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.QuantityBridge
+
+/-- Thermal velocity as a fraction of light speed gives the relative Doppler width. -/
+def sigmaQ (ν₀ : Quantity Frequency) (c : Quantity Velocity) (k : BoltzmannConstant)
+    (t : PositiveTemperature) (m : Quantity (base .mass)) : Quantity Frequency :=
+  let v : Quantity Velocity := ⟨thermalSpeed k.kB t.T m.value⟩
+  Quantity.cast (by dim_eq) (ν₀ * sameDimRatio v c)
+
+/-- The SI value agrees with the standard deviation of the velocity pushforward. -/
+@[chemlib_simp] theorem sigmaQ_value (ν₀ : Quantity Frequency) (c : Quantity Velocity)
+    (k : BoltzmannConstant) (t : PositiveTemperature) (m : Quantity (base .mass)) :
+    (sigmaQ ν₀ c k t m).value = dopplerSigma ν₀.value c.value k.kB t.T m.value := by
+  change ν₀.value * (thermalSpeed k.kB t.T m.value / c.value) =
+    ν₀.value / c.value * thermalSpeed k.kB t.T m.value
+  ring
+
+/-- The Doppler profile at a given detuning has the normalized Gaussian form
+of the slow-modulation limit in line-shape theory. -/
+theorem dopplerLine_gaussianShape (ν₀ ω : ℝ) {Δ : ℝ} (hΔ : 0 < Δ) :
+    dopplerLine ν₀ Δ (ν₀ + ω) = (1 / (√(2 * π) * Δ)) * exp (-ω ^ 2 / (2 * Δ ^ 2)) := by
+  unfold dopplerLine gaussian rescale standardNormal
+  rw [add_sub_cancel_left, show -((ω / Δ) ^ 2) / 2 = -ω ^ 2 / (2 * Δ ^ 2) by
+    field_simp]
+  ring
 
 end
 

@@ -1,7 +1,10 @@
-import Chemlib.PolymerAndSoftMatter.RouseDynamics
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Chemlib.PolymerAndSoftMatter.RouseDynamics
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Reptation in a fixed tube
@@ -31,6 +34,8 @@ the specified Doi contour-length correction with constant positive amplitude
 and Z > c². Constraint release, tube dilation and polydispersity are excluded.
 -/
 
+@[expose] public section
+
 namespace FormalChem.PolymerAndSoftMatter.ReptationDynamics
 
 open Chemlib.PolymerAndSoftMatter
@@ -42,18 +47,23 @@ noncomputable section
 /-- The tube diameter is the RMS end-to-end distance of one entanglement strand. -/
 theorem strand_mesh (Ne : ℕ) {b : ℝ} (hb : 0 ≤ b) :
     Chemlib.PolymerAndSoftMatter.FreelyJointedChain.rms Ne b ^ 2 = (Ne:ℝ) * b ^ 2 := by
-  rw [Chemlib.PolymerAndSoftMatter.FreelyJointedChain.rms_eq Ne hb, mul_pow, sq_sqrt (Nat.cast_nonneg Ne)]
+  rw [Chemlib.PolymerAndSoftMatter.FreelyJointedChain.rms_eq Ne hb, mul_pow,
+    sq_sqrt (Nat.cast_nonneg Ne)]
 
+/-- Number of entanglement strands. -/
 def strands (N Ne : ℝ) := N / Ne
 
+/-- Length of the primitive path. -/
 def pathLength (N Ne a : ℝ) := strands N Ne * a
 
+/-- Primitive path relation in terms of strand geometry. -/
 theorem primitive_path {N Ne a b : ℝ} (ha : 0 < a) (he : 0 < Ne)
     (hmesh : a ^ 2 = Ne * b ^ 2) : pathLength N Ne a = N * b ^ 2 / a := by
   unfold pathLength strands
   field_simp
   linear_combination N * hmesh
 
+/-- Curvilinear diffusion coefficient along the tube. -/
 def tubeDiffusion (N thermal friction : ℝ) := thermal / (N * friction)
 
 /-- Variance of the bead average determines the one-dimensional tube diffusivity. -/
@@ -62,11 +72,14 @@ theorem tube_diffusion_from_rouse {N : ℕ} (hN : 0 < N) (thermal friction dt : 
       (N : ℝ)^2 = 2 * tubeDiffusion N thermal friction * dt :=
   RouseDynamics.center_of_mass_diffusion hN thermal friction dt
 
+/-- Time scale of the slowest tube mode. -/
 def terminalTime (L D : ℝ) := L ^ 2 / (π ^ 2 * D)
 
+/-- Terminal time expressed in chain parameters. -/
 def renewalTime (N Ne a thermal friction : ℝ) :=
   terminalTime (pathLength N Ne a) (tubeDiffusion N thermal friction)
 
+/-- Cubic chain-length dependence of the renewal time. -/
 theorem renewal_cubic {N Ne a b thermal friction : ℝ}
     (ha : 0 < a) (he : 0 < Ne) (hmesh : a ^ 2 = Ne * b ^ 2) :
     renewalTime N Ne a thermal friction =
@@ -89,15 +102,18 @@ theorem scaling_renewal_cubic {N Ne a b thermal friction : ℝ}
   · rw [renewal_cubic ha he hmesh, ← mul_div_assoc, mul_assoc (π ^ 2) (a ^ 2),
       mul_div_mul_left _ _ (pow_ne_zero 2 pi_ne_zero)]
 
+/-- Continuum longest Rouse relaxation time. -/
 def continuumRouseTime (N b thermal friction : ℝ) :=
   N ^ 2 * (friction * b ^ 2 / (3 * π ^ 2 * thermal))
 
+/-- Discrete relaxation approaches its continuum scaling. -/
 theorem discrete_rouse_limit (M : GaussianChainSpring.ModelAssumptions) {T : ℝ}
     (hT : 0 < T) (friction : ℝ) :
     Tendsto (fun N : ℕ => RouseDynamics.relaxationTime (RouseDynamics.spring M T) friction N 1 /
       (N : ℝ)^2) atTop (𝓝 (continuumRouseTime 1 M.length (M.kB * T) friction)) := by
   simpa [continuumRouseTime, mul_assoc] using RouseDynamics.longest_relaxation_limit M hT friction
 
+/-- Renewal time is three times strand count times Rouse time. -/
 theorem renewal_eq_three_strands_rouse {N Ne a b thermal friction : ℝ}
     (ha : 0 < a) (he : 0 < Ne) (hmesh : a ^ 2 = Ne * b ^ 2) :
     renewalTime N Ne a thermal friction = 3 * strands N Ne *
@@ -112,7 +128,7 @@ theorem renewal_eq_three_strands_rouse {N Ne a b thermal friction : ℝ}
 time after multiplication by three times the number of entanglement strands. -/
 theorem discrete_rouse_to_renewal (M : GaussianChainSpring.ModelAssumptions)
     {T Ne a friction : ℝ} (hT : 0 < T) (he : 0 < Ne) (ha : 0 < a) (hf : 0 < friction)
-    (hmesh : a^2 = Ne * M.length^2) :
+    (hmesh : a ^ 2 = Ne * M.length ^ 2) :
     Tendsto (fun N : ℕ => 3 * strands N Ne *
       RouseDynamics.relaxationTime (RouseDynamics.spring M T) friction N 1 /
         renewalTime N Ne a (M.kB*T) friction) atTop (𝓝 1) := by
@@ -127,7 +143,7 @@ theorem discrete_rouse_to_renewal (M : GaussianChainSpring.ModelAssumptions)
   rw [div_self hc.ne'] at h
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-  have hn : 0 < (N:ℝ) := by exact_mod_cast hN
+  have _hn : 0 < (N:ℝ) := by exact_mod_cast hN
   rw [renewal_eq_three_strands_rouse ha he hmesh]
   have hscale : continuumRouseTime N M.length (M.kB*T) friction = (N:ℝ)^2 * c := by
     simp [c, continuumRouseTime]
@@ -146,6 +162,7 @@ theorem gaussian_step_diffusion (M : GaussianChainSpring.ModelAssumptions) (time
       stepDiffusion (M.segments * M.length^2) time := by
   rw [GaussianChainSpring.gaussian_mean_square]
 
+/-- Step diffusion estimated from the terminal time. -/
 theorem terminal_step_diffusion {N Ne a b thermal friction : ℝ}
     (hN : 0 < N) (hb : 0 < b) (ha : 0 < a) (he : 0 < Ne) (hmesh : a ^ 2 = Ne * b ^ 2) :
     stepDiffusion (N * b^2) (renewalTime N Ne a thermal friction) =
@@ -158,6 +175,7 @@ theorem terminal_step_diffusion {N Ne a b thermal friction : ℝ}
   · simp [ht]
   field_simp
 
+/-- Terminal step diffusion relative to tube diffusion. -/
 theorem terminal_step_ratio {N Ne a b thermal friction : ℝ}
     (hN : 0 < N) (hb : 0 < b) (ha : 0 < a) (he : 0 < Ne)
     (ht : 0 < thermal) (hf : 0 < friction) (hmesh : a ^ 2 = Ne * b ^ 2) :
@@ -167,6 +185,7 @@ theorem terminal_step_ratio {N Ne a b thermal friction : ℝ}
   unfold tubeDiffusion strands
   field_simp
 
+/-- Criterion for terminal step diffusion to be slower. -/
 theorem terminal_step_slower_iff {N Ne a b thermal friction : ℝ}
     (hN : 0 < N) (hb : 0 < b) (ha : 0 < a) (he : 0 < Ne)
     (ht : 0 < thermal) (hf : 0 < friction) (hmesh : a ^ 2 = Ne * b ^ 2) :
@@ -179,16 +198,19 @@ theorem terminal_step_slower_iff {N Ne a b thermal friction : ℝ}
 /-- Mean-square crossing of the primitive path, from 2 D t = L². -/
 def crossingTime (L D : ℝ) := L ^ 2 / (2 * D)
 
+/-- Step diffusion estimated from the crossing time. -/
 theorem crossing_step_diffusion {N Ne a b thermal friction : ℝ}
     (hN : 0 < N) (hb : 0 < b) (ha : 0 < a) (he : 0 < Ne)
     (ht : 0 < thermal) (hf : 0 < friction) (hmesh : a ^ 2 = Ne * b ^ 2) :
     stepDiffusion (N * b^2) (crossingTime (pathLength N Ne a)
-      (tubeDiffusion N thermal friction)) = tubeDiffusion N thermal friction / (3 * strands N Ne) := by
+      (tubeDiffusion N thermal friction)) = tubeDiffusion N thermal friction /
+        (3 * strands N Ne) := by
   rw [primitive_path ha he hmesh]
   unfold stepDiffusion crossingTime tubeDiffusion strands
   field_simp
   linear_combination 6 * hmesh
 
+/-- Crossing estimate scales inversely with squared chain length. -/
 theorem crossing_step_inverse_square {N Ne a b thermal friction : ℝ}
     (hN : 0 < N) (hb : 0 < b) (ha : 0 < a) (he : 0 < Ne)
     (ht : 0 < thermal) (hf : 0 < friction) (hmesh : a ^ 2 = Ne * b ^ 2) :
@@ -198,6 +220,7 @@ theorem crossing_step_inverse_square {N Ne a b thermal friction : ℝ}
   unfold tubeDiffusion strands
   field_simp
 
+/-- The crossing estimate lies below the tube diffusivity. -/
 theorem crossing_step_slower {N Ne thermal friction : ℝ}
     (he : 0 < Ne) (hN : Ne < N) (ht : 0 < thermal) (hf : 0 < friction) :
     tubeDiffusion N thermal friction / (3 * strands N Ne) < tubeDiffusion N thermal friction := by
@@ -205,9 +228,11 @@ theorem crossing_step_slower {N Ne thermal friction : ℝ}
   have hz : 1 < strands N Ne := (one_lt_div he).2 hN
   exact div_lt_self (by unfold tubeDiffusion; positivity) (by linarith)
 
+/-- Positive odd mode number indexed from zero. -/
 def oddMode (k : ℕ) : ℝ := 2 * (k : ℝ) + 1
 
-private lemma mode_one_le (k : ℕ) : 1 ≤ oddMode k := by unfold oddMode; linarith [Nat.cast_nonneg (α := ℝ) k]
+private lemma mode_one_le (k : ℕ) : 1 ≤ oddMode k := by
+    unfold oddMode; linarith [Nat.cast_nonneg (α := ℝ) k]
 
 private lemma mode_pos (k : ℕ) : 0 < oddMode k := lt_of_lt_of_le zero_lt_one (mode_one_le k)
 
@@ -218,7 +243,8 @@ private lemma odd_zeta (m : ℕ) (v : ℝ) (h : HasSum (fun n : ℕ => 1 / (n : 
     convert h.mul_left (1 / (2 : ℝ)^m) using 1
     funext n
     simp [f, mul_pow, mul_comm]
-  have ho := h.summable.comp_injective (i := fun k : ℕ => 2*k+1) (by intro i j hij; dsimp at hij; omega)
+  have ho := h.summable.comp_injective (i :=
+    fun k : ℕ => 2*k+1) (by intro i j hij; dsimp at hij; omega)
   have hall := he.even_add_odd (f := f) ho.hasSum
   have hv := hall.unique h
   convert ho.hasSum using 1
@@ -226,18 +252,24 @@ private lemma odd_zeta (m : ℕ) (v : ℝ) (h : HasSum (fun n : ℕ => 1 / (n : 
     simp [oddMode]
   · linarith
 
+/-- Sum of inverse squares over positive odd modes. -/
 theorem odd_inverse_square : HasSum (fun k => 1 / oddMode k ^ 2) (π^2 / 8) := by
   convert odd_zeta 2 _ hasSum_zeta_two using 1; ring
 
+/-- Sum of inverse fourth powers over positive odd modes. -/
 theorem odd_inverse_fourth : HasSum (fun k => 1 / oddMode k ^ 4) (π^4 / 96) := by
   convert odd_zeta 4 _ hasSum_zeta_four using 1; ring
 
+/-- Normalized weight of an odd relaxation mode. -/
 def weight (k : ℕ) := (8 / π^2) * (1 / oddMode k ^ 2)
 
+/-- Exponential damping of a relaxation mode. -/
 def damping (k : ℕ) (u : ℝ) := exp (-(oddMode k ^ 2) * u)
 
+/-- Fraction of the original tube surviving at time t. -/
 def survival (tau t : ℝ) := ∑' k, weight k * damping k (t / tau)
 
+/-- Odd-mode series for survival. -/
 theorem survival_series (tau t : ℝ) : survival tau t = (8 / π^2) *
     ∑' k : ℕ, exp (-((2*(k:ℝ)+1)^2) * t / tau) / (2*(k:ℝ)+1)^2 := by
   rw [← tsum_mul_left]
@@ -266,18 +298,22 @@ private lemma damped_summable {u : ℝ} (hu : 0 ≤ u) :
   .of_nonneg_of_le (fun k => mul_nonneg (weight_pos k).le (exp_pos _).le)
     (fun k => mul_le_of_le_one_right (weight_pos k).le (damping_le_one k hu)) weights_sum.summable
 
+/-- The entire tube survives initially. -/
 theorem survival_initial (tau : ℝ) : survival tau 0 = 1 := by
   simpa [survival, damping] using weights_sum.tsum_eq
 
+/-- Tube survival decreases strictly in time. -/
 theorem survival_strictAnti {tau : ℝ} (h : 0 < tau) : StrictAntiOn (survival tau) (Ici 0) := by
   intro t ht s hs hts
   have dec (k : ℕ) : weight k * damping k (s/tau) < weight k * damping k (t/tau) := by
     apply mul_lt_mul_of_pos_left _ (weight_pos k)
     apply exp_lt_exp.mpr
-    exact mul_lt_mul_of_neg_left (div_lt_div_of_pos_right hts h) (neg_lt_zero.mpr (sq_pos_of_pos (mode_pos k)))
+    exact mul_lt_mul_of_neg_left (div_lt_div_of_pos_right hts h) (neg_lt_zero.mpr
+      (sq_pos_of_pos (mode_pos k)))
   exact (damped_summable (div_nonneg hs h.le)).tsum_lt_tsum (fun k => (dec k).le) (dec 0)
     (damped_summable (div_nonneg ht h.le))
 
+/-- The slowest mode bounds the survival fraction. -/
 theorem survival_exp_bound {tau t : ℝ} (h : 0 < tau) (ht : 0 ≤ t) :
     0 ≤ survival tau t ∧ survival tau t ≤ exp (-(t/tau)) := by
   have hu := div_nonneg ht h.le
@@ -290,14 +326,17 @@ theorem survival_exp_bound {tau t : ℝ} (h : 0 < tau) (ht : 0 ≤ t) :
   apply exp_le_exp.mpr
   nlinarith [mode_one_le k, mul_nonneg (show 0 ≤ oddMode k^2 - 1 by nlinarith [mode_one_le k]) hu]
 
+/-- The initial tube is eventually lost. -/
 theorem survival_tendsto_zero {tau : ℝ} (h : 0 < tau) : Tendsto (survival tau) atTop (𝓝 0) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const h)))
   · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using (survival_exp_bound h ht).1
   · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using (survival_exp_bound h ht).2
 
+/-- Reptation viscosity from plateau modulus and time scale. -/
 def viscosity (G tau : ℝ) := G * ∫ t in Ioi 0, survival tau t
 
+/-- Integrated relaxation gives the viscosity. -/
 theorem viscosity_integral {tau : ℝ} (h : 0 < tau) (G : ℝ) :
     viscosity G tau = π^2 / 12 * G * tau := by
   let rate := fun k => -(oddMode k^2) / tau
@@ -325,9 +364,10 @@ theorem viscosity_integral {tau : ℝ} (h : 0 < tau) (G : ℝ) :
   field_simp
   ring
 
+/-- Reptation viscosity scales cubically with chain length. -/
 theorem viscosity_cubic {N Ne a b thermal friction : ℝ}
     (hn : 0 < N) (ha : 0 < a) (he : 0 < Ne) (ht : 0 < thermal) (hf : 0 < friction)
-    (hmesh : a^2 = Ne * b^2) (G : ℝ) :
+    (hmesh : a ^ 2 = Ne * b ^ 2) (G : ℝ) :
     viscosity G (renewalTime N Ne a thermal friction) =
       (G * friction * b^4 / (12 * a^2 * thermal)) * N^3 := by
   have hp : 0 < renewalTime N Ne a thermal friction := by
@@ -336,12 +376,13 @@ theorem viscosity_cubic {N Ne a b thermal friction : ℝ}
   rw [viscosity_integral hp, renewal_cubic ha he hmesh]
   field_simp
 
+/-- Viscosity corrected for contour length fluctuations. -/
 def clfViscosity (A c Z : ℝ) := A * Z^3 * (1 - c / √Z)^2
 
 /-- The plateau and tube geometry fix the cubic amplitude when N = Ne Z. -/
 theorem corrected_viscosity {Ne a b thermal friction c Z : ℝ} (he : 0 < Ne)
-    (ha : 0 < a) (ht : 0 < thermal) (hf : 0 < friction) (hc : 0 < c) (hz : c^2 < Z)
-    (hmesh : a^2 = Ne * b^2) (G : ℝ) :
+    (ha : 0 < a) (ht : 0 < thermal) (hf : 0 < friction) (hc : 0 < c) (hz : c ^ 2 < Z)
+    (hmesh : a ^ 2 = Ne * b ^ 2) (G : ℝ) :
     viscosity G (renewalTime (Ne*Z) Ne a thermal friction * (1 - c / √Z)^2) =
       clfViscosity (G * friction * b^4 * Ne^3 / (12 * a^2 * thermal)) c Z := by
   have hp : 0 < Z := (sq_nonneg c).trans_lt hz
@@ -354,9 +395,11 @@ theorem corrected_viscosity {Ne a b thermal friction c Z : ℝ} (he : 0 < Ne)
   unfold clfViscosity
   field_simp
 
+/-- Local logarithmic exponent of the corrected viscosity. -/
 def effectiveExponent (c Z : ℝ) := 3 + c / (√Z - c)
 
-theorem clf_log_slope {A c Z : ℝ} (hA : 0 < A) (hc : 0 < c) (hz : c^2 < Z) :
+/-- Logarithmic slope of the corrected viscosity. -/
+theorem clf_log_slope {A c Z : ℝ} (hA : 0 < A) (hc : 0 < c) (hz : c ^ 2 < Z) :
     HasDerivAt (fun x => log (clfViscosity A c (exp x))) (effectiveExponent c Z) (log Z) := by
   have hp : 0 < Z := lt_of_le_of_lt (sq_nonneg _) hz
   have hs : c < √Z := (lt_sqrt (by positivity)).2 hz
@@ -373,22 +416,28 @@ theorem clf_log_slope {A c Z : ℝ} (hA : 0 < A) (hc : 0 < c) (hz : c^2 < Z) :
   field_simp [sub_ne_zero.mpr hs.ne', hdiff.ne']
   linear_combination -c * hs2
 
-theorem clf_exponent_gt_three {c Z : ℝ} (hc : 0 < c) (hz : c^2 < Z) : 3 < effectiveExponent c Z := by
+/-- The corrected exponent exceeds three. -/
+theorem clf_exponent_gt_three {c Z : ℝ} (hc : 0 < c) (hz : c ^ 2 < Z) :
+    3 < effectiveExponent c Z := by
   have hs : c < √Z := (lt_sqrt (by positivity)).2 hz
   exact lt_add_of_pos_right _ (div_pos hc (sub_pos.mpr hs))
 
-theorem clf_exponent_strictAnti {c : ℝ} (hc : 0 < c) : StrictAntiOn (effectiveExponent c) (Ioi (c^2)) := by
+/-- The corrected exponent decreases with strand count. -/
+theorem clf_exponent_strictAnti {c : ℝ} (hc : 0 < c) :
+    StrictAntiOn (effectiveExponent c) (Ioi (c ^ 2)) := by
   intro x hx y _ hxy
   have hs : c < √x := (lt_sqrt (by positivity)).2 hx
   exact add_lt_add_right (div_lt_div_of_pos_left hc (sub_pos.mpr hs)
     (sub_lt_sub_right (sqrt_lt_sqrt (by exact (sq_nonneg c).trans (le_of_lt hx)) hxy) c)) _
 
+/-- The corrected exponent approaches three. -/
 theorem clf_exponent_limit (c : ℝ) : Tendsto (effectiveExponent c) atTop (𝓝 3) := by
   change Tendsto (fun z => 3 + c / (√z - c)) atTop (𝓝 3)
   simpa [sub_eq_add_neg] using
     (tendsto_const_nhds (x := (3 : ℝ))).add
       ((tendsto_atTop_add_const_right _ (-c) tendsto_sqrt_atTop).const_div_atTop c)
 
+/-- Explicit strand count, tube length, diffusivity and renewal time. -/
 theorem worked_example : strands 16 4 = 4 ∧ pathLength 16 4 2 = 8 ∧
     tubeDiffusion 16 1 1 = 1/16 ∧ renewalTime 16 4 2 1 1 = 1024 / π^2 ∧
     effectiveExponent 1 4 = 4 := by
@@ -400,6 +449,7 @@ theorem worked_example : strands 16 4 = 4 ∧ pathLength 16 4 2 = 8 ∧
 /-- In the coordinates x = πs/L and u = t/τ, the generator is the second derivative. -/
 def sineMode (k : ℕ) (x : ℝ) := sin (oddMode k * x)
 
+/-- Sine coefficient of the initial tube profile. -/
 def amplitude (k : ℕ) (u : ℝ) := (4 / π / oddMode k) * damping k u
 
 /-- Positive-time sine series on the rescaled tube. -/
@@ -432,7 +482,8 @@ private lemma amplitude_bounds (k : ℕ) {u v : ℝ} (hv : 0 ≤ v) (hu : v ≤ 
     _ = 4 / π * (oddMode k * damping k u) := by unfold amplitude; field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd hp.le) (by positivity)
   have hA := (amplitude_pos k u).le
-  exact ⟨le_trans (by nlinarith [mul_nonneg hA (sub_nonneg.mpr h1), mul_nonneg hA (sub_nonneg.mpr h2)]) hb,
+  exact ⟨le_trans (by
+    nlinarith [mul_nonneg hA (sub_nonneg.mpr h1), mul_nonneg hA (sub_nonneg.mpr h2)]) hb,
     le_trans (mul_le_mul_of_nonneg_left h2 hA) hb, hb⟩
 
 private lemma trig_bound {a b C : ℝ} (ha : 0 ≤ a) (hab : a ≤ C) (h : |b| ≤ 1) :
@@ -498,10 +549,12 @@ private lemma profile_dt {u : ℝ} (hu : 0 < u) (x : ℝ) :
     ring
   · exact fun k _ hv => laplacian_bound k hh.le (le_of_lt hv) x
 
+/-- Time-dependent survival profile along the tube. -/
 def tubeProfile (L D t s : ℝ) :=
   if t = 0 then (if s ∈ Ioo 0 L then 1 else 0)
   else profile (t / terminalTime L D) (π / L * s)
 
+/-- The initial profile equals one in the tube interior. -/
 theorem initial_interior {L s : ℝ} (hs : s ∈ Ioo 0 L) (D : ℝ) :
     tubeProfile L D 0 s = 1 := by simp [tubeProfile, hs]
 
@@ -535,6 +588,7 @@ theorem tube_heat_equation {L D t : ℝ} (hL : 0 < L) (hD : 0 < D) (ht : 0 < t) 
 
 private lemma odd_nat (k : ℕ) : oddMode k = ((2*k+1 : ℕ) : ℝ) := by simp [oddMode]
 
+/-- The profile vanishes at both absorbing ends. -/
 theorem absorbing_ends {L : ℝ} (hL : 0 < L) (D t : ℝ) :
     tubeProfile L D t 0 = 0 ∧ tubeProfile L D t L = 0 := by
   have hs k : sin (oddMode k * π) = 0 := by rw [odd_nat, sin_nat_mul_pi]
@@ -563,6 +617,7 @@ theorem uniform_sine_coefficient {p : ℕ} (hp : 0 < p) :
   · simp [ho, ho.neg_one_pow]
     ring
 
+/-- Projection of the initial condition gives the mode amplitude. -/
 theorem amplitude_from_initial_projection (k : ℕ) (u : ℝ) :
     amplitude k u = ((2/π) * ∫ x in (0:ℝ)..π, sineMode k x) * damping k u := by
   rw [sine_integral]
@@ -591,7 +646,8 @@ private lemma sine_orthogonal (j k : ℕ) :
     linarith [two_mul_sin_mul_sin (oddMode j*x) (oddMode k*x)]
   simp_rw [eqn]
   rw [intervalIntegral.integral_div, intervalIntegral.integral_sub
-    (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop),
+    (by apply Continuous.intervalIntegrable; fun_prop)
+      (by apply Continuous.intervalIntegrable; fun_prop),
     cosine_integral, cosine_integral]
   simp [hsum, hsub]
   split_ifs <;> simp_all
@@ -603,7 +659,8 @@ private lemma profile_pair {u : ℝ} (hu : 0 < u) {f : ℝ → ℝ} (hf : Contin
   let F := fun k x => amplitude k u * sineMode k x * f x
   have cont k : Continuous (F k) := by unfold F sineMode; fun_prop
   have hi k : IntegrableOn (F k) (Ioc 0 π) := ((cont k).intervalIntegrable 0 π).1
-  obtain ⟨C, hC⟩ := (isCompact_Icc (α := ℝ) (a := 0) (b := π)).exists_bound_of_continuousOn hf.continuousOn
+  obtain ⟨C, hC⟩ := (isCompact_Icc (α := ℝ) (a := 0) (b :=
+    π)).exists_bound_of_continuousOn hf.continuousOn
   have hbound k : (∫ x in Ioc 0 π, ‖F k x‖) ≤ envelope u k * C * π := by
     rw [← intervalIntegral.integral_of_le pi_pos.le]
     calc
@@ -613,10 +670,12 @@ private lemma profile_pair {u : ℝ} (hu : 0 < u) {f : ℝ → ℝ} (hf : Contin
         intro x hx
         exact (norm_mul_le _ _).trans (mul_le_mul
           (trig_bound (amplitude_pos k u).le (amplitude_bounds k hu.le le_rfl).1 (sine_abs k x))
-          (hC x hx) (norm_nonneg _) ((amplitude_pos k u).le.trans (amplitude_bounds k hu.le le_rfl).1))
+          (hC x hx) (norm_nonneg _) ((amplitude_pos k u).le.trans
+            (amplitude_bounds k hu.le le_rfl).1))
       _ = _ := by simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul]; ring
   have hs := integral_tsum_of_summable_integral_norm hi (Summable.of_nonneg_of_le
-    (fun _ => integral_nonneg (fun _ => norm_nonneg _)) hbound (((envelope_sum hu).mul_right C).mul_right π))
+    (fun _ => integral_nonneg (fun _ => norm_nonneg _)) hbound
+      (((envelope_sum hu).mul_right C).mul_right π))
   rw [← intervalIntegral.integral_of_le pi_pos.le] at hs
   simp_rw [← intervalIntegral.integral_of_le pi_pos.le] at hs
   convert hs.symm using 1
@@ -639,6 +698,7 @@ private lemma profile_mass {u : ℝ} (hu : 0 < u) :
   field_simp
   ring
 
+/-- Survival is the spatial mean of the tube profile. -/
 theorem survival_is_spatial_average {L D t : ℝ} (hL : 0 < L) (hD : 0 < D) (ht : 0 < t) :
     (∫ s in (0:ℝ)..L, tubeProfile L D t s) / L = survival (terminalTime L D) t := by
   have htau : 0 < terminalTime L D := by unfold terminalTime; positivity
@@ -657,7 +717,8 @@ private lemma profile_projection {u : ℝ} (hu : 0 < u) (k : ℕ) :
 
 private lemma profile_energy {u : ℝ} (hu : 0 < u) :
     (∫ x in (0:ℝ)..π, profile u x ^ 2) = π * survival 1 (2*u) := by
-  have hc : Continuous (profile u) := continuous_iff_continuousAt.mpr fun x => (profile_dx hu x).continuousAt
+  have hc : Continuous (profile u) :=
+    continuous_iff_continuousAt.mpr fun x => (profile_dx hu x).continuousAt
   simp only [sq, profile_pair hu hc]
   conv_lhs => arg 1; ext k; arg 2; arg 1; ext x; rw [mul_comm]
   simp_rw [profile_projection hu]
@@ -683,21 +744,25 @@ private lemma mass_limit {a : ℝ} (ha : 0 ≤ a) :
   apply tendsto_tsum_of_dominated_convergence (bound := weight) weights_sum.summable
   · intro k
     have h : Continuous (fun u => weight k * damping k (a*u)) := by unfold damping; fun_prop
-    simpa [damping] using ((h.continuousAt (x := 0)).tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0)))
+    simpa [damping] using ((h.continuousAt (x := 0)).tendsto.mono_left (nhdsWithin_le_nhds (s :=
+      Ioi 0)))
   · filter_upwards [self_mem_nhdsWithin] with u hu k
-    rw [Real.norm_of_nonneg (show 0 ≤ weight k * damping k (a*u) from mul_nonneg (weight_pos k).le (exp_pos _).le)]
+    rw [Real.norm_of_nonneg (show 0 ≤ weight k * damping k (a*u) from mul_nonneg
+      (weight_pos k).le (exp_pos _).le)]
     exact mul_le_of_le_one_right (weight_pos k).le (damping_le_one k (mul_nonneg ha (le_of_lt hu)))
 
 private lemma initial_error {u : ℝ} (hu : 0 < u) :
     (∫ x in (0:ℝ)..π, (profile u x - 1)^2) =
       π * survival 1 (2*u) - 2 * (π * survival 1 u) + π := by
-  have hc : Continuous (profile u) := continuous_iff_continuousAt.mpr fun x => (profile_dx hu x).continuousAt
+  have hc : Continuous (profile u) :=
+    continuous_iff_continuousAt.mpr fun x => (profile_dx hu x).continuousAt
   have eqn x : (profile u x - 1)^2 = (profile u x ^ 2 - 2 * profile u x) + 1 := by ring
   simp_rw [eqn]
   rw [intervalIntegral.integral_add (by apply Continuous.intervalIntegrable; fun_prop)
     (continuous_const.intervalIntegrable ..), intervalIntegral.integral_sub
     (f := fun x => profile u x ^ 2) (g := fun x => 2 * profile u x)
-    (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop),
+    (by apply Continuous.intervalIntegrable; fun_prop)
+      (by apply Continuous.intervalIntegrable; fun_prop),
     intervalIntegral.integral_const_mul, profile_energy hu, profile_mass hu]
   simp
 
@@ -710,9 +775,11 @@ theorem uniform_initial_trace {L D : ℝ} (hL : 0 < L) (hD : 0 < D) :
   have hscale : Tendsto (fun t : ℝ => t/tau) (𝓝[>] 0) (𝓝[>] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
     constructor
-    · simpa using ((continuous_id.div_const tau).continuousAt (x := (0:ℝ))).tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+    · simpa using ((continuous_id.div_const tau).continuousAt (x :=
+        (0:ℝ))).tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
     · filter_upwards [self_mem_nhdsWithin] with t ht using div_pos ht htau
-  have hsingle : Tendsto (survival 1) (𝓝[>] 0) (𝓝 1) := by simpa using mass_limit (a := 1) zero_le_one
+  have hsingle : Tendsto (survival 1) (𝓝[>] 0) (𝓝 1) := by
+    simpa using mass_limit (a := 1) zero_le_one
   have h := ((((mass_limit (a := 2) (by norm_num)).const_mul π).sub
     ((hsingle.const_mul π).const_mul 2)).add_const π).div_const π
   have hz : (π * 1 - 2 * (π * 1) + π) / π = 0 := by ring

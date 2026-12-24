@@ -1,12 +1,14 @@
-import Chemlib.Foundations.Premises
-import Chemlib.Thermodynamics.EntropyProduction
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EntropyProduction
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Onsager reciprocity from microscopic reversibility
@@ -42,6 +44,8 @@ I and II (1931), Casimir, *On Onsager's Principle of Microscopic Reversibility*
   remains a separate hypothesis.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Thermodynamics.OnsagerReciprocity
 
 open Chemlib.Thermodynamics
@@ -51,28 +55,43 @@ open EntropyProduction (Force System)
 
 noncomputable section
 
+/-- Real square matrices on the state coordinates. -/
 abbrev Square (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 
 /-- Evolution of centered equilibrium observables in orthonormal coordinates.
 The balance identity is imposed on arbitrary microscopic observables, before
 choosing the thermodynamic channels. Only forward intervals are used. -/
 structure Equilibrium (m : ℕ) where
+  /-- Evolution operators. -/
   T : ℝ → ℝ → Square m
+  /-- Time-reversal matrix. -/
   R : Square m
+  /-- Reversal squares to the identity. -/
   involution : R * R = 1
+  /-- Orthogonal reversal. -/
   orthogonal : Rᵀ * R = 1
+  /-- Identity at equal times. -/
   initial : ∀ s, T s s = 1
+  /-- Composition of forward evolution. -/
   compose : ∀ s t u, s ≤ t → t ≤ u → T s t * T t u = T s u
+  /-- Contraction of observables. -/
   contraction : ∀ s t, s ≤ t → ∀ f : Force m,
     (T s t *ᵥ f) ⬝ᵥ (T s t *ᵥ f) ≤ f ⬝ᵥ f
+  /-- Time translation invariance. -/
   stationary : ∀ s t a, s ≤ t → T (s + a) (t + a) = T s t
+  /-- Microscopic reversibility. -/
   reverse : ∀ s t, s ≤ t → ∀ f h : Force m,
     f ⬝ᵥ T s t *ᵥ h = (R *ᵥ h) ⬝ᵥ T (-t) (-s) *ᵥ (R *ᵥ f)
 
+/-- Observables with specified time-reversal parity. -/
 structure Channels {m : ℕ} (E : Equilibrium m) (n : ℕ) where
+  /-- Channel observables. -/
   obs : Fin n → Force m
+  /-- Reversal signs. -/
   sign : Fin n → ℝ
+  /-- Each sign is plus or minus one. -/
   parity : ∀ i, sign i = 1 ∨ sign i = -1
+  /-- Parity action on each observable. -/
   reverse_obs : ∀ i, E.R *ᵥ obs i = sign i • obs i
 
 variable {m n : ℕ} {E : Equilibrium m} (A : Channels E n)
@@ -80,6 +99,7 @@ variable {m n : ℕ} {E : Equilibrium m} (A : Channels E n)
 /-- The first index refers to the observable at time zero. -/
 def covariance (t : ℝ) : Square n := fun i j => A.obs i ⬝ᵥ E.T 0 t *ᵥ A.obs j
 
+/-- Time reversal exchanges the correlation indices. -/
 theorem correlation_reversal {t : ℝ} (ht : 0 ≤ t) (i j : Fin n) :
     covariance A t i j = A.sign i * A.sign j * covariance A t j i := by
   have hs : E.T (-t) 0 = E.T 0 t := by
@@ -95,6 +115,7 @@ private theorem sign_product (same : ∀ i j, A.sign i = A.sign j) (i j : Fin n)
   rw [same i j]
   rcases A.parity j with h | h <;> rw [h] <;> norm_num
 
+/-- Symmetry of correlations under the parity condition. -/
 theorem correlation_symmetric (same : ∀ i j, A.sign i = A.sign j) {t : ℝ} (ht : 0 ≤ t) :
     (covariance A t)ᵀ = covariance A t := by
   ext i j
@@ -103,8 +124,10 @@ theorem correlation_symmetric (same : ∀ i j, A.sign i = A.sign j) {t : ℝ} (h
 /-- The upstream quadratic force-flux form evaluated with the entropy curvature. -/
 def entropy (g : System n) (S₀ : ℝ) (a : Force n) := S₀ - (1 / 2 : ℝ) * EntropyProduction.sigma g a
 
+/-- Thermodynamic force from entropy curvature. -/
 def force (g : System n) (a : Force n) : Force n := -EntropyProduction.flux g a
 
+/-- Differential of the entropy. -/
 theorem entropy_differential (g : System n) (S₀ : ℝ) (a h : Force n) :
     fderiv ℝ (entropy g S₀) a h = h ⬝ᵥ force g a := by
   have hd := (hasFDerivAt_const S₀ a).sub ((EntropyProduction.sigma_hasFDerivAt g a).const_smul
@@ -115,6 +138,7 @@ theorem entropy_differential (g : System n) (S₀ : ℝ) (a h : Force n) :
   rw [EntropyProduction.form_symmetric, EntropyProduction.form_apply, force, dotProduct_neg]
   ring
 
+/-- Flux induced by the drift. -/
 theorem flux_drift (L : Square n) (g : System n) (a : Force n) :
     L *ᵥ force g a = -((L * g.L) *ᵥ a) := by
   simp [force, EntropyProduction.flux, Matrix.mulVec_neg, Matrix.mulVec_mulVec]
@@ -135,6 +159,7 @@ theorem regression_of_force_law (g : System n) (L : Square n)
   rw [force, EntropyProduction.flux, Matrix.mulVec_neg]
   simp only [Pi.neg_apply, Matrix.mul_apply_eq_vecMul, Matrix.vecMul_transpose]
 
+/-- Onsager–Casimir relations for the transport coefficients. -/
 theorem reciprocal_relations (g : System n) (L : Square n) {k : ℝ} (hk : 0 < k)
     (static : covariance A 0 = k • g.L⁻¹) (reg : Regression A g L) (i j : Fin n) :
     L i j = A.sign i * A.sign j * L j i := by
@@ -154,6 +179,7 @@ theorem reciprocal_relations (g : System n) (L : Square n) {k : ℝ} (hk : 0 < k
   apply mul_left_cancel₀ hk.ne' (b := L i j) (c := A.sign i * A.sign j * L j i)
   linarith only [he]
 
+/-- Symmetry for equal reversal parity. -/
 theorem reciprocal_symmetric (g : System n) (L : Square n) {k : ℝ} (hk : 0 < k)
     (static : covariance A 0 = k • g.L⁻¹) (reg : Regression A g L)
     (same : ∀ i j, A.sign i = A.sign j) : Lᵀ = L := by
@@ -161,21 +187,26 @@ theorem reciprocal_symmetric (g : System n) (L : Square n) {k : ℝ} (hk : 0 < k
   simpa only [transpose_apply, sign_product A same, one_mul] using
     reciprocal_relations A g L hk static reg j i
 
+/-- Entropy production by the transport law. -/
 def production (L : Square n) (X : Force n) : ℝ := X ⬝ᵥ L *ᵥ X
 
+/-- Agreement with the shared entropy production formula. -/
 theorem production_upstream (S : System n) (X : Force n) :
     production S.L X = EntropyProduction.sigma S X ∧
     production S.L X = ∑ i, EntropyProduction.flux S X i * X i :=
   ⟨rfl, EntropyProduction.sigma_flux_force S X⟩
 
+/-- Symmetric part of the transport matrix. -/
 def symmetricPart (L : Square n) : Square n := (1 / 2 : ℝ) • (L + Lᵀ)
 
+/-- Only the symmetric part contributes to entropy production. -/
 theorem production_symmetric_part (L : Square n) (X : Force n) :
     production L X = production (symmetricPart L) X := by
   simp only [production, symmetricPart, Matrix.smul_mulVec, Matrix.add_mulVec, dotProduct_smul,
     dotProduct_add, dotProduct_transpose_mulVec, smul_eq_mul]
   ring
 
+/-- Matrix criterion for the second law. -/
 theorem second_law_iff (L : Square n) :
     (∀ X, 0 ≤ production L X) ↔ (symmetricPart L).PosSemidef := by
   have herm : (symmetricPart L).IsHermitian := by
@@ -213,7 +244,8 @@ private def rate : Fin 2 → ℝ := ![1, 3]
 private def kernel (s t : ℝ) : Square 2 :=
   diagonal (fun i => Real.exp (-rate i * (t - s)))
 
-def equilibrium : Equilibrium 2 where
+/-- Equilibrium evolution of the example. -/
+@[no_expose] def equilibrium : Equilibrium 2 where
   T := kernel
   R := 1
   involution := one_mul _
@@ -249,17 +281,20 @@ def equilibrium : Equilibrium 2 where
 
 private def weight : Fin 2 → ℝ := ![1, -1]
 
-def channels : Channels equilibrium 2 where
+/-- Observable channels of the example. -/
+@[no_expose] def channels : Channels equilibrium 2 where
   obs := fun i => ![1, weight i]
   sign := fun _ => 1
   parity := fun _ => Or.inl rfl
   reverse_obs := by simp [equilibrium]
 
+/-- Entropy curvature of the example. -/
 def curvature : System 2 where
   L := 1
   symmetry := transpose_one
   positive := Matrix.PosDef.one
 
+/-- Transport matrix of the example. -/
 def transport : Square 2 := !![2, -1; -1, 2]
 
 /-- In physical channel coordinates the diagonal is the sum of the two
@@ -273,6 +308,7 @@ theorem covariance_explicit (t : ℝ) :
     simp [covariance, channels, equilibrium, kernel, rate, weight, dotProduct, mulVec_diagonal,
       Fin.sum_univ_two] <;> ring
 
+/-- Static covariance of the channels. -/
 theorem static_covariance : covariance channels 0 = (2 : ℝ) • curvature.L⁻¹ := by
   rw [covariance_explicit]
   ext i j
@@ -294,7 +330,8 @@ theorem covariance_matrix_exp (t : ℝ) :
   let d : Fin 2 → ℝ := ![-t, -3*t]
   have diag : (-t) • transport = (U : Square 2) * diagonal d * (↑(U⁻¹) : Square 2) := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [U, d, transport, Matrix.mul_apply, vecMul_diagonal, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> norm_num [U, d, transport, Matrix.mul_apply, vecMul_diagonal,
+      Fin.sum_univ_two]
       <;> ring
   rw [diag, Matrix.exp_units_conj U, Matrix.exp_diagonal, Pi.exp_def, ← Real.exp_eq_exp_ℝ,
     covariance_explicit, static_covariance]
@@ -324,15 +361,18 @@ theorem covariance_evolution (t : ℝ) (i : Fin 2) :
       Fin.sum_univ_two]
     ring
 
+/-- Regression of the example observables. -/
 theorem regression : Regression channels curvature transport :=
   regression_of_force_law channels curvature transport fun i =>
     (covariance_evolution 0 i).hasDerivWithinAt
 
+/-- Nonnegative production in the example. -/
 theorem second_law (X : Force 2) : 0 ≤ production transport X := by
   change 0 ≤ X ⬝ᵥ transport *ᵥ X
   simp [transport, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   nlinarith [sq_nonneg (X 0 - X 1), sq_nonneg (X 0), sq_nonneg (X 1)]
 
+/-- Reciprocity of the coupled channels. -/
 theorem coupled_reciprocity :
     (∀ t ≥ 0, (covariance channels t)ᵀ = covariance channels t) ∧
     transportᵀ = transport ∧ transport 0 1 = -1 ∧ (symmetricPart transport).PosSemidef ∧
@@ -392,20 +432,20 @@ def response (M : Model Ω n) (B : ℝ) (i j : Fin n) : ℝ :=
 /-- A symmetric two-state chain with unit jump rates and one even channel. -/
 def twoState : Model (Fin 2) 1 where
   π := fun _ => 1 / 2
-  positive := by intro x; norm_num
+  positive := by intro _x; norm_num
   normalized := by norm_num [Fin.sum_univ_two]
   rev := id
   involutive := fun _ => rfl
   invariant := fun _ => rfl
   Q := fun _ => !![-1, 1; 1, -1]
-  rows := by intro B x; fin_cases x <;> norm_num [Fin.sum_univ_two]
-  rates := by intro B x y h; fin_cases x <;> fin_cases y <;> norm_num at *
-  balance := by intro B x y; fin_cases x <;> fin_cases y <;> rfl
+  rows := by intro _B x; fin_cases x <;> norm_num [Fin.sum_univ_two]
+  rates := by intro _B x y h; fin_cases x <;> fin_cases y <;> norm_num at *
+  balance := by intro _B x y; fin_cases x <;> fin_cases y <;> rfl
   A := fun _ => ![1, -1]
-  centered := by intro i; norm_num [Fin.sum_univ_two]
+  centered := by intro _i; norm_num [Fin.sum_univ_two]
   ε := fun _ => 1
   sign := fun _ => Or.inl rfl
-  parity := by intro i x; simp
+  parity := by intro _i x; simp
 
 /-- The unit-variance fluctuation relaxes initially at rate two. -/
 theorem twoState_response : response twoState 0 0 0 = 2 := by
@@ -635,9 +675,9 @@ private def jumpRate (B : ℝ) := ((1 + B) / 2) ^ 2
 
 /-- A uniform three-state ring. The clockwise and counterclockwise rates
 are exchanged by field reversal. At unit field only clockwise jumps remain. -/
-def threeState : Model (Fin 3) 2 where
+@[no_expose] def threeState : Model (Fin 3) 2 where
   π := fun _ => 1 / 3
-  positive := by intro x; norm_num
+  positive := by intro _x; norm_num
   normalized := by norm_num [Fin.sum_univ_three]
   rev := id
   involutive := fun _ => rfl

@@ -1,5 +1,7 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Second-order Møller–Plesset perturbation theory
@@ -25,6 +27,8 @@ Simultaneously swapping the occupied and virtual indices preserves the Coulomb
 integral (`exchange`), so swapping the occupied indices alone negates the
 antisymmetrised integral.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ComputationalChemistry.MollerPlessetPerturbation
 
@@ -113,22 +117,28 @@ theorem rayleighSchrodinger_secondOrder [Fintype ι] (e₀ w : ℝ) (d v : ι �
 /-- An increasing pair of distinct spin orbitals. -/
 abbrev OrbitalPair (n : ℕ) := {p : Fin n × Fin n // p.1 < p.2}
 
+/-- Pair of occupied and pair of virtual orbital indices. -/
 abbrev DoubleExcitation (n m : ℕ) := OrbitalPair n × OrbitalPair m
 
 /-- Real canonical spin-orbital data. Simultaneous electron exchange preserves
 the direct integral ⟨ij|ab⟩. The strict occupied–virtual ordering is explicit. -/
 structure ModelAssumptions (n m : ℕ) where
+  /-- Occupied orbital energies. -/
   occupied : Fin n → ℝ
+  /-- Virtual orbital energies. -/
   virtual : Fin m → ℝ
+  /-- Two-electron integrals. -/
   integral : Fin n → Fin n → Fin m → Fin m → ℝ
   exchange : ∀ i j a b, integral i j a b = integral j i b a
   ordered : ∀ i a, occupied i < virtual a
 
 variable {n m : ℕ}
 
+/-- Excitation energy gap. -/
 def orbitalGap (M : ModelAssumptions n m) (q : DoubleExcitation n m) : ℝ :=
   M.virtual q.2.val.1 + M.virtual q.2.val.2 - M.occupied q.1.val.1 - M.occupied q.1.val.2
 
+/-- Antisymmetrized two-electron integral. -/
 def antisymIntegral (M : ModelAssumptions n m) (q : DoubleExcitation n m) : ℝ :=
   M.integral q.1.val.1 q.1.val.2 q.2.val.1 q.2.val.2 -
     M.integral q.1.val.1 q.1.val.2 q.2.val.2 q.2.val.1
@@ -150,14 +160,17 @@ theorem mp2_orbital_pair_sum [Fintype ι] (M : ModelAssumptions n m) (otherGap :
   congr 1
   ring
 
+/-- Each MP2 contribution is nonpositive. -/
 theorem mp2_term_nonpos {d : ℝ} (hd : 0 < d) (v : ℝ) :
     -(v ^ 2) / d ≤ 0 := div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg v)) hd.le
 
+/-- The second-order energy correction is nonpositive. -/
 theorem mp2_energy_nonpos [Fintype ι] {d : ι → ℝ} (hd : ∀ i, 0 < d i) (v : ι → ℝ) :
     secondOrder d v ≤ 0 := by
   rw [sum_formula]
   exact Finset.sum_nonpos fun i _ => mp2_term_nonpos (hd i) (v i)
 
+/-- A nonzero coupling characterizes strict energy lowering. -/
 theorem mp2_energy_neg_iff [Fintype ι] {d : ι → ℝ} (hd : ∀ i, 0 < d i) (v : ι → ℝ) :
     secondOrder d v < 0 ↔ ∃ i, v i ≠ 0 := by
   rw [sum_formula, Finset.sum_neg_iff_of_nonpos (fun i _ => mp2_term_nonpos (hd i) (v i))]
@@ -207,6 +220,7 @@ private theorem secondOrder_eq_neg_C6 [Fintype ι] (d μ : ι → ℝ) :
     secondOrder d μ = -dispersionC6 d μ := by
   simp [sum_formula, dispersionC6, neg_div, Finset.sum_neg_distrib]
 
+/-- Criterion for a positive dispersion coefficient. -/
 theorem dispersionC6_pos_iff [Fintype ι] {d : ι → ℝ} (hd : ∀ i, 0 < d i) (μ : ι → ℝ) :
     0 < dispersionC6 d μ ↔ ∃ i, μ i ≠ 0 := by
   simpa [secondOrder_eq_neg_C6] using mp2_energy_neg_iff hd μ
@@ -297,6 +311,7 @@ theorem mp2_nonvariational :
   rw [hd, hv]
   simpa only [hroot, Complex.ofReal_ofNat] using (secular_two 0 3 2).2
 
+/-- Energy signs and excitation gaps under the orbital assumptions. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions n m) :
     (∀ q, 0 < orbitalGap M q) ∧ secondOrder (orbitalGap M) (antisymIntegral M) ≤ 0 ∧
       (secondOrder (orbitalGap M) (antisymIntegral M) < 0 ↔ ∃ q, antisymIntegral M q ≠ 0) ∧

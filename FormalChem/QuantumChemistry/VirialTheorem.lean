@@ -1,4 +1,7 @@
-import Chemlib.QuantumChemistry.PerturbationSeries
+module
+
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Chemlib.QuantumChemistry.PerturbationSeries
 
 /-!
 # Fock's quantum virial theorem
@@ -11,6 +14,8 @@ V. Fock, *Bemerkung zum Virialsatz*, Z. Phys. 63 (1930), 855–858.
 The hydrogenic example uses atomic units and the kinetic Dirichlet form.
 -/
 
+@[expose] public section
+
 namespace FormalChem.QuantumChemistry.VirialTheorem
 
 noncomputable section
@@ -21,6 +26,7 @@ open scoped Topology InnerProductSpace
 /-- Expectation along the normalized dilation orbit, parametrized by compression. -/
 def scaledEnergy (k T V a : ℝ) : ℝ := a ^ (2 : ℕ) * T + a ^ (-k) * V
 
+/-- Energy derivative at unit scale. -/
 theorem scaledEnergy_hasDerivAt (k T V : ℝ) :
     HasDerivAt (scaledEnergy k T V) (2 * T - k * V) 1 := by
   have h := (((hasDerivAt_id (1 : ℝ)).pow 2).mul_const T).add
@@ -29,6 +35,7 @@ theorem scaledEnergy_hasDerivAt (k T V : ℝ) :
   convert! h using 1
   simp [sub_eq_add_neg]
 
+/-- Virial identity for a homogeneous potential. -/
 theorem homogeneous_virial {k T V : ℝ} (h : HasDerivAt (scaledEnergy k T V) 0 1) :
     2 * T = k * V :=
   sub_eq_zero.mp ((scaledEnergy_hasDerivAt k T V).unique h)
@@ -106,27 +113,32 @@ theorem perturbation_commutator_stationary {n : ℕ}
       (∀ᶠ t in 𝓝 0, M.Eigenpair t (e t) (w t)) ∧ HasDerivAt e 0 0 := by
   obtain ⟨e, w, _, hw, he, h0, h⟩ := M.analytic_eigenpair
   have hd := congrArg (fun A : Matrix (Option (Fin n)) (Option (Fin n)) ℂ => A none none) hD
-  simp [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation,
-    Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbedMatrix, Matrix.diagonal_mul,
-    Matrix.mul_diagonal, mul_comm] at hd
+  simp only [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation,
+    Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbedMatrix,
+    Matrix.sub_apply, Matrix.diagonal_mul, Option.elim_none, Matrix.mul_diagonal, mul_comm,
+    sub_self, Complex.ofReal_eq_zero] at hd
   exact ⟨e, w, he, h, by simpa [hd] using M.first_order hw h0 h⟩
 
+/-- Virial and total energy identities for Coulomb interactions. -/
 theorem coulomb_identities {T V : ℝ} (h : HasDerivAt (scaledEnergy (-1) T V) 0 1) :
     2 * T + V = 0 ∧ T + V = -T ∧ T + V = V / 2 := by
   have hv := homogeneous_virial h
   exact ⟨by linarith, by linarith, by linarith⟩
 
+/-- Energy signs and ratios in a Coulomb bound state. -/
 theorem coulomb_bound_state {T V : ℝ} (hT : 0 < T)
     (h : HasDerivAt (scaledEnergy (-1) T V) 0 1) :
     T + V < 0 ∧ V = 2 * (T + V) ∧ V < 0 ∧ -V / T = 2 := by
   obtain ⟨hv, _, _⟩ := coulomb_identities h
   exact ⟨by linarith, by linarith, by linarith, (div_eq_iff hT.ne').2 (by linarith)⟩
 
+/-- Equal kinetic and potential contributions for harmonic binding. -/
 theorem harmonic_identities {T V : ℝ} (h : HasDerivAt (scaledEnergy 2 T V) 0 1) :
     T = V ∧ T = (T + V) / 2 := by
   have hv := homogeneous_virial h
   exact ⟨by linarith, by linarith⟩
 
+/-- Stationary scale for the Coulomb energy. -/
 def optimalScale (T V : ℝ) : ℝ := -V / (2 * T)
 
 private theorem coulomb_square {T : ℝ} (hT : 0 < T) (V a : ℝ) :
@@ -162,6 +174,7 @@ theorem coulomb_scaling_minimum {T V : ℝ} (hT : 0 < T) (hV : V < 0) :
   · have h : (1 : ℝ) ≠ a := by intro heq; apply hn; rw [← heq] at hav; linarith
     exact sub_pos.mp ((hd 1).symm ▸ mul_pos hT (sq_pos_of_ne_zero (sub_ne_zero.mpr h)))
 
+/-- Three-dimensional Euclidean position space. -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 
 /-- Atomic-unit kinetic energy as the Dirichlet quadratic form. -/
@@ -179,11 +192,13 @@ private theorem jacobian_cancel {a : ℝ} (ha : 0 < a) (f : Space → ℝ) :
   rw [integral_const_mul, Measure.integral_comp_smul_of_nonneg volume f a (hR := ha.le)]
   simp [smul_eq_mul, ha.ne']
 
+/-- Compression preserves the orbital norm. -/
 theorem compress_mass {a : ℝ} (ha : 0 < a) (ψ : Space → ℝ) :
     (∫ x, compress a ψ x ^ 2) = ∫ x, ψ x ^ 2 := by
   simpa only [compress, Pi.smul_apply, smul_eq_mul, mul_pow, Real.sq_sqrt (pow_nonneg ha.le 3)]
     using jacobian_cancel ha (fun x => ψ x ^ 2)
 
+/-- Orbital kinetic energy scales quadratically. -/
 theorem compress_kinetic {a : ℝ} (ha : 0 < a) (ψ : Space → ℝ) :
     kinetic (compress a ψ) = a ^ 2 * kinetic ψ := by
   have h (x : Space) : ‖fderiv ℝ (compress a ψ) x‖ ^ 2 =
@@ -264,7 +279,8 @@ theorem radial_moment (n : ℕ) {ζ : ℝ} (hζ : 0 < ζ) :
     (show 0 < (n : ℝ) + 1 by positivity) (show 0 < 2 * ζ by positivity)
   rw [add_sub_cancel_right, Real.Gamma_nat_eq_factorial,
     ← Nat.cast_add_one, Real.rpow_natCast] at h
-  simpa only [Real.rpow_natCast, one_div, one_mul, mul_one, inv_pow, div_eq_mul_inv, mul_comm] using h
+  simpa only [Real.rpow_natCast, one_div, one_mul, mul_one, inv_pow,
+    div_eq_mul_inv, mul_comm] using h
 
 /-- Normalized real representative of the hydrogenic 1s trial family. -/
 def orbital (ζ : ℝ) (x : Space) : ℝ :=
@@ -283,6 +299,7 @@ private theorem orbital_sq {ζ : ℝ} (hζ : 0 < ζ) (x : Space) :
   congr 2
   ring
 
+/-- The hydrogenic orbital has unit squared norm. -/
 theorem orbital_normalized {ζ : ℝ} (hζ : 0 < ζ) :
     ∫ x : Space, orbital ζ x ^ 2 = 1 := by
   simp_rw [orbital_sq hζ]
@@ -292,6 +309,7 @@ theorem orbital_normalized {ζ : ℝ} (hζ : 0 < ζ) :
   field_simp
   norm_num
 
+/-- The hydrogenic orbital is square-integrable. -/
 theorem orbital_memLp {ζ : ℝ} (hζ : 0 < ζ) : MemLp (orbital ζ) 2 volume := by
   apply (memLp_two_iff_integrable_sq (by unfold orbital; fun_prop)).mpr
   exact .of_integral_ne_zero (by rw [orbital_normalized hζ]; norm_num)
@@ -306,6 +324,7 @@ private theorem orbital_derivative_norm {ζ : ℝ} (hζ : 0 < ζ) {x : Space} (h
     abs_of_nonneg hζ.le, abs_of_pos (Real.exp_pos _), norm_fderiv_norm hn, orbital]
   ring
 
+/-- Kinetic energy of the hydrogenic trial orbital. -/
 theorem orbital_kinetic {ζ : ℝ} (hζ : 0 < ζ) :
     kinetic (orbital ζ) = ζ ^ 2 / 2 := by
   unfold kinetic
@@ -315,6 +334,7 @@ theorem orbital_kinetic {ζ : ℝ} (hζ : 0 < ζ) :
     rw [orbital_derivative_norm hζ hx, mul_pow]
   rw [h, integral_const_mul, orbital_normalized hζ, mul_one]
 
+/-- Nuclear potential energy of the hydrogenic trial orbital. -/
 theorem orbital_potential (Z : ℝ) {ζ : ℝ} (hζ : 0 < ζ) :
     potential Z (orbital ζ) = -Z * ζ := by
   unfold potential

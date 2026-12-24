@@ -1,4 +1,6 @@
-import FormalChem.Composition.GraphicalLinearAlgebra.Diagrams
+module
+
+public import FormalChem.Composition.GraphicalLinearAlgebra.Diagrams
 
 /-!
 # Graphical linear algebra over a field
@@ -21,6 +23,8 @@ matrices in the standard bases. The target PROP and its coherence data are
 those of `SignalFlowGraphs.Arity`.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Composition.GraphicalLinearAlgebra
 
 noncomputable section
@@ -36,16 +40,22 @@ open Diagram
 private def coords (V : Type*) [AddCommGroup V] [Module K V] [FiniteDimensional K V] :=
   (Module.finBasis K V).equivFun
 
+/-- Linear concatenation of two signal vectors, with the left bank first. -/
+def appendSignals : (Signal K m × Signal K n) →ₗ[K] Signal K (m + n) where
+  toFun t := Fin.append t.1 t.2
+  map_add' a b := by ext i; cases i using Fin.addCases <;> simp
+  map_smul' c a := by ext i; cases i using Fin.addCases <;> simp
+
 private def banks : (Signal K m × Signal K n) ≃ₗ[K] Signal K (m + n) :=
-  LinearEquiv.ofBijective join ⟨by
+  LinearEquiv.ofBijective appendSignals ⟨by
     rintro ⟨x, y⟩ ⟨z, w⟩ h
-    exact Prod.ext (funext fun i => by simpa [join] using congrFun h (Fin.castAdd n i))
-      (funext fun i => by simpa [join] using congrFun h (Fin.natAdd m i)), by
+    exact Prod.ext (funext fun i => by simpa [appendSignals] using congrFun h (Fin.castAdd n i))
+      (funext fun i => by simpa [appendSignals] using congrFun h (Fin.natAdd m i)), by
     intro x
     exact ⟨(x ∘ Fin.castAdd n, x ∘ Fin.natAdd m), Fin.append_castAdd_natAdd⟩⟩
 
 /-- Direct sum of matrices acting on adjacent banks. -/
-def block (f : Hom K m n) (g : Hom K p q) : Hom K (m + p) (n + q) :=
+@[no_expose] def block (f : Hom K m n) (g : Hom K p q) : Hom K (m + p) (n + q) :=
   banks.toLinearMap.comp ((f.prodMap g).comp banks.symm.toLinearMap)
 
 private theorem block_apply (f : Hom K m n) (g : Hom K p q) (x : Signal K m) (y : Signal K p) :
@@ -65,7 +75,7 @@ private def spanLeft (R : LinRel K m n) := (LinearMap.fst K _ _).comp (parameter
 private def spanRight (R : LinRel K m n) := (LinearMap.snd K _ _).comp (parameterize R)
 
 /-- Projections from a linear subspace, expressed in finite coordinates. -/
-def subspaceSpan (R : LinRel K m n) : Diagram K m n := span (spanLeft R) (spanRight R)
+@[no_expose] def subspaceSpan (R : LinRel K m n) : Diagram K m n := span (spanLeft R) (spanRight R)
 
 private def projection (R : LinRel K m n) :=
   (coords (K := K) (_ ⧸ R)).toLinearMap.comp R.mkQ
@@ -75,6 +85,7 @@ private def cospanRight (R : LinRel K m n) := (projection R).comp (-LinearMap.in
 
 /-- Maps into the quotient by a subspace. The sign on the right leg makes
 equality of the two cosets equivalent to membership of the *pair*. -/
+@[no_expose]
 def quotientCospan (R : LinRel K m n) : Diagram K m n := cospan (cospanLeft R) (cospanRight R)
 
 private theorem span_range (f : Hom K p m) (g : Hom K p n) :
@@ -83,8 +94,10 @@ private theorem span_range (f : Hom K p m) (g : Hom K p n) :
   exact (mem_span ..).trans ⟨fun ⟨t, h, j⟩ => ⟨t, Prod.ext h.symm j.symm⟩,
     fun ⟨t, h⟩ => ⟨t, (congrArg Prod.fst h).symm, (congrArg Prod.snd h).symm⟩⟩
 
+/-- Semantics of the span associated to a subspace. -/
 theorem sem_subspaceSpan (R : LinRel K m n) : sem (subspaceSpan R) = R := by
   ext ⟨x, y⟩
+  rw [subspaceSpan, mem_span]
   change (∃ t, x = ((coords (K := K) R).symm t).val.1 ∧
     y = ((coords (K := K) R).symm t).val.2) ↔ _
   constructor
@@ -94,6 +107,7 @@ theorem sem_subspaceSpan (R : LinRel K m n) : sem (subspaceSpan R) = R := by
     refine ⟨coords (K := K) R ⟨(x, y), h⟩, ?_⟩
     simp
 
+/-- Semantics of the cospan associated to a quotient. -/
 theorem sem_quotientCospan (R : LinRel K m n) : sem (quotientCospan R) = R := by
   ext ⟨x, y⟩
   rw [quotientCospan, mem_cospan]
@@ -181,13 +195,18 @@ inductive Deriv : {m n : ℕ} → Diagram K m n → Diagram K m n → Prop where
   | assoc {m n p q : ℕ} (f : Diagram K m n) (g : Diagram K n p) (h : Diagram K p q) :
       Deriv ((f.seq g).seq h) (f.seq (g.seq h))
   | unit {m n : ℕ} (f : Diagram K m n) : Deriv ((wire m).seq f) f
-  | maps {m n p : ℕ} (f : Hom K m n) (g : Hom K n p) : Deriv ((Diagram.map f).seq (Diagram.map g)) (.map (g.comp f))
-  | blocks {m n p q : ℕ} (f : Hom K m n) (g : Hom K p q) : Deriv ((Diagram.map f).par (Diagram.map g)) (.map (block f g))
+  | maps {m n p : ℕ} (f : Hom K m n) (g : Hom K n p) : Deriv ((Diagram.map f).seq
+    (Diagram.map g)) (.map (g.comp f))
+  | blocks {m n p q : ℕ} (f : Hom K m n) (g : Hom K p q) : Deriv ((Diagram.map f).par
+    (Diagram.map g)) (.map (block f g))
   | invol {m n : ℕ} (f : Diagram K m n) : Deriv f.rev.rev f
   | revUnit (m : ℕ) : Deriv (wire (K := K) m).rev (wire m)
-  | revSeq {m n p : ℕ} (f : Diagram K m n) (g : Diagram K n p) : Deriv (f.seq g).rev (g.rev.seq f.rev)
-  | revPar {m n p q : ℕ} (f : Diagram K m n) (g : Diagram K p q) : Deriv (f.par g).rev (f.rev.par g.rev)
-  | interchange {m n p a b c : ℕ} (f : Diagram K m n) (g : Diagram K n p) (h : Diagram K a b) (j : Diagram K b c) :
+  | revSeq {m n p : ℕ} (f : Diagram K m n) (g : Diagram K n p) : Deriv (f.seq g).rev
+    (g.rev.seq f.rev)
+  | revPar {m n p q : ℕ} (f : Diagram K m n) (g : Diagram K p q) : Deriv (f.par g).rev
+    (f.rev.par g.rev)
+  | interchange {m n p a b c : ℕ} (f : Diagram K m n) (g : Diagram K n p) (h : Diagram K a b)
+    (j : Diagram K b c) :
       Deriv ((f.seq g).par (h.seq j)) ((f.par h).seq (g.par j))
   | pull {m n p q : ℕ} {l : Hom K q m} {r : Hom K q n} {f : Hom K m p} {g : Hom K n p} :
       PullbackSquare l r f g → Deriv (cospan f g) (span l r)
@@ -195,7 +214,8 @@ inductive Deriv : {m n : ℕ} → Diagram K m n → Diagram K m n → Prop where
       PushoutSquare l r f g → Deriv (span l r) (cospan f g)
 
 private theorem ev_seq (f : Diagram K m n) (g : Diagram K n p) (x : Signal K m) (z : Signal K p) :
-    (x, z) ∈ sem (f.seq g) ↔ ∃ t, (x, t) ∈ sem f ∧ (t, z) ∈ sem g := Iff.rfl
+    (x, z) ∈ sem (f.seq g) ↔ ∃ t, (x, t) ∈ sem f ∧ (t, z) ∈ sem g := by
+  rw [sem, mem_comp]
 
 private theorem ev_rev (f : Diagram K m n) (x : Signal K m) (y : Signal K n) :
     (y, x) ∈ sem f.rev ↔ (x, y) ∈ sem f := Iff.rfl
@@ -203,6 +223,7 @@ private theorem ev_rev (f : Diagram K m n) (x : Signal K m) (y : Signal K n) :
 private theorem graph_mem (f : Hom K m n) (x : Signal K m) (y : Signal K n) :
     (x, y) ∈ sem (Diagram.map f) ↔ y = f x := Iff.rfl
 
+/-- The presentation equations preserve linear relations. -/
 theorem sound {f g : Diagram K m n} (h : Deriv f g) : sem f = sem g := by
   induction h with
   | refl => rfl
@@ -212,7 +233,7 @@ theorem sound {f g : Diagram K m n} (h : Deriv f g) : sem f = sem g := by
   | par _ _ h j => exact congrArg₂ tensor h j
   | rev _ h => exact congrArg (Submodule.comap (LinearEquiv.prodComm K _ _).toLinearMap) h
   | assoc => exact comp_assoc ..
-  | unit => exact identity_comp _
+  | unit => ext ⟨x, y⟩; simp [sem, wire, mem_comp, LinearMap.mem_graph_iff]
   | maps f g => ext ⟨x, y⟩; simp [sem, mem_comp, LinearMap.mem_graph_iff]
   | blocks f g =>
     ext ⟨x, y⟩
@@ -242,7 +263,8 @@ theorem sound {f g : Diagram K m n} (h : Deriv f g) : sem f = sem g := by
     · intro h
       rw [← fiber_eq, ← sem_subspaceSpan (fiber f g)] at h
       obtain ⟨z, hx, hy⟩ := (mem_span ..).mp h
-      exact ⟨t z, hx.trans (LinearMap.congr_fun hl z).symm, hy.trans (LinearMap.congr_fun hr z).symm⟩
+      exact ⟨t z, hx.trans (LinearMap.congr_fun hl z).symm,
+        hy.trans (LinearMap.congr_fun hr z).symm⟩
     · rintro ⟨z, rfl, rfl⟩
       exact (mem_cospan ..).mpr (LinearMap.congr_fun sq.comm z)
   | @push m n p q l r f g sq =>
@@ -274,6 +296,7 @@ private theorem chain {i j k : ℕ} (l : Hom K i m) (r : Hom K i n)
   apply (Deriv.assoc _ _ _).symm.trans
   exact .seq (backwards s l) (.maps t v)
 
+/-- Span normal form for a diagram. -/
 theorem span_normal_form (f : Diagram K m n) :
     ∃ (k : ℕ) (l : Hom K k m) (r : Hom K k n), Deriv f (span l r) := by
   induction f with
@@ -292,6 +315,7 @@ theorem span_normal_form (f : Diagram K m n) :
     refine ⟨_, block l u, block r v, (Deriv.par h j).trans ((Deriv.interchange _ _ _ _).trans ?_)⟩
     exact .seq ((Deriv.revPar _ _).symm.trans (.rev (.blocks _ _))) (.blocks _ _)
 
+/-- Cospan normal form for a diagram. -/
 theorem cospan_normal_form (f : Diagram K m n) : Deriv f (quotientCospan (sem f)) := by
   obtain ⟨_, l, r, h⟩ := span_normal_form f
   rw [sound h, span_range]
@@ -313,6 +337,7 @@ theorem mirror_law (f g : Diagram K m n) : sem f.rev = sem g.rev ↔ sem f = sem
 def presentedSetoid (K : Type*) [Field K] (m n : ℕ) : Setoid (Diagram K m n) :=
   ⟨Deriv, ⟨Deriv.refl, Deriv.symm, Deriv.trans⟩⟩
 
+/-- Diagrams modulo the interacting Hopf algebra equations. -/
 abbrev IH (K : Type*) [Field K] (m n : ℕ) := Quotient (presentedSetoid K m n)
 
 /-- The interpretation of the presented hom-set is a bijection. -/
@@ -327,16 +352,20 @@ def interpretation : IH K m n ≃ LinRel K m n where
 
 namespace IH
 
+/-- Sequential product of diagram classes. -/
 def seq : IH K m n → IH K n p → IH K m p :=
   Quotient.map₂ Diagram.seq fun {_ _} h {_ _} j => Deriv.seq h j
 
+/-- Parallel product of diagram classes. -/
 def par : IH K m n → IH K p q → IH K (m + p) (n + q) :=
   Quotient.map₂ Diagram.par fun {_ _} h {_ _} j => Deriv.par h j
 
+/-- Interpretation respects sequential composition. -/
 theorem interpretation_seq (f : IH K m n) (g : IH K n p) :
     interpretation (seq f g) = comp (interpretation f) (interpretation g) :=
   Quotient.inductionOn₂ f g fun _ _ => rfl
 
+/-- Interpretation respects parallel composition. -/
 theorem interpretation_par (f : IH K m n) (g : IH K p q) :
     interpretation (par f g) = tensor (interpretation f) (interpretation g) :=
   Quotient.inductionOn₂ f g fun _ _ => rfl
@@ -344,13 +373,13 @@ theorem interpretation_par (f : IH K m n) (g : IH K p q) :
 end IH
 
 /-- Structural permutation interchanging the middle two banks. -/
-def middle (a b c d : ℕ) : Diagram K ((a + b)+(c + d)) ((a + c)+(b + d)) :=
+@[no_expose] def middle (a b c d : ℕ) : Diagram K ((a + b)+(c + d)) ((a + c)+(b + d)) :=
   let unpack := banks.symm.trans (banks.symm.prodCongr banks.symm)
   let perm := LinearEquiv.prodProdProdComm K (Signal K a) (Signal K b) (Signal K c) (Signal K d)
   .map ((unpack.trans perm).trans ((banks.prodCongr banks).trans banks)).toLinearMap
 
 private theorem ev_middle (x : Signal K a) (y : Signal K b) (z : Signal K c) (w : Signal K d)
-    (t : Signal K ((a + c)+(b + d))) :
+    (t : Signal K ((a + c) + (b + d))) :
     (Fin.append (Fin.append x y) (Fin.append z w), t) ∈ sem (middle a b c d) ↔
     t = Fin.append (Fin.append x z) (Fin.append y w) := by
   change t = banks ((banks.prodCongr banks) ((LinearEquiv.prodProdProdComm K _ _ _ _)
@@ -361,7 +390,11 @@ private theorem ev_middle (x : Signal K a) (y : Signal K b) (z : Signal K c) (w 
 private theorem ev_par (f : Diagram K m n) (g : Diagram K p q)
     (x : Signal K (m + p)) (y : Signal K (n + q)) : (x, y) ∈ sem (f.par g) ↔
     (x ∘ Fin.castAdd p, y ∘ Fin.castAdd q) ∈ sem f ∧
-    (x ∘ Fin.natAdd m, y ∘ Fin.natAdd n) ∈ sem g := Iff.rfl
+    (x ∘ Fin.natAdd m, y ∘ Fin.natAdd n) ∈ sem g := by
+  obtain ⟨u, v, rfl⟩ := split (m := m) (n := p) x
+  obtain ⟨w, z, rfl⟩ := split (m := n) (n := q) y
+  rw [sem, mem_tensor]
+  simp [Function.comp_def]
 
 private theorem ev_id (x y : Signal K m) : (x, y) ∈ sem (wire m) ↔ y = x := Iff.rfl
 
@@ -420,7 +453,8 @@ local macro "ports" : tactic => `(tactic|
      Fin.forall_fin_two, IsEmpty.forall_iff, Fin.exists_fin_succ_pi, Fin.exists_fin_zero_pi,
      Function.comp_apply, Fin.cons_zero, Fin.cons_succ, true_and, and_true]
    try simp [Nat.reduceAdd, ev_add, ev_copy, ev_scalar, ev_drop, ev_zero, ev_id, ev_middle4,
-     ev_swap, Fin.castAdd, Fin.natAdd, Fin.cons, Fin.cases, Fin.induction, Fin.induction.go, and_assoc,
+     ev_swap, Fin.castAdd, Fin.natAdd, Fin.cons, Fin.cases, Fin.induction, Fin.induction.go,
+       and_assoc,
      add_assoc, add_comm, add_left_comm, mul_assoc, mul_add, add_mul]
    try grind))
 
@@ -446,7 +480,8 @@ theorem comonoid_laws :
 
 /-- Copy and discard preserve addition and zero. -/
 theorem bialgebra_laws :
-    Diagram.add ≫ Diagram.copy ≐ (Diagram.copy ⊗ₘ Diagram.copy) ≫ middle 1 1 1 1 ≫ (Diagram.add ⊗ₘ Diagram.add) ∧
+    Diagram.add ≫ Diagram.copy ≐ (Diagram.copy ⊗ₘ Diagram.copy) ≫ middle 1 1 1 1 ≫
+      (Diagram.add ⊗ₘ Diagram.add) ∧
     Diagram.zero ≫ Diagram.copy ≐ Diagram.zero ⊗ₘ Diagram.zero ∧
     Diagram.add ≫ Diagram.discard ≐ Diagram.discard ⊗ₘ Diagram.discard ∧
     Diagram.zero ≫ Diagram.discard ≐ wire 0 := by
@@ -511,10 +546,13 @@ theorem interaction_units :
 
 /-- Mixed scalar sliding (W7–8 and B7–8), including the zero scalar. -/
 theorem interaction_scalars (k : K) :
-    (scalar k ⊗ₘ wire 1) ≫ Diagram.copy.rev ≐ (wire 1 ⊗ₘ (scalar k).rev) ≫ Diagram.copy.rev ≫ scalar k ∧
-    Diagram.copy ≫ (wire 1 ⊗ₘ (scalar k).rev) ≐ (scalar k).rev ≫ Diagram.copy ≫ (scalar k ⊗ₘ wire 1) ∧
+    (scalar k ⊗ₘ wire 1) ≫ Diagram.copy.rev ≐ (wire 1 ⊗ₘ (scalar k).rev) ≫ Diagram.copy.rev ≫
+      scalar k ∧
+    Diagram.copy ≫ (wire 1 ⊗ₘ (scalar k).rev) ≐ (scalar k).rev ≫ Diagram.copy ≫
+      (scalar k ⊗ₘ wire 1) ∧
     ((scalar k).rev ⊗ₘ wire 1) ≫ Diagram.add ≐ (wire 1 ⊗ₘ scalar k) ≫ Diagram.add ≫ (scalar k).rev ∧
-    Diagram.add.rev ≫ (wire 1 ⊗ₘ scalar k) ≐ scalar k ≫ Diagram.add.rev ≫ ((scalar k).rev ⊗ₘ wire 1) := by
+    Diagram.add.rev ≫ (wire 1 ⊗ₘ scalar k) ≐ scalar k ≫ Diagram.add.rev ≫
+      ((scalar k).rev ⊗ₘ wire 1) := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ports
   · rename_i x y
     constructor
@@ -550,6 +588,7 @@ inductive Circuit (K : Type*) : ℕ → ℕ → Type _ where
 
 namespace Circuit
 
+/-- Diagram represented by a circuit. -/
 def diagram : {m n : ℕ} → Circuit K m n → Diagram K m n
   | _, _, .wire n => Diagram.wire n
   | _, _, .middle a b c d => GraphicalLinearAlgebra.middle a b c d
@@ -562,10 +601,12 @@ def diagram : {m n : ℕ} → Circuit K m n → Diagram K m n
   | _, _, .par f g => (diagram f).par (diagram g)
   | _, _, .rev f => (diagram f).rev
 
+/-- Circuit duplicating a block of wires. -/
 def fork : (m : ℕ) → Circuit K m (m + m)
   | 0 => .wire 0
   | m + 1 => ((fork m).par .copy).seq (.middle m m 1 1)
 
+/-- Circuit discarding a block of wires. -/
 def drop : (m : ℕ) → Circuit K m 0
   | 0 => .wire 0
   | m + 1 => (drop m).par .discard
@@ -580,10 +621,12 @@ private theorem ev_fork (m : ℕ) (x : Signal K m) (y : Signal K (m + m)) :
   induction m with
   | zero =>
     change y = x ↔ y = _
-    exact iff_of_true (Subsingleton.elim (α := Signal K 0) ..) (Subsingleton.elim (α := Signal K 0) ..)
+    exact iff_of_true (Subsingleton.elim (α := Signal K 0) ..) (Subsingleton.elim (α :=
+      Signal K 0) ..)
   | succ m ih =>
     obtain ⟨u, v, rfl⟩ := split (m := m) (n := 1) x
-    change (_, y) ∈ sem (((fork m).diagram.par Diagram.copy).seq (GraphicalLinearAlgebra.middle m m 1 1)) ↔ _
+    change (_, y) ∈ sem (((fork m).diagram.par Diagram.copy).seq (GraphicalLinearAlgebra.middle
+      m m 1 1)) ↔ _
     rw [ev_seq]
     constructor
     · rintro ⟨w, h, j⟩
@@ -613,7 +656,8 @@ private theorem ev_row {m : ℕ} (v : Fin m → K) (x : Signal K m) (y : Signal 
   | zero => simpa [row, diagram, dotProduct] using ev_zero x y
   | succ m ih =>
     obtain ⟨u, w, rfl⟩ := split (m := m) (n := 1) x
-    change (_, y) ∈ sem (((row (v ∘ Fin.castSucc)).diagram.par (Diagram.scalar (v (Fin.last m)))).seq Diagram.add) ↔ _
+    change (_, y) ∈ sem (((row (v ∘ Fin.castSucc)).diagram.par (Diagram.scalar (v
+      (Fin.last m)))).seq Diagram.add) ↔ _
     rw [ev_seq]
     have sum_eq : dotProduct v (Fin.append u w) =
         dotProduct (v ∘ Fin.castSucc) u + v (Fin.last m) * w 0 := by
@@ -639,6 +683,7 @@ def ofMatrix : {n : ℕ} → Matrix (Fin n) (Fin m) K → Circuit K m n
   | 0, _ => drop m
   | n + 1, A => (fork m).seq ((ofMatrix (A.submatrix Fin.castSucc id)).par (row (A (Fin.last n))))
 
+/-- The synthesized circuit implements its matrix. -/
 theorem ofMatrix_correct (A : Matrix (Fin n) (Fin m) K) :
     sem (ofMatrix A).diagram = SignalFlowGraphs.ofMatrix A := by
   apply extRel
@@ -647,10 +692,12 @@ theorem ofMatrix_correct (A : Matrix (Fin n) (Fin m) K) :
   | zero =>
     rw [ofMatrix, drop_eq]
     have h := (mem_image (Diagram.wire (K := K) m) x).mpr ⟨x, rfl⟩
+    rw [image, ev_seq] at h
     obtain ⟨z, hz, hz'⟩ := h
     change x = z at hz'
     subst z
     rw [Subsingleton.elim y 0]
+    rw [mem_ofMatrix]
     exact iff_of_true hz (Subsingleton.elim ..)
   | succ n ih =>
     obtain ⟨u, v, rfl⟩ := split (m := n) (n := 1) y
@@ -675,6 +722,7 @@ def expand : {m n : ℕ} → Diagram K m n → Circuit K m n
   | _, _, .par f g => (expand f).par (expand g)
   | _, _, .rev f => (expand f).rev
 
+/-- Expansion preserves the circuit interpretation. -/
 theorem expand_correct (f : Diagram K m n) : Deriv (expand f).diagram f := by
   induction f with
   | map f =>
@@ -702,6 +750,7 @@ dimension of the cokernel. -/
 def cokernel (f : Circuit K m n) : Circuit K n (Module.finrank K (_ ⧸ imageSpace f.diagram)) :=
   ofMatrix (LinearMap.toMatrix' (cokernelMap f.diagram))
 
+/-- The kernel of the cokernel recovers the image. -/
 theorem cokernel_kernel (f : Circuit K m n) :
     Deriv (kernel (cokernel f).diagram).rev (image f.diagram) := by
   apply (complete _ _).mp

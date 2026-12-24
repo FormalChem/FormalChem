@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.PosDef
-import Chemlib.Foundations.CourantFischer
+module
+
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.PosDef
+public import Chemlib.Foundations.CourantFischer
 
 /-! # Weyl inequalities for Hermitian eigenvalue perturbation
 
@@ -10,6 +12,8 @@ be any finite type, including the empty type.
 
 Reference: R. Bhatia, *Matrix Analysis* (1997), Chapter 3.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -93,8 +97,10 @@ theorem weyl_lower (i j : I) (h : d - 1 ≤ i.val + j.val) :
 /-- Every ordered eigenvalue shifts by at least the smallest and at most the largest
 eigenvalue of the perturbation. -/
 theorem weyl_perturbation_bounds (k : I) :
-    hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨d - 1, by have := k.isLt; omega⟩ ≤ (hA.add hB).eigenvalues₀ k ∧
-    (hA.add hB).eigenvalues₀ k ≤ hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨0, by have := k.isLt; omega⟩ := by
+    hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨d - 1, by have := k.isLt; omega⟩ ≤
+        (hA.add hB).eigenvalues₀ k ∧
+    (hA.add hB).eigenvalues₀ k ≤ hA.eigenvalues₀ k + hB.eigenvalues₀ ⟨0, by
+        have := k.isLt; omega⟩ := by
   constructor
   · simpa using weyl_lower hA hB k ⟨d - 1, by have := k.isLt; omega⟩ (by dsimp; omega)
   · simpa using weyl_upper hA hB k ⟨0, by have := k.isLt; omega⟩ (by dsimp; omega)
@@ -198,7 +204,8 @@ private theorem frame_le {k : ℕ} (hk : k ≤ d) (u : Fin k → E) (hu : Orthon
   apply Finset.sum_le_sum
   intro i _
   let j := (finCongr (Fintype.card_fin k).symm) i
-  have hc := compression_interlacing hA P hP (show d = Fintype.card (Fin k) + (d - k) by rw [Fintype.card_fin]; omega) j.rev
+  have hc := compression_interlacing hA P hP (show d = Fintype.card (Fin k) +
+      (d - k) by rw [Fintype.card_fin]; omega) j.rev
   simpa only [ascendingEigenvalue, Fin.rev_rev] using hc.2.trans_eq
     (congrArg hA.eigenvalues₀ (show (⟨j.rev.val + (d - k), _⟩ : I).rev = i.castLE hk by
       apply Fin.ext
@@ -308,7 +315,8 @@ private theorem spectral_split (t : ℝ) :
 first summand on the right are the same arbitrary set, with no consecutiveness assumption. -/
 theorem wielandt_sum_le (s : Finset I) :
     ∑ i ∈ s, (hA.add hB).eigenvalues₀ i ≤
-      ∑ i ∈ s, hA.eigenvalues₀ i + prefixSum (by simpa using s.card_le_univ) hB.eigenvalues₀ := by
+      ∑ i ∈ s, hA.eigenvalues₀ i +
+        prefixSum (k := s.card) (by simpa using s.card_le_univ) hB.eigenvalues₀ := by
   classical
   by_cases hs : s = ∅
   · subst s
@@ -316,7 +324,8 @@ theorem wielandt_sum_le (s : Finset I) :
     simp
   have hk : s.card ≤ d := by simpa using s.card_le_univ
   have hk0 := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
-  -- Cap the spectrum at the smallest of the top s.card eigenvalues. The excess has nonnegative spectrum.
+  -- Cap the spectrum at the smallest of the top s.card eigenvalues. The excess has nonnegative
+  -- spectrum.
   let t := hB.eigenvalues₀ ⟨s.card - 1, by omega⟩
   obtain ⟨P, R, hP, hR, split, pos, cap, htrace⟩ := spectral_split hB t
   let μ := (hA.add hP).eigenvalues₀
@@ -351,7 +360,7 @@ theorem wielandt_sum_le (s : Finset I) :
 size also handles the decreasing rearrangement of the oppositely paired sums. -/
 theorem lidskii_lower_majorization :
     (∀ s : Finset I, ∑ i ∈ s, (hA.eigenvalues₀ i + hB.eigenvalues₀ i.rev) ≤
-      prefixSum (by simpa using s.card_le_univ) (hA.add hB).eigenvalues₀) ∧
+      prefixSum (k := s.card) (by simpa using s.card_le_univ) (hA.add hB).eigenvalues₀) ∧
     ∑ i, (hA.eigenvalues₀ i + hB.eigenvalues₀ i.rev) = ∑ i, (hA.add hB).eigenvalues₀ i := by
   constructor
   · intro s

@@ -1,5 +1,7 @@
-import Chemlib.Kinetics.FirstOrderRateLaws
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Chemlib.Kinetics.FirstOrderRateLaws
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Second-order rate laws and inverse-concentration linearity
@@ -12,6 +14,8 @@ the initial concentrations coincide.
 
 Reference: K. J. Laidler, *Chemical Kinetics*, 3rd ed. (1987), Ch. 1–2.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Kinetics.SecondOrderRateLaws
 
@@ -58,22 +62,27 @@ private theorem positive_of_balance {f g : ℝ → ℝ} (h₀ : 0 < f 0)
 
 variable {k t : ℝ} {c : ℝ → ℝ}
 
+/-- The concentration remains positive. -/
 theorem concentration_pos (hc : IsSolution k c) (h₀ : 0 < c 0) (ht : 0 ≤ t) : 0 < c t := by
   apply positive_of_balance (g := fun s => k * c s) h₀
     (continuousOn_const.mul (fun s hs => (hc s hs).continuousAt.continuousWithinAt)) _ ht
   intro s hs
   exact (hc s hs).congr_deriv (by ring)
 
+/-- Derivative of reciprocal concentration. -/
 theorem inverse_concentration_hasDerivAt (hc : IsSolution k c) (h₀ : 0 < c 0) (ht : 0 ≤ t) :
     HasDerivAt (fun s => 1 / c s) k t := by
   have hn := (concentration_pos hc h₀ ht).ne'
-  simpa only [one_div] using ((hc t ht).fun_inv hn).congr_deriv (show -(-k * c t ^ 2) / c t ^ 2 = k by
+  simpa only [one_div] using ((hc t ht).fun_inv hn).congr_deriv (show -(-k *
+      c t ^ 2) / c t ^ 2 = k by
     field_simp)
 
+/-- Reciprocal concentration is affine in time. -/
 theorem inverse_concentration_affine (hc : IsSolution k c) (h₀ : 0 < c 0) (ht : 0 ≤ t) :
     1 / c t - 1 / c 0 = k * t :=
   affine_on_forward (fun _ => inverse_concentration_hasDerivAt hc h₀) ht
 
+/-- Integrated second-order rate law. -/
 theorem integrated_rate_law (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) (ht : 0 ≤ t) :
     c t = c 0 / (1 + k * c 0 * t) := by
   have h := inverse_concentration_affine hc h₀ ht
@@ -82,6 +91,7 @@ theorem integrated_rate_law (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) 
   apply (eq_div_iff hd.ne').2
   linarith only [h]
 
+/-- The explicit concentration solves the rate equation. -/
 theorem explicit_isSolution {a : ℝ} (hk : 0 < k) (ha : 0 < a) :
     IsSolution k (fun s => a / (1 + k * a * s)) ∧ a / (1 + k * a * 0) = a := by
   refine ⟨?_, by simp⟩
@@ -93,26 +103,31 @@ theorem explicit_isSolution {a : ℝ} (hk : 0 < k) (ha : 0 < a) :
   field_simp
   ring
 
+/-- Uniqueness of the second-order concentration trajectory. -/
 theorem solution_unique (hc : IsSolution k c) {b : ℝ → ℝ} (hb : IsSolution k b)
     (hk : 0 < k) (h₀ : 0 < c 0) (hi : c 0 = b 0) : EqOn c b (Ici 0) := by
   intro t ht
   rw [integrated_rate_law hc hk h₀ ht, integrated_rate_law hb hk (hi ▸ h₀) ht, hi]
 
+/-- Concentration decreases strictly with elapsed time. -/
 theorem concentration_strictAntiOn (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) :
     StrictAntiOn c (Ici 0) := by
-  apply strictAntiOn_of_deriv_neg (convex_Ici _) (fun s hs => (hc s hs).continuousAt.continuousWithinAt)
+  apply strictAntiOn_of_deriv_neg (convex_Ici _) (fun s hs =>
+      (hc s hs).continuousAt.continuousWithinAt)
   intro s hs
   have hs₀ := interior_subset hs
   rw [(hc s hs₀).deriv]
   exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr hk) (pow_pos (concentration_pos hc h₀ hs₀) _)
 
+/-- Concentration tends to zero at large times. -/
 theorem concentration_tendsto_zero (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) :
     Tendsto c atTop (𝓝 0) := by
   have hd := tendsto_atTop_add_const_left atTop 1 (tendsto_id.const_mul_atTop (mul_pos hk h₀))
-  apply (tendsto_const_nhds.div_atTop hd).congr'
+  apply ((tendsto_const_nhds (x := c 0)).div_atTop hd).congr'
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs
   exact (integrated_rate_law hc hk h₀ hs).symm
 
+/-- Characterization of the second-order half-life. -/
 theorem half_life_iff (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) (ht : 0 ≤ t) :
     c t = c 0 / 2 ↔ t = 1 / (k * c 0) := by
   rw [integrated_rate_law hc hk h₀ ht]
@@ -121,6 +136,7 @@ theorem half_life_iff (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) (ht : 
     eq_div_iff (mul_pos hk h₀).ne']
   constructor <;> intro h <;> linarith
 
+/-- Concentration after successive halvings. -/
 theorem concentration_after_halvings (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) (m : ℕ) :
     c ((2 ^ m - 1) * (1 / (k * c 0))) = c 0 / 2 ^ m := by
   have hp : (1 : ℝ) ≤ 2 ^ m := one_le_pow₀ (by norm_num)
@@ -129,6 +145,7 @@ theorem concentration_after_halvings (hc : IsSolution k c) (hk : 0 < k) (h₀ : 
   field_simp [hk.ne', h₀.ne']
   ring
 
+/-- Concentration after three initial half-lives. -/
 theorem concentration_at_three_half_lives (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0) :
     c (3 * (1 / (k * c 0))) = c 0 / 4 := by
   simpa only [show (2 : ℝ) ^ 2 = 4 by norm_num, show (4 : ℝ) - 1 = 3 by norm_num]
@@ -152,13 +169,13 @@ theorem halving_intervals (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
     c ((2 ^ m - 1) * (1 / (k * c 0))) = c 0 / 2 ^ m ∧
     b (m * (Real.log 2 / k)) = b 0 / 2 ^ m := by
   refine ⟨by rw [pow_succ]; ring, concentration_after_halvings hc hk h₀ m, ?_⟩
-  have ht : 0 ≤ m * (Real.log 2 / k) := mul_nonneg (Nat.cast_nonneg _) (div_nonneg (by positivity) hk.le)
+  have _ht : 0 ≤ m * (Real.log 2 / k) := mul_nonneg (Nat.cast_nonneg _)
+      (div_nonneg (by positivity) hk.le)
   rw [first_order_trajectory hb (m * (Real.log 2 / k))]
   congr 1
   rw [show -k * (m * (Real.log 2 / k)) = -(m : ℝ) * Real.log 2 by field_simp [hk.ne'] ]
   rw [neg_mul, Real.exp_neg, Real.exp_nat_mul]
   rw [Real.exp_log (by norm_num : (0 : ℝ) < 2)]
-  rfl
 
 /-- The two reactants in a unit-stoichiometry reaction share the loss rate. -/
 def IsPairSolution (k : ℝ) (A B : ℝ → ℝ) : Prop :=
@@ -166,12 +183,14 @@ def IsPairSolution (k : ℝ) (A B : ℝ → ℝ) : Prop :=
 
 variable {A B : ℝ → ℝ}
 
+/-- The stoichiometric concentration difference is conserved. -/
 theorem stoichiometric_difference (h : IsPairSolution k A B) (ht : 0 ≤ t) :
     B t - A t = B 0 - A 0 := by
   apply constant_on_forward (f := fun s => B s - A s) _ ht
   intro s hs
   simpa using ((h s hs).2.fun_sub (h s hs).1)
 
+/-- Both reactant concentrations remain positive. -/
 theorem pair_concentrations_pos (h : IsPairSolution k A B) (ha : 0 < A 0) (hb : 0 < B 0)
     (ht : 0 ≤ t) : 0 < A t ∧ 0 < B t := by
   constructor
@@ -182,6 +201,7 @@ theorem pair_concentrations_pos (h : IsPairSolution k A B) (ha : 0 < A 0) (hb : 
       (continuousOn_const.mul (fun s hs => (h s hs).1.continuousAt.continuousWithinAt)) _ ht
     exact fun s hs => (h s hs).2.congr_deriv (by ring)
 
+/-- Time derivative of the logarithmic concentration ratio. -/
 theorem log_ratio_hasDerivAt (h : IsPairSolution k A B) (ha : 0 < A 0) (hb : 0 < B 0)
     (ht : 0 ≤ t) :
     HasDerivAt (fun s => Real.log (B s / A s)) ((B 0 - A 0) * k) t := by
@@ -192,11 +212,13 @@ theorem log_ratio_hasDerivAt (h : IsPairSolution k A B) (ha : 0 < A 0) (hb : 0 <
   field_simp [hat.ne', hbt.ne']
   ring
 
+/-- The logarithmic concentration ratio is affine in time. -/
 theorem log_ratio_affine (h : IsPairSolution k A B) (ha : 0 < A 0) (hb : 0 < B 0)
     (ht : 0 ≤ t) :
     Real.log (B t / A t) - Real.log (B 0 / A 0) = (B 0 - A 0) * k * t :=
   affine_on_forward (fun _ => log_ratio_hasDerivAt h ha hb) ht
 
+/-- Integrated law for unequal initial concentrations. -/
 theorem unequal_integrated_rate_law (h : IsPairSolution k A B) (ha : 0 < A 0)
     (hb : 0 < B 0) (hne : B 0 ≠ A 0) (ht : 0 ≤ t) :
     (1 / (B 0 - A 0)) * Real.log ((A 0 * B t) / (B 0 * A t)) = k * t := by
@@ -222,6 +244,7 @@ private theorem pair_denominator_ne {a b : ℝ} (hk : 0 < k) (hb : 0 < b)
     have hm := mul_le_mul_of_nonneg_left he hb.le
     linarith
 
+/-- Closed form of the two reactant concentrations. -/
 theorem pair_explicit_solution (h : IsPairSolution k A B) (hk : 0 < k) (ha : 0 < A 0)
     (hb : 0 < B 0) (hne : B 0 ≠ A 0) (ht : 0 ≤ t) :
     A t = pairFirst k (A 0) (B 0) t ∧ B t = pairFirst k (A 0) (B 0) t + (B 0 - A 0) := by
@@ -235,6 +258,7 @@ theorem pair_explicit_solution (h : IsPairSolution k A B) (hk : 0 < k) (ha : 0 <
     linear_combination A 0 * hd - he
   exact ⟨heA, by linarith⟩
 
+/-- The explicit pair satisfies the coupled rate equations. -/
 theorem pair_explicit_isSolution {a b : ℝ} (hk : 0 < k) (hb : 0 < b) (hne : b ≠ a) :
     IsPairSolution k (pairFirst k a b) (fun s => pairFirst k a b s + (b - a)) ∧
     pairFirst k a b 0 = a ∧ pairFirst k a b 0 + (b - a) = b := by
@@ -257,6 +281,7 @@ theorem pair_explicit_isSolution {a b : ℝ} (hk : 0 < k) (hb : 0 < b) (hne : b 
     ring
   exact ⟨hA, hA.add_const _⟩
 
+/-- The coupled initial value problem has a unique solution. -/
 theorem pair_solution_unique (h : IsPairSolution k A B) {C D : ℝ → ℝ}
     (h' : IsPairSolution k C D) (hk : 0 < k) (ha : 0 < A 0) (hb : 0 < B 0)
     (hne : B 0 ≠ A 0) (hiA : A 0 = C 0) (hiB : B 0 = D 0) :
@@ -268,6 +293,7 @@ theorem pair_solution_unique (h : IsPairSolution k A B) {C D : ℝ → ℝ}
     exact ⟨h₁.1.trans h₂.1.symm, h₁.2.trans h₂.2.symm⟩
   exact ⟨fun s hs => (both s hs).1, fun s hs => (both s hs).2⟩
 
+/-- Long-time depletion of the limiting reactant. -/
 theorem limiting_reactant_depletion (h : IsPairSolution k A B) (hk : 0 < k)
     (ha : 0 < A 0) (hab : A 0 < B 0) :
     Tendsto A atTop (𝓝 0) ∧ Tendsto B atTop (𝓝 (B 0 - A 0)) := by
@@ -275,7 +301,7 @@ theorem limiting_reactant_depletion (h : IsPairSolution k A B) (hk : 0 < k)
   have hE := Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop (mul_pos (sub_pos.mpr hab) hk))
   have hD := tendsto_atTop_add_const_right atTop (-(A 0)) (hE.const_mul_atTop hb)
   have hA : Tendsto A atTop (𝓝 0) := by
-    apply (tendsto_const_nhds.div_atTop hD).congr'
+    apply ((tendsto_const_nhds (x := A 0 * (B 0 - A 0))).div_atTop hD).congr'
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs
     exact (pair_explicit_solution h hk ha hb hab.ne' hs).1.symm
   refine ⟨hA, ?_⟩

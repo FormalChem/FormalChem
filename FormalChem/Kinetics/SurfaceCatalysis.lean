@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.StoichiometricSystemInterface
-import FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood
-import Chemlib.SurfaceAndCatalysis.EleyRideal
+module
+
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
+public import Chemlib.SurfaceAndCatalysis.EleyRideal
 
 /-!
 # Campbell's degree of rate control
@@ -30,12 +32,14 @@ Reference: C. T. Campbell, Topics in Catalysis 1 (1994), 353–366.
 - **Regime-independent results**: `logStep_ratio` cancels the common exponential factor.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Kinetics.SurfaceCatalysis
 
 noncomputable section
 
 open Filter Topology
-open Chemlib.SurfaceAndCatalysis FormalChem.SurfaceAndCatalysis
+open Chemlib.SurfaceAndCatalysis
 
 variable {ι : Type*} [DecidableEq ι]
 
@@ -56,11 +60,13 @@ theorem logStep_reverse (k K : ι → ℝ) (i : ι) (s : ℝ) :
     simp [logStep, mul_div_assoc]
   · simp [logStep, Function.update_of_ne h]
 
+/-- Joint logarithmic perturbation preserves the ratio of paired rates. -/
 theorem logStep_ratio (a b : ι → ℝ) (i j : ι) (s : ℝ) :
     logStep a i s j / logStep b i s j = a j / b j := by
   by_cases h : j = i
   · subst j
-    simpa only [logStep, Function.update_self] using mul_div_mul_left (a i) (b i) (Real.exp_ne_zero s)
+    simpa only [logStep, Function.update_self] using mul_div_mul_left (a i) (b i)
+        (Real.exp_ne_zero s)
   · simp [logStep, Function.update_of_ne h]
 
 private theorem logStep_zero (k : ι → ℝ) (i : ι) : logStep k i 0 = k := by
@@ -80,12 +86,15 @@ variable [Fintype ι]
 
 variable {r : (ι → ℝ) → ℝ} {k : ι → ℝ} {D : (ι → ℝ) →L[ℝ] ℝ}
 
+set_option linter.unusedFintypeInType false in
 /-- Chain rule for the logarithmic perturbation. -/
 theorem logRate_hasDerivAt (hr : HasFDerivAt r D k) (hp : 0 < r k) (i : ι) :
     HasDerivAt (fun s => Real.log (r (logStep k i s))) (D (Pi.single i (k i)) / r k) 0 := by
   have h := hr.comp_hasDerivAt_of_eq 0 (logStep_derivative k i) (logStep_zero k i).symm
-  simpa [Function.comp_def, logStep_zero] using h.log (by simpa [Function.comp_def, logStep_zero] using hp.ne')
+  simpa [Function.comp_def, logStep_zero] using h.log (by
+      simpa [Function.comp_def, logStep_zero] using hp.ne')
 
+set_option linter.unusedFintypeInType false in
 /-- For a rate expressed directly in forward and reverse constants, the coefficient
 is the normalized differential in the direction that scales both constants together. -/
 theorem degree_fixed_equilibrium (rate : ((ι → ℝ) × (ι → ℝ)) → ℝ) (K : ι → ℝ)
@@ -100,6 +109,7 @@ theorem degree_fixed_equilibrium (rate : ((ι → ℝ) × (ι → ℝ)) → ℝ)
   have hl := h.log (by simpa [Function.comp_def, logStep_zero, b] using hp.ne')
   simpa only [degree, logStep_reverse, Function.comp_def, logStep_zero, b] using hl.deriv
 
+set_option linter.unusedFintypeInType false in
 /-- Normalized partial derivative with respect to the ordinary forward rate constant. -/
 theorem degree_eq_partial (hr : HasFDerivAt r D k) (hp : 0 < r k) (i : ι) :
     degree r k i = k i * D (Pi.single i 1) / r k := by
@@ -109,6 +119,7 @@ theorem degree_eq_partial (hr : HasFDerivAt r D k) (hp : 0 < r k) (i : ι) :
     by_cases h : j = i <;> simp [Pi.single_eq_of_ne, *]
   rw [he, map_smul, smul_eq_mul]
 
+set_option linter.unusedFintypeInType false in
 omit [DecidableEq ι] in
 /-- Euler's identity along the positive scaling ray through the operating point. -/
 theorem euler_rate (hr : HasFDerivAt r D k)
@@ -118,6 +129,7 @@ theorem euler_rate (hr : HasFDerivAt r D k)
       filter_upwards [lt_mem_nhds (by norm_num : (0 : ℝ) < 1)] with t ht using hom t ht)
   simpa using h
 
+/-- Degree-one homogeneity gives Campbell's summation rule. -/
 theorem campbell_summation (hr : HasFDerivAt r D k) (hp : 0 < r k)
     (hom : ∀ t : ℝ, 0 < t → r (t • k) = t * r k) : ∑ i, degree r k i = 1 := by
   simp_rw [degree, (logRate_hasDerivAt hr hp _).deriv]
@@ -126,6 +138,7 @@ theorem campbell_summation (hr : HasFDerivAt r D k) (hp : 0 < r k)
     rw [Finset.sum_apply, Fintype.sum_pi_single]
   rw [← Finset.sum_div, ← map_sum, hs, euler_rate hr hom, div_self hp.ne']
 
+set_option linter.unusedFintypeInType false in
 /-- Under Campbell summation, zero sensitivity of all other steps is both
 necessary and sufficient for the full single-RDS pattern. -/
 theorem single_rds_iff (hr : HasFDerivAt r D k) (hp : 0 < r k)
@@ -145,6 +158,7 @@ resistance weights: the resistance of step `i` is `w i / k i`. -/
 def seriesRate (drive : ℝ) (w k : ι → ℝ) : ℝ := drive / ∑ i, w i / k i
 
 omit [DecidableEq ι] in
+/-- The series rate is homogeneous of degree one. -/
 theorem seriesRate_homogeneous (drive : ℝ) (w k : ι → ℝ) (t : ℝ) :
     seriesRate drive w (t • k) = t * seriesRate drive w k := by
   simp only [seriesRate, Pi.smul_apply, smul_eq_mul, div_mul_eq_div_div_swap,
@@ -233,6 +247,7 @@ theorem reversible_chain_degree {m : ℕ} (b : ℕ → ℝ) (K k : Fin m → ℝ
   simp_rw [rate_eq]
   exact series_degree hd (fun j : Fin m => inv_pos.mpr (hb j.val)) hk i
 
+/-- Each degree of rate control for the series lies in the unit interval. -/
 theorem series_degree_mem_Icc (hd : 0 < drive) (hw : ∀ i, 0 < w i)
     (hk : ∀ i, 0 < k i) (i : ι) : degree (seriesRate drive w) k i ∈ Set.Icc 0 1 := by
   let _ := Nonempty.intro i
@@ -241,6 +256,7 @@ theorem series_degree_mem_Icc (hd : 0 < drive) (hw : ∀ i, 0 < w i)
     (div_le_one (total_pos hw hk)).2
       (Finset.single_le_sum (fun j _ => (div_pos (hw j) (hk j)).le) (Finset.mem_univ i))⟩
 
+/-- The degrees of rate control for the series sum to one. -/
 theorem series_summation [Nonempty ι] (hd : 0 < drive) (hw : ∀ i, 0 < w i)
     (hk : ∀ i, 0 < k i) : ∑ i, degree (seriesRate drive w) k i = 1 := by
   have hr : DifferentiableAt ℝ (seriesRate drive w) k := by
@@ -281,8 +297,10 @@ theorem series_slow_step_limit (hd : 0 < drive) (hw : ∀ i, 0 < w i)
     change (w j / k j) * x / (C * x + w i) = (w j / k j) / (C + w i / x)
     conv_rhs => rw [← mul_div_mul_right _ _ hx'.ne', add_mul, div_mul_cancel₀ _ hx'.ne']
 
-private theorem linear_step_degree (i j : ι) {A : ℝ} (ha : 0 < A) (hk : 0 < k i) :
+omit [Fintype ι] in
+private theorem linear_step_degree [Finite ι] (i j : ι) {A : ℝ} (ha : 0 < A) (hk : 0 < k i) :
     degree (fun x => x i * A) k j = if j = i then 1 else 0 := by
+  let := Fintype.ofFinite ι
   have hd := (hasFDerivAt_apply (𝕜 := ℝ) i k).mul_const A
   rw [degree_eq_partial hd (mul_pos hk ha)]
   by_cases hj : j = i
@@ -290,6 +308,7 @@ private theorem linear_step_degree (i j : ι) {A : ℝ} (ha : 0 < A) (hk : 0 < k
     simp [hk.ne', ha.ne']
   · simp [hj]
 
+set_option linter.unusedFintypeInType false in
 /-- In the quasi-equilibrated LH model only the bimolecular surface step controls
 turnover. Adsorption barrier changes at fixed adsorption ratios leave coverages fixed. -/
 theorem langmuirHinshelwood_rds (i j : ι) {KA KB pA pB : ℝ} (hk : 0 < k i)
@@ -300,6 +319,7 @@ theorem langmuirHinshelwood_rds (i j : ι) {KA KB pA pB : ℝ} (hk : 0 < k i)
     (mul_pos (CompetitiveLangmuir.coverage1_pos ha hb hx hy)
       (CompetitiveLangmuir.coverage2_pos ha hb hx hy)) hk
 
+set_option linter.unusedFintypeInType false in
 /-- In the quasi-equilibrated ER model only the direct-impact step controls turnover. -/
 theorem eleyRideal_rds (i j : ι) {KA pA pB : ℝ} (hk : 0 < k i)
     (ha : 0 < KA) (hx : 0 < pA) (hy : 0 < pB) :
@@ -312,10 +332,15 @@ open Chemlib.Kinetics.ReversibleInterface
 
 /-- A steady chain with populations b j * u j and detailed balance weights b. -/
 structure ModelAssumptions (n : ℕ) where
+  /-- Forward rate constants. -/
   forward : Fin (n + 1) → ℝ
+  /-- Forward to reverse rate ratios. -/
   ratio : Fin (n + 1) → ℝ
+  /-- Equilibrium weights of successive intermediates. -/
   b : ℕ → ℝ
+  /-- Reduced activities along the pathway. -/
   u : ℕ → ℝ
+  /-- Common steady state flux through each step. -/
   turnover : ℝ
   forward_pos : ∀ i, 0 < forward i
   ratio_pos : ∀ i, 0 < ratio i

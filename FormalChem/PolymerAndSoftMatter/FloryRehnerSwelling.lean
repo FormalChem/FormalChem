@@ -1,7 +1,11 @@
-import Chemlib.Foundations.Premises
-import Chemlib.PolymerAndSoftMatter.FloryHuggins
-import FormalChem.PolymerAndSoftMatter.RubberElasticity
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Foundations.Premises
+public import Chemlib.PolymerAndSoftMatter.FloryHuggins
+public import FormalChem.PolymerAndSoftMatter.RubberElasticity
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Flory–Rehner swelling equilibrium
@@ -19,10 +23,16 @@ the affine Gaussian strand energy and the Flory–Rehner junction contribution
 `-G log J / 2` per dry volume. This volume entropy supplies the linear elastic
 term in the solvent chemical potential.
 
+- **Premise structure**: `SwellingAssumptions` adds interaction χ to `ModelAssumptions`.
+- **Physical idealizations**: The network and solvent form a neutral homogeneous phase.
+- **Validity regime**: Swollen volume exceeds dry volume. Uniqueness uses χ ≤ 1 / 2.
+- **Failure modes**: A dry network lies at the logarithmic singularity.
+- **Regime-independent results**: Pressure balance and stationarity agree for any χ.
+
 ## Scope
 
 The polymer volume fraction is the reciprocal of the volume ratio and therefore decreases as
-solvent enters. For `χ ≤ 1/2` the unique equilibrium fraction increases strictly with χ,
+solvent enters. For `χ ≤ 1 / 2` the unique equilibrium fraction increases strictly with χ,
 while the swelling ratio decreases strictly. A better solvent therefore gives greater
 swelling. Uniqueness follows by normalizing the chemical potential by the cube root of the
 polymer fraction.
@@ -30,32 +40,45 @@ polymer fraction.
 Reference: P. J. Flory and J. Rehner, Jr., J. Chem. Phys. 11 (1943), 521–526.
 -/
 
+@[expose] public section
+
 namespace FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling
 
 open Filter Set
 open scoped Topology
 noncomputable section
 
+/-- Thermal and network parameters for swelling. -/
 structure ModelAssumptions extends toNetwork : RubberElasticity.ModelAssumptions where
+  /-- Volume of dry polymer. -/
   dryVolume : ℝ
+  /-- Solvent molar volume. -/
   solventMolarVolume : ℝ
+  /-- Absolute temperature. -/
   temperature : ℝ
+  /-- The dry volume is positive. -/
   dryVolume_pos : 0 < dryVolume
+  /-- The solvent molar volume is positive. -/
   solventMolarVolume_pos : 0 < solventMolarVolume
+  /-- The absolute temperature is positive. -/
   temperature_pos : 0 < temperature
 
+/-- Positive temperature data supplied by the swelling model. -/
 def ModelAssumptions.toPositiveTemperature (M : ModelAssumptions) :
     Chemlib.Foundations.Premises.PositiveTemperature where
   T := M.temperature
   T_pos := M.temperature_pos
 
+/-- The temperature projection retains the original value. -/
 theorem ModelAssumptions.toPositiveTemperature_T (M : ModelAssumptions) :
     M.toPositiveTemperature.T = M.temperature := rfl
 
+/-- The thermal energy scale is positive. -/
 theorem ModelAssumptions.kBT_pos (M : ModelAssumptions) :
     0 < M.kB * M.toPositiveTemperature.T :=
   mul_pos M.kB_pos M.toPositiveTemperature.T_pos
 
+/-- Existence of admissible swelling parameters. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   obtain ⟨M⟩ := RubberElasticity.modelAssumptions_nonempty
   exact ⟨⟨M, 1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
@@ -63,6 +86,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
 /-- Uptake and polymer fraction are expressed relative to the dry network. -/
 def fraction (n : ℝ) := (1 + n)⁻¹
 
+/-- Dimensionless elastic coupling. -/
 def coupling (V rho Mc : ℝ) := V * rho / Mc
 
 /-- A strand of `N` monomers of molar mass `M₀` has molar mass `N * M₀`. -/
@@ -71,21 +95,28 @@ theorem coupling_monomer_count (V rho M₀ N : ℝ) :
   div_mul_eq_div_div_swap (V * rho) N M₀
 
 /-- Network mixing density after removing the translational entropy of free chains. -/
-def mixingDensity (χ x : ℝ) := Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergy 1 χ x - x * Real.log x
+def mixingDensity (χ x : ℝ) :=
+    Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergy 1 χ x - x * Real.log x
 
+/-- Mixing contribution to network free energy. -/
 def mixingEnergy (χ n : ℝ) := (1 + n) * mixingDensity χ (fraction n)
 
+/-- Elastic contribution to network free energy. -/
 def elasticEnergy (a n : ℝ) :=
   let J := 1 + n
   let s := J ^ (1 / 3 : ℝ)
   RubberElasticity.neoHookean a s s s - a / 2 * Real.log J
 
+/-- Sum of the mixing and elastic free energies. -/
 def totalEnergy (χ a n : ℝ) := mixingEnergy χ n + elasticEnergy a n
 
+/-- Mixing contribution to solvent chemical potential. -/
 def mixingPotential (χ x : ℝ) := Real.log (1 - x) + x + χ * x ^ 2
 
+/-- Elastic contribution to solvent chemical potential. -/
 def elasticPotential (x : ℝ) := x ^ (1 / 3 : ℝ) - x / 2
 
+/-- Solvent balance as a function of polymer fraction. -/
 def residual (χ a x : ℝ) := mixingPotential χ x + a * elasticPotential x
 
 /-- RT-normalized affine energy from the upstream Gaussian endpoint ensemble. -/
@@ -104,6 +135,7 @@ theorem affine_energy_from_network (M : RubberElasticity.ModelAssumptions) (V T 
 private lemma fraction_mem {n : ℝ} (hn : 0 < n) : fraction n ∈ Ioo 0 1 :=
   ⟨inv_pos.mpr (by linarith), inv_lt_one_of_one_lt₀ (by linarith)⟩
 
+/-- Solvent derivative of the mixing energy. -/
 theorem mixingEnergy_hasDerivAt (χ : ℝ) {n : ℝ} (hn : 0 < n) :
     HasDerivAt (mixingEnergy χ) (mixingPotential χ (fraction n)) n := by
   let x := fraction n
@@ -111,14 +143,18 @@ theorem mixingEnergy_hasDerivAt (χ : ℝ) {n : ℝ} (hn : 0 < n) :
   have hJ := (hasDerivAt_id n).const_add 1
   have hpos : 0 < 1 + n := by linarith
   have hfrac := hJ.inv hpos.ne'
-  have hd := (Chemlib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy (χ := χ) zero_lt_one hx).sub
+  have hd := (Chemlib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy (χ :=
+    χ) zero_lt_one hx).sub
     ((hasDerivAt_id x).mul ((hasDerivAt_id x).log hx.1.ne'))
   apply (hJ.mul (hd.comp n hfrac)).congr_deriv
-  dsimp [Chemlib.PolymerAndSoftMatter.FloryHuggins.fhFreeEnergy, Chemlib.PolymerAndSoftMatter.FloryHuggins.fhDeriv1, Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergy,
+  dsimp [Chemlib.PolymerAndSoftMatter.FloryHuggins.fhFreeEnergy,
+    Chemlib.PolymerAndSoftMatter.FloryHuggins.fhDeriv1,
+    Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergy,
     Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergyDeriv1, mixingPotential, x, fraction]
   field_simp [hpos.ne']
   ring
 
+/-- Solvent derivative of the elastic energy. -/
 theorem elasticEnergy_hasDerivAt (a : ℝ) {n : ℝ} (hn : 0 < n) :
     HasDerivAt (elasticEnergy a) (a * elasticPotential (fraction n)) n := by
   have hj : 0 < 1 + n := by linarith
@@ -141,6 +177,7 @@ theorem totalEnergy_hasDerivAt (χ a : ℝ) {n : ℝ} (hn : 0 < n) :
     HasDerivAt (totalEnergy χ a) (residual χ a (fraction n)) n :=
   (mixingEnergy_hasDerivAt χ hn).add (elasticEnergy_hasDerivAt a hn)
 
+/-- Stationarity is equivalent to solvent balance. -/
 theorem stationary_iff (χ a : ℝ) {n : ℝ} (hn : 0 < n) :
     deriv (totalEnergy χ a) n = 0 ↔
       Real.log (1 - fraction n) + fraction n + χ * fraction n ^ 2 +
@@ -148,12 +185,12 @@ theorem stationary_iff (χ a : ℝ) {n : ℝ} (hn : 0 < n) :
   rw [(totalEnergy_hasDerivAt χ a hn).deriv]
   rfl
 
-
 /-- With dry volume D and solvent molar volume V, there are D/V reference
 moles of lattice sites and n₁ moles of absorbed solvent. -/
 def molarTotalEnergy (RT D V rho Mc χ n₁ : ℝ) :=
   RT * (D / V) * totalEnergy χ (coupling V rho Mc) (n₁ * (V / D))
 
+/-- Derivative of the molar free energy. -/
 theorem molarTotalEnergy_hasDerivAt (RT rho Mc χ : ℝ) {D V n₁ : ℝ}
     (hD : 0 < D) (hV : 0 < V) (hn : 0 < n₁) :
     HasDerivAt (molarTotalEnergy RT D V rho Mc χ)
@@ -182,7 +219,8 @@ theorem model_pressure_balance (M : ModelAssumptions) (χ : ℝ) {n₁ : ℝ} (h
 /-- Polymer chains fixed in one network do not translate independently. Removing
 that contribution gives the same density for every finite chain length. -/
 theorem mixingDensity_from_chains (N χ x : ℝ) :
-    Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergy N χ x - (x / N) * Real.log x = mixingDensity χ x := by
+    Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergy N χ x - (x / N) * Real.log x =
+      mixingDensity χ x := by
   unfold mixingDensity Chemlib.PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergy
   ring
 
@@ -299,17 +337,18 @@ private lemma reducedMix_diff (χ : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
   fun_prop (disch := first | exact (sub_pos.mpr hx.2).ne' | exact hx.1.ne' |
     exact (Real.rpow_pos_of_pos hx.1 _).ne' | positivity)
 
-private lemma normalized_derivative {χ a x : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a)
+private lemma normalized_derivative {χ a x : ℝ} (hc : χ ≤ 1 / 2) (ha : 0 < a)
     (hx : x ∈ Ioo 0 1) :
     ∃ d < 0, HasDerivAt (normalized χ a) d x := by
   have hm := (reducedMix_anti hc).derivWithin_nonpos (x := x)
   rw [derivWithin_of_mem_nhds (isOpen_Ioo.mem_nhds hx)] at hm
-  have hj := ((Real.hasDerivAt_rpow_const (p := (2/3 : ℝ)) (Or.inl hx.1.ne')).div_const 2).const_sub 1
+  have hj := ((Real.hasDerivAt_rpow_const (p :=
+    (2/3 : ℝ)) (Or.inl hx.1.ne')).div_const 2).const_sub 1
   refine ⟨_, ?_, (reducedMix_diff χ hx).hasDerivAt.add (hj.const_mul a)⟩
   have hp := Real.rpow_pos_of_pos hx.1 (2 / 3 - 1)
   nlinarith [mul_pos ha hp]
 
-private lemma normalized_anti {χ a : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a) :
+private lemma normalized_anti {χ a : ℝ} (hc : χ ≤ 1 / 2) (ha : 0 < a) :
     StrictAntiOn (normalized χ a) (Ioo 0 1) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioo ..)
   · intro x hx
@@ -319,7 +358,8 @@ private lemma normalized_anti {χ a : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a) :
     obtain ⟨d, hneg, hd⟩ := normalized_derivative hc ha (interior_subset hx)
     rwa [hd.deriv]
 
-theorem normalized_residual_strictAntiOn {χ a : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a) :
+/-- The normalized residual decreases with polymer fraction. -/
+theorem normalized_residual_strictAntiOn {χ a : ℝ} (hc : χ ≤ 1 / 2) (ha : 0 < a) :
     StrictAntiOn (fun x : ℝ => residual χ a x / x ^ (1/3 : ℝ)) (Ioo 0 1) := by
   intro x hx y hy hxy
   simpa only [residual_factor χ a hx.1, residual_factor χ a hy.1,
@@ -354,7 +394,8 @@ private lemma residual_one_limit (χ a : ℝ) : Tendsto (residual χ a) (𝓝[<]
   apply (hlog.atBot_add hrest.continuousWithinAt).congr'
   exact Eventually.of_forall fun x => by dsimp [residual, mixingPotential]; ring
 
-theorem existsUnique_equilibrium {χ a : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a) :
+/-- Solvent balance has a unique interior solution. -/
+theorem existsUnique_equilibrium {χ a : ℝ} (hc : χ ≤ 1 / 2) (ha : 0 < a) :
     ∃! x, x ∈ Ioo 0 1 ∧ residual χ a x = 0 := by
   have hs := ((normalized_zero_limit χ a).eventually_const_lt ha).and
     (Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num))
@@ -378,18 +419,20 @@ def equilibrium (χ a : ℝ) : ℝ :=
   open scoped Classical in
   if h : ∃ x, x ∈ Ioo 0 1 ∧ residual χ a x = 0 then h.choose else 0
 
-theorem equilibrium_spec {χ a : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a) :
+/-- The equilibrium fraction is interior and solves the balance. -/
+theorem equilibrium_spec {χ a : ℝ} (hc : χ ≤ 1 / 2) (ha : 0 < a) :
     equilibrium χ a ∈ Ioo 0 1 ∧ residual χ a (equilibrium χ a) = 0 := by
   have h := (existsUnique_equilibrium hc ha).exists
   simpa only [equilibrium, dite_eq_left h] using h.choose_spec
 
-private lemma normalized_equilibrium {χ a : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a) :
+private lemma normalized_equilibrium {χ a : ℝ} (hc : χ ≤ 1 / 2) (ha : 0 < a) :
     normalized χ a (equilibrium χ a) = 0 := by
   obtain ⟨hm, hr⟩ := equilibrium_spec hc ha
   rw [residual_factor χ a hm.1] at hr
   exact (mul_eq_zero.mp hr).resolve_right (Real.rpow_pos_of_pos hm.1 _).ne'
 
-theorem stable_equilibrium {χ a x : ℝ} (hc : χ ≤ 1/2) (ha : 0 < a)
+/-- The balance has negative slope at equilibrium. -/
+theorem stable_equilibrium {χ a x : ℝ} (hc : χ ≤ 1 / 2) (ha : 0 < a)
     (hx : x ∈ Ioo 0 1) (hr : residual χ a x = 0) : deriv (residual χ a) x < 0 := by
   obtain ⟨d, hd, hdiff⟩ := normalized_derivative hc ha hx
   rw [residual_factor χ a hx.1] at hr
@@ -424,6 +467,7 @@ theorem stable_branch_interaction_derivative {f : ℝ → ℝ} {χ a d : ℝ}
     linarith only [hv]
   exact ⟨he, he ▸ div_pos_of_neg_of_neg (neg_neg_of_pos (sq_pos_of_pos hx.1)) hs⟩
 
+/-- Stronger interaction raises the equilibrium fraction. -/
 theorem equilibrium_strictMonoOn_interaction {a : ℝ} (ha : 0 < a) :
     StrictMonoOn (fun χ => equilibrium χ a) (Iic (1/2)) := by
   intro c hc b hb hcb
@@ -435,7 +479,8 @@ theorem equilibrium_strictMonoOn_interaction {a : ℝ} (ha : 0 < a) :
   unfold residual mixingPotential at hx0 ⊢
   nlinarith [mul_pos (sub_pos.mpr hcb) (sq_pos_of_pos hx.1)]
 
-theorem equilibrium_strictMonoOn_coupling {χ : ℝ} (hc : χ ≤ 1/2) :
+/-- Stronger elastic coupling raises the equilibrium fraction. -/
+theorem equilibrium_strictMonoOn_coupling {χ : ℝ} (hc : χ ≤ 1 / 2) :
     StrictMonoOn (equilibrium χ) (Ioi 0) := by
   intro a ha b hb hab
   obtain ⟨hx, _⟩ := equilibrium_spec hc ha
@@ -446,27 +491,31 @@ theorem equilibrium_strictMonoOn_coupling {χ : ℝ} (hc : χ ≤ 1/2) :
   unfold normalized at h ⊢
   nlinarith [mul_pos (sub_pos.mpr hab) (junction_pos hx)]
 
+/-- Ratio of swollen volume to polymer volume. -/
 def swellingRatio (χ a : ℝ) := (equilibrium χ a)⁻¹
 
+/-- Swelling decreases with the interaction parameter. -/
 theorem swellingRatio_strictAntiOn_interaction {a : ℝ} (ha : 0 < a) :
     StrictAntiOn (fun χ => swellingRatio χ a) (Iic (1/2)) := by
   intro c hc b hb hcb
   exact inv_lt_inv₀ ((equilibrium_spec hb ha).1.1) ((equilibrium_spec hc ha).1.1) |>.mpr
     (equilibrium_strictMonoOn_interaction ha hc hb hcb)
 
-private lemma strand_dilute {χ : ℝ} (hc : χ ≤ 1/2) :
+private lemma strand_dilute {χ : ℝ} (hc : χ ≤ 1 / 2) :
     Tendsto (fun N : ℝ => equilibrium χ N⁻¹) atTop (𝓝[>] 0) := by
   have hpos : ∀ᶠ N : ℝ in atTop, 0 < equilibrium χ N⁻¹ := by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with N hN using
       (equilibrium_spec hc (inv_pos.mpr hN)).1.1
-  refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_order.mpr ⟨fun b hb => hpos.mono (fun _ => hb.trans), ?_⟩,
+  refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_order.mpr ⟨fun b hb => hpos.mono (fun _ => hb.trans),
+    ?_⟩,
     hpos⟩
   intro b hb
   let t := min b (1/2)
   have ht : t ∈ Ioo 0 1 := ⟨lt_min hb (by norm_num), (min_le_right ..).trans_lt (by norm_num)⟩
   have hmix : reducedMix χ t < 0 := by
     rw [reducedMix_eq χ ht]
-    exact neg_neg_of_pos (mul_pos (Real.rpow_pos_of_pos ht.1 _) (sub_pos.mpr (hc.trans_lt (tail_gt_half ht))))
+    exact neg_neg_of_pos (mul_pos (Real.rpow_pos_of_pos ht.1 _) (sub_pos.mpr
+      (hc.trans_lt (tail_gt_half ht))))
   have hlim : Tendsto (fun N : ℝ => normalized χ N⁻¹ t) atTop (𝓝 (reducedMix χ t)) := by
     simpa only [zero_mul, add_zero, normalized] using
       (tendsto_inv_atTop_zero.mul_const (junctionFactor t)).const_add (reducedMix χ t)
@@ -479,7 +528,7 @@ private lemma strand_dilute {χ : ℝ} (hc : χ ≤ 1/2) :
 
 /-- Extract a volume-fraction scaling law from the normalized balance
 `N x^p B(x) = 1 - x^(2/3)/2` with a positive limiting coefficient. -/
-private lemma scaling_of_balance {χ p q c : ℝ} {B : ℝ → ℝ} (hc : χ ≤ 1/2)
+private lemma scaling_of_balance {χ p q c : ℝ} {B : ℝ → ℝ} (hc : χ ≤ 1 / 2)
     (hpq : p * q = 1) (hcpos : 0 < c) (hB : Tendsto B (𝓝[>] 0) (𝓝 c))
     (hbal : ∀ N : ℝ, 0 < N → let x := equilibrium χ N⁻¹
       (x ^ p * N) * B x = junctionFactor x) :
@@ -498,10 +547,9 @@ private lemma scaling_of_balance {χ p q c : ℝ} {B : ℝ → ℝ} (hc : χ ≤
   rw [← hbal N hN, mul_div_cancel_right₀ _ (show B x ≠ 0 from hBN.ne'),
     Real.mul_rpow (Real.rpow_pos_of_pos hx _).le hN.le, ← Real.rpow_mul hx.le, hpq, Real.rpow_one]
 
-private lemma strand_balance {χ N : ℝ} (hc : χ ≤ 1/2) (hN : 0 < N) :
+private lemma strand_balance {χ N : ℝ} (hc : χ ≤ 1 / 2) (hN : 0 < N) :
     let x := equilibrium χ N⁻¹
     (x ^ (5/3 : ℝ) * N) * (tail 1 x - χ) = junctionFactor x := by
-  let x := equilibrium χ N⁻¹
   have hx := (equilibrium_spec hc (inv_pos.mpr hN)).1
   have h := normalized_equilibrium hc (inv_pos.mpr hN)
   rw [normalized, reducedMix_eq χ hx] at h
@@ -510,7 +558,8 @@ private lemma strand_balance {χ N : ℝ} (hc : χ ≤ 1/2) (hN : 0 < N) :
   simp only [one_div] at h
   linarith only [h]
 
-theorem good_solvent_scaling {χ : ℝ} (hc : χ < 1/2) :
+/-- Good-solvent asymptotics of the equilibrium fraction. -/
+theorem good_solvent_scaling {χ : ℝ} (hc : χ < 1 / 2) :
     Tendsto (fun N : ℝ => equilibrium χ N⁻¹ * N ^ (3/5 : ℝ)) atTop
       (𝓝 ((1 / (1/2 - χ)) ^ (3/5 : ℝ))) := by
   apply scaling_of_balance (p := 5/3) (B := fun x => tail 1 x - χ) hc.le
@@ -518,6 +567,7 @@ theorem good_solvent_scaling {χ : ℝ} (hc : χ < 1/2) :
   convert (dilute_tail 1).sub_const χ using 1
   norm_num
 
+/-- Theta-solvent asymptotics of the equilibrium fraction. -/
 theorem theta_solvent_scaling :
     Tendsto (fun N : ℝ => equilibrium (1/2) N⁻¹ * N ^ (3/8 : ℝ)) atTop
       (𝓝 ((3 : ℝ) ^ (3/8 : ℝ))) := by
@@ -551,7 +601,7 @@ private lemma scaling_at_monomer_count {χ p L k : ℝ} (hk : 0 < k) (hL : 0 ≤
     div_mul_cancel₀ _ (Real.rpow_pos_of_pos hk p).ne']
 
 /-- Good-solvent equilibrium fraction scaled by the physical strand monomer count. -/
-theorem good_solvent_scaling_monomer_count {χ V rho M₀ : ℝ} (hc : χ < 1/2)
+theorem good_solvent_scaling_monomer_count {χ V rho M₀ : ℝ} (hc : χ < 1 / 2)
     (hV : 0 < V) (hrho : 0 < rho) (hM : 0 < M₀) :
     Tendsto (fun N : ℕ => equilibrium χ (coupling V rho (N * M₀)) * (N : ℝ) ^ (3/5 : ℝ))
       atTop (𝓝 ((V * rho / (M₀ * (1/2 - χ))) ^ (3/5 : ℝ))) := by
@@ -569,7 +619,8 @@ theorem theta_solvent_scaling_monomer_count {V rho M₀ : ℝ}
   rw [show 3 * V * rho / M₀ = 3 * (V * rho / M₀) by ring]
   exact scaling_at_monomer_count (div_pos (mul_pos hV hrho) hM) (by norm_num) theta_solvent_scaling
 
-theorem good_solvent_swelling_scaling {χ : ℝ} (hc : χ < 1/2) :
+/-- Good-solvent asymptotics of the volume ratio. -/
+theorem good_solvent_swelling_scaling {χ : ℝ} (hc : χ < 1 / 2) :
     Tendsto (fun N : ℝ => swellingRatio χ N⁻¹ / N ^ (3/5 : ℝ)) atTop
       (𝓝 (((1 / (1/2 - χ)) ^ (3/5 : ℝ))⁻¹)) := by
   have h := (good_solvent_scaling hc).inv₀
@@ -591,7 +642,8 @@ theorem half_fraction_witness :
   have ha : 0 < a := div_pos (neg_pos.mpr hm) (junction_pos hx)
   have hr : residual 0 a (1/2) = 0 := by
     rw [residual_factor 0 a hx.1]
-    rw [normalized, show a = -reducedMix 0 (1/2) / junctionFactor (1/2) from rfl, div_mul_cancel₀ _ (junction_pos hx).ne', add_neg_cancel, zero_mul]
+    rw [normalized, show a = -reducedMix 0 (1/2) / junctionFactor (1/2) from rfl,
+      div_mul_cancel₀ _ (junction_pos hx).ne', add_neg_cancel, zero_mul]
   have he := (existsUnique_equilibrium (χ := 0) (by norm_num) ha).unique
     (equilibrium_spec (by norm_num) ha) ⟨hx, hr⟩
   refine ⟨a, ha, he, ?_, ?_⟩
@@ -607,6 +659,83 @@ theorem unit_coupling_witness :
   have ht : (1/2 : ℝ) ∈ Iic (1/2) := by simp
   exact ⟨equilibrium_strictMonoOn_interaction zero_lt_one hc ht (by norm_num),
     swellingRatio_strictAntiOn_interaction zero_lt_one hc ht (by norm_num)⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Foundations.QuantityBridge Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- An isotropic gel with a temperature-independent interaction parameter. -/
+structure SwellingAssumptions extends toGel : ModelAssumptions where
+  /-- Polymer–solvent interaction parameter. -/
+  chi : ℝ
+
+/-- An athermal gel inherits the positive scales of the elastic network. -/
+theorem swellingAssumptions_nonempty : Nonempty SwellingAssumptions := by
+  obtain ⟨m⟩ := modelAssumptions_nonempty
+  exact ⟨⟨m, 0⟩⟩
+
+variable (s : SwellingAssumptions)
+
+/-- The gas constant is fixed by the particle-to-mole conversion of the network. -/
+def networkGas : GasConstant :=
+  ⟨RubberElasticity.gasConstant s.toNetwork, mul_pos s.avogadro_pos s.kB_pos⟩
+
+/-- Thermodynamic state at the specified bath temperature. -/
+def bath : ThermalState := ⟨s.toPositiveTemperature, networkGas s⟩
+
+/-- Elastic coupling for the actual solvent molar volume. -/
+def strength := coupling s.solventMolarVolume s.massDensity s.strandMolarMass
+
+/-- Swollen volume per reference mole has dry lower bound equal to solvent molar volume. -/
+instance : EquationOfState SwellingAssumptions where
+  minVolume m := m.solventMolarVolume
+  minVolume_nonneg m := m.solventMolarVolume_pos.le
+  gasConstant m := (networkGas m).R
+  gasConstant_pos m := (networkGas m).R_pos
+  pressure m T V := -((networkGas m).R * T / m.solventMolarVolume) *
+    residual m.chi (strength m) (m.solventMolarVolume / V)
+
+/-- Solvent chemical potential divided by negative solvent molar volume. -/
+def osmoticPressure (x : ℝ) : Quantity Pressure :=
+  Quantity.cast molarEnergy_sub_molarVolume
+    ((⟨-((bath s).R * (bath s).T) * residual s.chi (strength s) x⟩ : Quantity MolarEnergy) /
+      (⟨s.solventMolarVolume⟩ : Quantity MolarVolume))
+
+/-- The osmotic equation of state agrees with the dimensioned solvent potential. -/
+theorem osmotic_pressure_eos (V : Quantity MolarVolume) :
+    EquationOfState.pressure s (bath s).T V.value =
+      (osmoticPressure s (sameDimRatio ⟨s.solventMolarVolume⟩ V).value).value := by
+  change -((networkGas s).R * s.temperature / s.solventMolarVolume) *
+    residual s.chi (strength s) (s.solventMolarVolume / V.value) =
+      (-((networkGas s).R * s.temperature) *
+        residual s.chi (strength s) (s.solventMolarVolume / V.value)) / s.solventMolarVolume
+  ring
+
+/-- At positive uptake zero osmotic pressure is equivalent to a stationary total energy. -/
+theorem osmotic_stationary_iff {n : ℝ} (hn : 0 < n) :
+    EquationOfState.pressure s s.temperature (s.solventMolarVolume * (1 + n)) = 0 ↔
+      deriv (totalEnergy s.chi (strength s)) n = 0 := by
+  change -((networkGas s).R * s.temperature / s.solventMolarVolume) *
+    residual s.chi (strength s) (s.solventMolarVolume / (s.solventMolarVolume * (1 + n))) =
+      0 ↔ _
+  have he : s.solventMolarVolume / (s.solventMolarVolume * (1 + n)) = fraction n := by
+    unfold fraction
+    field_simp [s.solventMolarVolume_pos.ne']
+  rw [he, (totalEnergy_hasDerivAt _ _ hn).deriv, mul_eq_zero,
+    or_iff_right (neg_ne_zero.mpr (div_pos (mul_pos (networkGas s).R_pos s.temperature_pos)
+      s.solventMolarVolume_pos).ne')]
+
+/-- The unique equilibrium on the physical fraction interval has zero pressure. -/
+theorem unique_osmotic_equilibrium (hc : s.chi ≤ 1 / 2) :
+    ∃! x, x ∈ Ioo (0 : ℝ) 1 ∧ (osmoticPressure s x).value = 0 := by
+  have hs : 0 < strength s :=
+    div_pos (mul_pos s.solventMolarVolume_pos s.massDensity_pos) s.strandMolarMass_pos
+  have hzero (x : ℝ) : (osmoticPressure s x).value = 0 ↔ residual s.chi (strength s) x = 0 := by
+    change -((bath s).R * (bath s).T) * residual s.chi (strength s) x /
+      s.solventMolarVolume = 0 ↔ _
+    rw [div_eq_zero_iff, or_iff_left s.solventMolarVolume_pos.ne', mul_eq_zero,
+      or_iff_right (neg_ne_zero.mpr (mul_pos (bath s).R_pos (bath s).T_pos).ne')]
+  simp_rw [hzero]
+  exact existsUnique_equilibrium hc hs
 
 end
 end FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling

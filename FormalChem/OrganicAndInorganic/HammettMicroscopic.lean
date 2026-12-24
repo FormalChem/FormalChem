@@ -1,14 +1,18 @@
-import Chemlib.Foundations.Units
-import Chemlib.OrganicAndInorganic.HammettEquation
-import Chemlib.Kinetics.ArrheniusLaw
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Chemlib.Foundations.Units
+public import Chemlib.OrganicAndInorganic.HammettEquation
+public import Chemlib.Kinetics.ArrheniusLaw
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 The electrostatic barrier response determines the local Hammett slope and its
 specialization to globally constant derivatives.
 -/
+
+@[expose] public section
 
 namespace FormalChem.OrganicAndInorganic.HammettMicroscopic
 open Chemlib.Foundations
@@ -16,6 +20,7 @@ open Chemlib.OrganicAndInorganic.HammettEquation
 open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
 noncomputable section
 
+/-- A constant slope gives an affine response. -/
 theorem eq_affine_of_constant_slope (F : ℝ → ℝ) (m : ℝ)
     (hF : ∀ s, HasDerivAt F m s) : ∀ s, F s = F 0 + m * s := by
   have h (s : ℝ) : HasDerivAt (fun t => F t - m * t) 0 s := by

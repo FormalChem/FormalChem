@@ -1,5 +1,7 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+module
+
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Umbrella sampling and the finite WHAM equations
@@ -26,6 +28,8 @@ model for repeated sampling and a specified class of estimators.
 5. `windowLaw_sum_one` normalizes one window on a nonempty finite set at positive β without
    histogram data.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -54,6 +58,7 @@ def windowOffset (β : ℝ) (E V : X → ℝ) (S : Finset X) : ℝ :=
   -Real.log (windowPartition β E V S)
 
 omit [DecidableEq X] in
+/-- Each biased window has positive normalization. -/
 theorem windowPartition_pos {β : ℝ} (hβ : 0 < β) (E V : X → ℝ) {S : Finset X}
     (hS : S.Nonempty) : 0 < windowPartition β E V S :=
   Finset.sum_pos (fun x _ => mul_pos (boltz_pos β E hβ x) (Real.exp_pos _)) hS
@@ -68,11 +73,13 @@ private theorem windowLaw_eq_tilt {β : ℝ} (hβ : 0 < β) (E V : X → ℝ) (S
   unfold windowLaw windowPartition
   simp only [factor, ← Finset.sum_mul, mul_div_mul_right _ _ (Z_pos β E hβ).ne']
 
+/-- The window probabilities sum to one. -/
 theorem windowLaw_sum_one {β : ℝ} (hβ : 0 < β) (E V : X → ℝ) {S : Finset X}
     (hS : S.Nonempty) : ∑ x, windowLaw β E V S x = 1 := by
   simp only [windowLaw_eq_tilt hβ, Finset.sum_ite_mem, Finset.univ_inter, ← Finset.sum_div]
   exact div_self (windowPartition_pos hβ E V hS).ne'
 
+/-- Recovering the unbiased law by reweighting one window. -/
 theorem singleWindow_reweight {β : ℝ} (hβ : 0 < β) (E V : X → ℝ) {S : Finset X}
     (hS : S.Nonempty) (x : X) :
     windowLaw β E V S x * Real.exp (β * V x - windowOffset β E V S) =
@@ -99,7 +106,9 @@ end Canonical
 
 /-- Histogram entries may be effective counts. A positive entry requires support. -/
 structure ModelAssumptions (I X : Type*) [Fintype I] [Fintype X] where
+  /-- Window bias weights. -/
   kernel : I → X → ℝ
+  /-- Histogram of sampled bins. -/
   hist : I → X → ℝ
   kernel_nonneg : ∀ i x, 0 ≤ kernel i x
   hist_nonneg : ∀ i x, 0 ≤ hist i x
@@ -109,27 +118,38 @@ structure ModelAssumptions (I X : Type*) [Fintype I] [Fintype X] where
 
 variable (M : ModelAssumptions I X)
 
+/-- Sample size of a window. -/
 def count (i : I) := ∑ x, M.hist i x
+/-- Pooled count in a bin. -/
 def pooled (x : X) := ∑ i, M.hist i x
+/-- Window and bin log parameters. -/
 abbrev Parameters (I X : Type*) := (I → ℝ) × (X → ℝ)
 
+/-- Additive log predictor for a window and bin. -/
 def predictor (p : Parameters I X) (i : I) (x : X) := p.1 i + p.2 x
+/-- Sample count weighted by the bias kernel. -/
 def exposure (i : I) (x : X) := count M i * M.kernel i x
+/-- Expected count in a window and bin. -/
 def meanCount (p : Parameters I X) (i : I) (x : X) :=
   exposure M i x * Real.exp (predictor p i x)
 
+/-- Count fitting objective. -/
 def objective (p : Parameters I X) : ℝ :=
   ∑ i, ∑ x, (meanCount M p i x - M.hist i x * predictor p i x)
 
+/-- Directional score of the count model. -/
 def score (p d : Parameters I X) : ℝ :=
   ∑ i, ∑ x, (meanCount M p i x - M.hist i x) * predictor d i x
 
+/-- Agreement of fitted and observed margins. -/
 def Balanced (p : Parameters I X) : Prop :=
   (∀ i, ∑ x, meanCount M p i x = count M i) ∧
   (∀ x, ∑ i, meanCount M p i x = pooled M x)
 
+/-- WHAM normalization denominator for a bin. -/
 def denominator (f : I → ℝ) (x : X) := ∑ i, exposure M i x * Real.exp (f i)
 
+/-- Estimated unbiased mass of a bin. -/
 def binMass (f : I → ℝ) (x : X) := pooled M x / denominator M f x
 
 /-- WHAM expresses both the inverse window normalizers and the bin masses. -/
@@ -137,14 +157,17 @@ def WHAM (p : Parameters I X) : Prop :=
   (∀ i, Real.exp (-p.1 i) = ∑ x, M.kernel i x * Real.exp (p.2 x)) ∧
   (∀ x, Real.exp (p.2 x) = binMass M p.1 x)
 
+/-- Overlap relation between sampling windows. -/
 def Overlap (i j : I) := ∃ x, 0 < M.kernel i x ∧ 0 < M.kernel j x
+/-- Connectivity of the window overlap relation. -/
 def Connected := ∀ i j, Relation.ReflTransGen (Overlap M) i j
 
 private theorem exposure_nonneg (i : I) (x : X) : 0 ≤ exposure M i x :=
   mul_nonneg (M.row_pos i).le (M.kernel_nonneg i x)
 
 private theorem covered (x : X) : ∃ i, 0 < M.kernel i x := by
-  obtain ⟨i, _, hi⟩ := (Finset.sum_pos_iff_of_nonneg (fun i _ => M.hist_nonneg i x)).mp (M.col_pos x)
+  obtain ⟨i, _, hi⟩ := (Finset.sum_pos_iff_of_nonneg (fun i _ => M.hist_nonneg i x)).mp
+    (M.col_pos x)
   exact ⟨i, M.supported i x hi⟩
 
 private theorem denominator_pos (f : I → ℝ) (x : X) : 0 < denominator M f x := by
@@ -158,6 +181,7 @@ private theorem predictor_mix (a b : ℝ) (p q : Parameters I X) (i : I) (x : X)
   change (a * _ + b * _) + (a * _ + b * _) = a * (_ + _) + b * (_ + _)
   ring
 
+/-- Convexity of the fitting objective. -/
 theorem objective_convex : ConvexOn ℝ Set.univ (objective M) := by
   refine ⟨convex_univ, ?_⟩
   intro p _ q _ a b ha hb hab
@@ -175,6 +199,7 @@ private theorem predictor_line (p d : Parameters I X) (t : ℝ) (i : I) (x : X) 
   change (_ + t * _) + (_ + t * _) = (_ + _) + t * (_ + _)
   ring
 
+/-- Directional derivative in terms of the score. -/
 theorem objective_directional_derivative (p d : Parameters I X) :
     HasDerivAt (fun t : ℝ => objective M (p + t • d)) (score M p d) 0 := by
   unfold objective score meanCount
@@ -210,6 +235,7 @@ theorem stationary_iff_balanced (p : Parameters I X) :
   · rintro ⟨hr, hc⟩ d
     simp [hr, hc]
 
+/-- Margin balance is equivalent to the WHAM equations. -/
 theorem balanced_iff_wham (p : Parameters I X) : Balanced M p ↔ WHAM M p := by
   have row (i : I) : ∑ x, meanCount M p i x =
       count M i * (Real.exp (p.1 i) * ∑ x, M.kernel i x * Real.exp (p.2 x)) := by
@@ -256,9 +282,11 @@ omit [Fintype I] [Fintype X] in
 private theorem predictor_shift (p : Parameters I X) (c : ℝ) (i : I) (x : X) :
     predictor (shift p c) i x = predictor p i x := by unfold predictor shift; dsimp; ring
 
+/-- The objective is invariant under a common gauge shift. -/
 theorem objective_gauge (p : Parameters I X) (c : ℝ) :
     objective M (shift p c) = objective M p := by simp [objective, meanCount, predictor_shift]
 
+/-- Gauge shifts preserve the WHAM equations. -/
 theorem wham_gauge (p : Parameters I X) (c : ℝ) : WHAM M (shift p c) ↔ WHAM M p := by
   simp only [← balanced_iff_wham, Balanced, meanCount, predictor_shift]
 
@@ -353,7 +381,8 @@ theorem disconnected_nonidentifiable :
       norm_num [count, pooled, meanCount, predictor, exposure, separateWindows, Fintype.sum_bool]
   · apply (balanced_iff_wham _ _).mp
     constructor <;> intro b <;> cases b <;>
-      norm_num [count, pooled, meanCount, predictor, exposure, separateWindows, Fintype.sum_bool, q, f]
+      norm_num [count, pooled, meanCount, predictor, exposure, separateWindows, Fintype.sum_bool,
+        q, f]
   · rintro ⟨c, he⟩
     have h₀ := congrArg (fun r : Parameters Bool Bool => r.1 false) he
     have h₁ := congrArg (fun r : Parameters Bool Bool => r.1 true) he
@@ -405,7 +434,7 @@ theorem model_exists : ∃ (M : ModelAssumptions Bool Bool) (p : Parameters Bool
     constructor <;> intro b <;> cases b <;>
       norm_num [count, pooled, meanCount, predictor, exposure, overlappingWindows, Fintype.sum_bool,
         p, f, Real.exp_add, Real.exp_neg, Real.exp_log]
-  · have h := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
+  · have _h := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
     simp [p, f]
     linarith
 

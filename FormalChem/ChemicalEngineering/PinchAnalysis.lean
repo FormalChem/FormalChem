@@ -1,4 +1,8 @@
-import Chemlib.ChemicalEngineering.HeatExchangerLMTD
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 
 /-!
 # Pinch targets from the shifted problem table
@@ -24,7 +28,17 @@ Within the displayed train family, area decreases weakly between approaches
 0 < d < e < 1 exactly when 100*d*e <= 1.
 For an individual exchanger the exact comparison uses duty, coefficient and
 actual logarithmic mean driving force. The cascade alone specifies no area.
+
+## ModelAssumptions
+
+- **Premise structure**: `PinchNetworkAssumptions` checks allowed contacts and exchanger data.
+- **Physical idealizations**: Each match has affine sensible profiles and a common positive U.
+- **Validity regime**: Positive approach, absolute temperatures and active duties.
+- **Failure modes**: Forbidden contacts can prevent attainment of cascade targets.
+- **Regime-independent results**: Cut balances still bound both utilities.
 -/
+
+@[expose] public section
 
 namespace FormalChem.ChemicalEngineering.PinchAnalysis
 
@@ -32,20 +46,28 @@ noncomputable section
 
 open Chemlib.ChemicalEngineering.HeatExchangerLMTD (logMean requiredArea)
 
+/-- Process stream with a temperature interval and heat duty. -/
 structure Stream where
+  /-- Lower stream temperature. -/
   low : ℝ
+  /-- Temperature span. -/
   span : ℝ
+  /-- Total heat duty. -/
   duty : ℝ
   span_pos : 0 < span
   duty_nonneg : 0 ≤ duty
 
+/-- Clamp the normalized temperature span to the unit interval. -/
 def fraction (x : ℝ) : ℝ := max 0 (min 1 x)
 
+/-- Stream duty above a cut. -/
 def Stream.above (s : Stream) (t : ℝ) : ℝ :=
   s.duty * fraction ((s.low + s.span - t) / s.span)
 
+/-- Aggregate duty above a cut. -/
 def inventory (ss : List Stream) (t : ℝ) : ℝ := (ss.map (fun s => s.above t)).sum
 
+/-- Total duty of a stream family. -/
 def total (ss : List Stream) : ℝ := (ss.map Stream.duty).sum
 
 private theorem fraction_bounds (x : ℝ) : 0 ≤ fraction x ∧ fraction x ≤ 1 :=
@@ -83,12 +105,15 @@ private theorem inventory_continuous (ss : List Stream) : Continuous (inventory 
 /-- A match is oriented by cumulative exchanged heat, from the low terminal
 to the high terminal on both sides. Terminal feasibility controls every cut. -/
 structure Match (d : ℝ) where
+  /-- Hot side of the match. -/
   hot : Stream
+  /-- Cold side of the match. -/
   cold : Stream
   balance : hot.duty = cold.duty
   low_approach : cold.low + d ≤ hot.low
   high_approach : cold.low + cold.span + d ≤ hot.low + hot.span
 
+/-- Shifted hot duty dominates matched cold duty. -/
 theorem shifted_match_dominance {d : ℝ} (m : Match d) (t : ℝ) :
     m.cold.above t ≤ m.hot.above (t + d) := by
   unfold Stream.above
@@ -111,23 +136,34 @@ theorem shifted_match_dominance {d : ℝ} (m : Match d) (t : ℝ) :
       change 0 ≤ (1 - r) * _ at hhigh
       nlinarith))) (le_max_right ..)
 
+/-- Hot and cold streams with temperature bounds. -/
 structure Problem where
+  /-- Hot process streams. -/
   hot : List Stream
+  /-- Cold process streams. -/
   cold : List Stream
+  /-- Lower temperature bound. -/
   bottom : ℝ
+  /-- Upper temperature bound. -/
   top : ℝ
   ordered : bottom ≤ top
 
+/-- Temperature cuts considered in the cascade. -/
 def Problem.cuts (p : Problem) := Set.Icc p.bottom p.top
 
+/-- Net heat available above a shifted cut. -/
 def surplus (p : Problem) (d t : ℝ) := inventory p.hot (t + d) - inventory p.cold t
 
+/-- Minimum external heating target. -/
 def hotTarget (p : Problem) (d : ℝ) := sSup ((fun t => -surplus p d t) '' p.cuts)
 
+/-- Minimum external cooling target. -/
 def coldTarget (p : Problem) (d : ℝ) := hotTarget p d + (total p.hot - total p.cold)
 
+/-- Heat remaining at a cut after adding hot utility. -/
 def residual (p : Problem) (d q t : ℝ) := q + surplus p d t
 
+/-- A temperature cut attaining the pinch. -/
 def IsPinch (p : Problem) (d t : ℝ) := t ∈ p.cuts ∧ ∀ u ∈ p.cuts, surplus p d t ≤ surplus p d u
 
 private theorem greatest_deficit (p : Problem) (d : ℝ) :
@@ -152,6 +188,7 @@ theorem interval_energy_balance (p : Problem) (d q upper lower : ℝ) :
   unfold residual surplus
   ring
 
+/-- Extremal characterizations of the utility targets. -/
 theorem utility_targets_extrema (p : Problem) (d : ℝ) :
     ∃ t ∈ p.cuts, hotTarget p d = -surplus p d t ∧
       coldTarget p d = (total p.hot - total p.cold) - surplus p d t ∧
@@ -161,6 +198,7 @@ theorem utility_targets_extrema (p : Problem) (d : ℝ) :
   have := hub (Set.mem_image_of_mem (fun u => -surplus p d u) hu)
   linarith
 
+/-- Criterion for a feasible heat cascade. -/
 theorem feasible_cascade_iff (p : Problem) (d q : ℝ) :
     (∀ t ∈ p.cuts, 0 ≤ residual p d q t) ↔ hotTarget p d ≤ q := by
   obtain ⟨t, ht, he, _, hm⟩ := utility_targets_extrema p d
@@ -173,6 +211,7 @@ theorem feasible_cascade_iff (p : Problem) (d q : ℝ) :
     unfold residual
     linarith [hm u hu]
 
+/-- A pinch is exactly a cut with zero residual. -/
 theorem pinch_iff_zero_residual (p : Problem) (d t : ℝ) (ht : t ∈ p.cuts) :
     IsPinch p d t ↔ residual p d (hotTarget p d) t = 0 := by
   obtain ⟨u, hu, he, _, hm⟩ := utility_targets_extrema p d
@@ -214,8 +253,11 @@ theorem pinch_subcascades (p : Problem) (d t : ℝ) (hp : IsPinch p d t) :
 balances permit arbitrary stream splitting and mixing at equal temperature.
 The total balances are the corresponding whole-stream energy inventories. -/
 structure Network (p : Problem) (d : ℝ) where
+  /-- Process heat exchangers. -/
   exchangers : List (Match d)
+  /-- Streams receiving hot utility. -/
   heated : List Stream
+  /-- Streams receiving cold utility. -/
   cooled : List Stream
   hot_cut : ∀ t, inventory p.hot (t + d) =
     inventory (exchangers.map Match.hot) (t + d) + inventory cooled (t + d)
@@ -223,12 +265,15 @@ structure Network (p : Problem) (d : ℝ) where
   hot_total : total p.hot = total (exchangers.map Match.hot) + total cooled
   cold_total : total p.cold = total (exchangers.map Match.cold) + total heated
 
+/-- Heat exchanged across a pinch. -/
 def crossing {p : Problem} {d : ℝ} (n : Network p d) (t : ℝ) :=
   inventory (n.exchangers.map Match.hot) (t + d) - inventory (n.exchangers.map Match.cold) t
 
+/-- External heating below the pinch. -/
 def heatingBelow {p : Problem} {d : ℝ} (n : Network p d) (t : ℝ) :=
   total n.heated - inventory n.heated t
 
+/-- External cooling above the pinch. -/
 def coolingAbove {p : Problem} {d : ℝ} (n : Network p d) (t : ℝ) := inventory n.cooled (t + d)
 
 private theorem match_facts {d : ℝ} (ms : List (Match d)) (t : ℝ) :
@@ -255,6 +300,7 @@ theorem pinch_utility_penalty {p : Problem} {d t : ℝ} (n : Network p d) (hp : 
   constructor <;> linarith [n.hot_cut t, n.cold_cut t, n.hot_total, n.cold_total,
     (match_facts n.exchangers t).2]
 
+/-- Utility targets bound the demands of every feasible network. -/
 theorem network_utility_lower_bounds {p : Problem} {d : ℝ} (n : Network p d) :
     hotTarget p d ≤ total n.heated ∧ coldTarget p d ≤ total n.cooled := by
   obtain ⟨t, ht, _, _, hm⟩ := utility_targets_extrema p d
@@ -262,6 +308,7 @@ theorem network_utility_lower_bounds {p : Problem} {d : ℝ} (n : Network p d) :
   obtain ⟨hx, ha, hb⟩ := violations_nonneg n t
   constructor <;> linarith
 
+/-- The pinch rules characterize utility optimality. -/
 theorem optimal_iff_pinch_rules {p : Problem} {d t : ℝ} (n : Network p d) (hp : IsPinch p d t) :
     (total n.heated = hotTarget p d ∨ total n.cooled = coldTarget p d) ↔
       crossing n t = 0 ∧ coolingAbove n t = 0 ∧ heatingBelow n t = 0 := by
@@ -331,12 +378,14 @@ private theorem inventory_affine (ss : List Stream) {a b z : ℝ} (hab : a ≤ b
 interiors have constant active heat capacities. Order or duplication of the
 interval records does not affect the endpoint criterion. -/
 structure ProblemTable (p : Problem) (d : ℝ) where
+  /-- Temperature intervals of the problem table. -/
   intervals : List (ℝ × ℝ)
   inside : ∀ i ∈ intervals, i.1 ∈ p.cuts ∧ i.2 ∈ p.cuts
   cover : ∀ t ∈ p.cuts, ∃ i ∈ intervals, i.1 ≤ t ∧ t ≤ i.2
   hot_piece : ∀ i ∈ intervals, ∀ s ∈ p.hot, OnePiece s (i.1 + d) (i.2 + d)
   cold_piece : ∀ i ∈ intervals, ∀ s ∈ p.cold, OnePiece s i.1 i.2
 
+/-- Finite table criterion for cascade feasibility. -/
 theorem problem_table_feasible_iff {p : Problem} {d : ℝ} (table : ProblemTable p d) (q : ℝ) :
     hotTarget p d ≤ q ↔ ∀ i ∈ table.intervals,
       0 ≤ residual p d q i.1 ∧ 0 ≤ residual p d q i.2 := by
@@ -357,12 +406,14 @@ theorem problem_table_feasible_iff {p : Problem} {d : ℝ} (table : ProblemTable
       (div_le_iff₀ (by linarith : 0 < b - a)).mpr (by linarith)⟩
     have ht' : (1 - z) * a + z * b = t := calc
       _ = a + z * (b - a) := by ring
-      _ = t := by rw [show z * (b - a) = t - a from div_mul_cancel₀ _ (sub_ne_zero.mpr he.ne')]; ring
+      _ = t := by rw [show z * (b - a) = t - a from div_mul_cancel₀ _ (sub_ne_zero.mpr
+        he.ne')]; ring
     have ht'' : (1 - z) * (a + d) + z * (b + d) = t + d := calc
       _ = (1 - z) * a + z * b + d := by ring
       _ = t + d := by rw [ht']
     have hc := inventory_affine p.cold he.le hz (table.cold_piece (a, b) hi)
-    have hh := inventory_affine p.hot (show a + d ≤ b + d by linarith) hz (table.hot_piece (a, b) hi)
+    have hh := inventory_affine p.hot (show a + d ≤ b + d by linarith) hz (table.hot_piece (a,
+      b) hi)
     rw [ht'] at hc
     rw [ht''] at hh
     have hpos := add_nonneg (mul_nonneg (sub_nonneg.mpr hz.2) h1) (mul_nonneg hz.1 h2)
@@ -387,7 +438,7 @@ private theorem unit_above (a w t : ℝ) (hw : 0 < w) :
     · rw [above_past_high _ k.le, max_eq_left (sub_nonpos.mpr k.le)]
 
 /-- Both unit-capacity process streams traverse the interval from 4 to 5. -/
-def balancedPair : Problem :=
+@[no_expose] def balancedPair : Problem :=
   ⟨[unitStream 4 1 (by norm_num)], [unitStream 4 1 (by norm_num)], 2, 7, by norm_num⟩
 
 private def trainMatch (d : ℝ) (hd : d < 1) : Match d where
@@ -428,6 +479,7 @@ def installedTrainArea {d : ℝ} (n : Network balancedPair d) :=
     (7 - (s.low + s.span)) (7 - (s.low + s.span)))).sum +
   (n.cooled.map (fun s => requiredArea s.duty (1 / 100) (s.low - 2) (s.low - 2))).sum
 
+/-- Utility targets for a balanced stream pair. -/
 theorem balanced_pair_targets {d : ℝ} (hd : 0 < d) (h1 : d < 1) :
     hotTarget balancedPair d = d ∧ coldTarget balancedPair d = d ∧
       ∃ n : Network balancedPair d, total n.heated = d ∧ total n.cooled = d ∧
@@ -510,14 +562,17 @@ private theorem half_approach_area_bound (n : Network balancedPair (1 / 2)) :
       inventory us 4 = total us ∧ inventory us 5 = 0 := by
     have hl := cut 4
     have hu := cut 5
-    rw [show inventory balancedPair.cold 4 = 1 by norm_num [balancedPair, inventory, unit_above]] at hl
-    rw [show inventory balancedPair.cold 5 = 0 by norm_num [balancedPair, inventory, unit_above]] at hu
+    rw [show inventory balancedPair.cold 4 = 1 by norm_num [balancedPair, inventory,
+      unit_above]] at hl
+    rw [show inventory balancedPair.cold 5 = 0 by norm_num [balancedPair, inventory,
+      unit_above]] at hu
     rw [show total balancedPair.cold = 1 by norm_num [balancedPair, total, unitStream]] at ht
     constructor
     · linarith [(inventory_bounds ms 4).2, (inventory_bounds us 4).2]
     · linarith [(inventory_bounds ms 5).1, (inventory_bounds us 5).1]
   have heated := endpoints _ _ n.cold_total n.cold_cut
-  have cooled := endpoints _ _ n.hot_total (fun t => by simpa [balancedPair] using n.hot_cut (t - 1 / 2))
+  have cooled := endpoints _ _ n.hot_total (fun t => by
+    simpa [balancedPair] using n.hot_cut (t - 1 / 2))
   have heatArea := utility_area_bound n.heated (fun s => 7 - (s.low + s.span))
     (fun s ha hb => ⟨by linarith, by linarith [s.span_pos]⟩) heated.1 heated.2
   have coolArea := utility_area_bound n.cooled (fun s => s.low - 2)
@@ -552,8 +607,10 @@ theorem network_area_counterexample :
   refine ⟨by norm_num, (balanced_pair_targets (by norm_num) (by norm_num)).1,
     (balanced_pair_targets (by norm_num) (by norm_num)).1, ?_⟩
   refine ⟨by norm_num [trainArea, requiredArea, logMean],
-    by norm_num [trainArea, requiredArea, logMean], by norm_num [trainArea, requiredArea, logMean], ?_⟩
-  refine ⟨⟨train (1 / 4) (by norm_num) (by norm_num), ?_⟩, by norm_num, half_approach_area_bound, ?_⟩
+    by norm_num [trainArea, requiredArea, logMean], by norm_num [trainArea, requiredArea,
+      logMean], ?_⟩
+  refine ⟨⟨train (1 / 4) (by norm_num) (by norm_num), ?_⟩, by norm_num, half_approach_area_bound,
+    ?_⟩
   · norm_num [installedTrainArea, train, trainMatch, unitStream, requiredArea, logMean]
   intro d e hd hde _
   have he := hd.trans hde
@@ -567,7 +624,8 @@ theorem network_area_counterexample :
       rw [← mul_le_mul_iff_left₀ (mul_pos hd he), zero_mul]
     _ ↔ (e - d) * (100 * d * e - 1) ≤ 0 := by rw [identity]
     _ ↔ 100 * d * e - 1 ≤ 0 := by
-      simpa only [mul_zero] using (mul_le_mul_iff_right₀ (b := 100 * d * e - 1) (c := 0) (sub_pos.mpr hde))
+      simpa only [mul_zero] using (mul_le_mul_iff_right₀ (b := 100 * d * e - 1) (c :=
+        0) (sub_pos.mpr hde))
     _ ↔ _ := sub_nonpos
 
 private theorem covered_ends (ss : List Stream) (a b : ℝ)
@@ -580,6 +638,102 @@ private theorem covered_ends (ss : List Stream) (a b : ℝ)
     obtain ⟨ha, hb⟩ := ih (fun x hx => h x (List.mem_cons_of_mem s hx))
     exact ⟨congrArg₂ (· + ·) (above_below_low s hs) ha,
       by change s.above b + inventory ss b = 0; rw [above_past_high s ht, hb, add_zero]⟩
+
+open Chemlib.Foundations Chemlib.Foundations.Premises
+open Chemlib.ChemicalEngineering.HeatExchangerLMTD
+
+/-- A feasible network subject to an explicit process matching policy. -/
+structure PinchNetworkAssumptions where
+  /-- Heat recovery problem. -/
+  problem : Problem
+  /-- Minimum temperature approach. -/
+  d : ℝ
+  approach : 0 < d
+  /-- Proposed exchanger network. -/
+  network : Network problem d
+  /-- Admissible matches. -/
+  allowed : Stream → Stream → Prop
+  permitted : ∀ m ∈ network.exchangers, allowed m.hot m.cold
+  active : ∀ m ∈ network.exchangers, 0 < m.hot.duty
+  kelvin : ∀ m ∈ network.exchangers, 0 < m.cold.low
+  /-- Overall heat transfer coefficient. -/
+  U : ℝ
+  coefficient : 0 < U
+
+/-- A train accepting only contacts whose cold inlet is at least four kelvins. -/
+theorem pinchNetwork_nonempty : Nonempty PinchNetworkAssumptions := by
+  refine ⟨⟨balancedPair, 1 / 2, by norm_num, train _ (by norm_num) (by norm_num),
+    fun _ c => 4 ≤ c.low, ?_, ?_, ?_, 1, zero_lt_one⟩⟩ <;>
+    norm_num [train, trainMatch, unitStream]
+
+variable (s : PinchNetworkAssumptions)
+
+/-- Heat flux per unit area at a given driving temperature. -/
+instance : LinearTransportLaw PinchNetworkAssumptions where
+  L n := n.U
+  J n x := n.U * x
+  nonneg n := n.coefficient.le
+  linear _ _ := rfl
+
+/-- Required countercurrent area computed from actual terminal differences. -/
+def matchArea (m : Match s.d) :=
+  requiredArea m.hot.duty s.U
+    (m.hot.low + m.hot.span - (m.cold.low + m.cold.span)) (m.hot.low - m.cold.low)
+
+/-- Each installed match has positive area and transfers its duty at the logarithmic mean. -/
+theorem matchArea_balance (m : Match s.d) (hm : m ∈ s.network.exchangers) :
+    let x := m.hot.low + m.hot.span - (m.cold.low + m.cold.span)
+    let y := m.hot.low - m.cold.low
+    0 < matchArea s m ∧
+      matchArea s m * LinearTransportLaw.J s (logMean x y) = m.hot.duty := by
+  have hl : m.cold.low < m.hot.low := by linarith [m.low_approach, s.approach]
+  have hh : m.cold.low + m.cold.span < m.hot.low + m.hot.span := by
+    linarith [m.high_approach, s.approach]
+  have hc := s.kelvin m hm
+  have ht := hc.trans hl
+  intro x y
+  constructor
+  · exact requiredArea_pos_of_temperatures
+      ⟨_, add_pos ht m.hot.span_pos⟩ ⟨_, ht⟩ ⟨_, hc⟩ ⟨_, add_pos hc m.cold.span_pos⟩
+      (s.active m hm) s.coefficient hh hl
+  · have hmean : 0 < logMean x y := by
+      by_cases he : x = y
+      · rw [he, logMean_self]
+        exact sub_pos.mpr hl
+      exact logMean_pos (sub_pos.mpr hh) (sub_pos.mpr hl) he
+    change matchArea s m * (s.U * logMean x y) = _
+    rw [← mul_assoc]
+    exact requiredArea_factors s.coefficient.ne' hmean.ne'
+
+/-- With no permissible process contacts each utility must supply the entire opposite load. -/
+theorem forbidden_matches_utilities (h : ∀ a b, ¬s.allowed a b) :
+    total s.network.heated = total s.problem.cold ∧
+      total s.network.cooled = total s.problem.hot := by
+  have he : s.network.exchangers = [] := List.eq_nil_iff_forall_not_mem.mpr
+    fun m hm => h _ _ (s.permitted m hm)
+  have hh := s.network.hot_total
+  have hc := s.network.cold_total
+  rw [he] at hh hc
+  simpa [total] using And.intro hc.symm hh.symm
+
+/-- No process contact on the balanced example forces excess heating over the cascade target. -/
+theorem matching_gap (hp : s.problem = balancedPair) (hd : s.d < 1)
+    (h : ∀ a b, ¬s.allowed a b) :
+    hotTarget s.problem s.d < total s.network.heated := by
+  rw [(forbidden_matches_utilities s h).1, hp, (balanced_pair_targets s.approach hd).1]
+  simpa [balancedPair, total, unitStream] using hd
+
+/-- A utility-only network realizes the strict gap with all process matches forbidden. -/
+theorem matching_gap_example :
+    ∃ n : PinchNetworkAssumptions, (∀ a b, ¬n.allowed a b) ∧
+      hotTarget n.problem n.d < total n.network.heated := by
+  let net : Network balancedPair (1 / 2) :=
+    ⟨[], balancedPair.cold, balancedPair.hot, by simp [inventory], by simp [inventory],
+      by simp [total], by simp [total]⟩
+  let n : PinchNetworkAssumptions :=
+    ⟨balancedPair, 1 / 2, by norm_num, net, fun _ _ => False, by simp [net],
+      by simp [net], by simp [net], 1, zero_lt_one⟩
+  exact ⟨n, fun _ _ => id, matching_gap n rfl (by norm_num [n]) (fun _ _ => id)⟩
 
 end
 end FormalChem.ChemicalEngineering.PinchAnalysis

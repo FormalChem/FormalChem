@@ -1,9 +1,11 @@
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.LocallyConstant.Algebra
-import Mathlib.Topology.UnitInterval
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.LocallyConstant.Algebra
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Gershgorin circle theorem and eigenvalue localization
@@ -16,12 +18,13 @@ to a constant on the unit interval, including at collisions of roots.
 Reference: Horn and Johnson, Matrix Analysis, second edition, Chapter 6.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Foundations.Gershgorin
 
 noncomputable section
 
 open Matrix Polynomial
-open scoped Classical
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -152,7 +155,9 @@ private theorem continuous_root_count {m : ℕ} (p : unitInterval → ℂ[X])
     (hp : ∀ z, Continuous fun t => (p t).eval z)
     {U V : Set ℂ} (hU : IsCompact U) (hV : IsCompact V) (hdis : Disjoint U V)
     (hloc : ∀ t z, z ∈ (p t).roots → z ∈ U ∪ V) :
+    open scoped Classical in
     Continuous fun t => ((p t).roots.filter (· ∈ U)).card := by
+  classical
   let K := ↥(U ∪ V)
   let : CompactSpace K := isCompact_iff_compactSpace.mp (hU.union hV)
   let E : Set (unitInterval × (Fin m → K)) :=
@@ -215,7 +220,9 @@ private theorem center_mem_disc (A : Matrix n n ℂ) (i : n) :
 index, with roots counted at their full algebraic multiplicities. -/
 theorem separated_row_discs_count {m : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (S : Finset (Fin m))
     (hdis : Disjoint (rowDiscs A S) (rowDiscs A Sᶜ)) :
+    open scoped Classical in
     (A.charpoly.roots.filter (· ∈ rowDiscs A S)).card = S.card := by
+  classical
   let p := fun t => (discHomotopy A t).charpoly
   have hc (T : Finset (Fin m)) : IsCompact (rowDiscs A T) :=
     T.isCompact_biUnion fun i _ => isCompact_closedBall _ _
@@ -225,7 +232,7 @@ theorem separated_row_discs_count {m : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (S 
     apply continuous_const.sub
     apply continuous_matrix
     intro i j
-    by_cases hij : i = j <;> simp [discHomotopy, hij] <;> fun_prop
+    by_cases hij : i = j <;> simp only [discHomotopy, hij, of_apply, ↓reduceIte] <;> fun_prop
   have hl (t : unitInterval) (z : ℂ) (hz : z ∈ (p t).roots) :
       z ∈ rowDiscs A S ∪ rowDiscs A Sᶜ := by
     obtain ⟨i, hi⟩ := root_mem_row_disc (A := discHomotopy A t) (Polynomial.isRoot_of_mem_roots hz)
@@ -261,7 +268,9 @@ theorem separated_row_discs_count {m : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (S 
 /-- The same multiplicity count for the column discs, viewed as row discs of the transpose. -/
 theorem separated_col_discs_count {m : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (S : Finset (Fin m))
     (hdis : Disjoint (rowDiscs Aᵀ S) (rowDiscs Aᵀ Sᶜ)) :
+    open scoped Classical in
     (A.charpoly.roots.filter (· ∈ rowDiscs Aᵀ S)).card = S.card := by
+  classical
   simpa using separated_row_discs_count Aᵀ S hdis
 
 /-! ## Strict diagonal dominance and nonsingularity -/

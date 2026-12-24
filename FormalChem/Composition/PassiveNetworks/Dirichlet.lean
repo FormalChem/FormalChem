@@ -1,11 +1,15 @@
-import FormalChem.Composition.GraphicalLinearAlgebra
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import FormalChem.Composition.GraphicalLinearAlgebra
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Dirichlet forms, resistor networks and branch impedances
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.PassiveNetworks
 
@@ -15,7 +19,9 @@ open Matrix Chemlib.Composition
 open scoped Matrix
 open SignalFlowGraphs (Signal)
 
+/-- Real vectors indexed by a finite coordinate set. -/
 abbrev Vec (n : ℕ) := Signal ℝ n
+/-- Linear relation on boundary data. -/
 abbrev Rel (m n : ℕ) := GraphicalLinearAlgebra.LinRel ℝ m n
 
 variable {b k e : ℕ}
@@ -23,23 +29,31 @@ variable {b k e : ℕ}
 /-- Column blocks of a weighted incidence operator, or of a general real
 Gram factor for positive semidefinite dissipation. -/
 structure Network (b k e : ℕ) where
+  /-- Boundary component of the voltage drop. -/
   boundary : Matrix (Fin e) (Fin b) ℝ
+  /-- Interior component of the voltage drop. -/
   interior : Matrix (Fin e) (Fin k) ℝ
 
 namespace Network
 
 variable (N : Network b k e)
 
+/-- Branch drops from boundary and interior potentials. -/
 def drop (v : Vec b) (u : Vec k) : Vec e := N.boundary *ᵥ v + N.interior *ᵥ u
 
+/-- Power dissipated by the network. -/
 def power (v : Vec b) (u : Vec k) : ℝ := N.drop v u ⬝ᵥ N.drop v u
 
+/-- Dirichlet energy of the potential extension. -/
 def energy (v : Vec b) (u : Vec k) : ℝ := N.power v u / 2
 
+/-- Currents at boundary nodes. -/
 def boundaryCurrent (v : Vec b) (u : Vec k) : Vec b := N.boundaryᵀ *ᵥ N.drop v u
 
+/-- Currents at interior nodes. -/
 def internalCurrent (v : Vec b) (u : Vec k) : Vec k := N.interiorᵀ *ᵥ N.drop v u
 
+/-- Dissipated power is nonnegative. -/
 theorem power_nonneg (v : Vec b) (u : Vec k) : 0 ≤ N.power v u := by
   unfold power
   exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
@@ -75,8 +89,9 @@ private theorem exists_extension_map :
   rw [mulVec_add, h, add_neg_cancel]
 
 /-- A linear choice of harmonic extension, also for singular internal blocks. -/
-def extension : Vec b →ₗ[ℝ] Vec k := N.exists_extension_map.choose
+@[no_expose] def extension : Vec b →ₗ[ℝ] Vec k := N.exists_extension_map.choose
 
+/-- The selected extension satisfies Kirchhoff’s current law. -/
 theorem extension_kcl (v : Vec b) : N.internalCurrent v (N.extension v) = 0 :=
   N.exists_extension_map.choose_spec v
 
@@ -94,6 +109,7 @@ theorem power_difference (v : Vec b) (u t : Vec k) (h : N.internalCurrent v u = 
     dotProduct_comm (N.interior *ᵥ (t - u)), cross]
   simp [power]
 
+/-- Kirchhoff balance characterizes energy minimizers. -/
 theorem kcl_iff_minimizes (v : Vec b) (u : Vec k) :
     N.internalCurrent v u = 0 ↔ ∀ t, N.energy v u ≤ N.energy v t := by
   constructor
@@ -128,9 +144,11 @@ private theorem reciprocity (v w : Vec b) (u t : Vec k)
   rw [j, dotProduct_zero, add_zero, dotProduct_comm (N.drop w t)] at a
   exact a.trans (c.symm.trans (dotProduct_comm ..))
 
+/-- Symmetry of the response operator. -/
 theorem response_symmetric (v w : Vec b) : v ⬝ᵥ N.response w = N.response v ⬝ᵥ w :=
   N.reciprocity v w _ _ (N.extension_kcl v) (N.extension_kcl w)
 
+/-- Boundary currents are independent of the minimizing extension. -/
 theorem boundary_current_unique (v : Vec b) (u : Vec k) (h : N.internalCurrent v u = 0) :
     N.boundaryCurrent v u = N.response v := by
   funext i
@@ -138,10 +156,12 @@ theorem boundary_current_unique (v : Vec b) (u : Vec k) (h : N.internalCurrent v
   have c := N.response_symmetric v (Pi.single i 1)
   exact (by simpa only [dotProduct_single_one] using a.symm.trans c)
 
+/-- Boundary power equals internal dissipation. -/
 theorem boundary_power (v : Vec b) (u : Vec k) (h : N.internalCurrent v u = 0) :
     v ⬝ᵥ N.boundaryCurrent v u = N.power v u := by
   simpa only [h, dotProduct_zero, add_zero, power] using N.green v v u u
 
+/-- Positive semidefiniteness of the response. -/
 theorem response_psd (v : Vec b) : 0 ≤ v ⬝ᵥ N.response v := by
   change 0 ≤ v ⬝ᵥ N.boundaryCurrent v (N.extension v)
   rw [N.boundary_power v _ (N.extension_kcl v)]
@@ -154,26 +174,33 @@ theorem dirichlet_minimum (v : Vec b) :
   exact ⟨congrArg (· / 2) (N.boundary_power v _ (N.extension_kcl v)).symm,
     (N.kcl_iff_minimizes ..).mp (N.extension_kcl v)⟩
 
+/-- Boundary relation of the network. -/
 def behavior : Rel b b := N.response.graph
 
+/-- Membership criterion for network behavior. -/
 theorem mem_behavior (v j : Vec b) : (v, j) ∈ N.behavior ↔
     ∃ u, N.internalCurrent v u = 0 ∧ N.boundaryCurrent v u = j := by
   change j = N.response v ↔ _
   exact ⟨fun h => ⟨N.extension v, N.extension_kcl v, h.symm⟩,
     fun ⟨u, h, hj⟩ => hj.symm.trans (N.boundary_current_unique v u h)⟩
 
+/-- Passivity of network behavior. -/
 theorem behavior_passive {v j : Vec b} (h : (v, j) ∈ N.behavior) : 0 ≤ v ⬝ᵥ j :=
   (show j = N.response v from h) ▸ N.response_psd v
 
 end Network
 
+/-- Canonical symplectic pairing on boundary data. -/
 def symplectic (p q : Vec b × Vec b) : ℝ := p.1 ⬝ᵥ q.2 - p.2 ⬝ᵥ q.1
 
+/-- Vanishing of the pairing on a relation. -/
 def IsIsotropic (R : Rel b b) : Prop := ∀ p ∈ R, ∀ q ∈ R, symplectic p q = 0
 
+/-- Maximal isotropy of a boundary relation. -/
 def IsLagrangian (R : Rel b b) : Prop :=
   (∀ p, p ∈ R ↔ ∀ q ∈ R, symplectic p q = 0) ∧ Module.finrank ℝ R = b
 
+/-- Network behavior is isotropic. -/
 theorem Network.behavior_isotropic (N : Network b k e) : IsIsotropic N.behavior := by
   rintro ⟨v, i⟩ hi ⟨w, j⟩ hj
   change i = N.response v at hi
@@ -181,6 +208,7 @@ theorem Network.behavior_isotropic (N : Network b k e) : IsIsotropic N.behavior 
   subst i j
   exact sub_eq_zero.mpr (N.response_symmetric v w)
 
+/-- Network behavior is Lagrangian. -/
 theorem Network.behavior_lagrangian (N : Network b k e) : IsLagrangian N.behavior := by
   constructor
   · rintro ⟨v, j⟩
@@ -220,8 +248,11 @@ theorem Network.response_schur (N : Network b k e)
 /-- Oriented finite multigraph. Vertices are partitioned into ports and
 internal nodes. The two occurrences of a loop cancel in its incidence row. -/
 structure ResistorGraph (b k e : ℕ) where
+  /-- Source vertex of each branch. -/
   src : Fin e → Fin b ⊕ Fin k
+  /-- Target vertex of each branch. -/
   dst : Fin e → Fin b ⊕ Fin k
+  /-- Conductance of each branch. -/
   conductance : Fin e → ℝ
   nonneg : ∀ a, 0 ≤ conductance a
 
@@ -229,24 +260,30 @@ namespace ResistorGraph
 
 variable (G : ResistorGraph b k e)
 
+/-- Oriented branch incidence matrix. -/
 def incidence : Matrix (Fin e) (Fin b ⊕ Fin k) ℝ :=
   fun a => Pi.single (G.src a) 1 - Pi.single (G.dst a) 1
 
+/-- Incidence weighted by square roots of conductances. -/
 def weightedIncidence : Matrix (Fin e) (Fin b ⊕ Fin k) ℝ :=
   fun a => Real.sqrt (G.conductance a) • G.incidence a
 
+/-- Conductance Laplacian of the graph. -/
 def laplacian := G.weightedIncidenceᵀ * G.weightedIncidence
 
+/-- Dirichlet network induced by the resistor graph. -/
 def network : Network b k e where
   boundary a i := G.weightedIncidence a (.inl i)
   interior a i := G.weightedIncidence a (.inr i)
 
+/-- Weighted incidence applied to potentials. -/
 theorem weighted_drop (p : (Fin b ⊕ Fin k) → ℝ) (a : Fin e) :
     (G.weightedIncidence *ᵥ p) a = Real.sqrt (G.conductance a) * (p (G.src a) - p (G.dst a)) := by
   change (Real.sqrt _ • (Pi.single (G.src a) (1 : ℝ) - Pi.single (G.dst a) 1)) ⬝ᵥ p = _
   rw [smul_dotProduct, sub_dotProduct, single_dotProduct, single_dotProduct]
   simp
 
+/-- Entry formula for the graph Laplacian. -/
 theorem laplacian_entry (i j : Fin b ⊕ Fin k) :
     G.laplacian i j = ∑ a, G.conductance a * G.incidence a i * G.incidence a j := by
   rw [laplacian, Matrix.mul_apply]
@@ -258,6 +295,7 @@ theorem laplacian_entry (i j : Fin b ⊕ Fin k) :
     _ = Real.sqrt (G.conductance a) ^ 2 * G.incidence a i * G.incidence a j := by ring
     _ = _ := by rw [Real.sq_sqrt (G.nonneg a)]
 
+/-- Diagonal Laplacian entries. -/
 theorem laplacian_diag (i : Fin b ⊕ Fin k) :
     G.laplacian i i = ∑ a, if (G.src a = i ∧ G.dst a ≠ i) ∨
       (G.dst a = i ∧ G.src a ≠ i) then G.conductance a else 0 := by
@@ -267,6 +305,7 @@ theorem laplacian_diag (i : Fin b ⊕ Fin k) :
   by_cases hs : G.src a = i <;> by_cases ht : G.dst a = i <;>
     simp [incidence, hs, ht]
 
+/-- Off-diagonal Laplacian entries. -/
 theorem laplacian_offdiag {i j : Fin b ⊕ Fin k} (h : i ≠ j) :
     G.laplacian i j = -∑ a, if (G.src a = i ∧ G.dst a = j) ∨
       (G.dst a = i ∧ G.src a = j) then G.conductance a else 0 := by
@@ -277,11 +316,13 @@ theorem laplacian_offdiag {i j : Fin b ⊕ Fin k} (h : i ≠ j) :
     by_cases hu : G.src a = j <;> by_cases hw : G.dst a = j <;>
     simp_all [incidence]
 
+/-- Splitting drops into boundary and interior contributions. -/
 theorem drop_split (v : Vec b) (u : Vec k) :
     G.network.drop v u = G.weightedIncidence *ᵥ Sum.elim v u := by
   funext a
   simp [network, Network.drop, mulVec, dotProduct, Fintype.sum_sum_type]
 
+/-- Graph dissipation as a sum over edges. -/
 theorem dissipation (v : Vec b) (u : Vec k) :
     G.network.power v u =
       ∑ a, G.conductance a * (Sum.elim v u (G.src a) - Sum.elim v u (G.dst a)) ^ 2 := by
@@ -292,10 +333,12 @@ theorem dissipation (v : Vec b) (u : Vec k) :
   rw [Real.sqrt_sq (Real.sqrt_nonneg _)]
   ring
 
+/-- Power as the Laplacian quadratic form. -/
 theorem laplacian_power (v : Vec b) (u : Vec k) :
     (Sum.elim v u) ⬝ᵥ (G.laplacian *ᵥ Sum.elim v u) = G.network.power v u := by
   rw [laplacian, ← mulVec_mulVec, dotProduct_transpose_mulVec, Network.power, G.drop_split]
 
+/-- Node currents given by the Laplacian. -/
 theorem laplacian_currents (v : Vec b) (u : Vec k) :
     G.laplacian *ᵥ Sum.elim v u =
       Sum.elim (G.network.boundaryCurrent v u) (G.network.internalCurrent v u) := by
@@ -330,10 +373,12 @@ end ResistorGraph
 /-- Series RL impedance at angular frequency w. -/
 def rlImpedance (r l w : ℝ) : ℂ := ⟨r, w * l⟩
 
+/-- Real part of series RL admittance. -/
 theorem rl_admittance_real (r l w : ℝ) :
     (rlImpedance r l w)⁻¹.re = r / (r ^ 2 + (w * l) ^ 2) := by
   simp [rlImpedance, Complex.inv_re, Complex.normSq_apply, pow_two, div_eq_mul_inv]
 
+/-- Passivity of a series RL branch. -/
 theorem rl_passive {r : ℝ} (hr : 0 ≤ r) (l w : ℝ) : 0 ≤ (rlImpedance r l w)⁻¹.re := by
   rw [rl_admittance_real]
   positivity
@@ -364,6 +409,7 @@ theorem series_impedance (z₁ z₂ v w j : ℂ) :
     refine ⟨w + z₂ * j, ?_, by ring⟩
     linear_combination h
 
+/-- Active power in the series connection. -/
 theorem series_active_power (z₁ z₂ v w : ℂ) (h : z₁ + z₂ ≠ 0) :
     let j := (z₁ + z₂)⁻¹ * (v - w)
     (∃ u, v - u = z₁ * j ∧ u - w = z₂ * j) ∧

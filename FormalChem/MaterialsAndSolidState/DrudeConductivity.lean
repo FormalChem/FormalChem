@@ -1,6 +1,8 @@
-import FormalChem.MaterialsAndSolidState.SolidStateDiffusion
-import Mathlib.Analysis.RCLike.Sqrt
-import Mathlib.Analysis.Complex.RealDeriv
+module
+
+public import Chemlib.MaterialsAndSolidState.SolidStateDiffusion
+public import Mathlib.Analysis.RCLike.Sqrt
+public import Mathlib.Analysis.Complex.RealDeriv
 
 /-!
 # Drude conduction
@@ -16,6 +18,8 @@ relative permeability and collisionless carriers. The Einstein relation uses
 local classical Boltzmann equilibrium and zero net particle flux.
 -/
 
+@[expose] public section
+
 namespace FormalChem.MaterialsAndSolidState.DrudeConductivity
 
 noncomputable section
@@ -23,36 +27,44 @@ noncomputable section
 open Filter Complex
 open scoped Topology
 
+/-- Steady drift velocity in a constant field. -/
 def steadyVelocity (q τ m E : ℝ) := q * τ / m * E
 
+/-- Magnitude of the drift mobility. -/
 def mobility (q τ m : ℝ) := |q| * τ / m
 
+/-- Drude conductivity at zero frequency. -/
 def dcConductivity (n q τ m : ℝ) := n * q ^ 2 * τ / m
 
 /-- Multiplying the velocity derivative by the mass gives the net force. -/
 def SolvesDrude (q τ m E : ℝ) (v : ℝ → ℝ) : Prop :=
   ∀ t, HasDerivAt v ((q * E - m / τ * v t) / m) t
 
+/-- Force balance characterizes steady drift. -/
 theorem steady_velocity_iff {q τ m E v : ℝ} (hτ : 0 < τ) (hm : 0 < m) :
     q * E - m / τ * v = 0 ↔ v = steadyVelocity q τ m E := by
   unfold steadyVelocity
   field_simp [hτ.ne', hm.ne']
   constructor <;> intro h <;> linarith only [h]
 
+/-- Speed is mobility times field magnitude. -/
 theorem drift_speed {q τ m E : ℝ} (hτ : 0 < τ) (hm : 0 < m) :
     |steadyVelocity q τ m E| = mobility q τ m * |E| := by
   simp [steadyVelocity, mobility, abs_mul, abs_div, abs_of_pos hτ, abs_of_pos hm]
 
+/-- Steady current obeys Ohm's law. -/
 theorem steady_current (n q τ m E : ℝ) :
     n * q * steadyVelocity q τ m E = dcConductivity n q τ m * E := by
   unfold steadyVelocity dcConductivity
   ring
 
+/-- Conductivity scales with density and relaxation time. -/
 theorem dc_scaling (a b n q τ m : ℝ) :
     dcConductivity (a * n) q (b * τ) m = a * b * dcConductivity n q τ m := by
   unfold dcConductivity
   ring
 
+/-- DC conductivity is positive for mobile charged carriers. -/
 theorem dc_pos {n q τ m : ℝ} (hn : 0 < n) (hq : q ≠ 0) (hτ : 0 < τ) (hm : 0 < m) :
     0 < dcConductivity n q τ m :=
   div_pos (mul_pos (mul_pos hn (sq_pos_of_ne_zero hq)) hτ) hm
@@ -97,17 +109,21 @@ theorem velocity_ivp_iff {q τ m E v₀ : ℝ} {v : ℝ → ℝ} (hm : 0 < m) (h
     dsimp
     ring
 
+/-- Exponential decay characterizes the field-free initial value problem. -/
 theorem field_off_ivp_iff {q τ m v₀ : ℝ} {v : ℝ → ℝ} (hm : 0 < m) (hτ : 0 < τ) :
     v 0 = v₀ ∧ SolvesDrude q τ m 0 v ↔ v = fun t => v₀ * Real.exp (-t / τ) := by
   simpa [steadyVelocity] using (velocity_ivp_iff (q := q) (E := 0) (v₀ := v₀) (v := v) hm hτ)
 
+/-- Velocity approaches steady drift. -/
 theorem velocity_tendsto {q τ m E : ℝ} {v : ℝ → ℝ} (hm : 0 < m) (hτ : 0 < τ)
     (hv : SolvesDrude q τ m E v) : Tendsto v atTop (𝓝 (steadyVelocity q τ m E)) := by
   have h := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.atTop_div_const hτ)
   have hl := (h.const_mul (v 0 - steadyVelocity q τ m E)).const_add (steadyVelocity q τ m E)
   simp only [mul_zero, add_zero] at hl
-  exact hl.congr fun t => by simpa [Function.comp_def, neg_div] using (velocity_formula hm hτ hv t).symm
+  exact hl.congr fun t => by simpa [Function.comp_def,
+    neg_div] using (velocity_formula hm hτ hv t).symm
 
+/-- Field-free velocity loses a factor of e per relaxation time and tends to zero. -/
 theorem field_off_decay {q τ m : ℝ} {v : ℝ → ℝ} (hm : 0 < m) (hτ : 0 < τ)
     (hv : SolvesDrude q τ m 0 v) :
     v τ = v 0 * Real.exp (-1) ∧ Tendsto v atTop (𝓝 0) := by
@@ -116,8 +132,10 @@ theorem field_off_decay {q τ m : ℝ} {v : ℝ → ℝ} (hm : 0 < m) (hτ : 0 <
 
 /-! ## Harmonic response -/
 
+/-- Complex harmonic signal with negative phase convention. -/
 def harmonic (A : ℂ) (ω t : ℝ) : ℂ := A * exp (-I * ω * t)
 
+/-- Complex Drude conductivity at angular frequency ω. -/
 def acConductivity (σ₀ τ ω : ℝ) : ℂ := σ₀ / (1 - (↑(ω * τ) : ℂ) * I)
 
 private theorem denominator_ne (ω τ : ℝ) : (1 - (↑(ω * τ) : ℂ) * I) ≠ 0 := by
@@ -151,6 +169,7 @@ theorem harmonic_ode_iff {q τ m ω : ℝ} (hm : 0 < m) (hτ : 0 < τ) (V E₀ :
     field_simp [hm', hτ'] at h ⊢
     linear_combination h
 
+/-- The AC conductivity relates current and field amplitudes. -/
 theorem harmonic_current {q τ m ω : ℝ} (hm : 0 < m) (hτ : 0 < τ) (n : ℝ) (V E₀ : ℂ)
     (h : ∀ t, HasDerivAt (harmonic V ω)
       ((q * harmonic E₀ ω t - (m : ℂ) / τ * harmonic V ω t) / m) t) :
@@ -160,23 +179,29 @@ theorem harmonic_current {q τ m ω : ℝ} (hm : 0 < m) (hτ : 0 < τ) (n : ℝ)
   push_cast
   ring
 
+/-- Real and imaginary parts of the AC response. -/
 theorem ac_parts (σ₀ τ ω : ℝ) :
     (acConductivity σ₀ τ ω).re = σ₀ / (1 + ω ^ 2 * τ ^ 2) ∧
     (acConductivity σ₀ τ ω).im = σ₀ * ω * τ / (1 + ω ^ 2 * τ ^ 2) := by
-  constructor <;> simp [acConductivity, Complex.div_re, Complex.div_im, Complex.normSq_apply] <;> ring
+  constructor <;> simp [acConductivity, Complex.div_re, Complex.div_im,
+    Complex.normSq_apply] <;> ring
 
+/-- The dissipative component is positive. -/
 theorem ac_re_pos {σ₀ : ℝ} (h : 0 < σ₀) (τ ω : ℝ) : 0 < (acConductivity σ₀ τ ω).re := by
   rw [(ac_parts ..).1]
   positivity
 
+/-- Zero frequency recovers the DC conductivity. -/
 theorem ac_at_zero (σ₀ τ : ℝ) : acConductivity σ₀ τ 0 = σ₀ := by simp [acConductivity]
 
+/-- The low-frequency limit is the DC response. -/
 theorem ac_tendsto_dc (σ₀ τ : ℝ) : Tendsto (acConductivity σ₀ τ) (𝓝 0) (𝓝 (σ₀ : ℂ)) := by
   rw [← ac_at_zero σ₀ τ]
   apply ContinuousAt.tendsto
   unfold acConductivity
   fun_prop (disch := simp)
 
+/-- Conductivity vanishes at high frequency. -/
 theorem ac_tendsto_atTop (σ₀ : ℝ) {τ : ℝ} (hτ : 0 < τ) :
     Tendsto (acConductivity σ₀ τ) atTop (𝓝 0) := by
   have hd : Tendsto (fun ω : ℝ => ‖1 - (↑(ω * τ) : ℂ) * I‖) atTop atTop := by
@@ -188,18 +213,23 @@ theorem ac_tendsto_atTop (σ₀ : ℝ) {τ : ℝ} (hτ : 0 < τ) :
 
 /-! ## Dielectric response and normal-incidence reflection -/
 
+/-- Carrier plasma frequency. -/
 def plasmaFrequency (n q ε₀ m : ℝ) := Real.sqrt (n * q ^ 2 / (ε₀ * m))
 
+/-- The plasma frequency is positive. -/
 theorem plasma_frequency_pos {n q ε₀ m : ℝ} (hn : 0 < n) (hq : q ≠ 0)
     (hε : 0 < ε₀) (hm : 0 < m) : 0 < plasmaFrequency n q ε₀ m :=
   Real.sqrt_pos.mpr (div_pos (mul_pos hn (sq_pos_of_ne_zero hq)) (mul_pos hε hm))
 
+/-- Squared plasma frequency in terms of carrier parameters. -/
 theorem plasma_frequency_sq {n q ε₀ m : ℝ} (hn : 0 ≤ n) (hε : 0 < ε₀) (hm : 0 < m) :
     plasmaFrequency n q ε₀ m ^ 2 = n * q ^ 2 / (ε₀ * m) :=
   Real.sq_sqrt (div_nonneg (mul_nonneg hn (sq_nonneg q)) (mul_pos hε hm).le)
 
+/-- Lossless Drude dielectric function. -/
 def dielectric (ωp ω : ℝ) := 1 - ωp ^ 2 / ω ^ 2
 
+/-- Dielectric response with finite relaxation time. -/
 def dampedDielectric (ωp τ ω : ℝ) : ℂ :=
   1 - (ωp : ℂ) ^ 2 / ((ω : ℂ) * (ω + I / τ))
 
@@ -227,20 +257,24 @@ theorem damped_dielectric_from_conductivity {n q ε₀ m τ ω : ℝ} (hn : 0 �
   rw [hfactor, mul_inv_rev, inv_I]
   ring
 
+/-- The lossless response is negative precisely below the plasma frequency. -/
 theorem dielectric_neg_iff {ωp ω : ℝ} (hp : 0 < ωp) (hω : 0 < ω) :
     dielectric ωp ω < 0 ↔ ω < ωp := by
   unfold dielectric
   rw [sub_neg, one_lt_div (sq_pos_of_pos hω), sq_lt_sq₀ hω.le hp.le]
 
+/-- The dielectric function vanishes at the plasma frequency. -/
 theorem dielectric_at_plasma {ωp : ℝ} (hp : 0 < ωp) : dielectric ωp ωp = 0 := by
   simp [dielectric, hp.ne']
 
+/-- The response lies between zero and one above the plasma frequency. -/
 theorem dielectric_mem_unit_iff {ωp ω : ℝ} (hp : 0 < ωp) (hω : 0 < ω) :
     dielectric ωp ω ∈ Set.Ioo 0 1 ↔ ωp < ω := by
   change 0 < 1 - ωp ^ 2 / ω ^ 2 ∧ 1 - ωp ^ 2 / ω ^ 2 < 1 ↔ _
   have h : 0 < ωp ^ 2 / ω ^ 2 := by positivity
   rw [and_iff_left (by linarith), sub_pos, div_lt_one (sq_pos_of_pos hω), sq_lt_sq₀ hp.le hω.le]
 
+/-- The high-frequency dielectric limit is one. -/
 theorem dielectric_tendsto_one (ωp : ℝ) : Tendsto (dielectric ωp) atTop (𝓝 1) := by
   unfold dielectric
   simpa only [sub_zero] using (tendsto_const_nhds (x := ωp ^ 2) |>.div_atTop
@@ -248,10 +282,13 @@ theorem dielectric_tendsto_one (ωp : ℝ) : Tendsto (dielectric ωp) atTop (�
 
 open scoped ComplexOrder
 
+/-- Principal complex refractive index. -/
 def refractiveIndex (ωp ω : ℝ) : ℂ := Complex.sqrt (dielectric ωp ω : ℂ)
 
+/-- Decay coefficient below the plasma frequency. -/
 def extinctionCoefficient (ωp ω : ℝ) := Real.sqrt (ωp ^ 2 / ω ^ 2 - 1)
 
+/-- The subplasma refractive index is purely imaginary. -/
 theorem refractive_index_below {ωp ω : ℝ} (hω : 0 < ω) (h : ω < ωp) :
     0 < extinctionCoefficient ωp ω ∧
       refractiveIndex ωp ω = I * (extinctionCoefficient ωp ω : ℂ) := by
@@ -264,6 +301,7 @@ theorem refractive_index_below {ωp ω : ℝ} (hω : 0 < ω) (h : ω < ωp) :
   rw [← neg_sub (ωp ^ 2 / ω ^ 2) 1, ofReal_neg, Complex.sqrt_neg_of_nonneg hk',
     Complex.sqrt_of_nonneg hk', ofReal_re]
 
+/-- Normal-incidence power reflectivity. -/
 def reflectivity (index : ℂ) : ℝ := ‖(1 - index) / (1 + index)‖ ^ 2
 
 private theorem reflectivity_imaginary (κ : ℝ) : reflectivity (I * (κ : ℂ)) = 1 := by
@@ -274,10 +312,12 @@ private theorem reflectivity_imaginary (κ : ℝ) : reflectivity (I * (κ : ℂ)
     simpa [sub_eq_add_neg] using (Complex.norm_conj (1 + I * (κ : ℂ)))
   simp [reflectivity, he, hd]
 
+/-- Reflection is total below the plasma frequency. -/
 theorem reflectivity_below_plasma {ωp ω : ℝ} (hω : 0 < ω) (h : ω < ωp) :
     reflectivity (refractiveIndex ωp ω) = 1 := by
   rw [(refractive_index_below hω h).2, reflectivity_imaginary]
 
+/-- Reflectivity is below unity above the plasma frequency. -/
 theorem reflectivity_above_plasma {ωp ω : ℝ} (hp : 0 < ωp) (h : ωp < ω) :
     reflectivity (refractiveIndex ωp ω) < 1 := by
   obtain ⟨he, he'⟩ := (dielectric_mem_unit_iff hp (hp.trans h)).2 h
@@ -299,7 +339,7 @@ theorem reflectivity_above_plasma {ωp ω : ℝ} (hp : 0 < ωp) (h : ωp < ω) :
 
 /-! ## Einstein relation from equilibrium drift and Fick flux -/
 
-open FormalChem.MaterialsAndSolidState.SolidStateDiffusion
+open Chemlib.MaterialsAndSolidState.SolidStateDiffusion
   (flux1D Conserves1D Concentration heat_equation_1D)
 
 /-- Local classical Boltzmann statistics give kT ∂ₓc = q E c. At a nonzero

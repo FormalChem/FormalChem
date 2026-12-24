@@ -1,4 +1,6 @@
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-! # Inverses and determinants under finite-rank updates
 
@@ -7,6 +9,8 @@ gives the determinant update, including the singular-denominator case.
 Vectors in the second factor of an outer product represent rows. The pairing over the
 complex numbers is bilinear.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.MatrixInversionUpdate
 
@@ -24,8 +28,10 @@ theorem block_ldu (hA : A.det ≠ 0) :
     fromBlocks A B C D =
       fromBlocks 1 0 (C * A⁻¹) 1 * fromBlocks A 0 0 (D - C * A⁻¹ * B) *
         fromBlocks 1 (A⁻¹ * B) 0 1 := by
-  simp [fromBlocks_multiply, A.nonsing_inv_mul_cancel_right C (isUnit_iff_ne_zero.mpr hA),
-    A.mul_nonsing_inv_cancel_left B (isUnit_iff_ne_zero.mpr hA)]
+  simp only [fromBlocks_multiply, one_mul, Matrix.mul_zero, add_zero, Matrix.zero_mul,
+      A.nonsing_inv_mul_cancel_right C (isUnit_iff_ne_zero.mpr hA), zero_add,
+      mul_one, A.mul_nonsing_inv_cancel_left B (isUnit_iff_ne_zero.mpr hA),
+      Matrix.mul_one, fromBlocks_inj, true_and]
   rw [← Matrix.mul_assoc, add_sub_cancel]
 
 /-- The first pivot separates the determinant into two smaller determinants. -/

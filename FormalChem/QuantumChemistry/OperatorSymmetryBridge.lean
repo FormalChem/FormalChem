@@ -1,9 +1,11 @@
-import Chemlib.QuantumChemistry.Operators.Symmetric
-import Chemlib.QuantumChemistry.Operators.Uncertainty
-import Chemlib.QuantumChemistry.Operators.BoundedEvolution
-import Chemlib.QuantumChemistry.Operators.Rayleigh
-import Chemlib.Structure.PointGroupRepresentation
-import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
+module
+
+public import Chemlib.QuantumChemistry.Operators.Symmetric
+public import Chemlib.QuantumChemistry.Operators.Uncertainty
+public import Chemlib.QuantumChemistry.Operators.BoundedEvolution
+public import Chemlib.QuantumChemistry.Operators.Rayleigh
+public import Chemlib.Structure.PointGroupRepresentation
+public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 
 /-!
 # Variational energies and parity-resolved dipole amplitudes
@@ -22,6 +24,8 @@ import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 - **Regime-independent results**: Parity exchange by an intertwiner is algebraic.
   No spectral discreteness, finite point group or nonzero allowed intensity is assumed.
 -/
+
+@[expose] public section
 
 noncomputable section
 

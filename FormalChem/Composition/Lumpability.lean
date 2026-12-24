@@ -1,4 +1,6 @@
-import Chemlib.Dynamics.DetailedBalance
+module
+
+public import Chemlib.Dynamics.DetailedBalance
 
 /-!
 # Lumpability and exact aggregation of finite Markov chains
@@ -9,6 +11,8 @@ states with the same observable. Laws are row vectors.
 
 Reference: Kemeny and Snell, *Finite Markov Chains* (1960), Chapter 6.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Composition.Lumpability
 
@@ -28,10 +32,12 @@ def blockIndicator (φ : S → B) : Matrix S B ℝ :=
 def blockSum (φ : S → B) (v : S → ℝ) (b : B) : ℝ :=
   ∑ t with φ t = b, v t
 
+/-- Equality of transition sums within each source block. -/
 def StronglyLumpable (φ : S → B) (P : Matrix S S ℝ) : Prop :=
   ∀ s t, φ s = φ t → ∀ b, blockSum φ (P s) b = blockSum φ (P t) b
 
 omit [Fintype B] in
+/-- Coordinate formula for pushing forward a distribution. -/
 theorem pushforward_apply (φ : S → B) (v : S → ℝ) (b : B) :
     (v ᵥ* blockIndicator φ) b = blockSum φ v b := by
   simp [vecMul, dotProduct, blockIndicator, blockSum, mul_ite, sum_filter]
@@ -39,6 +45,7 @@ theorem pushforward_apply (φ : S → B) (v : S → ℝ) (b : B) :
 private theorem sum_blocks (φ : S → B) (v : S → ℝ) :
     ∑ b, blockSum φ v b = ∑ s, v s := sum_fiberwise univ φ v
 
+/-- Block sums characterize the intertwining equation. -/
 theorem intertwining_iff_blockSum :
     P * blockIndicator φ = blockIndicator φ * R ↔
       ∀ s b, blockSum φ (P s) b = R (φ s) b := by
@@ -63,6 +70,7 @@ theorem lumpable_iff_exists_intertwining (onto : Function.Surjective φ) :
   · rintro ⟨R, h⟩ s t he b
     rw [intertwining_iff_blockSum.mp h, intertwining_iff_blockSum.mp h, he]
 
+/-- Uniqueness of the intertwining aggregate. -/
 theorem intertwining_unique (onto : Function.Surjective φ) {T : Matrix B B ℝ}
     (hR : P * blockIndicator φ = blockIndicator φ * R)
     (hT : P * blockIndicator φ = blockIndicator φ * T) : R = T := by
@@ -70,6 +78,7 @@ theorem intertwining_unique (onto : Function.Surjective φ) {T : Matrix B B ℝ}
   obtain ⟨s, rfl⟩ := onto a
   exact (intertwining_iff_blockSum.mp hR s b).symm.trans (intertwining_iff_blockSum.mp hT s b)
 
+/-- The aggregate matrix is row stochastic. -/
 theorem aggregate_rowStochastic [DecidableEq S] (onto : Function.Surjective φ)
     (hp : P ∈ rowStochastic ℝ S) (h : P * blockIndicator φ = blockIndicator φ * R) :
     R ∈ rowStochastic ℝ B := by
@@ -93,6 +102,7 @@ theorem intertwining_pow [DecidableEq S]
   | succ n ih => rw [pow_succ, pow_succ, Matrix.mul_assoc, h, ← Matrix.mul_assoc, ih,
       Matrix.mul_assoc]
 
+/-- Nonnegative weights of total mass one. -/
 def IsDistribution (v : S → ℝ) : Prop :=
   (∀ s, 0 ≤ v s) ∧ ∑ s, v s = 1
 
@@ -137,6 +147,7 @@ theorem kemenySnell [DecidableEq S] (onto : Function.Surjective φ) (hp : P ∈ 
     exact (lumpable_iff_exists_intertwining onto).mpr ⟨R, intertwining_iff_evolution.mpr h⟩
   tfae_finish
 
+/-- Pushforward preserves probability distributions. -/
 theorem pushforward_distribution (φ : S → B) {π : S → ℝ} (hp : IsDistribution π) :
     IsDistribution (π ᵥ* blockIndicator φ) := by
   constructor
@@ -145,6 +156,7 @@ theorem pushforward_distribution (φ : S → B) {π : S → ℝ} (hp : IsDistrib
     exact sum_nonneg fun s _ => hp.1 s
   · simpa only [pushforward_apply, sum_blocks] using hp.2
 
+/-- Stationarity descends to the lumped chain. -/
 theorem stationary_pushforward {π : S → ℝ} (hp : IsDistribution π) (hs : π ᵥ* P = π)
     (h : P * blockIndicator φ = blockIndicator φ * R) :
     IsDistribution (π ᵥ* blockIndicator φ) ∧
@@ -168,6 +180,7 @@ theorem aggregate_generator (onto : Function.Surjective φ) (hq : IsGenerator P)
     intro t ht
     exact hq.offDiag (fun e => hab ((congrArg φ e).trans (mem_filter.mp ht).2))
 
+/-- Criterion for lumping a continuous-time generator. -/
 theorem lumpable_generator_iff (onto : Function.Surjective φ) (hq : IsGenerator P) :
     StronglyLumpable φ P ↔
       ∃! R : Matrix B B ℝ, IsGenerator R ∧ P * blockIndicator φ = blockIndicator φ * R := by
@@ -207,17 +220,21 @@ theorem detailedBalance_pushforward {π : S → ℝ} (hb : IsDetailedBalanced P 
 /-- States 0 and 1 share an observable, while state 2 forms its own block. -/
 def examplePartition : Fin 3 → Fin 2 := ![0, 0, 1]
 
+/-- Example transition matrix. -/
 def exampleChain : Matrix (Fin 3) (Fin 3) ℝ :=
   !![1/2, 1/4, 1/4; 1/4, 1/2, 1/4; 1/4, 1/4, 1/2]
 
+/-- Quotient transition matrix for the example. -/
 def exampleQuotient : Matrix (Fin 2) (Fin 2) ℝ := !![3/4, 1/4; 1/2, 1/2]
 
+/-- The example partition covers the quotient. -/
 theorem examplePartition_surjective : Function.Surjective examplePartition := by
   intro b
   fin_cases b
   · exact ⟨0, rfl⟩
   · exact ⟨2, rfl⟩
 
+/-- The example is row stochastic. -/
 theorem exampleChain_stochastic : exampleChain ∈ rowStochastic ℝ (Fin 3) := by
   apply mem_rowStochastic_iff_sum.mpr
   constructor
@@ -226,13 +243,16 @@ theorem exampleChain_stochastic : exampleChain ∈ rowStochastic ℝ (Fin 3) := 
   · intro i
     fin_cases i <;> norm_num [exampleChain, Fin.sum_univ_succ]
 
+/-- Intertwining for the example partition. -/
 theorem exampleChain_intertwines :
-    exampleChain * blockIndicator examplePartition = blockIndicator examplePartition * exampleQuotient := by
+    exampleChain * blockIndicator examplePartition = blockIndicator examplePartition *
+      exampleQuotient := by
   ext s b
   fin_cases s <;> fin_cases b <;>
     norm_num [Matrix.mul_apply, Fin.sum_univ_succ, blockIndicator, examplePartition,
       exampleChain, exampleQuotient]
 
+/-- Strong lumpability of the example. -/
 theorem exampleChain_lumpable : StronglyLumpable examplePartition exampleChain :=
   (lumpable_iff_exists_intertwining examplePartition_surjective).mpr ⟨_, exampleChain_intertwines⟩
 
@@ -249,13 +269,15 @@ theorem exampleChain_equilibrium :
     fin_cases i <;> norm_num [vecMul, dotProduct, Fin.sum_univ_succ, exampleChain, π]
   have mass : π ᵥ* blockIndicator examplePartition = ![2/3, 1/3] := by
     funext b
-    fin_cases b <;> norm_num [vecMul, dotProduct, Fin.sum_univ_succ, blockIndicator, examplePartition, π]
+    fin_cases b <;> norm_num [vecMul, dotProduct, Fin.sum_univ_succ, blockIndicator,
+      examplePartition, π]
   exact ⟨mass, mass ▸ stationary_pushforward prob hs exampleChain_intertwines⟩
 
 /-- Swapping states 1 and 2 makes the probabilities of entering the singleton
 block from states 0 and 1 equal to zero and one respectively. -/
 def swapChain : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, 0, 1; 0, 1, 0]
 
+/-- Failure of lumpability for the swap example. -/
 theorem swapChain_counterexample :
     swapChain ∈ rowStochastic ℝ (Fin 3) ∧ ¬ StronglyLumpable examplePartition swapChain := by
   constructor

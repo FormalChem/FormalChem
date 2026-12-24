@@ -1,9 +1,15 @@
-import FormalChem.Kinetics.StochasticSimulation
-import Chemlib.Kinetics.MassAction
+module
+
+public import Mathlib.MeasureTheory.MeasurableSpace.NCard
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import FormalChem.Kinetics.StochasticSimulation
+public import Chemlib.Kinetics.MassAction
 
 /-!
 # Density scaling, fluctuations and the laws of reaction counts
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -22,14 +28,19 @@ def densitySystem (V : ℝ) (hV : 0 ≤ V) (ν : R → ι → ℝ)
   rate x r := V * rate (V⁻¹ • x) r
   nonneg x r := mul_nonneg hV (hr (V⁻¹ • x) r)
 
+/-- Dividing the scaled propensity by volume recovers the density rate. -/
 theorem density_rate_scaling {V : ℝ} (hV : 0 < V) (ν : R → ι → ℝ)
     (rate : (ι → ℝ) → R → ℝ) (hr : ∀ c r, 0 ≤ rate c r) (c : ι → ℝ) (r : R) :
     (densitySystem V hV.le ν rate hr).rate (V • c) r / V = rate c r := by
   simp [densitySystem, smul_smul, hV.ne']
 
+/-- Macroscopic drift from the stoichiometric rate sum. -/
 def drift [Fintype R] (ν : R → ι → ℝ) (rate : (ι → ℝ) → R → ℝ) (c : ι → ℝ) :=
   ∑ r, rate c r • ν r
 
+set_option linter.unusedFintypeInType false in
+/-- Convergence of the volume-normalized propensity along convergent densities. -/
+@[nolint unusedArguments]
 theorem density_rate_limit [Fintype ι] (ν : R → ι → ℝ) (rate : (ι → ℝ) → R → ℝ)
     (hr : ∀ c r, 0 ≤ rate c r) (n : ℕ → ι → ℝ) (c : ι → ℝ) (r : R)
     (hc : Tendsto (fun V : ℕ => (V : ℝ)⁻¹ • n V) atTop (𝓝 c))
@@ -60,6 +71,7 @@ theorem mass_action_drift {C : Type*} [Fintype ι] [Fintype C] [Fintype R]
 /-- Combinatorial count propensity for a reaction consuming two identical molecules. -/
 def pairPropensity (k V : ℝ) (n : ℕ) := k * n * ((n : ℝ) - 1) / (2 * V)
 
+/-- The normalized pair propensity converges to the quadratic mass action rate. -/
 theorem pair_rate_limit {n : ℕ → ℕ} {c : ℝ} (k : ℝ)
     (hn : Tendsto (fun V : ℕ => (n V : ℝ) / V) atTop (𝓝 c)) :
     Tendsto (fun V : ℕ => pairPropensity k V (n V) / V) atTop (𝓝 (k * c^2 / 2)) := by
@@ -78,8 +90,10 @@ def pairDecaySystem (k V : ℝ≥0) : StochasticSimulation.ReactionSystem ℕ Un
   nonneg n _ := by
     cases n with
     | zero => simp [pairPropensity]
-    | succ n => simp [pairPropensity]; positivity
+    | succ n => simp only [pairPropensity, Nat.cast_add, Nat.cast_one,
+        add_sub_cancel_right]; positivity
 
+/-- The pair reaction system has the quadratic Gillespie limit. -/
 theorem pair_gillespie_limit (k : ℝ≥0) {n : ℕ → ℕ} {c : ℝ}
     (hn : Tendsto (fun V : ℕ => (n V : ℝ) / V) atTop (𝓝 c)) :
     Tendsto (fun V : ℕ => (pairDecaySystem k V).rate (n V) () / V)
@@ -90,6 +104,7 @@ def diffusion [Fintype R] (ν : R → ι → ℝ) (rate : (ι → ℝ) → R →
     (c : ι → ℝ) : Matrix ι ι ℝ :=
   ∑ r, rate c r • Matrix.vecMulVec (ν r) (ν r)
 
+/-- Nonnegative rates give a positive semidefinite diffusion matrix. -/
 theorem diffusion_psd [Fintype R] (ν : R → ι → ℝ) (rate : (ι → ℝ) → R → ℝ)
     (c : ι → ℝ) (hr : ∀ r, 0 ≤ rate c r) : (diffusion ν rate c).PosSemidef := by
   apply Matrix.posSemidef_sum
@@ -97,11 +112,13 @@ theorem diffusion_psd [Fintype R] (ν : R → ι → ℝ) (rate : (ι → ℝ) �
   apply Matrix.PosSemidef.smul _ (hr r)
   simpa using Matrix.posSemidef_vecMulVec_self_star (ν r)
 
+/-- The diffusion matrix is symmetric. -/
 theorem diffusion_symmetric [Fintype R] (ν : R → ι → ℝ) (rate : (ι → ℝ) → R → ℝ)
     (c : ι → ℝ) : (diffusion ν rate c).IsSymm := by
   ext i j
   simp [diffusion, Matrix.transpose_apply, Matrix.sum_apply, Matrix.vecMulVec, mul_comm]
 
+/-- Density deviation scaled by the square root of volume. -/
 def fluctuation {E : Type*} [AddCommGroup E] [Module ℝ E] (V : ℝ) (X c : ℝ → E) (t : ℝ) :=
   Real.sqrt V • (X t - c t)
 
@@ -117,7 +134,8 @@ theorem fluctuation_drift_limit {E : Type*} [NormedAddCommGroup E] [NormedSpace 
     exact hd.comp_hasDerivAt_of_eq 0 hline (by simp)
   have hv : Tendsto (fun V : ℕ => (Real.sqrt V)⁻¹) atTop (𝓝[>] (0 : ℝ)) := by
     apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨tendsto_inv_atTop_zero.comp (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop), ?_⟩
+    refine ⟨tendsto_inv_atTop_zero.comp
+      (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop), ?_⟩
     filter_upwards [eventually_gt_atTop 0] with n hn
     exact inv_pos.mpr (Real.sqrt_pos.2 (by exact_mod_cast hn))
   simpa [Function.comp_def] using hd'.tendsto_slope_zero_right.comp hv
@@ -149,10 +167,12 @@ private theorem fluctuation_product_exact [Fintype R] {V : ℝ} (hv : 0 < V)
     ring
   unfold fluctuationProductGenerator
   simp only [← show x = c + (Real.sqrt V)⁻¹ • z from rfl, e, Finset.sum_add_distrib,
-    drift, diffusion, Finset.sum_apply, Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec, Matrix.of_apply,
+    drift, diffusion, Finset.sum_apply, Matrix.sum_apply, Matrix.smul_apply,
+    Matrix.vecMulVec, Matrix.of_apply,
     Pi.smul_apply, Pi.sub_apply, smul_eq_mul, ← Finset.sum_mul, ← Finset.mul_sum]
   ring
 
+set_option linter.unusedFintypeInType false in
 /-- On quadratic tests the rescaled jump generators converge to the
 linear diffusion generator with drift Jz and covariance D(c). -/
 theorem linear_noise_generator_limit [Fintype ι] [Fintype R] (ν : R → ι → ℝ)
@@ -181,10 +201,11 @@ open scoped Matrix.Norms.Operator
 variable [Fintype ι] [DecidableEq ι]
 private abbrev Mat (i : Type*) := Matrix i i ℝ
 
-omit [DecidableEq ι] in
-private theorem transpose_deriv {A : ℝ → Mat ι} {B : Mat ι} {s : ℝ}
-    (h : HasDerivAt A B s) : HasDerivAt (fun u => (A u)ᵀ) Bᵀ s :=
-  hasDerivAt_pi.mpr fun i => hasDerivAt_pi.mpr fun j =>
+omit [Fintype ι] [DecidableEq ι] in
+private theorem transpose_deriv [Finite ι] {A : ℝ → Mat ι} {B : Mat ι} {s : ℝ}
+    (h : HasDerivAt A B s) : HasDerivAt (fun u => (A u)ᵀ) Bᵀ s := by
+  let := Fintype.ofFinite ι
+  exact hasDerivAt_pi.mpr fun i => hasDerivAt_pi.mpr fun j =>
     hasDerivAt_pi.mp (hasDerivAt_pi.mp h j) i
 
 /-- In fundamental coordinates P, with inverse Q, forcing at time s has
@@ -238,6 +259,7 @@ theorem gaussian_diffusion_covariance [Fintype R] (ν : R → ι → ℝ)
   rw [covariance_eval_multivariateGaussian (diffusion_psd ν rate c hr)]
   simp [diffusion, Matrix.sum_apply, Matrix.vecMulVec]
 
+set_option linter.unusedDecidableInType false in
 open scoped MatrixOrder in
 /-- Propagation and accumulation preserve positivity, including singular
 initial covariances and inactive reaction channels. -/
@@ -261,10 +283,12 @@ end Covariance
 /-- The number of molecules corresponding to an initial bulk concentration. -/
 def initialCount (V : ℕ) (c : ℝ) := ⌊c * V⌋₊
 
+/-- Rounded initial counts recover the prescribed limiting density. -/
 theorem initial_density_limit {c : ℝ} (hc : 0 ≤ c) :
     Tendsto (fun V : ℕ => (initialCount V c : ℝ) / V) atTop (𝓝 c) :=
   (tendsto_nat_floor_mul_div_atTop hc).comp tendsto_natCast_atTop_atTop
 
+/-- Survival probability under first-order decay. -/
 def survival (k t : ℝ) (hk : 0 ≤ k) (ht : 0 ≤ t) : unitInterval :=
   ⟨Real.exp (-k * t), (Real.exp_pos _).le,
     Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hk) ht)⟩
@@ -273,7 +297,7 @@ def survival (k t : ℝ) (hk : 0 ≤ k) (ht : 0 ≤ t) : unitInterval :=
 def survivorCount (n : ℕ) (k t : ℝ) (u : ℕ → ℝ) : ℝ :=
   ({i | i < n ∧ u i ∈ StochasticSimulation.tailSet k t}.ncard : ℕ)
 
-set_option maxHeartbeats 1000000 in
+/-- Independent exponential lifetimes give a binomial survivor count. -/
 theorem decay_binomial_law (n : ℕ) {k t : ℝ} (hk : 0 ≤ k) (ht : 0 ≤ t) :
     HasLaw (survivorCount n k t) Bin(ℝ, n, survival k t hk ht)
       (Measure.infinitePi (fun _ : ℕ => StochasticSimulation.clockLaw k)) := by
@@ -449,6 +473,7 @@ V times its density rate, makes a jump ν/V, and has its linear drift removed. -
 def compensatedGenerator (V : ℝ) (ν : R → E) (rate : R → ℝ) (f : E → ℝ) (x : E) :=
   ∑ r, V * rate r * (f (x + V⁻¹ • ν r) - f x - fderiv ℝ f x (V⁻¹ • ν r))
 
+/-- The generator on squared norm gives the scaled jump variance. -/
 theorem generator_square {V : ℝ} (hV : 0 < V) (ν : R → E) (rate : R → ℝ) (x : E) :
     compensatedGenerator V ν rate (fun y => ‖y‖^2) x =
       (∑ r, rate r * ‖ν r‖^2) / V := by
@@ -480,15 +505,17 @@ theorem compensated_jump_variance {V T : ℝ} (hV : 0 < V) (hT : 0 ≤ T)
     {ν : R → E} {rate : ℝ → Ω → R → ℝ} {M : ℝ → Ω → E} {ℱ : Filtration ℝ ‹MeasurableSpace Ω›}
     (h : CompensatedJumpLaw V ν rate M ℱ μ) (h₀ : ∀ᵐ ω ∂μ, M 0 ω = 0)
     (h₂ : MemLp (M T) 2 μ)
-    (hi : Integrable (fun ω => ∫ s in 0..T, ∑ r, rate s ω r * ‖ν r‖^2) μ) :
+    (hi : Integrable (fun ω => ∫ s in 0..T, ∑ r, rate s ω r * ‖ν r‖ ^ 2) μ) :
     (∫ ω, ‖M T ω‖^2 ∂μ) = (∫ ω, (∫ s in 0..T, ∑ r, rate s ω r * ‖ν r‖^2) ∂μ) / V := by
   have growth (x : E) : |‖x‖^2| ≤ 2*(1+‖x‖^2) ∧
       ‖fderiv ℝ (fun y : E => ‖y‖^2) x‖ ≤ 2*(1+‖x‖) := by
     rw [abs_of_nonneg (sq_nonneg _), fderiv_norm_sq_apply, two_smul]
-    exact ⟨by nlinarith [sq_nonneg ‖x‖], (norm_add_le ..).trans (by rw [innerSL_apply_norm]; linarith)⟩
+    exact ⟨by nlinarith [sq_nonneg ‖x‖],
+      (norm_add_le ..).trans (by rw [innerSL_apply_norm]; linarith)⟩
   have hm := (h (fun x => ‖x‖^2) (contDiff_norm_sq ℝ) ⟨2, growth⟩).2
   have he := hm.setIntegral_eq (i := 0) (j := T) hT (s := univ) MeasurableSet.univ
-  simp only [setIntegral_univ, max_self, max_eq_left hT, intervalIntegral.integral_same, sub_zero, generator_square hV,
+  simp only [setIntegral_univ, max_self, max_eq_left hT,
+    intervalIntegral.integral_same, sub_zero, generator_square hV,
     intervalIntegral.integral_div, integral_sub h₂.norm.integrable_sq (hi.div_const V),
     integral_div] at he
   have hz : (∫ ω, ‖M 0 ω‖ ^ 2 ∂μ) = 0 := by
@@ -498,8 +525,10 @@ theorem compensated_jump_variance {V T : ℝ} (hV : 0 < V) (hT : 0 ≤ T)
 
 end JumpVariance
 
+/-- Limiting fluctuation variance for independent decay. -/
 def decayCovariance (c k t : ℝ) := c * Real.exp (-k*t) * (1-Real.exp (-k*t))
 
+/-- The decay covariance satisfies the variance equation with zero initial data. -/
 theorem decay_covariance_ode (c k t : ℝ) :
     HasDerivAt (decayCovariance c k)
       (-2*k*decayCovariance c k t + k*c*Real.exp (-k*t)) t ∧ decayCovariance c k 0 = 0 := by
@@ -509,11 +538,13 @@ theorem decay_covariance_ode (c k t : ℝ) :
     exact ((he.const_mul c).fun_mul (he.const_sub 1)).congr_deriv (by unfold decayCovariance; ring)
   · simp [decayCovariance]
 
+/-- Mean density limit for binomial decay. -/
 theorem decay_mean_limit {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {N : ℕ → Ω → ℝ}
     (h : ∀ V, HasLaw (N V) Bin(ℝ, initialCount V c, p) μ) :
     Tendsto (fun V : ℕ => ∫ ω, N V ω / V ∂μ) atTop (𝓝 (c * p)) := by
   simpa only [(decay_moments (h _) _).1] using (initial_density_limit hc).mul_const (p : ℝ)
 
+/-- Scaled density variance limit for binomial decay. -/
 theorem decay_variance_limit {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {N : ℕ → Ω → ℝ}
     (h : ∀ V, HasLaw (N V) Bin(ℝ, initialCount V c, p) μ) :
     Tendsto (fun V : ℕ => (V : ℝ) * variance (fun ω => N V ω / V) μ)
@@ -524,6 +555,7 @@ theorem decay_variance_limit {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {N : �
   have hv : (V : ℝ) ≠ 0 := by positivity
   field_simp
 
+/-- The density variance is bounded by a constant divided by volume. -/
 theorem decay_variance_bound {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {V : ℕ}
     (hV : 0 < V) {N : Ω → ℝ} (h : HasLaw N Bin(ℝ, initialCount V c, p) μ) :
     variance (fun ω => N ω / V) μ ≤ c / (4 * V) := by
@@ -537,6 +569,7 @@ theorem decay_variance_bound {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {V : �
     _ ≤ (c * V) * (1/4) / (V : ℝ)^2 := by gcongr
     _ = _ := by field_simp
 
+/-- The decay density converges in probability to its deterministic limit. -/
 theorem decay_probability_limit {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {N : ℕ → Ω → ℝ}
     (h : ∀ V, HasLaw (N V) Bin(ℝ, initialCount V c, p) μ) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun V : ℕ => μ.real {ω | ε ≤ |N V ω / V - c*p|}) atTop (𝓝 0) := by
@@ -560,7 +593,7 @@ theorem decay_probability_limit {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {N :
     change ε ≤ _ at hω
     change ε/2 ≤ _
     linarith
-  have hv' : (0 : ℝ) < V := by exact_mod_cast hv
+  have _hv' : (0 : ℝ) < V := by exact_mod_cast hv
   calc
     _ ≤ μ.real {ω | ε/2 ≤ |N V ω / V - m V|} := measureReal_mono hsub
     _ ≤ variance (fun ω => N V ω / V) μ / (ε/2)^2 := by
@@ -569,7 +602,6 @@ theorem decay_probability_limit {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {N :
     _ ≤ (c/(4*V))/(ε/2)^2 := by gcongr; exact decay_variance_bound hc hv (h V)
     _ = _ := by field_simp; ring
 
-set_option maxHeartbeats 1000000 in
 /-- Exact decay witness on one probability space for every volume. The
 survivor count, its concentration moments and its concentration event all
 refer to the same realization of the independent molecular lifetimes. -/
@@ -590,7 +622,8 @@ theorem first_order_decay {c k t ε : ℝ} (hc : 0 ≤ c) (hk : 0 ≤ k) (ht : 0
     split_ifs <;> positivity
   have law (V : ℕ) := decay_binomial_law (initialCount V c) hk ht
   exact ⟨fun V => decay_moments (law V) V, decay_mean_limit hc law,
-    fun V hv => decay_variance_bound hc hv (law V), decay_variance_limit (p := survival k t hk ht) hc law,
+    fun V hv => decay_variance_bound hc hv (law V),
+    decay_variance_limit (p := survival k t hk ht) hc law,
     decay_probability_limit hc law hε⟩
 
 private theorem survivor_sum (n : ℕ) (k t : ℝ) (u : ℕ → ℝ) :
@@ -629,7 +662,8 @@ theorem decay_gaussian_limit {k t : ℝ} (hk : 0 ≤ k) (ht : 0 ≤ t) :
   obtain ⟨mean,var⟩ := decay_moments law (1 : ℝ)
   simp only [Nat.cast_one, div_one, one_pow, one_mul] at mean var
   have hl : MemLp (Y 0) 2 P := law.memLp ((memLp_two_iff_integrable_sq
-    (μ := Bin(ℝ, 1, survival k t hk ht)) aestronglyMeasurable_id).2 (integrable_map_cast_binomial _))
+    (μ := Bin(ℝ, 1, survival k t hk ht)) aestronglyMeasurable_id).2
+      (integrable_map_cast_binomial _))
   have ind : iIndepFun Y P := iIndepFun_infinitePi (fun _ => hy)
   have ident (i : ℕ) : IdentDistrib (Y i) (Y 0) P P :=
     (((measurePreserving_eval_infinitePi (fun _ : ℕ => m) i).hasLaw.identDistrib

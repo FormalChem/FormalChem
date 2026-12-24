@@ -1,6 +1,8 @@
-import FormalChem.Electrochemistry.CottrellResponse
-import Mathlib.Analysis.Calculus.LHopital
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import FormalChem.Electrochemistry.CottrellResponse
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Sand transition time for constant-current chronopotentiometry
@@ -14,12 +16,47 @@ Reference: *Electrochemical Methods: Fundamentals and Applications*, 2nd ed., Ch
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: `ModelAssumptions n F cb D j` constrains electron number `n` (dimensionless, `electrons_pos : 0 < n`), Faraday constant `F` (`C·mol⁻¹`, `faraday_pos : 0 < F`), uniform initial bulk concentration `cb` (`mol·m⁻³`, `bulk_pos : 0 < cb`), constant diffusivity `D` (`m²·s⁻¹`, `diffusivity_pos : 0 < D`), and imposed Faradaic current density magnitude `j` (`A·m⁻²`, `current_pos : 0 < j`).
-- **Model choices**: Semi-infinite one-dimensional planar Fick diffusion (`diffusion_equation`, `concentration_bulk`, `concentration_initial`) of a single electroactive species from uniform initial concentration `cb` under a constant inward surface flux `j / (n * F)` (`surface_flux`). Migration, convection, capacitive double-layer charging, coupled homogeneous reactions, finite-domain confinement, and secondary electrode processes after surface depletion are excluded.
-- **Validity window**: Physical single-species diffusion holds on the dimensionless time window `0 ≤ t / τ < 1` (`0 ≤ t < transitionTime n F cb D j`), where surface concentration decreases strictly (`surface_strictAntiOn`), stays positive (`surface_pos_before`), and hits zero uniquely at `t = transitionTime n F cb D j` (`surface_at_transition`, `surface_zero_iff`). Across all `j > 0`, the Sand product `j * √τ = n * F * cb * √(π * D) / 2` is current-independent (`sand_product`, `sand_total_current`, `sand_product_independent`, `identify_concentration_diffusivity`) and stands in the exact ratio `π / 2` to the unit-area Cottrell product (`sand_cottrell_ratio`).
-- **Failure modes**: For `t > transitionTime n F cb D j`, the analytical continuation yields a negative surface concentration (`surface_neg_after`), marking exit from the single-species constant-flux regime. Violating `electrons_pos`, `faraday_pos`, `diffusivity_pos`, or `current_pos` at `0` causes Lean's `x / 0 = 0` to collapse `concentration` to `cb` or `transitionTime` to `0` (physically, `j = 0` never depletes), removing the hypotheses of `concentration_surface`, `transitionTime_pos`, `sand_product`, `surface_strictAntiOn`, and `surface_zero_iff`; violating `bulk_pos` at `cb = 0` zeroes `transitionTime` (breaking `transitionTime_pos` and leaving the pre-depletion interval `0 ≤ t < transitionTime` of `surface_pos_before` empty), whereas `cb < 0` leaves the physical positive-concentration domain and removes the `ModelAssumptions` hypothesis of `transitionTime_pos`, `sand_product`, and `surface_pos_before` even though `transitionTime` remains strictly positive because it depends on `cb ^ 2`. Outside `ModelAssumptions`, `concentration_time_zero` holds unconditionally for all real parameters and `transitionTime_scaling` holds for arbitrary real `n`, `F`, `cb`, `D`, `j` given `0 < k`; `concentration_eq`, `concentration_bulk`, `concentration_hasDerivAt_space`, `gradient_eq_cottrell_depletion`, `surface_flux`, and `diffusion_equation` require only `0 < D` and `0 < t` (holding even for `j ≤ 0`, `cb ≤ 0`, or `t > τ`); and `concentration_initial` requires only `0 < D` and `0 ≤ x`.
-- **Prerequisite structure**: `ModelAssumptions` (5 local fields, `Prop`-valued predicate indexed by `n F cb D j : ℝ`; no parent).
+- **Dimensions and positivity**: `ModelAssumptions n F cb D j` constrains electron number `n`
+  (dimensionless, `electrons_pos : 0 < n`), Faraday constant `F` (`C·mol⁻¹`, `faraday_pos : 0 <
+  F`), uniform initial bulk concentration `cb` (`mol·m⁻³`, `bulk_pos : 0 < cb`), constant
+  diffusivity `D` (`m²·s⁻¹`, `diffusivity_pos : 0 < D`), and imposed Faradaic current density
+  magnitude `j` (`A·m⁻²`, `current_pos : 0 < j`).
+- **Model choices**: Semi-infinite one-dimensional planar Fick diffusion (`diffusion_equation`,
+  `concentration_bulk`, `concentration_initial`) of a single electroactive species from uniform
+  initial concentration `cb` under a constant inward surface flux `j / (n * F)` (`surface_flux`).
+  Migration, convection, capacitive double-layer charging, coupled homogeneous reactions,
+  finite-domain confinement, and secondary electrode processes after surface depletion are
+  excluded.
+- **Validity window**: Physical single-species diffusion holds on the dimensionless time window
+  `0 ≤ t / τ < 1` (`0 ≤ t < transitionTime n F cb D j`), where surface concentration decreases
+  strictly (`surface_strictAntiOn`), stays positive (`surface_pos_before`), and hits zero
+  uniquely at `t = transitionTime n F cb D j` (`surface_at_transition`, `surface_zero_iff`).
+  Across all `j > 0`, the Sand product `j * √τ = n * F * cb * √(π * D) / 2` is
+  current-independent (`sand_product`, `sand_total_current`, `sand_product_independent`,
+  `identify_concentration_diffusivity`) and stands in the exact ratio `π / 2` to the unit-area
+  Cottrell product (`sand_cottrell_ratio`).
+- **Failure modes**: For `t > transitionTime n F cb D j`, the analytical continuation yields a
+  negative surface concentration (`surface_neg_after`), marking exit from the single-species
+  constant-flux regime. Violating `electrons_pos`, `faraday_pos`, `diffusivity_pos`, or
+  `current_pos` at `0` causes Lean's `x / 0 = 0` to collapse `concentration` to `cb` or
+  `transitionTime` to `0` (physically, `j = 0` never depletes), removing the hypotheses of
+  `concentration_surface`, `transitionTime_pos`, `sand_product`, `surface_strictAntiOn`, and
+  `surface_zero_iff`; violating `bulk_pos` at `cb = 0` zeroes `transitionTime` (breaking
+  `transitionTime_pos` and leaving the pre-depletion interval `0 ≤ t < transitionTime` of
+  `surface_pos_before` empty), whereas `cb < 0` leaves the physical positive-concentration domain
+  and removes the `ModelAssumptions` hypothesis of `transitionTime_pos`, `sand_product`, and
+  `surface_pos_before` even though `transitionTime` remains strictly positive because it depends
+  on `cb ^ 2`. Outside `ModelAssumptions`, `concentration_time_zero` holds unconditionally for
+  all real parameters and `transitionTime_scaling` holds for arbitrary real `n`, `F`, `cb`, `D`,
+  `j` given `0 < k`; `concentration_eq`, `concentration_bulk`, `concentration_hasDerivAt_space`,
+  `gradient_eq_cottrell_depletion`, `surface_flux`, and `diffusion_equation` require only `0 < D`
+  and `0 < t` (holding even for `j ≤ 0`, `cb ≤ 0`, or `t > τ`); and `concentration_initial`
+  requires only `0 < D` and `0 ≤ x`.
+- **Prerequisite structure**: `ModelAssumptions` (5 local fields, `Prop`-valued predicate indexed
+  by `n F cb D j : ℝ`; no parent).
 -/
+
+@[expose] public section
 
 namespace FormalChem.Electrochemistry.SandEquation
 
@@ -38,11 +75,12 @@ private def primitive (u : ℝ) := exp (-(u ^ 2)) / √π - u * erfc u
 private theorem primitive_hasDerivAt (u : ℝ) : HasDerivAt primitive (-(erfc u)) u := by
   apply (((((hasDerivAt_id u).pow 2).neg.exp.div_const (√π)).sub
     ((hasDerivAt_id u).mul (erfc_hasDerivAt u)))).congr_deriv
-  simp only [Pi.neg_apply, Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mul_one]
+  simp only [Pi.neg_apply, Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.add_one_sub_one,
+      pow_one, mul_one]
   ring
 
 /-- Constant-flux concentration profile, extended to the initial uniform datum at time zero. -/
-def concentration (n F cb D j x t : ℝ) : ℝ :=
+@[no_expose] def concentration (n F cb D j x t : ℝ) : ℝ :=
   cb - j / (n * F * D) * (width D t * primitive (x / width D t))
 
 /-- The similarity solution in dimensional variables. -/
@@ -63,6 +101,7 @@ theorem concentration_eq (n F cb j x : ℝ) {D t : ℝ} (hD : 0 < D) (ht : 0 < t
   rw [← hd, Real.sqrt_sq (Real.sqrt_nonneg _)]
   field_simp [(Real.sqrt_pos.mpr hD).ne', (Real.sqrt_pos.mpr ht).ne']
 
+/-- The initial concentration takes the prescribed bulk value. -/
 theorem concentration_time_zero (n F cb D j x : ℝ) :
     concentration n F cb D j x 0 = cb := by simp [concentration, width]
 
@@ -78,6 +117,7 @@ private theorem primitive_limit : Tendsto primitive atTop (𝓝 0) := by
   change Tendsto (fun u => primitive u) _ _
   simpa [primitive, Function.comp_def, mul_comm] using (hg.div_const (√π)).sub hquot
 
+/-- The concentration approaches its bulk value far from the electrode. -/
 theorem concentration_bulk (n F cb j : ℝ) {D t : ℝ} (hD : 0 < D) (ht : 0 < t) :
     Tendsto (fun x => concentration n F cb D j x t) atTop (𝓝 cb) := by
   have hw : 0 < (width D t)⁻¹ := by unfold width; positivity
@@ -85,6 +125,7 @@ theorem concentration_bulk (n F cb j : ℝ) {D t : ℝ} (hD : 0 < D) (ht : 0 < t
   simpa [concentration, Function.comp_def, div_eq_mul_inv] using
     ((hp.const_mul (width D t)).const_mul (j / (n * F * D))).const_sub cb
 
+/-- The early-time limit away from the electrode equals the bulk concentration. -/
 theorem concentration_initial (n F cb j : ℝ) {D x : ℝ} (hD : 0 < D) (hx : 0 ≤ x) :
     Tendsto (concentration n F cb D j x) (𝓝[>] 0) (𝓝 cb) := by
   change Tendsto (fun t => concentration n F cb D j x t) _ _
@@ -170,6 +211,7 @@ def transitionTime (n F cb D j : ℝ) : ℝ := π * D * (n * F * cb) ^ 2 / (4 * 
 
 variable {n F cb D j : ℝ}
 
+/-- The surface concentration decreases according to a square root law. -/
 theorem concentration_surface (h : ModelAssumptions n F cb D j) (t : ℝ) :
     concentration n F cb D j 0 t = cb - 2 * j * √t / (n * F * √(π * D)) := by
   simp only [concentration, primitive, width, zero_div, zero_pow (by decide : 2 ≠ 0), neg_zero,
@@ -178,6 +220,7 @@ theorem concentration_surface (h : ModelAssumptions n F cb D j) (t : ℝ) :
     (Real.sqrt_pos.mpr h.diffusivity_pos).ne', (Real.sqrt_pos.mpr pi_pos).ne']
   linear_combination -(2 * j * √t) * Real.sq_sqrt h.diffusivity_pos.le
 
+/-- The Sand transition time is positive. -/
 theorem transitionTime_pos (h : ModelAssumptions n F cb D j) : 0 < transitionTime n F cb D j := by
   rcases h with ⟨hn, hF, hc, hD, hj⟩
   unfold transitionTime
@@ -197,6 +240,7 @@ theorem sand_total_current (h : ModelAssumptions n F cb D j) (A : ℝ) :
     (j * A) * √(transitionTime n F cb D j) = n * F * A * cb * √(π * D) / 2 := by
   linear_combination A * sand_product h
 
+/-- The Sand product is independent of imposed current density. -/
 theorem sand_product_independent (h : ModelAssumptions n F cb D j) {k : ℝ} (hk : 0 < k) :
     j * √(transitionTime n F cb D j) = k * √(transitionTime n F cb D k) :=
   (sand_product h).trans (sand_product {h with current_pos := hk}).symm
@@ -209,6 +253,7 @@ theorem identify_concentration_diffusivity (h : ModelAssumptions n F cb D j) (p 
       (Real.sqrt_pos.mpr pi_pos).ne')]
   constructor <;> intro he <;> linarith only [he]
 
+/-- Transition time obeys inverse square scaling in current density. -/
 theorem transitionTime_scaling (n F cb D j : ℝ) {k : ℝ} (_hk : 0 < k) :
     transitionTime n F cb D (k * j) = transitionTime n F cb D j / k ^ 2 := by
   simp only [transitionTime, mul_pow, div_eq_mul_inv, mul_inv_rev]
@@ -225,6 +270,7 @@ theorem sand_cottrell_ratio (h : ModelAssumptions n F cb D j) {t : ℝ} (ht : 0 
   ring_nf
   rw [Real.sq_sqrt pi_pos.le]
 
+/-- Surface concentration decreases strictly in time. -/
 theorem surface_strictAntiOn (h : ModelAssumptions n F cb D j) :
     StrictAntiOn (concentration n F cb D j 0) (Ici 0) := by
   intro a ha b _ hab
@@ -236,6 +282,7 @@ theorem surface_strictAntiOn (h : ModelAssumptions n F cb D j) :
   exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left (Real.sqrt_lt_sqrt ha hab)
     (mul_pos zero_lt_two h.current_pos)) (by positivity)
 
+/-- Surface concentration vanishes at the transition time. -/
 theorem surface_at_transition (h : ModelAssumptions n F cb D j) :
     concentration n F cb D j 0 (transitionTime n F cb D j) = 0 := by
   rw [concentration_surface h, mul_assoc, sand_product h, sub_eq_zero, eq_comm,
@@ -243,6 +290,7 @@ theorem surface_at_transition (h : ModelAssumptions n F cb D j) :
       (Real.sqrt_pos.mpr (mul_pos pi_pos h.diffusivity_pos)).ne')]
   ring
 
+/-- Surface concentration stays positive before transition. -/
 theorem surface_pos_before (h : ModelAssumptions n F cb D j) {t : ℝ}
     (ht : 0 ≤ t) (he : t < transitionTime n F cb D j) :
     0 < concentration n F cb D j 0 t := by
@@ -257,6 +305,7 @@ theorem surface_neg_after (h : ModelAssumptions n F cb D j) {t : ℝ}
     (transitionTime_pos h).le ((transitionTime_pos h).trans ht).le ht
   simpa only [surface_at_transition h] using hs
 
+/-- The transition time is the unique zero of the surface concentration. -/
 theorem surface_zero_iff (h : ModelAssumptions n F cb D j) {t : ℝ} (ht : 0 ≤ t) :
     concentration n F cb D j 0 t = 0 ↔ t = transitionTime n F cb D j := by
   constructor

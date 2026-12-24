@@ -1,5 +1,7 @@
-import Chemlib.ChemicalEngineering.HenryLaw
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.ChemicalEngineering.HenryLaw
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Constant-rate and falling-rate drying periods
@@ -26,19 +28,29 @@ the initial amplitude and decay rate match. The piecewise flux law remains
 a model assumption for general moisture profiles.
 -/
 
+@[expose] public section
+
 namespace FormalChem.ChemicalEngineering.DryingKinetics
 
 open Set Filter Real MeasureTheory
 open scoped Topology
 noncomputable section
 
+/-- Drying parameters with admissible moisture and transfer conditions. -/
 structure ModelAssumptions where
+  /-- Mass of dry solid. -/
   mass : ℝ
+  /-- Exposed drying area. -/
   area : ℝ
+  /-- Equilibrium moisture content. -/
   equilibrium : ℝ
+  /-- Critical moisture content. -/
   critical : ℝ
+  /-- Vapor pressure at the wet surface. -/
   surface : ℝ
+  /-- Vapor pressure in the bulk gas. -/
   bulk : ℝ
+  /-- Mass transfer coefficient. -/
   transfer : ℝ → ℝ
   mass_pos : 0 < mass
   area_pos : 0 < area
@@ -50,39 +62,49 @@ structure ModelAssumptions where
 
 variable (d : ModelAssumptions)
 
+/-- Surface flux during constant-rate drying. -/
 def constantRate (v : ℝ) : ℝ := d.transfer v * (d.surface - d.bulk)
 
+/-- Constant drying flux is positive. -/
 theorem constantRate_pos {v : ℝ} (hv : 0 < v) : 0 < constantRate d v :=
   mul_pos (d.transfer_pos v hv) (sub_pos.mpr d.pressure_gt)
 
 /-- For a locally equilibrated wet surface, its activity determines the driving pressure. -/
 theorem constantRate_of_surface_equilibrium {R T pRef gas liq activity : ℝ} (v : ℝ)
     (hR : 0 < R) (hT : 0 < T) (hpRef : 0 < pRef) (hp : 0 < d.surface)
-    (ha : 0 < activity) (heq : Chemlib.ChemicalEngineering.HenryLaw.Equilibrium R T pRef gas liq d.surface activity) :
+    (ha : 0 < activity) (heq : Chemlib.ChemicalEngineering.HenryLaw.Equilibrium R T pRef
+      gas liq d.surface activity) :
     constantRate d v = d.transfer v *
-      (Chemlib.ChemicalEngineering.HenryLaw.henryConstant R T pRef gas liq * activity - d.bulk) := by
-  rw [constantRate, Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity hR hT hpRef hp ha heq]
+      (Chemlib.ChemicalEngineering.HenryLaw.henryConstant R T pRef gas liq *
+        activity - d.bulk) := by
+  rw [constantRate, Chemlib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
+    hR hT hpRef hp ha heq]
 
 /-- Flux on the physical domain X ≥ equilibrium. Capping X at the critical
 moisture joins the two branches at their common flux. -/
 def rate (v x : ℝ) : ℝ :=
   constantRate d v * (min x d.critical - d.equilibrium) / (d.critical - d.equilibrium)
 
+/-- Drying rate above critical moisture. -/
 theorem rate_of_critical_le (v : ℝ) {x : ℝ} (hx : d.critical ≤ x) :
     rate d v x = d.transfer v * (d.surface - d.bulk) := by
   simp [rate, min_eq_right hx, constantRate, (sub_pos.mpr d.critical_gt).ne']
 
+/-- Drying rate below critical moisture. -/
 theorem rate_of_le_critical (v : ℝ) {x : ℝ} (hx : x ≤ d.critical) :
     rate d v x = constantRate d v * (x - d.equilibrium) / (d.critical - d.equilibrium) := by
   simp [rate, min_eq_left hx]
 
+/-- Continuity across the transition between drying regimes. -/
 theorem rate_continuous (v : ℝ) : Continuous (rate d v) := by
   unfold rate
   fun_prop
 
+/-- Drying rate at the critical moisture content. -/
 theorem rate_critical (v : ℝ) : rate d v d.critical = constantRate d v :=
   rate_of_critical_le d v le_rfl
 
+/-- Drying stops at equilibrium moisture. -/
 theorem rate_equilibrium (v : ℝ) : rate d v d.equilibrium = 0 := by
   simp [rate_of_le_critical d v d.critical_gt.le]
 
@@ -90,14 +112,17 @@ theorem rate_equilibrium (v : ℝ) : rate d v d.equilibrium = 0 := by
 def BalanceAt (v : ℝ) (X : ℝ → ℝ) (t : ℝ) : Prop :=
   HasDerivAt X (-(d.area / d.mass) * rate d v (X t)) t
 
+/-- Equivalence of moisture balance and surface flux. -/
 theorem balance_iff_flux {v t u : ℝ} {X : ℝ → ℝ} (h : HasDerivAt X u t) :
     BalanceAt d v X t ↔ -(d.mass / d.area) * u = rate d v (X t) := by
   rw [BalanceAt, show HasDerivAt X (-(d.area / d.mass) * rate d v (X t)) t ↔
     u = -(d.area / d.mass) * rate d v (X t) from ⟨h.unique, fun e => e ▸ h⟩]
   constructor <;> intro he <;> field_simp [d.mass_pos.ne', d.area_pos.ne'] at * <;> linarith
 
+/-- Moisture loss per unit time in the constant-rate period. -/
 def speed (v : ℝ) : ℝ := d.area * constantRate d v / d.mass
 
+/-- Exponential decay coefficient for falling-rate drying. -/
 def decay (v : ℝ) : ℝ := speed d v / (d.critical - d.equilibrium)
 
 private theorem speed_pos {v : ℝ} (hv : 0 < v) : 0 < speed d v :=
@@ -118,6 +143,7 @@ private theorem falling_slope (v : ℝ) {x : ℝ} (hx : x ≤ d.critical) :
   unfold decay speed
   ring
 
+/-- The linear profile satisfies the moisture balance. -/
 theorem linear_balance (v x₀ t : ℝ) (hx : d.critical ≤ x₀ - speed d v * t) :
     BalanceAt d v (fun s => x₀ - speed d v * s) t := by
   unfold BalanceAt
@@ -139,6 +165,7 @@ private theorem expShift (k a t : ℝ) :
     HasDerivAt (fun s => exp (k * (s - a))) (exp (k * (t - a)) * k) t := by
   simpa using (((hasDerivAt_id t).sub_const a).const_mul k).exp
 
+/-- The exponential profile satisfies the moisture balance. -/
 theorem exponential_balance (v tc t : ℝ) (ht : tc ≤ t) (hv : 0 < v) :
     BalanceAt d v (fun s => d.equilibrium + (d.critical - d.equilibrium) *
       exp (-decay d v * (s - tc))) t := by
@@ -170,14 +197,18 @@ theorem falling_trajectory {v tc t : ℝ} {X : ℝ → ℝ} (hi : X tc = d.criti
   rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv]
   exact (eq_div_iff (Real.exp_pos _).ne').2 (sub_eq_zero.mp h.symm)
 
+/-- Duration of constant-rate drying. -/
 def constantTime (v x₀ : ℝ) : ℝ :=
   ∫ x in d.critical..x₀, d.mass / (d.area * rate d v x)
 
+/-- Duration of falling-rate drying. -/
 def fallingTime (v xf : ℝ) : ℝ :=
   ∫ x in xf..d.critical, d.mass / (d.area * rate d v x)
 
+/-- Combined drying time across the two regimes. -/
 def totalTime (v x₀ xf : ℝ) : ℝ := constantTime d v x₀ + fallingTime d v xf
 
+/-- Explicit constant-rate time formula. -/
 theorem constantTime_eq (v : ℝ) {x₀ : ℝ} (h₀ : d.critical ≤ x₀) :
     constantTime d v x₀ = d.mass / (d.area * constantRate d v) * (x₀ - d.critical) := by
   unfold constantTime
@@ -190,6 +221,7 @@ theorem constantTime_eq (v : ℝ) {x₀ : ℝ} (h₀ : d.critical ≤ x₀) :
       rw [rate_of_critical_le d v hx.1, constantRate]
     _ = _ := by rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
 
+/-- Explicit falling-rate time formula. -/
 theorem fallingTime_eq (v : ℝ) {xf : ℝ} (hf : xf ∈ Ioc d.equilibrium d.critical) :
     fallingTime d v xf = d.mass * (d.critical - d.equilibrium) / (d.area * constantRate d v) *
       log ((d.critical - d.equilibrium) / (xf - d.equilibrium)) := by
@@ -209,6 +241,7 @@ theorem fallingTime_eq (v : ℝ) {xf : ℝ} (hf : xf ∈ Ioc d.equilibrium d.cri
         intervalIntegral.integral_comp_sub_right (fun x : ℝ => x⁻¹),
         integral_inv_of_pos (sub_pos.mpr hf.1) (sub_pos.mpr d.critical_gt)]
 
+/-- Time for the linear profile to reach its target. -/
 theorem constant_hitting_time {v t : ℝ} {X : ℝ → ℝ} (hv : 0 < v)
     (h₀ : d.critical ≤ X 0) (hbal : ∀ s ∈ uIcc 0 t, BalanceAt d v X s)
     (hwet : ∀ s ∈ uIcc 0 t, d.critical ≤ X s) :
@@ -218,6 +251,7 @@ theorem constant_hitting_time {v t : ℝ} {X : ℝ → ℝ} (hv : 0 < v)
   field_simp [d.mass_pos.ne', d.area_pos.ne', (constantRate_pos d hv).ne']
   constructor <;> intro h <;> linarith
 
+/-- Time for the exponential profile to reach its target. -/
 theorem falling_hitting_time {v tc t xf : ℝ} {X : ℝ → ℝ} (hv : 0 < v)
     (hf : xf ∈ Ioc d.equilibrium d.critical) (hi : X tc = d.critical)
     (hbal : ∀ s ∈ uIcc tc t, BalanceAt d v X s)
@@ -237,6 +271,7 @@ theorem falling_hitting_time {v tc t xf : ℝ} {X : ℝ → ℝ} (hv : 0 < v)
   field_simp [d.mass_pos.ne', d.area_pos.ne', (constantRate_pos d hv).ne', hc.ne']
   constructor <;> intro he <;> linarith
 
+/-- Total time in terms of the drying parameters. -/
 theorem totalTime_eq (v : ℝ) {x₀ xf : ℝ} (h₀ : d.critical ≤ x₀)
     (hf : xf ∈ Ioc d.equilibrium d.critical) :
     totalTime d v x₀ xf = d.mass / (d.area * (d.transfer v * (d.surface - d.bulk))) *
@@ -258,9 +293,11 @@ theorem totalTime_of_balance {v tc t : ℝ} {X : ℝ → ℝ} (hv : 0 < v)
   unfold totalTime
   linarith
 
+/-- No time elapses between identical critical states. -/
 theorem totalTime_critical_self (v : ℝ) : totalTime d v d.critical d.critical = 0 := by
   simp [totalTime, constantTime, fallingTime]
 
+/-- More initial moisture increases the drying time. -/
 theorem totalTime_strictMono_initial {v xf : ℝ} (hv : 0 < v)
     (hf : xf ∈ Ioc d.equilibrium d.critical) :
     StrictMonoOn (fun x₀ => totalTime d v x₀ xf) (Ici d.critical) := by
@@ -270,6 +307,7 @@ theorem totalTime_strictMono_initial {v xf : ℝ} (hv : 0 < v)
   have hp := div_pos d.mass_pos (mul_pos d.area_pos (constantRate_pos d hv))
   exact mul_lt_mul_of_pos_left (add_lt_add_left (sub_lt_sub_right hab _) _) hp
 
+/-- Higher final moisture shortens the drying time. -/
 theorem totalTime_strictAnti_final {v x₀ : ℝ} (hv : 0 < v) (h₀ : d.critical ≤ x₀) :
     StrictAntiOn (totalTime d v x₀) (Ioc d.equilibrium d.critical) := by
   intro a ha b hb hab
@@ -302,6 +340,7 @@ theorem totalTime_strictAnti_velocity {x₀ xf : ℝ} (h₀ : d.critical ≤ x�
   exact mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right (d.transfer_increasing hu hv huv)
     (sub_pos.mpr d.pressure_gt)) d.area_pos
 
+/-- Drying time diverges near equilibrium. -/
 theorem totalTime_tendsto_at_equilibrium {v x₀ : ℝ} (hv : 0 < v) (h₀ : d.critical ≤ x₀) :
     Tendsto (totalTime d v x₀) (𝓝[>] d.equilibrium) atTop := by
   have hc := sub_pos.mpr d.critical_gt
@@ -324,21 +363,26 @@ theorem totalTime_tendsto_at_equilibrium {v x₀ : ℝ} (hv : 0 < v) (h₀ : d.c
   rw [totalTime_eq d v h₀ ⟨hx, le_of_lt hxc⟩, Real.log_div hc.ne' (sub_pos.mpr hx).ne']
   rfl
 
+/-- Heat and mass transfer balance at the wet bulb. -/
 structure WetBulbBalance (h Tg Twb «λv» kp ps pb : ℝ) : Prop where
   «λv_pos» : 0 < «λv»
   energy_mass : h * (Tg - Twb) = «λv» * kp * (ps - pb)
 
+/-- Constant drying flux from wet-bulb energy balance. -/
 theorem constantRate_of_wetBulb (v h Tg Twb «λv» : ℝ)
     (wb : WetBulbBalance h Tg Twb «λv» (d.transfer v) d.surface d.bulk) :
     constantRate d v = h * (Tg - Twb) / «λv» := by
   rw [eq_div_iff wb.«λv_pos».ne', wb.energy_mass, constantRate]
   ring
 
+/-- Decay rate of the slab diffusion mode. -/
 def slabDecayRate (D L : ℝ) : ℝ := Real.pi ^ 2 * D / (4 * L ^ 2)
 
+/-- Single-mode moisture profile in a slab. -/
 def slabMode (Xeq A D L x t : ℝ) : ℝ :=
   Xeq + A * Real.cos (Real.pi * x / (2 * L)) * Real.exp (-slabDecayRate D L * t)
 
+/-- Mean moisture content of the slab. -/
 def slabMeanMoisture (Xeq A D L t : ℝ) : ℝ :=
   (1 / L) * ∫ x in (0 : ℝ)..L, slabMode Xeq A D L x t
 
@@ -372,17 +416,20 @@ theorem slabMode_satisfies_diffusion_pde (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0
     simp only [cxx, slabMode, id_eq]
     ring
 
+/-- The slab center has zero moisture flux. -/
 theorem slabMode_zeroFlux_center (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (t : ℝ) :
     HasDerivAt (fun x => slabMode Xeq A D L x t) 0 0 := by
   apply (slabGradient Xeq A D L 0 t).congr_deriv
   have _ := hL -- A nondegenerate slab has a well-defined spatial frequency.
   simp
 
+/-- The slab surface stays at equilibrium. -/
 theorem slabMode_surface_equilibrium (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (t : ℝ) :
     slabMode Xeq A D L L t = Xeq := by
   rw [slabMode, mul_div_mul_right _ _ hL, Real.cos_pi_div_two]
   ring
 
+/-- Explicit spatial average of the slab mode. -/
 theorem slabMeanMoisture_eq (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (t : ℝ) :
     slabMeanMoisture Xeq A D L t = Xeq + (2 / π) * A * exp (-slabDecayRate D L * t) := by
   have hc : Continuous (fun x : ℝ => A * cos (π * x / (2 * L)) *
@@ -400,6 +447,7 @@ theorem slabMeanMoisture_eq (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (t : ℝ) :
   field_simp [Real.pi_ne_zero]
   ring
 
+/-- The average slab moisture satisfies the balance. -/
 theorem slabMeanMoisture_satisfies_balance {v A D L t : ℝ} (hv : 0 < v) (hD : 0 < D)
     (hL : L ≠ 0) (ht : 0 ≤ t) (hA : (2 / π) * A = d.critical - d.equilibrium)
     (hdecay : decay d v = slabDecayRate D L) :
@@ -412,6 +460,7 @@ theorem slabMeanMoisture_satisfies_balance {v A D L t : ℝ} (hv : 0 < v) (hD : 
   rw [heq]
   exact exponential_balance d v 0 t ht hv
 
+/-- A realization of the drying assumptions. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ mass := 1, area := 1, equilibrium := 1, critical := 2, surface := 2, bulk := 1
      transfer := id

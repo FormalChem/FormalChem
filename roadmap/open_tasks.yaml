@@ -1,3 +1,295 @@
 schema_version: 1
-# All tracked tasks are closed, including TASK-13 and TASK-21 through TASK-23.
-tasks: []
+# Machine-readable task board for FormalChem/FormalChem.
+# Each task is scoped for 1-3 days of focused work by a human or AI-assisted contributor.
+# Tasks target concrete remaining opportunities in the core library; open an issue or
+# discussion to claim one before starting proof work.
+
+tasks:
+- id: TASK-36
+  title: 'MolecularDynamics: shadow-energy error bound beyond the harmonic model'
+  category: caveat_elimination
+  domain: ComputationalChemistry
+  difficulty: advanced
+  estimated_effort: 2-3 days
+  target_files:
+  - FormalChem/ComputationalChemistry/MolecularDynamics.lean
+  acceptance_command: lake build FormalChem.ComputationalChemistry.MolecularDynamics && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - computational-chemistry
+  - caveat
+  suggested_body: |-
+    Extend `FormalChem/ComputationalChemistry/MolecularDynamics.lean` beyond the harmonic
+    oscillator. The current all-time energy bound and positive shadow Hamiltonian are proved
+    only for the harmonic model. For a general smooth potential with bounded force Jacobian
+    (or bounded Hessian operator norm) on a convex neighbourhood, construct a modified
+    Hamiltonian whose per-step change is O(h^3), prove a finite-time energy-drift bound, and
+    show that the harmonic results are recovered as a special case. Preserve every registered
+    declaration name and type, add a satisfiability witness for any new premise structure, and
+    keep `## ModelAssumptions` in sync. Acceptance:
+    `lake build FormalChem.ComputationalChemistry.MolecularDynamics && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-37
+  title: 'GaussianIntegrals: normalized primitives and the T = 0 Boys recurrence'
+  category: caveat_elimination
+  domain: ComputationalChemistry
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/ComputationalChemistry/GaussianIntegrals.lean
+  acceptance_command: lake build FormalChem.ComputationalChemistry.GaussianIntegrals && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - computational-chemistry
+  - caveat
+  suggested_body: |-
+    Close two caveats in `FormalChem/ComputationalChemistry/GaussianIntegrals.lean`.
+    First, add normalized Cartesian primitive Gaussians and prove that the overlap, kinetic and
+    nuclear-attraction matrix elements agree with the existing unnormalized formulas divided by
+    the explicit normalization factors. Second, handle the `T = 0` case of the divided Boys
+    forward recurrence without dividing by zero: define the analytic limit of the recurrence or
+    a division-free continuation at `T = 0`, prove it matches `boys (m + 1) 0`, and prove the
+    agreement holds for every `m` where the one-sided expression is defined. Keep all existing
+    public signatures and document the updated boundary behaviour. Acceptance:
+    `lake build FormalChem.ComputationalChemistry.GaussianIntegrals && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-38
+  title: 'ReactionQValueThreshold: exact relativistic two-body kinematics'
+  category: caveat_elimination
+  domain: NuclearAndRadiochemistry
+  difficulty: advanced
+  estimated_effort: 2-3 days
+  target_files:
+  - FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean
+  acceptance_command: lake build FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+    - claimable
+    - nuclear-radiochemistry
+    - caveat
+  suggested_body: |-
+    `FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean` currently combines
+    relativistic rest energy with a non-relativistic Galilean centre-of-mass decomposition.
+    Add a relativistic two-body treatment with massless final products: conserve energy and
+    momentum in the laboratory frame for a projectile on a stationary target and derive the
+    exact threshold kinetic energy (including the `m1 + m2` total-mass factor) for an
+    endothermic reaction. Prove that the existing non-relativistic threshold is recovered as
+    a low-energy limit under an explicit small-velocity hypothesis, and record where the exact
+    and approximate thresholds differ. Preserve existing public theorem types and update
+    `## ModelAssumptions` with the new relativistic scope. Acceptance:
+    `lake build FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-39
+  title: 'NormalModesThermochemistry: linear-molecule 3N − 5 mode count and rotor partition'
+  category: caveat_elimination
+  domain: ComputationalChemistry
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean
+  acceptance_command: lake build FormalChem.ComputationalChemistry.NormalModesThermochemistry && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - computational-chemistry
+  - caveat
+  suggested_body: |-
+    Extend `FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean` beyond the
+    nonlinear 3N − 6 mode count. Define a collinear (linear-molecule) geometry predicate and
+    prove that the rigid-motion subspace has rank 5 rather than 6, so the internal space is
+    (3N − 5)-dimensional and admits a normal-mode basis with positive frequencies under the same
+    weighted-Hessian hypotheses. Add a linear-rotor rotational spectrum and partition function
+    next to the existing free rigid-rotation sector, and prove that the existing nonlinear count
+    is recovered under the `Nonlinear` hypothesis. Keep every existing public declaration name and
+    type, and record the linear-molecule regime in `## ModelAssumptions`. Acceptance:
+    `lake build FormalChem.ComputationalChemistry.NormalModesThermochemistry && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-40
+  title: 'FloryRehnerSwelling: ionic Donnan contribution to swelling equilibrium'
+  category: caveat_elimination
+  domain: PolymerAndSoftMatter
+  difficulty: advanced
+  estimated_effort: 2-3 days
+  target_files:
+  - FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean
+  - FormalChem/Electrochemistry/DonnanEquilibrium.lean
+  acceptance_command: lake build FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling && lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+    - claimable
+    - polymer-soft-matter
+    - cross-layer
+    - caveat
+  suggested_body: |-
+    Extend `FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean` to charged networks by
+    adding the Donnan ionic osmotic pressure term from mobile salt ions and fixed network
+    charge, reusing the ideal Donnan equilibria in
+    `FormalChem/Electrochemistry/DonnanEquilibrium.lean` rather than redeclaring them. Define
+    a dimensionally consistent residual chemical potential, prove existence and uniqueness of a
+    positive swelling equilibrium under explicit monotonicity and feasibility hypotheses, and
+    recover the existing neutral network equilibrium when the fixed charge vanishes. Keep the
+    existing registered signatures intact and update the `## ModelAssumptions` docstring for
+    the ionic scope. Acceptance:
+    `lake build FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling && lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-41
+  title: 'ZimmDynamics: finite bead-spring hydrodynamic matrix without preaveraging'
+  category: caveat_elimination
+  domain: PolymerAndSoftMatter
+  difficulty: advanced
+  estimated_effort: 2-3 days
+  target_files:
+  - FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean
+  - FormalChem/PolymerAndSoftMatter/ZimmDynamics/Hydrodynamics.lean
+  acceptance_command: lake build FormalChem.PolymerAndSoftMatter.ZimmDynamics && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - polymer-soft-matter
+  - caveat
+  suggested_body: |-
+    Replace the continuum preaverage caveat in
+    `FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean` with a finite bead-spring model. On a
+    chain of `N` beads, form the explicit symmetric mobility matrix combining self drag with
+    off-diagonal Oseen coupling, pair it with the discrete Gaussian connectivity stiffness,
+    and prove symmetry, positive definiteness, and the exact diagonalization or a rigorous
+    long-time relaxation bound for a concrete homogeneous chain. Relate the discrete normal
+    modes to the existing continuum mode formulas and identify the precise finite-`N`
+    correction. Keep existing public declarations and the physical scope docstring accurate.
+    Acceptance:
+    `lake build FormalChem.PolymerAndSoftMatter.ZimmDynamics && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-42
+  title: 'AxialDispersion: derive open-open variance from the boundary-value problem'
+  category: caveat_elimination
+  domain: ChemicalEngineering
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/ChemicalEngineering/AxialDispersion.lean
+  acceptance_command: lake build FormalChem.ChemicalEngineering.AxialDispersion && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+    - claimable
+    - chemical-engineering
+    - pde
+    - caveat
+  suggested_body: |-
+    Close the derivation caveat in `FormalChem/ChemicalEngineering/AxialDispersion.lean`: the
+    open-open variance formula `2/Pe + 8/Pe^2` is currently defined and its limit analysed
+    without deriving it from the advection-dispersion boundary-value problem. Solve the
+    steady tracer or moment equations on a semi-infinite domain with open-open boundary
+    conditions, compute the first two spatial moments with explicit integrability and decay
+    hypotheses, and prove the resulting variance formula equals `openVariance`. Also relate
+    the closed-closed and open-open moments through their boundary conditions and document
+    the domain of validity. Preserve existing theorem statements. Acceptance:
+    `lake build FormalChem.ChemicalEngineering.AxialDispersion && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-43
+  title: 'FilmTheory: finite interfacial resistance and reaction enhancement'
+  category: caveat_elimination
+  domain: ChemicalEngineering
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/ChemicalEngineering/FilmTheory.lean
+  acceptance_command: lake build FormalChem.ChemicalEngineering.FilmTheory && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - chemical-engineering
+  - bridge
+  suggested_body: |-
+    Extend `FormalChem/ChemicalEngineering/FilmTheory.lean` beyond the ideal interface. Add a
+    finite interfacial mass-transfer resistance (and a nonzero interfacial partition or kinetic
+    boundary condition) to the two-film balance, derive the corresponding series-resistance
+    formula for the overall coefficient, and prove the limiting cases: zero interfacial
+    resistance recovers `overallGas`, infinite resistance drives the flux to zero, and the
+    resistances remain additive and positive under stated hypotheses. If the module imports
+    kinetic rate laws, connect the interfacial jump to a bidirectional first-order rate law
+    while keeping every existing registered theorem unchanged. Acceptance:
+    `lake build FormalChem.ChemicalEngineering.FilmTheory && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-44
+  title: 'Quantity adoption: dimensioned Beer-Lambert law and photometric inversion'
+  category: quantity_adoption
+  domain: AnalyticalChemistry
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/AnalyticalChemistry/BeerLambert.lean
+  - FormalChem/Foundations/DimensionalChains.lean
+  acceptance_command: lake build FormalChem.AnalyticalChemistry.BeerLambert && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+    - claimable
+    - analytical-chemistry
+    - quantity
+  suggested_body: |-
+    Add dimensioned wrappers to `FormalChem/AnalyticalChemistry/BeerLambert.lean` using
+    `Chemlib.Foundations.Units`, `Chemlib.Foundations.UnitSystems` and
+    `Chemlib.Foundations.QuantityBridge`. Give the homogeneous single-channel Beer-Lambert law
+    typed path length, concentration and molar absorptivity quantities returning a
+    dimensionless absorbance, prove its value matches the existing scalar formula under a
+    coherent unit scale, and check that optical-depth additivity and full-column-rank
+    inversion carry over to the `Quantity` API. Place any reusable dimension chains next to
+    the existing patterns in `FormalChem/Foundations/DimensionalChains.lean` rather than
+    duplicating dimension algebra. Preserve all scalar declarations. Acceptance:
+    `lake build FormalChem.AnalyticalChemistry.BeerLambert && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-45
+  title: 'Bridge SedimentationEquilibrium onto Chemlib unit systems and osmotic virial scales'
+  category: cross_layer_bridge
+  domain: PolymerAndSoftMatter
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean
+  acceptance_command: lake build FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - polymer-soft-matter
+  - bridge
+  - quantity
+  suggested_body: |-
+    `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` is imported and used by
+    `FormalChem/PolymerAndSoftMatter/SoftMatterBiochemSynthesis.lean`, but currently keeps `kT`,
+    buoyant mass, gravity and height as bare real numbers. Add a
+    dimensioned bridge that states the Stokes-Einstein and Boltzmann-scale sedimentation
+    height with `Chemlib.Foundations.Premises` / `Quantity`, reuses
+    `Chemlib.PolymerAndSoftMatter.StokesEinstein` and `Chemlib.PolymerAndSoftMatter.OsmoticVirial`
+    where applicable, and proves the scalar height profile is recovered under coherent SI
+    units. Add a lattice free-energy comparison showing how the discrete profile connects to
+    the continuum chemical potential already proved in the module. Keep existing theorem types
+    unchanged and record the new units in `## ModelAssumptions`. Acceptance:
+    `lake build FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-46
+  title: 'Mathlib upstream: prepare Majorization.lean PR draft'
+  category: mathlib_upstream
+  domain: Foundations
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/Foundations/Majorization.lean
+  acceptance_command: lake build FormalChem.Foundations.Majorization && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - foundations
+  - mathlib
+  suggested_body: |-
+    Extract the Hardy-Littlewood-Polya T-transform reachability, Schur-convexity and
+    Karamata results from `FormalChem/Foundations/Majorization.lean` into a standalone
+    Mathlib-ready draft in `roadmap/mathlib_upstream/` with Mathlib naming conventions,
+    minimal imports, no chemistry-specific docstrings, and support for general finite index
+    types where practical. This advances the existing TODO in Mathlib's convex Birkhoff
+    development without changing any local public signature. Document the draft location and
+    summarize the exact theorem split and any remaining generalization gaps in the PR notes.
+    Acceptance:
+    `lake build FormalChem.Foundations.Majorization && python3 -B scripts/check_repo.py --skip-axioms`.
+- id: TASK-47
+  title: 'Mathlib upstream: generalize DimensionalAnalysis to arbitrary fields and draft the PR'
+  category: mathlib_upstream
+  domain: Foundations
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/Foundations/DimensionalAnalysis.lean
+  acceptance_command: lake build FormalChem.Foundations.DimensionalAnalysis && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - foundations
+  - mathlib
+  suggested_body: |-
+    Generalize the Buckingham pi-group API in `FormalChem/Foundations/DimensionalAnalysis.lean`
+    from rational matrices to a field-generic kernel/subspace formulation, separating the
+    rank-nullity and span-characterization lemmas that depend only on a field from the
+    rational exponent interpretation. Prepare a compact Mathlib-ready draft in
+    `roadmap/mathlib_upstream/` and evaluate on Zulip whether a general matrix-kernel
+    reparameterization API belongs upstream alongside the dimensioned wrapper. Preserve the
+    existing rational public declarations locally and report the PR thread or draft path.
+    Acceptance:
+    `lake build FormalChem.Foundations.DimensionalAnalysis && python3 -B scripts/check_repo.py --skip-axioms`.

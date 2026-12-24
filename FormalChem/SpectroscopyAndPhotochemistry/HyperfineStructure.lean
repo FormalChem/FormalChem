@@ -1,5 +1,7 @@
-import FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect
-import Chemlib.QuantumChemistry.WignerEckart
+module
+
+public import FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect
+public import Chemlib.QuantumChemistry.WignerEckart
 
 /-!
 # Hyperfine structure of a single nucleus
@@ -19,6 +21,8 @@ with the identity action on the nuclear factor.
 Reference: C. H. Townes and A. L. Schawlow, *Microwave Spectroscopy* (1955), Ch. 8.
 -/
 
+@[expose] public section
+
 namespace FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure
 
 noncomputable section
@@ -29,10 +33,15 @@ open scoped Kronecker ComplexConjugate
 
 /-- Parameters of one weak-field first-order hyperfine multiplet. -/
 structure ModelAssumptions where
+  /-- Twice the electronic angular momentum. -/
   twoJ : ℕ
+  /-- Twice the nuclear spin. -/
   twoI : ℕ
+  /-- Magnetic dipole constant. -/
   A : ℝ
+  /-- Electric quadrupole constant. -/
   B : ℝ
+  /-- Electronic Landé factor. -/
   gJ : ℝ
 
 private def ladder (j i : ℕ) : ℕ ↪ ℕ where
@@ -42,12 +51,14 @@ private def ladder (j i : ℕ) : ℕ ↪ ℕ where
 private theorem ladder_apply (j i k : ℕ) : ladder j i k = Nat.dist j i + 2*k := rfl
 
 /-- All doubled total spins, enumerated from |2J−2I| in steps of two. -/
-def allowedTwoF (j i : ℕ) : Finset ℕ := (range (min j i + 1)).map (ladder j i)
+@[no_expose] def allowedTwoF (j i : ℕ) : Finset ℕ := (range (min j i + 1)).map (ladder j i)
 
+/-- Membership in the ladder of doubled total spins. -/
 theorem mem_allowedTwoF (j i f : ℕ) :
     f ∈ allowedTwoF j i ↔ ∃ k ≤ min j i, f = Nat.dist j i + 2 * k := by
   simp [allowedTwoF, ladder_apply, eq_comm]
 
+/-- Number of allowed hyperfine levels. -/
 theorem card_allowedTwoF (j i : ℕ) : (allowedTwoF j i).card = min j i + 1 := by
   simp [allowedTwoF]
 
@@ -83,6 +94,7 @@ theorem coupled_multiplets (j i : ℕ) :
 /-- F(F+1) − J(J+1) − I(I+1). -/
 def casimirFactor (j i f : ℕ) : ℝ := casimirValue f - casimirValue j - casimirValue i
 
+/-- Magnetic dipole contribution to a level energy. -/
 def dipoleEnergy (A : ℝ) (j i f : ℕ) : ℝ := A / 2 * casimirFactor j i f
 
 /-- Difference between successive levels, indexed by the lower doubled spin. -/
@@ -92,6 +104,7 @@ theorem lande_interval (A : ℝ) (j i f : ℕ) :
   push_cast
   ring
 
+/-- Landé interval rule for consecutive splittings. -/
 theorem lande_interval_ratio {A : ℝ} (hA : A ≠ 0) (j i f g : ℕ) :
     (dipoleEnergy A j i (f+2) - dipoleEnergy A j i f) /
       (dipoleEnergy A j i (g+2) - dipoleEnergy A j i g) = (f+2 : ℝ)/(g+2) := by
@@ -190,6 +203,7 @@ private theorem sum_quadratic (j i : ℕ) (a b c : ℝ) :
       push_cast
       ring
 
+/-- Dipole shifts cancel in the weighted centroid. -/
 theorem dipole_center_of_gravity (A : ℝ) (j i : ℕ) :
     ∑ f ∈ allowedTwoF j i, (f+1 : ℝ) * dipoleEnergy A j i f = 0 := by
   convert sum_quadratic j i 0 (A/2) (-(A/2)*(casimirValue j + casimirValue i)) using 1
@@ -199,6 +213,7 @@ theorem dipole_center_of_gravity (A : ℝ) (j i : ℕ) :
     ring
   · ring
 
+/-- Quadrupole shifts cancel in the weighted centroid. -/
 theorem quadrupole_center_of_gravity (B : ℝ) (j i : ℕ) (hj : 2 ≤ j) (hi : 2 ≤ i) :
     ∑ f ∈ allowedTwoF j i, (f+1 : ℝ) * quadrupoleEnergy B j i f hj hi = 0 := by
   let s := casimirValue j + casimirValue i
@@ -219,15 +234,18 @@ def axes (n : ℕ) : Fin 3 → Matrix (Level n) (Level n) ℂ := ![xAxis n, yAxi
 def electronicSpin (j i : ℕ) (a : Fin 3) : Matrix (ProductIndex j i) (ProductIndex j i) ℂ :=
   axes j a ⊗ₖ 1
 
+/-- Nuclear spin operator on the product space. -/
 def nuclearSpin (j i : ℕ) (a : Fin 3) : Matrix (ProductIndex j i) (ProductIndex j i) ℂ :=
   1 ⊗ₖ axes i a
 
 open Chemlib.SpectroscopyAndPhotochemistry.TermSymbols (operatorDot)
 
+/-- Nuclear and electronic spin operators commute. -/
 theorem spins_commute (j i : ℕ) (a b : Fin 3) :
     Commute (electronicSpin j i a) (nuclearSpin j i b) := by
   simp [Commute, SemiconjBy, electronicSpin, nuclearSpin, ← mul_kronecker_mul]
 
+/-- Expansion of the total angular momentum squared. -/
 theorem total_casimir_expansion (j i : ℕ) :
     let J := electronicSpin j i
     let I := nuclearSpin j i
@@ -236,6 +254,7 @@ theorem total_casimir_expansion (j i : ℕ) :
   simpa [two_smul] using Chemlib.SpectroscopyAndPhotochemistry.TermSymbols.totalCasimir_expansion
     (electronicSpin j i) (nuclearSpin j i) (fun a => spins_commute j i a a)
 
+/-- Spin coupling as a difference of Casimirs. -/
 theorem spin_dot_from_casimirs (j i : ℕ) :
     let J := electronicSpin j i
     let I := nuclearSpin j i
@@ -335,6 +354,7 @@ theorem spin_dot_eigenvalue {j i : ℕ} (q : CoupledIndex j i) :
   simp only [casimirFactor, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_ofNat]
   module
 
+/-- Eigenvalue of the magnetic dipole Hamiltonian. -/
 theorem dipole_hamiltonian_eigenvalue (M : ModelAssumptions) (q : CoupledIndex M.twoJ M.twoI) :
     let J := electronicSpin M.twoJ M.twoI
     let I := nuclearSpin M.twoJ M.twoI
@@ -367,7 +387,8 @@ theorem hyperfine_lande_projection (M : ModelAssumptions) (q : CoupledIndex M.tw
   have dist (U V W : Fin 3 → Matrix (ProductIndex M.twoJ M.twoI) (ProductIndex M.twoJ M.twoI) ℂ) :
       operatorDot U (V+W) = operatorDot U V + operatorDot U W := by
     simp [operatorDot, mul_add, sum_add_distrib]
-  rw [dist, map_add, LinearMap.add_apply, spin_dot_eigenvalue, (factor_squares _ _).1, scalar_action]
+  rw [dist, map_add, LinearMap.add_apply, spin_dot_eigenvalue, (factor_squares _ _).1,
+    scalar_action]
   have hn : casimirValue (spin _ _ q.1) ≠ 0 := by unfold casimirValue; positivity
   rw [show hyperfineLande M.gJ M.twoJ M.twoI (spin _ _ q.1) * casimirValue (spin _ _ q.1) =
     M.gJ * (casimirValue (spin _ _ q.1) + casimirValue M.twoJ - casimirValue M.twoI) / 2 by
@@ -414,11 +435,13 @@ abbrev NuclearLabel := (n : ℕ) × Level n
 def uncoupledDipole (D : Matrix (Level u) (Level j) ℂ) (y : Level u) (x : Level j)
     (v w : NuclearLabel) : ℂ := D y x * (if v = w then 1 else 0)
 
+/-- Uncoupled states in a fixed magnetic sector. -/
 theorem uncoupled_fixed_sector (D : Matrix (Level u) (Level j) ℂ)
     (y : Level u) (x : Level j) (v w : Level i) :
     uncoupledDipole D y x ⟨i,v⟩ ⟨i,w⟩ = liftElectronic i D (y,v) (x,w) := by
   simp [uncoupledDipole, liftElectronic, Matrix.one_apply]
 
+/-- Nuclear spin selection rule. -/
 theorem nuclear_selection (D : Matrix (Level u) (Level j) ℂ) (y : Level u) (x : Level j)
     (v w : NuclearLabel) (h : uncoupledDipole D y x v w ≠ 0) :
     v.1 = w.1 ∧ weight v.1 v.2 = weight w.1 w.2 := by
@@ -453,7 +476,8 @@ private theorem adjacent_kets (r : Channel j i) (m : Level (spin j i r)) (hm : m
   let E := raising (X j i) (Y j i)
   let z := descendant r m.val
   let t := amplitude (spin j i r) m
-  have hp : 0 < t := Real.sqrt_pos.mpr (mul_pos (by positivity) (sub_pos.mpr (by exact_mod_cast hm)))
+  have hp : 0 < t := Real.sqrt_pos.mpr (mul_pos (by positivity) (sub_pos.mpr (by exact_mod_cast
+      hm)))
   have hs : t^2 = ((m.val : ℝ)+1)*(spin j i r - (m.val : ℝ)) :=
     Real.sq_sqrt (mul_nonneg (by positivity) (sub_nonneg.mpr (by exact_mod_cast hm.le)))
   have ed : E (D z) = ((t^2 : ℝ) : ℂ) • z := by
@@ -504,8 +528,9 @@ private theorem column_actions (r : Channel j i) :
         (highest_spec r).1 (highest_spec r).2.1 (highest_spec r).2.2
       have hkn : n = k := by exact_mod_cast (show (n : ℂ) = k by linear_combination 2*he)
       rw [← hkn] at hz
-      simp [ket, ket_normalized, hv, NormedSpace.normalize, ← Complex.coe_smul, descendant,
-        amplitude, ladderFactor]
+      simp only [ket_normalized, NormedSpace.normalize, descendant, ← Complex.coe_smul,
+        ofReal_inv, hv, map_smul, amplitude, ladderFactor, sub_self, mul_zero, Real.sqrt_zero,
+        ofReal_zero, zero_smul, smul_eq_zero, inv_eq_zero, ofReal_eq_zero, norm_eq_zero, ket]
       exact Or.inr hz
   have up (m : Level n) : raising (X j i) (Y j i) (ket m) =
       (amplitude n (m-1) : ℂ) • ket (m-1) := by
@@ -529,10 +554,15 @@ private theorem column_actions (r : Channel j i) :
     simp [zAxis, channelColumns, mul_diagonal, mul_comm]
   · rw [← total_raising, up]
     have shift (l : Level n) : m = l+1 ↔ m-1 = l := sub_eq_iff_eq_add.symm
-    simp [Matrix.mul_apply, plus, channelColumns, ket, shift, mul_comm]
+    simp only [Complex.coe_smul, PiLp.smul_apply, real_smul, Matrix.mul_apply, channelColumns,
+      plus, shift, mul_comm, ite_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte,
+      mul_eq_mul_right_iff, ofReal_inj, ket]
     exact Or.inl rfl
   · rw [← total_lowering, down]
-    simp [Matrix.mul_apply, minus, plus, channelColumns, ket, apply_ite (starRingEnd ℂ), mul_comm]
+    simp only [Complex.coe_smul, PiLp.smul_apply, real_smul, minus, Matrix.mul_apply,
+      channelColumns, conjTranspose_apply, plus, RCLike.star_def, apply_ite (starRingEnd ℂ),
+      conj_ofReal, map_zero, mul_comm, ite_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte,
+      mul_eq_mul_right_iff, ofReal_inj, ket]
     exact Or.inl rfl
 
 /-- Matrix of an electronic component between two coupled multiplets. -/
@@ -584,12 +614,15 @@ private theorem adjoint_actions (s : Channel u i) :
 def coupledDipole (T : SphericalTensor j 2 u) (r : Channel j i) (s : Channel u i) :
     SphericalTensor (spin j i r) 2 (spin u i s) where
   component q := coupledComponent r s (T.component q)
-  projection q := coupled_commutator r s _ _ _ _ _ (column_actions r).1
-    (adjoint_actions s).1 _ _ _ (T.projection q)
-  raising q := coupled_commutator r s _ _ _ _ _ (column_actions r).2.1
-    (adjoint_actions s).2.1 _ _ _ (T.raising q)
-  lowering q := coupled_commutator r s _ _ _ _ _ (column_actions r).2.2
-    (adjoint_actions s).2.2 _ _ _ (T.lowering q)
+  projection q := by
+    exact coupled_commutator r s _ _ _ _ _ (column_actions r).1
+      (adjoint_actions s).1 _ _ _ (T.projection q)
+  raising q := by
+    exact coupled_commutator r s _ _ _ _ _ (column_actions r).2.1
+      (adjoint_actions s).2.1 _ _ _ (T.raising q)
+  lowering q := by
+    exact coupled_commutator r s _ _ _ _ _ (column_actions r).2.2
+      (adjoint_actions s).2.2 _ _ _ (T.lowering q)
 
 /-- A nonzero coupled E1 element obeys both the electronic and total-spin triangle
 rules, both zero-to-zero exclusions, and the magnetic projection rule. -/
@@ -657,6 +690,7 @@ theorem sodium_quadrupole (A B : ℝ) (hB : B ≠ 0) :
 
 end
 
+/-- Existence of hyperfine parameters. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨1, 1, 1, 0, 2⟩⟩
 

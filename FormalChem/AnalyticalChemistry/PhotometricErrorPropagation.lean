@@ -1,8 +1,10 @@
-import FormalChem.AnalyticalChemistry.BeerLambert
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import FormalChem.AnalyticalChemistry.BeerLambert
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Photometric error propagation
 
@@ -31,6 +33,8 @@ Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
    Neither optimum requires values for absorptivity or path length.
 -/
 
+@[expose] public section
+
 namespace FormalChem.AnalyticalChemistry.PhotometricErrorPropagation
 
 open Real Set Filter
@@ -38,38 +42,47 @@ open scoped Topology
 
 noncomputable section
 
+/-- Decadic absorbance at a given transmittance. -/
 def absorbance (T : ℝ) := -log T / log 10
 
+/-- Concentration inferred from transmittance. -/
 def concentration (ε b T : ℝ) := absorbance T / (ε * b)
 
+/-- Relative concentration error under a transmittance perturbation. -/
 def relativeError (σ T : ℝ) := σ / (T * -log T)
 
 /-- With optical depth x = -log T, noise proportional to T^(1-p)
 gives this relative error per unit noise amplitude. -/
 def depthCurve (p x : ℝ) := exp (p * x) / x
 
+/-- Error amplification as a function of transmittance. -/
 def errorCurve (p T : ℝ) := depthCurve p (-log T)
 
+/-- Positive optical parameters and admissible transmittance. -/
 structure ModelAssumptions (ε b T : ℝ) : Prop where
   absorptivity_pos : 0 < ε
   path_pos : 0 < b
   trans_pos : 0 < T
   trans_lt_one : T < 1
 
+/-- The optical assumptions can be satisfied. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 (1 / 2)) := by
   exact ⟨by constructor <;> norm_num⟩
 
 variable {ε b T p x : ℝ}
 
+/-- Derivative of absorbance with respect to transmittance. -/
 theorem absorbance_hasDerivAt (ht : 0 < T) (_h1 : T < 1) :
     HasDerivAt absorbance (-T⁻¹ / log 10) T :=
   ((hasDerivAt_log ht.ne').neg).div_const _
 
+/-- The inferred concentration obeys the Beer–Lambert law. -/
 theorem beer_lambert (hε : 0 < ε) (hb : 0 < b) (_ht : 0 < T) (_h1 : T < 1) :
     ε * b * concentration ε b T = absorbance T := by
   unfold concentration
   field_simp
 
+/-- Transmittance derivative of the inferred concentration. -/
 theorem concentration_hasDerivAt (hε : 0 < ε) (hb : 0 < b) (ht : 0 < T) (h1 : T < 1) :
     HasDerivAt (concentration ε b) (-T⁻¹ / log 10 / (ε * b)) T := by
   have hden := (mul_pos hε hb).ne'
@@ -97,6 +110,7 @@ theorem transmittance_of_radiativeAttenuation {c l : ℝ} {I : ℝ → ℝ}
     exact mul_neg_of_neg_of_pos (neg_neg_of_pos (mul_pos (mul_pos hten hε) hc)) hl
   · rw [concentration, hA, mul_div_cancel_left₀ _ (mul_pos hε hl).ne']
 
+/-- Differential formula for relative concentration error. -/
 theorem differential_relative_error (h : ModelAssumptions ε b T) (dT : ℝ) :
     |deriv (concentration ε b) T * dT / concentration ε b T| = relativeError |dT| T := by
   obtain ⟨hε, hb, ht, h1⟩ := h
@@ -107,10 +121,12 @@ theorem differential_relative_error (h : ModelAssumptions ε b T) (dT : ℝ) :
     abs_div, abs_div, abs_neg, abs_of_neg hl, abs_of_pos hten, abs_of_pos (mul_pos hε hb)]
   field_simp
 
+/-- Propagation of additive transmittance noise. -/
 theorem additive_error (ht : 0 < T) (_h1 : T < 1) (σ : ℝ) :
     relativeError σ T = σ * errorCurve 1 T := by
   simp [relativeError, errorCurve, depthCurve, exp_neg, exp_log ht, div_eq_mul_inv, mul_comm]
 
+/-- Propagation of shot noise. -/
 theorem shot_noise_error (ht : 0 < T) (h1 : T < 1) (σ : ℝ) :
     relativeError (σ * √T) T = σ * errorCurve (1 / 2) T := by
   have he : exp (1 / 2 * -log T) = (√T)⁻¹ := by
@@ -118,10 +134,11 @@ theorem shot_noise_error (ht : 0 < T) (h1 : T < 1) (σ : ℝ) :
   unfold relativeError errorCurve depthCurve
   rw [he]
   have hl : log T ≠ 0 := (log_neg ht h1).ne
-  have hs := Real.sqrt_pos.2 ht
+  have _hs := Real.sqrt_pos.2 ht
   field_simp
   nlinarith [Real.sq_sqrt ht.le, congrArg (fun y : ℝ => σ * y) (Real.sq_sqrt ht.le)]
 
+/-- Derivative of the error curve in optical depth. -/
 theorem depthCurve_hasDerivAt (hx : 0 < x) (p : ℝ) :
     HasDerivAt (depthCurve p) (exp (p*x) * (p*x-1) / x^2) x := by
   convert (((hasDerivAt_id x).const_mul p).exp.div (hasDerivAt_id x) hx.ne') using 1
@@ -129,6 +146,7 @@ theorem depthCurve_hasDerivAt (hx : 0 < x) (p : ℝ) :
   · simp [id]
     ring
 
+/-- Transmittance derivative of the error curve. -/
 theorem errorCurve_hasDerivAt (ht : 0 < T) (h1 : T < 1) (p : ℝ) :
     HasDerivAt (errorCurve p)
       ((exp (p * -log T) * (p * -log T - 1) / (-log T)^2) * -T⁻¹) T :=
@@ -166,16 +184,19 @@ private theorem curve_min (hp : 0 < p) (ht : 0 < T) (h1 : T < 1)
   apply hne
   rw [← e, neg_neg, exp_log ht]
 
+/-- Unique optimum for additive noise. -/
 theorem additive_unique_min (ht : 0 < T) (h1 : T < 1) (hne : T ≠ exp (-1)) :
     errorCurve 1 (exp (-1)) < errorCurve 1 T := by
   simpa only [inv_one] using curve_min (p := 1) zero_lt_one ht h1
     (by simpa only [inv_one] using hne)
 
+/-- Unique optimum for shot noise. -/
 theorem shot_noise_unique_min (ht : 0 < T) (h1 : T < 1) (hne : T ≠ exp (-2)) :
     errorCurve (1/2) (exp (-2)) < errorCurve (1/2) T := by
   have hi : (1 / 2 : ℝ)⁻¹ = 2 := by norm_num
   simpa only [hi] using curve_min (p := 1/2) (by norm_num) ht h1 (by rwa [hi])
 
+/-- Absorbances corresponding to the two noise optima. -/
 theorem optimum_absorbances :
     absorbance (exp (-1)) = 1 / log 10 ∧ absorbance (exp (-2)) = 2 / log 10 ∧
     |absorbance (exp (-1)) - 0.4343| < 0.00005 ∧
@@ -207,12 +228,14 @@ theorem radiativeAttenuation_error_bound {c l : ℝ} {I : ℝ → ℝ}
   · have hlt := additive_unique_min ht h1 he
     exact ⟨hlt.le, iff_of_false hlt.ne he⟩
 
+/-- Limiting error at vanishing transmittance. -/
 theorem errorCurve_at_zero (hp : 0 < p) : Tendsto (errorCurve p) (𝓝[>] 0) atTop := by
   have h := (tendsto_exp_mul_div_rpow_atTop 1 p hp).comp
     (tendsto_neg_atBot_atTop.comp tendsto_log_nhdsGT_zero)
   change Tendsto (fun t : ℝ => exp (p * -log t) / -log t) _ _
   simpa only [Function.comp_def, Real.rpow_one] using h
 
+/-- Limiting error near complete transmission. -/
 theorem errorCurve_at_one (p : ℝ) : Tendsto (errorCurve p) (𝓝[<] 1) atTop := by
   have hd : Tendsto (fun t : ℝ => -log t) (𝓝[<] 1) (𝓝[>] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
@@ -232,6 +255,7 @@ theorem errorCurve_at_one (p : ℝ) : Tendsto (errorCurve p) (𝓝[<] 1) atTop :
   rw [eq_div_iff (neg_pos.mpr (log_neg ht h1)).ne', mul_assoc,
     inv_mul_cancel₀ (neg_pos.mpr (log_neg ht h1)).ne', mul_one]
 
+/-- Relative error under multiplicative noise. -/
 theorem multiplicative_error (ht : 0 < T) (_h1 : T < 1) (σ : ℝ) :
     relativeError (σ*T) T = σ / -log T := by
   unfold relativeError
@@ -246,6 +270,7 @@ theorem multiplicative_strictMono (hσ : 0 < x) :
   exact div_lt_div_of_pos_left hσ (neg_pos.mpr (log_neg hb.1 hb.2))
     (neg_lt_neg (log_lt_log ha.1 hab))
 
+/-- Beer–Lambert inversion and its differential error formula. -/
 theorem modelAssumptions_bridge (h : ModelAssumptions ε b T) (dT : ℝ) :
     ε * b * concentration ε b T = absorbance T ∧
       |deriv (concentration ε b) T * dT / concentration ε b T| =

@@ -1,6 +1,11 @@
-import Chemlib.Thermodynamics.VanDerWaals
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.VanDerWaals
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Maxwell construction on a subcritical isotherm
@@ -15,6 +20,8 @@ these bounds and has the two stationary volumes 4 and 9.
 Reference: H. B. Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Ch. 9.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Thermodynamics.MaxwellConstruction
 
@@ -32,15 +39,25 @@ def area (p : ℝ → ℝ) (q x y : ℝ) : ℝ := ∫ v in x..y, p v - q
 The two coverage inequalities are needed because a stable branch can have a finite
 asymptotic pressure. -/
 structure Loop (p f : ℝ → ℝ) (a s t b : ℝ) : Prop where
+  /-- Left endpoint precedes the first spinodal. -/
   left_lt : a < s
+  /-- Ordering of spinodal volumes. -/
   spin_lt : s < t
+  /-- Second spinodal precedes the right endpoint. -/
   right_lt : t < b
+  /-- Continuous pressure curve. -/
   continuous : ContinuousOn p (Icc a b)
+  /-- Pressure is minus the Helmholtz derivative. -/
   helmholtz : ∀ v ∈ Icc a b, HasDerivAt f (-p v) v
+  /-- Decreasing liquid branch. -/
   liquid_anti : StrictAntiOn p (Icc a s)
+  /-- Increasing intermediate branch. -/
   unstable_mono : StrictMonoOn p (Icc s t)
+  /-- Decreasing gas branch. -/
   gas_anti : StrictAntiOn p (Icc t b)
+  /-- Liquid branch reaches the upper pressure. -/
   covers_high : p t ≤ p a
+  /-- Gas branch reaches the lower pressure. -/
   covers_low : p b ≤ p s
 
 /-- The inverse of pressure restricted to one volume branch, used only on its range. -/
@@ -67,6 +84,7 @@ private theorem gibbs_deriv (h : HasDerivAt f (-p x) x) (q : ℝ) :
   rw [show q - p x = -p x + q * 1 by ring]
   exact h.add ((hasDerivAt_id x).const_mul q)
 
+/-- Signed area as a Gibbs energy difference. -/
 theorem area_eq_gibbs_sub (h : Loop p f a s t b) (hx : a ≤ x) (hxy : x ≤ y)
     (hy : y ≤ b) (q : ℝ) : area p q x y = gibbs f q x - gibbs f q y := by
   have sub : uIcc x y ⊆ Icc a b := by
@@ -80,9 +98,11 @@ theorem area_eq_gibbs_sub (h : Loop p f a s t b) (hx : a ≤ x) (hxy : x ≤ y)
     ((h.continuous.mono sub).sub continuousOn_const).intervalIntegrable
   simpa [area, sub_eq_add_neg, add_comm] using intervalIntegral.integral_eq_sub_of_hasDerivAt D I
 
+/-- Ordering of spinodal pressures. -/
 theorem spinodal_pressure_lt (h : Loop p f a s t b) : p s < p t :=
   h.unstable_mono (left_mem_Icc.mpr h.spin_lt.le) (right_mem_Icc.mpr h.spin_lt.le) h.spin_lt
 
+/-- Roots on the liquid, intermediate and gas branches. -/
 theorem branch_roots (h : Loop p f a s t b) (hq : q ∈ Icc (p s) (p t)) :
     ThreeRoots p a s t b q (branchRoot p a s q) (branchRoot p s t q) (branchRoot p t b q) := by
   have st := h.spin_lt.le
@@ -96,6 +116,7 @@ theorem branch_roots (h : Loop p f a s t b) (hq : q ∈ Icc (p s) (p t)) :
       (h.continuous.mono (Icc_subset_Icc_left (h.left_lt.le.trans st)))
       ⟨h.covers_low.trans hq.1, hq.2⟩
 
+/-- Area function as a difference of Gibbs energies. -/
 theorem phi_eq_gibbs_sub (h : Loop p f a s t b) (hq : q ∈ Icc (p s) (p t)) :
     phi p a s t b q = gibbs f q (branchRoot p a s q) - gibbs f q (branchRoot p t b q) := by
   obtain ⟨⟨hl, _⟩, _, ⟨hg, _⟩⟩ := branch_roots h hq
@@ -117,11 +138,12 @@ private theorem branch_min {c d r v : ℝ} (h : Loop p f a s t b) (hc : a ≤ c)
     rw [area_eq_gibbs_sub h (hc.trans hr.1) hrv (hv.2.trans hd) q] at N
     linarith
 
+/-- The signed area decreases with pressure. -/
 theorem phi_strictAntiOn (h : Loop p f a s t b) :
     StrictAntiOn (phi p a s t b) (Icc (p s) (p t)) := by
   intro u hu v hv huv
-  obtain ⟨⟨lu, elu⟩, _, ⟨gu, egu⟩⟩ := branch_roots h hu
-  obtain ⟨⟨lv, elv⟩, _, ⟨gv, egv⟩⟩ := branch_roots h hv
+  obtain ⟨⟨lu, _elu⟩, _, ⟨gu, egu⟩⟩ := branch_roots h hu
+  obtain ⟨⟨lv, elv⟩, _, ⟨gv, _egv⟩⟩ := branch_roots h hv
   have L := branch_min h le_rfl (h.spin_lt.le.trans h.right_lt.le) h.liquid_anti lv lu elv
   have G := branch_min h (h.left_lt.le.trans h.spin_lt.le) le_rfl h.gas_anti gu gv egu
   rw [phi_eq_gibbs_sub h hu, phi_eq_gibbs_sub h hv]
@@ -141,13 +163,15 @@ private theorem continuous_branch {c d : ℝ} {S : Set ℝ} (hc : ContinuousOn p
     exact (hr z z.property).2)
   exact continuousOn_iff_continuous_domRestrict.mpr (continuous_subtype_val.comp hk)
 
+/-- Continuity of the signed area. -/
 theorem phi_continuousOn (h : Loop p f a s t b) :
     ContinuousOn (phi p a s t b) (Icc (p s) (p t)) := by
   have L := continuous_branch (h.continuous.mono (Icc_subset_Icc_right
     (h.spin_lt.le.trans h.right_lt.le))) h.liquid_anti.injOn (fun z hz => (branch_roots h hz).1)
   have G := continuous_branch (h.continuous.mono (Icc_subset_Icc_left
     (h.left_lt.le.trans h.spin_lt.le))) h.gas_anti.injOn (fun z hz => (branch_roots h hz).2.2)
-  have F : ContinuousOn f (Icc a b) := fun v hv => (h.helmholtz v hv).continuousAt.continuousWithinAt
+  have F : ContinuousOn f (Icc a b) := fun v hv =>
+      (h.helmholtz v hv).continuousAt.continuousWithinAt
   have FL := F.comp L (fun z hz => (Icc_subset_Icc_right
     (h.spin_lt.le.trans h.right_lt.le)) (branch_roots h hz).1.1)
   have FG := F.comp G (fun z hz => (Icc_subset_Icc_left
@@ -157,6 +181,7 @@ theorem phi_continuousOn (h : Loop p f a s t b) :
 
 variable {l m g : ℝ}
 
+/-- The outer roots bracket the spinodal points. -/
 theorem roots_strictly_bracket_spinodals (r : ThreeRoots p a s t b q l m g)
     (hq : q ∈ Ioo (p s) (p t)) : l < s ∧ s < m ∧ m < t ∧ t < g := by
   obtain ⟨⟨hl, el⟩, ⟨hm, em⟩, ⟨hg, eg⟩⟩ := r
@@ -187,11 +212,13 @@ private theorem gibbs_on_lobes (h : Loop p f a s t b) (r : ThreeRoots p a s t b 
     · exact em ▸ h.unstable_mono hm ⟨hm.1.trans hv.1.le, ht⟩ hv.1
     · exact eg ▸ h.gas_anti ⟨ht, hv.2.le.trans hg.2⟩ hg hv.2
 
+/-- Equal areas are equivalent to equal Gibbs energies. -/
 theorem equalArea_iff_equalGibbs (h : Loop p f a s t b) (r : ThreeRoots p a s t b q l m g) :
     area p q l g = 0 ↔ gibbs f q l = gibbs f q g := by
   rw [area_eq_gibbs_sub h r.1.1.1 (r.1.1.2.trans (h.spin_lt.le.trans r.2.2.1.1))
     r.2.2.1.2 q, sub_eq_zero]
 
+/-- Equal Gibbs energies characterize a supporting tangent. -/
 theorem equalGibbs_iff_supportingTangent (h : Loop p f a s t b)
     (r : ThreeRoots p a s t b q l m g) :
     gibbs f q l = gibbs f q g ↔ SupportingTangent f a b q l g := by
@@ -231,6 +258,7 @@ private theorem lowerLobe_eq (h : Loop p f a s t b) (r : ThreeRoots p a s t b q 
   rw [intervalIntegral.integral_neg, A]
   ring
 
+/-- Equality of the two lobe areas. -/
 theorem equal_lobes_iff (h : Loop p f a s t b) (r : ThreeRoots p a s t b q l m g) :
     (∫ v in l..m, q - p v) = (∫ v in m..g, p v - q) ↔ area p q l g = 0 := by
   change _ = area p q m g ↔ _
@@ -238,6 +266,7 @@ theorem equal_lobes_iff (h : Loop p f a s t b) (r : ThreeRoots p a s t b q l m g
     (r.2.1.1.2.trans r.2.2.1.1) r.2.2.1.2 q, equalArea_iff_equalGibbs h r]
   constructor <;> intro H <;> linarith
 
+/-- Both lobe areas are positive. -/
 theorem lobe_areas_pos (h : Loop p f a s t b) (r : ThreeRoots p a s t b q l m g)
     (hq : q ∈ Ioo (p s) (p t)) :
     0 < (∫ v in l..m, q - p v) ∧ 0 < (∫ v in m..g, p v - q) := by
@@ -250,6 +279,7 @@ theorem lobe_areas_pos (h : Loop p f a s t b) (r : ThreeRoots p a s t b q l m g)
   exact ⟨sub_pos.mpr (up (left_mem_Icc.mpr lm.le) (right_mem_Icc.mpr lm.le) lm),
     sub_pos.mpr (down (left_mem_Icc.mpr mg.le) (right_mem_Icc.mpr mg.le) mg)⟩
 
+/-- Opposite signs of the endpoint areas. -/
 theorem phi_endpoint_signs (h : Loop p f a s t b) :
     0 < phi p a s t b (p s) ∧ phi p a s t b (p t) < 0 := by
   have st := h.spin_lt
@@ -272,6 +302,7 @@ theorem phi_endpoint_signs (h : Loop p f a s t b) :
   exact ⟨D (left_mem_Icc.mpr sg.le) (right_mem_Icc.mpr sg.le) sg,
     U (left_mem_Icc.mpr lt'.le) (right_mem_Icc.mpr lt'.le) lt'⟩
 
+/-- Existence and uniqueness of coexistence pressure. -/
 theorem existsUnique_coexistence (h : Loop p f a s t b) :
     ∃! q ∈ Ioo (p s) (p t), phi p a s t b q = 0 := by
   obtain ⟨pos, neg⟩ := phi_endpoint_signs h
@@ -325,11 +356,13 @@ def examplePressure : ℝ → ℝ := pressure 361 (36 / 19) 1 50
 /-- Molar Helmholtz energy with the arbitrary additive constant set to zero. -/
 def exampleHelmholtz (v : ℝ) : ℝ := -50 * Real.log (v - 36 / 19) - 361 / v
 
+/-- Subcritical conditions for the example. -/
 theorem example_subcritical :
     0 < (50 : ℝ) ∧ ∃ Tc : ℝ, IsCritical 361 (36 / 19) 1 Tc (3 * (36 / 19)) ∧ 50 < Tc := by
   have M : ModelAssumptions 361 (36 / 19) 1 := ⟨by norm_num, by norm_num, by norm_num⟩
   exact ⟨by norm_num, _, (isCritical_iff M).2 ⟨rfl, rfl⟩, by norm_num⟩
 
+/-- Derivative of the example Helmholtz potential. -/
 theorem example_helmholtz_deriv (hv : 36 / 19 < x) :
     HasDerivAt exampleHelmholtz (-examplePressure x) x := by
   have V : x ≠ 0 := by linarith
@@ -377,7 +410,7 @@ theorem example_spinodal_signs :
     have V : 36 / 19 < v := by linarith
     rw [example_deriv_factor V]
     have h₁ : 0 < v - 4 := by linarith
-    have h₂ : 0 < v - 9 := by linarith
+    have _h₂ : 0 < v - 9 := by linarith
     have h₃ : 0 < v - 36 / 25 := by linarith
     exact div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (den v V)
 
@@ -399,13 +432,15 @@ private theorem example_continuous : ContinuousOn examplePressure (Ioi (36 / 19)
   exact (pressure_hasDerivAt (a := 361) (R := 1) (T := 50) (by norm_num) hv
     ).continuousAt.continuousWithinAt
 
+/-- Monotonicity of the example pressure branches. -/
 theorem example_stable_unstable_branches :
     StrictAntiOn examplePressure (Ioc (36 / 19) 4) ∧
     StrictMonoOn examplePressure (Icc 4 9) ∧ StrictAntiOn examplePressure (Ici 9) := by
   obtain ⟨L, _, M, _, G⟩ := example_spinodal_signs
   refine ⟨strictAntiOn_of_deriv_neg (convex_Ioc _ _) (example_continuous.mono
     (fun _ hv => hv.1)) ?_, strictMonoOn_of_deriv_pos (convex_Icc _ _)
-    (example_continuous.mono (fun _ hv => lt_of_lt_of_le (by norm_num : (36 : ℝ) / 19 < 4) hv.1)) ?_,
+    (example_continuous.mono (fun _ hv => lt_of_lt_of_le (by norm_num : (36 : ℝ) / 19 <
+      4) hv.1)) ?_,
     strictAntiOn_of_deriv_neg (convex_Ici _) (example_continuous.mono
       (fun _ hv => lt_of_lt_of_le (by norm_num : (36 : ℝ) / 19 < 9) hv)) ?_⟩
   · simpa only [interior_Ioc] using L
@@ -426,6 +461,7 @@ theorem example_loop {a b : ℝ} (ha : 36 / 19 < a) (ha' : a ≤ 2) (hb : 100 �
   · exact (G.antitoneOn (by norm_num : (100 : ℝ) ∈ Ici 9) (by change 9 ≤ b; linarith) hb).trans
       (by norm_num [examplePressure, pressure])
 
+/-- Unique coexistence pressure in the example. -/
 theorem example_unique_coexistence :
     ∃! q ∈ Ioo (examplePressure 4) (examplePressure 9), phi examplePressure 2 4 9 100 q = 0 :=
   existsUnique_coexistence (example_loop (by norm_num) le_rfl le_rfl)
@@ -451,6 +487,23 @@ theorem example_global_gibbs_minima {q : ℝ} (hq : q ∈ Ioo (examplePressure 4
     ⟨min_le_right _ _, le_max_right _ _⟩
   dsimp [gibbs]
   linarith
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- The equal-area pressure pays the Helmholtz energy difference between phases. -/
+theorem coexistence_work_iff {M : Type*} [EquationOfState M] (model : M)
+    (temp : PositiveTemperature) (q : Quantity Pressure) (l g : Quantity MolarVolume)
+    (h : Loop (EquationOfState.pressure model temp.T) f a s t b)
+    (r : ThreeRoots (EquationOfState.pressure model temp.T) a s t b q.value l.value m g.value) :
+    area (EquationOfState.pressure model temp.T) q.value l.value g.value = 0 ↔
+      (Quantity.cast (by dim_eq) (q * (g - l)) : Quantity MolarEnergy).value =
+        f l.value - f g.value := by
+  rw [equalArea_iff_equalGibbs h r]
+  change f l.value + q.value * l.value = f g.value + q.value * g.value ↔
+    q.value * (g.value - l.value) = f l.value - f g.value
+  rw [mul_sub]
+  constructor <;> intro he <;> linarith
 
 end
 end FormalChem.Thermodynamics.MaxwellConstruction

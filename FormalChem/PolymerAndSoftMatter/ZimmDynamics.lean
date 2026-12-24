@@ -1,6 +1,9 @@
-import FormalChem.PolymerAndSoftMatter.ZimmDynamics.Hydrodynamics
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import Mathlib.Analysis.PSeries
+public import FormalChem.PolymerAndSoftMatter.ZimmDynamics.Hydrodynamics
+public import Mathlib.Analysis.SumIntegralComparisons
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Zimm dynamics in dilute solution
@@ -33,6 +36,8 @@ The infinite positive-mode series represents the continuum spectrum.
 Reference: B. H. Zimm, J. Chem. Phys. 24 (1956), 269–278.
 -/
 
+@[expose] public section
+
 namespace FormalChem.PolymerAndSoftMatter.ZimmDynamics
 
 open Chemlib.PolymerAndSoftMatter
@@ -41,6 +46,7 @@ open Real Filter Set MeasureTheory
 open scoped BigOperators Topology Matrix
 noncomputable section
 
+/-- Mobility of a bead in the hydrodynamic model. -/
 def beadMobility {N : ℕ} (eta drag : ℝ) (q : Fin N → Fin N → ℝ) (i j : Fin N) : ℝ :=
   if i = j then drag⁻¹ else q i j / (6 * π * eta)
 
@@ -62,6 +68,7 @@ theorem center_of_mass_variance {Ω : Type*} [MeasurableSpace Ω] (law : Measure
   unfold kirkwood
   ring
 
+/-- Kirkwood expression for chain diffusivity. -/
 theorem kirkwood_formula {N : ℕ} (kBT eta drag : ℝ) (q : Fin N → Fin N → ℝ) :
     kirkwood kBT eta drag q = kBT / (N : ℝ)^2 *
       (N / drag + pairSum q / (6 * π * eta)) := by
@@ -71,6 +78,7 @@ theorem kirkwood_formula {N : ℕ} (kBT eta drag : ℝ) (q : Fin N → Fin N →
   simp only [kirkwood, he, Finset.sum_add_distrib, ← Finset.sum_div, pairSum]
   simp [div_eq_mul_inv]
 
+/-- Separation into bead and hydrodynamic radius contributions. -/
 theorem kirkwood_radius_decomposition {N : ℕ} (kBT eta drag : ℝ) (q : Fin N → Fin N → ℝ) :
     kirkwood kBT eta drag q = kBT / (N * drag) +
       kBT / (6 * π * eta * hydrodynamicRadius q) := by
@@ -81,6 +89,7 @@ theorem kirkwood_radius_decomposition {N : ℕ} (kBT eta drag : ℝ) (q : Fin N 
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv, mul_add]
   field_simp [hn]
 
+/-- Diffusivity obtained from bead mobilities. -/
 theorem kirkwoodDiffusivity_beadMobility {N : ℕ} (kBT eta drag : ℝ)
     (q : Fin N → Fin N → ℝ) :
     kirkwoodDiffusivity kBT (beadMobility eta drag q) = kirkwood kBT eta drag q := by
@@ -91,6 +100,7 @@ inverse-distance law. A is the dimensionless inverse-distance amplitude. -/
 def contourInverseRadius (A b nu n : ℝ) : ℝ :=
   2 * A / (b * n^2) * ∫ s in (0:ℝ)..n, (n-s) * s ^ (-nu)
 
+/-- Hydrodynamic radius scaling in the contour model. -/
 theorem contour_radius_scaling {A b nu n : ℝ} (hn : 0 < n) (hnu : nu < 1) :
     (contourInverseRadius A b nu n)⁻¹ =
       ((1-nu)*(2-nu)/(2*A)) * (b * n^nu) := by
@@ -105,7 +115,8 @@ theorem contour_radius_scaling {A b nu n : ℝ} (hn : 0 < n) (hnu : nu < 1) :
   have h1 : -1 < -nu := by linarith
   have h2 : -1 < 1-nu := by linarith
   rw [contourInverseRadius, hi, intervalIntegral.integral_sub
-    ((intervalIntegral.intervalIntegrable_rpow' h1).const_mul _) (intervalIntegral.intervalIntegrable_rpow' h2),
+    ((intervalIntegral.intervalIntegrable_rpow' h1).const_mul _)
+      (intervalIntegral.intervalIntegrable_rpow' h2),
     intervalIntegral.integral_const_mul, integral_rpow (Or.inl h1), integral_rpow (Or.inl h2)]
   rw [Real.zero_rpow (by linarith : -nu + 1 ≠ 0),
     Real.zero_rpow (by linarith : 1-nu+1 ≠ 0),
@@ -179,7 +190,7 @@ private theorem lattice_error {nu : ℝ} (h0 : 0 ≤ nu) (h1 : nu < 1) {N : ℕ}
     let S := ∑ k ∈ Finset.range N, F (k+1)
     0 ≤ (∫ s in (0:ℝ)..N, F s) - S ∧ (∫ s in (0:ℝ)..N, F s) - S ≤ N/(1-nu) := by
   let F := pairKernel N nu
-  have hn : (1:ℝ) ≤ N := by exact_mod_cast hN
+  have _hn : (1:ℝ) ≤ N := by exact_mod_cast hN
   have hi (a b : ℝ) : IntervalIntegrable F volume a b :=
     (intervalIntegral.intervalIntegrable_rpow' (by linarith : -1 < -nu)).continuousOn_mul
       (continuous_const.sub continuous_id).continuousOn
@@ -194,7 +205,7 @@ private theorem lattice_error {nu : ℝ} (h0 : 0 ≤ nu) (h1 : nu < 1) {N : ℕ}
       exact (intervalIntegrable_iff_integrableOn_Icc_of_le (by positivity)).mp (hi 0 N))
   simp only [zero_add, Nat.cast_add, Nat.cast_one] at hu
   have hl := AntitoneOn.integral_le_sum_Ico (f := F) hN (hanti.mono
-    (show Icc (1:ℝ) N ⊆ Ioc 0 N from fun x hx => ⟨lt_of_lt_of_le zero_lt_one hx.1, hx.2⟩))
+    (by rw [Nat.cast_one]; exact fun x hx => ⟨lt_of_lt_of_le zero_lt_one hx.1, hx.2⟩))
   have hlast : F N = 0 := by simp [F, pairKernel]
   have hsum : ∑ k ∈ Finset.Ico 1 N, F k = ∑ k ∈ Finset.range N, F (k+1) := by
     rw [← add_zero (∑ k ∈ Finset.Ico 1 N, F k), ← hlast, ← Finset.sum_Ico_succ_top hN,
@@ -215,7 +226,8 @@ private theorem lattice_error {nu : ℝ} (h0 : 0 ≤ nu) (h1 : nu < 1) {N : ℕ}
         ring
   have hj := intervalIntegral.integral_add_adjacent_intervals (hi 0 1) (hi 1 N)
   simp only [Nat.cast_one] at hl
-  change 0 ≤ (∫ s in (0:ℝ)..N, F s) - _ ∧ (∫ s in (0:ℝ)..N, F s) - (∑ k ∈ Finset.range N, F (k+1)) ≤ _
+  change 0 ≤ (∫ s in (0:ℝ)..N, F s) - _ ∧ (∫ s in (0:ℝ)..N,
+    F s) - (∑ k ∈ Finset.range N, F (k+1)) ≤ _
   exact ⟨sub_nonneg.mpr hu, by linarith⟩
 
 /-- The normalized discrete pair sum approaches the continuum integral.
@@ -224,7 +236,8 @@ theorem discrete_radius_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1 : 
     Tendsto (fun N : ℕ => hydrodynamicRadius (separationLaw a nu (N := N)) / (N:ℝ)^nu)
       atTop (𝓝 ((1-nu)*(2-nu)/(2*a))) := by
   let C := (1-nu)*(2-nu)/(2*a)
-  have hC : 0 < C := by dsimp [C]; exact div_pos (mul_pos (by linarith) (by linarith)) (by positivity)
+  have hC : 0 < C := by
+    dsimp [C]; exact div_pos (mul_pos (by linarith) (by linarith)) (by positivity)
   let scale := fun N : ℕ => 2*a*(N:ℝ)^nu / (N:ℝ)^2
   let S := fun N : ℕ => ∑ k ∈ Finset.range N, pairKernel N nu (k+1)
   have hlim : Tendsto (fun N : ℕ => scale N * S N) atTop (𝓝 C⁻¹) := by
@@ -257,7 +270,7 @@ theorem discrete_radius_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1 : 
   have hr := hlim.inv₀ (inv_ne_zero hC.ne')
   rw [inv_inv] at hr
   apply hr.congr'
-  filter_upwards [eventually_ge_atTop 1] with N hN
+  filter_upwards [eventually_ge_atTop 1] with N _hN
   dsimp only [hydrodynamicRadius, scale, S, separationLaw]
   have hpair := pairSum_by_separation N (fun k => a * (k:ℝ)^(-nu))
   change pairSum (separationLaw a nu (N := N)) = _ at hpair
@@ -270,6 +283,7 @@ theorem discrete_radius_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1 : 
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
 
+/-- Large-chain scaling of discrete diffusivity. -/
 theorem discrete_diffusion_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1 : nu < 1)
     (kBT eta drag : ℝ) :
     Tendsto (fun N : ℕ => (N:ℝ)^nu * kirkwood kBT eta drag (separationLaw a nu (N := N)))
@@ -280,9 +294,13 @@ theorem discrete_diffusion_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1
 /-- Solvent parameters and the dimensionless constant in the subchain drag. -/
 structure ModelAssumptions extends chain : GaussianChainSpring.ModelAssumptions,
     Chemlib.Foundations.Premises.PositiveTemperature where
+  /-- Solvent viscosity. -/
   eta : ℝ
+  /-- Solvent viscosity is positive. -/
   viscosity_pos : 0 < eta
+  /-- Bead drag factor. -/
   dragFactor : ℝ
+  /-- The drag factor is positive. -/
   dragFactor_pos : 0 < dragFactor
 
 /-- Compatibility projection for the shared positivity premise. -/
@@ -292,6 +310,7 @@ namespace ModelAssumptions
 
 variable (M : ModelAssumptions)
 
+/-- Chain size from the size exponent. -/
 def size (nu n : ℝ) := M.length * n^nu
 
 /-- The bead-normalized cosine mode has L times the collective Stokes mobility. -/
@@ -302,8 +321,10 @@ The local thermal stiffness is the Gaussian free-energy curvature. -/
 def modeSpring (nu L : ℝ) :=
   RouseDynamics.spring M.chain M.T / ((L^nu)^2 * L)
 
+/-- Relaxation time of a Zimm mode. -/
 def modeTime (nu n p : ℝ) := (M.modeMobility nu (n/p) * M.modeSpring nu (n/p))⁻¹
 
+/-- Common scale factor in the mode lifetimes. -/
 def timeFactor := M.dragFactor * M.eta * M.length^3 / (3 * M.kB * M.T)
 
 private theorem timeFactor_pos : 0 < M.timeFactor := by
@@ -329,19 +350,33 @@ end ModelAssumptions
 prefactors are independent of wavelength. The drift law specifies the
 Galerkin approximation explicitly, including the zero translation mode. -/
 structure ZimmModeAssumptions (nu : ℝ) where
+  /-- Mode mobility prefactor. -/
   mobilityFactor : ℝ
+  /-- The mobility prefactor is positive. -/
   mobilityFactor_pos : 0 < mobilityFactor
+  /-- Mode spring prefactor. -/
   springFactor : ℝ
+  /-- The spring prefactor is positive. -/
   springFactor_pos : 0 < springFactor
+  /-- Mobility of each mode. -/
   mobility : ℝ → ℝ
+  /-- Stiffness of each mode. -/
   stiffness : ℝ → ℝ
+  /-- Mode relaxation rate. -/
   rate : ℝ → ℝ
+  /-- Mode relaxation time. -/
   lifetime (n p : ℝ) : ℝ
+  /-- Drift acting on the chain coordinates. -/
   drift : {N : ℕ} → (Fin N → ℝ) → Fin N → ℝ
+  /-- Mobility follows subchain scaling. -/
   subchain_mobility : ∀ L, 0 < L → mobility L = mobilityFactor * L^(1-nu)
+  /-- Collective spring law for the modes. -/
   collective_spring : ∀ L, 0 < L → stiffness L = springFactor * L^(-(1+2*nu))
+  /-- Rate from mobility and stiffness. -/
   relaxation_rate : ∀ L, 0 < L → rate L = mobility L * stiffness L
+  /-- The lifetime is determined by the relaxation rate. -/
   coordinate_lifetime : ∀ n p, 0 < n → 0 < p → lifetime n p = (rate (n/p))⁻¹
+  /-- Action of drift on the cosine basis. -/
   cosine_drift : ∀ {N : ℕ} (x : Fin N → ℝ), drift x =
     ∑ p : Fin N, if p.val = 0 then 0 else
       let v := RouseDynamics.mode (N := N) p.val
@@ -354,6 +389,7 @@ variable {nu : ℝ} (Z : ZimmModeAssumptions nu)
 /-- Lifetime at unit wavelength obtained from the two constitutive prefactors. -/
 def timeFactor := (Z.mobilityFactor * Z.springFactor)⁻¹
 
+/-- Mode spectrum from the relaxation assumptions. -/
 theorem zimm_spectrum {n p : ℝ} (hn : 0 < n) (hp : 0 < p) :
     Z.lifetime n p = (Z.timeFactor * n^(3*nu)) * p^(-(3*nu)) := by
   have hL := div_pos hn hp
@@ -386,11 +422,13 @@ end ZimmModeAssumptions
 mode assumptions with the physical solvent and segment parameters. -/
 def canonicalZimmModeModel (M : ModelAssumptions) (nu : ℝ) : ZimmModeAssumptions nu where
   mobilityFactor := (M.dragFactor * M.eta * M.length)⁻¹
-  mobilityFactor_pos := inv_pos.mpr (mul_pos (mul_pos M.dragFactor_pos M.viscosity_pos) M.length_pos)
+  mobilityFactor_pos :=
+    inv_pos.mpr (mul_pos (mul_pos M.dragFactor_pos M.viscosity_pos) M.length_pos)
   springFactor := RouseDynamics.spring M.chain M.T
   springFactor_pos := by
     rw [RouseDynamics.spring_eq]
-    exact div_pos (mul_pos (mul_pos (by norm_num) M.kB_pos) M.temperature_pos) (sq_pos_of_pos M.length_pos)
+    exact div_pos (mul_pos (mul_pos (by norm_num) M.kB_pos) M.temperature_pos)
+      (sq_pos_of_pos M.length_pos)
   mobility := M.modeMobility nu
   stiffness := M.modeSpring nu
   rate := fun L => M.modeMobility nu L * M.modeSpring nu L
@@ -417,16 +455,20 @@ namespace ModelAssumptions
 
 variable (M : ModelAssumptions)
 
+/-- Mode spectrum of the explicit dynamics. -/
 theorem zimm_spectrum {nu n p : ℝ} (hn : 0 < n) (hp : 0 < p) :
     M.modeTime nu n p = (M.timeFactor * n^(3*nu)) * p^(-(3*nu)) := by
   rw [← canonical_timeFactor M nu]
   exact (canonicalZimmModeModel M nu).zimm_spectrum hn hp
 
+/-- Drift rate of a cosine mode. -/
 theorem cosine_mode_rate (nu : ℝ) {N : ℕ} (p : Fin N) :
     M.cosineDrift nu (RouseDynamics.mode p.val) =
-      if p.val = 0 then 0 else (-(M.modeTime nu N p.val)⁻¹) • RouseDynamics.mode (N := N) p.val := by
+      if p.val = 0 then 0 else (-(M.modeTime nu N p.val)⁻¹) • RouseDynamics.mode (N :=
+        N) p.val := by
   exact (canonicalZimmModeModel M nu).cosine_mode_rate p
 
+/-- Longest relaxation time in terms of chain size. -/
 theorem longest_time_size {nu n : ℝ} (hn : 0 < n) :
     M.modeTime nu n 1 = M.dragFactor * M.eta * (M.size nu n)^3 / (3 * M.kB * M.T) := by
   rw [M.zimm_spectrum hn zero_lt_one, Real.one_rpow, mul_one, size, mul_pow,
@@ -434,6 +476,7 @@ theorem longest_time_size {nu n : ℝ} (hn : 0 < n) :
   simp only [Nat.cast_ofNat, timeFactor]
   ring_nf
 
+/-- The fundamental mode has the longest lifetime. -/
 theorem longest_mode {nu n p : ℝ} (hnu : 0 ≤ nu) (hn : 0 < n) (hp : 1 ≤ p) :
     M.modeTime nu n p ≤ M.modeTime nu n 1 := by
   rw [M.zimm_spectrum hn (by linarith), M.zimm_spectrum hn zero_lt_one, Real.one_rpow, mul_one]
@@ -468,7 +511,8 @@ theorem rouse_ratio_scaling {friction : ℝ} (hf : 0 < friction) :
   simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
   field_simp
 
-theorem faster_than_rouse {friction : ℝ} (hnu : 3*nu < 2) (hf : 0 < friction) :
+/-- The fundamental lifetime is asymptotically shorter than the Rouse time. -/
+theorem faster_than_rouse {friction : ℝ} (hnu : 3 * nu < 2) (hf : 0 < friction) :
     Tendsto (fun N : ℕ => Z.lifetime N 1 /
       RouseDynamics.relaxationTime (RouseDynamics.spring M.chain M.T)
         friction N 1) atTop (𝓝 0) := by
@@ -497,14 +541,15 @@ theorem rouse_ratio_scaling (nu : ℝ) {friction : ℝ} (hf : 0 < friction) :
   rw [← canonical_timeFactor M nu]
   exact (canonicalZimmModeModel M nu).rouse_ratio_scaling M hf
 
-theorem faster_than_rouse {nu friction : ℝ} (hnu : 3*nu < 2) (hf : 0 < friction) :
+/-- The explicit mode time grows more slowly than the Rouse time. -/
+theorem faster_than_rouse {nu friction : ℝ} (hnu : 3 * nu < 2) (hf : 0 < friction) :
     Tendsto (fun N : ℕ => M.modeTime nu N 1 /
       RouseDynamics.relaxationTime (RouseDynamics.spring M.chain M.T)
         friction N 1) atTop (𝓝 0) :=
   (canonicalZimmModeModel M nu).faster_than_rouse M hnu hf
 
 /-- The first Rouse mode is eventually slower for every size exponent below 2/3. -/
-theorem eventually_shorter {nu friction : ℝ} (hnu : 3*nu < 2) (hf : 0 < friction) :
+theorem eventually_shorter {nu friction : ℝ} (hnu : 3 * nu < 2) (hf : 0 < friction) :
     ∀ᶠ N : ℕ in atTop, M.modeTime nu N 1 <
       RouseDynamics.relaxationTime (RouseDynamics.spring M.chain M.T) friction N 1 := by
   have h := (M.faster_than_rouse hnu hf).eventually_lt_const zero_lt_one
@@ -524,14 +569,17 @@ end ModelAssumptions
 /-- Positive modes start at p = 1; the translation mode carries no stress. -/
 def modeWeight (nu : ℝ) (j : ℕ) : ℝ := ((j:ℝ)+1)^(-(3*nu))
 
-theorem mode_weights_summable {nu : ℝ} (hnu : 1/3 < nu) : Summable (modeWeight nu) := by
+/-- Summability of the viscoelastic mode weights. -/
+theorem mode_weights_summable {nu : ℝ} (hnu : 1 / 3 < nu) : Summable (modeWeight nu) := by
   have h := (summable_nat_add_iff 1).2 (Real.summable_nat_rpow.mpr (by linarith : -(3*nu) < -1))
   unfold modeWeight
   simpa only [Nat.cast_add, Nat.cast_one] using h
 
+/-- Series factor in the integrated mode response. -/
 def zetaSum (nu : ℝ) : ℝ := ∑' j, modeWeight nu j
 
-theorem zetaSum_pos {nu : ℝ} (hnu : 1/3 < nu) : 0 < zetaSum nu := by
+/-- The mode sum is positive. -/
+theorem zetaSum_pos {nu : ℝ} (hnu : 1 / 3 < nu) : 0 < zetaSum nu := by
   apply (mode_weights_summable hnu).tsum_pos (fun j => ?_) 0
   · simp [modeWeight]
   · exact Real.rpow_nonneg (by positivity : 0 ≤ (j:ℝ)+1) _
@@ -540,6 +588,7 @@ theorem zetaSum_pos {nu : ℝ} (hnu : 1/3 < nu) : 0 < zetaSum nu := by
 def solutionViscosity (eta c avogadro kBT mass : ℝ) (tau : ℕ → ℝ) :=
   eta + ∫ t in Ioi (0:ℝ), (c * avogadro * kBT / mass) * ∑' j, exp ((-2 / tau j) * t)
 
+/-- Integrated stress from the mode expansion. -/
 theorem integrated_stress (tau : ℕ → ℝ) (hpos : ∀ j, 0 < tau j) (hs : Summable tau) :
     (∫ t in Ioi (0:ℝ), ∑' j, exp ((-2 / tau j) * t)) = (∑' j, tau j) / 2 := by
   have hneg (j : ℕ) : -2 / tau j < 0 := div_neg_of_neg_of_pos (by norm_num) (hpos j)
@@ -570,11 +619,15 @@ The modulus law is imposed at positive time; its integral gives the excess
 over the solvent viscosity. The index j represents the positive mode p = j+1. -/
 structure ZimmViscoelasticAssumptions {nu : ℝ} (Z : ZimmModeAssumptions nu)
     (eta avogadro kBT : ℝ) where
+  /-- Relaxation modulus. -/
   modulus (n mass c t : ℝ) : ℝ
+  /-- Integrated viscosity. -/
   viscosity (n mass c : ℝ) : ℝ
+  /-- Maxwell expansion of the modulus. -/
   maxwell_stress : ∀ n mass c t, 0 < n → 0 < t →
     modulus n mass c t = (c * avogadro * kBT / mass) *
       ∑' j : ℕ, exp ((-2 / Z.lifetime n (j+1)) * t)
+  /-- Viscosity equals the time integral of stress. -/
   viscosity_integral : ∀ n mass c, 0 < n →
     viscosity n mass c = eta + ∫ t in Ioi (0:ℝ), modulus n mass c t
 
@@ -591,7 +644,8 @@ namespace ZimmModeAssumptions
 
 /-- The positive coordinate lifetimes are summable for nu > 1/3; their sum
 sets the integrated Maxwell stress with the factor of one half. -/
-theorem viscosity_mode_sum {nu : ℝ} (Z : ZimmModeAssumptions nu) {n : ℝ} (hnu : 1/3 < nu) (hn : 0 < n) :
+theorem viscosity_mode_sum {nu : ℝ} (Z : ZimmModeAssumptions nu)
+    {n : ℝ} (hnu : 1 / 3 < nu) (hn : 0 < n) :
     let tau := fun j : ℕ => Z.lifetime n (j+1)
     (∀ j, 0 < tau j) ∧ Summable tau ∧
       (∑' j, tau j) = Z.timeFactor * n^(3*nu) * zetaSum nu := by
@@ -621,7 +675,7 @@ theorem viscosity_eq {n : ℝ} (hn : 0 < n) (mass c : ℝ) :
 
 /-- Dilute intrinsic viscosity with the complete positive-mode series. -/
 theorem intrinsic_viscosity_limit {n : ℝ} (hn : 0 < n) (he : 0 < eta)
-    (hnu : 1/3 < nu) (mass : ℝ) :
+    (hnu : 1 / 3 < nu) (mass : ℝ) :
     Tendsto (fun c => (V.viscosity n mass c - eta) / (eta*c)) (𝓝[>] 0)
       (𝓝 (avogadro*kBT / (2*eta*mass) * (Z.timeFactor*n^(3*nu)*zetaSum nu))) := by
   obtain ⟨hp, hs, hsum⟩ := Z.viscosity_mode_sum hnu hn
@@ -631,7 +685,7 @@ theorem intrinsic_viscosity_limit {n : ℝ} (hn : 0 < n) (he : 0 < eta)
 /-- With positive segment mass m and n = mass/m, the intrinsic viscosity
 has the Mark–Houwink exponent 3 nu - 1 and a mass-independent prefactor. -/
 theorem mark_houwink {m mass : ℝ} (hm : 0 < m) (hM : 0 < mass) (he : 0 < eta)
-    (hnu : 1/3 < nu) :
+    (hnu : 1 / 3 < nu) :
     Tendsto (fun c => (V.viscosity (mass/m) mass c - eta) / (eta*c)) (𝓝[>] 0)
       (𝓝 ((avogadro*kBT*Z.timeFactor*zetaSum nu / (2*eta*m^(3*nu))) * mass^(3*nu-1))) := by
   convert V.intrinsic_viscosity_limit (div_pos hM hm) he hnu mass using 2
@@ -647,11 +701,13 @@ variable (M : ModelAssumptions)
 /-- Continuum Flory–Fox factor, including the sum over positive stress modes. -/
 def floryFactor (avogadro nu : ℝ) := avogadro * M.dragFactor * zetaSum nu / 6
 
-theorem floryFactor_pos {avogadro nu : ℝ} (ha : 0 < avogadro) (hnu : 1/3 < nu) :
+/-- The Flory factor is positive. -/
+theorem floryFactor_pos {avogadro nu : ℝ} (ha : 0 < avogadro) (hnu : 1 / 3 < nu) :
     0 < M.floryFactor avogadro nu :=
   div_pos (mul_pos (mul_pos ha M.dragFactor_pos) (zetaSum_pos hnu)) (by norm_num)
 
-theorem flory_fox {nu n : ℝ} (hnu : 1/3 < nu) (hn : 0 < n) (avogadro mass : ℝ) :
+/-- Flory–Fox relation for the Zimm model. -/
+theorem flory_fox {nu n : ℝ} (hnu : 1 / 3 < nu) (hn : 0 < n) (avogadro mass : ℝ) :
     Tendsto (fun c => (solutionViscosity M.eta c avogadro (M.kB*M.T) mass
       (fun j => M.modeTime nu n (j+1)) - M.eta) / (M.eta*c))
       (𝓝[>] 0) (𝓝 (M.floryFactor avogadro nu * (M.size nu n)^3 / mass)) := by
@@ -671,7 +727,7 @@ theorem flory_fox {nu n : ℝ} (hnu : 1/3 < nu) (hn : 0 < n) (avogadro mass : �
   ring
 
 /-- With mass m per segment, N = M/m. The coefficient is independent of M. -/
-theorem mark_houwink {nu m mass : ℝ} (hnu : 1/3 < nu) (hm : 0 < m) (hM : 0 < mass)
+theorem mark_houwink {nu m mass : ℝ} (hnu : 1 / 3 < nu) (hm : 0 < m) (hM : 0 < mass)
     (avogadro : ℝ) :
     Tendsto (fun c => (solutionViscosity M.eta c avogadro (M.kB*M.T) mass
       (fun j => M.modeTime nu (mass/m) (j+1)) - M.eta) / (M.eta*c))
@@ -684,6 +740,7 @@ theorem mark_houwink {nu m mass : ℝ} (hnu : 1/3 < nu) (hm : 0 < m) (hM : 0 < m
 
 end ModelAssumptions
 
+/-- Viscosity exponents in the specified solvent regimes. -/
 theorem solvent_exponents :
     (3*(1/2:ℝ) = 3/2 ∧ 3*(1/2:ℝ)-1 = 1/2 ∧ 3*(1/2:ℝ) < 2) ∧
     (3*(3/5:ℝ) = 9/5 ∧ 3*(3/5:ℝ)-1 = 4/5 ∧ 3*(3/5:ℝ) < 2) := by norm_num
@@ -693,7 +750,8 @@ theta chain has lifetime 8/3. For two beads at unit separation the finite
 Kirkwood radius is 2 and the self and pair diffusion terms both survive. -/
 theorem worked_example :
     let M : ModelAssumptions :=
-      ⟨⟨Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain, ⟨1, zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
+      ⟨⟨Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain, ⟨1,
+        zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
         1, zero_lt_one, 1, zero_lt_one⟩
     let q : Fin 2 → Fin 2 → ℝ := fun _ _ => 1
     M.modeTime (1/2) 4 1 = 8/3 ∧ hydrodynamicRadius q = 2 ∧
@@ -701,7 +759,8 @@ theorem worked_example :
   dsimp only
   constructor
   · rw [ModelAssumptions.longest_time_size _ (by norm_num)]
-    norm_num [ModelAssumptions.size, Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain, ← Real.sqrt_eq_rpow]
+    norm_num [ModelAssumptions.size, Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain,
+      ← Real.sqrt_eq_rpow]
   · have hr : hydrodynamicRadius (fun _ _ : Fin 2 => (1:ℝ)) = 2 := by
       norm_num [hydrodynamicRadius, pairSum, Fin.sum_univ_two]
     refine ⟨hr, ?_⟩
@@ -711,15 +770,19 @@ theorem worked_example :
 
 end
 
-/-- Unconditional realizability witness for `ModelAssumptions` using unit chain and solvent parameters. -/
+/-- Unconditional realizability witness for `ModelAssumptions` using unit chain and solvent
+parameters. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨⟨Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain, ⟨1, zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
+  ⟨⟨⟨Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain, ⟨1,
+    zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
      1, zero_lt_one, 1, zero_lt_one⟩⟩
 
+/-- Realizability of the mode assumptions. -/
 theorem zimmModeAssumptions_nonempty : Nonempty (ZimmModeAssumptions (1 / 2)) := by
   obtain ⟨M⟩ := modelAssumptions_nonempty
   exact ⟨canonicalZimmModeModel M (1 / 2)⟩
 
+/-- Realizability of the viscoelastic assumptions. -/
 theorem zimmViscoelasticAssumptions_nonempty :
     ∃ Z : ZimmModeAssumptions (1 / 2), Nonempty (ZimmViscoelasticAssumptions Z 1 1 1) := by
   obtain ⟨Z⟩ := zimmModeAssumptions_nonempty

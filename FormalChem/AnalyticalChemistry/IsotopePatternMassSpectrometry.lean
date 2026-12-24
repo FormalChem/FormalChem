@@ -1,12 +1,14 @@
-import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Algebra.Polynomial.Expand
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Algebra.Polynomial.Expand
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Isotope envelopes on a mass lattice
@@ -28,6 +30,8 @@ several successive atom counts. For p = 1/4 this happens at n = 1 and 2,
 and the ratio is strictly smaller at n = 4. A mode is any integer in
 [(n+1)p - 1, (n+1)p]; an integral endpoint gives two adjacent modes.
 -/
+
+@[expose] public section
 
 namespace FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry
 
@@ -52,10 +56,12 @@ def binaryEnvelope (n : ℕ) (p : ℝ) : ℝ[X] := (C p * X + C (1 - p)) ^ n
 /-- A base peak attains the largest intensity over all indices. -/
 def IsMode (P : ℝ[X]) (k : ℕ) : Prop := ∀ j, P.coeff j ≤ P.coeff k
 
+/-- Coefficient formula for convolution of isotope envelopes. -/
 theorem convolution_coeff (P Q : ℝ[X]) (k : ℕ) :
     (convolve P Q).coeff k = ∑ a ∈ Finset.antidiagonal k, P.coeff a.1 * Q.coeff a.2 :=
   coeff_mul P Q k
 
+/-- Convolution preserves the envelope conditions. -/
 theorem convolution_closed {P Q : ℝ[X]} (hP : IsEnvelope P) (hQ : IsEnvelope Q) :
     IsEnvelope (convolve P Q) := by
   constructor
@@ -64,6 +70,7 @@ theorem convolution_closed {P Q : ℝ[X]} (hP : IsEnvelope P) (hQ : IsEnvelope Q
     exact Finset.sum_nonneg fun a _ => mul_nonneg (hP.1 a.1) (hQ.1 a.2)
   · simp [convolve, hP.2, hQ.2]
 
+/-- Associativity and commutativity of convolution. -/
 theorem convolution_assoc_comm (P Q R : ℝ[X]) :
     convolve (convolve P Q) R = convolve P (convolve Q R) ∧ convolve P Q = convolve Q P :=
   ⟨mul_assoc .., mul_comm ..⟩
@@ -78,6 +85,7 @@ private theorem prod_envelope (atoms : List ℝ[X]) (h : ∀ P ∈ atoms, IsEnve
   | cons P ps ih =>
     exact convolution_closed (h P (by simp)) (ih (fun Q hQ => h Q (by simp [hQ])))
 
+/-- The molecular envelope has unit total probability. -/
 theorem molecular_envelope_normalized (atoms : List ℝ[X]) (h : ∀ P ∈ atoms, IsEnvelope P) :
     IsEnvelope atoms.prod ∧ ∑ k ∈ atoms.prod.support, atoms.prod.coeff k = 1 := by
   have he := prod_envelope atoms h
@@ -122,6 +130,7 @@ private theorem convolution_moments {P Q : ℝ[X]} (hP : IsEnvelope P) (hQ : IsE
   simp [massVariance, meanMass, derivative_mul, hP.2, hQ.2]
   ring
 
+/-- Molecular moments obtained by combining atomic distributions. -/
 theorem molecular_moments_add (atoms : List ℝ[X]) (h : ∀ P ∈ atoms, IsEnvelope P) :
     meanMass atoms.prod = (atoms.map meanMass).sum ∧
     massVariance atoms.prod = (atoms.map massVariance).sum := by
@@ -132,6 +141,7 @@ theorem molecular_moments_add (atoms : List ℝ[X]) (h : ∀ P ∈ atoms, IsEnve
     obtain ⟨hm, hv⟩ := convolution_moments (h P (by simp)) (prod_envelope ps ht)
     simp [hm, hv, (ih ht).1, (ih ht).2]
 
+/-- Binomial intensity of a binary isotope peak. -/
 theorem binary_peak_formula (n k : ℕ) (p : ℝ) :
     (binaryEnvelope n p).coeff k = p ^ k * (1 - p) ^ (n - k) * n.choose k := by
   rw [binaryEnvelope, add_pow, ← lcoeff_apply, map_sum]
@@ -163,7 +173,7 @@ theorem binary_peak_ratio (n : ℕ) {p : ℝ} (hp : 0 < p) (hq : p < 1) :
     P.coeff 1 / P.coeff 0 = n * p / (1 - p) ∧
       P.coeff 1 / P.coeff 0 * ((1 - p) / p) = n := by
   dsimp only
-  have h0 : 0 < 1 - p := sub_pos.mpr hq
+  have _h0 : 0 < 1 - p := sub_pos.mpr hq
   have hr : (binaryEnvelope n p).coeff 1 / (binaryEnvelope n p).coeff 0 =
       n * p / (1 - p) := by
     cases n with
@@ -271,6 +281,7 @@ theorem binary_mode_iff (n k : ℕ) {p : ℝ} (hp : 0 < p) (hq : p < 1) :
         linarith)
       exact neg_le_neg_iff.mp hneg
 
+/-- Criterion for the monoisotopic peak to be a mode. -/
 theorem monoisotopic_base_peak_iff (n : ℕ) {p : ℝ} (hp : 0 < p) (hq : p < 1) :
     IsMode (binaryEnvelope n p) 0 ↔ (n + 1 : ℝ) * p ≤ 1 := by
   rw [binary_mode_iff n 0 hp hq]

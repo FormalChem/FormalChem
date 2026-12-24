@@ -1,7 +1,9 @@
-import Chemlib.Foundations.Premises
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.SpecificLimits.Normed
-import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
+module
+
+public import Chemlib.Foundations.Premises
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 
 /-!
 # Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule
@@ -21,6 +23,8 @@ Reference: D. A. Long, *The Raman Effect: A Unified Treatment of the Theory of R
 Scattering by Molecules* (2002), Ch. 3–4.
 -/
 
+@[expose] public section
+
 namespace FormalChem.SpectroscopyAndPhotochemistry.RamanScattering
 
 noncomputable section
@@ -28,8 +32,10 @@ noncomputable section
 open Real Filter Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 open scoped Topology Matrix
 
+/-- Vibrational energy of a level. -/
 def levelEnergy (ℏ ω : ℝ) (v : ℕ) : ℝ := ℏ * ω * (v + 1 / 2)
 
+/-- Energy balance for photon scattering. -/
 def EnergyConserved (ℏ ω laser scattered : ℝ) (initial final : ℕ) : Prop :=
   ℏ * laser + levelEnergy ℏ ω initial = ℏ * scattered + levelEnergy ℏ ω final
 
@@ -44,18 +50,21 @@ private theorem frequency_iff {ℏ ω laser scattered : ℝ} (hh : 0 < ℏ) (i f
     rw [h]
     ring
 
+/-- Frequency of a Stokes photon. -/
 theorem stokes_frequency {ℏ ω laser scattered : ℝ} (hh : 0 < ℏ) (v : ℕ) :
     EnergyConserved ℏ ω laser scattered v (v + 1) ↔ scattered = laser - ω := by
   rw [frequency_iff hh]
   push_cast
   ring_nf
 
+/-- Frequency of an anti-Stokes photon. -/
 theorem antiStokes_frequency {ℏ ω laser scattered : ℝ} (hh : 0 < ℏ) (v : ℕ) :
     EnergyConserved ℏ ω laser scattered (v + 1) v ↔ scattered = laser + ω := by
   rw [frequency_iff hh]
   push_cast
   ring_nf
 
+/-- Elastic scattering preserves frequency. -/
 theorem rayleigh_frequency {ℏ ω laser scattered : ℝ} (hh : 0 < ℏ) (v : ℕ) :
     EnergyConserved ℏ ω laser scattered v v ↔ scattered = laser := by simp [frequency_iff hh]
 
@@ -74,8 +83,10 @@ theorem shift_independent_of_laser {ℏ ω l₁ l₂ s₁ s₂ : ℝ} (hh : 0 < 
     (h₂ : EnergyConserved ℏ ω l₂ s₂ w (w + 1) ∨ EnergyConserved ℏ ω l₂ s₂ (w + 1) w) :
     |s₁ - l₁| = |s₂ - l₂| := (raman_shift hh hω h₁).trans (raman_shift hh hω h₂).symm
 
+/-- Spectroscopic wavenumber. -/
 def wavenumber (c ω : ℝ) : ℝ := ω / (2 * π * c)
 
+/-- Wavenumber shift for a Stokes transition. -/
 theorem stokes_wavenumber_shift {ℏ ω laser scattered : ℝ} (hh : 0 < ℏ) (c : ℝ) {v : ℕ}
     (h : EnergyConserved ℏ ω laser scattered v (v + 1)) :
     wavenumber c laser - wavenumber c scattered = wavenumber c ω := by
@@ -104,6 +115,7 @@ theorem placzek_remainder (α : ℝ → ℝ) (hα : DifferentiableAt ℝ α 0) :
     (fun Q => α Q - placzek α Q) =o[𝓝 0] (fun Q : ℝ => Q) := by
   simpa [placzek, sub_add_eq_sub_sub, mul_comm] using hα.hasDerivAt.isLittleO
 
+/-- Sidebands of the oscillating induced dipole. -/
 theorem induced_dipole_sidebands (α : ℝ → ℝ) (Q₀ E₀ laser ω t : ℝ) :
     placzek α (Q₀ * cos (ω * t)) * (E₀ * cos (laser * t)) =
       α 0 * E₀ * cos (laser * t) + (1 / 2) * deriv α 0 * Q₀ * E₀ *
@@ -125,19 +137,23 @@ The zero-point displacement q is positive (in unit modal mass, q = √(ℏ/(2ω)
 def coordinateElement (q : ℝ) (j v : ℕ) : ℝ :=
   q * (√((v : ℝ) + 1) * ket (v + 1) j + √(v : ℝ) * ket (v - 1) j)
 
+/-- Polarizability matrix element. -/
 def polarizabilityElement (α : ℝ → ℝ) (q : ℝ) (j v : ℕ) : ℝ :=
   α 0 * ket v j + deriv α 0 * coordinateElement q j v
 
+/-- Coordinate matrix elements for adjacent levels. -/
 theorem adjacent_coordinate_elements (q : ℝ) (v : ℕ) :
     coordinateElement q (v + 1) v = q * √((v : ℝ) + 1) ∧
     coordinateElement q v (v + 1) = q * √((v : ℝ) + 1) := by
   simp [coordinateElement, ket, show v + 1 ≠ v - 1 by omega, show v ≠ v + 1 + 1 by omega]
 
+/-- Polarizability elements for adjacent levels. -/
 theorem adjacent_polarizability_elements (α : ℝ → ℝ) (q : ℝ) (v : ℕ) :
     polarizabilityElement α q (v + 1) v = deriv α 0 * coordinateElement q (v + 1) v ∧
     polarizabilityElement α q v (v + 1) = deriv α 0 * coordinateElement q v (v + 1) := by
   simp [polarizabilityElement, ket]
 
+/-- Criterion for Raman activity. -/
 theorem raman_active_iff (α : ℝ → ℝ) {q : ℝ} (hq : 0 < q) (v : ℕ) :
     (polarizabilityElement α q (v + 1) v ≠ 0 ↔ deriv α 0 ≠ 0) ∧
     (polarizabilityElement α q v (v + 1) ≠ 0 ↔ deriv α 0 ≠ 0) := by
@@ -175,9 +191,13 @@ theorem centrosymmetric_mutual_exclusion (α μ : ℝ → ℝ → ℝ)
 
 /-- Thermal parameters of a positive-frequency harmonic normal mode. -/
 structure ModelAssumptions extends Chemlib.Foundations.Premises.BoltzmannConstant where
+  /-- Reduced Planck constant. -/
   ℏ : ℝ
+  /-- Vibrational angular frequency. -/
   ω : ℝ
+  /-- Positive reduced Planck constant. -/
   hbar_pos : 0 < ℏ
+  /-- Positive angular frequency. -/
   frequency_pos : 0 < ω
 
 /-- Compatibility projection for the shared positivity premise. -/
@@ -185,6 +205,7 @@ theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB :
 
 variable (M : ModelAssumptions)
 
+/-- Boltzmann factor for one vibrational quantum. -/
 def thermalFactor (T : ℝ) : ℝ := exp (-(M.ℏ * M.ω) / (M.kB * T))
 
 /-- Gibbs population relative to the ground-state energy, with harmonic normalization. -/
@@ -192,6 +213,7 @@ def population (T : ℝ) (v : ℕ) : ℝ :=
   (1 - thermalFactor M T) *
     exp (-(levelEnergy M.ℏ M.ω v - levelEnergy M.ℏ M.ω 0) / (M.kB * T))
 
+/-- Vibrational populations form a geometric progression. -/
 theorem population_geometric (T : ℝ) (v : ℕ) :
     population M T v = (1 - thermalFactor M T) * thermalFactor M T ^ v := by
   unfold population thermalFactor
@@ -208,6 +230,7 @@ private theorem factor_norm {T : ℝ} (hT : 0 < T) : ‖thermalFactor M T‖ < 1
   rw [Real.norm_eq_abs, abs_of_pos (show 0 < thermalFactor M T from exp_pos _)]
   exact factor_lt_one M hT
 
+/-- The populations sum to one. -/
 theorem population_normalized {T : ℝ} (hT : 0 < T) : ∑' v, population M T v = 1 := by
   simp_rw [population_geometric]
   rw [tsum_mul_left, tsum_geometric_of_norm_lt_one (factor_norm M hT)]
@@ -221,6 +244,7 @@ private theorem population_succ (T : ℝ) (v : ℕ) :
   rw [population_geometric, population_geometric, pow_succ]
   ring
 
+/-- Ratio of adjacent level populations. -/
 theorem adjacent_population_ratio {T : ℝ} (hT : 0 < T) (v : ℕ) :
     population M T (v + 1) / population M T v = exp (-(M.ℏ * M.ω) / (M.kB * T)) := by
   rw [population_succ, mul_div_cancel_right₀ _ (population_pos M hT v).ne']
@@ -242,8 +266,10 @@ private theorem stokes_summable {T : ℝ} (hT : 0 < T) :
   rw [population_geometric]
   ring
 
+/-- Positive Stokes intensity. -/
 theorem stokes_intensity_pos {T : ℝ} (hT : 0 < T) : 0 < stokesIntensity M T := by
-  apply (stokes_summable M hT).tsum_pos (fun v => mul_nonneg (by positivity) (population_pos M hT v).le) 0
+  apply (stokes_summable M hT).tsum_pos (fun v => mul_nonneg (by positivity) (population_pos M hT
+    v).le) 0
   simpa using population_pos M hT 0
 
 private theorem antiStokes_eq_factor_mul (T : ℝ) :
@@ -272,13 +298,16 @@ theorem matrix_element_intensity_ratio (α : ℝ → ℝ) {q T : ℝ} (hq : 0 < 
     tsum_mul_left]
   exact (mul_div_mul_left _ _ (pow_ne_zero 2 (mul_ne_zero hα hq.ne'))).trans (intensity_ratio M hT)
 
-theorem antiStokes_lt_stokes {T : ℝ} (hT : 0 < T) : antiStokesIntensity M T < stokesIntensity M T := by
+/-- Anti-Stokes intensity is smaller than Stokes intensity. -/
+theorem antiStokes_lt_stokes {T : ℝ} (hT : 0 < T) :
+    antiStokesIntensity M T < stokesIntensity M T := by
   rw [antiStokes_eq_factor_mul]
   exact mul_lt_of_lt_one_left (stokes_intensity_pos M hT) (factor_lt_one M hT)
 
 /-- Radiated dipole power carries the fourth power of the emitted frequency. -/
 def radiatedIntensity (scattered strength : ℝ) : ℝ := scattered ^ 4 * strength
 
+/-- Ratio of the radiated sideband intensities. -/
 theorem radiated_intensity_ratio {T laser s a : ℝ} (hT : 0 < T) (hl : M.ω < laser) {v : ℕ}
     (hs : EnergyConserved M.ℏ M.ω laser s v (v + 1))
     (ha : EnergyConserved M.ℏ M.ω laser a (v + 1) v) :
@@ -288,6 +317,7 @@ theorem radiated_intensity_ratio {T laser s a : ℝ} (hT : 0 < T) (hl : M.ω < l
     ← intensity_ratio M hT, radiatedIntensity, radiatedIntensity, div_pow]
   field_simp [(sub_pos.mpr hl).ne', (stokes_intensity_pos M hT).ne']
 
+/-- Temperature monotonicity of the intensity ratio. -/
 theorem intensity_ratio_strictMonoOn :
     StrictMonoOn (fun T => antiStokesIntensity M T / stokesIntensity M T) (Set.Ioi 0) := by
   intro T hT U hU hTU
@@ -296,6 +326,7 @@ theorem intensity_ratio_strictMonoOn :
   exact div_lt_div_of_pos_left (mul_pos M.hbar_pos M.frequency_pos) (mul_pos M.boltzmann_pos hT)
     (mul_lt_mul_of_pos_left hTU M.boltzmann_pos)
 
+/-- Low-temperature limit of the intensity ratio. -/
 theorem intensity_ratio_tendsto_zero :
     Tendsto (fun T => antiStokesIntensity M T / stokesIntensity M T) (𝓝[>] 0) (𝓝 0) := by
   have hθ := div_pos (mul_pos M.hbar_pos M.frequency_pos) M.boltzmann_pos
@@ -309,6 +340,7 @@ theorem intensity_ratio_tendsto_zero :
   rw [div_mul_eq_div_div]
   ring
 
+/-- High-temperature limit of the intensity ratio. -/
 theorem intensity_ratio_tendsto_one :
     Tendsto (fun T => antiStokesIntensity M T / stokesIntensity M T) atTop (𝓝 1) := by
   have h := (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul (-(M.ℏ * M.ω) / M.kB)
@@ -324,6 +356,7 @@ theorem intensity_ratio_tendsto_one :
 
 end
 
+/-- Existence of admissible vibrational parameters. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ ℏ := 1, ω := 1, kB := 1, hbar_pos := one_pos, frequency_pos := one_pos, kB_pos := one_pos }⟩
 

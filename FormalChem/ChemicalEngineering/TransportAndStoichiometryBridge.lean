@@ -1,9 +1,11 @@
-import Chemlib.Foundations.StoichiometricSystemInterface
-import Chemlib.Foundations.LinearTransportInterface
-import Chemlib.Kinetics.ReversibleInterface
-import Chemlib.Foundations.QuantityBridge
-import Chemlib.Thermodynamics.EquationOfStateQuantity
-import Chemlib.Electrochemistry.NernstQuantityBridge
+module
+
+public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Kinetics.ReversibleInterface
+public import Chemlib.Foundations.QuantityBridge
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Electrochemistry.NernstQuantityBridge
 
 /-!
 # Diffusion and reversible dissociative electron transfer
@@ -29,6 +31,8 @@ absorbed into the formal potential. Gas activities use the same standard pressur
   hold for arbitrary signed extents, independently of kinetic and transport laws.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge
@@ -42,9 +46,13 @@ open Chemlib.Electrochemistry.NernstQuantityBridge
 
 /-- Isothermal electrode with two diffusion layers in series. -/
 structure ModelAssumptions where
+  /-- Outer diffusion slab. -/
   outer : FickSlab
+  /-- Inner diffusion slab. -/
   inner : FickSlab
+  /-- Exchange current density. -/
   exchange : ℝ
+  /-- Charge transfer coefficient. -/
   transfer : ℝ
   exchange_pos : 0 < exchange
   transfer_mem : transfer ∈ Set.Ioo (0 : ℝ) 1
@@ -121,7 +129,8 @@ theorem voltage_from_volumes (u : UnitScale) (E₀ : Quantity ElectricPotential)
     (hab : 0 < ab.pressureQ.value) (ha : 0 < frag.pressureQ.value)
     (ht : frag.t = ab.t) (hz : ab.zQ.value = 1) (hz' : frag.zQ.value = 1) :
     (gasState ab frag E₀ hab ha).val.nernstPotentialQ =
-      E₀ - Real.log (toUnits u ab.v / toUnits u frag.v) • (gasState ab frag E₀ hab ha).val.slopeQ := by
+      E₀ - Real.log (toUnits u ab.v / toUnits u frag.v) • (gasState ab frag E₀ hab
+        ha).val.slopeQ := by
   rw [NernstState.nernstPotentialQ, ← pressure_ratio ab frag u ht hz hz']
   rfl
 
@@ -142,7 +151,8 @@ theorem forward_iff :
     0 < rate a s E ↔ E.value < s.val.nernstPotentialQ.value := by
   rw [rate, div_pos_iff_of_pos_right s.val.F_pos,
     netFlux_pos_iff (branches a s) _ (Set.mem_univ _)]
-  exact (mul_pos_iff_of_pos_left (div_pos s.val.F_pos (mul_pos s.val.R_pos s.val.T_pos))).trans sub_pos
+  exact (mul_pos_iff_of_pos_left (div_pos s.val.F_pos (mul_pos s.val.R_pos s.val.T_pos))).trans
+    sub_pos
 
 /-- A stationary reaction inventory is equivalent to reversible detailed balance. -/
 theorem stationary_iff :

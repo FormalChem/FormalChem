@@ -1,11 +1,13 @@
-import Chemlib.Foundations.Premises
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
-import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Pair distribution function, structure factor and the compressibility sum rule
@@ -28,6 +30,8 @@ clustering is an independent hypothesis in the decorrelation result.
 Reference: Hansen and McDonald, *Theory of Simple Liquids*, 4th ed. (2013), Ch. 4.
 -/
 
+@[expose] public section
+
 namespace FormalChem.StatisticalMechanics.StructureFactor
 
 open Chemlib.Foundations.Premises
@@ -40,19 +44,24 @@ open scoped Topology RealInnerProductSpace FourierTransform ComplexConjugate
 /-- Three-dimensional Euclidean space, with a distinguished coordinate for integration. -/
 abbrev Space := WithLp 2 (ℝ × ℂ)
 
+/-- Pair distribution relative to its uncorrelated value. -/
 def totalCorrelation {X : Type*} (g : X → ℝ) (x : X) : ℝ := g x - 1
 
 private def wave (k x : Space) : ℂ := Complex.exp (((-inner ℝ x k : ℝ) : ℂ) * Complex.I)
 
 /-- Fourier integral in the angular-wave-number convention. -/
-def correlationTransform (h : Space → ℝ) (k : Space) : ℂ := ∫ x, wave k x * h x
+@[no_expose] def correlationTransform (h : Space → ℝ) (k : Space) : ℂ := ∫ x, wave k x * h x
 
+/-- Static structure factor. -/
 def structureFactor (ρ : ℝ) (g : Space → ℝ) (k : Space) : ℂ :=
   1 + ρ * correlationTransform (totalCorrelation g) k
 
+/-- Integral formula for the structure factor. -/
 theorem structureFactor_eq_integral (ρ : ℝ) (g : Space → ℝ) (k : Space) :
     structureFactor ρ g k = 1 + ρ * ∫ x, Complex.exp (((-inner ℝ x k : ℝ) : ℂ) * Complex.I) *
-      ((g x - 1 : ℝ) : ℂ) := rfl
+      ((g x - 1 : ℝ) : ℂ) := by
+  unfold structureFactor correlationTransform
+  rfl
 
 /-- Mathlib's Fourier character uses cycles per unit length. -/
 theorem structureFactor_fourier (ρ : ℝ) (g : Space → ℝ) (k : Space) :
@@ -66,6 +75,7 @@ theorem structureFactor_fourier (ρ : ℝ) (g : Space → ℝ) (k : Space) :
   congr 4
   field_simp
 
+/-- Evenness under wave-vector reversal. -/
 theorem structureFactor_even (ρ : ℝ) {g : Space → ℝ} (hg : ∀ x, g (-x) = g x) (k : Space) :
     structureFactor ρ g (-k) = structureFactor ρ g k := by
   unfold structureFactor correlationTransform
@@ -76,16 +86,19 @@ private theorem wave_conj (k x : Space) : conj (wave k x) = wave (-k) x := by
   simp only [wave, ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I,
     inner_neg_right, neg_neg, Complex.ofReal_neg, map_neg, neg_mul_neg]
 
+/-- Reality of the structure factor. -/
 theorem structureFactor_real (ρ : ℝ) {g : Space → ℝ} (hg : ∀ x, g (-x) = g x) (k : Space) :
     (structureFactor ρ g k).im = 0 := by
   apply Complex.conj_eq_iff_im.mp
   conv_rhs => rw [← structureFactor_even ρ hg k]
   simp [structureFactor, correlationTransform, ← integral_conj, wave_conj]
 
+/-- Structure factor of an ideal gas. -/
 theorem structureFactor_idealGas (ρ : ℝ) (k : Space) :
     structureFactor ρ (fun _ => 1) k = 1 := by
   simp [structureFactor, correlationTransform, totalCorrelation]
 
+/-- The zero mode as an integral of total correlation. -/
 theorem structureFactor_zero (ρ : ℝ) (g : Space → ℝ) :
     structureFactor ρ g 0 = ((1 + ρ * ∫ x, totalCorrelation g x : ℝ) : ℂ) := by
   simp [structureFactor, correlationTransform, wave, integral_complex_ofReal]
@@ -102,7 +115,9 @@ private theorem wave_integrable {h : Space → ℝ} (hh : Integrable h) (k : Spa
   hh.norm.mono' ((wave_continuous k).aestronglyMeasurable.mul hh.ofReal.aestronglyMeasurable)
     (.of_forall fun x => by simp [wave_norm])
 
-theorem structureFactor_tendsto_zeroWave (ρ : ℝ) {g : Space → ℝ} (hg : Integrable (totalCorrelation g)) :
+/-- Long-wavelength limit of the structure factor. -/
+theorem structureFactor_tendsto_zeroWave (ρ : ℝ) {g : Space → ℝ} (hg :
+    Integrable (totalCorrelation g)) :
     Tendsto (structureFactor ρ g) (𝓝 0) (𝓝 (structureFactor ρ g 0)) := by
   apply Tendsto.const_add
   apply Tendsto.const_mul
@@ -116,6 +131,7 @@ theorem structureFactor_tendsto_zeroWave (ρ : ℝ) {g : Space → ℝ} (hg : In
     unfold wave
     fun_prop
 
+/-- Short-wavelength limit of the structure factor. -/
 theorem structureFactor_highWave (ρ : ℝ) (g : Space → ℝ) :
     Tendsto (structureFactor ρ g) (cocompact Space) (𝓝 1) := by
   change Tendsto (fun k => structureFactor ρ g k) _ _
@@ -129,6 +145,7 @@ theorem structureFactor_highWave (ρ : ℝ) (g : Space → ℝ) :
   simpa only [Function.comp_apply, mul_zero, add_zero] using
     (hl.const_mul (ρ : ℂ)).const_add 1
 
+/-- Limit along wave vectors of diverging norm. -/
 theorem structureFactor_of_norm_tendsto_atTop {ι : Type*} {L : Filter ι} {k : ι → Space}
     (ρ : ℝ) (g : Space → ℝ) (hk : Tendsto (fun i => ‖k i‖) L atTop) :
     Tendsto (fun i => structureFactor ρ g (k i)) L (𝓝 1) := by
@@ -136,10 +153,12 @@ theorem structureFactor_of_norm_tendsto_atTop {ι : Type*} {L : Filter ι} {k : 
   rw [← Metric.cobounded_eq_cocompact]
   exact tendsto_norm_atTop_iff_cobounded.mp hk
 
+/-- Large-distance limit of the pair distribution. -/
 theorem pairDistribution_tendsto_one {g : ℝ → ℝ} (hg : Tendsto (totalCorrelation g) atTop (𝓝 0)) :
     Tendsto g atTop (𝓝 1) := by
   simpa [totalCorrelation] using hg.add_const 1
 
+/-- Pair distribution under the cluster property. -/
 theorem pairDistribution_of_cluster {g : ℝ → ℝ} {ρ : ℝ} (hρ : 0 < ρ)
     (hc : Tendsto (fun r => ρ ^ 2 * g r) atTop (𝓝 (ρ ^ 2))) : Tendsto g atTop (𝓝 1) := by
   convert hc.div_const (ρ ^ 2) using 1
@@ -162,7 +181,8 @@ theorem pairDistribution_of_monotone_tail {g : ℝ → ℝ} {b : ℝ}
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
       have hrR : R < r := (le_max_left R 1).trans_lt hr
       have hr1 : 1 < r := (le_max_right R 1).trans_lt hr
-      simp only [Real.norm_eq_abs, abs_of_pos hε, totalCorrelation, abs_mul, abs_of_nonneg (sq_nonneg r)]
+      simp only [Real.norm_eq_abs, abs_of_pos hε, totalCorrelation, abs_mul,
+        abs_of_nonneg (sq_nonneg r)]
       exact (h r hrR).trans (le_mul_of_one_le_left (abs_nonneg _) (by nlinarith))
     simp [IntegrableOn, integrable_const_iff, isFiniteMeasure_iff, hε.ne'] at hc
   apply Metric.tendsto_nhds.mpr
@@ -203,10 +223,13 @@ theorem canonical_from_shells {α : Type*} (states : Finset α) (E : α → ℝ)
 def momentTerm (Z : ℕ → ℝ) (β : ℝ) (j : ℕ) (μ : ℝ) (n : ℕ) : ℝ :=
   (n : ℝ) ^ j * (exp (β * μ * n) * Z n)
 
+/-- Unnormalized particle-number moment. -/
 def momentSum (Z : ℕ → ℝ) (β : ℝ) (j : ℕ) (μ : ℝ) : ℝ := ∑' n, momentTerm Z β j μ n
 
+/-- Grand canonical partition function. -/
 abbrev grandPartition (Z : ℕ → ℝ) (β : ℝ) := momentSum Z β 0
 
+/-- Series representation of the grand partition function. -/
 theorem grandPartition_eq_tsum (Z : ℕ → ℝ) (β μ : ℝ) :
     grandPartition Z β μ = ∑' n : ℕ, exp (β * μ * n) * Z n := by
   simp [grandPartition, momentSum, momentTerm]
@@ -219,17 +242,23 @@ theorem grandPartition_from_shells {α : ℕ → Type*} (states : (n : ℕ) → 
         ((energyShell (states n) (E n) u).card : ℝ) * exp (-β * u) := by
   simp_rw [canonical_from_shells, grandPartition_eq_tsum]
 
+/-- Mean particle number. -/
 def meanNumber (Z : ℕ → ℝ) (β μ : ℝ) : ℝ := momentSum Z β 1 μ / grandPartition Z β μ
 
+/-- Variance of the particle number. -/
 def numberVariance (Z : ℕ → ℝ) (β μ : ℝ) : ℝ :=
   momentSum Z β 2 μ / grandPartition Z β μ - meanNumber Z β μ ^ 2
 
 /-- Convergence through the second moment at an upper chemical potential gives
 local domination at every smaller chemical potential. -/
 structure GrandDomain (Z : ℕ → ℝ) (β b : ℝ) : Prop where
+  /-- Positive inverse temperature. -/
   beta_pos : 0 < β
+  /-- Nonnegative canonical weights. -/
   nonneg : ∀ n, 0 ≤ Z n
+  /-- Positive vacuum weight. -/
   vacuum : 0 < Z 0
+  /-- Summability through the second moment. -/
   summable : ∀ j ≤ 2, Summable (momentTerm Z β j b)
 
 private theorem term_nonneg {Z : ℕ → ℝ} {β b : ℝ} (D : GrandDomain Z β b)
@@ -270,15 +299,18 @@ private theorem moment_derivative {Z : ℕ → ℝ} {β b μ : ℝ} (D : GrandDo
 
 private theorem partition_pos {Z : ℕ → ℝ} {β b μ : ℝ} (D : GrandDomain Z β b) (hμ : μ < b) :
     0 < grandPartition Z β μ := by
-  have hs := Summable.of_nonneg_of_le (term_nonneg D 0 μ) (term_le D hμ.le 0) (D.summable 0 (by decide))
+  have hs := Summable.of_nonneg_of_le (term_nonneg D 0 μ) (term_le D hμ.le 0) (D.summable 0
+      (by decide))
   exact hs.tsum_pos (term_nonneg D 0 μ) 0 (by simpa [momentTerm] using D.vacuum)
 
+/-- Derivative of the logarithm of the grand partition function. -/
 theorem log_grandPartition_hasDerivAt {Z : ℕ → ℝ} {β b μ : ℝ}
     (D : GrandDomain Z β b) (hμ : μ < b) :
     HasDerivAt (fun x => log (grandPartition Z β x)) (β * meanNumber Z β μ) μ := by
   simpa [meanNumber, mul_div_assoc] using
     (moment_derivative D hμ 0 (by decide)).log (partition_pos D hμ).ne'
 
+/-- Chemical potential derivative of the mean particle number. -/
 theorem meanNumber_hasDerivAt {Z : ℕ → ℝ} {β b μ : ℝ} (D : GrandDomain Z β b) (hμ : μ < b) :
     HasDerivAt (meanNumber Z β) (β * numberVariance Z β μ) μ := by
   have hz := (partition_pos D hμ).ne'
@@ -288,6 +320,7 @@ theorem meanNumber_hasDerivAt {Z : ℕ → ℝ} {β b μ : ℝ} (D : GrandDomain
   norm_num
   field_simp
 
+/-- Second derivative of the log grand partition function. -/
 theorem log_grandPartition_secondDeriv {Z : ℕ → ℝ} {β b μ : ℝ}
     (D : GrandDomain Z β b) (hμ : μ < b) :
     HasDerivAt (deriv (fun x => log (grandPartition Z β x))) (β ^ 2 * numberVariance Z β μ) μ := by
@@ -296,6 +329,7 @@ theorem log_grandPartition_secondDeriv {Z : ℕ → ℝ} {β b μ : ℝ}
   filter_upwards [gt_mem_nhds hμ] with x hx
   exact (log_grandPartition_hasDerivAt D hx).deriv
 
+/-- Particle-number fluctuation and response. -/
 theorem fluctuation_response {Z : ℕ → ℝ} {β b μ kB T : ℝ} (D : GrandDomain Z β b) (hμ : μ < b)
     (hβ : kB * T * β = 1) :
     numberVariance Z β μ = kB * T * deriv (meanNumber Z β) μ := by
@@ -304,22 +338,39 @@ theorem fluctuation_response {Z : ℕ → ℝ} {β b μ kB T : ℝ} (D : GrandDo
 /-- Thermodynamic state and the two physical identities relating pair counts
 and the fixed-temperature density response to the grand ensemble. -/
 structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
+  /-- Canonical partition functions. -/
   Z : ℕ → ℝ
+  /-- Inverse temperature. -/
   β : ℝ
+  /-- Chemical potential. -/
   μ : ℝ
+  /-- Upper chemical potential for convergence. -/
   upper : ℝ
+  /-- Number density. -/
   ρ : ℝ
+  /-- System volume. -/
   V : ℝ
+  /-- Isothermal compressibility. -/
   κ : ℝ
+  /-- Pair distribution. -/
   g : Space → ℝ
+  /-- Convergence at the upper chemical potential. -/
   domain : GrandDomain Z β upper
+  /-- Interior chemical potential. -/
   interior : μ < upper
+  /-- Relation between temperature and its inverse. -/
   inverseTemperature : kB * T * β = 1
+  /-- Positive density. -/
   density_pos : 0 < ρ
+  /-- Positive volume. -/
   volume_pos : 0 < V
+  /-- Integrable total correlation. -/
   correlation_integrable : Integrable (totalCorrelation g)
+  /-- Mean population from density and volume. -/
   mean_eq : meanNumber Z β μ = ρ * V
+  /-- Gibbs–Duhem response. -/
   gibbsDuhem : HasDerivAt (fun x => meanNumber Z β x / V) (ρ ^ 2 * κ) μ
+  /-- Pair-count identity for number fluctuations. -/
   pairCount : numberVariance Z β μ = meanNumber Z β μ * (1 + ρ * ∫ x, totalCorrelation g x)
 
 /-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
@@ -360,6 +411,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     gibbsDuhem := by simpa [variance] using meanNumber_hasDerivAt D (μ := 0) one_pos
     pairCount := by simp [variance, mean, totalCorrelation] }⟩
 
+/-- Compressibility sum rule for the zero mode. -/
 theorem compressibility_sum_rule (M : ModelAssumptions) :
     structureFactor M.ρ M.g 0 = (numberVariance M.Z M.β M.μ / meanNumber M.Z M.β M.μ : ℝ) ∧
       numberVariance M.Z M.β M.μ / meanNumber M.Z M.β M.μ = M.ρ * M.kB * M.T * M.κ := by
@@ -378,16 +430,19 @@ private theorem structureFactor_zero_thermodynamic (M : ModelAssumptions) :
   obtain ⟨hS, hV⟩ := compressibility_sum_rule M
   rw [hS, hV]
 
+/-- Long-wavelength compressibility relation. -/
 theorem compressibility_limit (M : ModelAssumptions) :
     Tendsto (structureFactor M.ρ M.g) (𝓝 0) (𝓝 ((M.ρ * M.kB * M.T * M.κ : ℝ) : ℂ)) := by
   rw [← structureFactor_zero_thermodynamic]
   exact structureFactor_tendsto_zeroWave M.ρ M.correlation_integrable
 
+/-- Positivity of the zero mode. -/
 theorem zeroWave_pos (M : ModelAssumptions) (hκ : 0 < M.κ) :
     0 < (structureFactor M.ρ M.g 0).re := by
   rw [structureFactor_zero_thermodynamic, Complex.ofReal_re]
   exact mul_pos (mul_pos (mul_pos M.density_pos M.boltzmann_pos) M.temperature_pos) hκ
 
+/-- Ideal gas compressibility. -/
 theorem ideal_compressibility (M : ModelAssumptions) (hκ : M.κ = 1 / (M.ρ * M.kB * M.T)) :
     structureFactor M.ρ M.g 0 = 1 := by
   have hp := mul_pos (mul_pos M.density_pos M.boltzmann_pos) M.temperature_pos
@@ -397,9 +452,11 @@ private theorem space_dim : Module.finrank ℝ Space = 3 := by
   rw [(WithLp.linearEquiv 2 ℝ (ℝ × ℂ)).finrank_eq, Module.finrank_prod]
   simp
 
+/-- Radial criterion for spatial integrability. -/
 theorem radial_integrable_iff (h : ℝ → ℝ) :
     Integrable (fun x : Space => h ‖x‖) ↔ IntegrableOn (fun r => r ^ 2 * h r) (Ioi 0) := by
-  simpa [space_dim, smul_eq_mul] using (integrable_fun_norm_addHaar (volume : Measure Space) (f := h))
+  simpa [space_dim, smul_eq_mul] using (integrable_fun_norm_addHaar (volume : Measure Space) (f :=
+    h))
 
 /-- The substitution u = s²+c on a positive half-line, including its Jacobian. -/
 private theorem square_slice (f : ℝ → ℝ) {a : ℝ} (ha : 0 ≤ a) (c : ℝ) :
@@ -463,7 +520,8 @@ private theorem slice_integrable {h : ℝ → ℝ}
     field_simp
   have hm' : AEStronglyMeasurable (fun p : ℝ × ℝ => sliceWeight h p.1 p.2)
       (volume.prod (volume.restrict (Ioi 0))) :=
-    hm.comp_snd.indicator (s := {p : ℝ × ℝ | |p.1| < p.2}) (measurableSet_lt (by fun_prop) (by fun_prop))
+    hm.comp_snd.indicator (s := {p : ℝ × ℝ | |p.1| < p.2}) (measurableSet_lt (by fun_prop)
+      (by fun_prop))
   apply (integrable_prod_iff' hm').2
   constructor
   · apply Eventually.of_forall
@@ -476,7 +534,8 @@ private theorem slice_integrable {h : ℝ → ℝ}
     change 2 * ‖r ^ 2 * h r‖ = ∫ z, ‖(fun z => sliceWeight h z r) z‖
     rw [slice_as_interval]
     simp_rw [norm_indicator_eq_indicator_norm]
-    rw [integral_indicator measurableSet_Ioo, setIntegral_const, Real.volume_real_Ioo_of_le (by linarith)]
+    rw [integral_indicator measurableSet_Ioo, setIntegral_const,
+      Real.volume_real_Ioo_of_le (by linarith)]
     simp [Real.norm_eq_abs, abs_of_pos hr, sq, smul_eq_mul]
     ring
 
@@ -535,10 +594,12 @@ private theorem cosine_radial {h : ℝ → ℝ}
     (∫ x : Space, cos (inner ℝ x k) * h ‖x‖) =
       4 * π * ∫ r in Ioi 0, r ^ 2 * (sin (‖k‖ * r) / (‖k‖ * r)) * h r := by
   let q := ‖k‖
-  have hn : ‖k‖ = ‖axis q‖ := by simp [axis, WithLp.prod_norm_eq_of_L2, q, abs_of_nonneg (sqrt_nonneg _)]
+  have hn : ‖k‖ = ‖axis q‖ := by simp [axis, WithLp.prod_norm_eq_of_L2, q,
+      abs_of_nonneg (sqrt_nonneg _)]
   let f := fun x : Space => cos (inner ℝ x (axis q)) * h ‖x‖
   have hf : Integrable f := ((radial_integrable_iff h).2 hi).bdd_mul (by fun_prop)
-    (.of_forall fun x => (abs_le.mpr ⟨neg_one_le_cos _, cos_le_one _⟩ : |cos (inner ℝ x (axis q))| ≤ 1))
+    (.of_forall fun x => (abs_le.mpr ⟨neg_one_le_cos _, cos_le_one _⟩ : |cos (inner ℝ x (axis q))| ≤
+      1))
   have hp := WithLp.volume_preserving_toLp ℝ ℂ
   have hem := (WithLp.homeomorphProd 2 ℝ ℂ).symm.measurableEmbedding
   rw [radial_rotate h hn, ← hp.integral_comp hem f]
@@ -560,7 +621,8 @@ private theorem cosine_radial {h : ℝ → ℝ}
 theorem structureFactor_spherical (ρ : ℝ) {g : ℝ → ℝ}
     (hi : IntegrableOn (fun r => r ^ 2 * totalCorrelation g r) (Ioi 0)) (k : Space) (hk : 0 < ‖k‖) :
     structureFactor ρ (fun x => g ‖x‖) k =
-      ((1 + 4 * π * ρ * ∫ r in Ioi 0, r ^ 2 * (sin (‖k‖ * r) / (‖k‖ * r)) * totalCorrelation g r : ℝ) : ℂ) := by
+      ((1 + 4 * π * ρ * ∫ r in Ioi 0, r ^ 2 * (sin (‖k‖ * r) / (‖k‖ * r)) * totalCorrelation g r :
+        ℝ) : ℂ) := by
   apply Complex.ext
   · have h := integral_re (wave_integrable ((radial_integrable_iff _).2 hi) k)
     simp only [RCLike.re_to_complex, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
@@ -576,6 +638,7 @@ theorem structureFactor_spherical (ρ : ℝ) {g : ℝ → ℝ}
 /-- The value assigned at the origin does not affect the Fourier integral. -/
 def yukawaPair (A ξ r : ℝ) : ℝ := 1 + A * exp (-ξ⁻¹ * r) / r
 
+/-- Decay of Yukawa correlations. -/
 theorem yukawa_decorrelation (A : ℝ) {ξ : ℝ} (hξ : 0 < ξ) :
     Tendsto (yukawaPair A ξ) atTop (𝓝 1) := by
   unfold yukawaPair
@@ -615,7 +678,8 @@ theorem yukawa_structureFactor (ρ A : ℝ) {ξ : ℝ} (hξ : 0 < ξ) (k : Space
         ((1 + 4 * π * ρ * A / (‖l‖ ^ 2 + (ξ⁻¹) ^ 2) : ℝ) : ℂ) := by
     have hq := norm_pos_iff.mpr hl
     rw [structureFactor_spherical ρ (g := yukawaPair A ξ) hi l hq]
-    have hi' : (∫ r in Ioi 0, r ^ 2 * (sin (‖l‖ * r) / (‖l‖ * r)) * totalCorrelation (yukawaPair A ξ) r) =
+    have hi' : (∫ r in Ioi 0, r ^ 2 * (sin (‖l‖ * r) / (‖l‖ * r)) *
+        totalCorrelation (yukawaPair A ξ) r) =
         (A / ‖l‖) * ∫ r in Ioi 0, exp (-ξ⁻¹ * r) * sin (‖l‖ * r) := by
       rw [← integral_const_mul]
       apply setIntegral_congr_fun measurableSet_Ioi
@@ -633,7 +697,8 @@ theorem yukawa_structureFactor (ρ A : ℝ) {ξ : ℝ} (hξ : 0 < ξ) (k : Space
     have hs := (structureFactor_tendsto_zeroWave ρ (g := fun x => yukawaPair A ξ ‖x‖) h3).mono_left
       (nhdsWithin_le_nhds (s := ({0}ᶜ : Set Space)) (a := (0 : Space)))
     apply tendsto_nhds_unique hs
-    apply Tendsto.congr' (f₁ := fun l : Space => ((1 + 4 * π * ρ * A / (‖l‖ ^ 2 + (ξ⁻¹) ^ 2) : ℝ) : ℂ))
+    apply Tendsto.congr' (f₁ := fun l : Space => ((1 + 4 * π * ρ * A / (‖l‖ ^ 2 + (ξ⁻¹) ^ 2) : ℝ) :
+      ℂ))
     · filter_upwards [self_mem_nhdsWithin] with l hl using (pos_case l hl).symm
     · apply ContinuousAt.continuousWithinAt
       fun_prop (disch := positivity)

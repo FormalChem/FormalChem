@@ -1,9 +1,12 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Finite-lattice Kohn–Sham theory
@@ -34,6 +37,8 @@ References include Kohn–Sham (1965, DOI 10.1103/PhysRev.140.A1133), Janak
 (1982, DOI 10.1103/PhysRevLett.49.1691).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.ComputationalChemistry.KohnShamDensityFunctional
@@ -42,12 +47,14 @@ open Matrix Set Filter
 open scoped Matrix.Norms.Operator Topology
 
 variable {ι : Type*} [Fintype ι]
+/-- Real one-body matrix on the orbital index set. -/
 abbrev OneBody (ι : Type*) := Matrix ι ι ℝ
 
 /-- Internal energies on the fibre over a density. The type of states carries admissibility. -/
 def fibre {S R : Type*} (density : S → R) (internal : S → ℝ) (ρ : R) : Set ℝ :=
   internal '' {s | density s = ρ}
 
+/-- Levy constrained-search functional at a prescribed density. -/
 def levy {S R : Type*} (density : S → R) (internal : S → ℝ) (ρ : R) : ℝ :=
   sInf (fibre density internal ρ)
 
@@ -68,9 +75,11 @@ theorem levy_ground {S R : Type*} (ρ : S → R) (u : S → ℝ) (v : R → ℝ)
 /-- External plus kinetic energy, classical Hartree energy and exchange-correlation energy. -/
 def hartree (W : OneBody ι) (ρ : ι → ℝ) : ℝ := (ρ ⬝ᵥ W *ᵥ ρ) / 2
 
+/-- Kohn–Sham energy of a density matrix. -/
 def energy (T W : OneBody ι) (v : ι → ℝ) (xc : (ι → ℝ) → ℝ) (D : OneBody ι) : ℝ :=
   (T * D).trace + v ⬝ᵥ D.diag + hartree W D.diag + xc D.diag
 
+/-- Exchange-correlation remainder from constrained search. -/
 def exactXC {S : Type*} (ρ : S → ι → ℝ) (u : S → ℝ) (admissible : Set (OneBody ι))
     (T W : OneBody ι) (r : ι → ℝ) : ℝ :=
   levy ρ u r - levy (fun D : admissible => D.val.diag) (fun D => (T * D.val).trace) r -
@@ -96,7 +105,8 @@ theorem ks_ground_density {S : Type*} (ρ : S → ι → ℝ) (u : S → ℝ) (A
     (T W : OneBody ι) (v : ι → ℝ) (g : S) (D : A)
     (hg : ∀ s, u g + v ⬝ᵥ ρ g ≤ u s + v ⬝ᵥ ρ s) (hrepr : D.val.diag = ρ g)
     (hk : ∀ Q : A, Q.val.diag = D.val.diag → (T * D.val).trace ≤ (T * Q.val).trace)
-    (hb : ∀ Q : A, BddBelow (fibre (fun B : A => B.val.diag) (fun B => (T * B.val).trace) Q.val.diag)) :
+    (hb : ∀ Q : A, BddBelow (fibre (fun B : A => B.val.diag) (fun B => (T *
+      B.val).trace) Q.val.diag)) :
     energy T W v (exactXC ρ u A T W) D = u g + v ⬝ᵥ ρ g ∧
       ∀ Q : A, (∃ s, ρ s = Q.val.diag) →
         energy T W v (exactXC ρ u A T W) D ≤ energy T W v (exactXC ρ u A T W) Q := by
@@ -140,6 +150,7 @@ theorem hartree_derivative (W : OneBody ι) (hW : W.transpose = W) {r : ℝ → 
 
 variable [DecidableEq ι]
 
+/-- Effective one-body Hamiltonian. -/
 def hamiltonian (T W : OneBody ι) (v w ρ : ι → ℝ) : OneBody ι :=
   T + diagonal (v + W *ᵥ ρ + w)
 
@@ -279,9 +290,13 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 /-- A pair of adjacent particle sectors on the lower convex hull of the integer energies. -/
 structure SectorPair (κ : Type*) where
+  /-- Electron count in each sector. -/
   count : κ → ℕ
+  /-- Sector ground energy. -/
   level : κ → ℝ
+  /-- Lower electron sector. -/
   lo : κ
+  /-- Upper electron sector. -/
   hi : κ
   adjacent : count hi = count lo + 1
   supporting : ∀ k, level lo + ((count k : ℝ) - count lo) * (level hi - level lo) ≤ level k
@@ -291,6 +306,8 @@ def ensemble (P : SectorPair κ) (t : ℝ) : ℝ :=
   sInf {e | ∃ p : κ → ℝ, (∀ k, 0 ≤ p k) ∧ ∑ k, p k = 1 ∧
     (∑ k, p k * P.count k) = (P.count P.lo : ℝ) + t ∧ (∑ k, p k * P.level k) = e}
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- The supporting line bounds every feasible mixture. Mixing its two contact sectors
 attains the bound for every fractional particle number between them. -/
 theorem ensemble_segment (P : SectorPair κ) {t : ℝ} (ht : t ∈ Icc 0 1) :
@@ -322,13 +339,17 @@ theorem ensemble_segment (P : SectorPair κ) {t : ℝ} (ht : t ∈ Icc 0 1) :
           Finset.sum_add_distrib, Finset.sum_sub_distrib]
       _ ≤ _ := low
 
-private theorem segment_derivative (P : SectorPair κ) {t : ℝ} (ht : t ∈ Ioo 0 1) :
+omit [DecidableEq κ] in
+private theorem segment_derivative (P : SectorPair κ)
+    (segment : ∀ {s}, s ∈ Icc (0 : ℝ) 1 →
+      ensemble P s = P.level P.lo + s * (P.level P.hi - P.level P.lo))
+    {t : ℝ} (ht : t ∈ Ioo 0 1) :
     HasDerivAt (ensemble P) (P.level P.hi - P.level P.lo) t := by
   have h := (((hasDerivAt_id t).mul_const (P.level P.hi - P.level P.lo)).const_add (P.level P.lo))
   apply (show HasDerivAt (fun s => P.level P.lo + s * (P.level P.hi - P.level P.lo)) _ t by
     simpa using! h).congr_of_eventuallyEq
   filter_upwards [isOpen_Ioo.mem_nhds ht] with s hs
-  exact ensemble_segment P ⟨hs.1.le, hs.2.le⟩
+  exact segment ⟨hs.1.le, hs.2.le⟩
 
 /-- Explicitly supplied fractional-occupation frontier branch whose sector energies
 are attained and bounded by frozen-orbital trials. The supplied active orbital `orbital t`
@@ -337,13 +358,20 @@ is an eigenstate of the branch KS matrix orthogonal to the supplied core project
 The background, orbital and XC derivative may all relax with occupation. -/
 structure FrontierBranch (ι κ : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
     (P : SectorPair κ) (ε : ℝ → ℝ) where
+  /-- Kinetic operator. -/
   kinetic : OneBody ι
+  /-- Interaction matrix. -/
   interaction : OneBody ι
+  /-- External potential. -/
   external : ι → ℝ
+  /-- Exchange-correlation functional. -/
   xc : (ι → ℝ) → ℝ
   symmetric : interaction.transpose = interaction
+  /-- Core projector along the branch. -/
   background : ℝ → OneBody ι
+  /-- Active orbital along the branch. -/
   orbital : ℝ → ι → ℝ
+  /-- Exchange-correlation potential along the branch. -/
   xcPotential : ℝ → ι → ℝ
   minimizing : ∀ t ∈ Ioo (0 : ℝ) 1,
     let B := background t
@@ -356,18 +384,23 @@ structure FrontierBranch (ι κ : Type*) [Fintype ι] [DecidableEq ι] [Fintype 
     ensemble P t = energy kinetic interaction external xc (occupied B φ t) ∧
     ∀ s ∈ Ioo (0 : ℝ) 1, ensemble P s ≤ energy kinetic interaction external xc (occupied B φ s)
 
+/-- Kohn–Sham matrix along a frontier occupation branch. -/
 def FrontierBranch.ksMatrix {P : SectorPair κ} {ε : ℝ → ℝ}
     (F : FrontierBranch ι κ P ε) (t : ℝ) : OneBody ι :=
   hamiltonian F.kinetic F.interaction F.external (F.xcPotential t)
     (occupied (F.background t) (F.orbital t) t).diag
 
+omit [DecidableEq κ] in
 private theorem frontier_derivative {P : SectorPair κ} {ε : ℝ → ℝ}
     (F : FrontierBranch ι κ P ε) {t : ℝ} (ht : t ∈ Ioo 0 1) :
     HasDerivAt (ensemble P) (ε t) t := by
+  classical
   obtain ⟨_, _, _, hφ, _, hx, he, ha, hb⟩ := F.minimizing t ht
   exact janak F.kinetic F.interaction _ F.external _ _ F.xc _ t _ ht F.symmetric hx hφ he
-    (segment_derivative P ht).differentiableAt ha hb
+    (segment_derivative P (ensemble_segment P) ht).differentiableAt ha hb
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- For an explicitly supplied `FrontierBranch` on the removal segment, the integer left
 limit of its supplied active eigenvalue equals minus the ionization energy in the potential
 reference used for that branch's orbital energies. -/
@@ -377,7 +410,8 @@ theorem homo_ionization (P : SectorPair κ) (ε : ℝ → ℝ) (HOMO : ℝ)
     HOMO = -(P.level P.lo - P.level P.hi) := by
   have heq : ε =ᶠ[𝓝[<] 1] fun _ => P.level P.hi - P.level P.lo := by
     filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with t ht
-    exact (frontier_derivative branch ht).unique (segment_derivative P ht)
+    exact (frontier_derivative branch ht).unique
+      (segment_derivative P (ensemble_segment P) ht)
   have h := tendsto_nhds_unique hend (tendsto_const_nhds.congr' heq.symm)
   linarith
 
@@ -398,6 +432,8 @@ private theorem eigenvalue_limit {l : Filter ℝ} [l.NeBot] {A : ℝ → OneBody
     (hv.tendsto (H, φ)).comp (hA.prodMk_nhds hu)
   exact tendsto_nhds_unique hm ((he.smul hu).congr' (h.mono fun _ ht => ht.symm))
 
+-- Retain the DecidableEq parameter of the public theorem.
+set_option linter.unusedDecidableInType false in
 /-- For explicitly supplied left and right `FrontierBranch`es meeting at an integer particle
 number, together with a limiting target eigenpair `(φ, LUMO)` of the left-limit KS matrix `H`
 and a spatially uniform limiting KS matrix jump `diagonal (fun _ => Δ)`, the fundamental gap
@@ -411,15 +447,16 @@ theorem fundamental_gap (L R : SectorPair κ)
     (jl : FrontierBranch ι κ L left)
     (jr : FrontierBranch ι κ R right)
     (hl : Tendsto left (𝓝[<] 1) (𝓝 HOMO))
-    (hminus : Tendsto (fun t => jl.ksMatrix (1-t)) (𝓝[>] 0) (𝓝 H))
-    (hjump : Tendsto (fun t => jr.ksMatrix t - jl.ksMatrix (1-t)) (𝓝[>] 0)
+    (hminus : Tendsto (fun t => jl.ksMatrix (1 - t)) (𝓝[>] 0) (𝓝 H))
+    (hjump : Tendsto (fun t => jr.ksMatrix t - jl.ksMatrix (1 - t)) (𝓝[>] 0)
       (𝓝 (diagonal (fun _ => Δ))))
     (horb : Tendsto jr.orbital (𝓝[>] 0) (𝓝 φ)) :
     let gap := R.level R.hi + L.level L.lo - 2 * L.level L.hi
     gap = LUMO - HOMO + Δ ∧ (LUMO - HOMO < gap ↔ 0 < Δ) := by
   have heq : right =ᶠ[𝓝[>] 0] fun _ => R.level R.hi - R.level R.lo := by
     filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with t ht
-    exact (frontier_derivative jr ht).unique (segment_derivative R ht)
+    exact (frontier_derivative jr ht).unique
+      (segment_derivative R (ensemble_segment R) ht)
   let ε := R.level R.hi - R.level R.lo
   have hr : Tendsto right (𝓝[>] 0) (𝓝 ε) := tendsto_const_nhds.congr' heq.symm
   have hplus : Tendsto jr.ksMatrix (𝓝[>] 0) (𝓝 (H + diagonal (fun _ => Δ))) := by

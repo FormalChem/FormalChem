@@ -1,8 +1,14 @@
-import FormalChem.Thermodynamics.ColligativeProperties
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.Thermodynamics.EquationOfStateInterface
+public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import FormalChem.Thermodynamics.VirialExpansion
+public import FormalChem.Thermodynamics.ColligativeProperties
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Osmotic virial expansion
@@ -18,6 +24,8 @@ inverse branch and to give the pressure an ordinary derivative at the origin.
 McMillan and Mayer, J. Chem. Phys. 13 (1945), 276–305.
 -/
 
+@[expose] public section
+
 namespace FormalChem.Thermodynamics.OsmoticVirial
 
 open Set Filter Asymptotics MeasureTheory
@@ -25,25 +33,35 @@ open scoped Topology
 
 noncomputable section
 
+/-- Three-dimensional displacement space. -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 
+/-- Mayer function of a pair interaction. -/
 def mayer (β : ℝ) (w : Space → ℝ) (x : Space) : ℝ := Real.exp (-β * w x) - 1
 
+/-- Second cluster integral. -/
 def cluster (f : Space → ℝ) : ℝ := (∫ x, f x) / 2
 
+/-- Second osmotic virial coefficient. -/
 def secondVirial (f : Space → ℝ) : ℝ := -(∫ x, f x) / 2
 
+/-- Particle density from the activity derivative. -/
 def density (p : ℝ → ℝ) (z : ℝ) : ℝ := z * deriv p z
 
 /-- Activity expansion through the two-particle cluster, with differentiable
 thermodynamics near the vacuum. The density remainder is specified separately
 because a pointwise cubic bound alone cannot be differentiated. -/
 structure ClusterExpansion (f : Space → ℝ) where
+  /-- Reduced grand pressure. -/
   grand : ℝ → ℝ
+  /-- Integrable Mayer function. -/
   integrable : Integrable f
+  /-- Regularity of the grand pressure. -/
   smooth : ContDiffAt ℝ 2 grand 0
+  /-- Low-activity pressure expansion. -/
   pressure_series :
     (fun z => grand z - z - cluster f * z ^ 2) =O[𝓝[>] 0] (fun z => z ^ 3)
+  /-- Low-activity density expansion. -/
   density_series :
     (fun z => density grand z - z - 2 * cluster f * z ^ 2) =O[𝓝[>] 0] (fun z => z ^ 3)
 
@@ -70,7 +88,8 @@ private lemma grand_derivative : HasDerivAt s.grand 1 0 := by
   have hw : HasDerivWithinAt s.grand 1 (Ioi 0) 0 := by
     simpa [hasDerivWithinAt_iff_isLittleO, grand_zero s] using grand_linear s
   have hd := (s.smooth.differentiableAt (by decide)).hasDerivAt
-  rwa [← hw.derivWithin (uniqueDiffWithinAt_Ioi 0), hd.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ioi 0)]
+  rwa [← hw.derivWithin (uniqueDiffWithinAt_Ioi 0), hd.hasDerivWithinAt.derivWithin
+    (uniqueDiffWithinAt_Ioi 0)]
 
 private lemma density_derivative : HasStrictDerivAt (density s.grand) 1 0 := by
   have h : ContDiffAt ℝ 1 (deriv s.grand) 0 := s.smooth.derivWithin (by decide)
@@ -79,8 +98,9 @@ private lemma density_derivative : HasStrictDerivAt (density s.grand) 1 0 := by
   simpa [(grand_derivative s).deriv] using hd
 
 /-- Activity as a function of density on the branch through the vacuum. -/
-def activity : ℝ → ℝ := (density_derivative s).localInverse _ _ _ one_ne_zero
+@[no_expose] def activity : ℝ → ℝ := (density_derivative s).localInverse _ _ _ one_ne_zero
 
+/-- Local inverse of the density map. -/
 theorem activity_local_inverse :
     (∀ᶠ c in 𝓝 0, density s.grand (activity s c) = c) ∧
     (∀ᶠ z in 𝓝 0, activity s (density s.grand z) = z) := by
@@ -121,6 +141,7 @@ private lemma activity_square :
   have h' := h.mul ((activity_bound s).add (isBigO_refl (fun c : ℝ => c) _))
   exact (h'.const_mul_left (-1)).congr (fun c => by ring) (fun c => by ring)
 
+/-- Expansion of activity in density. -/
 theorem activity_inversion :
     (fun c => activity s c - (c - 2 * cluster f * c ^ 2)) =O[𝓝[>] 0] (fun c => c ^ 3) := by
   exact (((density_remainder s).const_mul_left (-1)).sub
@@ -135,15 +156,18 @@ theorem cluster_to_virial :
   exact ((hp.add (activity_inversion s)).add ((activity_square s).const_mul_left (cluster f)))
     |>.congr_left (fun c => by simp only [Function.comp_apply]; ring)
 
+/-- Osmotic pressure as a function of density. -/
 def pressure (k T c : ℝ) : ℝ := k * T * s.grand (activity s c)
 
 /-- The continuous extension of the reduced pressure at zero concentration. -/
 def reduced (k T c : ℝ) : ℝ := if c = 0 then 1 else pressure s k T c / (k * T * c)
 
+/-- Expansion of reduced osmotic pressure. -/
 theorem reduced_expansion {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
     (fun c => pressure s k T c / (k * T * c) - (1 + secondVirial f * c))
       =O[𝓝[>] 0] (fun c => c ^ 2) := by
-  have hn : ∀ᶠ c : ℝ in 𝓝[>] 0, c ≠ 0 := eventually_mem_nhdsWithin.mono fun _ h => ne_of_gt (mem_Ioi.mp h)
+  have hn : ∀ᶠ c : ℝ in 𝓝[>] 0, c ≠ 0 := eventually_mem_nhdsWithin.mono fun _ h =>
+      ne_of_gt (mem_Ioi.mp h)
   let g := fun c => pressure s k T c / (k * T * c) - (1 + secondVirial f * c)
   have h : (fun c => c * g c) =O[𝓝[>] 0] (fun c => c ^ 3) := by
     apply (cluster_to_virial s).congr' _ .rfl
@@ -155,6 +179,7 @@ theorem reduced_expansion {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
   filter_upwards [hn] with c hc
   field_simp
 
+/-- Osmotic pressure vanishes at zero density. -/
 theorem pressure_zero (k T : ℝ) : pressure s k T 0 = 0 := by
   simp [pressure, activity_zero, grand_zero]
 
@@ -185,6 +210,7 @@ private lemma reduced_derivative {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
     ring
   · simp
 
+/-- Dilute van ’t Hoff limit. -/
 theorem vanTHoff_limit {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
     Tendsto (fun c => pressure s k T c / (k * T * c)) (𝓝[>] 0) (𝓝 1) := by
   have h := (reduced_derivative s hk hT).continuousWithinAt.tendsto
@@ -193,6 +219,7 @@ theorem vanTHoff_limit {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
   filter_upwards [self_mem_nhdsWithin] with c hc
   simp [reduced, ne_of_gt (mem_Ioi.mp hc)]
 
+/-- McMillan–Mayer osmotic expansion. -/
 theorem mcmillan_mayer {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
     derivWithin (reduced s k T) (Ioi 0) 0 = -cluster f ∧
     derivWithin (reduced s k T) (Ioi 0) 0 = -(∫ x, f x) / 2 := by
@@ -223,6 +250,7 @@ theorem mayer_slope {w : Space → ℝ} {k T : ℝ} (hk : 0 < k) (hT : 0 < T)
       -(∫ x, Real.exp (-(1 / (k * T)) * w x) - 1) / 2 :=
   (mcmillan_mayer model hk hT).2
 
+/-- Sign of the coefficient for repulsive interactions. -/
 theorem repulsive_sign {β : ℝ} {w : Space → ℝ} (hβ : 0 < β)
     (hw : ∀ x, 0 ≤ w x) (hs : 0 < volume {x | 0 < w x}) (hi : Integrable (mayer β w)) :
     (∀ x, mayer β w x ≤ 0) ∧ 0 < secondVirial (mayer β w) := by
@@ -238,6 +266,7 @@ theorem repulsive_sign {β : ℝ} {w : Space → ℝ} (hβ : 0 < β)
   rw [integral_neg] at h
   exact div_pos h (by norm_num)
 
+/-- Sign of the coefficient for attractive interactions. -/
 theorem attractive_sign {β : ℝ} {w : Space → ℝ} (hβ : 0 < β)
     (hw : ∀ x, w x ≤ 0) (hs : 0 < volume {x | w x < 0}) (hi : Integrable (mayer β w)) :
     (∀ x, 0 ≤ mayer β w x) ∧ secondVirial (mayer β w) < 0 := by
@@ -251,6 +280,7 @@ theorem attractive_sign {β : ℝ} {w : Space → ℝ} (hβ : 0 < β)
   have h := (integral_pos_iff_support_of_nonneg hf hi).2 (hs.trans_le (measure_mono hsub))
   exact div_neg_of_neg_of_pos (neg_lt_zero.mpr h) (by norm_num)
 
+/-- Direction of the deviation from ideal pressure. -/
 theorem pressure_deviation {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
     (0 < secondVirial f → ∀ᶠ c in 𝓝[>] 0, k * T * c < pressure s k T c) ∧
     (secondVirial f < 0 → ∀ᶠ c in 𝓝[>] 0, pressure s k T c < k * T * c) := by
@@ -259,13 +289,13 @@ theorem pressure_deviation {k T : ℝ} (hk : 0 < k) (hT : 0 < T) :
   · intro hb
     filter_upwards [h.eventually_const_lt hb, self_mem_nhdsWithin] with c hs hc
     have hc' : 0 < c := hc
-    simp [slope_def_field, reduced, hc'.ne'] at hs
+    simp only [slope_def_field, reduced, hc'.ne', ↓reduceIte, sub_zero] at hs
     have he := sub_pos.mp ((div_pos_iff_of_pos_right hc').mp hs)
     simpa using (lt_div_iff₀ (mul_pos (mul_pos hk hT) hc')).mp he
   · intro hb
     filter_upwards [h.eventually_lt_const hb, self_mem_nhdsWithin] with c hs hc
     have hc' : 0 < c := hc
-    simp [slope_def_field, reduced, hc'.ne'] at hs
+    simp only [slope_def_field, reduced, hc'.ne', ↓reduceIte, sub_zero] at hs
     have he := sub_neg.mp (by simpa only [zero_mul] using (div_lt_iff₀ hc').mp hs)
     simpa using (div_lt_iff₀ (mul_pos (mul_pos hk hT) hc')).mp he
 
@@ -288,6 +318,7 @@ def hardSphereMayer (σ : ℝ) (x : Space) : ℝ := (if ‖x‖ < σ then 0 else
 /-- Volume of a single sphere whose contact diameter is σ. -/
 def particleVolume (σ : ℝ) : ℝ := 4 * Real.pi / 3 * (σ / 2) ^ 3
 
+/-- Second coefficient for hard spheres. -/
 theorem hardSphere_coefficient {σ : ℝ} (hσ : 0 ≤ σ) :
     secondVirial (hardSphereMayer σ) = -(∫ r in (0 : ℝ)..σ, (-1 * (4 * Real.pi)) * r ^ 2) / 2 ∧
     secondVirial (hardSphereMayer σ) = (2 * Real.pi / 3) * σ ^ 3 ∧
@@ -303,6 +334,7 @@ theorem hardSphere_coefficient {σ : ℝ} (hσ : 0 ≤ σ) :
 def squareWellMayer (σ L ε k T : ℝ) (x : Space) : ℝ :=
   (if ‖x‖ < σ then 0 else if ‖x‖ < L * σ then Real.exp (ε / (k * T)) else 1) - 1
 
+/-- Second coefficient for a square well. -/
 theorem squareWell_coefficient {σ L : ℝ} (hσ : 0 < σ) (hL : 1 < L) (ε k T : ℝ) :
     secondVirial (squareWellMayer σ L ε k T) =
       (2 * Real.pi / 3) * σ ^ 3 * (1 - (L ^ 3 - 1) * (Real.exp (ε / (k * T)) - 1)) := by
@@ -320,6 +352,7 @@ theorem squareWell_coefficient {σ L : ℝ} (hσ : 0 < σ) (hL : 1 < L) (ε k T 
   dsimp [a]
   ring
 
+/-- Theta temperature of the square well. -/
 def thetaTemperature (L ε k : ℝ) : ℝ := ε / (k * Real.log (1 + 1 / (L ^ 3 - 1)))
 
 private lemma shell_pos {L : ℝ} (hL : 1 < L) : 0 < L ^ 3 - 1 := by
@@ -328,7 +361,7 @@ private lemma shell_pos {L : ℝ} (hL : 1 < L) : 0 < L ^ 3 - 1 := by
 
 private lemma well_mono {σ L ε k : ℝ} (hσ : 0 < σ) (hL : 1 < L) (hε : 0 < ε) (hk : 0 < k) :
     StrictMonoOn (fun T => secondVirial (squareWellMayer σ L ε k T)) (Ioi 0) := by
-  intro t ht u hu htu
+  intro t ht u _hu htu
   simp only [squareWell_coefficient hσ hL]
   apply mul_lt_mul_of_pos_left _ (by positivity)
   apply sub_lt_sub_left
@@ -337,6 +370,7 @@ private lemma well_mono {σ L ε k : ℝ} (hσ : 0 < σ) (hL : 1 < L) (hε : 0 <
   apply Real.exp_lt_exp.mpr
   exact div_lt_div_of_pos_left hε (mul_pos hk ht) (mul_lt_mul_of_pos_left htu hk)
 
+/-- Cancellation of the square-well coefficient at theta temperature. -/
 theorem squareWell_theta {σ L ε k : ℝ} (hσ : 0 < σ) (hL : 1 < L) (hε : 0 < ε) (hk : 0 < k) :
     let B := fun T => secondVirial (squareWellMayer σ L ε k T)
     let θ := thetaTemperature L ε k
@@ -358,6 +392,30 @@ theorem squareWell_theta {σ L ε k : ℝ} (hσ : 0 < σ) (hL : 1 < L) (hε : 0 
   have hm := well_mono hσ hL hε hk
   rw [← hz]
   exact ⟨hm.eq_iff_eq hT ht, hm.lt_iff_lt hT ht, hm.lt_iff_lt ht hT⟩
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.Thermodynamics.EquationOfStateClass
+
+/-- With R = N k the molar factor equals reduced pressure at number density N/V. -/
+theorem reduced_eq_compressibility {M : Type*} [EquationOfState M] (model : M)
+    (temp : PositiveTemperature) (k : BoltzmannConstant) (v : Quantity MolarVolume)
+    (hv : EquationOfState.minVolume model < v.value) {N : ℝ} (hN : 0 < N)
+    (hR : EquationOfState.gasConstant model = N * k.kB)
+    (hp : EquationOfState.pressure model temp.T v.value =
+      pressure s k.kB temp.T (N / v.value)) :
+    reduced s k.kB temp.T (N / v.value) = compressibilityFactor model temp.T v.value := by
+  have hV := (EquationOfState.minVolume_nonneg model).trans_lt hv
+  rw [reduced, ite_eq_right (div_pos hN hV).ne', compressibilityFactor, hp, hR]
+  field_simp [k.kB_pos, temp.T_pos]
+
+/-- The hard-sphere osmotic slope agrees with the radial gas-phase Mayer integral. -/
+theorem hardSphere_molar_slope {σ N : ℝ} (hσ : 0 ≤ σ) (hN : 0 < N)
+    (gas : ClusterExpansion (hardSphereMayer σ)) (k : BoltzmannConstant)
+    (temp : PositiveTemperature) :
+    derivWithin (fun c => reduced gas k.kB temp.T (N * c)) (Ioi 0) 0 =
+      N * VirialExpansion.radialSecond (VirialExpansion.hardSphereMayer σ) := by
+  rw [(molar_reduced_expansion gas hN k.kB_pos temp.T_pos).2,
+    (hardSphere_coefficient hσ).2.1, (VirialExpansion.hardSphere_second hσ).1]
 
 end
 end FormalChem.Thermodynamics.OsmoticVirial

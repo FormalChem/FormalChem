@@ -1,21 +1,21 @@
-import Mathlib.Analysis.Convex.Integral
-import Mathlib.Probability.Distributions.Gaussian.Real
-import FormalChem.StatisticalMechanics.KuboLinearResponse
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-
+module
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.CanonicalSystem
+public import Chemlib.Foundations.QuantityBridge
+public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import FormalChem.StatisticalMechanics.KuboLinearResponse
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
 /-!
 # Nonequilibrium work
-
 An isolated classical protocol is represented by its Liouville map between the
 endpoint phase spaces. Volume preservation is the dynamical input. The reverse
 experiment starts in the final canonical ensemble and reverses momentum at both
 ends of the inverse flow. Work is positive for energy supplied to the system.
-
 References: C. Jarzynski, Phys. Rev. Lett. 78 (1997), 2690–2693;
 G. E. Crooks, Phys. Rev. E 60 (1999), 2721–2726.
-
 ## ModelAssumptions
-
 1. `ModelAssumptions` gives both endpoints measurable energies and positive partition
    integrals at the same positive inverse temperature β. Flow and reversal are measurable
    equivalences preserving the same volume. Reversal is involutive and preserves both energies.
@@ -31,6 +31,8 @@ G. E. Crooks, Phys. Rev. E 60 (1999), 2721–2726.
    It needs neither a slow protocol nor a Gaussian work distribution.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.StatisticalMechanics.NonequilibriumWork
@@ -39,43 +41,55 @@ open MeasureTheory ProbabilityTheory Real Set Filter
 open scoped ENNReal NNReal ProbabilityTheory
 
 variable {Ω : Type*} [MeasurableSpace Ω]
-
+/-- Integral of the Boltzmann weight. -/
 def partition (μ : Measure Ω) (β : ℝ) (H : Ω → ℝ) : ℝ :=
   ∫ x, exp (-β * H x) ∂μ
-
+/-- Helmholtz energy from the partition function. -/
 def helmholtz (β Z : ℝ) : ℝ := -log Z / β
 
 /-- A positive real Bochner integral also ensures integrability of the Boltzmann weight. -/
 structure Canonical (μ : Measure Ω) (β : ℝ) where
+  /-- Energy of a microstate. -/
   energy : Ω → ℝ
+  /-- Measurability of energy. -/
   measurable : Measurable energy
+  /-- Positive partition integral. -/
   partition_pos : 0 < partition μ β energy
 
 namespace Canonical
 
 variable {μ : Measure Ω} {β : ℝ} (A : Canonical μ β)
 
+/-- Canonical partition function. -/
 def Z := partition μ β A.energy
+/-- Canonical free energy. -/
 def freeEnergy := helmholtz β A.Z
+/-- Normalized Boltzmann density. -/
 def density (x : Ω) := exp (-β * A.energy x) / A.Z
+/-- Canonical probability law. -/
 def law := μ.withDensity (fun x => ENNReal.ofReal (A.density x))
 
+/-- The canonical density is measurable. -/
 @[fun_prop] theorem measurable_density : Measurable A.density :=
   ((measurable_const.mul A.measurable).exp).div_const _
 
+/-- The canonical density is positive. -/
 theorem density_pos (x : Ω) : 0 < A.density x := div_pos (exp_pos _) A.partition_pos
 
+/-- The canonical density integrates to one. -/
 theorem density_integral : ∫ x, A.density x ∂μ = 1 := by
   unfold density
   rw [integral_div]
   exact div_self A.partition_pos.ne'
 
+/-- The normalized Boltzmann weight defines a probability measure. -/
 instance : IsProbabilityMeasure A.law where
   measure_univ := by
     rw [law, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal (integrable_of_integral_eq_one A.density_integral)
         (ae_of_all _ fun x => (A.density_pos x).le), A.density_integral, ENNReal.ofReal_one]
 
+/-- Canonical expectation as a weighted volume integral. -/
 theorem integral_law (g : Ω → ℝ) :
     ∫ x, g x ∂A.law = ∫ x, A.density x * g x ∂μ := by
   rw [law, integral_withDensity_eq_integral_toReal_smul (by fun_prop) (by simp)]
@@ -84,55 +98,80 @@ theorem integral_law (g : Ω → ℝ) :
 private theorem density_exp (hb : β ≠ 0) (x : Ω) :
     A.density x = exp (-β * (A.energy x - A.freeEnergy)) := by
   rw [density, show -β * (A.energy x - A.freeEnergy) = -β * A.energy x - log A.Z by
-    unfold freeEnergy helmholtz; field_simp; ring, exp_sub, exp_log (show 0 < A.Z from A.partition_pos)]
+    unfold freeEnergy helmholtz; field_simp; ring, exp_sub, exp_log (show 0 <
+      A.Z from A.partition_pos)]
 
 end Canonical
 
 /-- Endpoint data, phase volume, exact protocol and microscopic time reversal. -/
 structure ModelAssumptions (Ω : Type*) [MeasurableSpace Ω] where
+  /-- Phase volume. -/
   volume : Measure Ω
+  /-- Common inverse temperature. -/
   beta : ℝ
+  /-- Positive inverse temperature. -/
   beta_pos : 0 < beta
+  /-- Initial ensemble. -/
   initial : Canonical volume beta
+  /-- Final ensemble. -/
   final : Canonical volume beta
+  /-- Protocol map. -/
   flow : Ω ≃ᵐ Ω
+  /-- Volume preservation. -/
   liouville : MeasurePreserving flow volume volume
+  /-- Momentum reversal. -/
   reversal : Ω ≃ᵐ Ω
+  /-- Reversal preserves volume. -/
   reversal_preserves : MeasurePreserving reversal volume volume
+  /-- Reversal is involutive. -/
   involutive : Function.Involutive reversal
+  /-- Initial energy is even. -/
   initial_even : ∀ x, initial.energy (reversal x) = initial.energy x
+  /-- Final energy is even. -/
   final_even : ∀ x, final.energy (reversal x) = final.energy x
 
 variable (M : ModelAssumptions Ω)
 
+/-- Final minus initial free energy. -/
 def deltaF := M.final.freeEnergy - M.initial.freeEnergy
+/-- Energy supplied by the protocol. -/
 def work (x : Ω) := M.final.energy (M.flow x) - M.initial.energy x
+/-- Time reversal of the inverse flow. -/
 def reverseFlow := (M.reversal.trans M.flow.symm).trans M.reversal
+/-- Work supplied in the reverse experiment. -/
 def reverseWork (x : Ω) := M.initial.energy (reverseFlow M x) - M.final.energy x
 
+/-- The reverse flow preserves volume. -/
 theorem reverse_liouville : MeasurePreserving (reverseFlow M) M.volume M.volume :=
   M.reversal_preserves.comp ((MeasurePreserving.symm M.flow M.liouville).comp M.reversal_preserves)
 
+/-- Forward work is measurable. -/
 @[fun_prop] theorem measurable_work : Measurable (work M) :=
   (M.final.measurable.comp M.flow.measurable).sub M.initial.measurable
 
+/-- Reverse work is measurable. -/
 @[fun_prop] theorem measurable_reverseWork : Measurable (reverseWork M) :=
   (M.initial.measurable.comp (reverseFlow M).measurable).sub M.final.measurable
 
+/-- Time reversal negates work. -/
 theorem work_antisymmetry (x : Ω) : reverseWork M (M.reversal (M.flow x)) = -work M x := by
   simp [work, reverseWork, reverseFlow, M.involutive _, M.initial_even, M.final_even]
 
+/-- Exponential free-energy difference as a partition ratio. -/
 theorem exp_freeEnergy : exp (-M.beta * deltaF M) = M.final.Z / M.initial.Z := by
   rw [show -M.beta * deltaF M = log M.final.Z - log M.initial.Z by
     unfold deltaF Canonical.freeEnergy helmholtz; field_simp [M.beta_pos.ne']; ring,
-    exp_sub, exp_log (show 0 < M.final.Z from M.final.partition_pos), exp_log (show 0 < M.initial.Z from M.initial.partition_pos)]
+    exp_sub, exp_log (show 0 < M.final.Z from M.final.partition_pos), exp_log (show 0 <
+      M.initial.Z from M.initial.partition_pos)]
 
+/-- Exponential work identity in terms of partition functions. -/
 theorem jarzynski_partition :
     ∫ x, exp (-M.beta * work M x) ∂M.initial.law = M.final.Z / M.initial.Z := by
   rw [Canonical.integral_law]
   change _ = (∫ y, exp (-M.beta * M.final.energy y) ∂M.volume) / M.initial.Z
   rw [← integral_div]
-  apply Eq.trans _ (M.liouville.integral_comp' (fun x => exp (-M.beta * M.final.energy x) / M.initial.Z))
+  apply Eq.trans _ (M.liouville.integral_comp' (fun x => exp (-M.beta *
+    M.final.energy x) / M.initial.Z))
   apply integral_congr_ae
   filter_upwards with x
   unfold Canonical.density work
@@ -140,6 +179,7 @@ theorem jarzynski_partition :
   congr 2
   ring
 
+/-- Jarzynski equality for the protocol. -/
 theorem jarzynski : ∫ x, exp (-M.beta * work M x) ∂M.initial.law = exp (-M.beta * deltaF M) :=
   (jarzynski_partition M).trans (exp_freeEnergy M).symm
 
@@ -167,6 +207,7 @@ theorem crooks (f : ℝ → ℝ) :
   rw [work_antisymmetry, neg_neg, ← tilt_density]
   ring
 
+/-- Jarzynski equality from the Crooks relation. -/
 theorem jarzynski_of_crooks :
     ∫ x, exp (-M.beta * work M x) ∂M.initial.law = exp (-M.beta * deltaF M) := by
   have h := crooks M (fun _ => 1)
@@ -174,10 +215,12 @@ theorem jarzynski_of_crooks :
   simp_rw [mul_sub, exp_sub, integral_div] at h
   exact (div_eq_one_iff_eq (exp_pos _).ne').mp h
 
+/-- Probability distribution of forward work. -/
 def forwardLaw := M.initial.law.map (work M)
 /-- The reflected reverse work law assigns to a set S the reverse probability of −S. -/
 def reflectedLaw := M.final.law.map (fun y => -reverseWork M y)
 
+/-- Change of measure under the forward flow. -/
 theorem crooks_pushforward :
     reflectedLaw M = (forwardLaw M).withDensity
       (fun w => ENNReal.ofReal (exp (-M.beta * (w - deltaF M)))) := by
@@ -216,6 +259,7 @@ theorem crooks_density_ratio (p r : ℝ → ℝ≥0) (hp : Measurable p) (hr : M
   rw [mul_comm _ (p w : ℝ), mul_assoc, ← exp_add]
   simp
 
+/-- Probability distribution of reverse work. -/
 def reverseLaw := M.final.law.map (reverseWork M)
 
 /-- For Lebesgue densities of the two unreflected work laws, reflection contributes
@@ -250,24 +294,25 @@ theorem crooks_continuous_density (p r : ℝ → ℝ≥0) (hp : Continuous p) (h
   have he : (fun x => (p x : ℝ) / (r (-x) : ℝ)) =ᵐ[volume.restrict U]
       (fun x => exp (M.beta * (x - deltaF M))) := (ae_restrict_iff' ho.measurableSet).mpr ha
   have hn : Continuous (fun x => (p x : ℝ)) := NNReal.continuous_coe.comp hp
-  have hd : Continuous (fun x => (r (-x) : ℝ)) := NNReal.continuous_coe.comp (hr.comp continuous_neg)
+  have hd : Continuous (fun x => (r (-x) : ℝ)) := NNReal.continuous_coe.comp
+      (hr.comp continuous_neg)
   have hdiv := hn.continuousOn.div (s := U) hd.continuousOn
     (fun x hx => NNReal.coe_ne_zero.mpr (show 0 < r (-x) from hx).ne')
   exact Measure.eqOn_open_of_ae_eq he ho hdiv (by fun_prop) (show w ∈ U from hw)
 
 private theorem exp_integrable : Integrable (fun x => exp (-M.beta * work M x)) M.initial.law :=
   .of_integral_ne_zero ((jarzynski M) ▸ (exp_pos _).ne')
-
+/-- Mean work bounds the free-energy difference. -/
 theorem second_law (hw : Integrable (work M) M.initial.law) :
     deltaF M ≤ ∫ x, work M x ∂M.initial.law := by
   have hj := convexOn_exp.map_integral_le continuous_exp.continuousOn isClosed_univ
     (ae_of_all _ fun _ => mem_univ _) (hw.const_mul (-M.beta)) (exp_integrable M)
   rw [integral_const_mul, jarzynski, exp_le_exp] at hj
   nlinarith [M.beta_pos]
-
+/-- Mean dissipated work is nonnegative. -/
 theorem dissipated_work_nonneg (hw : Integrable (work M) M.initial.law) :
     0 ≤ (∫ x, work M x ∂M.initial.law) - deltaF M := sub_nonneg.mpr (second_law M hw)
-
+/-- Equality criterion for the mean-work bound. -/
 theorem second_law_eq_iff (hw : Integrable (work M) M.initial.law) :
     (∫ x, work M x ∂M.initial.law) = deltaF M ↔ ∀ᵐ x ∂M.initial.law, work M x = deltaF M := by
   constructor
@@ -281,7 +326,7 @@ theorem second_law_eq_iff (hw : Integrable (work M) M.initial.law) :
   · intro he
     rw [integral_congr_ae he]
     simp
-
+/-- Exponential bound on the probability of a work deficit. -/
 theorem violation_tail (ξ : ℝ) (_hξ : 0 ≤ ξ) :
     M.initial.law.real {x | work M x ≤ deltaF M - ξ} ≤ exp (-M.beta * ξ) := by
   have h := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ fun x => (exp_pos _).le)
@@ -296,7 +341,6 @@ theorem violation_tail (ξ : ℝ) (_hξ : 0 ≤ ξ) :
   rw [← exp_sub]
   congr 1
   ring
-
 /-- For Gaussian work the cumulant expansion terminates exactly at its variance. -/
 theorem gaussian_freeEnergy {m : ℝ} {v : ℝ≥0}
     (h : HasLaw (work M) (gaussianReal m v) M.initial.law) :
@@ -305,7 +349,6 @@ theorem gaussian_freeEnergy {m : ℝ} {v : ℝ≥0}
   have hh := exp_injective he
   apply mul_left_cancel₀ M.beta_pos.ne'
   linarith only [hh]
-
 /-- The variance in the Gaussian dissipation formula is Kubo's connected
 equal-time work autocorrelation in the initial canonical ensemble. -/
 theorem gaussian_dissipation {m : ℝ} {v : ℝ≥0}
@@ -318,7 +361,6 @@ theorem gaussian_dissipation {m : ℝ} {v : ℝ≥0}
   simp_rw [← sq]
   rw [hv, h.integral_eq, integral_id_gaussianReal, gaussian_freeEnergy M h]
   ring
-
 /-- Ratio of exact atom probabilities, allowing multiple trajectories with the same work. -/
 theorem crooks_atom_ratio (w : ℝ) (hr : 0 < (reflectedLaw M).real {w}) :
     (forwardLaw M).real {w} / (reflectedLaw M).real {w} = exp (M.beta * (w - deltaF M)) := by
@@ -338,13 +380,21 @@ variable {S : Type*} [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S
 Microscopic reversal uses the transpose. Normalization in both directions makes
 K doubly stochastic; no symmetry assumption K(i,j) = K(j,i) is needed. -/
 structure ModelAssumptions (S : Type*) [Fintype S] where
+  /-- Inverse temperature. -/
   beta : ℝ
+  /-- Positive inverse temperature. -/
   beta_pos : 0 < beta
+  /-- Initial energies. -/
   initial : S → ℝ
+  /-- Final energies. -/
   final : S → ℝ
+  /-- Transition probabilities. -/
   transition : S → S → ℝ
+  /-- Nonnegative probabilities. -/
   nonneg : ∀ i j, 0 ≤ transition i j
+  /-- Unit row sums. -/
   rows : ∀ i, ∑ j, transition i j = 1
+  /-- Unit column sums. -/
   columns : ∀ j, ∑ i, transition i j = 1
 
 variable (K : ModelAssumptions S)
@@ -352,7 +402,7 @@ variable (K : ModelAssumptions S)
 /-- Reference measure on endpoint pairs (i,j), with mass K(i,j). -/
 def paths : Measure (S × S) := Measure.count.withDensity
   (fun z => ENNReal.ofReal (K.transition z.1 z.2))
-
+/-- Path integral as a sum over endpoint pairs. -/
 theorem integral_paths (g : S × S → ℝ) :
     (∫ z, g z ∂paths K) = ∑ i, ∑ j, K.transition i j * g (i,j) := by
   rw [paths, integral_withDensity_eq_integral_toReal_smul (measurable_of_countable _) (by simp),
@@ -360,11 +410,14 @@ theorem integral_paths (g : S × S → ℝ) :
   simp [ENNReal.toReal_ofReal (K.nonneg _ _), smul_eq_mul]
 
 private theorem initial_partition :
-    partition (paths K) K.beta (fun z => K.initial z.1) = Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.initial := by
-  simp [partition, integral_paths, ← Finset.sum_mul, K.rows, Chemlib.StatisticalMechanics.BoltzmannGibbs.Z]
+    partition (paths K) K.beta (fun z => K.initial z.1) =
+      Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.initial := by
+  simp [partition, integral_paths, ← Finset.sum_mul, K.rows,
+    Chemlib.StatisticalMechanics.BoltzmannGibbs.Z]
 
 private theorem final_partition :
-    partition (paths K) K.beta (fun z => K.final z.2) = Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.final := by
+    partition (paths K) K.beta (fun z => K.final z.2) =
+      Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.final := by
   rw [partition, integral_paths, Finset.sum_comm]
   simp [← Finset.sum_mul, K.columns, Chemlib.StatisticalMechanics.BoltzmannGibbs.Z]
 
@@ -377,9 +430,11 @@ def model : NonequilibriumWork.ModelAssumptions (S × S) where
   beta := K.beta
   beta_pos := K.beta_pos
   initial := ⟨fun z => K.initial z.1, measurable_of_countable _,
-    (initial_partition K) ▸ Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
+    by exact (initial_partition K) ▸
+      Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
   final := ⟨fun z => K.final z.2, measurable_of_countable _,
-    (final_partition K) ▸ Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
+    by exact (final_partition K) ▸
+      Chemlib.StatisticalMechanics.BoltzmannGibbs.Z_pos _ _ K.beta_pos⟩
   flow := MeasurableEquiv.refl _
   reversal := MeasurableEquiv.refl _
   liouville := MeasurePreserving.id _
@@ -387,53 +442,61 @@ def model : NonequilibriumWork.ModelAssumptions (S × S) where
   involutive := fun _ => rfl
   initial_even := fun _ => rfl
   final_even := fun _ => rfl
-
+/-- Expectation over forward paths. -/
 theorem forward_expectation (g : S × S → ℝ) :
     (∫ z, g z ∂(model K).initial.law) =
-      ∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.initial i * K.transition i j * g (i,j) := by
+      ∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.initial i *
+        K.transition i j * g (i,j) := by
   rw [Canonical.integral_law]
   change (∫ z, (model K).initial.density z * g z ∂paths K) = _
   rw [integral_paths]
-  simp [Canonical.density, Canonical.Z, model, initial_partition, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz, mul_left_comm,
+  simp [Canonical.density, Canonical.Z, model, initial_partition,
+    Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz, mul_left_comm,
     mul_assoc]
-
+/-- Expectation over reversed paths. -/
 theorem reverse_expectation (g : S × S → ℝ) :
     (∫ z, g z ∂(model K).final.law) =
-      ∑ j, ∑ i, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.final j * K.transition i j * g (i,j) := by
+      ∑ j, ∑ i, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.final j *
+        K.transition i j * g (i,j) := by
   rw [Canonical.integral_law]
   change (∫ z, (model K).final.density z * g z ∂paths K) = _
   rw [integral_paths, Finset.sum_comm]
-  simp [Canonical.density, Canonical.Z, model, final_partition, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz, mul_left_comm,
+  simp [Canonical.density, Canonical.Z, model, final_partition,
+    Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz, mul_left_comm,
     mul_assoc]
-
+/-- Exponential work average for a finite protocol. -/
 theorem exponential_work :
-    (∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.initial i * K.transition i j *
+    (∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.initial i *
+      K.transition i j *
       exp (-K.beta * (K.final j - K.initial i))) =
-        Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.final / Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.initial := by
+        Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.final /
+          Chemlib.StatisticalMechanics.BoltzmannGibbs.Z K.beta K.initial := by
   have h := jarzynski_partition (model K)
   rw [forward_expectation] at h
   simpa only [Canonical.Z, model, work, MeasurableEquiv.refl_apply, initial_partition,
     final_partition] using h
-
+/-- Lower bound on the mean work of a finite protocol. -/
 theorem mean_work_bound :
-    deltaF (model K) ≤ ∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.initial i * K.transition i j *
+    deltaF (model K) ≤ ∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.initial
+      i * K.transition i j *
       (K.final j - K.initial i) := by
   have h := second_law (model K) Integrable.of_finite
   rw [forward_expectation] at h
   exact h
-
 /-- Exact probability of a forward work value, summing all contributing state pairs. -/
-def forwardBin (w : ℝ) := ∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.initial i *
+def forwardBin (w : ℝ) := ∑ i, ∑ j, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta
+    K.initial i *
   K.transition i j * (if K.final j - K.initial i = w then 1 else 0)
-
 /-- The reversed experiment starts from the final Gibbs probabilities and uses Kᵀ. -/
-def reverseBin (w : ℝ) := ∑ j, ∑ i, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.final j *
+def reverseBin (w : ℝ) := ∑ j, ∑ i, Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.final
+    j *
   K.transition i j * (if K.initial i - K.final j = w then 1 else 0)
-
+/-- Forward and reverse work histogram ratio. -/
 theorem histogram_ratio (w : ℝ) (hr : 0 < reverseBin K (-w)) :
     forwardBin K w / reverseBin K (-w) = exp (K.beta * (w - deltaF (model K))) := by
   have hf : (forwardLaw (model K)).real {w} = forwardBin K w := by
-    rw [forwardLaw, measureReal_def, Measure.map_apply (measurable_work _) (measurableSet_singleton _)]
+    rw [forwardLaw, measureReal_def, Measure.map_apply (measurable_work _) (measurableSet_singleton
+      _)]
     change (model K).initial.law.real _ = _
     rw [← integral_indicator_one (measurable_work (model K) (measurableSet_singleton w)),
       forward_expectation]
@@ -446,7 +509,8 @@ theorem histogram_ratio (w : ℝ) (hr : 0 < reverseBin K (-w)) :
       reverse_expectation]
     unfold reverseBin
     refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ =>
-      congrArg (fun t : ℝ => Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.final j * K.transition i j * t) ?_
+      congrArg (fun t : ℝ => Chemlib.StatisticalMechanics.BoltzmannGibbs.boltz K.beta K.final j *
+        K.transition i j * t) ?_
     change ({z : S × S | -(K.initial z.1 - K.final z.2) = w}.indicator 1 (i,j)) = _
     have he : K.initial i - K.final j = -w ↔ K.final j - K.initial i = w := by
       constructor <;> intro h <;> linarith
@@ -460,27 +524,36 @@ namespace TranslatingTrap
 
 /-- Instantaneous displacement of a one-dimensional classical harmonic trap. -/
 structure ModelAssumptions where
+  /-- Inverse temperature. -/
   beta : ℝ
+  /-- Particle mass. -/
   mass : ℝ
+  /-- Trap stiffness. -/
   stiffness : ℝ
+  /-- Displacement. -/
   shift : ℝ
+  /-- Positive inverse temperature. -/
   beta_pos : 0 < beta
+  /-- Positive particle mass. -/
   mass_pos : 0 < mass
+  /-- Positive stiffness. -/
   stiffness_pos : 0 < stiffness
 
 variable (T : ModelAssumptions)
 
+/-- Hamiltonian of the displaced harmonic trap. -/
 def energy (a : ℝ) (z : ℝ × ℝ) : ℝ :=
   z.2 ^ 2 / (2 * T.mass) + T.stiffness * (z.1 - a) ^ 2 / 2
-
+/-- Equilibrium variance of position. -/
 def positionVariance : ℝ≥0 :=
   ⟨(T.beta * T.stiffness)⁻¹, (inv_pos.mpr (mul_pos T.beta_pos T.stiffness_pos)).le⟩
-
+/-- Equilibrium variance of momentum. -/
 def momentumVariance : ℝ≥0 := ⟨T.mass / T.beta, (div_pos T.mass_pos T.beta_pos).le⟩
 
-private theorem vx_pos : 0 < (positionVariance T : ℝ) := inv_pos.mpr (mul_pos T.beta_pos T.stiffness_pos)
+private theorem vx_pos : 0 < (positionVariance T : ℝ) :=
+    inv_pos.mpr (mul_pos T.beta_pos T.stiffness_pos)
 private theorem vp_pos : 0 < (momentumVariance T : ℝ) := div_pos T.mass_pos T.beta_pos
-
+/-- Normalization of the phase-space Gaussian. -/
 def normalizer : ℝ := √(2 * π * positionVariance T) * √(2 * π * momentumVariance T)
 
 private theorem normalizer_pos : 0 < normalizer T := by
@@ -491,7 +564,8 @@ private theorem normalizer_pos : 0 < normalizer T := by
 
 private theorem boltzmann_factor (a : ℝ) (z : ℝ × ℝ) :
     exp (-T.beta * energy T a z) = normalizer T *
-      (gaussianPDFReal a (positionVariance T) z.1 * gaussianPDFReal 0 (momentumVariance T) z.2) := by
+      (gaussianPDFReal a (positionVariance T) z.1 *
+        gaussianPDFReal 0 (momentumVariance T) z.2) := by
   have hx : 0 < √(2 * π * (positionVariance T : ℝ)) := by have := vx_pos T; positivity
   have hp : 0 < √(2 * π * (momentumVariance T : ℝ)) := by have := vp_pos T; positivity
   unfold normalizer gaussianPDFReal
@@ -509,7 +583,7 @@ private theorem boltzmann_factor (a : ℝ) (z : ℝ × ℝ) :
       generalize √(2 * π * (positionVariance T : ℝ)) = u at hx ⊢
       generalize √(2 * π * (momentumVariance T : ℝ)) = v at hp ⊢
       field_simp
-
+/-- Partition function of the harmonic trap. -/
 theorem trap_partition (a : ℝ) :
     partition (volume : Measure (ℝ × ℝ)) T.beta (energy T a) = normalizer T := by
   unfold partition
@@ -518,12 +592,12 @@ theorem trap_partition (a : ℝ) :
     integral_gaussianPDFReal_eq_one a (NNReal.coe_ne_zero.mp (vx_pos T).ne'),
     integral_gaussianPDFReal_eq_one 0 (NNReal.coe_ne_zero.mp (vp_pos T).ne')]
   simp
-
+/-- Canonical state at a specified trap position. -/
 def endpoint (a : ℝ) : Canonical (volume : Measure (ℝ × ℝ)) T.beta where
   energy := energy T a
   measurable := by unfold energy; fun_prop
-  partition_pos := (trap_partition T a) ▸ normalizer_pos T
-
+  partition_pos := by exact (trap_partition T a) ▸ normalizer_pos T
+/-- Gaussian representation of the canonical law. -/
 theorem canonical_law (a : ℝ) : (endpoint T a).law =
     (gaussianReal a (positionVariance T)).prod (gaussianReal 0 (momentumVariance T)) := by
   rw [gaussianReal_of_var_ne_zero _ (NNReal.coe_ne_zero.mp (vx_pos T).ne'),
@@ -536,7 +610,6 @@ theorem canonical_law (a : ℝ) : (endpoint T a).law =
   rw [trap_partition, boltzmann_factor, mul_div_cancel_left₀ _ (normalizer_pos T).ne',
     ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)]
   rfl
-
 /-- The quench fixes phase points. Physical time reversal acts by (x,p) ↦ (x,−p). -/
 def model : NonequilibriumWork.ModelAssumptions (ℝ × ℝ) where
   volume := volume
@@ -547,21 +620,23 @@ def model : NonequilibriumWork.ModelAssumptions (ℝ × ℝ) where
   flow := MeasurableEquiv.refl _
   liouville := MeasurePreserving.id _
   reversal := (MeasurableEquiv.refl ℝ).prodCongr (MeasurableEquiv.neg ℝ)
-  reversal_preserves := (MeasurePreserving.id (volume : Measure ℝ)).prod (Measure.measurePreserving_neg _)
+  reversal_preserves := (MeasurePreserving.id (volume :
+    Measure ℝ)).prod (Measure.measurePreserving_neg _)
   involutive := by rintro ⟨x,p⟩; change (x, - -p) = (x,p); simp
   initial_even := by intro z; change (-z.2)^2 / _ + _ = z.2^2 / _ + _; rw [neg_sq]; rfl
   final_even := by intro z; change (-z.2)^2 / _ + _ = z.2^2 / _ + _; rw [neg_sq]; rfl
-
+/-- Translation of the trap leaves its free energy unchanged. -/
 theorem freeEnergy_difference : deltaF (model T) = 0 := by
   simp [deltaF, model, Canonical.freeEnergy, Canonical.Z, endpoint, trap_partition]
-
+/-- Work of an instantaneous displacement. -/
 theorem quench_work (z : ℝ × ℝ) :
     work (model T) z = T.stiffness * T.shift^2 / 2 - T.stiffness * T.shift * z.1 := by
   change energy T T.shift z - energy T 0 z = _
   unfold energy
   ring
-
+/-- Mean displacement work. -/
 def quenchMean := T.stiffness * T.shift^2 / 2
+/-- Variance parameter for the work of an instantaneous displacement. -/
 def quenchVariance : ℝ≥0 := ⟨T.stiffness * T.shift^2 / T.beta,
   div_nonneg (mul_nonneg T.stiffness_pos.le (sq_nonneg _)) T.beta_pos.le⟩
 
@@ -588,36 +663,37 @@ private theorem affine_law (a : ℝ) :
   rw [show work (model T) = (fun z => quenchMean T - T.stiffness * T.shift * z.1)
     from funext (quench_work T)]
   exact h
-
+/-- Gaussian law of the forward work. -/
 theorem forward_work_law : HasLaw (work (model T))
     (gaussianReal (quenchMean T) (quenchVariance T)) (model T).initial.law := by
   change HasLaw _ _ (endpoint T 0).law
   simpa only [mul_zero, sub_zero] using affine_law T 0
-
+/-- Law of reflected reverse work. -/
 theorem reflected_work_law : HasLaw (fun z => -reverseWork (model T) z)
     (gaussianReal (-quenchMean T) (quenchVariance T)) (model T).final.law := by
   have h := affine_law T T.shift
-  rw [show quenchMean T - T.stiffness * T.shift * T.shift = -quenchMean T by unfold quenchMean; ring] at h
+  rw [show quenchMean T - T.stiffness * T.shift * T.shift = -quenchMean T by
+    unfold quenchMean; ring] at h
   have he : (fun z => -reverseWork (model T) z) = work (model T) := by
     funext z
     change -(energy T 0 (z.1, - -z.2) - energy T T.shift z) = energy T T.shift z - energy T 0 z
     simp
   rwa [he]
-
+/-- Expected work of a trap translation. -/
 theorem mean_work : (∫ z, work (model T) z ∂(model T).initial.law) = T.stiffness * T.shift^2 / 2 :=
   (forward_work_law T).integral_eq.trans integral_id_gaussianReal
-
+/-- Strict positivity of mean work for a nonzero displacement. -/
 theorem mean_work_pos (hs : T.shift ≠ 0) : 0 < ∫ z, work (model T) z ∂(model T).initial.law := by
   rw [mean_work]
   exact div_pos (mul_pos T.stiffness_pos (sq_pos_of_ne_zero hs)) (by norm_num)
-
-theorem work_variance : Var[work (model T); (model T).initial.law] = T.stiffness * T.shift^2 / T.beta :=
+/-- Variance of work for a trap translation. -/
+theorem work_variance : Var[work (model T); (model T).initial.law] = T.stiffness *
+    T.shift^2 / T.beta :=
   (forward_work_law T).variance_eq.trans variance_id_gaussianReal
-
+/-- Exponential work average for the trap. -/
 theorem exponential_work : ∫ z, exp (-T.beta * work (model T) z) ∂(model T).initial.law = 1 := by
   change (∫ z, exp (-(model T).beta * work (model T) z) ∂(model T).initial.law) = 1
   rw [jarzynski, freeEnergy_difference, mul_zero, exp_zero]
-
 /-- For nonzero displacement the two Gaussian densities are everywhere positive,
 so their Crooks ratio holds pointwise for these continuous representatives. -/
 theorem density_ratio (hs : T.shift ≠ 0) (w : ℝ) :
@@ -632,7 +708,6 @@ theorem density_ratio (hs : T.shift ≠ 0) (w : ℝ) :
     -(w - -(T.stiffness * T.shift^2 / 2))^2 / (2 * (T.stiffness * T.shift^2 / T.beta)) = _
   field_simp [T.beta_pos.ne', T.stiffness_pos.ne', hs]
   ring
-
 /-- With the trap switched off for time t, the kinetic Hamiltonian transports
 each position by t p/m while keeping its momentum fixed. -/
 def freeFlight (t : ℝ) : (ℝ × ℝ) ≃ᵐ (ℝ × ℝ) where
@@ -640,9 +715,11 @@ def freeFlight (t : ℝ) : (ℝ × ℝ) ≃ᵐ (ℝ × ℝ) where
   invFun z := (z.1 - t * (z.2 / T.mass), z.2)
   left_inv := by rintro ⟨x,p⟩; simp
   right_inv := by rintro ⟨x,p⟩; simp
-  measurable_toFun := by change Measurable (fun z : ℝ × ℝ => (z.1 + t * (z.2 / T.mass), z.2)); fun_prop
-  measurable_invFun := by change Measurable (fun z : ℝ × ℝ => (z.1 - t * (z.2 / T.mass), z.2)); fun_prop
-
+  measurable_toFun := by
+    change Measurable (fun z : ℝ × ℝ => (z.1 + t * (z.2 / T.mass), z.2)); fun_prop
+  measurable_invFun := by
+    change Measurable (fun z : ℝ × ℝ => (z.1 - t * (z.2 / T.mass), z.2)); fun_prop
+/-- Hamilton equations during free flight. -/
 theorem freeFlight_hamilton_equations (z : ℝ × ℝ) (t : ℝ) :
     HasDerivAt (fun s => (freeFlight T s z).1)
       (deriv (fun p : ℝ => p^2 / (2 * T.mass)) (freeFlight T t z).2) t ∧
@@ -656,7 +733,6 @@ theorem freeFlight_hamilton_equations (z : ℝ × ℝ) (t : ℝ) :
   rw [hp.deriv, deriv_const, neg_zero]
   refine ⟨?_, hasDerivAt_const _ _⟩
   simpa only [id_eq, one_mul] using ((hasDerivAt_id t).mul_const (z.2 / T.mass)).const_add z.1
-
 /-- Liouville volume preservation follows from translation invariance in each
 fixed-momentum fiber and Fubini. -/
 theorem freeFlight_liouville (t : ℝ) : MeasurePreserving (freeFlight T t) volume volume := by
@@ -666,11 +742,10 @@ theorem freeFlight_liouville (t : ℝ) : MeasurePreserving (freeFlight T t) volu
     (g := fun p x : ℝ => x + t * (p / T.mass)) (by unfold Function.uncurry; fun_prop)
     (ae_of_all μ fun p => (measurePreserving_add_right μ (t * (p / T.mass))).map_eq)
   exact hs.comp (ht.comp hs)
-
 /-- Release the initial trap and restore the displaced final trap after free flight. -/
 def releaseProtocol (t : ℝ) : NonequilibriumWork.ModelAssumptions (ℝ × ℝ) :=
   { model T with flow := freeFlight T t, liouville := freeFlight_liouville T t }
-
+/-- Exponential work identity for release. -/
 theorem release_exponential_work (t : ℝ) :
     ∫ z, exp (-T.beta * (energy T T.shift (freeFlight T t z) - energy T 0 z))
       ∂(endpoint T 0).law = 1 := by
@@ -680,10 +755,12 @@ theorem release_exponential_work (t : ℝ) :
   exact h
 
 end TranslatingTrap
+/-- Existence of translating trap parameters. -/
 theorem TranslatingTrap.modelAssumptions_nonempty : Nonempty TranslatingTrap.ModelAssumptions :=
   ⟨⟨1, 1, 1, 1, one_pos, one_pos, one_pos⟩⟩
-
-theorem FiniteProtocol.modelAssumptions_nonempty : Nonempty (FiniteProtocol.ModelAssumptions (Fin 2)) := by
+/-- Existence of a finite protocol. -/
+theorem FiniteProtocol.modelAssumptions_nonempty : Nonempty (FiniteProtocol.ModelAssumptions
+    (Fin 2)) := by
   refine ⟨⟨1, one_pos, fun i => i.val, fun i => i.val, fun i j => if i = j then 1 else 0,
     ?_, ?_, ?_⟩⟩
   · intro i j
@@ -692,8 +769,30 @@ theorem FiniteProtocol.modelAssumptions_nonempty : Nonempty (FiniteProtocol.Mode
     simp
   · intro j
     simp
-
+/-- Existence of a volume-preserving protocol. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (ℝ × ℝ)) :=
   TranslatingTrap.modelAssumptions_nonempty.map TranslatingTrap.model
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- A molar free-energy difference inferred from exponential work for a protocol
+whose endpoint partition sums match the supplied canonical ensembles. -/
+theorem jarzynski_molar_energy {A B : Type*} [CanonicalEnsemble A] [CanonicalEnsemble B]
+    (initial : A) (final : B) (state : ThermalState)
+    (hi : CanonicalEnsemble.invTemp initial = 1 / (state.R * state.T))
+    (hf : CanonicalEnsemble.invTemp final = 1 / (state.R * state.T))
+    (hβ : M.beta = 1 / (state.R * state.T))
+    (zi : M.initial.Z = CanonicalEnsemble.partitionZ initial)
+    (zf : M.final.Z = CanonicalEnsemble.partitionZ final) :
+    (⟨-(state.R * state.T) *
+      log (∫ x, exp (-(1 / (state.R * state.T)) * work M x) ∂M.initial.law)⟩ :
+        Quantity MolarEnergy) =
+      ⟨CanonicalEnsemble.freeEnergy final - CanonicalEnsemble.freeEnergy initial⟩ := by
+  apply Quantity.ext
+  dsimp only
+  rw [← hβ, jarzynski_partition, zf, zi, log_partitionZ_div_eq_of_thermalState final initial
+    state hf hi]
+  rw [neg_div, neg_mul_neg, mul_div_cancel₀ _ (mul_pos state.R_pos state.T_pos).ne']
 
 end FormalChem.StatisticalMechanics.NonequilibriumWork

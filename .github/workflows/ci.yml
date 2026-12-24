@@ -33,6 +33,12 @@ jobs:
           restore-keys: |
             lake-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
       - run: bash scripts/build_all.sh
+      - run: lake exe module-system
+      - run: lake build FormalChemLint
+      - run: lake lint
+      - run: lake build FormalChemTest.All
+      - run: bash scripts/check_tests.sh
+      - run: bash scripts/check_examples.sh
       - run: python3 -m pip install pyyaml
       - name: Generated documentation blocks match the registry
         run: python3 -B scripts/docs_build.py --check

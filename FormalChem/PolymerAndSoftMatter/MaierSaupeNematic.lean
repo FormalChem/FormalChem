@@ -1,6 +1,11 @@
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import Mathlib.Probability.Moments.MGFAnalytic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Mathlib.Analysis.Calculus.Taylor
+public import Chemlib.Foundations.Premises
+public import Chemlib.StatisticalMechanics.CanonicalInterface
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Maier-Saupe free energy
@@ -16,23 +21,40 @@ statement requires a strictly positive aligning interaction.
 The cubic Taylor coefficient controls the slope of 2 log Z(x) / x^2
 at zero. Maximizing this quotient constructs coexistence for the full
 free energy. A moment recurrence excludes oblate global equilibria.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` supplies T, Boltzmann constant and coupling U.
+- **Physical idealizations**: The mean field couples to the second Legendre polynomial.
+- **Validity regime**: Positive U and absolute temperature, with a uniform axis measure.
+- **Failure modes**: At zero coupling the physical potential loses its isolated minima.
+- **Regime-independent results**: The axis partition is positive at every real field.
 -/
+
+@[expose] public section
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology
 namespace FormalChem.PolymerAndSoftMatter.MaierSaupeNematic
 
+/-- Second Legendre polynomial of the orientation cosine. -/
 def p2 (u : ℝ) : ℝ := (3 * u ^ 2 - 1) / 2
 
+/-- Isotropic reference measure for molecular orientation. -/
 abbrev axisMeasure : Measure ℝ := volume.restrict (Ioc 0 1)
 
+/-- Orientational partition function. -/
 def partition := mgf p2 axisMeasure
+/-- Logarithm of the orientational partition function. -/
 def logPartition := cgf p2 axisMeasure
+/-- Reduced mean-field potential. -/
 def potential (t x : ℝ) := t * x ^ 2 / 2 - logPartition x
+/-- Mean value of the orientational order parameter. -/
 def orderMean (x : ℝ) :=
   (∫ u, p2 u * Real.exp (x * p2 u) ∂axisMeasure) / partition x
 
+/-- Normalized weights on a finite orientation grid. -/
 theorem finite_grid_weights {ι : Type*} [Fintype ι] [Nonempty ι] (u : ι → ℝ) (x : ℝ) :
     (∑ i, Real.exp (x * p2 (u i)) /
       Chemlib.StatisticalMechanics.BoltzmannGibbs.Z 1 (fun j => -(x * p2 (u j)))) = 1 := by
@@ -101,13 +123,15 @@ private lemma d3 : iteratedDeriv 3 logPartition 0 = 2 / 35 := by
   rw [iteratedDeriv_succ, hid]
   have hpart := hasDerivAt_mgf (domain 0)
   have hnum := hasDerivAt_integral_pow_mul_exp_real (domain 0) 2
-  have hfirst := ((show ContDiff ℝ 2 (deriv logPartition) from (smooth 3).deriv').differentiable (by decide)).differentiableAt (x := 0)
+  have hfirst := ((show ContDiff ℝ 2 (deriv logPartition) from
+    (smooth 3).deriv').differentiable (by decide)).differentiableAt (x := 0)
   have h := ((hnum.fun_div hpart (show partition 0 ≠ 0 by rw [part_zero]; norm_num)).sub
     (hfirst.hasDerivAt.pow 2)).deriv
   refine h.trans ?_
   have hz : mgf p2 axisMeasure 0 = 1 := part_zero
   norm_num [hz, moments.1, moments.2.2, d1]
 
+/-- Self-consistency for the exponential orientation law. -/
 theorem exponential_self_consistency (t x : ℝ) :
     deriv (potential t) x = 0 ↔ t * x = orderMean x := by
   have hd : deriv (potential t) x = t * x - orderMean x := by
@@ -120,10 +144,12 @@ theorem exponential_self_consistency (t x : ℝ) :
     ring
   rw [hd, sub_eq_zero]
 
+/-- The isotropic state is stationary. -/
 theorem isotropic_stationary (t : ℝ) : deriv (potential t) 0 = 0 := by
   apply (exponential_self_consistency ..).2
   simp [orderMean, moments.1]
 
+/-- Isotropic moments of the second Legendre polynomial. -/
 theorem isotropic_moments :
     (∫ u, p2 u ∂axisMeasure) = 0 ∧ (∫ u, p2 u ^ 2 ∂axisMeasure) = 1/5 ∧
     (∫ u, p2 u ^ 3 ∂axisMeasure) = 2/35 := moments
@@ -135,6 +161,7 @@ private lemma isotropic_curvature (t : ℝ) : iteratedDeriv 2 (potential t) 0 = 
     iteratedDeriv_const_mul_field, iteratedDeriv_pow, d2]
   norm_num [Nat.descFactorial]
 
+/-- Curvature sign at the isotropic spinodal. -/
 theorem spinodal_sign (t : ℝ) :
     iteratedDeriv 2 (potential t) 0 = t - 1/5 ∧
     (iteratedDeriv 2 (potential t) 0 < 0 ↔ t < 1/5) ∧
@@ -152,6 +179,7 @@ private lemma log_expansion :
     ring
   simpa only [hp, sub_zero] using h
 
+/-- Local Landau expansion about the isotropic state. -/
 theorem landau_expansion (t : ℝ) :
     (fun x : ℝ => potential t x - ((t-1/5)*x^2/2 - x^3/105)) =o[𝓝 0] fun x => x^3 := by
   convert log_expansion.neg_left using 1
@@ -186,7 +214,7 @@ private lemma crossing_cont : Continuous crossing := continuous_iff_continuousAt
     · exact (continuousAt_const.mul (smooth 0).continuous.continuousAt).div
         (by fun_prop) (pow_ne_zero _ hx)
 
-private lemma p2_bound {u : ℝ} (hu : u ∈ Ioc (0:ℝ) 1) : |p2 u| ≤ 1 := by
+private lemma p2_bound {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) : |p2 u| ≤ 1 := by
   obtain ⟨hl, hr⟩ := hu
   rw [abs_le]
   unfold p2
@@ -219,6 +247,7 @@ private lemma axis_int {f : ℝ → ℝ} (hf : Continuous f) : Integrable f axis
 /-- Canonical orientational density relative to the uniform axis measure. -/
 def density (x u : ℝ) := Real.exp (x*p2 u) / partition x
 
+/-- Normalization and second moment representation of the order. -/
 theorem orientational_order (x : ℝ) :
     (∫ u, density x u ∂axisMeasure) = 1 ∧
     orderMean x = (3/2:ℝ) * ((∫ u, u^2 * density x u ∂axisMeasure) - 1/3) := by
@@ -290,7 +319,7 @@ private lemma partition_series (x : ℝ) :
       _ ≤ ∫ _, |x|^n / (n.factorial:ℝ) ∂axisMeasure := by
         apply integral_mono_ae (hi n).norm (integrable_const _)
         filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-        simp [f, Real.norm_eq_abs]
+        simp only [norm_div, norm_pow, norm_mul, Real.norm_eq_abs, RCLike.norm_natCast, f]
         gcongr
         simpa using mul_le_mul_of_nonneg_left (p2_bound hu) (abs_nonneg x)
       _ = _ := by simp
@@ -306,6 +335,7 @@ private lemma partition_series (x : ℝ) :
     ring
   simpa only [hf, he, partition, mgf] using h
 
+/-- Preference for the prolate branch. -/
 theorem prolate_preferred {x : ℝ} (hx : 0 < x) : logPartition (-x) < logPartition x := by
   have hp (z : ℝ) : 0 < partition z := by
     apply mgf_pos' _ (interior_subset (s := integrableExpSet p2 axisMeasure) (domain z))
@@ -361,9 +391,12 @@ private lemma crossing_max : ∃ a : ℝ, 0 < a ∧ 1/5 < crossing a ∧ ∀ x, 
     linarith
   · exact h
 
-def transitionField := Classical.choose crossing_max
+/-- Field attaining the highest crossing temperature. -/
+@[no_expose] def transitionField := Classical.choose crossing_max
+/-- Reduced temperature at the maximizing crossing. -/
 def transitionTemperature := crossing transitionField
 
+/-- Transition field and temperature bounds and maximality. -/
 theorem transition_spec :
     0 < transitionField ∧ 1/5 < transitionTemperature ∧
       ∀ x, crossing x ≤ transitionTemperature := Classical.choose_spec crossing_max
@@ -374,6 +407,7 @@ private lemma factor (t x : ℝ) : potential t x = (t-crossing x)*x^2/2 := by
   · simp [potential, crossing, hx]
     field_simp
 
+/-- Coexistence of isotropic and ordered states at the transition. -/
 theorem coexistence :
     potential transitionTemperature 0 = 0 ∧
     potential transitionTemperature transitionField = 0 ∧
@@ -385,11 +419,13 @@ theorem coexistence :
   rw [factor]
   exact div_nonneg (mul_nonneg (sub_nonneg.mpr (transition_spec.2.2 _)) (sq_nonneg _)) (by norm_num)
 
+/-- Free energy ordering above the transition. -/
 theorem above_transition {t : ℝ} (ht : transitionTemperature < t) {x : ℝ} (hx : x ≠ 0) :
     potential t 0 < potential t x := by
   rw [factor, factor]
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_div]
-  exact div_pos (mul_pos (sub_pos.mpr ((transition_spec.2.2 x).trans_lt ht)) (sq_pos_of_ne_zero hx)) two_pos
+  exact div_pos (mul_pos (sub_pos.mpr ((transition_spec.2.2 x).trans_lt ht))
+    (sq_pos_of_ne_zero hx)) two_pos
 
 private lemma minimum_exists {t : ℝ} (ht : 0 < t) :
     ∃ a, ∀ x, potential t a ≤ potential t x := by
@@ -411,6 +447,7 @@ private lemma minimum_exists {t : ℝ} (ht : 0 < t) :
   rw [log_zero, ← sq_abs x]
   nlinarith [mul_nonneg (abs_nonneg x) (sub_nonneg.mpr hx'.le)]
 
+/-- Free energy ordering below the transition. -/
 theorem below_transition {t : ℝ} (ht : 0 < t) (hc : t < transitionTemperature) :
     ∃ a, 0 < a ∧ potential t a < potential t 0 ∧ ∀ x, potential t a ≤ potential t x := by
   obtain ⟨a, hm⟩ := minimum_exists ht
@@ -443,6 +480,7 @@ theorem equilibrium_jump {t a : ℝ} (hc : t < transitionTemperature) (ha : 0 �
     nlinarith [mul_pos (sub_pos.mpr hh) (add_pos_of_pos_of_nonneg transition_spec.1 ha)]
   nlinarith [mul_pos (sub_pos.mpr hc) (sub_pos.mpr hsq)]
 
+/-- Orientational free energy functional. -/
 def freeEnergy (U thermal S : ℝ) := U*S^2/2 - thermal*logPartition (U*S/thermal)
 
 /-- Zero coupling makes the entire physical free energy flat at every positive
@@ -450,5 +488,102 @@ temperature. A transition with a unique isotropic high-temperature phase
 requires a positive aligning coupling. -/
 theorem zero_coupling_flat (thermal S : ℝ) : freeEnergy 0 thermal S = 0 := by
   simp [freeEnergy, log_zero]
+
+open Chemlib.Foundations.Premises Chemlib.StatisticalMechanics.CanonicalSystem
+
+/-- Thermal state, aligning energy per molecule and trial order parameter. -/
+structure ModelAssumptions extends ThermalState, BoltzmannConstant where
+  /-- Interaction strength. -/
+  U : ℝ
+  /-- The orientational coupling is positive. -/
+  coupling_pos : 0 < U
+  /-- Orientational order parameter. -/
+  S : ℝ
+
+/-- An isotropic trial state with unit positive scales. -/
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+  ⟨⟨⟨⟨1, zero_lt_one⟩, ⟨1, zero_lt_one⟩⟩, ⟨1, zero_lt_one⟩, 1, zero_lt_one, 0⟩⟩
+
+variable (s : ModelAssumptions)
+
+/-- Orientational field at temperature T. -/
+def field := s.U * s.S / (s.kB * s.T)
+
+/-- The single-axis energy at fixed mean field. -/
+def orientationEnergy (u : ℝ) := -(s.U * s.S) * p2 u
+
+private def meanOrientation := -(s.U * s.S) * orderMean (field s)
+private def orientationVariance :=
+  ∫ u, (orientationEnergy s u - meanOrientation s) ^ 2 * density (field s) u ∂axisMeasure
+
+private theorem partition_positive (x : ℝ) : 0 < partition x := by
+  apply mgf_pos' _ (interior_subset (s := integrableExpSet p2 axisMeasure) (domain x))
+  intro h
+  have hm := unit_mass
+  simp [h] at hm
+
+/-- Canonical orientation ensemble at fixed order, before the mean-field correction. -/
+@[no_expose] instance : CanonicalEnsemble ModelAssumptions where
+  invTemp m := (m.kB * m.T)⁻¹
+  partitionZ m := partition (field m)
+  meanEnergy := meanOrientation
+  energyVariance := orientationVariance
+  freeEnergy m := -(m.kB * m.T) * logPartition (field m)
+  heatCapacity m := (m.kB * m.T)⁻¹ ^ 2 * orientationVariance m
+  partitionZ_pos m := partition_positive _
+  energyVariance_nonneg m := integral_nonneg fun _ =>
+    mul_nonneg (sq_nonneg _) (div_pos (Real.exp_pos _) (partition_positive _)).le
+  heatCapacity_eq _ := rfl
+  freeEnergy_eq m := by rw [one_div, inv_inv]; rfl
+
+/-- Adding the double-counting correction recovers the physical free energy. -/
+theorem canonical_freeEnergy :
+    freeEnergy s.U (s.kB * s.T) s.S = s.U * s.S ^ 2 / 2 + CanonicalEnsemble.freeEnergy s := by
+  change _ = _ + (-(s.kB * s.T) * logPartition (field s))
+  rw [neg_mul, ← sub_eq_add_neg]
+  rfl
+
+/-- Physical free energy equals thermal energy times the reduced potential. -/
+theorem physical_potential (S : ℝ) :
+    freeEnergy s.U (s.kB * s.T) S = s.kB * s.T *
+      potential (s.kB * s.T / s.U) (s.U * S / (s.kB * s.T)) := by
+  unfold freeEnergy potential
+  field_simp [s.kB_pos.ne', s.T_pos.ne', s.coupling_pos.ne']
+
+/-- Coexistence temperature in kelvins. -/
+def transitionKelvin := s.U * transitionTemperature / s.kB
+
+/-- Physical coexistence occurs at strictly positive temperature. -/
+theorem transitionKelvin_pos : 0 < transitionKelvin s :=
+  div_pos (mul_pos s.coupling_pos (by linarith [transition_spec.2.1])) s.kB_pos
+
+/-- At coexistence both isotropic and ordered states attain the global minimum. -/
+theorem physical_coexistence (h : s.T = transitionKelvin s) :
+    let F := freeEnergy s.U (s.kB * s.T)
+    let S := transitionTemperature * transitionField
+    0 < S ∧ F 0 = 0 ∧ F S = 0 ∧ ∀ u, 0 ≤ F u := by
+  have ht : s.kB * s.T / s.U = transitionTemperature := by
+    rw [h, transitionKelvin]
+    field_simp [s.kB_pos.ne', s.coupling_pos.ne']
+  have hx : s.U * (transitionTemperature * transitionField) / (s.kB * s.T) =
+      transitionField := by
+    rw [← ht]
+    field_simp [s.kB_pos.ne', s.T_pos.ne', s.coupling_pos.ne']
+  refine ⟨coexistence.2.2.2, ?_, ?_, fun u => ?_⟩
+  · simp [freeEnergy, log_zero]
+  · rw [physical_potential, ht, hx, coexistence.2.1, mul_zero]
+  · rw [physical_potential, ht]
+    exact mul_nonneg (mul_pos s.kB_pos s.T_pos).le (coexistence.2.2.1 _)
+
+/-- Above the dimensional transition every nonzero order raises the free energy. -/
+theorem isotropic_above_transition (h : transitionKelvin s < s.T) {S : ℝ} (hS : S ≠ 0) :
+    freeEnergy s.U (s.kB * s.T) 0 < freeEnergy s.U (s.kB * s.T) S := by
+  have ht : transitionTemperature < s.kB * s.T / s.U := by
+    rw [lt_div_iff₀ s.coupling_pos]
+    linarith [(div_lt_iff₀ s.kB_pos).mp h]
+  rw [physical_potential, physical_potential, mul_zero, zero_div]
+  exact mul_lt_mul_of_pos_left (above_transition ht
+    (div_ne_zero (mul_ne_zero s.coupling_pos.ne' hS) (mul_pos s.kB_pos s.T_pos).ne'))
+    (mul_pos s.kB_pos s.T_pos)
 
 end FormalChem.PolymerAndSoftMatter.MaierSaupeNematic

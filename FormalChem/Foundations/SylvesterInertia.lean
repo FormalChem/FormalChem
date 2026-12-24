@@ -1,10 +1,12 @@
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.QuadraticForm.Signature
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 
 /-! # Sylvester inertia for finite real symmetric matrices
 
@@ -13,6 +15,8 @@ dimension of the radical. Orthogonal diagonalization identifies them with
 spectral multiplicities. At a stationary point of a potential these indices
 describe the curvature of its Hessian in any invertible tangent coordinates.
 -/
+
+@[expose] public section
 
 namespace FormalChem.Foundations.SylvesterInertia
 
@@ -26,7 +30,8 @@ variable {A B P : Matrix ι ι ℝ}
 
 /-- Positive index, negative index, and nullity, in that order. -/
 def inertia (A : Matrix ι ι ℝ) : ℕ × ℕ × ℕ :=
-  (sigPos A.toQuadraticForm', sigNeg A.toQuadraticForm', Module.finrank ℝ A.toQuadraticForm'.radical)
+  (sigPos A.toQuadraticForm', sigNeg A.toQuadraticForm',
+      Module.finrank ℝ A.toQuadraticForm'.radical)
 
 /-- Counts with multiplicity for a real list of diagonal entries or eigenvalues. -/
 def signCounts (w : ι → ℝ) : ℕ × ℕ × ℕ :=
@@ -46,7 +51,8 @@ private theorem congruence_equivalent (A : Matrix ι ι ℝ) (hP : IsUnit P) :
     Equivalent (Pᵀ * A * P).toQuadraticForm' A.toQuadraticForm' :=
   ⟨⟨P.toLinearEquiv' hP.invertible, fun x => (quadraticForm_congruence A P x).symm⟩⟩
 
-/-- A positive subspace attains the positive index and all others have smaller or equal dimension. -/
+/-- A positive subspace attains the positive index and all others have smaller or equal
+dimension. -/
 theorem positiveIndex_isGreatest (A : Matrix ι ι ℝ) :
     IsGreatest {r | ∃ V : Submodule ℝ (ι → ℝ), Module.finrank ℝ V = r ∧
       (A.toQuadraticForm'.restrict V).PosDef} (inertia A).1 :=

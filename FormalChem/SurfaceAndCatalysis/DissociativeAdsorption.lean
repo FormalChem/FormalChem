@@ -1,7 +1,12 @@
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.NormNum.RealSqrt
+module
+
+public import Chemlib.Foundations.Premises
+public import Chemlib.SurfaceAndCatalysis.IsothermInterface
+public import Chemlib.SurfaceAndCatalysis.IsothermClass
+public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Dissociative Langmuir adsorption
@@ -17,6 +22,8 @@ exceeds molecular coverage for `0 < x < 1`, is smaller for `1 < x`, and agrees a
 At `x = 1/4` the two coverages are `1/3` and `1/5`, respectively.
 -/
 
+@[expose] public section
+
 namespace FormalChem.SurfaceAndCatalysis.DissociativeAdsorption
 
 noncomputable section
@@ -24,7 +31,8 @@ open Filter Topology
 open Chemlib.SurfaceAndCatalysis.LangmuirIsotherm (langmuirK)
 
 /-- The molecular Langmuir response evaluated at the square root of the activity. -/
-def coverage (K p : ℝ) : ℝ := Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (Real.sqrt (K * p))
+def coverage (K p : ℝ) : ℝ := Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (Real.sqrt
+    (K * p))
 
 /-- An adsorption event requiring a positive number of sites has activity exponent `1/n`. -/
 def nSiteCoverage (n : ℕ) (K p : ℝ) : ℝ :=
@@ -37,14 +45,16 @@ private theorem coverage_formula (K p : ℝ) :
     coverage K p = Real.sqrt (K * p) / (1 + Real.sqrt (K * p)) := by
   simp [coverage, Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage]
 
-private theorem response_strictMono : StrictMonoOn (Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1) (Set.Ici 0) := by
+private theorem response_strictMono :
+    StrictMonoOn (Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1) (Set.Ici 0) := by
   intro x (hx : 0 ≤ x) y (hy : 0 ≤ y) hxy
   simp only [Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage, one_mul]
   apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
   linarith only [hxy]
 
 private theorem molecular_response (K p : ℝ) :
-    Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (K * p) = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p := by
+    Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (K * p) =
+      Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p := by
   simp [Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage]
 
 /-- Taking the nonnegative root of the rate balance selects the physical equilibrium. -/
@@ -74,6 +84,7 @@ theorem diatomic_balance_iff {ka kd p θ : ℝ} (hka : 0 ≤ ka) (hkd : 0 < kd)
   simpa [coverage, nSiteCoverage, Real.sqrt_eq_rpow, one_div] using
     (nSite_balance_iff (n := 2) (by decide) hka hkd hp hθ)
 
+/-- Coverage increases with activity. -/
 theorem coverage_strictMonoOn {K : ℝ} (hK : 0 < K) :
     StrictMonoOn (coverage K) (Set.Ici 0) := by
   intro p (hp : 0 ≤ p) q _ hpq
@@ -85,20 +96,24 @@ private theorem sqrt_activity_zero (K : ℝ) :
   have hc : Continuous (fun p : ℝ => Real.sqrt (K * p)) := by fun_prop
   simpa using hc.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (a := (0 : ℝ)) (s := Set.Ioi 0))
 
+/-- Zero-activity limit of coverage. -/
 theorem coverage_tendsto_zero (K : ℝ) : Tendsto (coverage K) (𝓝[>] 0) (𝓝 0) := by
   have h := sqrt_activity_zero K
   rw [show coverage K = _ from funext (coverage_formula K)]
   simpa [Pi.div_def] using h.div (tendsto_const_nhds.add h) (by norm_num : (1 : ℝ) + 0 ≠ 0)
 
+/-- Saturation at high activity. -/
 theorem coverage_tendsto_one {K : ℝ} (hK : 0 < K) : Tendsto (coverage K) atTop (𝓝 1) :=
   (Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_one (K := 1) one_pos).comp
     (Real.tendsto_sqrt_atTop.comp ((tendsto_const_mul_atTop_of_pos hK).2 tendsto_id))
 
 /-- All multisite events with n > 1 exhibit the same crossover with the molecular isotherm. -/
 theorem nSite_molecular_comparison {n : ℕ} (hn : 1 < n) (K p : ℝ) :
-    (0 < K * p → K * p < 1 → Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p < nSiteCoverage n K p) ∧
+    (0 < K * p → K * p < 1 → Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p <
+      nSiteCoverage n K p) ∧
     (1 < K * p → nSiteCoverage n K p < Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p) ∧
-    (K * p = 0 ∨ K * p = 1 → nSiteCoverage n K p = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p) := by
+    (K * p = 0 ∨ K * p = 1 → nSiteCoverage n K p =
+      Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p) := by
   have hn' : (1 : ℝ) < n := by exact_mod_cast hn
   have he : (n : ℝ)⁻¹ < 1 := inv_lt_one_iff₀.mpr (Or.inr hn')
   rw [← molecular_response K p]
@@ -112,18 +127,22 @@ theorem nSite_molecular_comparison {n : ℕ} (hn : 1 < n) (K p : ℝ) :
 private theorem twoSite_eq (K p : ℝ) : nSiteCoverage 2 K p = coverage K p := by
   simp [nSiteCoverage, coverage, Real.sqrt_eq_rpow, one_div]
 
+/-- Dissociative coverage is larger for activities strictly between zero and one. -/
 theorem molecular_lt_coverage {K p : ℝ} (hx : 0 < K * p) (hlt : K * p < 1) :
     Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p < coverage K p := by
   rw [← twoSite_eq]
   exact (nSite_molecular_comparison (n := 2) (by decide) K p).1 hx hlt
 
+/-- Molecular coverage is larger above unit activity. -/
 theorem coverage_lt_molecular {K p : ℝ} (hx : 1 < K * p) :
     coverage K p < Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p := by
   rw [← twoSite_eq]
   exact (nSite_molecular_comparison (n := 2) (by decide) K p).2.1 hx
 
+/-- The two isotherms coincide only at zero and unit activity. -/
 theorem coverage_eq_molecular_iff {K p : ℝ} (hx : 0 ≤ K * p) :
-    coverage K p = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p ↔ K * p = 0 ∨ K * p = 1 := by
+    coverage K p = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K p ↔
+      K * p = 0 ∨ K * p = 1 := by
   constructor
   · intro h
     rcases eq_or_lt_of_le hx with h0 | hpos
@@ -135,8 +154,10 @@ theorem coverage_eq_molecular_iff {K p : ℝ} (hx : 0 ≤ K * p) :
   · rw [← twoSite_eq]
     exact (nSite_molecular_comparison (n := 2) (by decide) K p).2.2
 
+/-- Comparison at one quarter of unit activity. -/
 theorem quarter_activity_counterexample :
-    coverage 1 (1 / 4) = 1 / 3 ∧ Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (1 / 4) = 1 / 5 ∧
+    coverage 1 (1 / 4) = 1 / 3 ∧ Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (1 / 4) =
+      1 / 5 ∧
     Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (1 / 4) < coverage 1 (1 / 4) := by
   norm_num [coverage_formula, Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage, Real.sqrt_div]
 
@@ -166,6 +187,7 @@ theorem apparentOrder_eq {K p : ℝ} (hK : 0 < K) (hp : 0 < p) :
   field_simp [hr.ne', hd]
   simp [Real.sq_sqrt, mul_nonneg hp.le hK.le]
 
+/-- The apparent order tends to one half at low activity. -/
 theorem apparentOrder_tendsto_half {K : ℝ} (hK : 0 < K) :
     Tendsto (apparentOrder K) (𝓝[>] 0) (𝓝 (1 / 2)) := by
   have h := ((coverage_tendsto_zero K).const_sub 1).div_const 2
@@ -173,12 +195,29 @@ theorem apparentOrder_tendsto_half {K : ℝ} (hK : 0 < K) :
     simpa using h).congr'
   filter_upwards [self_mem_nhdsWithin] with p hp using (apparentOrder_eq hK hp).symm
 
+/-- The apparent order tends to zero at saturation. -/
 theorem apparentOrder_tendsto_zero {K : ℝ} (hK : 0 < K) :
     Tendsto (apparentOrder K) atTop (𝓝 0) := by
   have h := ((coverage_tendsto_one hK).const_sub 1).div_const 2
   apply (show Tendsto (fun p => (1 - coverage K p) / 2) atTop (𝓝 0) by
     simpa using h).congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp using (apparentOrder_eq hK hp).symm
+
+open Chemlib.Foundations.Premises Chemlib.Foundations.Units
+open Chemlib.SurfaceAndCatalysis.IsothermClass
+
+/-- The two-site apparent order measures half the fraction of vacant sites. -/
+@[chemlib_simp] theorem apparentOrder_vacancy (site : DissociativeLangmuir)
+    (p : PositivePressure) : apparentOrder site.K p.P = vacancy site p.P / 2 :=
+  apparentOrder_eq site.K_pos p.P_pos
+
+/-- At positive pressure the squared occupancy odds recover the molecular loading. -/
+theorem loading_eq_odds_sq (site : DissociativeLangmuir) (p : Quantity Pressure)
+    (hp : 0 < p.value) :
+    (Quantity.cast (by dim_eq) ((⟨site.K⟩ : Quantity InversePressure) * p) :
+      Quantity Dimensionless).value =
+      (AdsorptionIsotherm.coverage site p.value / vacancy site p.value) ^ 2 :=
+  (site.equilibrium hp).symm
 
 end
 end FormalChem.SurfaceAndCatalysis.DissociativeAdsorption

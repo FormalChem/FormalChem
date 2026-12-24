@@ -1,6 +1,8 @@
-import FormalChem.MaterialsAndSolidState.DrudeConductivity
-import Chemlib.StatisticalMechanics.BoltzmannGibbs
-import FormalChem.StatisticalMechanics.FermiGas
+module
+
+public import FormalChem.MaterialsAndSolidState.DrudeConductivity
+public import Chemlib.StatisticalMechanics.BoltzmannGibbs
+public import FormalChem.StatisticalMechanics.FermiGas
 
 /-!
 # Carrier statistics and the mass-action law in semiconductors
@@ -13,11 +15,14 @@ The conduction and valence bands are three-dimensional and parabolic, with two
 spin states and fixed positive DOS effective masses. The band edges are fixed and
 separated by a positive gap. Both populations obey classical Boltzmann statistics
 at a common Fermi level and thermal energy `q = k T`. The carrier integrals are
-per unit volume, and `h` denotes the reduced Planck constant. Charge neutrality assumes fully ionized donors and acceptors.
+per unit volume, and `h` denotes the reduced Planck constant. Charge neutrality assumes fully
+ionized donors and acceptors.
 The uncompensated extrinsic limit and the low-temperature intrinsic limit are
 limits of this model. Transport uses independent Drude channels with fixed
 positive mobilities.
 -/
+
+@[expose] public section
 
 namespace FormalChem.MaterialsAndSolidState.SemiconductorCarriers
 
@@ -25,11 +30,13 @@ noncomputable section
 
 open Real MeasureTheory Set Filter
 open scoped Topology
-open Chemlib.StatisticalMechanics FormalChem.StatisticalMechanics Chemlib.MaterialsAndSolidState FormalChem.MaterialsAndSolidState
+open Chemlib.StatisticalMechanics FormalChem.StatisticalMechanics
+open Chemlib.MaterialsAndSolidState FormalChem.MaterialsAndSolidState
 
 /-- Spin-degenerate density of states per unit volume at depth `x` into a band. -/
 def bandDOS (m h x : ℝ) := FermiGas.dos 2 1 h m x
 
+/-- Square-root form of the band density of states. -/
 theorem bandDOS_eq (m h x : ℝ) :
     bandDOS m h x = 1 / (2 * π ^ 2) * (2 * m / h ^ 2) ^ (3 / 2 : ℝ) * √x := by
   rw [bandDOS, FermiGas.dos_eq_sqrt, FermiGas.dosCoeff]
@@ -45,9 +52,11 @@ theorem relative_boltzmann_weight {ι : Type*} [Fintype ι] [Nonempty ι]
   congr 1
   ring
 
+/-- Conduction electron density. -/
 def electronDensity (m h q Ec F : ℝ) :=
   ∫ E in Ioi Ec, bandDOS m h (E - Ec) * exp (-(E - F) / q)
 
+/-- Valence hole density. -/
 def holeDensity (m h q Ev F : ℝ) :=
   ∫ E in Iio Ev, bandDOS m h (Ev - E) * exp (-(F - E) / q)
 
@@ -96,6 +105,7 @@ private theorem dos_moment {m h q : ℝ} (hm : 0 < m) (hh : 0 < h) (hq : 0 < q) 
     8 * π * (m * q / (2 * π * h ^ 2)) ^ (3 / 2 : ℝ) *
       Real.sq_sqrt Real.pi_pos.le
 
+/-- Boltzmann expression for the electron density. -/
 theorem electronDensity_eq {m h q : ℝ} (hm : 0 < m) (hh : 0 < h) (hq : 0 < q) (Ec F : ℝ) :
     electronDensity m h q Ec F = effectiveDOS m h q * exp (-(Ec - F) / q) := by
   let f := fun x => bandDOS m h x * exp (-(x + (Ec - F)) / q)
@@ -105,6 +115,7 @@ theorem electronDensity_eq {m h q : ℝ} (hm : 0 < m) (hh : 0 < h) (hq : 0 < q) 
   rw [hs] at ht
   simpa [electronDensity, f, sub_add_sub_cancel] using ht.trans (dos_moment hm hh hq (Ec - F))
 
+/-- Boltzmann expression for the hole density. -/
 theorem holeDensity_eq {m h q : ℝ} (hm : 0 < m) (hh : 0 < h) (hq : 0 < q) (Ev F : ℝ) :
     holeDensity m h q Ev F = effectiveDOS m h q * exp (-(F - Ev) / q) := by
   let f := fun x => bandDOS m h x * exp (-(x + (F - Ev)) / q)
@@ -135,11 +146,13 @@ activation factor for half the gap. -/
 def intrinsicDensity (me mh h q gap : ℝ) :=
   √(effectiveDOS me h q * effectiveDOS mh h q) * exp (-gap / (2 * q))
 
+/-- Intrinsic carrier density is positive. -/
 theorem intrinsicDensity_pos {me mh h q : ℝ} (he : 0 < me) (hv : 0 < mh)
     (hh : 0 < h) (hq : 0 < q) (gap : ℝ) : 0 < intrinsicDensity me mh h q gap :=
   mul_pos (Real.sqrt_pos.mpr (mul_pos (effective_pos he hh hq) (effective_pos hv hh hq)))
     (exp_pos _)
 
+/-- Mass-action product expressed through the intrinsic density. -/
 theorem intrinsicDensity_sq {me mh h q : ℝ} (he : 0 < me) (hv : 0 < mh)
     (hh : 0 < h) (hq : 0 < q) (gap : ℝ) :
     intrinsicDensity me mh h q gap ^ 2 =
@@ -159,6 +172,7 @@ theorem mass_action {me mh h q : ℝ} (he : 0 < me) (hv : 0 < mh)
   congr 2
   ring
 
+/-- Intrinsic Fermi energy including the effective mass correction. -/
 def intrinsicLevel (me mh q Ec Ev : ℝ) := (Ec + Ev) / 2 + (3 / 4) * q * log (mh / me)
 
 private theorem log_effective {m h q : ℝ} (hm : 0 < m) (hh : 0 < h) (hq : 0 < q) :
@@ -181,12 +195,14 @@ theorem intrinsic_level_iff {me mh h q : ℝ} (he : 0 < me) (hv : 0 < mh)
   field_simp
   constructor <;> intro H <;> linarith only [H]
 
+/-- Equal masses characterize a midgap intrinsic level. -/
 theorem intrinsic_level_midgap_iff {me mh q : ℝ} (he : 0 < me) (hv : 0 < mh) (hq : 0 < q)
     (Ec Ev : ℝ) : intrinsicLevel me mh q Ec Ev = (Ec + Ev) / 2 ↔ mh = me := by
   rw [intrinsicLevel, add_eq_left, mul_eq_zero, or_iff_right (by positivity : (3 / 4 : ℝ) * q ≠ 0),
     Real.log_div hv.ne' he.ne', sub_eq_zero]
   exact Real.log_injOn_pos.eq_iff hv he
 
+/-- The effective mass ordering determines the direction of the shift. -/
 theorem intrinsic_level_shifts {me mh q : ℝ} (he : 0 < me) (hv : 0 < mh) (hq : 0 < q)
     (Ec Ev : ℝ) :
     ((Ec + Ev) / 2 < intrinsicLevel me mh q Ec Ev ↔ me < mh) ∧
@@ -221,6 +237,7 @@ private theorem effective_lt {m h a b : ℝ} (hm : 0 < m) (hh : 0 < h) (ha : 0 <
   apply Real.rpow_lt_rpow (by positivity) _ (by norm_num)
   exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hab hm) (by positivity)
 
+/-- Intrinsic density increases with positive temperature. -/
 theorem intrinsic_strictMonoOn {me mh h k gap : ℝ} (he : 0 < me) (hv : 0 < mh)
     (hh : 0 < h) (hk : 0 < k) (hg : 0 < gap) :
     StrictMonoOn (fun T => intrinsicDensity me mh h (k * T) gap) (Ioi 0) := by
@@ -252,6 +269,7 @@ theorem intrinsic_activation_limit (me mh h k gap : ℝ) :
       (𝓝[>] 0) (𝓝 0) := by
   simpa [intrinsicDensity] using thermal_prefactor_zero me mh h k
 
+/-- Intrinsic density vanishes in the cold limit. -/
 theorem intrinsic_zero_temperature (me mh h : ℝ) {k gap : ℝ} (hk : 0 < k) (hg : 0 < gap) :
     Tendsto (fun T => intrinsicDensity me mh h (k * T) gap) (𝓝[>] 0) (𝓝 0) := by
   apply squeeze_zero' _ _ (thermal_prefactor_zero me mh h k)
@@ -264,6 +282,7 @@ theorem intrinsic_zero_temperature (me mh h : ℝ) {k gap : ℝ} (hk : 0 < k) (h
 /-- The electron root for net donor density `d`. Reversing `d` gives the hole root. -/
 def dopedDensity (d ni : ℝ) := d / 2 + √((d / 2) ^ 2 + ni ^ 2)
 
+/-- The doped carrier solution is positive. -/
 theorem doped_pos {ni : ℝ} (hi : 0 < ni) (d : ℝ) : 0 < dopedDensity d ni := by
   have H := Real.sqrt_lt_sqrt (sq_nonneg (d / 2))
     (lt_add_of_pos_right ((d / 2) ^ 2) (sq_pos_of_pos hi))
@@ -271,6 +290,7 @@ theorem doped_pos {ni : ℝ} (hi : 0 < ni) (d : ℝ) : 0 < dopedDensity d ni := 
   unfold dopedDensity
   linarith [neg_abs_le (d / 2)]
 
+/-- The carrier pair satisfies neutrality and mass action. -/
 theorem doped_pair (d ni : ℝ) :
     dopedDensity d ni - dopedDensity (-d) ni = d ∧
       dopedDensity d ni * dopedDensity (-d) ni = ni ^ 2 := by
@@ -302,6 +322,7 @@ private theorem majority {n p ni : ℝ} (hp : 0 < p) (hi : 0 < ni) (hlt : p < n)
   · nlinarith only [hprod, mul_lt_mul_of_pos_left hlt (hp.trans hlt), hi, hp.trans hlt]
   · nlinarith only [hprod, mul_lt_mul_of_pos_right hlt hp, hi, hp]
 
+/-- Net doping determines majority and minority carriers. -/
 theorem doping_order {n p ni ND NA : ℝ} (hn : 0 < n) (hp : 0 < p) (hi : 0 < ni)
     (hc : n + NA = p + ND) (hm : n * p = ni ^ 2) :
     (NA < ND → ni < n ∧ p < ni) ∧ (ND < NA → ni < p ∧ n < ni) :=
@@ -336,6 +357,7 @@ theorem extrinsic_limit {ni : ℝ} (hi : 0 < ni) :
 /-- Electrical conductivity for two independent mobile carrier species. -/
 def conductivity (e ue uh n p : ℝ) := e * (n * ue + p * uh)
 
+/-- Electron and hole Drude currents give the total conductivity. -/
 theorem conductivity_from_drude {e : ℝ} (he : 0 < e) (te th me mh n p : ℝ) :
     DrudeConductivity.dcConductivity n (-e) te me + DrudeConductivity.dcConductivity p e th mh =
       conductivity e (DrudeConductivity.mobility (-e) te me)

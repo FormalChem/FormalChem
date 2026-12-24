@@ -1,6 +1,8 @@
-import Chemlib.QuantumChemistry.VariationalPrinciple
-import FormalChem.MaterialsAndSolidState.BandTheory
-import Mathlib.Analysis.Fourier.ZMod
+module
+
+public import Chemlib.QuantumChemistry.VariationalPrinciple
+public import FormalChem.MaterialsAndSolidState.BandTheory
+public import Mathlib.Analysis.Fourier.ZMod
 
 /-!
 # Bloch reduction on a finite Bravais lattice
@@ -25,6 +27,8 @@ The one-dimensional specialization includes a repeated intracell operator
 and real nearest-neighbor hopping. Its scalar dispersion uses one orbital.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace FormalChem.MaterialsAndSolidState.BlochTheorem
@@ -35,26 +39,32 @@ open FormalChem.MaterialsAndSolidState.BandTheory
 
 variable {N : ℕ} [NeZero N] {E : Type*} [AddCommGroup E] [Module ℂ E]
 
+/-- Cell amplitudes on a cyclic chain. -/
 abbrev State (N : ℕ) (E : Type*) := ZMod N → E
 
+/-- Linear translation by a lattice displacement. -/
 def shift (a : ZMod N) : End ℂ (State N E) where
   toFun f x := f (x + a)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- Bloch phase for momentum and position on the chain. -/
 def phase (q x : ZMod N) : ℂ := ZMod.stdAddChar (x * q)
 
 /-- Allowed momenta in units of inverse cell spacing. -/
 def momentum (q : ZMod N) : ℝ := 2 * Real.pi * q.val / N
 
+/-- Extend one cell amplitude by its Bloch phases. -/
 def blochLift (q : ZMod N) : E →ₗ[ℂ] State N E where
   toFun u x := phase q x • u
   map_add' _ _ := funext fun _ => smul_add ..
   map_smul' _ _ := funext fun _ => smul_comm ..
 
+/-- Commutation with every chain translation. -/
 def PeriodicOperator (H : End ℂ (State N E)) : Prop :=
   ∀ a f, shift a (H f) = H (shift a f)
 
+/-- Cell operator at a fixed chain momentum. -/
 def fiber (H : End ℂ (State N E)) (q : ZMod N) : End ℂ E :=
   (LinearMap.proj 0) ∘ₗ H ∘ₗ blochLift q
 
@@ -67,6 +77,7 @@ variable {d : ℕ} {n : Fin d → ℕ} [∀ i, NeZero (n i)]
 /-- Both cell coordinates and momentum labels are residues in each direction. -/
 abbrev Torus (n : Fin d → ℕ) := ∀ i, ZMod (n i)
 
+/-- Cell amplitudes on the discrete torus. -/
 abbrev State (n : Fin d → ℕ) (E : Type*) := Torus n → E
 
 /-- Translation by a lattice vector, acting by pullback. -/
@@ -76,11 +87,13 @@ def shift (a : Torus n) : End ℂ (State n E) where
   map_smul' _ _ := rfl
 
 omit [∀ i, NeZero (n i)] in
+/-- Translations compose by addition and commute. -/
 theorem translation_group (a b : Torus n) (f : State n E) :
     shift 0 f = f ∧ shift a (shift b f) = shift (a + b) f ∧
       shift a (shift b f) = shift b (shift a f) := by
   simp [shift, add_assoc, add_comm a b]
 
+/-- Inverse translation undoes a shift and the inner product is invariant. -/
 theorem translation_unitary {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     (a : Torus n) (f g : State n F) :
     shift (-a) (shift a f) = f ∧
@@ -97,6 +110,7 @@ def phase (q : Torus n) : AddChar (Torus n) ℂ where
   map_add_eq_mul' a b := by
     simp only [Pi.add_apply, add_mul, AddChar.map_add_eq_mul, Finset.prod_mul_distrib]
 
+/-- Bloch phases form a unitary character. -/
 theorem phase_character (q a b : Torus n) :
     phase q 0 = 1 ∧ phase q (a + b) = phase q a * phase q b ∧ ‖phase q a‖ = 1 := by
   refine ⟨(phase q).map_zero_eq_one, (phase q).map_add_eq_mul a b, ?_⟩
@@ -121,6 +135,7 @@ private theorem phase_ext {q r : Torus n}
   apply ZMod.injective_stdAddChar
   simpa only [phase_single] using h i
 
+/-- The phase character determines the momentum. -/
 theorem phase_injective : Function.Injective (phase (n := n)) := by
   intro q r h
   exact phase_ext fun i => by rw [h]
@@ -129,6 +144,7 @@ theorem phase_injective : Function.Injective (phase (n := n)) := by
 by their respective periods. -/
 def momentum (q : Torus n) (i : Fin d) : ℝ := BlochTheorem.momentum (q i)
 
+/-- Exponential formula for the quantized torus phase. -/
 theorem quantized_phase (q : Torus n) (j : Fin d → ℤ) :
     phase q (fun i => (j i : ZMod (n i))) =
       Complex.exp (((∑ i, momentum q i * j i : ℝ) : ℂ) * I) := by
@@ -144,6 +160,7 @@ theorem quantized_phase (q : Torus n) (j : Fin d → ℤ) :
 
 /-! ## Simultaneous translation eigenspaces -/
 
+/-- Extend a cell amplitude to the torus at fixed momentum. -/
 def blochLift (q : Torus n) : E →ₗ[ℂ] State n E where
   toFun u x := phase q x • u
   map_add' _ _ := funext fun _ => smul_add ..
@@ -152,6 +169,7 @@ def blochLift (q : Torus n) : E →ₗ[ℂ] State n E where
 private theorem lift_zero_cell (q : Torus n) (u : E) : blochLift q u 0 = u := by
   simp [blochLift]
 
+/-- Translation multiplies the lift by its character. -/
 theorem shift_lift (q a : Torus n) (u : E) :
     shift a (blochLift q u) = phase q a • blochLift q u := by
   funext x
@@ -163,10 +181,12 @@ degenerate intracell states. -/
 def blochSpace (q : Torus n) : Submodule ℂ (State n E) :=
   ⨅ a, Module.End.eigenspace (shift a) (phase q a)
 
+/-- Membership in a Bloch space means the prescribed translation law. -/
 theorem mem_blochSpace (q : Torus n) (f : State n E) :
     f ∈ blochSpace q ↔ ∀ a, shift a f = phase q a • f := by
   simp only [blochSpace, Submodule.mem_iInf, Module.End.mem_eigenspace_iff]
 
+/-- The lift parametrizes the entire Bloch space. -/
 theorem blochSpace_eq_range (q : Torus n) :
     blochSpace (E := E) q = LinearMap.range (blochLift q) := by
   ext f
@@ -255,7 +275,7 @@ private theorem reconstruct (f : State n E) :
 
 /-- The Fourier coefficients are cell averages, so the inverse transform is a
 sum of unscaled Bloch waves. The intracell vector space may be infinite-dimensional. -/
-def fourier : State n E ≃ₗ[ℂ] State n E where
+@[no_expose] def fourier : State n E ≃ₗ[ℂ] State n E where
   toFun f q := coefficient q f
   invFun g := ∑ q, blochLift q (g q)
   map_add' _ _ := funext fun _ => map_add _ _ _
@@ -265,11 +285,17 @@ def fourier : State n E ≃ₗ[ℂ] State n E where
     funext q
     simp only [map_sum, coefficient_lift, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
+/-- Fourier coefficient as a normalized character sum. -/
 theorem fourier_apply (f : State n E) (q : Torus n) :
-    fourier f q = (Fintype.card (Torus n) : ℂ)⁻¹ • ∑ x, phase q (-x) • f x := rfl
+    fourier f q = (Fintype.card (Torus n) : ℂ)⁻¹ • ∑ x, phase q (-x) • f x := by
+  unfold fourier
+  rfl
 
+/-- Reconstruct a state from the lifts of its Fourier coefficients. -/
 theorem synthesis (g : State n E) :
-    fourier.symm g = ∑ q, blochLift q (g q) := rfl
+    fourier.symm g = ∑ q, blochLift q (g q) := by
+  unfold fourier
+  rfl
 
 /-- The joint translation eigenspaces form an internal direct sum. -/
 theorem blochSpace_directSum : DirectSum.IsInternal (blochSpace (n := n) (E := E)) := by
@@ -297,6 +323,7 @@ theorem blochSpace_directSum : DirectSum.IsInternal (blochSpace (n := n) (E := E
 
 /-! ## Periodic operators and the spectrum -/
 
+/-- Commutation with every torus translation. -/
 def PeriodicOperator (H : End ℂ (State n E)) : Prop :=
   ∀ a f, shift a (H f) = H (shift a f)
 
@@ -305,6 +332,7 @@ image of the Bloch wave at the origin. -/
 def fiber (H : End ℂ (State n E)) (q : Torus n) : End ℂ E :=
   (LinearMap.proj 0) ∘ₗ H ∘ₗ blochLift q
 
+/-- A periodic operator acts on lifted states through its fiber. -/
 theorem hamiltonian_bloch_fiber (H : End ℂ (State n E)) (h : PeriodicOperator H)
     (q : Torus n) (u : E) : H (blochLift q u) = blochLift q (fiber H q u) := by
   have hm : H (blochLift q u) ∈ blochSpace q := by
@@ -388,6 +416,7 @@ theorem spectrum_eq_union [FiniteDimensional ℂ E] (H : End ℂ (State n E))
 
 /-! ## Reduction modulo the reciprocal lattice -/
 
+/-- Equal phases characterize momenta differing by reciprocal periods. -/
 theorem reciprocal_equivalence (k l : Fin d → ℝ) :
     (∀ i, Circle.exp (k i) = Circle.exp (l i)) ↔
       ∃ m : Fin d → ℤ, ∀ i, k i = l i + m i * (2 * Real.pi) := by
@@ -485,14 +514,17 @@ def lineState : BlochTheorem.State N E ≃ₗ[ℂ] State (fun _ : Fin 1 => N) E 
   LinearEquiv.funCongrLeft ℂ E (Equiv.funUnique (Fin 1) (ZMod N))
 
 omit [NeZero N] in
+/-- One-dimensional translation agrees with chain translation. -/
 theorem shift_one (a : Torus (fun _ : Fin 1 => N)) (f : BlochTheorem.State N E) :
     shift a (lineState f) = lineState (BlochTheorem.shift (a 0) f) := rfl
 
+/-- The one-dimensional character agrees with the chain phase. -/
 theorem phase_one (q x : Torus (fun _ : Fin 1 => N)) :
     phase q x = BlochTheorem.phase (q 0) (x 0) := by
   simp only [phase, AddChar.coe_mk, Fintype.prod_unique]
   rfl
 
+/-- The torus lift specializes to the chain lift. -/
 theorem blochLift_one (q : Torus (fun _ : Fin 1 => N)) (u : E) :
     blochLift q u = lineState (BlochTheorem.blochLift (q 0) u) := by
   funext x
@@ -500,6 +532,7 @@ theorem blochLift_one (q : Torus (fun _ : Fin 1 => N)) (u : E) :
   rw [phase_one]
 
 omit [NeZero N] in
+/-- Chain periodicity transfers to the one-dimensional torus. -/
 theorem periodic_one (H : End ℂ (BlochTheorem.State N E)) (h : BlochTheorem.PeriodicOperator H) :
     PeriodicOperator (lineState.conjAlgEquiv ℂ H) := by
   intro a f
@@ -507,6 +540,7 @@ theorem periodic_one (H : End ℂ (BlochTheorem.State N E)) (h : BlochTheorem.Pe
   simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.symm_apply_apply, shift_one, h (a 0) g]
 
+/-- The one-dimensional fiber agrees with the chain fiber. -/
 theorem fiber_one (H : End ℂ (BlochTheorem.State N E)) (q : Torus (fun _ : Fin 1 => N)) :
     fiber (lineState.conjAlgEquiv ℂ H) q = BlochTheorem.fiber H (q 0) := by
   ext1 u
@@ -516,6 +550,7 @@ theorem fiber_one (H : End ℂ (BlochTheorem.State N E)) (q : Torus (fun _ : Fin
 end Bravais
 
 omit [NeZero N] in
+/-- Chain shifts compose by addition and commute. -/
 theorem translation_group (a b : ZMod N) (f : State N E) :
     shift 0 f = f ∧ shift a (shift b f) = shift (a + b) f ∧
       shift a (shift b f) = shift b (shift a f) := by
@@ -537,11 +572,13 @@ theorem translation_unitary {F : Type*} [NormedAddCommGroup F] [InnerProductSpac
   exact ⟨Bravais.lineState.injective ht.1,
     (hsum (shift a f) (shift a g)).symm.trans (ht.2.trans (hsum f g))⟩
 
+/-- Chain phases form a unitary character. -/
 theorem phase_character (q a b : ZMod N) :
     phase q 0 = 1 ∧ phase q (a + b) = phase q a * phase q b ∧ ‖phase q a‖ = 1 := by
   simpa only [Bravais.phase_one, Pi.zero_apply, Pi.add_apply] using
     Bravais.phase_character (n := fun _ : Fin 1 => N) (fun _ => q) (fun _ => a) (fun _ => b)
 
+/-- Exponential form of the discrete chain character. -/
 theorem quantized_phase (q : ZMod N) (j : ℤ) :
     phase q (j : ZMod N) = Complex.exp (((momentum q * j : ℝ) : ℂ) * I) := by
   simpa only [Bravais.phase_one, Fintype.sum_unique, Bravais.momentum] using
@@ -579,12 +616,14 @@ def chain (V : End ℂ E) (t : ℝ) : End ℂ (State N E) where
   map_smul' c f := by ext1 x; simp [Pi.smul_apply, smul_sub, ← smul_add, smul_comm (t : ℂ) c]
 
 omit [NeZero N] in
+/-- The chain Hamiltonian commutes with translations. -/
 theorem periodic_hamiltonian_commutes (V : End ℂ E) (t : ℝ) :
     PeriodicOperator (chain (N := N) V t) := by
   intro a f
   funext x
   simp [chain, shift, sub_eq_add_neg, add_right_comm x a]
 
+/-- The fiber intertwines the chain operator with the lift. -/
 theorem hamiltonian_bloch_fiber (H : End ℂ (State N E)) (h : PeriodicOperator H)
     (q : ZMod N) (u : E) : H (blochLift q u) = blochLift q (fiber H q u) := by
   have hh := Bravais.hamiltonian_bloch_fiber _ (Bravais.periodic_one H h) (fun _ => q) u
@@ -620,6 +659,7 @@ theorem spectrum_eq_union [FiniteDimensional ℂ E] (H : End ℂ (State N E))
   intro q
   rw [Bravais.fiber_one]
 
+/-- Chain momenta agree in phase exactly modulo a reciprocal period. -/
 theorem reciprocal_equivalence (k l : ℝ) :
     Circle.exp k = Circle.exp l ↔ ∃ m : ℤ, k = l + m * (2 * Real.pi) := by
   have he := Bravais.reciprocal_equivalence (fun _ : Fin 1 => k) (fun _ => l)
@@ -630,11 +670,13 @@ theorem reciprocal_equivalence (k l : ℝ) :
   · rintro ⟨m, hm⟩
     exact he.mpr ⟨fun _ => m, fun _ => hm⟩ 0
 
+/-- Every momentum has a representative in the first Brillouin zone. -/
 theorem first_brillouin_reduction (k : ℝ) :
     ∃ l ∈ Set.Ioc (-Real.pi) Real.pi, ∃ m : ℤ, k = l + m * (2 * Real.pi) := by
   obtain ⟨l, ⟨hl, m, hm⟩, _⟩ := Bravais.first_brillouin_reduction (fun _ : Fin 1 => k)
   exact ⟨l 0, hl 0, m 0, hm 0⟩
 
+/-- Bloch eigenvalue of the scalar tight-binding chain. -/
 theorem tight_binding_dispersion (ε t : ℝ) (q : ZMod N) :
     chain ((ε : ℂ) • LinearMap.id) t (blochLift q (1 : ℂ)) =
       (disp ε t 1 (momentum q) : ℂ) • blochLift q 1 := by
@@ -647,18 +689,22 @@ theorem tight_binding_dispersion (ε t : ℝ) (q : ZMod N) :
   simp only [blochLift, LinearMap.coe_mk, AddHom.coe_mk, smul_eq_mul, mul_one, zero_add, zero_sub]
   have hp := quantized_phase q 1
   have hm := quantized_phase q (-1)
-  simp at hp hm
+  simp only [Int.cast_one, mul_one, Int.reduceNeg, Int.cast_neg, mul_neg,
+    ofReal_neg, neg_mul] at hp hm
   rw [hp, hm, ← neg_mul, Complex.exp_mul_I, Complex.exp_mul_I]
   simp [disp]
   ring
 
+/-- Integer reciprocal shifts preserve the band energy. -/
 theorem band_reciprocal_period (ε t k : ℝ) (m : ℤ) :
     disp ε t 1 (k + m * (2 * Real.pi)) = disp ε t 1 k := by
   simp [disp]
 
+/-- Opposite momenta have equal energies. -/
 theorem time_reversal_energy (ε t k : ℝ) : disp ε t 1 (-k) = disp ε t 1 k :=
   disp_even ..
 
+/-- A four-cell chain has a nonzero eigenstate and a dispersive band. -/
 theorem model_exists : ∃ f : State 4 ℂ, f ≠ 0 ∧
     chain (0 : End ℂ ℂ) 1 f = (-2 : ℂ) • f ∧ disp 0 1 1 0 ≠ disp 0 1 1 Real.pi := by
   refine ⟨fun _ => 1, fun h => one_ne_zero (congrFun h 0), ?_, ?_⟩
@@ -666,6 +712,7 @@ theorem model_exists : ∃ f : State 4 ℂ, f ≠ 0 ∧
     norm_num [chain]
   · norm_num [disp]
 
+/-- The chain spectrum is the union of fibers in the first Brillouin zone. -/
 theorem modelAssumptions_bridge [FiniteDimensional ℂ E] (V : End ℂ E) (t : ℝ) :
     spectrum ℂ (chain (N := N) V t) =
       {e | ∃ k ∈ Set.Ioc (-Real.pi) Real.pi, ∃ q : ZMod N,
