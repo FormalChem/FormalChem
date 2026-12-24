@@ -61,7 +61,7 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 | `verified_faithful` | **62** | **230** | **292** |
 | `verified_with_caveats` | **212** | **82** | **294** |
 | `stale` | **0** | **0** | **0** |
-| Witnessed premise structures | **96** across 78 modules (**96/96**) | **130** | — |
+| Witnessed premise structures | **96** across 78 modules (**96/96**) | **130** | **226** |
 | Core interface groups | — | **7** (**140** generic theorems) | — |
 | Lean modules | **314** across 20 active domains (22 registered namespaces) | **346** (324 non-barrel + 22 barrels) | — |
 
