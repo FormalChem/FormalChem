@@ -11,6 +11,7 @@
 \label{FormalChem.Composition.GraphicalLinearAlgebra}
 \lean{FormalChem.Composition.GraphicalLinearAlgebra}
 \leanok
+\uses{FormalChem.Composition.GraphicalLinearAlgebra.Diagrams}
 \proves{FormalChem.Composition.GraphicalLinearAlgebra.complete}
 
 \section{Hypergraph categories and Frobenius interconnection}
@@ -47,21 +48,21 @@
 \label{FormalChem.Composition.MarkovComposition}
 \lean{FormalChem.Composition.MarkovComposition}
 \leanok
-\uses{FormalChem.Composition.HypergraphCategory}
+\uses{FormalChem.Composition.MarkovComposition.Processes}
 \proves{FormalChem.Composition.MarkovComposition.blackBox_serial}
 
 \section{Passive linear networks, Dirichlet forms and black-boxing}
 \label{FormalChem.Composition.PassiveNetworks}
 \lean{FormalChem.Composition.PassiveNetworks}
 \leanok
-\uses{FormalChem.Composition.GraphicalLinearAlgebra}
+\uses{FormalChem.Composition.PassiveNetworks.Circuit,FormalChem.Composition.PassiveNetworks.Dirichlet,FormalChem.Composition.PassiveNetworks.RLGraph}
 \proves{FormalChem.Composition.PassiveNetworks.Network.kcl_iff_minimizes}
 
 \section{Rule-based reaction schemes as sites and rule algebras}
 \label{FormalChem.Composition.RuleSchemes}
 \lean{FormalChem.Composition.RuleSchemes}
 \leanok
-\uses{FormalChem.Composition.StochasticPetri}
+\uses{FormalChem.Composition.RuleSchemes.SiteGraphs,FormalChem.Composition.StochasticPetri}
 \proves{FormalChem.Composition.RuleSchemes.reachable_iff_derivation}
 
 \section{Exothermic CSTR reaction balances and inward-box interface}
@@ -88,3 +89,37 @@
 \lean{FormalChem.Composition.MultiPointFalsification}
 \leanok
 \proves{FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification}
+
+\section{Diagrams}
+\label{FormalChem.Composition.GraphicalLinearAlgebra.Diagrams}
+\lean{FormalChem.Composition.GraphicalLinearAlgebra.Diagrams}
+\leanok
+
+\section{Processes}
+\label{FormalChem.Composition.MarkovComposition.Processes}
+\lean{FormalChem.Composition.MarkovComposition.Processes}
+\leanok
+\uses{FormalChem.Composition.HypergraphCategory}
+
+\section{Circuit}
+\label{FormalChem.Composition.PassiveNetworks.Circuit}
+\lean{FormalChem.Composition.PassiveNetworks.Circuit}
+\leanok
+\uses{FormalChem.Composition.PassiveNetworks.Dirichlet}
+
+\section{Dirichlet}
+\label{FormalChem.Composition.PassiveNetworks.Dirichlet}
+\lean{FormalChem.Composition.PassiveNetworks.Dirichlet}
+\leanok
+\uses{FormalChem.Composition.GraphicalLinearAlgebra}
+
+\section{RLGraph}
+\label{FormalChem.Composition.PassiveNetworks.RLGraph}
+\lean{FormalChem.Composition.PassiveNetworks.RLGraph}
+\leanok
+\uses{FormalChem.Composition.PassiveNetworks.Dirichlet}
+
+\section{SiteGraphs}
+\label{FormalChem.Composition.RuleSchemes.SiteGraphs}
+\lean{FormalChem.Composition.RuleSchemes.SiteGraphs}
+\leanok

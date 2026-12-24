@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ComputationalChemistry:begin -->
-16 proved entries; 248 kernel-verified theorems in the `ComputationalChemistry` namespace.
+16 proved entries; 256 kernel-verified theorems in the `ComputationalChemistry` namespace.
 <!-- generated:domain-summary:ComputationalChemistry:end -->
 
 <!-- generated:domain-table:ComputationalChemistry:begin -->
@@ -14,17 +14,17 @@
 | `M4-W9-PopulationAnalysis` | `FormalChem/ComputationalChemistry/PopulationAnalysis.lean` | 15 | 0 | Population analysis and charge partitioning |
 | `M4-W12-GeometryOptimization` | `FormalChem/ComputationalChemistry/GeometryOptimization.lean` | 20 | 0 | Potential-energy-surface optimisation and Hessian classification |
 | `M4-W12-NormalModesThermochemistry` | `FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean` | 15 | 0 | Normal modes, zero-point energy and harmonic thermochemistry |
-| `M4-W12-KernelMachineLearningPotentials` | `FormalChem/ComputationalChemistry/KernelMachineLearningPotentials.lean` | 15 | 0 | Kernel regression and machine-learned potential-energy surfaces |
-| `M4-W12-BasisSetSuperpositionError` | `FormalChem/ComputationalChemistry/BasisSetSuperpositionError.lean` | 15 | 0 | Basis-set superposition error and counterpoise correction |
+| `M4-W12-KernelMachineLearningPotentials` | `FormalChem/ComputationalChemistry/KernelMachineLearningPotentials.lean` | 16 | 0 | Kernel regression and machine-learned potential-energy surfaces |
+| `M4-W12-BasisSetSuperpositionError` | `FormalChem/ComputationalChemistry/BasisSetSuperpositionError.lean` | 16 | 0 | Basis-set superposition error and counterpoise correction |
 | `M4-W15-GaussianIntegrals` | `FormalChem/ComputationalChemistry/GaussianIntegrals.lean` | 15 | 0 | Gaussian basis functions and analytic integral evaluation |
-| `M4-W17-HartreeFockSCF` | `FormalChem/ComputationalChemistry/HartreeFockSCF.lean` | 15 | 0 | Hartree-Fock theory and the Roothaan-Hall self-consistent field equations |
-| `M4-W17-MollerPlessetPerturbation` | `FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean` | 15 | 0 | Second-order Moller-Plesset perturbation theory |
+| `M4-W17-HartreeFockSCF` | `FormalChem/ComputationalChemistry/HartreeFockSCF.lean` | 16 | 0 | Hartree-Fock theory and the Roothaan-Hall self-consistent field equations |
+| `M4-W17-MollerPlessetPerturbation` | `FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean` | 16 | 0 | Second-order Moller-Plesset perturbation theory |
 | `M4-W17-KohnShamDensityFunctional` | `FormalChem/ComputationalChemistry/KohnShamDensityFunctional.lean` | 14 | 0 | Kohn-Sham density functional theory and Janak's theorem |
-| `M4-W17-AlchemicalFreeEnergy` | `FormalChem/ComputationalChemistry/AlchemicalFreeEnergy.lean` | 15 | 0 | Alchemical free-energy estimators: perturbation, integration and Jarzynski |
-| `M4-W17-UmbrellaSamplingWHAM` | `FormalChem/ComputationalChemistry/UmbrellaSamplingWHAM.lean` | 15 | 0 | Umbrella sampling, weighted histogram analysis and optimal reweighting |
+| `M4-W17-AlchemicalFreeEnergy` | `FormalChem/ComputationalChemistry/AlchemicalFreeEnergy.lean` | 16 | 0 | Alchemical free-energy estimators: perturbation, integration and Jarzynski |
+| `M4-W17-UmbrellaSamplingWHAM` | `FormalChem/ComputationalChemistry/UmbrellaSamplingWHAM.lean` | 16 | 0 | Umbrella sampling, weighted histogram analysis and optimal reweighting |
 | `M4-W17-PeriodicBoundaryEwald` | `FormalChem/ComputationalChemistry/PeriodicBoundaryEwald.lean` | 14 | 0 | Periodic boundary conditions and Ewald summation |
-| `M4-W17-ThermostatsAndBarostats` | `FormalChem/ComputationalChemistry/ThermostatsAndBarostats.lean` | 15 | 0 | Thermostats, barostats and canonical sampling |
-| `M4-W17-TensorNetworkDMRG` | `FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean` | 15 | 0 | Matrix product states and the density matrix renormalisation group |
+| `M4-W17-ThermostatsAndBarostats` | `FormalChem/ComputationalChemistry/ThermostatsAndBarostats.lean` | 16 | 0 | Thermostats, barostats and canonical sampling |
+| `M4-W17-TensorNetworkDMRG` | `FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean` | 16 | 0 | Matrix product states and the density matrix renormalisation group |
 <!-- generated:domain-table:ComputationalChemistry:end -->
 
 *Assumptions.* Equivariance requires differentiability of the surface and its invariance under the full Euclidean group. Molecular dynamics uses the standard separable Hamiltonian with per-particle masses subject to a positivity structure, and the symplecticity statement is about the map, not a numerical trajectory on a finite grid.

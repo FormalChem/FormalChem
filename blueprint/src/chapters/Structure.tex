@@ -85,7 +85,7 @@
 \label{FormalChem.Structure.DegreeBoundedTrees}
 \lean{FormalChem.Structure.DegreeBoundedTrees}
 \leanok
-\uses{FormalChem.Structure.AlkaneIsomers}
+\uses{FormalChem.Structure.DegreeBoundedTrees.Inventories}
 \proves{FormalChem.Structure.DegreeBoundedTrees.otter_count}
 
 \section{Matching and acyclic polynomials of molecular graphs}
@@ -98,14 +98,14 @@
 \label{FormalChem.Structure.StereoisomerCounting}
 \lean{FormalChem.Structure.StereoisomerCounting}
 \leanok
-\uses{FormalChem.Structure.ChiralityCriterion}
+\uses{FormalChem.Structure.ChiralityCriterion,FormalChem.Structure.StereoisomerCounting.SiteActions}
 \proves{FormalChem.Structure.StereoisomerCounting.stereoisomer_counts}
 
 \section{Unrooted tree canonical forms and linear-work rooted AHU canonicalization}
 \label{FormalChem.Structure.TreeIsomorphism}
 \lean{FormalChem.Structure.TreeIsomorphism}
 \leanok
-\uses{FormalChem.Structure.ColourRefinement}
+\uses{FormalChem.Structure.ColourRefinement,FormalChem.Structure.TreeIsomorphism.AHU,FormalChem.Structure.TreeIsomorphism.Radix,FormalChem.Structure.TreeIsomorphism.RootedTrees}
 \proves{FormalChem.Structure.TreeIsomorphism.labelledTreeIso_iff_unrootedCanon}
 
 \section{Hosoya index and matching counts of paths}
@@ -114,3 +114,30 @@
 \leanok
 \uses{FormalChem.Structure.MatchingPolynomial}
 \proves{FormalChem.Structure.HosoyaIndex.hosoyaIndex_path}
+
+\section{Inventories}
+\label{FormalChem.Structure.DegreeBoundedTrees.Inventories}
+\lean{FormalChem.Structure.DegreeBoundedTrees.Inventories}
+\leanok
+\uses{FormalChem.Structure.AlkaneIsomers}
+
+\section{SiteActions}
+\label{FormalChem.Structure.StereoisomerCounting.SiteActions}
+\lean{FormalChem.Structure.StereoisomerCounting.SiteActions}
+\leanok
+
+\section{AHU}
+\label{FormalChem.Structure.TreeIsomorphism.AHU}
+\lean{FormalChem.Structure.TreeIsomorphism.AHU}
+\leanok
+\uses{FormalChem.Structure.TreeIsomorphism.Radix,FormalChem.Structure.TreeIsomorphism.RootedTrees}
+
+\section{Radix}
+\label{FormalChem.Structure.TreeIsomorphism.Radix}
+\lean{FormalChem.Structure.TreeIsomorphism.Radix}
+\leanok
+
+\section{RootedTrees}
+\label{FormalChem.Structure.TreeIsomorphism.RootedTrees}
+\lean{FormalChem.Structure.TreeIsomorphism.RootedTrees}
+\leanok

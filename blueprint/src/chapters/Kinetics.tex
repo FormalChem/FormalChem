@@ -24,6 +24,7 @@
 \label{FormalChem.Kinetics.StochasticSimulation}
 \lean{FormalChem.Kinetics.StochasticSimulation}
 \leanok
+\uses{FormalChem.Kinetics.StochasticSimulation.MasterEquation}
 \proves{FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit}
 
 \section{Parallel competing reactions and product branching selectivity}
@@ -67,7 +68,7 @@
 \label{FormalChem.Kinetics.MeanFieldLimit}
 \lean{FormalChem.Kinetics.MeanFieldLimit}
 \leanok
-\uses{FormalChem.Kinetics.StochasticSimulation}
+\uses{FormalChem.Kinetics.MeanFieldLimit.Fluctuations}
 \proves{FormalChem.Kinetics.MeanFieldLimit.mass_action_drift}
 
 \section{Autocatalysis, bistability and ignition-extinction hysteresis}
@@ -86,5 +87,34 @@
 \label{FormalChem.Kinetics.OscillatoryInstability}
 \lean{FormalChem.Kinetics.OscillatoryInstability}
 \leanok
-\uses{FormalChem.Dynamics.Brusselator,FormalChem.Dynamics.PoincareBendixson,FormalChem.Kinetics.Autocatalysis}
+\uses{FormalChem.Kinetics.OscillatoryInstability.Amplitude,FormalChem.Kinetics.OscillatoryInstability.NormalForm,FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
 \proves{FormalChem.Kinetics.OscillatoryInstability.firstLyapunov_value}
+
+\section{Fluctuations}
+\label{FormalChem.Kinetics.MeanFieldLimit.Fluctuations}
+\lean{FormalChem.Kinetics.MeanFieldLimit.Fluctuations}
+\leanok
+\uses{FormalChem.Kinetics.StochasticSimulation}
+
+\section{Amplitude}
+\label{FormalChem.Kinetics.OscillatoryInstability.Amplitude}
+\lean{FormalChem.Kinetics.OscillatoryInstability.Amplitude}
+\leanok
+\uses{FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
+
+\section{NormalForm}
+\label{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
+\lean{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
+\leanok
+\uses{FormalChem.Dynamics.Brusselator,FormalChem.Dynamics.PoincareBendixson,FormalChem.Kinetics.Autocatalysis}
+
+\section{ReturnMap}
+\label{FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
+\lean{FormalChem.Kinetics.OscillatoryInstability.ReturnMap}
+\leanok
+\uses{FormalChem.Kinetics.OscillatoryInstability.NormalForm}
+
+\section{MasterEquation}
+\label{FormalChem.Kinetics.StochasticSimulation.MasterEquation}
+\lean{FormalChem.Kinetics.StochasticSimulation.MasterEquation}
+\leanok

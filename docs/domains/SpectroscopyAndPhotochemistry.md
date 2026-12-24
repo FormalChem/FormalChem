@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:begin -->
-14 proved entries; 368 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
+14 proved entries; 369 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:end -->
 
 <!-- generated:domain-table:SpectroscopyAndPhotochemistry:begin -->
@@ -12,7 +12,7 @@
 | `M3-Photophysics` | `FormalChem/SpectroscopyAndPhotochemistry/Photophysics.lean` | 21 | 0 | Jablonski quantum-yield conservation and Stern–Volmer quenching; Lorentzian lineshape from a single damped coherence with $\mathrm{FWHM} = 2/T_2$; weak-excitation Bloch steady-state absorption and dispersion |
 | `M4-W5-ChemicalShift` | `FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean` | 15 | 0 | Nuclear shielding, chemical shift and field-independent ppm scale |
 | `M4-W10-DopplerBroadening` | `FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean` | 15 | 0 | Doppler broadening, Gaussian line shape and the Voigt profile |
-| `M5-W21-RamanScattering` | `FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean` | 27 | 0 | Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule |
+| `M5-W21-RamanScattering` | `FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean` | 28 | 0 | Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule |
 | `M5-W23-CircularDichroism` | `FormalChem/SpectroscopyAndPhotochemistry/CircularDichroism.lean` | 18 | 0 | Circular dichroism, rotational strength and the Kuhn dissymmetry factor |
 | `M5-W25-LaserGain` | `FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean` | 33 | 0 | Laser gain, population inversion and the threshold condition |
 | `M5-W25-SpinEcho` | `FormalChem/SpectroscopyAndPhotochemistry/SpinEcho.lean` | 34 | 0 | Spin echo, refocusing of static dephasing and transverse relaxation |

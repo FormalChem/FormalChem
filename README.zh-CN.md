@@ -52,18 +52,19 @@
 
 | 指标 | `FormalChem` | `chemlib`（`v0.26.0`） | 核心栈合计 |
 |---|---:|---:|---:|
-| 活跃目录条目 | **271**（另 **91** 个已晋升） | **312**（另 5 条退役） | **583** |
-| 登记定理 | **5,825** | **6,107** | **11,932** |
-| 已审声明 | **5,825** | **6,119** | **11,944** |
-| `verified_faithful` | **61** | **230** | **291** |
-| `verified_with_caveats` | **210** | **82** | **292** |
+| 活跃目录条目 | **274**（另 **91** 个已晋升） | **312**（另 5 条退役） | **586** |
+| 登记定理 | **5,920** | **6,107** | **12,027** |
+| 已审声明 | **5,920** | **6,119** | **12,039** |
+| `verified_faithful` | **62** | **230** | **292** |
+| `verified_with_caveats` | **212** | **82** | **294** |
 | `stale` | **0** | **0** | **0** |
-| 有见证的前提结构体 | **74** 个模块中 **91** 个（**91/91**） | **130** | — |
+| 有见证的前提结构体 | **78** 个模块中 **96** 个（**96/96**） | **130** | — |
 | 核心接口组 | — | **7**（**140** 条泛型定理） | — |
-| Lean 模块 | **271** 个，覆盖 20 个活跃领域（22 个登记命名空间） | **346**（324 个非聚合模块 + 22 个聚合入口） | — |
+| Lean 模块 | **314** 个，覆盖 20 个活跃领域（22 个登记命名空间） | **346**（324 个非聚合模块 + 22 个聚合入口） | — |
 
-每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位；
-[`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) 中另有 **4** 条开放社区任务。
+每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **78 / 78**
+个含前提模块均配备五点式 `## ModelAssumptions` 文档串，且全部已追踪路线图任务均已完成（[`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
+中 **0** 条开放社区任务）。
 
 ---
 
@@ -75,6 +76,7 @@ lake exe cache get                 # 拉取 mathlib 预构建 oleans
 lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.26.0
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
+python3 -B scripts/build_blueprint.py --check
 python3 -B scripts/export_corpus.py --check-only
 ```
 
@@ -99,11 +101,12 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 | 路径 | 内容 |
 |---|---|
-| [`FormalChem/`](FormalChem/) | **271** 个活跃 Lean 4 模块（`FormalChem.*`） |
+| [`FormalChem/`](FormalChem/) | **314** 个 Lean 4 模块（`FormalChem.*`，**274** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`） |
 | [`formalization.yaml`](formalization.yaml) | 条目、声明与公理档位的权威登记簿 |
 | [`catalog/`](catalog/) | 领域目录、语义元数据与专家审查队列 |
 | [`docs/`](docs/) | 自动生成的索引与手写指南 |
-| [`scripts/`](scripts/) | 校验、审计与文档构建工具 |
+| [`blueprint/`](blueprint/) | 由 `scripts/build_blueprint.py` 生成的 Lean Blueprint 源码与离线依赖门户 |
+| [`scripts/`](scripts/) | 校验、审计、文档构建、Blueprint 与心跳回归监控（`scripts/profile_heartbeats.py`）工具 |
 | [`roadmap/`](roadmap/) | 开放任务与维护者主控的研究专题 |
 | [`tools/worker/`](tools/worker/) | 用于认领任务与运行验收命令的贡献者命令行工具 |
 | [`review/`](review/) | 两阶段对抗式审查 rubric 与评分板工具 |
@@ -114,6 +117,7 @@ example : 0 < gasConstant.value := gasConstant_pos
 - [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) —— 双盲语义审计台账。
 - [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) —— 前提结构体、档位与见证。
 - [`docs/domains/README.md`](docs/domains/README.md) —— 领域目录与覆盖矩阵。
+- [`blueprint/blueprint.json`](blueprint/blueprint.json) 与 [`blueprint/src/`](blueprint/src/) —— 全目录的机器可读依赖图与 Lean Blueprint 源码。
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 可直接认领的贡献者任务。
 - [`docs/architecture.md`](docs/architecture.md)、[`docs/verification.md`](docs/verification.md)、[`CHANGELOG.md`](CHANGELOG.md) 与 [GitHub Releases](https://github.com/FormalChem/FormalChem/releases) —— 分层边界、校验命令与版本变更历史。
 
@@ -123,12 +127,12 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 - **内核验证。** 每条登记定理均在零 `sorry`、零未授权公理的前提下编译，使用 `standard_only`
   档位（`propext`、`Classical.choice`、`Quot.sound`）。`scripts/check_repo.py` 检查目录一致性、
-  导入闭包、公理画像与公开文件脱敏。
+  导入闭包、公理画像、公开文件脱敏、800 行模块上限与零裸 `import Mathlib.Tactic`。
 - **双盲语义审计。** 每条活跃条目由来自不同模型族的两位独立审计员审查，裁决为
   `verified_faithful`、`verified_with_caveats` 或 `needs_revision`。台账记录适用边界、来源与
-  监视文件，覆盖 **271 / 271** 条活跃条目，**0** 条 `stale`。
-- **显式前提。** 每个承载前提的结构体都具备同文件公开零参数见证（**74** 个模块中的 **91 / 91**
-  个），物理假设出现在定理类型或类型化前提结构体中，而不是隐藏在定义内部。
+  监视文件，覆盖 **274 / 274** 条活跃条目（**5,920 / 5,920** 条声明），**0** 条 `stale`。
+- **显式前提。** 每个承载前提的结构体都具备同文件公开零参数见证（**78** 个模块中的 **96 / 96**
+  个），全部含前提模块均配备五点式 `## ModelAssumptions` 文档串（**78 / 78**，100%），物理假设出现在定理类型或类型化前提结构体中，而不是隐藏在定义内部。
 - **诚实透明。** [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 在公开场合同时保留通过的审查
   与未决发现，适用边界如实保留、从不隐藏。
 
@@ -139,8 +143,8 @@ example : 0 < gasConstant.value := gasConstant_pos
 FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行工作。
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`start.md`](start.md) —— 社区健康入口、PR 检查清单与零凭据端到端贡献者指南。
-- [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六条轨道上的 **4** 条开放社区任务；
-  机器可读任务板为 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)。
+- [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六条轨道的贡献指南，含 **0** 条开放已追踪任务；
+  机器可读任务板为 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)，已追踪路线图已全部完成。
 - [`COORDINATION.md`](COORDINATION.md) —— 协作契约：`[HARD]` 不变量与 `[COOP]` 约定，包括通过 GitHub
   Issue 认领任务以及机器可读的 PR 目标标记（`<!--formalchem-target:v1 ...-->`）。
 - [`docs/AI-POLICY.md`](docs/AI-POLICY.md) —— AI 辅助形式化的诚信规则。

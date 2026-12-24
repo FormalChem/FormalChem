@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:StatisticalMechanics:begin -->
-10 proved entries; 272 kernel-verified theorems in the `StatisticalMechanics` namespace.
+10 proved entries; 274 kernel-verified theorems in the `StatisticalMechanics` namespace.
 <!-- generated:domain-summary:StatisticalMechanics:end -->
 
 <!-- generated:domain-table:StatisticalMechanics:begin -->
@@ -11,7 +11,7 @@
 |---|---|---:|---:|---|
 | `M4-W8-DensityOfStates` | `FormalChem/StatisticalMechanics/DensityOfStates.lean` | 15 | 0 | Density of states and the Laplace transform relation to the partition function |
 | `M4-W8-KineticTheory` | `FormalChem/StatisticalMechanics/KineticTheory.lean` | 15 | 0 | Kinetic theory, Maxwell velocity distribution and collision frequency |
-| `M5-W21-StructureFactor` | `FormalChem/StatisticalMechanics/StructureFactor.lean` | 28 | 0 | Pair distribution function, structure factor and the compressibility sum rule |
+| `M5-W21-StructureFactor` | `FormalChem/StatisticalMechanics/StructureFactor.lean` | 30 | 0 | Pair distribution function, structure factor and the compressibility sum rule |
 | `M5-W25-FermiGas` | `FormalChem/StatisticalMechanics/FermiGas.lean` | 31 | 0 | Ideal Fermi gas, Fermi energy and Sommerfeld heat capacity |
 | `M5-W28-KuboLinearResponse` | `FormalChem/StatisticalMechanics/KuboLinearResponse.lean` | 33 | 0 | Kubo linear response and equilibrium correlation functions |
 | `M5-W31-HardSphereFluid` | `FormalChem/StatisticalMechanics/HardSphereFluid.lean` | 22 | 0 | Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation |

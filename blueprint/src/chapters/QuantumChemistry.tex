@@ -5,6 +5,7 @@
 \label{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel}
 \lean{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel}
 \leanok
+\uses{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.HohenbergKohn}
 \proves{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second}
 
 \section{Lowdin symmetric orthogonalization of nonorthogonal orbitals}
@@ -54,7 +55,7 @@
 \label{FormalChem.QuantumChemistry.RoothaanHall}
 \lean{FormalChem.QuantumChemistry.RoothaanHall}
 \leanok
-\uses{FormalChem.QuantumChemistry.LowdinOrthogonalization}
+\uses{FormalChem.QuantumChemistry.RoothaanHall.Models}
 \proves{FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical}
 
 \section{Second quantization, anticommutation and Wick theorem}
@@ -68,33 +69,97 @@
 \label{FormalChem.QuantumChemistry.CoordinateScaling}
 \lean{FormalChem.QuantumChemistry.CoordinateScaling}
 \leanok
-\uses{FormalChem.QuantumChemistry.VirialTheorem}
+\uses{FormalChem.QuantumChemistry.CoordinateScaling.Dilation}
 \proves{FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_monotone}
 
 \section{Jahn-Teller theorem for orbitally degenerate states}
 \label{FormalChem.QuantumChemistry.JahnTeller}
 \lean{FormalChem.QuantumChemistry.JahnTeller}
 \leanok
-\uses{FormalChem.OrganicAndInorganic.JahnTellerTheorem,FormalChem.Structure.CharacterTables}
+\uses{FormalChem.QuantumChemistry.JahnTeller.FreeOrbit,FormalChem.QuantumChemistry.JahnTeller.Selection,FormalChem.QuantumChemistry.JahnTeller.Tetrahedral,FormalChem.QuantumChemistry.JahnTeller.Triangle}
 \proves{FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability}
 
 \section{Coupled-cluster exponential ansatz and correlation energy}
 \label{FormalChem.QuantumChemistry.CoupledCluster}
 \lean{FormalChem.QuantumChemistry.CoupledCluster}
 \leanok
-\uses{FormalChem.QuantumChemistry.MollerPlesset,FormalChem.QuantumChemistry.SecondQuantization}
+\uses{FormalChem.QuantumChemistry.CoupledCluster.PairModel,FormalChem.QuantumChemistry.MollerPlesset,FormalChem.QuantumChemistry.SecondQuantization}
 \proves{FormalChem.QuantumChemistry.CoupledCluster.exact_bch}
 
 \section{Thomas-Fermi kinetic functional and its virial}
 \label{FormalChem.QuantumChemistry.ThomasFermi}
 \lean{FormalChem.QuantumChemistry.ThomasFermi}
 \leanok
-\uses{FormalChem.QuantumChemistry.CoordinateScaling}
+\uses{FormalChem.QuantumChemistry.ThomasFermi.Energy}
 \proves{FormalChem.QuantumChemistry.ThomasFermi.stationary_virial}
 
 \section{Uniform electron gas and Dirac exchange energy}
 \label{FormalChem.QuantumChemistry.UniformElectronGas}
 \lean{FormalChem.QuantumChemistry.UniformElectronGas}
 \leanok
-\uses{FormalChem.QuantumChemistry.ThomasFermi}
+\uses{FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange}
 \proves{FormalChem.QuantumChemistry.UniformElectronGas.fock_dirac}
+
+\section{Variational energies and parity-resolved dipole amplitudes}
+\label{FormalChem.QuantumChemistry.OperatorSymmetryBridge}
+\lean{FormalChem.QuantumChemistry.OperatorSymmetryBridge}
+\leanok
+\proves{FormalChem.QuantumChemistry.OperatorSymmetryBridge.forbidden_after_evolution}
+
+\section{Dilation}
+\label{FormalChem.QuantumChemistry.CoordinateScaling.Dilation}
+\lean{FormalChem.QuantumChemistry.CoordinateScaling.Dilation}
+\leanok
+\uses{FormalChem.QuantumChemistry.VirialTheorem}
+
+\section{PairModel}
+\label{FormalChem.QuantumChemistry.CoupledCluster.PairModel}
+\lean{FormalChem.QuantumChemistry.CoupledCluster.PairModel}
+\leanok
+
+\section{HohenbergKohn}
+\label{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.HohenbergKohn}
+\lean{FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.HohenbergKohn}
+\leanok
+
+\section{FreeOrbit}
+\label{FormalChem.QuantumChemistry.JahnTeller.FreeOrbit}
+\lean{FormalChem.QuantumChemistry.JahnTeller.FreeOrbit}
+\leanok
+\uses{FormalChem.QuantumChemistry.JahnTeller.Selection}
+
+\section{Selection}
+\label{FormalChem.QuantumChemistry.JahnTeller.Selection}
+\lean{FormalChem.QuantumChemistry.JahnTeller.Selection}
+\leanok
+\uses{FormalChem.OrganicAndInorganic.JahnTellerTheorem,FormalChem.Structure.CharacterTables}
+
+\section{Tetrahedral}
+\label{FormalChem.QuantumChemistry.JahnTeller.Tetrahedral}
+\lean{FormalChem.QuantumChemistry.JahnTeller.Tetrahedral}
+\leanok
+\uses{FormalChem.QuantumChemistry.JahnTeller.Triangle}
+
+\section{Triangle}
+\label{FormalChem.QuantumChemistry.JahnTeller.Triangle}
+\lean{FormalChem.QuantumChemistry.JahnTeller.Triangle}
+\leanok
+\uses{FormalChem.QuantumChemistry.JahnTeller.FreeOrbit}
+
+\section{Models}
+\label{FormalChem.QuantumChemistry.RoothaanHall.Models}
+\lean{FormalChem.QuantumChemistry.RoothaanHall.Models}
+\leanok
+\uses{FormalChem.QuantumChemistry.LowdinOrthogonalization}
+
+\section{Energy}
+\label{FormalChem.QuantumChemistry.ThomasFermi.Energy}
+\lean{FormalChem.QuantumChemistry.ThomasFermi.Energy}
+\leanok
+\uses{FormalChem.QuantumChemistry.CoordinateScaling}
+
+\section{DiracExchange}
+\label{FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange}
+\lean{FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange}
+\leanok
+\uses{FormalChem.QuantumChemistry.ThomasFermi}

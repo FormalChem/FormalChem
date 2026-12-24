@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-9 proved entries; 204 kernel-verified theorems in the `Thermodynamics` namespace.
+10 proved entries; 209 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
@@ -18,6 +18,7 @@
 | `M5-W31-OsmoticVirial` | `FormalChem/Thermodynamics/OsmoticVirial.lean` | 16 | 0 | Osmotic virial expansion and the McMillan-Mayer second coefficient |
 | `M5-W31-OnsagerReciprocity` | `FormalChem/Thermodynamics/OnsagerReciprocity.lean` | 34 | 0 | Onsager reciprocal relations from microscopic reversibility |
 | `M5-W31-MaximumWork` | `FormalChem/Thermodynamics/MaximumWork.lean` | 21 | 0 | Maximum work theorem, availability and exergy |
+| `M6-VanDerWaalsCounterexample` | `FormalChem/Thermodynamics/VanDerWaalsCounterexample.lean` | 5 | 0 | Finite-volume comparisons with ideal-gas pressure |
 <!-- generated:domain-table:Thermodynamics:end -->
 
 *Assumptions.* The Lieb–Yngvason development is axiomatic: comparability and scaling are hypotheses, not consequences of a manifold model. `LegendreStability` needs convexity and lower semicontinuity for biconjugate recovery and smoothness for classical second-order statements. `GibbsPhaseRule` assumes a strictly differentiable residual whose joint derivative is surjective, which is what makes the implicit-function parametrization—and therefore the phase rule—local rather than global. `M1-A3` assumes a finite reaction network with positive rates and an entropy-production functional.

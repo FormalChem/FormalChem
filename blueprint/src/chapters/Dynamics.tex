@@ -18,6 +18,7 @@
 \label{FormalChem.Dynamics.HartmanGrobman}
 \lean{FormalChem.Dynamics.HartmanGrobman}
 \leanok
+\uses{FormalChem.Dynamics.HartmanGrobman.Conjugacy}
 \proves{FormalChem.Dynamics.HartmanGrobman.flow_conjugacy}
 
 \section{Brusselator steady-state stability and Hopf onset}
@@ -48,38 +49,115 @@
 \label{FormalChem.Dynamics.GenericConvergence}
 \lean{FormalChem.Dynamics.GenericConvergence}
 \leanok
-\uses{FormalChem.Dynamics.KamkeComparison}
+\uses{FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows}
 \proves{FormalChem.Dynamics.GenericConvergence.hirsch_generic_convergence}
 
 \section{Existence of the global attractor for dissipative semiflows}
 \label{FormalChem.Dynamics.GlobalAttractor}
 \lean{FormalChem.Dynamics.GlobalAttractor}
 \leanok
+\uses{FormalChem.Dynamics.GlobalAttractor.Semiflows}
 \proves{FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique}
 
 \section{Poincare-Bendixson theorem for planar flows}
 \label{FormalChem.Dynamics.PoincareBendixson}
 \lean{FormalChem.Dynamics.PoincareBendixson}
 \leanok
+\uses{FormalChem.Dynamics.PoincareBendixson.FlowBox}
 \proves{FormalChem.Dynamics.PoincareBendixson.poincare_bendixson}
 
 \section{Stable and unstable manifold theorem}
 \label{FormalChem.Dynamics.StableManifold}
 \lean{FormalChem.Dynamics.StableManifold}
 \leanok
-\uses{FormalChem.Dynamics.HartmanGrobman}
+\uses{FormalChem.Dynamics.StableManifold.GraphTransform}
 \proves{FormalChem.Dynamics.StableManifold.invariantGraph}
 
 \section{Center manifold reduction and its approximation}
 \label{FormalChem.Dynamics.CenterManifold}
 \lean{FormalChem.Dynamics.CenterManifold}
 \leanok
-\uses{FormalChem.Dynamics.StableManifold}
+\uses{FormalChem.Dynamics.CenterManifold.InvariantGraph,FormalChem.Dynamics.CenterManifold.Model,FormalChem.Dynamics.CenterManifold.Planar}
 \proves{FormalChem.Dynamics.CenterManifold.reduction}
 
 \section{Hopf bifurcation theorem for a simple imaginary pair}
 \label{FormalChem.Dynamics.HopfBifurcation}
 \lean{FormalChem.Dynamics.HopfBifurcation}
 \leanok
-\uses{FormalChem.Dynamics.CenterManifold}
+\uses{FormalChem.Dynamics.HopfBifurcation.Model,FormalChem.Dynamics.HopfBifurcation.NormalForm,FormalChem.Dynamics.HopfBifurcation.OrbitalStability,FormalChem.Dynamics.HopfBifurcation.ReturnMap,FormalChem.Dynamics.HopfBifurcation.SpatialSuspension}
 \proves{FormalChem.Dynamics.HopfBifurcation.planar_hopf}
+
+\section{InvariantGraph}
+\label{FormalChem.Dynamics.CenterManifold.InvariantGraph}
+\lean{FormalChem.Dynamics.CenterManifold.InvariantGraph}
+\leanok
+\uses{FormalChem.Dynamics.CenterManifold.Model}
+
+\section{Model}
+\label{FormalChem.Dynamics.CenterManifold.Model}
+\lean{FormalChem.Dynamics.CenterManifold.Model}
+\leanok
+\uses{FormalChem.Dynamics.StableManifold}
+
+\section{Planar}
+\label{FormalChem.Dynamics.CenterManifold.Planar}
+\lean{FormalChem.Dynamics.CenterManifold.Planar}
+\leanok
+\uses{FormalChem.Dynamics.CenterManifold.InvariantGraph}
+
+\section{MonotoneSemiflows}
+\label{FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows}
+\lean{FormalChem.Dynamics.GenericConvergence.MonotoneSemiflows}
+\leanok
+\uses{FormalChem.Dynamics.KamkeComparison}
+
+\section{Semiflows}
+\label{FormalChem.Dynamics.GlobalAttractor.Semiflows}
+\lean{FormalChem.Dynamics.GlobalAttractor.Semiflows}
+\leanok
+
+\section{Conjugacy}
+\label{FormalChem.Dynamics.HartmanGrobman.Conjugacy}
+\lean{FormalChem.Dynamics.HartmanGrobman.Conjugacy}
+\leanok
+
+\section{Model}
+\label{FormalChem.Dynamics.HopfBifurcation.Model}
+\lean{FormalChem.Dynamics.HopfBifurcation.Model}
+\leanok
+\uses{FormalChem.Dynamics.HopfBifurcation.NormalForm}
+
+\section{NormalForm}
+\label{FormalChem.Dynamics.HopfBifurcation.NormalForm}
+\lean{FormalChem.Dynamics.HopfBifurcation.NormalForm}
+\leanok
+\uses{FormalChem.Dynamics.CenterManifold}
+
+\section{OrbitalStability}
+\label{FormalChem.Dynamics.HopfBifurcation.OrbitalStability}
+\lean{FormalChem.Dynamics.HopfBifurcation.OrbitalStability}
+\leanok
+\uses{FormalChem.Dynamics.HopfBifurcation.ReturnMap}
+
+\section{ReturnMap}
+\label{FormalChem.Dynamics.HopfBifurcation.ReturnMap}
+\lean{FormalChem.Dynamics.HopfBifurcation.ReturnMap}
+\leanok
+\uses{FormalChem.Dynamics.HopfBifurcation.Model}
+
+\section{SpatialSuspension}
+\label{FormalChem.Dynamics.HopfBifurcation.SpatialSuspension}
+\lean{FormalChem.Dynamics.HopfBifurcation.SpatialSuspension}
+\leanok
+\uses{FormalChem.Dynamics.HopfBifurcation.ReturnMap}
+
+\section{FlowBox}
+\label{FormalChem.Dynamics.PoincareBendixson.FlowBox}
+\lean{FormalChem.Dynamics.PoincareBendixson.FlowBox}
+\leanok
+
+\section{GraphTransform}
+\label{FormalChem.Dynamics.StableManifold.GraphTransform}
+\lean{FormalChem.Dynamics.StableManifold.GraphTransform}
+\leanok
+\uses{FormalChem.Dynamics.HartmanGrobman}

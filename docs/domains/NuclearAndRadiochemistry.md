@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:NuclearAndRadiochemistry:begin -->
-14 proved entries; 234 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
+14 proved entries; 243 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
 <!-- generated:domain-summary:NuclearAndRadiochemistry:end -->
 
 <!-- generated:domain-table:NuclearAndRadiochemistry:begin -->
@@ -11,17 +11,17 @@
 |---|---|---:|---:|---|
 | `M4-W7-PositronAnnihilationPairProduction` | `FormalChem/NuclearAndRadiochemistry/PositronAnnihilationPairProduction.lean` | 15 | 0 | Positron annihilation and pair production thresholds |
 | `M4-W7-RadiationDoseShielding` | `FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean` | 19 | 0 | Radiation dose quantities and shielding estimators |
-| `M4-W7-RadiochemicalYield` | `FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean` | 19 | 0 | Radiochemical yield, carrier and specific activity |
+| `M4-W7-RadiochemicalYield` | `FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean` | 25 | 0 | Radiochemical yield, carrier and specific activity |
 | `M4-W13-BetaDecayEnergetics` | `FormalChem/NuclearAndRadiochemistry/BetaDecayEnergetics.lean` | 15 | 0 | Beta-decay energetics and the competition with electron capture |
 | `M4-W13-NuclearFissionEnergetics` | `FormalChem/NuclearAndRadiochemistry/NuclearFissionEnergetics.lean` | 15 | 0 | Fission energetics and the fissility parameter |
 | `M4-W13-RadioactiveCountingStatistics` | `FormalChem/NuclearAndRadiochemistry/RadioactiveCountingStatistics.lean` | 15 | 0 | Counting statistics and dead-time models in radioactivity measurement |
 | `M4-W4-ReactionQValueThreshold` | `FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean` | 15 | 0 | Reaction Q values, thresholds and centre-of-mass energy |
 | `M4-W14-NeutronActivationAnalysis` | `FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean` | 14 | 0 | Neutron activation analysis and saturation factors |
 | `M4-W14-IsochronDating` | `FormalChem/NuclearAndRadiochemistry/IsochronDating.lean` | 15 | 0 | Isochron dating and age extraction from isotope ratios |
-| `M4-W14-DecayHeat` | `FormalChem/NuclearAndRadiochemistry/DecayHeat.lean` | 16 | 0 | Decay heat after shutdown and the Way-Wigner approximation |
+| `M4-W14-DecayHeat` | `FormalChem/NuclearAndRadiochemistry/DecayHeat.lean` | 17 | 0 | Decay heat after shutdown and the Way-Wigner approximation |
 | `M4-W14-FissionProductYields` | `FormalChem/NuclearAndRadiochemistry/FissionProductYields.lean` | 14 | 0 | Fission product yields: normalisation and mass distribution |
-| `M4-W15-BetheWeizsackerMassFormula` | `FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean` | 26 | 0 | The Bethe-Weizsacker semi-empirical mass formula and beta stability |
-| `M4-W18-NuclearShellModel` | `FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean` | 22 | 0 | Nuclear shell model and the magic numbers |
+| `M4-W15-BetheWeizsackerMassFormula` | `FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean` | 27 | 0 | The Bethe-Weizsacker semi-empirical mass formula and beta stability |
+| `M4-W18-NuclearShellModel` | `FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean` | 23 | 0 | Nuclear shell model and the magic numbers |
 | `M4-W18-MossbauerRecoilFreeFraction` | `FormalChem/NuclearAndRadiochemistry/MossbauerRecoilFreeFraction.lean` | 14 | 0 | Recoil energy and the Mossbauer recoilless fraction |
 <!-- generated:domain-table:NuclearAndRadiochemistry:end -->
 

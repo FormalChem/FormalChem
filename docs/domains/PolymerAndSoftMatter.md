@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:PolymerAndSoftMatter:begin -->
-12 proved entries; 320 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
+12 proved entries; 321 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
 <!-- generated:domain-summary:PolymerAndSoftMatter:end -->
 
 <!-- generated:domain-table:PolymerAndSoftMatter:begin -->
@@ -20,7 +20,7 @@
 | `M5-W28-MarkHouwink` | `FormalChem/PolymerAndSoftMatter/MarkHouwink.lean` | 23 | 0 | Mark-Houwink intrinsic viscosity scaling |
 | `M5-W33-FloryRehnerSwelling` | `FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean` | 27 | 0 | Flory-Rehner swelling equilibrium of polymer networks |
 | `M5-W33-ReptationDynamics` | `FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean` | 37 | 0 | Reptation model of entangled polymer melts |
-| `M5-W33-ZimmDynamics` | `FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean` | 45 | 0 | Zimm model with hydrodynamic interactions |
+| `M5-W33-ZimmDynamics` | `FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean` | 46 | 0 | Zimm model with hydrodynamic interactions |
 <!-- generated:domain-table:PolymerAndSoftMatter:end -->
 
 *Assumptions.* Ideal step-growth with conversion $p$ and initial functional-group ratio $r$; the branching model describes tree-like clusters strictly below the gel point, so post-gel connectivity is outside its scope. Flory–Huggins assumes an incompressible lattice with a site per solvent molecule and $N$ sites per chain, differentiating at fixed $\chi$.

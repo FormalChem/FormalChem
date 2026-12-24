@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:OrganicAndInorganic:begin -->
-18 proved entries; 274 kernel-verified theorems in the `OrganicAndInorganic` namespace.
+18 proved entries; 279 kernel-verified theorems in the `OrganicAndInorganic` namespace.
 <!-- generated:domain-summary:OrganicAndInorganic:end -->
 
 <!-- generated:domain-table:OrganicAndInorganic:begin -->
@@ -13,16 +13,16 @@
 | `M3-CoordinationChemistry` | `FormalChem/OrganicAndInorganic/CoordinationChemistry.lean` | 23 | 0 | Octahedral and tetrahedral crystal-field splitting, high-spin filling, spin crossover and the 18-electron rule |
 | `M4-W7-AlkaneConformationalAnalysis` | `FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean` | 22 | 0 | Torsional potentials and Boltzmann populations of alkane rotamers |
 | `M4-W8-BensonGroupAdditivity` | `FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean` | 18 | 0 | Benson group additivity for ideal-gas thermochemistry |
-| `M4-W8-VSEPRGeometryPrediction` | `FormalChem/OrganicAndInorganic/VSEPRGeometryPrediction.lean` | 16 | 0 | Valence-shell electron-pair repulsion: steric-number classification and lone-pair ordering |
+| `M4-W8-VSEPRGeometryPrediction` | `FormalChem/OrganicAndInorganic/VSEPRGeometryPrediction.lean` | 17 | 0 | Valence-shell electron-pair repulsion: steric-number classification and lone-pair ordering |
 | `M4-W14-CyclohexaneConformersAndAValues` | `FormalChem/OrganicAndInorganic/CyclohexaneConformersAndAValues.lean` | 15 | 0 | Cyclohexane conformers, ring flip and axial-equatorial free-energy differences |
-| `M4-W14-ProchiralityAndStereotopicFaces` | `FormalChem/OrganicAndInorganic/ProchiralityAndStereotopicFaces.lean` | 15 | 0 | Stereotopic relationships and prochirality by the replacement test |
+| `M4-W14-ProchiralityAndStereotopicFaces` | `FormalChem/OrganicAndInorganic/ProchiralityAndStereotopicFaces.lean` | 16 | 0 | Stereotopic relationships and prochirality by the replacement test |
 | `M4-W14-SN2WaldenInversion` | `FormalChem/OrganicAndInorganic/SN2WaldenInversion.lean` | 14 | 0 | Bimolecular nucleophilic substitution: backside attack and Walden inversion |
-| `M4-W14-GrunwaldWinsteinSolventScale` | `FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean` | 21 | 0 | Grunwald-Winstein solvolysis correlation and solvent ionising power |
+| `M4-W14-GrunwaldWinsteinSolventScale` | `FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean` | 22 | 0 | Grunwald-Winstein solvolysis correlation and solvent ionising power |
 | `M4-W14-BellEvansPolanyiRelation` | `FormalChem/OrganicAndInorganic/BellEvansPolanyiRelation.lean` | 15 | 0 | Bell-Evans-Polanyi local linear free-energy relation |
 | `M4-W14-RadicalHalogenationSelectivity` | `FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean` | 20 | 0 | Radical halogenation selectivity and the Hammond postulate |
 | `M4-W14-ChelateEffect` | `FormalChem/OrganicAndInorganic/ChelateEffect.lean` | 15 | 0 | Chelate and macrocyclic effects as translational-entropy effects |
-| `M4-W15-HundsRulesTermSymbols` | `FormalChem/OrganicAndInorganic/HundsRulesTermSymbols.lean` | 16 | 0 | Hund's rules and term symbols from microstate counting |
-| `M4-W16-IrvingWilliamsSeries` | `FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean` | 15 | 0 | Irving-Williams series: the double-humped 3d stability trend |
+| `M4-W15-HundsRulesTermSymbols` | `FormalChem/OrganicAndInorganic/HundsRulesTermSymbols.lean` | 17 | 0 | Hund's rules and term symbols from microstate counting |
+| `M4-W16-IrvingWilliamsSeries` | `FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean` | 16 | 0 | Irving-Williams series: the double-humped 3d stability trend |
 | `M4-W17-JahnTellerTheorem` | `FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean` | 14 | 0 | Jahn-Teller theorem: spontaneous symmetry breaking of orbitally degenerate states |
 | `M4-W18-CycloadditionSigmatropicRules` | `FormalChem/OrganicAndInorganic/CycloadditionSigmatropicRules.lean` | 14 | 0 | Woodward-Hoffmann rules for cycloadditions and sigmatropic shifts |
 | `M5-W38-GraphGroupAdditivity` | `FormalChem/OrganicAndInorganic/GraphGroupAdditivity.lean` | 7 | 0 | First-shell molecular-graph derivation of Benson group additivity |
