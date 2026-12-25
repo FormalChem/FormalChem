@@ -1,3 +1,32 @@
+## [0.6.2] - 2026-12-26
+
+Synchronized with [`FormalChem/chemlib@v0.28.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.28.0) (`0e0b6ed1`) on
+Lean `v4.36.0` / Mathlib `v4.36.0`. This is a dependency-only upgrade: **0** files under `FormalChem/`
+changed, and every `FormalChem/*.lean` source module is byte-identical to `0.6.1`.
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v8`**: dependency migration record for `v0.27.1` → `v0.28.0` (`20a461d7` →
+  `0e0b6ed1`), with `changed_local_files: {}`, **135** changed watched upstream `Chemlib/*.lean`
+  files, and **0** stale records. **11** statement fingerprints changed (calculus and normed-space
+  declarations) with **0** added or removed declarations; because the `FormalChem/*.lean` sources are
+  byte-identical, these fingerprint updates reflect typeclass instance synthesis paths under
+  `chemlib@v0.28.0`.
+
+### Changed
+
+- **Dependency upgraded** to `chemlib@v0.28.0` (`0e0b6ed1`): **11** core classes (**159** strict class
+  modules, **385** generic theorems), **386** proved entries (**7,900** registered theorems; **5**
+  retired entries), **7,912** audited declarations, **142** witnessed premise structures, and
+  **422** compiled modules (**399** non-barrel + **22** barrels + root `Chemlib.lean`).
+- **Combined core stack with `chemlib@v0.28.0`**: **647** active entries, **13,653** registered
+  theorems, **13,665** audited declarations, **325** `verified_faithful`, **322**
+  `verified_with_caveats`, **0** `stale`, **243** witnessed premise structures.
+- **Verification**: full build, `module-system`, `FormalChemLint`, `lake lint`,
+  `FormalChemTest.All`, `check_tests.sh`, and `check_examples.sh` all pass with zero source changes.
+- **Docs**: regenerated proof index, assumption ledgers, domain tables, audit coverage blocks, and
+  Blueprint artifacts; updated evergreen bilingual READMEs and task-guide upstream links.
+
 ## [0.6.0] - 2026-12-24
 
 Synchronized with [`FormalChem/chemlib@v0.27.1`](https://github.com/FormalChem/chemlib/releases/tag/v0.27.1) (`20a461d7`) on

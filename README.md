@@ -30,7 +30,7 @@ audited core library [`chemlib`](https://github.com/FormalChem/chemlib) (`Chemli
 entry is a `proved` `core_library` module registered in [`formalization.yaml`](formalization.yaml),
 kernel-checked, and covered by an independent dual-blind semantic audit.
 
-The library depends on [`FormalChem/chemlib@v0.27.1`](https://github.com/FormalChem/chemlib/tree/v0.27.1)
+The library depends on [`FormalChem/chemlib@v0.28.0`](https://github.com/FormalChem/chemlib/tree/v0.28.0)
 with Lean `v4.36.0` and `mathlib` `v4.36.0`; all dependency revisions are locked in
 [`lake-manifest.json`](lake-manifest.json).
 
@@ -53,17 +53,17 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 
 ## At a glance
 
-| Metric | `FormalChem` | `chemlib` (`v0.27.1`) | Combined core stack |
+| Metric | `FormalChem` | `chemlib` (`v0.28.0`) | Combined core stack |
 |---|---:|---:|---:|
-| Active catalog entries | **261** (+ **111** promoted) | **343** (+ 5 retired) | **604** |
-| Registered theorems | **5,753** | **6,736** | **12,489** |
-| Audited declarations | **5,753** | **6,748** | **12,501** |
-| `verified_faithful` | **51** | **262** | **313** |
-| `verified_with_caveats` | **210** | **81** | **291** |
+| Active catalog entries | **261** (+ **111** promoted) | **386** (+ 5 retired) | **647** |
+| Registered theorems | **5,753** | **7,900** | **13,653** |
+| Audited declarations | **5,753** | **7,912** | **13,665** |
+| `verified_faithful` | **51** | **274** | **325** |
+| `verified_with_caveats` | **210** | **112** | **322** |
 | `stale` | **0** | **0** | **0** |
-| Witnessed premise structures | **101** across 81 modules (**101/101**) | **138** | **239** |
-| Core interface groups | — | **7** (**155** generic theorems) | — |
-| Lean modules | **302** native modules (301 + root `FormalChem.lean`) across 20 active domains (22 registered namespaces) | **378** (355 non-barrel + 22 barrels + root `Chemlib.lean`) | — |
+| Witnessed premise structures | **101** across 81 modules (**101/101**) | **142** | **243** |
+| Core interface groups | — | **11** (**385** generic theorems) | — |
+| Lean modules | **302** native modules (301 + root `FormalChem.lean`) across 20 active domains (22 registered namespaces) | **422** (399 non-barrel + 22 barrels + root `Chemlib.lean`) | — |
 
 Every active entry is covered by an independent dual-blind semantic audit, every registered theorem
 uses the `standard_only` axiom profile, all **81 / 81** premise-bearing modules carry the five-point
@@ -84,7 +84,7 @@ examples under [`Examples/`](Examples/).
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the core library; resolves chemlib@v0.27.1
+lake build FormalChem              # build the core library; resolves chemlib@v0.28.0
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/build_blueprint.py --check
