@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-15 proved entries; 306 kernel-verified theorems in the `Structure` namespace.
+15 proved entries; 308 kernel-verified theorems in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
@@ -23,7 +23,7 @@
 | `M5-W32-ColourRefinement` | `FormalChem/Structure/ColourRefinement.lean` | 15 | 0 | Colour refinement and one-dimensional Weisfeiler-Leman stability |
 | `M5-W35-StereoisomerCounting` | `FormalChem/Structure/StereoisomerCounting.lean` | 29 | 0 | Enumeration of tetrahedral and octahedral stereoisomers |
 | `M5-W36-TreeIsomorphism` | `FormalChem/Structure/TreeIsomorphism.lean` | 30 | 0 | Linear-time tree isomorphism and canonical forms |
-| `M5-W37-HosoyaIndex` | `FormalChem/Structure/HosoyaIndex.lean` | 21 | 0 | Hosoya index and matching counts of paths |
+| `M5-W37-HosoyaIndex` | `FormalChem/Structure/HosoyaIndex.lean` | 23 | 0 | Hosoya index and matching counts of paths |
 <!-- generated:domain-table:Structure:end -->
 
 *Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair; bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. The $\mathbb{Z}/2$ labels on alternant hydrocarbons are the two bipartite classes of the conjugated skeleton's vertices. Stereochemistry fixes four ligand positions in Cartesian coordinates and reads handedness from the sign of the oriented volume for a noncoplanar configuration under the given ligand order; a spatial transformation acts with determinant $-1$ and is not assumed orthogonal; a finite point group acts on the four sites and must preserve ligand labels, with no classification of molecular point groups assumed.

@@ -5,9 +5,10 @@
 <!-- generated:coverage:begin -->
 **自动生成的覆盖统计** —— [`formalization.yaml`](../../formalization.yaml) 中的活跃 `proved` 条目与本登记簿最新 `catalog_entry` 记录的对照：
 
-- 已审活跃 `proved` 条目：**261 / 261**（100.0%）
-- 当前活跃审计记录：**372** 条（`verified_faithful`：**51**，`verified_with_caveats`：**210**，`needs_revision`：**0**）
-- 已审声明：**5,753 / 5,753**（100.0%）
+- 已审活跃 `proved` 条目：**266 / 266**（100.0%）
+- 登记簿共 **377** 个条目，其中 **266** 个活跃，**111** 个已移至上游。
+- 活跃条目审计结论：`verified_faithful`：**54**，`verified_with_caveats`：**212**，`needs_revision`：**0**
+- 已审声明：**5,835 / 5,835**（100.0%）
 - 压缩基线：`SA-BASELINE-COMPACT-v1`，锚定 `588c7f89163edf6151b4032ed2d89b0ca8a24887`（承接 362 条记录）
 <!-- generated:coverage:end -->
 

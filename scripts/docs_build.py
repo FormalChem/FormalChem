@@ -1031,7 +1031,8 @@ def audit_coverage() -> dict:
             if row.get("audit_kind") == "baseline":
                 baseline = row
                 continue
-            if row.get("audit_kind") not in ("catalog_entry", "infrastructure_module"):
+            if row.get("audit_kind") not in (
+                    "catalog_entry", "infrastructure_module", "promoted_entry"):
                 continue
             rid = row.get("record_id")
             match = re.fullmatch(r"(SA-.+)-v([1-9]\d*)", rid) if isinstance(rid, str) else None
@@ -1042,7 +1043,8 @@ def audit_coverage() -> dict:
             if key not in versions or version > versions[key]:
                 versions[key] = version
                 rows[key] = row
-    covered = active & rows.keys()
+    promoted = {key for key, row in rows.items() if row["audit_kind"] == "promoted_entry"}
+    covered = (active & rows.keys()) - promoted
     verdicts = {verdict: sum(1 for key in covered if rows[key].get("verdict") == verdict)
                 for verdict in AUDIT_VERDICTS}
     return {
@@ -1053,6 +1055,7 @@ def audit_coverage() -> dict:
         "verdicts": verdicts,
         "baseline": baseline,
         "records": len(rows),
+        "promoted": len(promoted),
     }
 
 
@@ -1072,11 +1075,12 @@ def render_coverage(lang: str) -> str:
                   "`proved` 条目与本登记簿最新 `catalog_entry` 记录的对照：")
         entry_line = (f"- 已审活跃 `proved` 条目：**{number(covered)} / {number(total)}**"
                       f"（{entry_share:.1f}%）")
+        ledger_line = (f"- 登记簿共 **{number(data['records'])}** 个条目，其中 "
+                       f"**{number(covered)}** 个活跃，**{number(data['promoted'])}** 个已移至上游。")
         verdict_line = (
-            f"- 当前活跃审计记录：**{number(data['records'])}** 条"
-            f"（`verified_faithful`：**{number(verdicts['verified_faithful'])}**，"
+            f"- 活跃条目审计结论：`verified_faithful`：**{number(verdicts['verified_faithful'])}**，"
             f"`verified_with_caveats`：**{number(verdicts['verified_with_caveats'])}**，"
-            f"`needs_revision`：**{number(verdicts['needs_revision'])}**）")
+            f"`needs_revision`：**{number(verdicts['needs_revision'])}**")
         decl_line = (f"- 已审声明：**{number(audited)} / {number(decls)}**（{decl_share:.1f}%）")
         baseline_line = (f"- 压缩基线：`{baseline.get('record_id', '')}`，锚定 `{anchor}`"
                          f"（承接 {number(carried)} 条记录）")
@@ -1087,16 +1091,19 @@ def render_coverage(lang: str) -> str:
                   "`catalog_entry` records in this registry:")
         entry_line = (f"- Active `proved` entries audited: **{number(covered)} / {number(total)}** "
                       f"({entry_share:.1f}%)")
+        ledger_line = (f"- **{number(covered)}** active entries + "
+                       f"**{number(data['promoted'])}** promoted entries = "
+                       f"**{number(data['records'])}** total ledger entries.")
         verdict_line = (
-            f"- Latest active audit records: **{number(data['records'])}** "
-            f"(`verified_faithful`: **{number(verdicts['verified_faithful'])}**, "
+            "- Active entry verdicts: "
+            f"`verified_faithful`: **{number(verdicts['verified_faithful'])}**, "
             f"`verified_with_caveats`: **{number(verdicts['verified_with_caveats'])}**, "
-            f"`needs_revision`: **{number(verdicts['needs_revision'])}**)")
+            f"`needs_revision`: **{number(verdicts['needs_revision'])}**")
         decl_line = (f"- Audited declarations: **{number(audited)} / {number(decls)}** "
                      f"({decl_share:.1f}%)")
         baseline_line = (f"- Compaction baseline: `{baseline.get('record_id', '')}` at `{anchor}` "
                          f"({number(carried)} carried records)")
-    return "\n".join((header, "", entry_line, verdict_line, decl_line, baseline_line))
+    return "\n".join((header, "", entry_line, ledger_line, verdict_line, decl_line, baseline_line))
 
 
 def coverage_outputs(check: bool) -> int:

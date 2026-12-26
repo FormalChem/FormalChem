@@ -478,6 +478,7 @@ def lean_tokens(source, *, header=False):
             continue
         if token == "/-":
             if header and source.startswith(("/-!", "/--"), match.start()):
+                yield source[match.start():match.start() + 3], match.start()
                 return
             depth = 1
             for delimiter in COMMENT.finditer(source, pos):
@@ -507,16 +508,20 @@ DECLARATIONS = {"axiom", "theorem", "lemma", "def", "abbrev", "opaque", "instanc
 COMMANDS = DECLARATIONS | DECL_MODIFIERS | {"in", "end", "namespace", "section", "open", "attribute", "example"}
 
 
-def lean_imports(source):
+def lean_imports(source, *, core_path=None):
     """Yield one qualified module per import, independently of physical lines."""
     tokens = iter(lean_tokens(source, header=True))
     item = next(tokens, None)
+    native_module = item and item[0] == "module"
     while item:
         word, offset = item
         if word in {"module", "prelude", "public", "private", "meta"}:
             item = next(tokens, None)
             continue
         if word != "import":
+            # Preserve the module doc check without imposing Mathlib's copyright template.
+            if core_path and native_module:
+                require(word == "/-!", f"expected module doc after imports: {core_path}")
             return
         item = next(tokens, None)
         import_all = False
@@ -613,18 +618,18 @@ def targets_axiom(target, namespace, names):
     return any(kind == "axiom" and name.endswith("." + target) for name, kind in names.items())
 
 
-def lean_findings(source, core, attribute_scopes, names, forbid_bare_tactic):
-    for parts, import_all, offset in lean_imports(source):
+def lean_findings(source, core_path, attribute_scopes, names, forbid_bare_tactic):
+    for parts, import_all, offset in lean_imports(source, core_path=core_path):
         line = source.count("\n", 0, offset) + 1
         if import_all:
             yield "import all", line
-        if core and parts[0] in {"Papers", "Conjectures", "ComparatorChallenges", "GAC"}:
+        if core_path and parts[0] in {"Papers", "Conjectures", "ComparatorChallenges", "GAC"}:
             yield "core import", line
-        if core and parts == ["Mathlib"]:
+        if core_path and parts == ["Mathlib"]:
             yield "bare Mathlib import", line
-        if core and forbid_bare_tactic and parts == ["Mathlib", "Tactic"]:
+        if core_path and forbid_bare_tactic and parts == ["Mathlib", "Tactic"]:
             yield "bare Mathlib.Tactic import", line
-    if core:
+    if core_path:
         for match in re.finditer(r"\b(stage[123]_[a-z0-9_]+|KT[123]\b|CAT-[A-Z]+-\d+)\b", source):
             yield "process marker", source.count("\n", 0, match.start()) + 1
     lexed = list(lean_tokens(source))
@@ -683,13 +688,17 @@ def check_modules(entries=None):
     registered = {entry["path"] for entry in entries.values()}
     registered.update(entry["proof_path"] for entry in entries.values() if "proof_path" in entry)
     registered.update(name for entry in entries.values() for name in entry.get("support_paths", []))
+    imports = []
     for path in sorted(local.rglob("*.lean")):
         relative = path.relative_to(local)
         require(not (upstream / relative).exists(), f"duplicate module: {relative}")
         name = path.relative_to(ROOT).as_posix()
         require(name in registered, f"unregistered module: {name}")
-    require([t for t, _ in lean_tokens((ROOT / "FormalChem.lean").read_text())] == ["module"],
-            "FormalChem.lean must be an empty facade")
+        module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
+        imports.append(f"public import {module}")
+    require((ROOT / "FormalChem.lean").read_text(encoding="utf-8").splitlines()
+            == ["module", "", *sorted(imports)],
+            "FormalChem.lean must contain only module and sorted public imports of all local modules")
 
 
 def check_lean_sources(git_files, proved_files, registered, forbid_bare_tactic):
@@ -720,7 +729,8 @@ def check_lean_sources(git_files, proved_files, registered, forbid_bare_tactic):
         core_source = path.is_relative_to(core) or path == ROOT / "FormalChem.lean"
         proof_source = (path in proved_files or core_source or path.is_relative_to(vendor)
                         or path.is_relative_to(mega))
-        for token, line in lean_findings(path.read_text(encoding="utf-8"), core_source,
+        for token, line in lean_findings(path.read_text(encoding="utf-8"),
+                                         path.relative_to(ROOT) if core_source else None,
                                          attribute_scopes.get(path), axioms | local_names.get(path, {}),
                                          forbid_bare_tactic):
             if token in {"sorry", "admit"} and not proof_source:

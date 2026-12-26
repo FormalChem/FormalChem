@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Electrochemistry:begin -->
-11 proved entries; 265 kernel-verified theorems in the `Electrochemistry` namespace.
+11 proved entries; 266 kernel-verified theorems in the `Electrochemistry` namespace.
 <!-- generated:domain-summary:Electrochemistry:end -->
 
 <!-- generated:domain-table:Electrochemistry:begin -->
@@ -11,7 +11,7 @@
 |---|---|---:|---:|---|
 | `M4-W6-CellEfficiency` | `FormalChem/Electrochemistry/CellEfficiency.lean` | 19 | 0 | Voltage, faradaic and energy efficiency of electrochemical cells |
 | `M4-W6-FaradayLaws` | `FormalChem/Electrochemistry/FaradayLaws.lean` | 24 | 0 | Faraday's laws of electrolysis |
-| `M4-W12-OverpotentialDecomposition` | `FormalChem/Electrochemistry/OverpotentialDecomposition.lean` | 30 | 0 | Decomposition of cell overpotential |
+| `M4-W12-OverpotentialDecomposition` | `FormalChem/Electrochemistry/OverpotentialDecomposition.lean` | 31 | 0 | Decomposition of cell overpotential |
 | `M4-W12-CorrosionMixedPotential` | `FormalChem/Electrochemistry/CorrosionMixedPotential.lean` | 20 | 0 | Mixed-potential theory of corrosion |
 | `M4-W16-RandlesSevcik` | `FormalChem/Electrochemistry/RandlesSevcik.lean` | 16 | 0 | Randles-Sevcik peak current for reversible voltammetry |
 | `M5-W22-DonnanEquilibrium` | `FormalChem/Electrochemistry/DonnanEquilibrium.lean` | 36 | 0 | Donnan membrane equilibrium |

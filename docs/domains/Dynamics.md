@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Dynamics:begin -->
-11 proved entries; 312 kernel-verified theorems in the `Dynamics` namespace.
+11 proved entries; 313 kernel-verified theorems in the `Dynamics` namespace.
 <!-- generated:domain-summary:Dynamics:end -->
 
 <!-- generated:domain-table:Dynamics:begin -->
@@ -15,7 +15,7 @@
 | `M5-W22-SaddleNodeBifurcation` | `FormalChem/Dynamics/SaddleNodeBifurcation.lean` | 17 | 0 | Saddle-node bifurcation normal form |
 | `M5-W24-TikhonovReduction` | `FormalChem/Dynamics/TikhonovReduction.lean` | 20 | 0 | Tikhonov singular perturbation and boundary layers |
 | `M5-W30-PoincareBendixson` | `FormalChem/Dynamics/PoincareBendixson.lean` | 41 | 0 | Poincare-Bendixson theorem for planar flows |
-| `M5-W30-GlobalAttractor` | `FormalChem/Dynamics/GlobalAttractor.lean` | 40 | 0 | Existence of the global attractor for dissipative semiflows |
+| `M5-W30-GlobalAttractor` | `FormalChem/Dynamics/GlobalAttractor.lean` | 41 | 0 | Existence of the global attractor for dissipative semiflows |
 | `M5-W30-GenericConvergence` | `FormalChem/Dynamics/GenericConvergence.lean` | 28 | 0 | Hirsch generic convergence for irreducible cooperative systems |
 | `M5-W32-StableManifold` | `FormalChem/Dynamics/StableManifold.lean` | 17 | 0 | Stable and unstable manifold theorem |
 | `M5-W36-CenterManifold` | `FormalChem/Dynamics/CenterManifold.lean` | 41 | 0 | Center manifold reduction and its approximation |

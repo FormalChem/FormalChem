@@ -225,6 +225,28 @@ theorem hk_first_potential (hT : T.IsHermitian) (hψ : IsGroundState T v ψ E)
     (hsupp : ∀ i, ψ' i ≠ 0) : ∀ i, v i - v' i = E - E' :=
   hk_first_const (hk_first_shared hT hψ hψ' hρ) hψ'.2.1 hsupp
 
+omit [DecidableEq ι] in
+/-- Adding the negative site average is the unique shift that gives zero mean. -/
+theorem existsUnique_zeroMean_shift [Nonempty ι] (v : ι → ℝ) :
+    ∃! c : ℝ, ∑ i, (v i + c) = 0 := by
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  refine ⟨-(∑ i, v i) / Fintype.card ι, ?_, fun c hc => ?_⟩
+  · simp only [mul_div_cancel₀ _ hn, add_neg_cancel]
+  · rw [eq_div_iff hn, mul_comm]
+    exact eq_neg_of_add_eq_zero_right hc
+
+/-- A ground density of full support determines the zero-mean potential uniquely. -/
+theorem hk_first_potential_zeroMean_unique [Nonempty ι] (hT : T.IsHermitian)
+    (hψ : IsGroundState T v ψ E) (hψ' : IsGroundState T v' ψ' E')
+    (hρ : ∀ i, density ψ i = density ψ' i) (hsupp : ∀ i, ψ' i ≠ 0)
+    (hv : ∑ i, v i = 0) (hv' : ∑ i, v' i = 0) : v = v' := by
+  have diff := hk_first_potential hT hψ hψ' hρ hsupp
+  have shift (i : ι) : v i = v' i + (E - E') := sub_eq_iff_eq_add'.mp (diff i)
+  have hz : E - E' = 0 := (existsUnique_zeroMean_shift v').unique
+    (by simpa only [← shift] using hv) (by simpa only [add_zero] using hv')
+  exact funext fun i => sub_eq_zero.mp ((diff i).trans hz)
+
 /-- Fixing the potential and the phase at a reference site gives literal uniqueness. -/
 theorem hk_first_normalized (hT : T.IsHermitian) (hψ : IsGroundState T v ψ E)
     (hψ' : IsGroundState T v' ψ' E') (hρ : ∀ i, density ψ i = density ψ' i)
@@ -242,7 +264,10 @@ theorem hk_first_normalized (hT : T.IsHermitian) (hψ : IsGroundState T v ψ E)
   simpa [hc'] using hc.symm
 
 /-- The Levy–Lieb variational principle for representable densities of unit mass.
-The variational bound in `IsGroundState` suffices for the constrained search. -/
+The variational bound in `IsGroundState` suffices for the constrained search.
+Realizability `hρne : ∃ φ : ι → 𝕜, ∀ i, density φ i = ρ i` makes the search set for
+`levyLieb T ρ` nonempty. The bound holds in any gauge. The zero-mean normalization
+`∑ i, v i = 0` fixes the additive constant in `hk_first_potential_zeroMean_unique`. -/
 theorem hk_second (hψ : IsGroundState T v ψ E) (ρ : ι → ℝ) (hρsum : ∑ i, ρ i = 1)
     (hρne : ∃ φ : ι → 𝕜, ∀ i, density φ i = ρ i) :
     E ≤ levyLieb T ρ + ∑ i, v i * ρ i ∧
@@ -379,7 +404,10 @@ theorem hk_counterexample :
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] at hD
   exact ⟨hD, h.2.1, h'.2.1, hv⟩
 
-/-- The ground density attains the density-functional energy bound. -/
+/-- The ground density attains the density-functional energy bound.
+Realizability `hρne : ∃ φ : ι → ℝ, ∀ i, φ i ^ 2 = ρ i` supplies a state for the
+`levyLieb` search. The zero-mean gauge `∑ i, v i = 0` is optional here and fixes the
+potential's additive constant in `Hermitian.hk_first_potential_zeroMean_unique`. -/
 theorem hk_second (T : Matrix ι ι ℝ) (v : ι → ℝ) (ψ : ι → ℝ) (E : ℝ)
     (hT : Matrix.transpose T = T) (hψ : ∑ i, ψ i ^ 2 = 1)
     (heig : (hamiltonian T v).mulVec ψ = E • ψ)
