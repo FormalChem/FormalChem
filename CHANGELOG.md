@@ -1,3 +1,47 @@
+## [0.8.0] - 2026-12-27
+
+Synchronized with [`FormalChem/chemlib@v0.31.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.31.0) (`9243fb52`) on
+Lean `v4.36.0` / Mathlib `v4.36.0`. This is a zero-`.lean`-edit dependency upgrade: **0** files under
+`FormalChem/` changed, every `FormalChem/*.lean` source module is byte-identical to `0.7.0`, and all
+**307** native modules and **5,835** registered declarations remain source-compatible (**0** added,
+**0** removed).
+
+### Added
+
+- **Pure-AST declaration type index**: `python3 -B scripts/kernel.py --type-index` exports
+  `catalog/type_index.json.gz` from the elaborated Lean environment, indexing **15,417** unique
+  public declarations across **306** library modules (**770,821** bytes gzip) with their module,
+  kind, typeclass binders, hypotheses, conclusion head, and referenced constants, enabling
+  Loogle-style type-signature search across the FormalChem ecosystem.
+- **`SA-MIGRATION-DEPS-v11`**: dependency migration record for `v0.30.0` → `v0.31.0` (`0406a96a` →
+  `9243fb52`), with `changed_local_files: {}`, **21** changed declaration fingerprints (**0** added,
+  **0** removed), **168** changed watched upstream `Chemlib/*.lean` files (**156** modified and
+  **12** new), and **0** stale records. All **21** fingerprint shifts (across
+  `PorousElectrodeImpedance`, `JahnTeller`, `MollerPlesset`, and `VirialTheorem`) occur with zero
+  `.lean` edits and zero statement changes; they reflect Lean typeclass-synthesis-path differences
+  induced by the expanded Mathlib imports under `chemlib@v0.31.0`. Earlier migration blocks are
+  reconciled against the expanded watch closure.
+
+### Changed
+
+- **Dependency upgraded** to `chemlib@v0.31.0` (`9243fb52`): **424** proved entries (**9,310**
+  registered theorems; **5** retired entries), **9,322** audited declarations, **270**
+  `verified_faithful`, **154** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`,
+  **143** witnessed premise structures, **14** core classes with **263** instances across **397**
+  strict class modules and **687** generic theorems, and **473** compiled modules (**450**
+  non-barrel + **22** barrels + root `Chemlib.lean`).
+- **Combined core stack with `chemlib@v0.31.0`**: **690** active entries, **15,145** registered
+  theorems, **15,157** audited declarations, **324** `verified_faithful`, **366**
+  `verified_with_caveats`, **0** `stale`, and **244** witnessed premise structures.
+- **Docs**: updated bilingual READMEs and task guides to `chemlib@v0.31.0`, refreshed the generated
+  documentation and Blueprint artifacts, and documented the declaration type index.
+
+### Verification
+
+- `python3 -B scripts/check_repo.py` (full kernel axiom check), `python3 -B scripts/docs_build.py
+  --check`, `python3 -B scripts/build_blueprint.py --check`, and `python3 -B scripts/self_test_ci.py
+  --fast` all exit `0` with **0** stale records.
+
 ## [0.7.0] - 2026-12-26
 
 Synchronized with [`FormalChem/chemlib@v0.30.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.30.0) (`0406a96a`) on

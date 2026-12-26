@@ -29,7 +29,7 @@
 [`chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib.*`）之上。每条活跃条目都是登记在
 [`formalization.yaml`](formalization.yaml) 中的 `proved` `core_library` 模块，经过内核验证，并由独立双盲语义审计覆盖。
 
-本库依赖 [`FormalChem/chemlib@v0.30.0`](https://github.com/FormalChem/chemlib/tree/v0.30.0)，
+本库依赖 [`FormalChem/chemlib@v0.31.0`](https://github.com/FormalChem/chemlib/tree/v0.31.0)，
 使用 Lean `v4.36.0` 与 `mathlib` `v4.36.0`；全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ### 三层结构
@@ -50,17 +50,17 @@
 
 ## 一览
 
-| 指标 | `FormalChem` | `chemlib`（`v0.30.0`） | 核心栈合计 |
+| 指标 | `FormalChem` | `chemlib`（`v0.31.0`） | 核心栈合计 |
 |---|---:|---:|---:|
-| 活跃目录条目 | **266**（另 **111** 个已晋升） | **425**（另 5 条退役） | **691** |
-| 登记定理 | **5,835** | **8,825** | **14,660** |
-| 已审声明 | **5,835** | **8,837** | **14,672** |
-| `verified_faithful` | **54** | **275** | **329** |
-| `verified_with_caveats` | **212** | **150** | **362** |
+| 活跃目录条目 | **266**（另 **111** 个已晋升） | **424**（另 5 条退役） | **690** |
+| 登记定理 | **5,835** | **9,310** | **15,145** |
+| 已审声明 | **5,835** | **9,322** | **15,157** |
+| `verified_faithful` | **54** | **270** | **324** |
+| `verified_with_caveats` | **212** | **154** | **366** |
 | `stale` | **0** | **0** | **0** |
 | 有见证的前提结构体 | **81** 个模块中 **101** 个（**101/101**） | **143** | **244** |
-| 核心接口组 | — | **12**（**553** 条泛型定理） | — |
-| Lean 模块 | **307** 个原生模块（306 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（22 个登记命名空间） | **461**（438 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
+| 核心接口组 | — | **14**（**687** 条泛型定理） | — |
+| Lean 模块 | **307** 个原生模块（306 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（22 个登记命名空间） | **473**（450 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
 
 每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **81 / 81**
 个含前提模块均配备五点式 `## ModelAssumptions` 文档串，机器可读任务板在 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
@@ -78,7 +78,8 @@
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.30.0
+lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.31.0
+python3 -B scripts/kernel.py --type-index  # 构建后重新生成 catalog/type_index.json.gz
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/build_blueprint.py --check
@@ -108,7 +109,7 @@ example : 0 < gasConstant.value := gasConstant_pos
 |---|---|
 | [`FormalChem/`](FormalChem/) | **306** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**307** 个原生模块；`FormalChem.*`，**266** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **4** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
 | [`formalization.yaml`](formalization.yaml) | 条目、声明与公理档位的权威登记簿 |
-| [`catalog/`](catalog/) | 领域目录、语义元数据与专家审查队列 |
+| [`catalog/`](catalog/) | 领域目录、语义元数据、专家审查队列，以及纯 AST 声明类型索引 [`catalog/type_index.json.gz`](catalog/type_index.json.gz)（覆盖 **306** 个模块的 **15,417** 条声明，由 `python3 -B scripts/kernel.py --type-index` 生成） |
 | [`docs/`](docs/) | 自动生成的索引与手写指南 |
 | [`blueprint/`](blueprint/) | 由 `scripts/build_blueprint.py` 生成的 Lean Blueprint 源码与离线依赖门户 |
 | [`scripts/`](scripts/) | 校验、审计、文档构建、Blueprint 与心跳回归监控（`scripts/profile_heartbeats.py`）工具 |
