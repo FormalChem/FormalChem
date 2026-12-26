@@ -91,7 +91,7 @@ def prepare(root, env):
     (root / "docs/PROOFS.md").write_text(
         "| ID | Domain | Path | Verified Theorems | Axioms |\n|---|---|---|---|---|\n"
         f"| example | Foundations | {PROOF} | `exampleProof` | standard_only |\n")
-    (root / "FormalChem.lean").write_text("module\n")
+    (root / "FormalChem.lean").write_text(f"module\n\npublic import {MODULE}\n")
     (root / PROOF).write_text(
         "import Init\ntheorem exampleProof : True := True.intro\n")
     subprocess.run(["git", "init", "-q", "-b", "ci-probe"], cwd=root, env=env, check=True)
@@ -166,7 +166,11 @@ def check_static(root, env):
     catalog = root / "formalization.yaml"
     original = catalog.read_text()
     catalog.write_text(original.replace(f"path: {PROOF}", f"path: {PROOF}\n    support_paths: [{orphan}]"))
+    umbrella = root / "FormalChem.lean"
+    original_umbrella = umbrella.read_text()
+    umbrella.write_text(f"module\n\npublic import FormalChem.Example.Orphan\npublic import {MODULE}\n")
     expect(root, env, CHECK, "registered helper", "Lean source scan passed.", reject=False)
+    umbrella.write_text(original_umbrella)
     catalog.write_text(original)
     (root / orphan).unlink()
     collision = root / ".lake/packages/chemlib/Chemlib/Example/Probe.lean"
@@ -414,6 +418,7 @@ def check_record_rules():
 
 def check_author_sources():
     for family, aliases in {"openai": ("GPT-5", "openai", "Codex"), "google": ("Gemini", "google"),
+                            "minimax": ("MiniMax", "minimax_m4"),
                             **{name: (name,) for name in ("claude", "deepseek", "kimi", "qwen", "llama", "grok")}}.items():
         if any(audit.auditor_family(alias) != family for alias in aliases):
             raise ValueError(f"incorrect family normalization: {family}")

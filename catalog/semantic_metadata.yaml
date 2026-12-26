@@ -3080,3 +3080,13 @@ entries:
       duty, packed-bed pressure penalty, continuous Fenske stages at total reflux, and finite-column recovery
       at saturated liquid feed.
     caveats: []
+  M6-ComplexSylvesterSchur:
+    record_id: pending
+  M6-GershgorinCertificates:
+    record_id: pending
+  M6-SpectralIndexBridges:
+    record_id: pending
+  M6-CrystallographyD:
+    record_id: pending
+  M6-StructureFactor2D:
+    record_id: pending

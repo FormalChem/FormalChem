@@ -343,6 +343,8 @@ entries:
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_degenerate
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_ground_density
     - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_eq_of_ground
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.existsUnique_zeroMean_shift
+    - FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_potential_zeroMean_unique
 - id: M3-Crystallography
   title: Reciprocal lattice biorthogonality, Laue condition and Bragg diffraction
   domain: MaterialsAndSolidState
@@ -2215,6 +2217,7 @@ entries:
     - FormalChem.Electrochemistry.OverpotentialDecomposition.FaradaicDiffusionLayer.surface_eq
     - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_faraday_transport
     - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_singleProduct_faraday_transport
+    - FormalChem.Electrochemistry.OverpotentialDecomposition.hasDerivAt_linear_neg_div
 - id: M4-W12-CorrosionMixedPotential
   title: Mixed-potential theory of corrosion
   domain: Electrochemistry
@@ -6661,6 +6664,7 @@ entries:
     - FormalChem.Dynamics.GlobalAttractor.Persistence.siphon_flux_zero
     - FormalChem.Dynamics.GlobalAttractor.Persistence.supported_conservation_invariant
     - FormalChem.Dynamics.GlobalAttractor.Persistence.trajectory_mem_stoich
+    - FormalChem.Dynamics.GlobalAttractor.Persistence.lasalle_forward_positive_domain
   - module: FormalChem.Dynamics.GlobalAttractor.Semiflows
     declarations:
     - FormalChem.Dynamics.GlobalAttractor.setOmega_eq
@@ -7663,6 +7667,7 @@ entries:
     - FormalChem.QuantumChemistry.CoordinateScaling.constrainedKinetic_scale
     - FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_scale
     - FormalChem.QuantumChemistry.CoordinateScaling.external_derivative
+    - FormalChem.QuantumChemistry.CoordinateScaling.position_smul
 - id: M5-W33-LandauTheory
   title: Landau free energy expansion and second-order phase transitions
   domain: StatisticalMechanics
@@ -9209,3 +9214,119 @@ entries:
     - FormalChem.ChemicalEngineering.ChemicalEngineeringSynthesis.bed_flow_penalty
     - FormalChem.ChemicalEngineering.ChemicalEngineeringSynthesis.equivalent_stages_increase
     - FormalChem.ChemicalEngineering.ChemicalEngineeringSynthesis.finite_column_bound
+- id: M6-ComplexSylvesterSchur
+  title: Hermitian inertia and Schur complements with a singular pivot
+  domain: Foundations
+  kind: core_library
+  path: FormalChem/Foundations/ComplexSylvesterSchur.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.Foundations.ComplexSylvesterSchur
+    declarations:
+    - FormalChem.Foundations.ComplexSylvesterSchur.hermitianForm_eq_dotProduct
+    - FormalChem.Foundations.ComplexSylvesterSchur.hermitianForm_congruence
+    - FormalChem.Foundations.ComplexSylvesterSchur.ordered_sign_congruence
+    - FormalChem.Foundations.ComplexSylvesterSchur.inertia_congruence
+    - FormalChem.Foundations.ComplexSylvesterSchur.ker_subset_of_range
+    - FormalChem.Foundations.ComplexSylvesterSchur.schur_independent
+    - FormalChem.Foundations.ComplexSylvesterSchur.block_congruence
+    - FormalChem.Foundations.ComplexSylvesterSchur.block_det
+    - FormalChem.Foundations.ComplexSylvesterSchur.block_posSemidef_iff
+    - FormalChem.Foundations.ComplexSylvesterSchur.principalMinor_nonneg
+    - FormalChem.Foundations.ComplexSylvesterSchur.principalMinor_mono
+    - FormalChem.Foundations.ComplexSylvesterSchur.schur_principalMinor_bounds
+- id: M6-GershgorinCertificates
+  title: Weighted and interval Gershgorin certificates
+  domain: Foundations
+  kind: core_library
+  path: FormalChem/Foundations/GershgorinCertificates.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.Foundations.GershgorinCertificates
+    declarations:
+    - FormalChem.Foundations.GershgorinCertificates.scaled_charpoly
+    - FormalChem.Foundations.GershgorinCertificates.scaled_apply
+    - FormalChem.Foundations.GershgorinCertificates.scaled_rowRadius
+    - FormalChem.Foundations.GershgorinCertificates.root_mem_scaled_disc
+    - FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_scaled_disc
+    - FormalChem.Foundations.GershgorinCertificates.root_mem_scaled_interval_disc
+    - FormalChem.Foundations.GershgorinCertificates.root_mem_interval_disc
+    - FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_scaled_interval_disc
+    - FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc
+    - FormalChem.Foundations.GershgorinCertificates.isUnit_of_interval_dominance
+    - FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance
+    - FormalChem.Foundations.GershgorinCertificates.isUnit_of_scaled_dominance
+    - FormalChem.Foundations.GershgorinCertificates.posDef_of_scaled_dominance
+- id: M6-SpectralIndexBridges
+  title: Indexing finite Hermitian spectra
+  domain: Foundations
+  kind: core_library
+  path: FormalChem/Foundations/SpectralIndexBridges.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.Foundations.SpectralIndexBridges
+    declarations:
+    - FormalChem.Foundations.SpectralIndexBridges.eigenvalues_eq_ordered
+    - FormalChem.Foundations.SpectralIndexBridges.ordered_eq_eigenvalues
+    - FormalChem.Foundations.SpectralIndexBridges.ascending_eq_eigenvalues
+    - FormalChem.Foundations.SpectralIndexBridges.ascending_monotone
+    - FormalChem.Foundations.SpectralIndexBridges.exists_ordering_perm
+    - FormalChem.Foundations.SpectralIndexBridges.eigenvalues_bounds
+    - FormalChem.Foundations.SpectralIndexBridges.minimum_eigenvalue
+    - FormalChem.Foundations.SpectralIndexBridges.maximum_eigenvalue
+    - FormalChem.Foundations.SpectralIndexBridges.sum_comp_perm
+    - FormalChem.Foundations.SpectralIndexBridges.sum_ordered_eq_trace
+    - FormalChem.Foundations.SpectralIndexBridges.sum_ascending_eq_trace
+    - FormalChem.Foundations.SpectralIndexBridges.sum_sq_eq_trace_sq
+    - FormalChem.Foundations.SpectralIndexBridges.sum_sq_orderings
+    - FormalChem.Foundations.SpectralIndexBridges.sum_sq_sub_perm
+    - FormalChem.Foundations.SpectralIndexBridges.ascending_cost
+- id: M6-CrystallographyD
+  title: Reciprocal geometry in arbitrary dimension and the triangular lattice
+  domain: MaterialsAndSolidState
+  kind: core_library
+  path: FormalChem/MaterialsAndSolidState/CrystallographyD.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.MaterialsAndSolidState.CrystallographyD
+    declarations:
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_biorthogonal
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.det_reciprocalD
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.volume_productD
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_pos
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.laue_phaseD
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_neg
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_scale
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_three
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.cellVolumeD_three
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.recipVecD_three
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_three
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.cellVolumeD_a2Lattice
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.a2Lattice_det_ne_zero
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_a2Lattice
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_a2Lattice_10
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.a2_laue_phase
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.a2Vec_norm_sq
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.a2_nearest_neighbor
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.a2_nearest_neighbor_spacing
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.a2PackingDensity_eq
+- id: M6-StructureFactor2D
+  title: Static structure factor of a finite planar configuration
+  domain: StatisticalMechanics
+  kind: core_library
+  path: FormalChem/StatisticalMechanics/StructureFactor2D.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+  - module: FormalChem.StatisticalMechanics.StructureFactor2D
+    declarations:
+    - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_nonneg
+    - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_le
+    - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_zero
+    - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_neg
+    - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_translate
+    - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_a2_bragg

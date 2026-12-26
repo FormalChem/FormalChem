@@ -28,7 +28,7 @@ DEPS_FIELDS = {
     "upstream_catalog_sha256"}
 AUDITOR_PREFIX = re.compile(
     r"(?:(?P<openai>g[p]t|openai|codex)|(?P<google>gem[i]ni|google)|"
-    r"clau[d]e|deepseek|kimi|qwen|llama|grok)(?=$|[._ -]|\d)")
+    r"clau[d]e|deepseek|kimi|qwen|llama|grok|minimax)(?=$|[._ -]|\d)")
 AUTHOR_FIELDS = {"author_kind", "generating_model_family", "generating_model_families"}
 
 

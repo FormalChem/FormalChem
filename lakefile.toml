@@ -1,5 +1,5 @@
 name = "formalchem"
-version = "0.6.3"
+version = "0.7.0"
 description = "Open human and AI-agent collaborative core formalization library for chemistry in Lean 4, built on FormalChem/chemlib."
 keywords = ["chemistry", "formal-verification", "lean4", "open-science", "ai-for-science"]
 homepage = "https://github.com/FormalChem/FormalChem"
@@ -44,6 +44,9 @@ roots = ["FormalChem"]
 globs = ["FormalChem.*"]
 [lean_lib.leanOptions]
 weak.linter.mathlibStandardSet = true
+# Root re-exports activate Mathlib's copyright template for every imported file.
+# FormalChem keeps its existing attribution and checks module docs in check_repo.py.
+weak.linter.style.header = false
 weak.linter.unusedVariables.analyzeTactics = true
 weak.linter.style.longFile = 800
 weak.linter.style.longFileDefValue = 800
