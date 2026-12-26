@@ -1,3 +1,35 @@
+## [0.6.3] - 2026-12-26
+
+Synchronized with [`FormalChem/chemlib@v0.29.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.29.0) (`cffec9b3`) on
+Lean `v4.36.0` / Mathlib `v4.36.0`. This is a dependency-only upgrade: **0** files under `FormalChem/`
+changed, every `FormalChem/*.lean` source module is byte-identical to `0.6.2`, and **0** statement
+fingerprints changed.
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v9`**: dependency migration record for `v0.28.0` → `v0.29.0` (`0e0b6ed1` →
+  `cffec9b3`), with `changed_local_files: {}`, `changed_fingerprint_declarations: []`, **1** changed
+  watched upstream `Chemlib/*.lean` file (`Chemlib/Meta/ChemTacticsCore.lean`), and **0** stale
+  records.
+- **Tag-release workflow gating**: `.github/workflows/docs-and-cache.yml` now restricts the `docs` and
+  `deploy` jobs to `main` (`github.ref == 'refs/heads/main'`), so `v*` tag pushes run only the
+  `release-cache` job cleanly.
+
+### Changed
+
+- **Dependency upgraded** to `chemlib@v0.29.0` (`cffec9b3`): **11** core classes (**149** instances
+  across **169** strict class modules, **447** generic theorems), **401** proved entries (**8,123**
+  registered theorems; **5** retired entries), **8,135** audited declarations, **143** witnessed
+  premise structures, and **437** compiled modules (**414** non-barrel + **22** barrels + root
+  `Chemlib.lean`).
+- **Combined core stack with `chemlib@v0.29.0`**: **662** active entries, **13,876** registered
+  theorems, **13,888** audited declarations, **329** `verified_faithful`, **333**
+  `verified_with_caveats`, **0** `stale`, **244** witnessed premise structures.
+- **Verification**: full build, `module-system`, `FormalChemLint`, `lake lint`,
+  `FormalChemTest.All`, `check_tests.sh`, and `check_examples.sh` all pass with zero source changes.
+- **Docs**: regenerated proof index, assumption ledgers, domain tables, audit coverage blocks, and
+  Blueprint artifacts; updated evergreen bilingual READMEs and task-guide upstream links.
+
 ## [0.6.2] - 2026-12-26
 
 Synchronized with [`FormalChem/chemlib@v0.28.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.28.0) (`0e0b6ed1`) on
