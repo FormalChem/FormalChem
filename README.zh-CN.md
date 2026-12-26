@@ -29,7 +29,7 @@
 [`chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib.*`）之上。每条活跃条目都是登记在
 [`formalization.yaml`](formalization.yaml) 中的 `proved` `core_library` 模块，经过内核验证，并由独立双盲语义审计覆盖。
 
-本库依赖 [`FormalChem/chemlib@v0.29.0`](https://github.com/FormalChem/chemlib/tree/v0.29.0)，
+本库依赖 [`FormalChem/chemlib@v0.30.0`](https://github.com/FormalChem/chemlib/tree/v0.30.0)，
 使用 Lean `v4.36.0` 与 `mathlib` `v4.36.0`；全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ### 三层结构
@@ -50,24 +50,24 @@
 
 ## 一览
 
-| 指标 | `FormalChem` | `chemlib`（`v0.29.0`） | 核心栈合计 |
+| 指标 | `FormalChem` | `chemlib`（`v0.30.0`） | 核心栈合计 |
 |---|---:|---:|---:|
-| 活跃目录条目 | **261**（另 **111** 个已晋升） | **401**（另 5 条退役） | **662** |
-| 登记定理 | **5,753** | **8,123** | **13,876** |
-| 已审声明 | **5,753** | **8,135** | **13,888** |
-| `verified_faithful` | **51** | **278** | **329** |
-| `verified_with_caveats` | **210** | **123** | **333** |
+| 活跃目录条目 | **266**（另 **111** 个已晋升） | **425**（另 5 条退役） | **691** |
+| 登记定理 | **5,824** | **8,825** | **14,649** |
+| 已审声明 | **5,824** | **8,837** | **14,661** |
+| `verified_faithful` | **54** | **275** | **329** |
+| `verified_with_caveats` | **212** | **150** | **362** |
 | `stale` | **0** | **0** | **0** |
 | 有见证的前提结构体 | **81** 个模块中 **101** 个（**101/101**） | **143** | **244** |
-| 核心接口组 | — | **11**（**447** 条泛型定理） | — |
-| Lean 模块 | **302** 个原生模块（301 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（22 个登记命名空间） | **437**（414 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
+| 核心接口组 | — | **12**（**553** 条泛型定理） | — |
+| Lean 模块 | **307** 个原生模块（306 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（22 个登记命名空间） | **461**（438 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
 
 每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **81 / 81**
 个含前提模块均配备五点式 `## ModelAssumptions` 文档串，机器可读任务板在 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
 与 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) 中列出 **12** 条开放社区任务（`TASK-36`–`TASK-47`）。
 
-全部 **302 / 302** 个已编译 `.olean` 文件均携带 Lean 4.36 原生 module 数据（`lake exe module-system`），
-**0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **52 / 301** 个库模块（17%）为导入孤立模块
+全部 **307 / 307** 个已编译 `.olean` 文件均携带 Lean 4.36 原生 module 数据（`lake exe module-system`），
+**0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **53 / 306** 个库模块（17%）为导入孤立模块
 （既不导入也不被其他本地模块导入）。仓库另含 [`FormalChemTest/`](FormalChemTest/) 下 **4** 个集成测试模块与
 [`Examples/`](Examples/) 下 **8** 个端到端工作流示例。
 
@@ -78,7 +78,7 @@
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.29.0
+lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.30.0
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/build_blueprint.py --check
@@ -106,7 +106,7 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 | 路径 | 内容 |
 |---|---|
-| [`FormalChem/`](FormalChem/) | **301** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**302** 个原生模块；`FormalChem.*`，**261** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **4** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
+| [`FormalChem/`](FormalChem/) | **306** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**307** 个原生模块；`FormalChem.*`，**266** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **4** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
 | [`formalization.yaml`](formalization.yaml) | 条目、声明与公理档位的权威登记簿 |
 | [`catalog/`](catalog/) | 领域目录、语义元数据与专家审查队列 |
 | [`docs/`](docs/) | 自动生成的索引与手写指南 |
@@ -135,7 +135,7 @@ example : 0 < gasConstant.value := gasConstant_pos
   导入闭包、公理画像、公开文件脱敏、800 行模块上限与零裸 `import Mathlib.Tactic`。
 - **双盲语义审计。** 每条活跃条目由来自不同模型族的两位独立审计员审查，裁决为
   `verified_faithful`、`verified_with_caveats` 或 `needs_revision`。台账记录适用边界、来源与
-  监视文件，覆盖 **261 / 261** 条活跃条目（**5,753 / 5,753** 条声明），**0** 条 `stale`。
+  监视文件，覆盖 **266 / 266** 条活跃条目（**5,824 / 5,824** 条声明），**0** 条 `stale`。
 - **显式前提。** 每个承载前提的结构体都具备同文件公开零参数见证（**81** 个模块中的 **101 / 101**
   个），全部含前提模块均配备五点式 `## ModelAssumptions` 文档串（**81 / 81**，100%），物理假设出现在定理类型或类型化前提结构体中，而不是隐藏在定义内部。
 - **已发布文档与缓存。** CI 发布 GitHub Pages 文档门户（Blueprint 门户、交互式依赖图与 `doc-gen4` API 文档），

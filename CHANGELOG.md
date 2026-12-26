@@ -1,3 +1,79 @@
+## [0.7.0] - 2026-12-26
+
+Synchronized with [`FormalChem/chemlib@v0.30.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.30.0) (`0406a96a`) on
+Lean `v4.36.0` / Mathlib `v4.36.0`, adding five modules and **71** newly registered theorems, with a
+fresh dual-blind semantic audit of every affected entry and **0** changes to pre-existing statements.
+
+### Added
+
+- **Five new proved modules (`66` theorems)**:
+  - `FormalChem/Foundations/ComplexSylvesterSchur.lean` (**12** theorems): complex Hermitian inertia
+    via Courant–Fischer sign transfer, ordered sign congruence, singular positive-semidefinite
+    Schur complements with range witness `B = A * X`, and principal-minor bounds.
+  - `FormalChem/Foundations/GershgorinCertificates.lean` (**13** theorems): positive-weight diagonal
+    similarity, weighted and interval Gershgorin row discs, and strict-dominance certificates for
+    invertibility and positive definiteness.
+  - `FormalChem/Foundations/SpectralIndexBridges.lean` (**15** theorems): coordinate-index to
+    decreasing-rank eigenvalue bridge, endpoint extrema, trace and second-moment identities, and a
+    single common permutation matching ordered and ascending spectra.
+  - `FormalChem/MaterialsAndSolidState/CrystallographyD.lean` (**20** theorems): arbitrary-dimension
+    reciprocal geometry with definitional specializations to the 3D convention, and the unit
+    triangular A₂ lattice with nearest-neighbor distance `1` and packing density `π / (2√3)`.
+  - `FormalChem/StatisticalMechanics/StructureFactor2D.lean` (**6** theorems): finite planar static
+    structure factor with nonnegativity, the `N` upper bound, inversion and translation invariance,
+    the forward peak `N`, and exact A₂ Bragg peak `N`.
+- **Post-baseline additive extensions (`5` theorems)**:
+  - `FormalChem/QuantumChemistry/CoordinateScaling/Dilation.lean`: visibility promotion of
+    `position_smul` to a public theorem with docstring (statement and `rfl` proof unchanged).
+  - `FormalChem/QuantumChemistry/HohenbergKohnAndHuckel/HohenbergKohn.lean`:
+    `existsUnique_zeroMean_shift` and `hk_first_potential_zeroMean_unique` prove zero-mean gauge
+    uniqueness of the external potential from a full-support ground density.
+  - `FormalChem/Electrochemistry/OverpotentialDecomposition.lean`: `hasDerivAt_linear_neg_div`
+    proves the signed derivative of the affine Ohmic potential.
+  - `FormalChem/Dynamics/GlobalAttractor.lean`: `lasalle_forward_positive_domain` composes the
+    upstream positive-domain LaSalle lemma with mass-action conservation to keep the forward limit
+    set strictly positive with zero dissipation.
+- **Complete public umbrella**: `FormalChem.lean` now contains only `module` and the sorted
+  `public import` list across all **306** library modules, so `import FormalChem` re-exports every
+  local module.
+- **`SA-MIGRATION-DEPS-v10`**: dependency migration record for `v0.29.0` → `v0.30.0` (`cffec9b3` →
+  `0406a96a`), with `changed_local_files: {}`, `changed_fingerprint_declarations: []` (**0**
+  fingerprint changes across **5,753** pre-existing declarations), **56** changed watched upstream
+  `Chemlib/*.lean` files (**50** modified and **6** new), and **0** stale records.
+- **13 fresh post-baseline dual-blind semantic audit records** anchored at `fc371a96`: **5** new
+  entries (**3** `verified_faithful`, **2** `verified_with_caveats`) and **8** re-audited existing
+  entries with prior caveats preserved verbatim; one new caveat documents the hypothesis regime of
+  the `GlobalAttractor` positive-domain LaSalle bridge. Every active entry is now covered:
+  **266 / 266** entries and **5,824 / 5,824** declarations (**54** `verified_faithful`, **212**
+  `verified_with_caveats`, **0** `needs_revision`, **0** `stale`; **377** active audit records).
+
+### Changed
+
+- **Dependency upgraded** to `chemlib@v0.30.0` (`0406a96a`): **425** proved entries (**8,825**
+  registered theorems; **5** retired entries), **8,837** audited declarations (**8,825** catalog
+  theorems plus **12** shared foundation declarations), **275** `verified_faithful`, **150**
+  `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **143** witnessed premise
+  structures, **12** core classes with **222** instances across **275** strict class modules and
+  **553** generic theorems, and **461** compiled modules (**438** non-barrel + **22** barrels +
+  root `Chemlib.lean`).
+- **Catalog totals**: **266** active proved entries (**5,824** kernel-verified theorems; **71**
+  added since `0.6.3`), **307** native Lean modules (**306** library modules plus root
+  `FormalChem.lean`), **101** witnessed premise structures across **81** modules, and **53 / 306**
+  library modules import-isolated.
+- **Combined core stack with `chemlib@v0.30.0`**: **691** active entries, **14,649** registered
+  theorems, **14,661** audited declarations, **329** `verified_faithful`, **362**
+  `verified_with_caveats`, **0** `stale`, and **244** witnessed premise structures.
+- **Linter target alignment**: `scripts/FormalChem/LintAll.lean` imports the full module set in
+  sorted order, and the lakefile disables the Mathlib copyright header linter while module docs are
+  checked by `scripts/check_repo.py` so existing attributions are preserved.
+- **Docs**: regenerated domain tables, assumption ledgers, proof index, and audit coverage blocks;
+  updated bilingual READMEs and task guides to `chemlib@v0.30.0` and current counts.
+
+### Verification
+
+- `python3 -B scripts/check_repo.py` (full kernel axiom check), `python3 -B scripts/docs_build.py
+  --check`, and `python3 -B scripts/self_test_ci.py --fast` all exit `0` with **0** stale records.
+
 ## [0.6.3] - 2026-12-26
 
 Synchronized with [`FormalChem/chemlib@v0.29.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.29.0) (`cffec9b3`) on

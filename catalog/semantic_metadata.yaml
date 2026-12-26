@@ -112,7 +112,7 @@ entries:
     - The model omits structure factors, atomic form factors, absorption, superlattices, aperiodic structures
       and space-group chirality.
   M3-HohenbergKohnAndHuckel:
-    record_id: SA-M3-HohenbergKohnAndHuckel-v5
+    record_id: SA-M3-HohenbergKohnAndHuckel-v6
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
     rationale: Variational ground states and the constrained-search formulation give the discrete Hohenberg-Kohn
@@ -337,7 +337,7 @@ entries:
     - The exact comparison refers to ground energies in the ambient model, so the correction is not claimed
       exact in a complete-basis limit.
   M4-W12-CorrosionMixedPotential:
-    record_id: SA-M4-W12-CorrosionMixedPotential-v6
+    record_id: SA-M4-W12-CorrosionMixedPotential-v7
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
     rationale: Full reversible two-couple Butler–Volmer net-current balance admits a unique mixed potential
@@ -391,7 +391,7 @@ entries:
     - Thermochemical convergence and additivity require positive frequencies and summable sector spectra;
       the dimensional ModelAssumptions and CanonicalEnsemble layer discharge the hbar = k_B = 1 unit caveat.
   M4-W12-OverpotentialDecomposition:
-    record_id: SA-M4-W12-OverpotentialDecomposition-v7
+    record_id: SA-M4-W12-OverpotentialDecomposition-v8
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
     rationale: Combining the global Butler–Volmer inverse with a 1D steady Fick diffusion boundary layer
@@ -1150,7 +1150,7 @@ entries:
     - Single-phase standard-state enthalpy model without latent heat or pressure contributions.
     - Feed and fractional-conversion normalizations are discharged by ModelAssumptions with a public witness.
   M4-W6-CellEfficiency:
-    record_id: SA-M4-W6-CellEfficiency-v8
+    record_id: SA-M4-W6-CellEfficiency-v9
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
     rationale: Couples steady-state Faradaic, voltage, and energy efficiencies directly to OverpotentialDecomposition's
@@ -2353,7 +2353,7 @@ entries:
       a countable, measure-zero exceptional set.
     caveats: []
   M5-W30-GlobalAttractor:
-    record_id: SA-M5-W30-GlobalAttractor-v5
+    record_id: SA-M5-W30-GlobalAttractor-v6
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique
     rationale: Proves global convergence to positive equilibria from strict Lyapunov dissipation on compact
@@ -2369,6 +2369,8 @@ entries:
       law (NoCriticalSiphons); concrete persistence is proved for the reversible pair A <-> B at all positive
       rates, while general weakly reversible persistence without critical-siphon exclusion remains outside
       scope.
+    - "The added lasalle_forward_positive_domain introduces a hypothesis class that the module-level '## ModelAssumptions for trajectory persistence' block was not extended to cover: time-varying rates (TimeVaryingRates R), a Carathéodory integral-form solution (IsCaratheodoryForwardSolution) rather than the classical IsGlobalForwardSolution used elsewhere in the module, a compact confinement set required to lie inside the open positive orthant (hK), forward maps φ t only assumed continuous on that open orthant, and φ supplied as an uninterpreted family satisfying the shift identity rather than derived from the flow. Its conclusion that the whole forward limit set is strictly positive and has zero dissipation is therefore a statement about a given orbit under those hypotheses, not a derived semiflow theorem."
+
   M5-W30-NetworkMorphisms:
     record_id: SA-M5-W30-NetworkMorphisms-v3
     derivation_depth: L0_mathematical_foundation
@@ -2568,7 +2570,7 @@ entries:
     - Zero temperature is represented by the compactified coordinate t = tanh K, and the thermal exponent
       uses u = exp(-2K).
   M5-W33-CoordinateScaling:
-    record_id: SA-M5-W33-CoordinateScaling-v3
+    record_id: SA-M5-W33-CoordinateScaling-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_monotone
     rationale: Uniform scaling of the density shows the kinetic, exchange and Coulomb components carry
@@ -2844,7 +2846,7 @@ entries:
     - Physical single-species validity ends at the Sand transition time where surface concentration vanishes
       uniquely; negative surface concentrations afterward are only the analytical continuation.
   M5-W37-ThomasFermi:
-    record_id: SA-M5-W37-ThomasFermi-v3
+    record_id: SA-M5-W37-ThomasFermi-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.ThomasFermi.stationary_virial
     rationale: The semiclassical kinetic functional with the point-nucleus field and classical Coulomb
@@ -2948,7 +2950,7 @@ entries:
     - The recombinative channel takes the mean-field pair occupancy theta squared as an input boundary.
     - Correlations beyond the product of single-site occupancies and lateral interactions are not derived.
   M5-W38-UniformElectronGas:
-    record_id: SA-M5-W38-UniformElectronGas-v4
+    record_id: SA-M5-W38-UniformElectronGas-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.UniformElectronGas.fock_dirac
     rationale: The Fock exchange integral over the filled Fermi sphere is evaluated in closed form and
@@ -3081,12 +3083,45 @@ entries:
       at saturated liquid feed.
     caveats: []
   M6-ComplexSylvesterSchur:
-    record_id: pending
+    record_id: SA-M6-ComplexSylvesterSchur-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: FormalChem.Foundations.ComplexSylvesterSchur.inertia_congruence
+    rationale: Invertible congruence transfers definite subspaces through Courant-Fischer sign invariance to
+      give complex Hermitian inertia and ordered sign preservation, while block congruence with a range
+      witness B = A * X eliminates a singular positive semidefinite pivot and bounds principal minors.
+    caveats: []
   M6-GershgorinCertificates:
-    record_id: pending
+    record_id: SA-M6-GershgorinCertificates-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance
+    rationale: Positive diagonal similarity rescales off-diagonal entries by weight ratios without changing
+      the characteristic polynomial, and entrywise error allowances inflate the Gershgorin radius so strict
+      dominance certifies invertibility and positive definiteness.
+    caveats: []
   M6-SpectralIndexBridges:
-    record_id: pending
+    record_id: SA-M6-SpectralIndexBridges-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: FormalChem.Foundations.SpectralIndexBridges.exists_ordering_perm
+    rationale: Reindexing the decreasing Hermitian eigenvalue list to the coordinate type and reversing ranks
+      for the ascending list yields monotone endpoint bounds, trace and second-moment identities, and a
+      single common permutation matching ordered and ascending spectra.
+    caveats: []
   M6-CrystallographyD:
-    record_id: pending
+    record_id: SA-M6-CrystallographyD-v1
+    derivation_depth: L0_mathematical_foundation
+    primary_theorem: FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_biorthogonal
+    rationale: Reciprocal vectors defined as 2 pi times the inverse transpose are biorthogonal to primitive
+      rows with determinant (2 pi)^d / det A and Euclidean d-spacing, specializing definitionally to the 3D
+      convention; the unit triangular A2 lattice has nearest-neighbor distance 1 and packing density pi/(2
+      sqrt 3).
+    caveats:
+    - "The disk-packing validity of a2PackingDensity is not stated as a theorem: the module proves IsLeast a2Lengths 1 (a2_nearest_neighbor, CrystallographyD.lean:225), which implies every nonzero lattice displacement has length at least 1 and hence that disks of radius (sInf a2Lengths)/2 = 1/2 centred at lattice points have disjoint interiors, but pairwise non-overlap is never packaged as a declaration, so the identification of a2PackingDensity_eq (:250) with an 'exact area fraction of the triangular disk packing' rests on the reader combining a2_nearest_neighbor with the definition at :247."
   M6-StructureFactor2D:
-    record_id: pending
+    record_id: SA-M6-StructureFactor2D-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_a2_bragg
+    rationale: Squaring the finite coherent amplitude per particle yields a nonnegative static structure
+      factor bounded by N, invariant under inversion and translation, with unit forward peak and exact Bragg
+      peak N at reciprocal vectors of the A2 lattice.
+    caveats:
+    - "structureFactor2D (StructureFactor2D.lean:34) is the single-configuration coherent intensity ‖Σ_j exp(−i k·r_j)‖²/N, not the ensemble-averaged static structure factor; it differs in kind from the sibling module FormalChem.StatisticalMechanics.StructureFactor.structureFactor = 1 + ρ·correlationTransform(totalCorrelation g) (StructureFactor.lean:56-57), and the module does not state this contrast, so a reader importing both could conflate the two objects. The ModelAssumptions do disclose 'No ensemble average, continuum approximation or thermodynamic limit is taken' and 'equal unit weight', but the peak value N at a reciprocal vector is a finite-lattice coherence statement with unit point scatterers only: no atomic form factors, no Debye-Waller factor, no absorption and no superlattice or aperiodic structure."

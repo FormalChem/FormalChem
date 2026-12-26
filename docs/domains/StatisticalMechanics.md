@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:StatisticalMechanics:begin -->
-10 proved entries; 278 kernel-verified theorems in the `StatisticalMechanics` namespace.
+11 proved entries; 284 kernel-verified theorems in the `StatisticalMechanics` namespace.
 <!-- generated:domain-summary:StatisticalMechanics:end -->
 
 <!-- generated:domain-table:StatisticalMechanics:begin -->
@@ -19,6 +19,7 @@
 | `M5-W33-LandauTheory` | `FormalChem/StatisticalMechanics/LandauTheory.lean` | 29 | 0 | Landau free energy expansion and second-order phase transitions |
 | `M5-W34-LatticeGas` | `FormalChem/StatisticalMechanics/LatticeGas.lean` | 29 | 0 | Lattice gas, Langmuir isotherm and Ising correspondence |
 | `M5-W35-NonequilibriumWork` | `FormalChem/StatisticalMechanics/NonequilibriumWork.lean` | 48 | 0 | Jarzynski equality, Crooks theorem and nonequilibrium work relations |
+| `M6-StructureFactor2D` | `FormalChem/StatisticalMechanics/StructureFactor2D.lean` | 6 | 0 | Static structure factor of a finite planar configuration |
 <!-- generated:domain-table:StatisticalMechanics:end -->
 
 *Assumptions.* The canonical ensemble has finitely many microstates with at least one state; energies are fixed real numbers and degeneracy is allowed; temperature is positive and **volume is fixed**, in units where $k_B = 1$ and $\beta = 1/T$. The Gibbs inequality compares a probability distribution, which may vanish on some states, with a strictly positive one. The gas is classical, monatomic, nonrelativistic and noninteracting with at least one particle; the corrected entropy uses the Stirling approximation in the thermodynamic limit, and the algebra holds exactly for that formula at each positive argument. The adiabatic path is quasistatic with a constant heat-capacity ratio greater than one. The Carnot bound is a separate hypothesis set: it assumes the Clausius inequality with positive heat input and ordered positive reservoir temperatures. The grand ensemble has positive inverse temperature, fixed real energies, and one state for each particle count from zero through a finite cutoff.
