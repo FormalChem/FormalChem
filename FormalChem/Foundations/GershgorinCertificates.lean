@@ -168,4 +168,73 @@ theorem posDef_of_scaled_dominance (hA : A.IsHermitian) (hw : ∀ i, 0 < w i)
   posDef_of_interval_dominance hA hw (C := A) (E := 0) (by simp)
     (by simpa [intervalRadius, scaledRadius] using hdom)
 
+/-- Diagonal scaling with natural number weights. -/
+def scaledNat (A : Matrix n n ℂ) (w : n → ℕ) : Matrix n n ℂ :=
+  scaled A fun i => (w i : ℝ)
+
+/-- Interval radius with natural number weights and real division. -/
+def intervalRadiusNat (C : Matrix n n ℂ) (E : Matrix n n ℝ) (w : n → ℕ) : n → ℝ :=
+  intervalRadius C E fun i => (w i : ℝ)
+
+/-- Eigenvalue enclosure for positive natural number weights. -/
+theorem eigenvalue_mem_interval_disc_nat {w : n → ℕ} (hw : ∀ i, 0 < w i)
+    (herr : ∀ i j, ‖A i j - C i j‖ ≤ E i j)
+    (hμ : Module.End.HasEigenvalue A.toLin' μ) :
+    ∃ i, ‖μ - C i i‖ ≤ intervalRadiusNat C E w i :=
+  eigenvalue_mem_scaled_interval_disc (w := fun i => (w i : ℝ))
+    (fun i => Nat.cast_pos.mpr (hw i)) herr hμ
+
+/-- Strict interval dominance with positive natural number weights certifies positivity. -/
+theorem posDef_of_interval_dominance_nat {w : n → ℕ} (hA : A.IsHermitian)
+    (hw : ∀ i, 0 < w i) (herr : ∀ i j, ‖A i j - C i j‖ ≤ E i j)
+    (hdom : ∀ i, intervalRadiusNat C E w i < (C i i).re) : A.PosDef :=
+  posDef_of_interval_dominance (w := fun i => (w i : ℝ)) hA
+    (fun i => Nat.cast_pos.mpr (hw i)) herr hdom
+
+/-- Diagonal scaling with integer weights. -/
+def scaledInt (A : Matrix n n ℂ) (w : n → ℤ) : Matrix n n ℂ :=
+  scaled A fun i => (w i : ℝ)
+
+/-- Interval radius with integer weights and real division. -/
+def intervalRadiusInt (C : Matrix n n ℂ) (E : Matrix n n ℝ) (w : n → ℤ) : n → ℝ :=
+  intervalRadius C E fun i => (w i : ℝ)
+
+/-- Eigenvalue enclosure for positive integer weights. -/
+theorem eigenvalue_mem_interval_disc_int {w : n → ℤ} (hw : ∀ i, 0 < w i)
+    (herr : ∀ i j, ‖A i j - C i j‖ ≤ E i j)
+    (hμ : Module.End.HasEigenvalue A.toLin' μ) :
+    ∃ i, ‖μ - C i i‖ ≤ intervalRadiusInt C E w i :=
+  eigenvalue_mem_scaled_interval_disc (w := fun i => (w i : ℝ))
+    (fun i => Int.cast_pos.mpr (hw i)) herr hμ
+
+/-- Strict interval dominance with positive integer weights certifies positivity. -/
+theorem posDef_of_interval_dominance_int {w : n → ℤ} (hA : A.IsHermitian)
+    (hw : ∀ i, 0 < w i) (herr : ∀ i j, ‖A i j - C i j‖ ≤ E i j)
+    (hdom : ∀ i, intervalRadiusInt C E w i < (C i i).re) : A.PosDef :=
+  posDef_of_interval_dominance (w := fun i => (w i : ℝ)) hA
+    (fun i => Int.cast_pos.mpr (hw i)) herr hdom
+
+/-- Diagonal scaling with rational weights. -/
+def scaledRat (A : Matrix n n ℂ) (w : n → ℚ) : Matrix n n ℂ :=
+  scaled A fun i => (w i : ℝ)
+
+/-- Interval radius with rational weights and real division. -/
+def intervalRadiusRat (C : Matrix n n ℂ) (E : Matrix n n ℝ) (w : n → ℚ) : n → ℝ :=
+  intervalRadius C E fun i => (w i : ℝ)
+
+/-- Eigenvalue enclosure for positive rational weights. -/
+theorem eigenvalue_mem_interval_disc_rat {w : n → ℚ} (hw : ∀ i, 0 < w i)
+    (herr : ∀ i j, ‖A i j - C i j‖ ≤ E i j)
+    (hμ : Module.End.HasEigenvalue A.toLin' μ) :
+    ∃ i, ‖μ - C i i‖ ≤ intervalRadiusRat C E w i :=
+  eigenvalue_mem_scaled_interval_disc (w := fun i => (w i : ℝ))
+    (fun i => Rat.cast_pos.mpr (hw i)) herr hμ
+
+/-- Strict interval dominance with positive rational weights certifies positivity. -/
+theorem posDef_of_interval_dominance_rat {w : n → ℚ} (hA : A.IsHermitian)
+    (hw : ∀ i, 0 < w i) (herr : ∀ i j, ‖A i j - C i j‖ ≤ E i j)
+    (hdom : ∀ i, intervalRadiusRat C E w i < (C i i).re) : A.PosDef :=
+  posDef_of_interval_dominance (w := fun i => (w i : ℝ)) hA
+    (fun i => Rat.cast_pos.mpr (hw i)) herr hdom
+
 end FormalChem.Foundations.GershgorinCertificates

@@ -34,6 +34,21 @@ def reciprocalD (A : LatticeD d) : LatticeD d := (2 * Real.pi) • A⁻¹.transp
 /-- Oriented primitive cell volume. -/
 def cellVolumeD (A : LatticeD d) : ℝ := A.det
 
+/-- Volume fraction for one ball per primitive cell, independent of orientation. -/
+def packingFractionD (ballVol : ℝ) (A : LatticeD d) : ℝ := ballVol / |cellVolumeD A|
+
+/-- A positive ball volume and a nonsingular cell give a positive fraction. -/
+theorem packingFractionD_pos {ballVol : ℝ} (hv : 0 < ballVol) (A : LatticeD d)
+    (hA : A.det ≠ 0) : 0 < packingFractionD ballVol A :=
+  div_pos hv (abs_pos.mpr hA)
+
+/-- Dilating both the ball and the lattice by the same factor preserves the fraction. -/
+theorem packingFractionD_scale (ballVol : ℝ) (A : LatticeD d) (c : ℝ) (hc : 0 < c) :
+    packingFractionD (c ^ d * ballVol) (c • A) = packingFractionD ballVol A := by
+  unfold packingFractionD cellVolumeD
+  rw [Matrix.det_smul, Fintype.card_fin, abs_mul, abs_of_pos (pow_pos hc d),
+    mul_div_mul_left _ _ (pow_ne_zero d hc.ne')]
+
 /-- Reciprocal vector with the given Miller indices, in Euclidean coordinates. -/
 def recipVecD (A : LatticeD d) (hkl : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   (EuclideanSpace.equiv (Fin d) ℝ).symm (fun k => ∑ j, (hkl j : ℝ) * reciprocalD A j k)
@@ -245,6 +260,13 @@ theorem a2_nearest_neighbor_spacing : sInf a2Lengths = 1 := a2_nearest_neighbor.
 
 /-- One disk per primitive cell, with radius half the nearest-neighbor distance. -/
 def a2PackingDensity : ℝ := Real.pi * (sInf a2Lengths / 2) ^ 2 / cellVolumeD a2Lattice
+
+/-- The unit triangular packing has one disk of area π/4 per primitive cell. -/
+theorem a2PackingDensity_eq_packingFractionD :
+    a2PackingDensity = packingFractionD (Real.pi / 4) a2Lattice := by
+  rw [a2PackingDensity, a2_nearest_neighbor_spacing, packingFractionD, cellVolumeD_a2Lattice,
+    abs_of_pos (by positivity : 0 < Real.sqrt 3 / 2)]
+  ring
 
 /-- Exact area fraction of the triangular disk packing. -/
 theorem a2PackingDensity_eq : a2PackingDensity = Real.pi / (2 * Real.sqrt 3) := by

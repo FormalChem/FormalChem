@@ -25,7 +25,8 @@ open Chemlib.Structure.SachsTheorem Chemlib.Structure.MatchingPolynomial
 
 variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 
-private def matchings (E : Finset (Sym2 V)) : Finset (Finset (Sym2 V)) :=
+/-- All subsets of the edge set with pairwise disjoint endpoints. -/
+def matchings (E : Finset (Sym2 V)) : Finset (Finset (Sym2 V)) :=
   E.powerset.filter fun M => ∀ e ∈ M, ∀ d ∈ M, e ≠ d → Disjoint e.toFinset d.toFinset
 
 private theorem mem_matchings {M E : Finset (Sym2 V)} :
@@ -68,6 +69,24 @@ theorem hosoyaIndex_eq_sum_matchingCount :
 /-- The unsigned generating polynomial records the matching size in the exponent. -/
 noncomputable def matchingGeneratingPoly : ℕ[X] :=
   ∑ k ∈ range (Fintype.card V / 2 + 1), C (matchingCount G k) * X ^ k
+
+/-- The coefficient at size `k` counts matchings, including zero beyond half the order. -/
+theorem matchingCount_halfOrder (k : ℕ) :
+    (matchingGeneratingPoly G).coeff k = matchingCount G k := by
+  rw [matchingGeneratingPoly, finsetSum_coeff, sum_eq_single k]
+  · simp only [coeff_C_mul_X_pow, ite_true]
+  · intro j _ hj
+    rw [coeff_C_mul_X_pow, ite_eq_right (Ne.symm hj)]
+  · intro hk
+    rw [mem_range] at hk
+    rw [coeff_C_mul_X_pow, ite_eq_left rfl, matchingCount_eq_zero_of_lt G (k := k) (by omega)]
+
+/-- The unsigned size-`k` coefficient is the magnitude at even offset `2 * k`. -/
+theorem matchingCoeff (k : ℕ) (hk : k ≤ Fintype.card V / 2) :
+    |(matchingPoly G).coeff (Fintype.card V - 2 * k)| =
+      ((matchingGeneratingPoly G).coeff k : ℝ) := by
+  rw [matchingPoly_coeff_even G k (by omega), matchingCount_halfOrder, abs_mul, abs_pow]
+  simp
 
 /-- Evaluation of the matching generating polynomial at one. -/
 theorem matchingGeneratingPoly_eval_one : (matchingGeneratingPoly G).eval 1 = hosoyaIndex G := by

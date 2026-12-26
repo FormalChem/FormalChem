@@ -264,7 +264,10 @@ theorem hk_first_normalized (hT : T.IsHermitian) (hψ : IsGroundState T v ψ E)
   simpa [hc'] using hc.symm
 
 /-- The Levy–Lieb variational principle for representable densities of unit mass.
-The variational bound in `IsGroundState` suffices for the constrained search. -/
+The variational bound in `IsGroundState` suffices for the constrained search.
+Realizability `hρne : ∃ φ : ι → 𝕜, ∀ i, density φ i = ρ i` makes the search set for
+`levyLieb T ρ` nonempty. The bound holds in any gauge. The zero-mean normalization
+`∑ i, v i = 0` fixes the additive constant in `hk_first_potential_zeroMean_unique`. -/
 theorem hk_second (hψ : IsGroundState T v ψ E) (ρ : ι → ℝ) (hρsum : ∑ i, ρ i = 1)
     (hρne : ∃ φ : ι → 𝕜, ∀ i, density φ i = ρ i) :
     E ≤ levyLieb T ρ + ∑ i, v i * ρ i ∧
@@ -401,7 +404,10 @@ theorem hk_counterexample :
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] at hD
   exact ⟨hD, h.2.1, h'.2.1, hv⟩
 
-/-- The ground density attains the density-functional energy bound. -/
+/-- The ground density attains the density-functional energy bound.
+Realizability `hρne : ∃ φ : ι → ℝ, ∀ i, φ i ^ 2 = ρ i` supplies a state for the
+`levyLieb` search. The zero-mean gauge `∑ i, v i = 0` is optional here and fixes the
+potential's additive constant in `Hermitian.hk_first_potential_zeroMean_unique`. -/
 theorem hk_second (T : Matrix ι ι ℝ) (v : ι → ℝ) (ψ : ι → ℝ) (E : ℝ)
     (hT : Matrix.transpose T = T) (hψ : ∑ i, ψ i ^ 2 = 1)
     (heig : (hamiltonian T v).mulVec ψ = E • ψ)

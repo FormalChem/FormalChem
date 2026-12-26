@@ -8566,6 +8566,8 @@ entries:
   - module: FormalChem.Structure.HosoyaIndex
     declarations:
     - FormalChem.Structure.HosoyaIndex.hosoyaIndex_eq_sum_matchingCount
+    - FormalChem.Structure.HosoyaIndex.matchingCount_halfOrder
+    - FormalChem.Structure.HosoyaIndex.matchingCoeff
     - FormalChem.Structure.HosoyaIndex.matchingGeneratingPoly_eval_one
     - FormalChem.Structure.HosoyaIndex.card_edges_add_one_le
     - FormalChem.Structure.HosoyaIndex.one_le_hosoyaIndex
@@ -9259,6 +9261,12 @@ entries:
     - FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance
     - FormalChem.Foundations.GershgorinCertificates.isUnit_of_scaled_dominance
     - FormalChem.Foundations.GershgorinCertificates.posDef_of_scaled_dominance
+    - FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc_nat
+    - FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance_nat
+    - FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc_int
+    - FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance_int
+    - FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc_rat
+    - FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance_rat
 - id: M6-SpectralIndexBridges
   title: Indexing finite Hermitian spectra
   domain: Foundations
@@ -9305,6 +9313,8 @@ entries:
     - FormalChem.MaterialsAndSolidState.CrystallographyD.cellVolumeD_three
     - FormalChem.MaterialsAndSolidState.CrystallographyD.recipVecD_three
     - FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_three
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.packingFractionD_pos
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.packingFractionD_scale
     - FormalChem.MaterialsAndSolidState.CrystallographyD.cellVolumeD_a2Lattice
     - FormalChem.MaterialsAndSolidState.CrystallographyD.a2Lattice_det_ne_zero
     - FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_a2Lattice
@@ -9313,6 +9323,7 @@ entries:
     - FormalChem.MaterialsAndSolidState.CrystallographyD.a2Vec_norm_sq
     - FormalChem.MaterialsAndSolidState.CrystallographyD.a2_nearest_neighbor
     - FormalChem.MaterialsAndSolidState.CrystallographyD.a2_nearest_neighbor_spacing
+    - FormalChem.MaterialsAndSolidState.CrystallographyD.a2PackingDensity_eq_packingFractionD
     - FormalChem.MaterialsAndSolidState.CrystallographyD.a2PackingDensity_eq
 - id: M6-StructureFactor2D
   title: Static structure factor of a finite planar configuration
