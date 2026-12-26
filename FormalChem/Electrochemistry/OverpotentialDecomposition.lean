@@ -168,6 +168,12 @@ structure OhmicPotentialProfile (i κ L : ℝ) (φ : ℝ → ℝ) : Prop where
   continuous : ContinuousOn φ (Set.Icc 0 L)
   ohm_ode : ∀ x ∈ Set.Ioo 0 L, HasDerivAt φ (-i / κ) x
 
+/-- The affine potential has the signed slope used in the uniform Ohmic law. -/
+theorem hasDerivAt_linear_neg_div (φ₀ i κ x : ℝ) :
+    HasDerivAt (fun y => φ₀ - (i / κ) * y) (-i / κ) x := by
+  rw [neg_div]
+  simpa only [mul_one] using ((hasDerivAt_id' x).const_mul (i / κ)).const_sub φ₀
+
 /-- Local Ohm's law for a continuous positive conductivity on the slab.
 Only the interior derivative of the potential is prescribed. -/
 structure VariableOhmicPotentialProfile (i : ℝ) (κ : ℝ → ℝ) (L : ℝ) (φ : ℝ → ℝ) : Prop where

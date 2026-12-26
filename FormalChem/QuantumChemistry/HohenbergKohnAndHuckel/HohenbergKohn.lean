@@ -225,6 +225,28 @@ theorem hk_first_potential (hT : T.IsHermitian) (hψ : IsGroundState T v ψ E)
     (hsupp : ∀ i, ψ' i ≠ 0) : ∀ i, v i - v' i = E - E' :=
   hk_first_const (hk_first_shared hT hψ hψ' hρ) hψ'.2.1 hsupp
 
+omit [DecidableEq ι] in
+/-- Adding the negative site average is the unique shift that gives zero mean. -/
+theorem existsUnique_zeroMean_shift [Nonempty ι] (v : ι → ℝ) :
+    ∃! c : ℝ, ∑ i, (v i + c) = 0 := by
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  refine ⟨-(∑ i, v i) / Fintype.card ι, ?_, fun c hc => ?_⟩
+  · simp only [mul_div_cancel₀ _ hn, add_neg_cancel]
+  · rw [eq_div_iff hn, mul_comm]
+    exact eq_neg_of_add_eq_zero_right hc
+
+/-- A ground density of full support determines the zero-mean potential uniquely. -/
+theorem hk_first_potential_zeroMean_unique [Nonempty ι] (hT : T.IsHermitian)
+    (hψ : IsGroundState T v ψ E) (hψ' : IsGroundState T v' ψ' E')
+    (hρ : ∀ i, density ψ i = density ψ' i) (hsupp : ∀ i, ψ' i ≠ 0)
+    (hv : ∑ i, v i = 0) (hv' : ∑ i, v' i = 0) : v = v' := by
+  have diff := hk_first_potential hT hψ hψ' hρ hsupp
+  have shift (i : ι) : v i = v' i + (E - E') := sub_eq_iff_eq_add'.mp (diff i)
+  have hz : E - E' = 0 := (existsUnique_zeroMean_shift v').unique
+    (by simpa only [← shift] using hv) (by simpa only [add_zero] using hv')
+  exact funext fun i => sub_eq_zero.mp ((diff i).trans hz)
+
 /-- Fixing the potential and the phase at a reference site gives literal uniqueness. -/
 theorem hk_first_normalized (hT : T.IsHermitian) (hψ : IsGroundState T v ψ E)
     (hψ' : IsGroundState T v' ψ' E') (hρ : ∀ i, density ψ i = density ψ' i)

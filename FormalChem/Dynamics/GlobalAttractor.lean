@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.ODE.Gronwall
 public import FormalChem.Dynamics.GlobalAttractor.Semiflows
+public import Chemlib.Dynamics.CaratheodoryFlow
 public import Chemlib.Kinetics.RelaxationStability
 
 /-!
@@ -170,6 +171,34 @@ theorem conservation_invariant (hc : IsConservationLaw N c)
     (hx : IsGlobalForwardSolution (N.massActionVF k) a x) (t : ℝ) (ht : 0 ≤ t) :
     ∑ i, c i * x t i = ∑ i, c i * a i :=
   conservation_on_class hc (trajectory_mem_stoich hx t ht)
+
+/-- On a compact subset of the positive orthant, the energy may be singular at the
+boundary. The attracting forward limit set has zero dissipation and retains every
+conserved total of the integral mass-action trajectory. -/
+theorem lasalle_forward_positive_domain {rates : TimeVaryingRates R}
+    {V D : (S → ℝ) → ℝ}
+    (hx : IsCaratheodoryForwardSolution (fun t => N.massActionVF (rates t)) a x)
+    (h : BoundedSpeedDescent x V D) (hK : h.compactSet ⊆ {z | IsPos z})
+    (φ : ℝ → (S → ℝ) → S → ℝ) (hc : ∀ t ≥ 0, ContinuousOn (φ t) {z | IsPos z})
+    (hshift : ∀ s ≥ 0, ∀ t ≥ 0, φ t (x s) = x (s + t)) :
+    let W := trajectoryLimit atTop x
+    W.Nonempty ∧ W ⊆ {z | IsPos z ∧ D z = 0 ∧
+      ∀ w, IsConservationLaw N w → dotProduct w z = dotProduct w a} ∧
+      (∀ t ≥ 0, MapsTo (φ t) W W) ∧
+      Tendsto (fun t => Metric.infDist (x t) W) atTop (𝓝 0) := by
+  have hopen : IsOpen {z : S → ℝ | IsPos z} := by
+    change IsOpen {z : S → ℝ | ∀ i, 0 < z i}
+    rw [ofPred_forall]
+    exact isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (continuous_apply i)
+  obtain ⟨hne, hzero, hinv, hattr⟩ :=
+    LaSalle.lasalle_forward_open_domain h hopen hK φ hc hshift
+  refine ⟨hne, fun z hz => ⟨(hzero hz).1, (hzero hz).2, ?_⟩, hinv, hattr⟩
+  intro w hw
+  have hclosed : IsClosed {u | dotProduct w u = dotProduct w a} :=
+    isClosed_eq (continuous_const.dotProduct continuous_id) continuous_const
+  apply hclosed.mem_of_mapClusterPt (show MapClusterPt z atTop x from hz)
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  exact (hx.massAction_conservation w hw ht).trans (congrArg (dotProduct w) hx.initial)
 
 omit [DecidableEq S] in
 private theorem supported_sum (hs : ∀ i ∉ Z, c i = 0) (y : S → ℝ) :

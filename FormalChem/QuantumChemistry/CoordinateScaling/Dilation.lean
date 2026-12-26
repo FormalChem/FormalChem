@@ -237,7 +237,8 @@ theorem statePotential_scale {n : ℕ} {a : ℝ} (ha : 0 < a)
 def position {n : ℕ} (i : Fin n) (x : Configuration n) : Space :=
   WithLp.toLp 2 (fun j => x (i, j))
 
-private theorem position_smul {n : ℕ} (i : Fin n) (a : ℝ) (x : Configuration n) :
+/-- Projecting to one electron's position commutes with dilation of the configuration. -/
+theorem position_smul {n : ℕ} (i : Fin n) (a : ℝ) (x : Configuration n) :
     position i (a • x) = a • position i x := rfl
 
 /-- Count each unordered pair once. -/
