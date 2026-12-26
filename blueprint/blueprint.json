@@ -26,9 +26,9 @@
     "Megatheorems",
     "Meta"
   ],
-  "entries": 261,
+  "entries": 266,
   "github": "https://github.com/FormalChem/FormalChem",
   "lean_version": "4.36.0",
-  "modules": 301,
+  "modules": 306,
   "title": "FormalChem Blueprint"
 }
