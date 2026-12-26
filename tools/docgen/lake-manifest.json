@@ -29,10 +29,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "0e0b6ed14d66706fb408ec3498db482d5b6f070c",
+   "rev": "cffec9b325f8848cc836509c4512118c171b63c4",
    "name": "chemlib",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "v0.28.0",
+   "inputRev": "v0.29.0",
    "inherited": true,
    "configFile": "lakefile.toml"
   },
