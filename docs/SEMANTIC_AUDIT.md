@@ -6,8 +6,9 @@
 **Generated coverage** — active `proved` entries in [`formalization.yaml`](../formalization.yaml) compared with the latest `catalog_entry` records in this registry:
 
 - Active `proved` entries audited: **266 / 266** (100.0%)
-- Latest active audit records: **377** (`verified_faithful`: **54**, `verified_with_caveats`: **212**, `needs_revision`: **0**)
-- Audited declarations: **5,824 / 5,824** (100.0%)
+- **266** active entries + **111** promoted entries = **377** total ledger entries.
+- Active entry verdicts: `verified_faithful`: **54**, `verified_with_caveats`: **212**, `needs_revision`: **0**
+- Audited declarations: **5,835 / 5,835** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 
@@ -60172,6 +60173,449 @@ notes: 'Independent dual-blind semantic audit at fc371a9679070f99a2aacdcdbc9a77e
   and structureFactor2D_a2_bragg, omit the 0 < N hypothesis that ModelAssumptions states, so they also cover the degenerate
   N = 0 case where the per-particle division is totalized to 0 = 0; this is strictly stronger than the stated model, not a
   misstatement. No set_option escapes.'
+audited_declarations_count: 6
+audited_declarations:
+- FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_nonneg
+- FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_le
+- FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_zero
+- FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_neg
+- FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_translate
+- FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_a2_bragg
+```
+### `SA-M3-HohenbergKohnAndHuckel-v7`
+
+```yaml
+record_id: SA-M3-HohenbergKohnAndHuckel-v7
+audit_kind: catalog_entry
+entry_id: M3-HohenbergKohnAndHuckel
+module: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+watched_files:
+- FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+- FormalChem/QuantumChemistry/HohenbergKohnAndHuckel/HohenbergKohn.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+review_date: '2026-12-26'
+scope: 'independent dual-blind semantic re-audit after Wave 5 remediation: docstring-only update to HohenbergKohn.lean at
+  62835c1a'
+derived_status: fresh
+supersedes: SA-M3-HohenbergKohnAndHuckel-v6
+auditors:
+  claude_sonnet_5_6: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Finite lattice with real or complex (RCLike) unit-norm amplitudes, a Hermitian kinetic matrix, and a real diagonal external
+  potential; density theorems assume a variational ground state rather than proving existence, and Levy-Lieb assumes representable
+  unit-mass densities.
+- Equal ground densities yield a common ground eigenstate even under degeneracy; recovering the potential up to an additive
+  constant requires a shared full-support eigenstate, fixing the state up to global phase requires a simple ground eigenvalue,
+  and fixing both requires a reference site with equal potential and amplitude.
+- For two sites with conjugate complex hopping, the ground density depends on hopping only through its modulus and is strictly
+  decreasing in the site energy difference for nonzero hopping; the Huckel cosine/sine mode families establish eigenactions
+  without degeneracy multiplicity or full spectral completeness.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+notes: 'Independent dual-blind semantic audit at 62835c1aae2107a53c2fcd9e257cdcfc61271f4f. claude_sonnet_5_6: Verified at
+  62835c1a: change in HohenbergKohn.lean is docstring-only (2 docstring reflows, 0 code/statement changes; declarations and
+  statement fingerprints unchanged). Expanded docstrings accurately describe the hρne realizability witness making the levyLieb
+  search set nonempty, gauge-independence of the bound, and the optional zero-mean gauge fixing Hermitian.hk_first_potential_zeroMean_unique.
+  No new theorems in this entry; the 11 new theorems across the other entries use only {propext, Classical.choice, Quot.sound}.
+  All three prior caveats preserved verbatim. minimax_m4: AUDITED 8a14d578..62835c1a. Change is docstring-only: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel/HohenbergKohn.lean
+  is +8/-2 and both deleted lines are docstring lines (the ''-/'' closers of hk_second #1 at :266 and hk_second #2 at :407),
+  so no declaration, statement or proof changed; the umbrella FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean is not
+  in the diff. 0 new declarations, so the registered count stays 34. Zero sorry/admit/axiom/native_decide/unsafe in the file;
+  the only Mathlib.Tactic imports are the pre-existing specific submodules (FieldSimp, FinCases, Linarith, LinearCombination,
+  Positivity, Ring), no bare ''import Mathlib.Tactic''. Repo gate ''bash scripts/verify_axioms.sh --check-statement --no-build''
+  passes for all 8 + 26 = 34 registered declarations of this entry, so no statement-fingerprint drift. All added lines <=
+  100 chars (file max is 108 at :565, pre-existing and identical at 8a14d578); file is 667 lines (< 800). DOCSTRING NITS (not
+  caveats): (a) the new text on hk_second #1 (RCLike) says ''The zero-mean normalization \sum i, v i = 0 fixes the additive
+  constant in hk_first_potential_zeroMean_unique'' and names that declaration without the ''Hermitian.'' prefix, although
+  it lives in the Hermitian namespace (HohenbergKohn.lean:240); hk_second #2 correctly writes ''Hermitian.hk_first_potential_zeroMean_unique''.
+  (b) Neither hk_second takes a zero-mean hypothesis, so the sentence is a cross-reference, not a hypothesis description;
+  #1 says ''The bound holds in any gauge'' and #2 says ''is optional here'', so the prose is not false, but #1 is the more
+  easily misread of the two. (c) The realizability sentences are accurate: hk_second #1''s hρne : ∃ φ : ι → U0001d55c, ∀ i,
+  density φ i = ρ i and #2''s hρne : ∃ φ : ι → ℝ, ∀ i, φ i ^ 2 = ρ i match the actual signatures and the proofs do use them
+  to discharge the csInf nonemptiness side conditions. Prior verdict verified_with_caveats and all three caveats carried verbatim;
+  no new caveat. REPO GATE (docs_build.py diff, cross-cutting): this range changes scripts/docs_build.py (audit_coverage now
+  accepts audit_kind ''promoted_entry'' and subtracts it from covered; render_coverage gains a ledger_line and rewords the
+  verdict line) and adds 11 declarations to formalization.yaml, but the generated pages were not regenerated. ''python3 -B
+  scripts/docs_build.py --check'' PASSES at 8a14d578 (''Generated blocks match the registry.'' / ''Coverage blocks match the
+  registry.'') and FAILS at 62835c1a with 7 stale pages: docs/SEMANTIC_AUDIT.md, docs/zh-CN/SEMANTIC_AUDIT.md, docs/domains/Foundations.md,
+  docs/domains/MaterialsAndSolidState.md, docs/domains/Structure.md, docs/domains/README.md, docs/zh-CN/domains/README.md.
+  The two coverage blocks still carry the old wording and ''5,824 / 5,824'' where the registry now renders ''5,824 / 5,835
+  (99.8%)'' plus the new ledger line. This is a docs-only fix (run ''python3 -B scripts/docs_build.py''); no Lean change.
+  The coverage numbers themselves do not regress: covered stays 266/266, audited_decls stays 5,824, verdicts stay 54/212/0,
+  and the new ledger identity 266 active + 111 promoted = 377 records is arithmetically true for the current registry (0 infrastructure_module
+  rows, 0 promoted keys that are still active). Latent fragility to note: the rendered ''A + B = C'' identity is not guaranteed
+  by construction, since rows also admits infrastructure_module and inactive catalog_entry records.'
+audited_declarations_count: 34
+audited_declarations:
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelCoeff_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_pairing
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_cos_sum_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_trace
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hamiltonian_isHermitian
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.energy_split
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_shared
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_potential
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_normalized
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_second
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_counterexample
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteKinetic_isHermitian
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_strictAnti
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_density_injective
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSite_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_ground_density
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.twoSiteN1_eq_of_ground
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.existsUnique_zeroMean_shift
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.Hermitian.hk_first_potential_zeroMean_unique
+```
+### `SA-M5-W37-HosoyaIndex-v3`
+
+```yaml
+record_id: SA-M5-W37-HosoyaIndex-v3
+audit_kind: catalog_entry
+entry_id: M5-W37-HosoyaIndex
+module: FormalChem/Structure/HosoyaIndex.lean
+watched_files:
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/ChemTacticsCore.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Structure/AdjacencySpectrum.lean
+- Chemlib/Structure/MatchingPolynomial.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/SachsTheorem.lean
+- Chemlib/Structure/SachsTheoremCore.lean
+- FormalChem/Structure/HosoyaIndex.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+review_date: '2026-12-26'
+scope: 'independent dual-blind semantic re-audit after Wave 5 remediation: additive half-order matching coefficient theorems
+  and public matchings at 62835c1a'
+derived_status: fresh
+supersedes: SA-M5-W37-HosoyaIndex-v2
+auditors:
+  claude_sonnet_5_6: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+notes: 'Independent dual-blind semantic audit at 62835c1aae2107a53c2fcd9e257cdcfc61271f4f. claude_sonnet_5_6: Verified at
+  62835c1a: additive 2 theorem registration (matchingCount_halfOrder, matchingCoeff) plus visibility-only exposure of matchings
+  (private→public, same body); no existing declaration or fingerprint changed. Both new theorem statements match docstrings
+  (all-k coefficient equality including zero above half order; even-offset coefficient magnitude for k ≤ card V / 2), proofs
+  use existing Chemlib lemmas, and #print axioms = {propext, Classical.choice, Quot.sound}. Added lines ≤100 chars; file 510
+  lines. Prior caveats empty preserved. minimax_m4: AUDITED 8a14d578..62835c1a. FormalChem/Structure/HosoyaIndex.lean is +20/-1.
+  The single deleted line is ''private def matchings''; it is replaced by a docstring plus ''def matchings'', i.e. a visibility-only
+  change with an identical body, exactly as permitted. 2 new theorems (matchingCount_halfOrder, matchingCoeff) = 11 - 6 -
+  3. No sorry/admit/axiom/native_decide/unsafe/bare Mathlib.Tactic anywhere in the file; added lines max 94 chars; file 510
+  lines. Statements match docstrings: matchingCount_halfOrder : (matchingGeneratingPoly G).coeff k = matchingCount G k, with
+  matchingGeneratingPoly a sum over range (Fintype.card V / 2 + 1), so ''including zero beyond half the order'' is discharged
+  by chemlib matchingCount_eq_zero_of_lt (Chemlib/Structure/MatchingPolynomial.lean:289, card V < 2 * k); matchingCoeff :
+  |(matchingPoly G).coeff (Fintype.card V - 2 * k)| = ((matchingGeneratingPoly G).coeff k : ℝ) for k ≤ card V / 2 is a faithful
+  corollary of chemlib matchingPoly_coeff_even (MatchingPolynomial.lean:331). #print axioms on both new theorems and on the
+  now-public matchings = {propext, Classical.choice, Quot.sound}. ''bash scripts/verify_axioms.sh --check-statement --no-build''
+  passes for all 23 registered declarations and ''--profile standard_only'' passes for all 23, so the 2 new fingerprint entries
+  in scripts/statement_fingerprints.json are correct and no pre-existing statement drifted. Minor note (not a defect): mem_matchings
+  stays private while matchings is now public, and matchingCoeff''s docstring says ''even offset 2 * k'' where the index is
+  card V - 2 * k (the Sachs convention inherited from chemlib). Prior verdict verified_faithful, caveats [] carried verbatim.
+  REPO GATE (docs_build.py diff, cross-cutting): this range changes scripts/docs_build.py (audit_coverage now accepts audit_kind
+  ''promoted_entry'' and subtracts it from covered; render_coverage gains a ledger_line and rewords the verdict line) and
+  adds 11 declarations to formalization.yaml, but the generated pages were not regenerated. ''python3 -B scripts/docs_build.py
+  --check'' PASSES at 8a14d578 (''Generated blocks match the registry.'' / ''Coverage blocks match the registry.'') and FAILS
+  at 62835c1a with 7 stale pages: docs/SEMANTIC_AUDIT.md, docs/zh-CN/SEMANTIC_AUDIT.md, docs/domains/Foundations.md, docs/domains/MaterialsAndSolidState.md,
+  docs/domains/Structure.md, docs/domains/README.md, docs/zh-CN/domains/README.md. The two coverage blocks still carry the
+  old wording and ''5,824 / 5,824'' where the registry now renders ''5,824 / 5,835 (99.8%)'' plus the new ledger line. This
+  is a docs-only fix (run ''python3 -B scripts/docs_build.py''); no Lean change. The coverage numbers themselves do not regress:
+  covered stays 266/266, audited_decls stays 5,824, verdicts stay 54/212/0, and the new ledger identity 266 active + 111 promoted
+  = 377 records is arithmetically true for the current registry (0 infrastructure_module rows, 0 promoted keys that are still
+  active). Latent fragility to note: the rendered ''A + B = C'' identity is not guaranteed by construction, since rows also
+  admits infrastructure_module and inactive catalog_entry records.'
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_eq_sum_matchingCount
+- FormalChem.Structure.HosoyaIndex.matchingCount_halfOrder
+- FormalChem.Structure.HosoyaIndex.matchingCoeff
+- FormalChem.Structure.HosoyaIndex.matchingGeneratingPoly_eval_one
+- FormalChem.Structure.HosoyaIndex.card_edges_add_one_le
+- FormalChem.Structure.HosoyaIndex.one_le_hosoyaIndex
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_bot
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_eq_one_iff
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_iso
+- FormalChem.Structure.HosoyaIndex.matchingPoly_eval_I
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_delete_edge
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_delete_vertex
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_leaf
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_disjoint_union
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_connectedComponents
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_path
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_cycle
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_star
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_le_fib_of_isAcyclic
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_tree_bounds
+- FormalChem.Structure.HosoyaIndex.hosoyaIndex_star_lt_path
+- FormalChem.Structure.HosoyaIndex.butane_isomers
+- FormalChem.Structure.HosoyaIndex.pentane_isomers
+```
+### `SA-M6-CrystallographyD-v2`
+
+```yaml
+record_id: SA-M6-CrystallographyD-v2
+audit_kind: catalog_entry
+entry_id: M6-CrystallographyD
+module: FormalChem/MaterialsAndSolidState/CrystallographyD.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/Crystallography.lean
+- FormalChem/MaterialsAndSolidState/CrystallographyD.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+review_date: '2026-12-26'
+scope: 'independent dual-blind semantic re-audit after Wave 5 remediation: additive general-dimension packingFractionD and
+  A2 density equality at 62835c1a'
+derived_status: fresh
+supersedes: SA-M6-CrystallographyD-v1
+auditors:
+  claude_sonnet_5_6: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- 'The disk-packing validity of a2PackingDensity is not stated as a theorem: the module proves IsLeast a2Lengths 1 (a2_nearest_neighbor,
+  CrystallographyD.lean:225), which implies every nonzero lattice displacement has length at least 1 and hence that disks
+  of radius (sInf a2Lengths)/2 = 1/2 centred at lattice points have disjoint interiors, but pairwise non-overlap is never
+  packaged as a declaration, so the identification of a2PackingDensity_eq (:250) with an ''exact area fraction of the triangular
+  disk packing'' rests on the reader combining a2_nearest_neighbor with the definition at :247.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+notes: 'Independent dual-blind semantic audit at 62835c1aae2107a53c2fcd9e257cdcfc61271f4f. claude_sonnet_5_6: Verified at
+  62835c1a: additive packingFractionD definition and 3 theorems (packingFractionD_pos, packingFractionD_scale, a2PackingDensity_eq_packingFractionD);
+  no existing declaration or fingerprint changed. Statements match docstrings (positivity needs ballVol>0 and det≠0; c>0 dilation
+  with c^d ball volume invariance; a2 equality π/(2√3)); #print axioms = {propext, Classical.choice, Quot.sound}. Prior caveat
+  preserved verbatim: the new equality does not state pairwise disk non-overlap, so packing validity remains unpackaged. Added
+  lines ≤100 chars; file 276 lines. minimax_m4: AUDITED 8a14d578..62835c1a. FormalChem/MaterialsAndSolidState/CrystallographyD.lean
+  is +22/-0, strictly additive: 1 new def (packingFractionD) and 3 new theorems (packingFractionD_pos, packingFractionD_scale,
+  a2PackingDensity_eq_packingFractionD). No sorry/admit/axiom/native_decide/unsafe; no bare Mathlib.Tactic import; added lines
+  max 93 chars; file 276 lines. #print axioms on all 3 new theorems = {propext, Classical.choice, Quot.sound}; ''verify_axioms.sh
+  --check-statement --no-build'' and ''--profile standard_only'' both pass for all 23 registered declarations, so no pre-existing
+  statement drifted and the 3 new fingerprints are correct. Statements match docstrings: packingFractionD ballVol A = ballVol
+  / |cellVolumeD A| is orientation-independent as documented (the abs of the oriented determinant), packingFractionD_pos is
+  div_pos with abs_pos from A.det ≠ 0, packingFractionD_scale (c ^ d * ballVol, c • A) uses Matrix.det_smul + Fintype.card_fin
+  so the c ^ d from the ball cancels the c ^ d from |det (c • A)|, and a2PackingDensity_eq_packingFractionD rewrites a2PackingDensity
+  = π (1/2)^2 / det into (π/4)/|det| via a2_nearest_neighbor_spacing and abs_of_pos, i.e. one disk of area π/4 per primitive
+  cell as the docstring says. THE PRIOR CAVEAT IS NOT RESOLVED BY THIS REMEDIATION and is carried verbatim: the new declarations
+  repackage the density as a volume fraction but still never package pairwise non-overlap of the radius-1/2 disks as a declaration,
+  so the ''exact area fraction of the triangular disk packing'' reading still rests on the reader combining a2_nearest_neighbor
+  with the definition. No new caveat needed. Minor notes: packingFractionD_scale needs 0 < c, so orientation-reversing dilation
+  is out of scope (hypothesis is explicit); the existing caveat''s line references shift by +22 after :34 and +15 after :261.
+  REPO GATE (docs_build.py diff, cross-cutting): this range changes scripts/docs_build.py (audit_coverage now accepts audit_kind
+  ''promoted_entry'' and subtracts it from covered; render_coverage gains a ledger_line and rewords the verdict line) and
+  adds 11 declarations to formalization.yaml, but the generated pages were not regenerated. ''python3 -B scripts/docs_build.py
+  --check'' PASSES at 8a14d578 (''Generated blocks match the registry.'' / ''Coverage blocks match the registry.'') and FAILS
+  at 62835c1a with 7 stale pages: docs/SEMANTIC_AUDIT.md, docs/zh-CN/SEMANTIC_AUDIT.md, docs/domains/Foundations.md, docs/domains/MaterialsAndSolidState.md,
+  docs/domains/Structure.md, docs/domains/README.md, docs/zh-CN/domains/README.md. The two coverage blocks still carry the
+  old wording and ''5,824 / 5,824'' where the registry now renders ''5,824 / 5,835 (99.8%)'' plus the new ledger line. This
+  is a docs-only fix (run ''python3 -B scripts/docs_build.py''); no Lean change. The coverage numbers themselves do not regress:
+  covered stays 266/266, audited_decls stays 5,824, verdicts stay 54/212/0, and the new ledger identity 266 active + 111 promoted
+  = 377 records is arithmetically true for the current registry (0 infrastructure_module rows, 0 promoted keys that are still
+  active). Latent fragility to note: the rendered ''A + B = C'' identity is not guaranteed by construction, since rows also
+  admits infrastructure_module and inactive catalog_entry records.'
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_biorthogonal
+- FormalChem.MaterialsAndSolidState.CrystallographyD.det_reciprocalD
+- FormalChem.MaterialsAndSolidState.CrystallographyD.volume_productD
+- FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_pos
+- FormalChem.MaterialsAndSolidState.CrystallographyD.laue_phaseD
+- FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_neg
+- FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_scale
+- FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_three
+- FormalChem.MaterialsAndSolidState.CrystallographyD.cellVolumeD_three
+- FormalChem.MaterialsAndSolidState.CrystallographyD.recipVecD_three
+- FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_three
+- FormalChem.MaterialsAndSolidState.CrystallographyD.packingFractionD_pos
+- FormalChem.MaterialsAndSolidState.CrystallographyD.packingFractionD_scale
+- FormalChem.MaterialsAndSolidState.CrystallographyD.cellVolumeD_a2Lattice
+- FormalChem.MaterialsAndSolidState.CrystallographyD.a2Lattice_det_ne_zero
+- FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_a2Lattice
+- FormalChem.MaterialsAndSolidState.CrystallographyD.dSpacingD_a2Lattice_10
+- FormalChem.MaterialsAndSolidState.CrystallographyD.a2_laue_phase
+- FormalChem.MaterialsAndSolidState.CrystallographyD.a2Vec_norm_sq
+- FormalChem.MaterialsAndSolidState.CrystallographyD.a2_nearest_neighbor
+- FormalChem.MaterialsAndSolidState.CrystallographyD.a2_nearest_neighbor_spacing
+- FormalChem.MaterialsAndSolidState.CrystallographyD.a2PackingDensity_eq_packingFractionD
+- FormalChem.MaterialsAndSolidState.CrystallographyD.a2PackingDensity_eq
+```
+### `SA-M6-GershgorinCertificates-v2`
+
+```yaml
+record_id: SA-M6-GershgorinCertificates-v2
+audit_kind: catalog_entry
+entry_id: M6-GershgorinCertificates
+module: FormalChem/Foundations/GershgorinCertificates.lean
+watched_files:
+- FormalChem/Foundations/Gershgorin.lean
+- FormalChem/Foundations/GershgorinCertificates.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+review_date: '2026-12-26'
+scope: 'independent dual-blind semantic re-audit after Wave 5 remediation: additive integer and rational Gershgorin similarity
+  certificates at 62835c1a'
+derived_status: fresh
+supersedes: SA-M6-GershgorinCertificates-v1
+auditors:
+  claude_sonnet_5_6: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+notes: 'Independent dual-blind semantic audit at 62835c1aae2107a53c2fcd9e257cdcfc61271f4f. claude_sonnet_5_6: Verified at
+  62835c1a: additive 6 theorems (eigenvalue_mem_interval_disc_{nat,int,rat}, posDef_of_interval_dominance_{nat,int,rat}) plus
+  supporting definitions scaled{Nat,Int,Rat}/intervalRadius{Nat,Int,Rat}; no existing declaration or fingerprint changed.
+  Wrappers instantiate the previously audited real-weight theorems via Nat/Int/Rat cast_pos; statements match docstrings;
+  #print axioms = {propext, Classical.choice, Quot.sound}. Added lines ≤100 chars; file 240 lines. Prior caveats empty preserved.
+  minimax_m4: AUDITED 8a14d578..62835c1a. FormalChem/Foundations/GershgorinCertificates.lean is +69/-0, strictly additive:
+  6 new defs (scaledNat, intervalRadiusNat, scaledInt, intervalRadiusInt, scaledRat, intervalRadiusRat) and 6 new theorems
+  (eigenvalue_mem_interval_disc_nat, posDef_of_interval_dominance_nat, eigenvalue_mem_interval_disc_int, posDef_of_interval_dominance_int,
+  eigenvalue_mem_interval_disc_rat, posDef_of_interval_dominance_rat). No sorry/admit/axiom/native_decide/unsafe; no bare
+  Mathlib.Tactic import; added lines max 94 chars; file 240 lines and 0 lines over 100 chars. #print axioms on all 6 = {propext,
+  Classical.choice, Quot.sound}; ''verify_axioms.sh --check-statement --no-build'' and ''--profile standard_only'' both pass
+  for all 19 registered declarations, so the 6 new fingerprints are correct and no pre-existing statement drifted. Statements
+  match docstrings: each _nat/_int/_rat theorem is the corresponding real-weight theorem (eigenvalue_mem_scaled_interval_disc
+  / posDef_of_interval_dominance) at w := fun i => (w i : ℝ) with Nat.cast_pos / Int.cast_pos / Rat.cast_pos, and the statements
+  mention only intervalRadiusNat/Int/Rat so the coercion is visible to the reader. The new declarations stay inside the module''s
+  stated ModelAssumptions, which already said the weights are ''strictly positive real numbers, including positive integers
+  and rationals by coercion''. Minor notes (not defects): scaledNat / scaledInt / scaledRat are new public defs that no theorem
+  in the module uses (only the intervalRadius* wrappers are used), and they are defs, so they are correctly absent from formalization.yaml
+  and the fingerprint lock; the ''and real division'' phrase in the intervalRadius* docstrings only records the ℝ coercion.
+  Prior verdict verified_faithful, caveats [] carried verbatim. REPO GATE (docs_build.py diff, cross-cutting): this range
+  changes scripts/docs_build.py (audit_coverage now accepts audit_kind ''promoted_entry'' and subtracts it from covered; render_coverage
+  gains a ledger_line and rewords the verdict line) and adds 11 declarations to formalization.yaml, but the generated pages
+  were not regenerated. ''python3 -B scripts/docs_build.py --check'' PASSES at 8a14d578 (''Generated blocks match the registry.''
+  / ''Coverage blocks match the registry.'') and FAILS at 62835c1a with 7 stale pages: docs/SEMANTIC_AUDIT.md, docs/zh-CN/SEMANTIC_AUDIT.md,
+  docs/domains/Foundations.md, docs/domains/MaterialsAndSolidState.md, docs/domains/Structure.md, docs/domains/README.md,
+  docs/zh-CN/domains/README.md. The two coverage blocks still carry the old wording and ''5,824 / 5,824'' where the registry
+  now renders ''5,824 / 5,835 (99.8%)'' plus the new ledger line. This is a docs-only fix (run ''python3 -B scripts/docs_build.py'');
+  no Lean change. The coverage numbers themselves do not regress: covered stays 266/266, audited_decls stays 5,824, verdicts
+  stay 54/212/0, and the new ledger identity 266 active + 111 promoted = 377 records is arithmetically true for the current
+  registry (0 infrastructure_module rows, 0 promoted keys that are still active). Latent fragility to note: the rendered ''A
+  + B = C'' identity is not guaranteed by construction, since rows also admits infrastructure_module and inactive catalog_entry
+  records.'
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.Foundations.GershgorinCertificates.scaled_charpoly
+- FormalChem.Foundations.GershgorinCertificates.scaled_apply
+- FormalChem.Foundations.GershgorinCertificates.scaled_rowRadius
+- FormalChem.Foundations.GershgorinCertificates.root_mem_scaled_disc
+- FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_scaled_disc
+- FormalChem.Foundations.GershgorinCertificates.root_mem_scaled_interval_disc
+- FormalChem.Foundations.GershgorinCertificates.root_mem_interval_disc
+- FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_scaled_interval_disc
+- FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc
+- FormalChem.Foundations.GershgorinCertificates.isUnit_of_interval_dominance
+- FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance
+- FormalChem.Foundations.GershgorinCertificates.isUnit_of_scaled_dominance
+- FormalChem.Foundations.GershgorinCertificates.posDef_of_scaled_dominance
+- FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc_nat
+- FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance_nat
+- FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc_int
+- FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance_int
+- FormalChem.Foundations.GershgorinCertificates.eigenvalue_mem_interval_disc_rat
+- FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance_rat
+```
+### `SA-M6-StructureFactor2D-v2`
+
+```yaml
+record_id: SA-M6-StructureFactor2D-v2
+audit_kind: catalog_entry
+entry_id: M6-StructureFactor2D
+module: FormalChem/StatisticalMechanics/StructureFactor2D.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/Crystallography.lean
+- FormalChem/MaterialsAndSolidState/CrystallographyD.lean
+- FormalChem/StatisticalMechanics/StructureFactor2D.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+review_date: '2026-12-26'
+scope: independent dual-blind semantic re-audit after Wave 5 remediation at 62835c1a (module byte-identical; watched CrystallographyD.lean
+  changed additively)
+derived_status: fresh
+supersedes: SA-M6-StructureFactor2D-v1
+auditors:
+  claude_sonnet_5_6: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- 'structureFactor2D (StructureFactor2D.lean:34) is the single-configuration coherent intensity ‖Σ_j exp(−i k·r_j)‖²/N, not
+  the ensemble-averaged static structure factor; it differs in kind from the sibling module FormalChem.StatisticalMechanics.StructureFactor.structureFactor
+  = 1 + ρ·correlationTransform(totalCorrelation g) (StructureFactor.lean:56-57), and the module does not state this contrast,
+  so a reader importing both could conflate the two objects. The ModelAssumptions do disclose ''No ensemble average, continuum
+  approximation or thermodynamic limit is taken'' and ''equal unit weight'', but the peak value N at a reciprocal vector is
+  a finite-lattice coherence statement with unit point scatterers only: no atomic form factors, no Debye-Waller factor, no
+  absorption and no superlattice or aperiodic structure.'
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 62835c1aae2107a53c2fcd9e257cdcfc61271f4f
+notes: 'Independent dual-blind semantic audit at 62835c1aae2107a53c2fcd9e257cdcfc61271f4f. claude_sonnet_5_6: Verified at
+  62835c1a: FormalChem/StatisticalMechanics/StructureFactor2D.lean is byte-identical between 8a14d578 and 62835c1a (git diff
+  empty; sha256 f5c192f1e2f40efc663fb156bab37b49db841c251ae1d856d55e1496bb048639 on both sides), with zero declaration or
+  statement-fingerprint drift. Prior caveat preserved verbatim. minimax_m4: AUDITED 8a14d578..62835c1a. FormalChem/StatisticalMechanics/StructureFactor2D.lean
+  is byte-identical across the range: ''git rev-parse 8a14d578:FormalChem/StatisticalMechanics/StructureFactor2D.lean'' and
+  ''...62835c1a:...'' both give blob 170749c1e1279409980596599603726bd4dd582c, and ''git diff --stat 8a14d578..62835c1a --
+  ''*StructureFactor2D*'''' is empty. Zero declaration drift: the entry''s 6 registered declarations are unchanged in docs/PROOFS.md
+  and formalization.yaml, and ''bash scripts/verify_axioms.sh --check-statement --no-build FormalChem.StatisticalMechanics.StructureFactor2D''
+  passes for all 6. WATCHED-FILE NOTE (not a caveat, but it must be recorded): this entry''s record SA-M6-StructureFactor2D-v1
+  lists FormalChem/MaterialsAndSolidState/CrystallographyD.lean among watched_files, and that file DID change in this range
+  (+22/-0, additive only). The declarations StructureFactor2D actually consumes from it (a2Lattice, recipVecD, a2_laue_phase)
+  are untouched, so no semantic drift reaches this entry, but the record''s file-watch baseline and its CrystallographyD.lean:201
+  line reference are now stale. Prior verdict verified_with_caveats and the single caveat carried verbatim. REPO GATE (docs_build.py
+  diff, cross-cutting): this range changes scripts/docs_build.py (audit_coverage now accepts audit_kind ''promoted_entry''
+  and subtracts it from covered; render_coverage gains a ledger_line and rewords the verdict line) and adds 11 declarations
+  to formalization.yaml, but the generated pages were not regenerated. ''python3 -B scripts/docs_build.py --check'' PASSES
+  at 8a14d578 (''Generated blocks match the registry.'' / ''Coverage blocks match the registry.'') and FAILS at 62835c1a with
+  7 stale pages: docs/SEMANTIC_AUDIT.md, docs/zh-CN/SEMANTIC_AUDIT.md, docs/domains/Foundations.md, docs/domains/MaterialsAndSolidState.md,
+  docs/domains/Structure.md, docs/domains/README.md, docs/zh-CN/domains/README.md. The two coverage blocks still carry the
+  old wording and ''5,824 / 5,824'' where the registry now renders ''5,824 / 5,835 (99.8%)'' plus the new ledger line. This
+  is a docs-only fix (run ''python3 -B scripts/docs_build.py''); no Lean change. The coverage numbers themselves do not regress:
+  covered stays 266/266, audited_decls stays 5,824, verdicts stay 54/212/0, and the new ledger identity 266 active + 111 promoted
+  = 377 records is arithmetically true for the current registry (0 infrastructure_module rows, 0 promoted keys that are still
+  active). Latent fragility to note: the rendered ''A + B = C'' identity is not guaranteed by construction, since rows also
+  admits infrastructure_module and inactive catalog_entry records.'
 audited_declarations_count: 6
 audited_declarations:
 - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_nonneg

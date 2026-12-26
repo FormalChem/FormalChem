@@ -112,7 +112,7 @@ entries:
     - The model omits structure factors, atomic form factors, absorption, superlattices, aperiodic structures
       and space-group chirality.
   M3-HohenbergKohnAndHuckel:
-    record_id: SA-M3-HohenbergKohnAndHuckel-v6
+    record_id: SA-M3-HohenbergKohnAndHuckel-v7
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
     rationale: Variational ground states and the constrained-search formulation give the discrete Hohenberg-Kohn
@@ -2816,7 +2816,7 @@ entries:
       one-photon resonances are excluded.
     - The golden-rule coefficient integrates the final energy before the long-time limit.
   M5-W37-HosoyaIndex:
-    record_id: SA-M5-W37-HosoyaIndex-v2
+    record_id: SA-M5-W37-HosoyaIndex-v3
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.HosoyaIndex.hosoyaIndex_path
     rationale: Matching counts give the Hosoya index, and the path recursion yields the Fibonacci value
@@ -3091,7 +3091,7 @@ entries:
       witness B = A * X eliminates a singular positive semidefinite pivot and bounds principal minors.
     caveats: []
   M6-GershgorinCertificates:
-    record_id: SA-M6-GershgorinCertificates-v1
+    record_id: SA-M6-GershgorinCertificates-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Foundations.GershgorinCertificates.posDef_of_interval_dominance
     rationale: Positive diagonal similarity rescales off-diagonal entries by weight ratios without changing
@@ -3107,7 +3107,7 @@ entries:
       single common permutation matching ordered and ascending spectra.
     caveats: []
   M6-CrystallographyD:
-    record_id: SA-M6-CrystallographyD-v1
+    record_id: SA-M6-CrystallographyD-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.MaterialsAndSolidState.CrystallographyD.reciprocalD_biorthogonal
     rationale: Reciprocal vectors defined as 2 pi times the inverse transpose are biorthogonal to primitive
@@ -3117,7 +3117,7 @@ entries:
     caveats:
     - "The disk-packing validity of a2PackingDensity is not stated as a theorem: the module proves IsLeast a2Lengths 1 (a2_nearest_neighbor, CrystallographyD.lean:225), which implies every nonzero lattice displacement has length at least 1 and hence that disks of radius (sInf a2Lengths)/2 = 1/2 centred at lattice points have disjoint interiors, but pairwise non-overlap is never packaged as a declaration, so the identification of a2PackingDensity_eq (:250) with an 'exact area fraction of the triangular disk packing' rests on the reader combining a2_nearest_neighbor with the definition at :247."
   M6-StructureFactor2D:
-    record_id: SA-M6-StructureFactor2D-v1
+    record_id: SA-M6-StructureFactor2D-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_a2_bragg
     rationale: Squaring the finite coherent amplitude per particle yields a nonnegative static structure

@@ -56,8 +56,8 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 | Metric | `FormalChem` | `chemlib` (`v0.30.0`) | Combined core stack |
 |---|---:|---:|---:|
 | Active catalog entries | **266** (+ **111** promoted) | **425** (+ 5 retired) | **691** |
-| Registered theorems | **5,824** | **8,825** | **14,649** |
-| Audited declarations | **5,824** | **8,837** | **14,661** |
+| Registered theorems | **5,835** | **8,825** | **14,660** |
+| Audited declarations | **5,835** | **8,837** | **14,672** |
 | `verified_faithful` | **54** | **275** | **329** |
 | `verified_with_caveats` | **212** | **150** | **362** |
 | `stale` | **0** | **0** | **0** |
@@ -143,7 +143,7 @@ Key documents:
 - **Dual-blind semantic audit.** Each active entry is reviewed by two independent auditors from
   distinct model families, with verdicts `verified_faithful`, `verified_with_caveats`, or
   `needs_revision`. The ledger records caveats, provenance, and watched files, and covers
-  **266 / 266** active entries (**5,824 / 5,824** declarations) with **0** stale records.
+  **266 / 266** active entries (**5,835 / 5,835** declarations) with **0** stale records.
 - **Explicit premises.** Every premise-bearing structure carries a same-file public zero-binder
   witness (**101 / 101** across **81** modules), every premise-bearing module carries the five-point
   `## ModelAssumptions` docstring (**81 / 81**, 100%), and physical hypotheses appear in theorem

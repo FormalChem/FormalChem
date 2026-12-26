@@ -3,7 +3,7 @@
 *English is authoritative; the Chinese page mirrors this one entry by entry.*
 
 
-This ledger records, for every premise-bearing structure in `FormalChem`, what the structure assumes, which declarations its own module registers, how far the assumption holds, and what fails when it is violated. It covers **101 structures declared in 81 of the 301 modules** of `FormalChem` (765 fields: 683 local explicit plus 82 inherited from the shared premise base in the upstream `Chemlib/Foundations/Premises.lean`) across 20 domains, with **101/101 (100.0%)** public zero-binder satisfiability witnesses and **81/81 (100.0%)** structured `## ModelAssumptions` docstring sections.
+This ledger records, for every premise-bearing structure in `FormalChem`, what the structure assumes, which declarations its own module registers, how far the assumption holds, and what fails when it is violated. It covers **101 structures declared in 81 of the 306 modules** of `FormalChem` (765 fields: 683 local explicit plus 82 inherited from the shared premise base in the upstream `Chemlib/Foundations/Premises.lean`) across 20 domains, with **101/101 (100.0%)** public zero-binder satisfiability witnesses and **81/81 (100.0%)** structured `## ModelAssumptions` docstring sections.
 
 The domain catalogue answers *what has been proved in each domain*; this page answers *under which premises those results hold, and how strong those premises are*. The two documents cross-reference each other and do not duplicate content.
 
@@ -41,7 +41,7 @@ The shared base deliberately does **not** use `Quantity`: counting inherited fie
 
 ### 1.3 Interoperability reference: `leanprover-community/physlib`
 
-`physlib` is kept as an **interoperability reference, not a build dependency**. `Chemlib/Foundations/Units.lean` is self-contained, and adding an external library would couple 301 modules to an external release cadence and instance-resolution behaviour. The naming correspondences (dimension names, constant names, positivity lemma names) are recorded in the applicability text so that a future alignment is a mechanical renaming rather than a re-derivation.
+`physlib` is kept as an **interoperability reference, not a build dependency**. `Chemlib/Foundations/Units.lean` is self-contained, and adding an external library would couple 306 modules to an external release cadence and instance-resolution behaviour. The naming correspondences (dimension names, constant names, positivity lemma names) are recorded in the applicability text so that a future alignment is a mechanical renaming rather than a re-derivation.
 
 ### 1.4 Experimental falsification interface
 
@@ -428,7 +428,7 @@ The review answers three questions per module: is every physical premise explici
 
 ### 5.1 Are the premises explicit?
 
-Of the 81 premise-bearing modules, **all 81 carry a structured `## ModelAssumptions` docstring section (100.0%)**; the repository as a whole has **120** such sections across **301** `FormalChem` modules, the remaining 39 belonging to modules that carry no premise structure. In the remaining modules the premise set is visible in the field names and types and is summarized in prose in §4 of this ledger; no source change is required to make the premises explicit, because they are already typed.
+Of the 81 premise-bearing modules, **all 81 carry a structured `## ModelAssumptions` docstring section (100.0%)**; the repository as a whole has **125** such sections across **306** `FormalChem` modules, the remaining 44 belonging to modules that carry no premise structure. In the remaining modules the premise set is visible in the field names and types and is summarized in prose in §4 of this ledger; no source change is required to make the premises explicit, because they are already typed.
 
 ### 5.2 Is the premise set satisfiable?
 

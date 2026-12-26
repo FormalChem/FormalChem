@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Foundations:begin -->
-19 proved entries; 282 kernel-verified theorems in the `Foundations` namespace.
+19 proved entries; 288 kernel-verified theorems in the `Foundations` namespace.
 <!-- generated:domain-summary:Foundations:end -->
 
 <!-- generated:domain-table:Foundations:begin -->
@@ -26,7 +26,7 @@
 | `M5-W29-HoffmanWielandt` | `FormalChem/Foundations/HoffmanWielandt.lean` | 11 | 0 | Hoffman-Wielandt perturbation bound for eigenvalues |
 | `M5-W39-DimensionalChains` | `FormalChem/Foundations/DimensionalChains.lean` | 18 | 0 | Dimensioned Quantity wrappers and 2019 SI numerical bounds for five flagship chemical laws |
 | `M6-ComplexSylvesterSchur` | `FormalChem/Foundations/ComplexSylvesterSchur.lean` | 12 | 0 | Hermitian inertia and Schur complements with a singular pivot |
-| `M6-GershgorinCertificates` | `FormalChem/Foundations/GershgorinCertificates.lean` | 13 | 0 | Weighted and interval Gershgorin certificates |
+| `M6-GershgorinCertificates` | `FormalChem/Foundations/GershgorinCertificates.lean` | 19 | 0 | Weighted and interval Gershgorin certificates |
 | `M6-SpectralIndexBridges` | `FormalChem/Foundations/SpectralIndexBridges.lean` | 15 | 0 | Indexing finite Hermitian spectra |
 <!-- generated:domain-table:Foundations:end -->
 

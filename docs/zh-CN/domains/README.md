@@ -9,18 +9,18 @@
 ## 状态摘要
 
 <!-- generated:stats:begin -->
-- **5,824** 条内核验证定理
+- **5,835** 条内核验证定理
 - **266** 个已证条目，共 **266** 条登记
 - **0** 个已审陈述条目 (**0** 条哈希锁定的已审声明)
 - **22** 个登记命名空间（其中 20 个非基础设施域）
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
-按条目类型（已验证定理）： `core_library` **5,824** (266 条已证).
+按条目类型（已验证定理）： `core_library` **5,835** (266 条已证).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-按层： 第 1 层 —— 44 条已证条目 / 995 条定理；第 2 层 —— 75 条已证条目 / 1,958 条定理；第 3 层 —— 75 条已证条目 / 1,265 条定理；第 4 层 —— 72 条已证条目 / 1,606 条定理.
+按层： 第 1 层 —— 44 条已证条目 / 1,001 条定理；第 2 层 —— 75 条已证条目 / 1,960 条定理；第 3 层 —— 75 条已证条目 / 1,265 条定理；第 4 层 —— 72 条已证条目 / 1,609 条定理.
 <!-- generated:bylayer:end -->
 
 两点数字之外的事实。第一，第一版地基目录已关闭：范围内模块均已并入 `ChemPaperLib/`，未并入的少数模块标为超出范围，目录中不再有待做目标。第二，`Megatheorems` 未登记任何公理，因此全部已证条目都处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`）。
@@ -30,12 +30,12 @@
 <!-- generated:matrix:begin -->
 | 学科域 | 层 | 已证条目 | 已审条目 | 已验证定理 | 已审声明 |
 |---|:---:|---:|---:|---:|---:|
-| `Foundations` | 1 | 19 | 0 | 282 | 0 |
+| `Foundations` | 1 | 19 | 0 | 288 | 0 |
 | `Dynamics` | 1 | 11 | 0 | 313 | 0 |
 | `Composition` | 1 | 14 | 0 | 400 | 0 |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
 | `Meta` | 1 | 0 | 0 | 0 | 0 |
-| `Structure` | 2 | 15 | 0 | 306 | 0 |
+| `Structure` | 2 | 15 | 0 | 308 | 0 |
 | `QuantumChemistry` | 2 | 15 | 0 | 484 | 0 |
 | `Thermodynamics` | 2 | 9 | 0 | 213 | 0 |
 | `StatisticalMechanics` | 2 | 11 | 0 | 284 | 0 |
@@ -48,11 +48,11 @@
 | `ComputationalChemistry` | 3 | 17 | 0 | 277 | 0 |
 | `SurfaceAndCatalysis` | 4 | 7 | 0 | 125 | 0 |
 | `Electrochemistry` | 4 | 11 | 0 | 266 | 0 |
-| `MaterialsAndSolidState` | 4 | 13 | 0 | 266 | 0 |
+| `MaterialsAndSolidState` | 4 | 13 | 0 | 269 | 0 |
 | `PolymerAndSoftMatter` | 4 | 13 | 0 | 342 | 0 |
 | `ChemicalEngineering` | 4 | 14 | 0 | 310 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 14 | 0 | 297 | 0 |
-| **合计** | | **266** | **0** | **5,824** | **0** |
+| **合计** | | **266** | **0** | **5,835** | **0** |
 <!-- generated:matrix:end -->
 
 ## 逐域页面（英文）
