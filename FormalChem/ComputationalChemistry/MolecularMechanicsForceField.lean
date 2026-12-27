@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Chemlib.Structure.MolecularGraph
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Fixed-topology molecular mechanics

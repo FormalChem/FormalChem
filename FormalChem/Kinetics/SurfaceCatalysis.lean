@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Chemlib.Kinetics.ReversibleInterface
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.SurfaceAndCatalysis.LangmuirHinshelwood
 public import Chemlib.SurfaceAndCatalysis.EleyRideal
 

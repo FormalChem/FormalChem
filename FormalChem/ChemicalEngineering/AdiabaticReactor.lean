@@ -1,7 +1,7 @@
 module
 
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.ChemicalEngineering.Reactors
 public import FormalChem.ChemicalEngineering.ReactionEnthalpy
 public import Mathlib.Analysis.Complex.ExponentialBounds

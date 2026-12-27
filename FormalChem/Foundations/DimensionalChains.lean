@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.Foundations.DimensionalLaws
+public import Chemlib.Bridges.DimensionalLaws
 public import Chemlib.Foundations.UnitSystems
 public import Chemlib.Meta.Automation
 public import Chemlib.Foundations.Units

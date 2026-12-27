@@ -1,3 +1,63 @@
+## [0.9.0] - 2026-12-27
+
+Synchronized with [`FormalChem/chemlib@v0.32.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.32.0) (`b692c1ae`) on
+Lean `v4.36.0` / Mathlib `v4.36.0`. This is a lockstep breaking dependency upgrade: the migration
+commit `61eb9555` updates **18** local `FormalChem/*.lean` files (import-path moves
+`Foundations -> Bridges`, `EinsteinHeatCapacity -> EinsteinSolid`, restored explicit Mathlib imports
+and `LaSalle.ModelAssumptions -> LaSalle.FlowModel`), keeps all **5,835** protected declarations
+(**0** added, **0** removed, **0** renamed), and accounts for every protected declaration with zero
+blind fingerprint refresh: **1,290** Group A + **4,521** Group B retain byte-identical locked ASTs,
+and the **24** Group C statement-fingerprint changes are each backed by a machine-checked Lean
+equivalence theorem.
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v12`**: dependency migration record for `v0.31.0` → `v0.32.0` (`9243fb52` →
+  `b692c1ae`), binding the **24** changed declaration fingerprints (all Group C, owned by
+  `M5-W30-GlobalAttractor`, `M5-W30-PoincareBendixson`, `M5-W36-CenterManifold`, and
+  `M5-W37-OscillatoryInstability`), **18** changed local `FormalChem/*.lean` files, **191** changed
+  watched upstream `Chemlib/*.lean` files, and the upstream audit/catalog digests.
+- **194 post-migration dual-blind re-audits** anchored at `76bedc59` (descending from `61eb9555`) for
+  every affected entry, covering **5,835 / 5,835** active declarations: **34**
+  `verified_faithful`, **160** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`.
+  Existing caveats are preserved verbatim; the four Group C owner entries add the `FlowModel`
+  type-transport caveat.
+- **Protected declaration accountability (`5,835 / 5,835`)**: `FormalChemTest/MigrationV090Transport.lean`
+  and `FormalChemTest/MigrationV090Transport.manifest.json` bind every changed declaration to its two
+  locked ASTs and a distinct Lean `Iff` theorem at the migration commit; `scripts/replay_transport.py`
+  replays the transport left- and right-hand sides at both pinned commits. No `--update-fingerprints`
+  blanket refresh was used.
+- **`audit.py` v12+ enforcement**: `validate_deps_migrations` requires the transport manifest to match
+  `changed_fingerprint_declarations` exactly with distinct Lean theorems, extends the mandatory
+  post-migration audit set to all transport owners and both-side watch closures, and enforces author
+  provenance and evidence schema on post-migration records; renamed and inlined upstream model
+  declarations are reconciled through `promoted_name`.
+- **Closed CI P2s**: `check_type_index` verifies `catalog/type_index.json.gz` against live
+  `type_index_bytes()` (and the committed `HEAD` blob in CI); `check_hygiene` scans every `.gz` file
+  through a shared magic-validating `gzip_payload`; and `kernel.py` writes gzip headers with OS byte
+  `0xff` for deterministic output.
+
+### Changed
+
+- **Dependency upgraded** to `chemlib@v0.32.0` (`b692c1ae`): **420** proved entries (**9,116**
+  registered theorems; **4** retired entries in `v0.32.0`, **9** in total), **9,128** audited
+  declarations, **212** `verified_faithful`, **208** `verified_with_caveats`, **0**
+  `needs_revision`, **0** `stale`, **123** witnessed premise structures, **11** kernel-admitted core
+  classes (**3** former interfaces demoted to plain structures), **456** compiled modules (**433**
+  non-barrel + **22** barrels + root `Chemlib.lean`), and **22,848** indexed type declarations.
+- **Combined core stack with `chemlib@v0.32.0`**: **686** active entries, **14,951** registered
+  theorems, **14,963** audited declarations, **266** `verified_faithful`, **420**
+  `verified_with_caveats`, **0** `stale`, and **224** witnessed premise structures.
+- **Docs**: updated bilingual READMEs, task guides, and `CITATION.cff` to `0.9.0` /
+  `chemlib@v0.32.0`, and refreshed the generated documentation (`docs/ASSUMPTION_LEDGER.md` line
+  counts for `UmbrellaSamplingWHAM` and `JahnTeller`) and audit coverage blocks.
+
+### Verification
+
+- `python3 -B scripts/check_repo.py` (full kernel axiom check), `python3 -B scripts/docs_build.py
+  --check`, `python3 -B scripts/build_blueprint.py --check`, and `python3 -B scripts/self_test_ci.py
+  --fast` all exit `0` with **0** stale records.
+
 ## [0.8.0] - 2026-12-27
 
 Synchronized with [`FormalChem/chemlib@v0.31.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.31.0) (`9243fb52`) on

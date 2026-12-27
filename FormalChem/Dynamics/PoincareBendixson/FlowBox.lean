@@ -25,7 +25,7 @@ open Chemlib.Dynamics.BendixsonDulac Chemlib.Dynamics.LaSalle
 
 noncomputable section
 
-variable {F : Plane → Plane} {m : ModelAssumptions F} {x p v : Plane}
+variable {F : Plane → Plane} {m : FlowModel F} {x p v : Plane}
 
 /-- A signed defining function for a simple closed curve. -/
 def JordanLevel (g : Plane → ℝ) : Prop :=
@@ -213,7 +213,7 @@ theorem regular_flow_box (hC : ContDiff ℝ 1 (Function.uncurry m.flow)) (hp : F
 
 /-- Every regular point under consideration admits a separating straight section for
 the specified initial orbit. The segment may shrink from point to point. -/
-def SeparatedAt (m : ModelAssumptions F) (x p : Plane) : Prop :=
+def SeparatedAt (m : FlowModel F) (x p : Plane) : Prop :=
   ∃ v : Plane, ∃ d > (0 : ℝ), (F p).1 * v.2 - (F p).2 * v.1 ≠ 0 ∧
     HasPlanarJordanSeparation (fun t => m.flow t x) (fun k => p + k • v) (Ioo (-d) d)
 
@@ -557,7 +557,7 @@ def oscillatorFlow : Flow ℝ Plane where
   map_zero' z := by simp
 
 /-- The complete rotation flow solves the unit mass–spring equations. -/
-def oscillatorModel : ModelAssumptions oscillatorField where
+def oscillatorModel : FlowModel oscillatorField where
   flow := oscillatorFlow
   solves z t := by
     have hc := Real.hasDerivAt_cos t

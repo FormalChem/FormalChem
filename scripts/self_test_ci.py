@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import contextmanager, redirect_stdout
+import gzip
 import hashlib
 import io
 import json
@@ -17,6 +18,8 @@ from unittest.mock import patch
 import yaml
 
 import audit
+import check_repo
+import kernel
 import fetch_cache
 import profile_heartbeats as profile
 from audit import internal_imports
@@ -33,7 +36,7 @@ CHECK = [sys.executable, "-B", "scripts/check_repo.py", "--skip-axioms"]
 
 
 def prepare(root, env):
-    for name in ("scripts/check_repo.py", "scripts/verify_axioms.sh", "scripts/docs_build.py",
+    for name in ("scripts/kernel.py", "scripts/check_repo.py", "scripts/verify_axioms.sh", "scripts/docs_build.py",
                  "lean-toolchain", "scripts/run_review.py", "formalchem.toml",
                  "review/schema.yaml", "review/rubrics/scope.md",
                  ".lake/packages/chemlib/Chemlib/Megatheorems/registry.yaml"):
@@ -63,7 +66,7 @@ def prepare(root, env):
     path: {PROOF}
     verified_declarations:
       - module: {MODULE}
-        declarations: [exampleProof]
+        declarations: [FormalChem.Example.exampleProof]
 """)
     (root / "docs/zh-CN").mkdir(parents=True)
     for folder in ("docs", "docs/zh-CN"):
@@ -82,7 +85,7 @@ def prepare(root, env):
         "upstream_chemlib_targets": [dict(target, id=upstream["id"], repo="FormalChem/chemlib")],
     }))
     item = {"record_id": "SA-example-v1", "derivation_depth": "L0_mathematical_foundation",
-            "primary_theorem": "exampleProof",
+            "primary_theorem": "FormalChem.Example.exampleProof",
             "rationale": "Minimal toy theorem verifying standard propositional truth in the test harness.",
             "caveats": ["Synthetic test fixture entry used solely by CI fault injection."]}
     (root / METADATA).write_text(json.dumps({"schema_version": 1, "entries": {"example": item}}))
@@ -90,10 +93,10 @@ def prepare(root, env):
         "| ID | Domain | Statement / Target | Status | Path |\n|---|---|---|---|---|\n")
     (root / "docs/PROOFS.md").write_text(
         "| ID | Domain | Path | Verified Theorems | Axioms |\n|---|---|---|---|---|\n"
-        f"| example | Foundations | {PROOF} | `exampleProof` | standard_only |\n")
+        f"| example | Foundations | {PROOF} | `FormalChem.Example.exampleProof` | standard_only |\n")
     (root / "FormalChem.lean").write_text(f"module\n\npublic import {MODULE}\n")
     (root / PROOF).write_text(
-        "import Init\ntheorem exampleProof : True := True.intro\n")
+        "import Init\ntheorem FormalChem.Example.exampleProof : True := True.intro\n")
     subprocess.run(["git", "init", "-q", "-b", "ci-probe"], cwd=root, env=env, check=True)
     subprocess.run(["git", "add", "--force", "."], cwd=root, env=env, check=True)
 
@@ -236,7 +239,7 @@ def check_static(root, env):
     proof_path: {PROOF}
     verified_declarations:
       - module: {MODULE}
-        declarations: [exampleProof]
+        declarations: [FormalChem.Example.exampleProof]
 """,
         "FormalChem.lean entry path bypass",
         "[audit] FormalChem.lean cannot be an entry path: example_copy",
@@ -253,7 +256,7 @@ def check_static(root, env):
     proof_path: {PROOF}
     verified_declarations:
       - module: {MODULE}
-        declarations: [exampleProof]
+        declarations: [FormalChem.Example.exampleProof]
 """,
         "cross-entry duplicate verified declaration",
         "[audit] duplicate verified declaration across entries: paper_dup",
@@ -280,6 +283,90 @@ def check_static(root, env):
         target.write_text(contents)
         expect(root, env, CHECK, case, diagnostic, reject=True)
         target.write_bytes(original)
+
+
+def check_archives(root, env):
+    path = root / "docs/Probe.GZ"
+    issue = f"[audit] invalid gzip: {path}"
+    good = kernel.deterministic_gzip(b"public\n")
+    if (good != kernel.deterministic_gzip(b"public\n") or good[9] != 255
+            or gzip.decompress(good) != b"public\n"):
+        raise ValueError("non-deterministic gzip header or payload")
+    path.write_bytes(good)
+    expect(root, env, CHECK, "non-catalog gzip", "Public hygiene passed.", reject=False)
+    secret = "/".join(("", "Users", "someone", "secret"))
+    path.write_bytes(good + kernel.deterministic_gzip(secret.encode()))
+    expect(root, env, CHECK, "gzip second member", "[local-path] docs/Probe.GZ:2", reject=True)
+    for case, data in (("truncated", good[:-1]), ("empty", b""), ("corrupt", b"invalid")):
+        path.write_bytes(data)
+        expect(root, env, CHECK, case + " gzip", issue, reject=True)
+    path.unlink()
+
+    path = root / check_repo.TYPE_INDEX
+    live = b'{"declarations":[{"kind":"theorem"}]}'
+    with patch.object(kernel, "type_index_bytes", return_value=live):
+        path.write_bytes(gzip.compress(live, mtime=1))
+        check_repo.check_type_index(path)
+        stale = kernel.deterministic_gzip(live.replace(b"theorem", b"def"))
+        path.write_bytes(stale)
+        with rejected("[type-index] stale catalog/type_index.json.gz, run python3 -B scripts/kernel.py --type-index"):
+            check_repo.check_type_index(path)
+        if path.read_bytes() != stale:
+            raise ValueError("freshness check rewrote stale index")
+        path.write_bytes(stale[:-1])
+        with rejected(f"invalid gzip: {path}"):
+            check_repo.check_type_index(path)
+        path.unlink()
+        for linked in (False, True):
+            if linked:
+                path.symlink_to(root / METADATA)
+            with rejected("[type-index] missing or linked catalog/type_index.json.gz"):
+                check_repo.check_type_index(path)
+        path.unlink()
+
+
+def check_transport_manifest():
+    name, symbol = "FormalChem.Example.exampleProof", "FormalChemTest.MigrationV090Transport.bridge"
+    before, after = {name: "a" * 64}, {name: "b" * 64}
+    entry = dict(before_sha256=before[name], after_sha256=after[name], proof=symbol)
+    source = "namespace FormalChemTest.MigrationV090Transport\ntheorem bridge : True ↔ True := Iff.rfl\n".encode()
+
+    def replay(entries, lean=source):
+        def read(root, rev, path, missing_ok=False):
+            if rev != "migration":
+                raise ValueError("wrong transport snapshot")
+            return {audit.TRANSPORT + ".manifest.json": json.dumps(entries).encode(),
+                    audit.TRANSPORT + ".lean": lean}[path]
+
+        with patch.object(audit, "blob", read):
+            audit.transport_manifest(ROOT, "migration", before, after)
+
+    replay({name: entry})
+    for entries in ({}, {name: entry, "extra": entry}):
+        with rejected("transport manifest declaration mismatch"):
+            replay(entries)
+    with rejected(f"invalid transport fingerprints: {name}"):
+        replay({name: dict(entry, after_sha256=before[name])})
+    with rejected(f"invalid transport proof: {name}"):
+        replay({name: entry}, source.replace(b"theorem", b"-- theorem"))
+    for token in (b"sorry", b"admit", b"axiom"):
+        with rejected("forbidden transport proof token"):
+            replay({name: entry}, source + token)
+
+
+def check_affected_entries():
+    entries = {k: {"verified_declarations": [{"declarations": [k]}]}
+               for k in ("owner", "former", "new", "unchanged")}
+    old = {k: set() for k in entries}
+    new = {k: set() for k in entries}
+    old["former"].add("Chemlib/Removed.lean")
+    new["new"].add("FormalChem/Changed.lean")
+    with patch.object(audit, "blob", return_value=b""), patch.object(audit, "inventory", return_value=entries), \
+            patch.object(audit, "watches_at", side_effect=[old, new]):
+        required = audit.affected_entries(ROOT, ROOT, "source", "migration", {"owner"},
+                                          {"FormalChem/Changed.lean"}, {"Chemlib/Removed.lean"})
+    if required != {"owner", "former", "new"}:
+        raise ValueError(f"incorrect post-migration scope: {required}")
 
 
 def check_profiles():
@@ -1174,7 +1261,15 @@ def audited_fixture(env):
         pin = audit.upstream_rev((snapshot / "lake-manifest.json").read_bytes())
         _git(ROOT / upstream, env, "clone", "-q", "--shared", "--no-checkout",
              str(ROOT / upstream), str(snapshot / upstream))
-        _git(snapshot / upstream, env, "checkout", "-q", "--detach", pin)
+        checkout = subprocess.run(
+            ["git", "-C", str(snapshot / upstream), "-c", "user.name=ci",
+             "-c", "user.email=ci@example.invalid", "checkout", "-q", "--detach", pin],
+            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if checkout.returncode != 0:
+            url = _git(ROOT / upstream, env, "remote", "get-url", "origin")
+            shutil.rmtree(snapshot / upstream)
+            _git(snapshot, env, "clone", "-q", "--no-checkout", url, str(snapshot / upstream))
+            _git(snapshot / upstream, env, "checkout", "-q", "--detach", pin)
         # Exercise today's validators against the fixture, including the export subprocess.
         for name in ("audit.py", "check_repo.py", "export_corpus.py"):
             shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
@@ -1221,26 +1316,44 @@ def check_kernel(root, env):
         (root / path).write_text(source)
         subprocess.run(["lake", "env", "lean", "-o", target, path], cwd=root, env=env, check=True)
 
+    def export_index():
+        compile_module(Path("FormalChem.lean"), (root / "FormalChem.lean").read_text())
+        subprocess.run([sys.executable, "-B", "scripts/kernel.py", "--type-index"],
+                       cwd=root, env=env, check=True)
+
     audit = ["bash", "scripts/verify_axioms.sh", "--no-build", "--profile", "standard_only", MODULE]
     setup = "import sys; sys.path.insert(0, 'scripts'); import check_repo as c; "
     batch = [sys.executable, "-B", "-c", setup + "c.verify_kernel(c.validate_entries()[0])"]
-    clean = "theorem exampleProof : True := True.intro\n"
-    compile_module(PROOF, clean)
+    clean = "theorem FormalChem.Example.exampleProof : True := True.intro\n"
+    public = "module\n/-! Kernel fixture. -/\npublic section\n" + clean
+    compile_module(PROOF, public)
+    export_index()
     local = {k: v for k, v in env.items() if k not in ("CI", "GITHUB_ACTIONS")}
     expect(root, local, [*CHECK[:-1], "--update-fingerprints"], "generate miniature lock",
            f"Updated {FINGERPRINT_LOCK} (1 fingerprints: +1 added, ~0 changed, -0 removed).", reject=False)
-    expect(root, env, [*audit, "exampleProof"], "kernel control",
-           "[standard_only] exampleProof #[]", reject=False)
+    expect(root, env, [*audit, "FormalChem.Example.exampleProof"], "kernel control",
+           "[standard_only] FormalChem.Example.exampleProof #[]", reject=False)
     expect(root, env, batch, "batch control",
            "Kernel: 1 modules, 1 constants, 1 declarations, 0 witnesses", reject=False)
-    compile_module(PROOF, clean + "theorem «quoted helper» : True := True.intro\n")
+    index = root / check_repo.TYPE_INDEX
+    data = json.loads(gzip.decompress(index.read_bytes()))
+    data["declarations"][0]["kind"] = "def"
+    stale = kernel.deterministic_gzip(json.dumps(data, sort_keys=True, separators=(",", ":")).encode())
+    index.write_bytes(stale)
+    expect(root, env, CHECK[:-1], "stale live index",
+           "[audit] [type-index] stale catalog/type_index.json.gz, run python3 -B scripts/kernel.py --type-index",
+           reject=True)
+    if index.read_bytes() != stale:
+        raise ValueError("check rewrote stale live index")
+    compile_module(PROOF, public + "theorem FormalChem.Example.«quoted helper» : True := True.intro\n")
+    export_index()
     expect(root, local, [*CHECK[:-1], "--stats"], "stats counts quoted unregistered theorem",
            "Public API: 1 registered, 1 unregistered explicit theorems, 0 generated/internal theorems",
            reject=False)
     compile_module(PROOF, clean)
-    compile_module(PROOF, "theorem exampleProof : True ∧ True := ⟨True.intro, True.intro⟩\n")
+    compile_module(PROOF, "theorem FormalChem.Example.exampleProof : True ∧ True := ⟨True.intro, True.intro⟩\n")
     expect(root, env, CHECK[:-1], "changed kernel type at same name",
-           "[audit] [statement-fingerprint] mismatch: exampleProof", reject=True)
+           "[audit] [statement-fingerprint] mismatch: FormalChem.Example.exampleProof", reject=True)
     compile_module(Path("External.lean"), "axiom cheat : True\n")
     compile_module(PROOF, "import External\n" + clean + "theorem tainted : True := cheat\n")
     message = "tainted depends on unapproved axiom cheat from External"
@@ -1301,9 +1414,12 @@ def main():
             check_export(env)
         check_post_baseline_commits(env)
         check_deps_migrations()
+        check_transport_manifest()
+        check_affected_entries()
         check_promoted_entries(env)
         prepare(root, env)
         check_static(root, env)
+        check_archives(root, env)
         if not args.fast:
             subprocess.run([sys.executable, "-B", "scripts/export_corpus.py", "--check-only"],
                            cwd=ROOT, env=env, check=True)

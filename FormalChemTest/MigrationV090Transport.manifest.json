@@ -1,0 +1,122 @@
+{
+  "FormalChem.Dynamics.CenterManifold.flatVelocity_counterexample": {
+    "before_sha256": "369bc36b4cb0fa85e356cff5f0891e27c51915f081584075d9861c09bbc38368",
+    "after_sha256": "5620d8539a2c8b67ffd435c92e77a31df07da435b388c248e196b496c87f25e7",
+    "proof": "FormalChemTest.MigrationV090Transport.flatVelocity_counterexample"
+  },
+  "FormalChem.Dynamics.CenterManifold.leadingOrder_halfAxis": {
+    "before_sha256": "28618f03e79f73ef234a16fdcf005aac12570cf17c679408b83705683862006e",
+    "after_sha256": "b2f776d67800b3e585e77707fcf69eec821b513abd94a4229d1ff3041b4e4582",
+    "proof": "FormalChemTest.MigrationV090Transport.leadingOrder_halfAxis"
+  },
+  "FormalChem.Dynamics.CenterManifold.leadingOrder_stability": {
+    "before_sha256": "587b09fed62f5b8a1d5fae6a4715be976dd4f180ecd6158727ae1993a4a05af7",
+    "after_sha256": "dc6b93aee2a2475b3110fb663ce387e40ce5c30192db5654c497fa96424e50b9",
+    "proof": "FormalChemTest.MigrationV090Transport.leadingOrder_stability"
+  },
+  "FormalChem.Dynamics.GlobalAttractor.laSalle_nonincreasing": {
+    "before_sha256": "5f4643891014f3202bd66271858a2b63bb35f2619e861e007c9a77ecfeca86d3",
+    "after_sha256": "ce69484bdb7cc0055d77c02ea9cb1863d5170726ea20a853e7538382a37ddc8d",
+    "proof": "FormalChemTest.MigrationV090Transport.laSalle_nonincreasing"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.oscillator_poincare_bendixson": {
+    "before_sha256": "c0eac5fa305932fbbbb89ced097d81cddaa5cfac3aace8d778ac829d2d3729c6",
+    "after_sha256": "f9db2ca315d33320508e5a0e6750b6247df21137a64791c6d8166d38ab93748b",
+    "proof": "FormalChemTest.MigrationV090Transport.oscillator_poincare_bendixson"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.oscillator_trapping_annulus": {
+    "before_sha256": "8b9a308d53bfb7a29d7d3e2c9da6fcbf1739115d0e96184e79372ff676722a85",
+    "after_sha256": "044b208f1e3a489f95b6723a7a37c3f929eb842ceb3e581a20b03825748272ce",
+    "proof": "FormalChemTest.MigrationV090Transport.oscillator_trapping_annulus"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.periodic_limit": {
+    "before_sha256": "97ea316e9c0f28dabfd816fc054f8d958f6aac32faf8a06676c7d0b77d529684",
+    "after_sha256": "cd6bd952479210983fcce1b8231354c81b55214f9c03002c7ba6936080fd618d",
+    "proof": "FormalChemTest.MigrationV090Transport.periodic_limit"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.poincare_bendixson": {
+    "before_sha256": "f7402a339e755a1ddd71a58afbd8b23445613db9d208da091bec73b9d08c9a03",
+    "after_sha256": "7a43dc829b88211f437901dc79a5f34e3238256dbb3aacc331ba77950eec73aa",
+    "proof": "FormalChemTest.MigrationV090Transport.poincare_bendixson"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.recurrent_limit": {
+    "before_sha256": "01ce527ab814b98d9feb0674d0bd86756b0efd27b4832384342355fae3636f87",
+    "after_sha256": "3ca8f77632e24b7d2420183dc3c94e5a92e171c9d439e33cf37cda2b8eb1683e",
+    "proof": "FormalChemTest.MigrationV090Transport.recurrent_limit"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.regular_flow_box": {
+    "before_sha256": "b6274eda774c294f8146e53f3b3eebf163daecde2dede3ef73477401e72d5c22",
+    "after_sha256": "81e95fcc2dcea34447ff34c4c71cdc215abcb0b53962e344ee4155ef75b82f19",
+    "proof": "FormalChemTest.MigrationV090Transport.regular_flow_box"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiralFlow_smooth": {
+    "before_sha256": "f395402ef758ff3e0d29a15eb629d908ae017460f4100a460251e8bc413a22c5",
+    "after_sha256": "acf950cebfc022170c8a2aea26dd34e743932df7f0c5cdba44465575aedd4e51",
+    "proof": "FormalChemTest.MigrationV090Transport.spiralFlow_smooth"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_annulus_invariant": {
+    "before_sha256": "76211291ab48fbb21e98368ce6a0aaf5a5ee6109c4bea18f5a048a0e44deb9e4",
+    "after_sha256": "2cb5764e77373dd1957df1b68de665dd067afb2c96bca3501f38628bb61709e2",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_annulus_invariant"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_annulus_omega": {
+    "before_sha256": "3673247aad3e0c77bd79739e22cff5f423ea4b68a028448bf1cddb42acc2ca57",
+    "after_sha256": "37a435b20094d6d924960e499e6740d785102a4dc6d0a7994b2469f697831514",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_annulus_omega"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_distinct_crossings": {
+    "before_sha256": "b864190383457e99e542bcf5be4915ae4e723561dbcfa3e00acd0a11f2b73ba0",
+    "after_sha256": "49d1a52a068eb293cae915f46dd11021fb412ad7f23c7df68b276cc75e11f21a",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_distinct_crossings"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_poincare_bendixson": {
+    "before_sha256": "389bbfa18f05ce99c65c24432207a6a28588aab77423e288d800a7f875e67dfc",
+    "after_sha256": "3c072a38c70ef002ed63222c3e0f4e88e6880bc268e08842a0fae1cc860fada0",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_poincare_bendixson"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_radial_ode": {
+    "before_sha256": "25ac45cfd12780467ec4b127ecd15a39619c96fd4c5140b2b117905bc88baa57",
+    "after_sha256": "9437643c1931d35becd9932f88f5f3fc68828649be7912398b0226cbff53376f",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_radial_ode"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_radius_limit": {
+    "before_sha256": "40cbf166edfcd4bd2e40ac30f4c310e2845d51aa8d52888ebb6ec2b7fbaeb6b6",
+    "after_sha256": "65b310d46a5e761cc1945b1330c1ed4f71ba07df254d449d020a5b3ee95ae659",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_radius_limit"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_radius_order": {
+    "before_sha256": "8921a2982515c75439ea495a54f6811c527f44d218a68a9ebbca7e36f6c96bb3",
+    "after_sha256": "f858d42ce0d598a3be3fec6d4067cf391c97c30e19ff8a69f21cd037e042535b",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_radius_order"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.spiral_trapping_annulus": {
+    "before_sha256": "dbdb782a6205541661b86087d2d0b755ad7328fae6e664a16149f2bd5a0c75d3",
+    "after_sha256": "4842a12d28fbc3ae122b5a54ab0f0d5040a02d92da73848db00acb0818ae5a6b",
+    "proof": "FormalChemTest.MigrationV090Transport.spiral_trapping_annulus"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.straight_flow_box": {
+    "before_sha256": "b96ebe3a17a6b5fb73fc209e5fee3a322f08ba28bcf421780e0da9281ae19813",
+    "after_sha256": "d5c5d78ba20745cfd93e6dfacefb41bfd019540b4a8dbbe275ab4141a558f185",
+    "proof": "FormalChemTest.MigrationV090Transport.straight_flow_box"
+  },
+  "FormalChem.Dynamics.PoincareBendixson.trapping_annulus": {
+    "before_sha256": "8c6c65a5c6a8e6b7db68c7d63e36eed1935f875187f451615abcc254c8e2c548",
+    "after_sha256": "b67dded3b403a5ebf3ace156e15f23d0709f47c043e0e2fa691759492db222d1",
+    "proof": "FormalChemTest.MigrationV090Transport.trapping_annulus"
+  },
+  "FormalChem.Kinetics.OscillatoryInstability.complete_model": {
+    "before_sha256": "37f7bbd709a96fbd627e19bb8e3d5f03b2da36d9605e16b3046cb6d15afa17d0",
+    "after_sha256": "43334bd22996f11aa95fdcfdf8d20121f5f5c5561bfa9043c0c16c3f6f54d224",
+    "proof": "FormalChemTest.MigrationV090Transport.complete_model"
+  },
+  "FormalChem.Kinetics.OscillatoryInstability.cycle_of_section": {
+    "before_sha256": "5fc979d6ea51d474d9411224af045ecb73b7a9395e0e242624fa4d6ecc2d97c9",
+    "after_sha256": "be20fd797d695ef807992bfd7a79d9703fe584b4fd0ef7ac5e9ddbcb4fe8a7d9",
+    "proof": "FormalChemTest.MigrationV090Transport.cycle_of_section"
+  },
+  "FormalChem.Kinetics.OscillatoryInstability.invariant_for_extension": {
+    "before_sha256": "95aa7c27ae10cc3b07f930e4b4a72b4c61366b367fbc7e8bc2aa5a2753ed1b97",
+    "after_sha256": "1f643e277cbca826185562a0bcbd16163b571575d51ba907c7e9500212b0ac3c",
+    "proof": "FormalChemTest.MigrationV090Transport.invariant_for_extension"
+  }
+}

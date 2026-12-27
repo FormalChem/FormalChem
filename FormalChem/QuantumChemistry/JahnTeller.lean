@@ -4,6 +4,7 @@ public import FormalChem.QuantumChemistry.JahnTeller.Selection
 public import FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
 public import FormalChem.QuantumChemistry.JahnTeller.Triangle
 public import FormalChem.QuantumChemistry.JahnTeller.Tetrahedral
+public import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Linear Jahn–Teller splitting

@@ -2,6 +2,7 @@ module
 
 public import Chemlib.StatisticalMechanics.BoltzmannGibbs
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Umbrella sampling and the finite WHAM equations

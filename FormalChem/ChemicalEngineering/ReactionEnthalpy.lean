@@ -1,7 +1,7 @@
 module
 
 public import Chemlib.Thermodynamics.Thermochemistry
-public import Chemlib.Foundations.StoichiometricSystemInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Chemlib.Thermodynamics.LegendreStability

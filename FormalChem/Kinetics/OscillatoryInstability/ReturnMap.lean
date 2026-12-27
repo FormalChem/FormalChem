@@ -177,7 +177,7 @@ theorem bounded_extension {S : Set (ℝ × ℝ)} (compact : IsCompact S) (A B : 
 
 /-- Glue finite Picard solutions on increasing time and initial-state boxes. -/
 theorem complete_model {F : (ℝ × ℝ) → ℝ × ℝ} {K L : ℝ≥0} (lip : LipschitzWith K F)
-    (bounded : ∀ x, ‖F x‖ ≤ L) : Nonempty (LaSalle.ModelAssumptions F) := by
+    (bounded : ∀ x, ‖F x‖ ≤ L) : Nonempty (LaSalle.FlowModel F) := by
   let box (n : ℝ≥0) := Metric.closedBall (0 : ℝ × ℝ) n ×ˢ Icc (-(n:ℝ)) n
   have segment (n : ℝ≥0) : ∃ γ : (ℝ × ℝ) × ℝ → ℝ × ℝ, ContinuousOn γ (box n) ∧
       ∀ x ∈ Metric.closedBall (0 : ℝ × ℝ) n, γ (x,0) = x ∧
@@ -249,7 +249,7 @@ theorem forward_existence (P : Polygon A B) {x : ℝ × ℝ} (hx : x ∈ trappin
     fun t ht => (m.solves x t).congr_deriv (eq (stay ht))⟩
 
 private theorem compact_orbit_crosses {F : (ℝ × ℝ) → ℝ × ℝ}
-    (m : LaSalle.ModelAssumptions F) {K : Set (ℝ × ℝ)} (hK : IsCompact K)
+    (m : LaSalle.FlowModel F) {K : Set (ℝ × ℝ)} (hK : IsCompact K)
     (inv : IsForwardInvariant m.flow K) (reg : ∀ x ∈ K, F x ≠ 0)
     (eq : EqOn F (velocity A B) K) {x : ℝ × ℝ} (hx : x ∈ K) {σ : ℝ} (hs : σ ≠ 0) :
     ∃ t ≥ (0 : ℝ), σ * ((m.flow t x).1-A) < 0 := by
@@ -391,19 +391,19 @@ private theorem section_velocity (hA : 0 < A) (B y : ℝ) :
 the right. A compact equilibrium-free orbit therefore crosses the line in both
 directions. Every hit is transverse since its x-speed is A²(y−B/A). -/
 
-private def sectionHeight (A σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+private def sectionHeight (A σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.FlowModel F)
     (p : (ℝ × ℝ) × ℝ) : ℝ := σ*((m.flow p.2 p.1).1-A)
 
-private def sectionSpeed (σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+private def sectionSpeed (σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.FlowModel F)
     (p : (ℝ × ℝ) × ℝ) : ℝ := σ*(F (m.flow p.2 p.1)).1
 
-private def nextTime (A σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F) :=
+private def nextTime (A σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.FlowModel F) :=
   downTime (sectionHeight A σ m) (sectionSpeed σ m)
 
-private def nextPoint (A σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+private def nextPoint (A σ : ℝ) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.FlowModel F)
     (x : ℝ × ℝ) := m.flow (nextTime A σ m x) x
 
-private theorem opposite_section {F : (ℝ × ℝ) → ℝ × ℝ} (hA : 0 < A) (m : LaSalle.ModelAssumptions F)
+private theorem opposite_section {F : (ℝ × ℝ) → ℝ × ℝ} (hA : 0 < A) (m : LaSalle.FlowModel F)
     (cF : Continuous F) {K : Set (ℝ × ℝ)} (hK : IsCompact K) (inv : IsForwardInvariant m.flow K)
     (reg : ∀ x ∈ K, F x ≠ 0) (eq : EqOn F (velocity A B) K)
     {x : ℝ × ℝ} (hx : x ∈ K) (xa : x.1 = A) {σ : ℝ} (up : 0 < σ * (x.2 - B / A)) :
@@ -451,7 +451,7 @@ private theorem opposite_section {F : (ℝ × ℝ) → ℝ × ℝ} (hA : 0 < A) 
   have cont := continuous_downTime cf cg d ne hT gone
   exact ⟨hT,hy,ya,neg,m.flow.cont'.continuousAt.comp (cont.prodMk continuousAt_id)⟩
 
-theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.FlowModel F)
     (P : Polygon A B) {K : Set (ℝ × ℝ)} (sub : K ⊆ trappingPolygon P)
     (agree : EqOn F (velocity A B) (trappingPolygon P))
     (inv : ∀ {T : ℝ} {z : ℝ → ℝ × ℝ}, z 0 ∈ K →
@@ -468,7 +468,7 @@ theorem invariant_for_extension {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.M
 
 /-- An ascending section interval in a compact regular invariant set gives
 a periodic orbit by the intermediate value theorem for its return map. -/
-theorem cycle_of_section (hA : 0 < A) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.ModelAssumptions F)
+theorem cycle_of_section (hA : 0 < A) {F : (ℝ × ℝ) → ℝ × ℝ} (m : LaSalle.FlowModel F)
     (cF : Continuous F) {K : Set (ℝ × ℝ)} (hK : IsCompact K) (inv : IsForwardInvariant m.flow K)
     (reg : ∀ x ∈ K, F x ≠ 0) (eq : EqOn F (velocity A B) K)
     {l h : ℝ} (lh : l ≤ h)
