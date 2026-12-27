@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import tomllib
+import zlib
 from pathlib import Path, PurePosixPath
 
 import yaml
@@ -750,6 +751,32 @@ REDACTIONS = {
 }
 
 
+TYPE_INDEX = Path("catalog/type_index.json.gz")
+
+
+def gzip_payload(path, data=None):
+    try:
+        if data is None:
+            data = path.read_bytes()
+        require(data.startswith(b"\x1f\x8b"), f"invalid gzip: {path}")
+        return gzip.decompress(data)
+    except (OSError, EOFError, zlib.error) as exc:
+        raise ValueError(f"invalid gzip: {path}") from exc
+
+
+def check_type_index(path):
+    from kernel import type_index_bytes
+
+    require(path.is_file() and not path.is_symlink(), f"[type-index] missing or linked {TYPE_INDEX}")
+    payload = gzip_payload(path)
+    message = f"[type-index] stale {TYPE_INDEX}, run python3 -B scripts/kernel.py --type-index"
+    require(payload == type_index_bytes(), message)
+    # A local regeneration must not mask a stale committed index in CI.
+    if path == ROOT / TYPE_INDEX and ("CI" in os.environ or "GITHUB_ACTIONS" in os.environ):
+        committed = subprocess.check_output(["git", "show", f"HEAD:{TYPE_INDEX}"], cwd=ROOT)
+        require(gzip_payload(TYPE_INDEX, committed) == payload, message)
+
+
 def check_hygiene(paths):
     rules = [(name, re.compile(pattern)) for name, pattern in REDACTIONS.items()]
     good = True
@@ -760,12 +787,8 @@ def check_hygiene(paths):
         file = ROOT / path
         if file.is_symlink():
             stream = io.BytesIO(os.fsencode(os.readlink(file)))
-        elif path == Path("catalog/type_index.json.gz") and file.is_file():
-            # Scan the public JSON payload with the same rules as plain text.
-            try:
-                stream = io.BytesIO(gzip.decompress(file.read_bytes()))
-            except (OSError, EOFError) as exc:
-                raise ValueError(f"cannot read {path}: {exc}") from exc
+        elif path.suffix.lower() == ".gz" and file.is_file():
+            stream = io.BytesIO(gzip_payload(file))
         elif file.is_file():
             stream = file.open("rb")
         else:
@@ -1156,6 +1179,7 @@ def main():
     rows = check_audit(ROOT, entries, kernel=not args.skip_axioms, pre_audit=args.pre_audit)
     if not args.skip_axioms:
         verify_kernel(entries, update=args.update_fingerprints, stats=args.stats)
+        check_type_index(ROOT / TYPE_INDEX)
     check_semantic_metadata(entries, rows, args.pre_audit)
     check_policy()
     return 0

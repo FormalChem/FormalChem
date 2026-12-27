@@ -40,6 +40,10 @@ jobs:
       - run: bash scripts/check_tests.sh
       - run: bash scripts/check_examples.sh
       - run: python3 -m pip install pyyaml
+      - name: Replay protected types and migration equivalences at both pinned commits
+        run: python3 -B scripts/replay_transport.py
+      - name: Exercise CI fault injections
+        run: python3 -B scripts/self_test_ci.py --fast
       - name: Generated documentation blocks match the registry
         run: python3 -B scripts/docs_build.py --check
       - name: Blueprint source and metadata match the registry

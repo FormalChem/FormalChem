@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 import yaml
 from check_repo import (active_local, canonical_path, lean_imports, nonempty, substantive,
-                        unique_entries)
+                        lean_tokens, megatheorem_context, unique_entries)
 
 REGISTRY, MIRROR = "docs/SEMANTIC_AUDIT.md", "docs/zh-CN/SEMANTIC_AUDIT.md"
 MANIFEST, URL = "lake-manifest.json", "https://github.com/FormalChem/chemlib.git"
@@ -377,7 +377,11 @@ def migration_watches(root, upstream, blocks):
     # Later imports must not retroactively expand that historical watch set.
     if not blocks:
         return {}
-    rev = blocks[-1]["row"].get("migration_commit")
+    return watches_at(root, upstream, blocks[-1]["row"].get("migration_commit"))
+
+
+def watches_at(root, upstream, rev):
+    """Use only the catalog, import graph and explicit ledger watches at this commit."""
     require(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev), "invalid migration commits")
     entries = inventory(blob(root, rev, "formalization.yaml"))
     graph = graph_at(root, upstream, rev)
@@ -386,9 +390,96 @@ def migration_watches(root, upstream, blocks):
             for key in active_local(entries)}
 
 
+TRANSPORT = "FormalChemTest/MigrationV090Transport"
+V090_SOURCE = "f12b0a59bd4e51f9cb59322a1f64b27a63426310"
+V090_MIGRATION = "61eb9555dc5b4ce9a765692efbff15358613cb99"
+V032_UPSTREAM = "b692c1ae3a817f96f6887b23e80be03739ebcc4a"
+
+
+def transport_manifest(root, migration, before, after):
+    """Bind every changed name to its two locked ASTs and a distinct Lean theorem at M."""
+    names = {n for n in before.keys() & after.keys() if before[n] != after[n]}
+    data = blob(root, migration, TRANSPORT + ".manifest.json", missing_ok=not names)
+    if data is None and not names:
+        return {}
+    manifest = json.loads(data, object_pairs_hook=unique_entries)
+    require(isinstance(manifest, dict) and manifest.keys() == names,
+            "transport manifest declaration mismatch")
+    if not names:
+        return {}
+    lean = blob(root, migration, TRANSPORT + ".lean").decode()
+    require(not any(word.strip("«»") in {"sorry", "sorryAx", "admit", "axiom"}
+                    for word, _ in lean_tokens(lean)), "forbidden transport proof token")
+    declarations, _ = megatheorem_context(lean)
+    seen = set()
+    for name, item in manifest.items():
+        require(isinstance(item, dict) and set(item) == {"before_sha256", "after_sha256", "proof"}
+                and item["before_sha256"] == before[name] and item["after_sha256"] == after[name],
+                f"invalid transport fingerprints: {name}")
+        proof = item["proof"]
+        require(isinstance(proof, str) and proof.startswith(TRANSPORT.replace("/", ".") + ".")
+                and declarations.get(proof) == "theorem" and proof not in seen,
+                f"invalid transport proof: {name}")
+        seen.add(proof)
+    return manifest
+
+
+def affected_entries(root, upstream, source, migration, names, local, upstream_delta):
+    """Include former imports, new imports and explicit watches on either side."""
+    affected, owned = set(), set()
+    changed_paths = local | upstream_delta
+    for rev in (source, migration):
+        entries = inventory(blob(root, rev, "formalization.yaml"))
+        watches = watches_at(root, upstream, rev)
+        for key, paths in watches.items():
+            targets = {n for group in entries[key]["verified_declarations"]
+                       for n in group["declarations"] if n in names}
+            if targets or paths & changed_paths:
+                affected.add(key)
+            owned.update(targets)
+    require(owned == set(names), "unowned transport declaration")
+    return affected
+
+
+# The v0.32.0 release renamed five structures and inlined the hypotheses of
+# eight Prop wrappers in previously promoted modules. Their original names
+# must still exist at promotion. No other missing declaration is exempt.
+RENAMED_MODELS = {
+    "AnalyticalChemistry.KineticMethodsOfAnalysis": "KineticAssayModel",
+    "AnalyticalChemistry.QualityControlCharts": "ControlChartModel",
+    "Biochemistry.EnzymeTemperatureOptimum": "EnzymeThermalModel",
+    "Biochemistry.KineticProofreading": "ProofreadingModel",
+    "StatisticalMechanics.TwoLevelSystem": "TwoLevelModel",
+}
+INLINED_MODELS = {
+    "AnalyticalChemistry.WeightedCalibrationRegression",
+    "EnvironmentalAndGeochemistry.MetalSpeciation",
+    "EnvironmentalAndGeochemistry.SolubilityProduct",
+    "MaterialsAndSolidState.SolidStateDiffusion",
+    "NuclearAndRadiochemistry.ComptonScatteringKinematics",
+    "NuclearAndRadiochemistry.DeuteronBoundState",
+    "PolymerAndSoftMatter.StepGrowth",
+    "Thermodynamics.Thermochemistry",
+}
+
+
+def promoted_name(name, module):
+    prefix = module.removesuffix(".lean").replace("/", ".") + "."
+    domain = prefix.removeprefix("Chemlib.").rstrip(".")
+    if name == prefix + "modelAssumptions_nonempty" and domain in INLINED_MODELS:
+        return None
+    model = RENAMED_MODELS.get(domain)
+    if model:
+        if name == prefix + "modelAssumptions_nonempty":
+            return prefix + model[0].lower() + model[1:] + "_nonempty"
+        if name.startswith(prefix + "ModelAssumptions."):
+            return prefix + model + "." + name.removeprefix(prefix + "ModelAssumptions.")
+    return name
+
+
 def validate_deps_migrations(root, upstream, head, watches, rows, row_index, blocks,
                              *, promoted_by_commit=None):
-    watched_upstream = {p for paths in watches.values() for p in paths if p.startswith("Chemlib/")}
+    legacy_watches = watches
     ordered, previous = [], COMPACT_BASELINE
     for expected, item in enumerate(blocks, 1):
         index, row = item["index"], item["row"]
@@ -430,8 +521,12 @@ def validate_deps_migrations(root, upstream, head, watches, rows, row_index, blo
             require(bound_local[path] == hashes
                     and hashes["before_sha256"] != hashes["after_sha256"],
                     f"invalid changed_local_files hashes: {path}")
-        changed_upstream = {p for p in changed(upstream, from_commit, to_commit)
-                            if p in watched_upstream}
+        # v1–11 were reconciled together at v11. Later graphs must never
+        # rewrite that scope, or a removed import would erase historical evidence.
+        watches = legacy_watches if expected < 12 else watches_at(root, upstream, migration)
+        watched_upstream = {p for paths in watches.values() for p in paths if p.startswith("Chemlib/")}
+        upstream_delta = changed(upstream, from_commit, to_commit)
+        changed_upstream = upstream_delta & watched_upstream
         bound_upstream = row.get("changed_watched_upstream_files")
         require(isinstance(bound_upstream, dict) and set(bound_upstream) == changed_upstream,
                 "changed_watched_upstream_files set mismatch")
@@ -448,11 +543,20 @@ def validate_deps_migrations(root, upstream, head, watches, rows, row_index, blo
         require(row.get("upstream_catalog_sha256")
                 == digest(blob(upstream, to_commit, "formalization.yaml")),
                 "unbound upstream_catalog_sha256")
-        for key, paths in watches.items():
-            if paths & delta:
-                require(row_index.get(key, -1) > index
-                        and is_ancestor(root, migration, rows[key]["audited_commit"]),
-                        f"missing post-migration audit: {key}")
+        required = {key for key, paths in watches.items() if paths & delta}
+        if expected >= 12:
+            if expected == 12:
+                require((source, migration, to_commit) == (V090_SOURCE, V090_MIGRATION, V032_UPSTREAM),
+                        "unexpected v12 migration range")
+            manifest = transport_manifest(root, migration, before, after)
+            required |= affected_entries(root, upstream, source, migration, manifest, delta, upstream_delta)
+        for key in sorted(required):
+            require(key in rows and row_index.get(key, -1) > index
+                    and is_ancestor(root, migration, rows[key]["audited_commit"]),
+                    f"missing post-migration audit: {key}")
+            if expected >= 12:
+                check_author_provenance(rows[key])
+                check_evidence(rows[key])
         ordered.append({"index": index, "source_commit": source, "migration_commit": migration,
                         "upstream_from_commit": from_commit, "upstream_to_commit": to_commit,
                         "changed_local_files": delta,
@@ -575,6 +679,7 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
     row_index = dict(carried_index)
     upstream_catalog = inventory(blob(upstream, current, "formalization.yaml"))
     promoted, promoted_by_commit = {}, {}
+    promotion_catalogs = {}
     pending_promotions = set()
     for key, items in post.items():
         previous = carried.get(key)
@@ -648,7 +753,17 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
                     require(old_decl.startswith("FormalChem."),
                             f"invalid promoted declaration prefix: {key}: {old_decl}")
                     mapped = "Chemlib." + old_decl.removeprefix("FormalChem.")
-                    require(mapped in target_decls,
+                    if mapped not in target_decls and (current == V032_UPSTREAM or len(migrations) >= 12):
+                        historical_pin = upstream_rev(blob(root, rev, MANIFEST))
+                        if historical_pin not in promotion_catalogs:
+                            promotion_catalogs[historical_pin] = inventory(
+                                blob(upstream, historical_pin, "formalization.yaml"))
+                        original = promotion_catalogs[historical_pin][target]
+                        require(original["status"] == "proved" and original["path"] == expected_up_path
+                                and any(mapped in g["declarations"] for g in original["verified_declarations"]),
+                                f"missing declaration at promotion: {mapped}")
+                        mapped = promoted_name(mapped, expected_up_path)
+                    require(mapped is None or mapped in target_decls,
                             f"promoted declaration missing upstream: {key}: {old_decl} -> {mapped}")
                 promoted[key] = row
                 promoted_by_commit.setdefault(rev, set()).update(prev_decls)
@@ -668,7 +783,9 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
     if not pre_audit:
         require(not missing_base, "active entry removed since compaction baseline")
         require(set(rows) <= active, f"audit record for unknown entry: {sorted(set(rows) - active)}")
-    watches = migration_watches(root, upstream, migrations)
+    if not pre_audit and current == V032_UPSTREAM:
+        require(len(migrations) >= 12, "missing v12 dependency migration")
+    watches = migration_watches(root, upstream, migrations[:11])
     deps = validate_deps_migrations(root, upstream, head, watches, rows, row_index,
                                     migrations, promoted_by_commit=promoted_by_commit)
     # Historical migrations still need the last local record of a pending promotion.
