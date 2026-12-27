@@ -1,6 +1,6 @@
 module
 
-public import Chemlib.MaterialsAndSolidState.EinsteinHeatCapacity
+public import Chemlib.StatisticalMechanics.EinsteinSolid
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.SpecialFunctions.Sqrt

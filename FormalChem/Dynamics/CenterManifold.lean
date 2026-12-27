@@ -104,7 +104,7 @@ private theorem symmetric_gronwall {V : Type*} [NormedAddCommGroup V] [NormedSpa
 
 
 
-private theorem leading_fixed {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V) {k : ℕ}
+private theorem leading_fixed {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.FlowModel V) {k : ℕ}
     (hk : 2 ≤ k) {c : ℝ} (approx : (fun x => V x - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1)))
     (t : ℝ) : m.flow t 0 = 0 := by
   obtain ⟨K,hK,err⟩ := isBigO_iff'.mp approx
@@ -141,7 +141,7 @@ private theorem leading_fixed {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.Mo
 
 section Scalar
 
-variable {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
+variable {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.FlowModel V)
 
 private theorem limit_equilibrium {x l : ℝ} (lim : Tendsto (m.flow · x) atTop (𝓝 l)) : V l = 0 := by
   have fix (s : ℝ) : m.flow s l = l := by
@@ -309,7 +309,7 @@ private theorem leading_sign {V : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) {k : ℕ
 
 /-- For each signed half-axis the leading coefficient determines convergence
 to zero or finite escape to the boundary of a fixed neighborhood. -/
-theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
+theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.FlowModel V)
     {k : ℕ} (hk : 2 ≤ k) {c : ℝ} (hc : c ≠ 0)
     (approx : (fun x => V x - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1))) :
     ∃ R > (0:ℝ), ∀ σ : ℝ, σ*σ = 1 →
@@ -345,7 +345,7 @@ theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.Mo
     linarith [(abs_lt.mp v).1]
 
 /-- Classification of scalar equilibria by the first nonzero term. -/
-theorem leadingOrder_stability {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
+theorem leadingOrder_stability {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.FlowModel V)
     {k : ℕ} (hk : 2 ≤ k) {c : ℝ} (hc : c ≠ 0)
     (approx : (fun x => V x - c * x ^ k) =O[𝓝 0] (fun x : ℝ => x ^ (k + 1))) :
     (Odd k → c < 0 → AsymptoticallyStable m.flow) ∧
@@ -391,7 +391,7 @@ theorem carr_finiteDeterminacy {Y : Type*} [NormedAddCommGroup Y] [InnerProductS
       simpa only [norm_pow] using graph).of_norm_right
   have exactField : (fun x => (velocity M (x,h x)).1-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1)) :=
     ((shift.trans order).add leading).congr_left (fun x => by ring)
-  let m : Chemlib.Dynamics.LaSalle.ModelAssumptions (fun x => (velocity M (x,h x)).1) :=
+  let m : Chemlib.Dynamics.LaSalle.FlowModel (fun x => (velocity M (x,h x)).1) :=
     ⟨reducedFlow M g,reducedFlow_solves M g⟩
   have classif := leadingOrder_stability m hk hc exactField
   exact ⟨fun odd neg => (asymptoticallyStable_reduction r g hl).mpr (classif.1 odd neg),
@@ -713,14 +713,14 @@ private theorem flat_plus_lipschitz : LipschitzWith 3 (flatVelocity 1) := by
 The inward flow is asymptotically stable. Every positive outward orbit
 is strictly increasing and tends to positive infinity. -/
 theorem flatVelocity_counterexample :
-    ∃ (minus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity (-1)))
-      (plus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity 1)),
+    ∃ (minus : Chemlib.Dynamics.LaSalle.FlowModel (flatVelocity (-1)))
+      (plus : Chemlib.Dynamics.LaSalle.FlowModel (flatVelocity 1)),
       (∀ n, iteratedDeriv n (flatVelocity (-1)) 0 = iteratedDeriv n (flatVelocity 1) 0) ∧
       AsymptoticallyStable minus.flow ∧ ¬ Chemlib.Dynamics.LaSalle.StableAt plus.flow 0 ∧
       ∀ x > 0, StrictMonoOn (plus.flow · x) (Ici 0) ∧ Tendsto (plus.flow · x) atTop atTop := by
   obtain ⟨Φ,d⟩ := scalar_flow _ 3 flat_plus_lipschitz (by simp [flatVelocity])
-  let plus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity 1) := ⟨Φ,d⟩
-  let minus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity (-1)) :=
+  let plus : Chemlib.Dynamics.LaSalle.FlowModel (flatVelocity 1) := ⟨Φ,d⟩
+  let minus : Chemlib.Dynamics.LaSalle.FlowModel (flatVelocity (-1)) :=
     ⟨Φ.reverse,fun z t => by
       simpa [Flow.reverse_apply,flatVelocity,Function.comp_def] using!
         (d z (-t)).scomp t (hasDerivAt_neg t)⟩

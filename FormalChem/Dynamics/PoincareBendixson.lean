@@ -16,7 +16,7 @@ The local coordinates come from the inverse function theorem for the joint C¹ f
 
 ## ModelAssumptions
 
-`Chemlib.Dynamics.LaSalle.ModelAssumptions` supplies a complete real-time flow solving the
+`Chemlib.Dynamics.LaSalle.FlowModel` supplies a complete real-time flow solving the
 autonomous ODE.
 The planar theorems also assume joint C¹ dependence on time and initial state. Forward
 precompactness gives a nonempty compact omega-limit set via `omega_properties`.
@@ -432,7 +432,7 @@ private theorem path_add (a b : ℝ) (z : Plane) :
   map_zero' z := by simp [spiralPath, rotate, scale_zero (rs_nonneg z)]
 
 /-- The closed-form flow solves the smooth rational vector field for all real time. -/
-def spiralModel : ModelAssumptions spiralField where
+def spiralModel : FlowModel spiralField where
   flow := spiralFlow
   solves z t := by
     have hc := Real.hasDerivAt_cos t

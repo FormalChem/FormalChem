@@ -1,7 +1,7 @@
 module
 
 public import Chemlib.ChemicalEngineering.FickDiffusion
-public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Bridges.LinearTransportInterface
 
 /-!
 # Two-film theory and overall mass-transfer coefficients

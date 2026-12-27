@@ -1,7 +1,7 @@
 module
 
-public import Chemlib.Foundations.StoichiometricSystemInterface
-public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Bridges.StoichiometricSystemInterface
+public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Foundations.QuantityBridge
 public import Chemlib.Thermodynamics.EquationOfStateQuantity

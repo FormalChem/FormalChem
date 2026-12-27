@@ -8,6 +8,7 @@ public import Mathlib.Topology.Algebra.Order.Field
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Carnot bound for cyclic heat engines with arbitrary working substance

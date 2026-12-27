@@ -1,7 +1,7 @@
 module
 
 public import Chemlib.Foundations.Premises
-public import Chemlib.Foundations.LinearTransportInterface
+public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.ChemicalEngineering.HeatExchangerLMTD
 
 /-!
