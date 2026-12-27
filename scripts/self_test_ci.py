@@ -1261,7 +1261,15 @@ def audited_fixture(env):
         pin = audit.upstream_rev((snapshot / "lake-manifest.json").read_bytes())
         _git(ROOT / upstream, env, "clone", "-q", "--shared", "--no-checkout",
              str(ROOT / upstream), str(snapshot / upstream))
-        _git(snapshot / upstream, env, "checkout", "-q", "--detach", pin)
+        checkout = subprocess.run(
+            ["git", "-C", str(snapshot / upstream), "-c", "user.name=ci",
+             "-c", "user.email=ci@example.invalid", "checkout", "-q", "--detach", pin],
+            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if checkout.returncode != 0:
+            url = _git(ROOT / upstream, env, "remote", "get-url", "origin")
+            shutil.rmtree(snapshot / upstream)
+            _git(snapshot, env, "clone", "-q", "--no-checkout", url, str(snapshot / upstream))
+            _git(snapshot / upstream, env, "checkout", "-q", "--detach", pin)
         # Exercise today's validators against the fixture, including the export subprocess.
         for name in ("audit.py", "check_repo.py", "export_corpus.py"):
             shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
