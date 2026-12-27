@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+import gzip
 import hashlib
 import io
 import json
@@ -759,6 +760,12 @@ def check_hygiene(paths):
         file = ROOT / path
         if file.is_symlink():
             stream = io.BytesIO(os.fsencode(os.readlink(file)))
+        elif path == Path("catalog/type_index.json.gz") and file.is_file():
+            # Scan the public JSON payload with the same rules as plain text.
+            try:
+                stream = io.BytesIO(gzip.decompress(file.read_bytes()))
+            except (OSError, EOFError) as exc:
+                raise ValueError(f"cannot read {path}: {exc}") from exc
         elif file.is_file():
             stream = file.open("rb")
         else:
