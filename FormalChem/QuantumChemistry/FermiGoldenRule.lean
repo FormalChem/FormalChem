@@ -96,7 +96,7 @@ theorem probability_continuous (h t : ℝ) (v : ℂ) :
 /-- The perturbation block acting on the unperturbed reference state gives the
 matrix element used in the time-dependent transition. -/
 theorem model_transition_probability {n : ℕ} (M :
-    Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n)
+    Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel n)
     (i : Fin n) (h t : ℝ) :
     ‖amplitude h ((M.level i - M.base) / h) t (fun _ => M.rows 0 i)‖ ^ 2 =
       ‖M.coupling i‖ ^ 2 * t ^ 2 / h ^ 2 *

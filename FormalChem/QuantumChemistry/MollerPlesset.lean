@@ -204,7 +204,7 @@ Hamiltonian. In each local term every hole must be an active slot. For two
 substitutions the active pair's matrix element is the antisymmetrized integral
 with the retained-slot phase convention. -/
 structure ModelAssumptions (n m : ℕ)
-    extends Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions n m where
+    extends Chemlib.QuantumChemistry.BrillouinTheorem.HartreeFockSystem n m where
   /-- Canonical orbital energies. -/
   ε : Orb n m → ℝ
   /-- The Fock matrix is diagonal in the chosen basis. -/
@@ -270,7 +270,7 @@ theorem singles_vanish (i : Fin n) (a : Fin m) :
   rw [show fluctuation M none (singleIndex i a) = _ from fluctuation_reference_excited M _]
   change M.H (Chemlib.QuantumChemistry.BrillouinTheorem.reference n m) (ket (singleIndex i a)) = 0
   rw [ket_single]
-  exact Chemlib.QuantumChemistry.BrillouinTheorem.brillouin M.toModelAssumptions i a
+  exact Chemlib.QuantumChemistry.BrillouinTheorem.brillouin M.toHartreeFockSystem i a
 
 private theorem pair_subset_iff (i p : Pair n) :
     ({i.val.1, i.val.2} : Finset _) ⊆ {p.val.1, p.val.2} ↔ i = p := by
@@ -325,7 +325,7 @@ private theorem fluctuation_symm (x y : Det n m) : fluctuation M x y = fluctuati
 
 /-- Perturbation family for the Fock partition. -/
 def series (hs : ∀ x : Excitation n m, level M.ε (some x) ≠ level M.ε none) :
-    Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions (dim n m) where
+    Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel (dim n m) where
   base := level M.ε none
   level := fun i => level M.ε (some (label i))
   simple := fun i => hs (label i)
@@ -346,11 +346,11 @@ theorem series_matrices (hs : ∀ x : Excitation n m, level M.ε (some x) ≠ le
     (series M hs).perturbation i j = (fluctuation M (i.map label) (j.map label) : ℂ) := by
   constructor
   · cases i <;> cases j <;> simp
-      [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbedMatrix,
+      [Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel.unperturbedMatrix,
       fockOperator, Matrix.diagonal_apply, series]
     split <;> rfl
   · cases i <;> cases j <;> simp
-      [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation, series,
+      [Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel.perturbation, series,
       fluctuation_symm M none]
 
 variable {M} {hs : ∀ x : Excitation n m, level M.ε (some x) ≠ level M.ε none}

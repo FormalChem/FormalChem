@@ -133,8 +133,10 @@ structure ModelAssumptions (n : ℕ) where
 
 variable (M : ModelAssumptions n)
 
-private def matrixModel :
-    Chemlib.ComputationalChemistry.CoupledClusterExponential.ModelAssumptions (Occupation n) where
+private abbrev CCModel (n : ℕ) :=
+  Chemlib.ComputationalChemistry.CoupledClusterExponential.CoupledClusterModel (Occupation n)
+
+private def matrixModel : CCModel n where
   ref := M.ref
   H := M.H
   T := coords M.T
@@ -182,7 +184,7 @@ theorem adjoint_reference : LinearMap.adjoint M.T (ket M.ref) = 0 := by
 /-- The reference coefficient of the cluster state is one. -/
 theorem intermediate_normalization : inner ℝ (ket M.ref) (wavefunction M) = 1 := by
   simpa [ket, EuclideanSpace.inner_single_left, wavefunction, matrixModel] using
-    (modelAssumptions_bridge (matrixModel M)).2.1
+    (coupledClusterModel_bridge (matrixModel M)).2.1
 
 private theorem fixed_column {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Op ι)
     (r : ι) (N : ℕ) (hn : A ^ (N + 1) = 0) (fixed : (exp A).col r = (1 : Op ι).col r) :

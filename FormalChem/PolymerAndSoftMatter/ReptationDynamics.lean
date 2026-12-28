@@ -107,7 +107,7 @@ def continuumRouseTime (N b thermal friction : ℝ) :=
   N ^ 2 * (friction * b ^ 2 / (3 * π ^ 2 * thermal))
 
 /-- Discrete relaxation approaches its continuum scaling. -/
-theorem discrete_rouse_limit (M : GaussianChainSpring.ModelAssumptions) {T : ℝ}
+theorem discrete_rouse_limit (M : GaussianChainSpring.GaussianChainModel) {T : ℝ}
     (hT : 0 < T) (friction : ℝ) :
     Tendsto (fun N : ℕ => RouseDynamics.relaxationTime (RouseDynamics.spring M T) friction N 1 /
       (N : ℝ)^2) atTop (𝓝 (continuumRouseTime 1 M.length (M.kB * T) friction)) := by
@@ -126,7 +126,7 @@ theorem renewal_eq_three_strands_rouse {N Ne a b thermal friction : ℝ}
 
 /-- The discrete first-mode time asymptotically gives the same tube renewal
 time after multiplication by three times the number of entanglement strands. -/
-theorem discrete_rouse_to_renewal (M : GaussianChainSpring.ModelAssumptions)
+theorem discrete_rouse_to_renewal (M : GaussianChainSpring.GaussianChainModel)
     {T Ne a friction : ℝ} (hT : 0 < T) (he : 0 < Ne) (ha : 0 < a) (hf : 0 < friction)
     (hmesh : a ^ 2 = Ne * M.length ^ 2) :
     Tendsto (fun N : ℕ => 3 * strands N Ne *
@@ -156,7 +156,7 @@ mean-squared displacement `R2 = N b²` over the chosen renewal time. -/
 def stepDiffusion (R2 time : ℝ) := R2 / (6 * time)
 
 /-- The Gaussian endpoint moment supplies the three-dimensional renewal step. -/
-theorem gaussian_step_diffusion (M : GaussianChainSpring.ModelAssumptions) (time : ℝ) :
+theorem gaussian_step_diffusion (M : GaussianChainSpring.GaussianChainModel) (time : ℝ) :
     stepDiffusion (∫ r in Ioi (0 : ℝ), r^2 * (4 * π * r^2 *
       GaussianChainSpring.density M r)) time =
       stepDiffusion (M.segments * M.length^2) time := by

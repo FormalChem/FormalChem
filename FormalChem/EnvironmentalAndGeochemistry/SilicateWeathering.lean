@@ -51,7 +51,7 @@ structure Model where
   /-- Pressure exponent in the weathering law. -/
   beta : ℝ
   /-- Radiative forcing parameters. -/
-  atmosphere : Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.ModelAssumptions
+  atmosphere : Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.RadiativeForcingModel
   /-- Temperature response per unit radiative forcing. -/
   sensitivity : ℝ
   amplitude_pos : 0 < amplitude

@@ -21,7 +21,7 @@ namespace FormalChem.QuantumChemistry.Koopmans
 noncomputable section
 
 open scoped Matrix
-open Chemlib.QuantumChemistry.BrillouinTheorem (Orb ModelAssumptions)
+open Chemlib.QuantumChemistry.BrillouinTheorem (Orb HartreeFockSystem)
 
 variable {ι : Type*}
 variable (h : Matrix ι ι ℝ) (g : ι → ι → ι → ι → ℝ)
@@ -135,7 +135,7 @@ def occupiedSet (n m : ℕ) : Finset (Orb n m) :=
   Finset.univ.map Function.Embedding.inl
 
 /-- Fock matrix evaluated on the indexed occupied set. -/
-theorem fockMatrix_occupiedSet (M : ModelAssumptions n m) :
+theorem fockMatrix_occupiedSet (M : HartreeFockSystem n m) :
     fockMatrix M.h M.g (occupiedSet n m) =
       Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h M.g := by
   ext p q
@@ -145,7 +145,7 @@ theorem fockMatrix_occupiedSet (M : ModelAssumptions n m) :
 
 /-- In a canonical occupied basis, the removal energy is the negative of the
 diagonal eigenvalue of the upstream Fock block. -/
-theorem canonical_ionization_potential (M : ModelAssumptions n m) (laws : PairLaws M.g)
+theorem canonical_ionization_potential (M : HartreeFockSystem n m) (laws : PairLaws M.g)
     {eps : Fin n → ℝ}
     (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
       M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
@@ -159,7 +159,7 @@ theorem canonical_ionization_potential (M : ModelAssumptions n m) (laws : PairLa
 
 /-- Extend occupied coefficients by zero on virtual orbitals. Stationarity
 (Brillouin) implies that the full Fock action stays in the occupied space. -/
-theorem fock_occupied_action (M : ModelAssumptions n m) (u : Fin n → ℝ) :
+theorem fock_occupied_action (M : HartreeFockSystem n m) (u : Fin n → ℝ) :
     fockMatrix M.h M.g (occupiedSet n m) *ᵥ Sum.elim u (fun _ => 0) =
       Sum.elim (((Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
         M.g).submatrix Sum.inl Sum.inl) *ᵥ u)
@@ -172,7 +172,7 @@ theorem fock_occupied_action (M : ModelAssumptions n m) (u : Fin n → ℝ) :
 /-- In a canonical occupied frame, every real normalized hole direction has
 Fock expectation between the extreme occupied energies. The vector can be
 any column of an occupied orthogonal rotation. -/
-theorem occupied_rayleigh_bounds (M : ModelAssumptions n m) (eps : Fin n → ℝ)
+theorem occupied_rayleigh_bounds (M : HartreeFockSystem n m) (eps : Fin n → ℝ)
     (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
       M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)
     (lo hi : ℝ) (bounds : ∀ i, lo ≤ eps i ∧ eps i ≤ hi)
@@ -199,7 +199,7 @@ theorem occupied_rayleigh_bounds (M : ModelAssumptions n m) (eps : Fin n → ℝ
 
 /-- The negative Fock expectation of a normalized occupied hole is bracketed
 by the actual frozen determinant energy differences for the HOMO and core. -/
-theorem single_hole_bracketing (M : ModelAssumptions n m) (laws : PairLaws M.g)
+theorem single_hole_bracketing (M : HartreeFockSystem n m) (laws : PairLaws M.g)
     {eps : Fin n → ℝ}
     (canonical : (Chemlib.QuantumChemistry.BrillouinTheorem.fock M.h
       M.g).submatrix Sum.inl Sum.inl = Matrix.diagonal eps)

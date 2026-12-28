@@ -485,11 +485,11 @@ theorem debye_sum_rule (a : ℝ) {g : ℝ} (hg : 0 < g) :
 
 /-- Velocity response to an external force uses β times the velocity autocorrelation
 itself. Its integral at zero frequency is the Green–Kubo diffusivity times β. -/
-def mobility (p : BrownianLangevin.ModelAssumptions) :=
+def mobility (p : BrownianLangevin.BrownianLangevinSystem) :=
   susceptibility (fun t => inverseTemperature p.k p.T * BrownianLangevin.covariance p t)
 
 /-- Mobility of the Ornstein–Uhlenbeck model. -/
-theorem ou_mobility (p : BrownianLangevin.ModelAssumptions) (w : ℝ) :
+theorem ou_mobility (p : BrownianLangevin.BrownianLangevinSystem) (w : ℝ) :
     mobility p w = 1 / ((p.m : ℂ) * (p.γ - w * Complex.I)) := by
   unfold mobility
   rw [exponential_transform p.γ_pos (1 / p.m) w (fun t ht => by
@@ -499,7 +499,7 @@ theorem ou_mobility (p : BrownianLangevin.ModelAssumptions) (w : ℝ) :
   simp [div_eq_mul_inv, mul_comm]
 
 /-- Einstein relation from the Kubo formula. -/
-theorem einstein_kubo (p : BrownianLangevin.ModelAssumptions) :
+theorem einstein_kubo (p : BrownianLangevin.BrownianLangevinSystem) :
     mobility p 0 = (inverseTemperature p.k p.T * BrownianLangevin.diffusivity p : ℝ) ∧
     inverseTemperature p.k p.T * BrownianLangevin.diffusivity p = 1 / (p.m * p.γ) := by
   have h : inverseTemperature p.k p.T * BrownianLangevin.diffusivity p = 1 / (p.m * p.γ) := by

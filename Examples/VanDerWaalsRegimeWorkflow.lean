@@ -18,7 +18,7 @@ open Chemlib.Thermodynamics.VanDerWaals
 
 -- At finite density the positive virial tail must offset a negative linear term
 -- if the pressure happens to coincide with the ideal value.
-example {a b R T ρ : ℝ} (m : ModelAssumptions a b R) (hT : 0 < T)
+example {a b R T ρ : ℝ} (m : VanDerWaalsParameters a b R) (hT : 0 < T)
     (hρ : 0 < ρ) (hV : b < 1 / ρ)
     (balance : a / (1 / ρ) ^ 2 = R * T * b / ((1 / ρ) * (1 / ρ - b))) :
     vdwZ a b R T ρ = 1 ∧ T < vdwBoyle a b R := by

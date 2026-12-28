@@ -35,7 +35,7 @@ open scoped Topology
 noncomputable section
 
 /-- Material parameters for the ideal network. -/
-structure ModelAssumptions extends toGaussianChain : GaussianChainSpring.ModelAssumptions where
+structure ModelAssumptions extends GaussianChainSpring.GaussianChainModel where
   /-- Network mass per unit volume. -/
   massDensity : ℝ
   /-- Molar mass per elastic strand. -/
@@ -51,7 +51,7 @@ structure ModelAssumptions extends toGaussianChain : GaussianChainSpring.ModelAs
 
 /-- An admissible ideal network exists. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  obtain ⟨chain⟩ := GaussianChainSpring.modelAssumptions_nonempty
+  obtain ⟨chain⟩ := GaussianChainSpring.gaussianChainModel_nonempty
   exact ⟨⟨chain, 1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 variable (M : ModelAssumptions)
@@ -87,7 +87,7 @@ theorem shearModulus_strictMono_density {kB T : ℝ} (hk : 0 < kB) (hT : 0 < T) 
 
 /-- Chain free energy evaluated at the norm of the affinely deformed endpoint. -/
 def chainEnergy (T : ℝ) (s v : Fin 3 → ℝ) :=
-  GaussianChainSpring.freeEnergy M.toGaussianChain T
+  GaussianChainSpring.freeEnergy M.toGaussianChainModel T
     (Real.sqrt (squaredLength (fun i => s i * v i)))
 
 /-- Change in Helmholtz free energy per unit reference volume. -/
@@ -103,7 +103,7 @@ private lemma chainEnergy_change (T : ℝ) (s v : Fin 3 → ℝ) :
       (3 * M.kB * T / (2 * M.segments * M.length ^ 2)) *
         ∑ i, (s i ^ 2 - 1) * v i ^ 2 := by
   have work (u : Fin 3 → ℝ) : chainEnergy M T u v -
-      GaussianChainSpring.freeEnergy M.toGaussianChain T 0 =
+      GaussianChainSpring.freeEnergy M.toGaussianChainModel T 0 =
         (3 * M.kB * T / (2 * M.segments * M.length ^ 2)) *
           ∑ i, u i ^ 2 * v i ^ 2 := by
     rw [chainEnergy, GaussianChainSpring.stretching_work, squaredLength, Real.sq_sqrt

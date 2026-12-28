@@ -4,7 +4,7 @@ public import Chemlib.Bridges.StoichiometricSystemInterface
 public import Chemlib.Bridges.LinearTransportInterface
 public import Chemlib.Kinetics.ReversibleInterface
 public import Chemlib.Foundations.QuantityBridge
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Electrochemistry.NernstQuantityBridge
 
 /-!
@@ -41,7 +41,7 @@ open Chemlib.Foundations Chemlib.Foundations.Stoichiometry
 open Chemlib.Foundations.LinearTransportLaw Chemlib.Foundations.StoichiometricSystem
 open Chemlib.Foundations.Units Chemlib.Foundations.UnitSystems Chemlib.Foundations.QuantityBridge
 open Chemlib.Kinetics.ReversibleInterface
-open Chemlib.Thermodynamics.EquationOfStateClass Chemlib.Thermodynamics.EquationOfStateQuantity
+open Chemlib.Thermodynamics.EquationOfStateClass
 open Chemlib.Electrochemistry.NernstQuantityBridge
 
 /-- Isothermal electrode with two diffusion layers in series. -/

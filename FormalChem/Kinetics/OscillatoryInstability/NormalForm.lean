@@ -20,7 +20,7 @@ open Chemlib.Kinetics
 open scoped NNReal
 
 /-- Parameter assumptions for the Brusselator. -/
-abbrev ModelAssumptions := Brusselator.ModelAssumptions
+abbrev ModelAssumptions := Brusselator.BrusselatorParameters
 
 /-- The positive steady state is the unique zero, and its concentration
 Jacobian is the derivative of the original polynomial field. -/
@@ -79,7 +79,7 @@ theorem dimensional_threshold {k₂ k₃ k₄ : ℝ} (h₂ : 0 < k₂) (h₃ : 0
 
 /-- Along a line of constant total concentration the first component is
 exactly the autocatalytic cubic feed curve, including its two fold slopes. -/
-theorem autocatalytic_slice (m : Autocatalysis.ModelAssumptions) (A x : ℝ) :
+theorem autocatalytic_slice (m : Autocatalysis.AutocatalysisModel) (A x : ℝ) :
     HasDerivAt (fun z => field A (m.loss - 1) ![z, m.gain - z] 0)
       (-(3*(x - Autocatalysis.lowerFold m)*(x - Autocatalysis.upperFold m))) x := by
   convert Autocatalysis.field_hasDerivAt m A x using 1

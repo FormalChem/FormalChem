@@ -2,7 +2,7 @@ module
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateInterface
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -359,7 +359,8 @@ def exampleHelmholtz (v : ℝ) : ℝ := -50 * Real.log (v - 36 / 19) - 361 / v
 /-- Subcritical conditions for the example. -/
 theorem example_subcritical :
     0 < (50 : ℝ) ∧ ∃ Tc : ℝ, IsCritical 361 (36 / 19) 1 Tc (3 * (36 / 19)) ∧ 50 < Tc := by
-  have M : ModelAssumptions 361 (36 / 19) 1 := ⟨by norm_num, by norm_num, by norm_num⟩
+  have M : Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters 361 (36 / 19) 1 :=
+    ⟨by norm_num, by norm_num, by norm_num⟩
   exact ⟨by norm_num, _, (isCritical_iff M).2 ⟨rfl, rfl⟩, by norm_num⟩
 
 /-- Derivative of the example Helmholtz potential. -/
