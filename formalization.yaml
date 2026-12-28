@@ -9341,3 +9341,11 @@ entries:
     - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_neg
     - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_translate
     - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_a2_bragg
+- id: TASK-42-OpenOpenAxialDispersionMoments
+  title: Open-open axial-dispersion concentration moment boundary-value problem
+  domain: ChemicalEngineering
+  kind: core_library
+  path: FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
+  status: in_progress
+  axioms: standard_only
+  notes: 'Candidate source for TASK-42, issue #181: derive the half-line concentration and conservative flux moments, existence and uniqueness with explicit junction and end conditions, and the open-open variance. Pending independent semantic audit and registered declaration fingerprints. No time-dependent impulse PDE existence or regularity claim.'
