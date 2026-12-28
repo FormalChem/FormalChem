@@ -394,12 +394,24 @@ TRANSPORT = "FormalChemTest/MigrationV090Transport"
 V090_SOURCE = "f12b0a59bd4e51f9cb59322a1f64b27a63426310"
 V090_MIGRATION = "61eb9555dc5b4ce9a765692efbff15358613cb99"
 V032_UPSTREAM = "b692c1ae3a817f96f6887b23e80be03739ebcc4a"
+V100_TRANSPORT = "FormalChemTest/MigrationV100Transport"
+V100_SOURCE = "3c3e60299b12af005aab0eb51773dff7f870401e"
+# Updated after the first migration commit is finalized.  Keeping this as a
+# named pin makes the v13 range explicit in the audit ledger.
+V100_MIGRATION = "496b93fac0acd60821a3ff97c3f9f16dc20f0456"
+V033_UPSTREAM = "7bf6c287fbfe9ef87839f99b2bacd54941943cee"
+TRANSPORTS = {12: TRANSPORT, 13: V100_TRANSPORT}
+V100_TRANSPORT = "FormalChemTest/MigrationV100Transport"
+V100_SOURCE = "3c3e60299b12af005aab0eb51773dff7f870401e"
+V033_UPSTREAM = "7bf6c287fbfe9ef87839f99b2bacd54941943cee"
+TRANSPORTS = {12: TRANSPORT, 13: V100_TRANSPORT}
 
 
-def transport_manifest(root, migration, before, after):
+def transport_manifest(root, migration, before, after, transport=None):
     """Bind every changed name to its two locked ASTs and a distinct Lean theorem at M."""
     names = {n for n in before.keys() & after.keys() if before[n] != after[n]}
-    data = blob(root, migration, TRANSPORT + ".manifest.json", missing_ok=not names)
+    transport = transport or TRANSPORT
+    data = blob(root, migration, transport + ".manifest.json", missing_ok=not names)
     if data is None and not names:
         return {}
     manifest = json.loads(data, object_pairs_hook=unique_entries)
@@ -407,7 +419,7 @@ def transport_manifest(root, migration, before, after):
             "transport manifest declaration mismatch")
     if not names:
         return {}
-    lean = blob(root, migration, TRANSPORT + ".lean").decode()
+    lean = blob(root, migration, transport + ".lean").decode()
     require(not any(word.strip("«»") in {"sorry", "sorryAx", "admit", "axiom"}
                     for word, _ in lean_tokens(lean)), "forbidden transport proof token")
     declarations, _ = megatheorem_context(lean)
@@ -417,7 +429,7 @@ def transport_manifest(root, migration, before, after):
                 and item["before_sha256"] == before[name] and item["after_sha256"] == after[name],
                 f"invalid transport fingerprints: {name}")
         proof = item["proof"]
-        require(isinstance(proof, str) and proof.startswith(TRANSPORT.replace("/", ".") + ".")
+        require(isinstance(proof, str) and proof.startswith(transport.replace("/", ".") + ".")
                 and declarations.get(proof) == "theorem" and proof not in seen,
                 f"invalid transport proof: {name}")
         seen.add(proof)
@@ -448,9 +460,49 @@ RENAMED_MODELS = {
     "AnalyticalChemistry.KineticMethodsOfAnalysis": "KineticAssayModel",
     "AnalyticalChemistry.QualityControlCharts": "ControlChartModel",
     "Biochemistry.EnzymeTemperatureOptimum": "EnzymeThermalModel",
+    "Biochemistry.MetabolicControlAnalysis": "SteadyPathwayProfile",
     "Biochemistry.KineticProofreading": "ProofreadingModel",
     "StatisticalMechanics.TwoLevelSystem": "TwoLevelModel",
 }
+RENAMED_MODELS.update({
+    "ChemicalEngineering.BubbleDewPoint": "BubbleDewSystem",
+    "Dynamics.Brusselator": "BrusselatorParameters",
+    "Kinetics.Autocatalysis": "AutocatalysisModel",
+    "Kinetics.ReversibleFirstOrder": "ReversibleFirstOrderModel",
+    "PolymerAndSoftMatter.GaussianChainSpring": "GaussianChainModel",
+    "PolymerAndSoftMatter.OsmoticVirial": "OsmoticVirialModel",
+    "PolymerAndSoftMatter.StokesEinstein": "StokesEinsteinModel",
+    "QuantumChemistry.BrillouinTheorem": "HartreeFockSystem",
+    "QuantumChemistry.PerturbationSeries": "PerturbationModel",
+    "SpectroscopyAndPhotochemistry.EinsteinCoefficients": "EinsteinCoefficientSystem",
+    "StatisticalMechanics.BrownianLangevin": "BrownianLangevinSystem",
+    "Thermodynamics.FirstLawCycle": "CyclicProcessLaw",
+    "Thermodynamics.VanDerWaals": "VanDerWaalsParameters",
+    "OrganicAndInorganic.WadeMingosClusterRules": "WadeMingosClusterModel",
+    "StatisticalMechanics.EinsteinSolid": "EinsteinSolidModel",
+    "StatisticalMechanics.IsingChain": "IsingChainModel",
+    "StatisticalMechanics.MicrocanonicalEnsemble": "MicrocanonicalEnsembleModel",
+    "StatisticalMechanics.DebyeModel": "DebyeCrystal",
+    "Electrochemistry.LiquidJunction": "LiquidJunctionSystem",
+    "Electrochemistry.NernstEquation": "NernstEquationData",
+    "Electrochemistry.NernstPlanck": "NernstPlanckSystem",
+    "EnvironmentalAndGeochemistry.RadiativeForcing": "RadiativeForcingModel",
+    "Kinetics.RRKMRate": "RRKMRateModel",
+    "Kinetics.SensitivityControl": "SensitivityControlModel",
+    "MaterialsAndSolidState.SommerfeldGas": "SommerfeldGasData",
+    "MaterialsAndSolidState.WulffConstruction": "WulffSurfaceEnergy",
+    "NuclearAndRadiochemistry.IsotopeAndStability": "IsotopeStabilityModel",
+    "PolymerAndSoftMatter.FreelyJointedChain": "FreelyJointedChainModel",
+    "PolymerAndSoftMatter.RouseDynamics": "RouseDynamicsModel",
+    "PolymerAndSoftMatter.FloryExponent": "FloryExponentModel",
+    "SpectroscopyAndPhotochemistry.KoopmansIonization": "KoopmansSystem",
+    "SpectroscopyAndPhotochemistry.VibrationalNormalModes": "VibrationalModeSystem",
+    "Thermodynamics.ClausiusInequality": "ClausiusCycleModel",
+    "Thermodynamics.ActivityCoefficients": "ExcessGibbsDomain",
+    "Thermodynamics.MaxwellRelations": "MaxwellRelationsDomain",
+    "Structure.CoulsonFormula": "CoulsonModel",
+
+})
 INLINED_MODELS = {
     "AnalyticalChemistry.WeightedCalibrationRegression",
     "EnvironmentalAndGeochemistry.MetalSpeciation",
@@ -468,10 +520,23 @@ def promoted_name(name, module):
     domain = prefix.removeprefix("Chemlib.").rstrip(".")
     if name == prefix + "modelAssumptions_nonempty" and domain in INLINED_MODELS:
         return None
+    helper = {
+        "Biochemistry.MetabolicControlAnalysis": "steadyPathwayProfile_bridge",
+        "ChemicalEngineering.BubbleDewPoint": "bubbleDewSystem_bridge",
+        "Dynamics.DetailedBalance": "reversibleMarkovChain_bridge",
+        "EnvironmentalAndGeochemistry.RadiativeForcing": "radiativeForcingModel_bridge",
+        "Kinetics.Autocatalysis": "autocatalysisModel_bridge",
+        "MaterialsAndSolidState.SolidStateDiffusion": "solidStateDiffusion_bridge",
+        "PolymerAndSoftMatter.OsmoticVirial": "osmoticVirialModel_bridge",
+        "PolymerAndSoftMatter.StokesEinstein": "stokesEinsteinModel_bridge",
+    }.get(domain)
+    if helper and name == prefix + "modelAssumptions_bridge":
+        return prefix + helper
     model = RENAMED_MODELS.get(domain)
     if model:
-        if name == prefix + "modelAssumptions_nonempty":
-            return prefix + model[0].lower() + model[1:] + "_nonempty"
+        camel = "rrkmRateModel" if model == "RRKMRateModel" else model[0].lower() + model[1:]
+        if name.startswith(prefix + "modelAssumptions_"):
+            return prefix + camel + name.removeprefix(prefix + "modelAssumptions")
         if name.startswith(prefix + "ModelAssumptions."):
             return prefix + model + "." + name.removeprefix(prefix + "ModelAssumptions.")
     return name
@@ -548,7 +613,10 @@ def validate_deps_migrations(root, upstream, head, watches, rows, row_index, blo
             if expected == 12:
                 require((source, migration, to_commit) == (V090_SOURCE, V090_MIGRATION, V032_UPSTREAM),
                         "unexpected v12 migration range")
-            manifest = transport_manifest(root, migration, before, after)
+            manifest = transport_manifest(root, migration, before, after, TRANSPORTS.get(expected))
+            if expected == 13:
+                require((source, migration, to_commit) == (V100_SOURCE, V100_MIGRATION, V033_UPSTREAM),
+                        "unexpected v13 migration range")
             required |= affected_entries(root, upstream, source, migration, manifest, delta, upstream_delta)
         for key in sorted(required):
             require(key in rows and row_index.get(key, -1) > index
@@ -785,6 +853,8 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
         require(set(rows) <= active, f"audit record for unknown entry: {sorted(set(rows) - active)}")
     if not pre_audit and current == V032_UPSTREAM:
         require(len(migrations) >= 12, "missing v12 dependency migration")
+    if not pre_audit and current == V033_UPSTREAM:
+        require(len(migrations) >= 13, "missing v13 dependency migration")
     watches = migration_watches(root, upstream, migrations[:11])
     deps = validate_deps_migrations(root, upstream, head, watches, rows, row_index,
                                     migrations, promoted_by_commit=promoted_by_commit)
