@@ -150,6 +150,24 @@ def check_review(root, env):
 
 def check_static(root, env):
     expect(root, env, CHECK, "static control", "Lean source scan passed.", reject=False)
+    check_repo.check_docgen_pin_guard()
+    v100 = root / "FormalChemTest/MigrationV100Transport.manifest.json"
+    if v100.is_file():
+        manifest = json.loads(v100.read_text())
+        if not manifest:
+            raise ValueError("empty v13 transport fixture")
+    with tempfile.TemporaryDirectory() as directory:
+        guard_root = Path(directory)
+        (guard_root / "tools/docgen").mkdir(parents=True)
+        pin = {"packages": [{"name": "chemlib", "rev": "a" * 40,
+                             "inputRev": "v0.33.0"}]}
+        (guard_root / "lake-manifest.json").write_text(json.dumps(pin))
+        bad = dict(pin)
+        bad["packages"] = [dict(pin["packages"][0], rev="b" * 40)]
+        (guard_root / "tools/docgen/lake-manifest.json").write_text(json.dumps(bad))
+        with patch.object(check_repo, "ROOT", guard_root), \
+                rejected("docgen Chemlib pin drift"):
+            check_repo.check_docgen_pin_guard()
     proof = (root / PROOF).read_text()
     index = Path("docs/STATEMENTS.md")
     private_path = "/".join(("", "Users", "someone", "secret"))
@@ -1259,8 +1277,9 @@ def audited_fixture(env):
         (snapshot / upstream).parent.mkdir(parents=True)
         # Historical audits must use the dependency pinned in the snapshot.
         pin = audit.upstream_rev((snapshot / "lake-manifest.json").read_bytes())
-        _git(ROOT / upstream, env, "clone", "-q", "--shared", "--no-checkout",
-             str(ROOT / upstream), str(snapshot / upstream))
+        upstream_url = _git(ROOT / upstream, env, "remote", "get-url", "origin")
+        _git(snapshot, env, "clone", "-q", "--no-checkout",
+             upstream_url, str(snapshot / upstream))
         checkout = subprocess.run(
             ["git", "-C", str(snapshot / upstream), "-c", "user.name=ci",
              "-c", "user.email=ci@example.invalid", "checkout", "-q", "--detach", pin],

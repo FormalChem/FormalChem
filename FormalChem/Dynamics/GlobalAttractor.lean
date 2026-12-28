@@ -547,7 +547,7 @@ theorem reversiblePair_noCriticalSiphons : NoCriticalSiphons reversiblePair := b
 /-- The linear system supplies a global forward solution for every positive rate pair. -/
 theorem reversiblePair_exists (k : Rates (Fin 2)) (hk : PosRates k) (a : Fin 2 → ℝ) :
     ∃ x, IsGlobalForwardSolution (reversiblePair.massActionVF k) a x := by
-  let M : ReversibleFirstOrder.ModelAssumptions := ⟨k 0, k 1, hk 0, hk 1⟩
+  let M : ReversibleFirstOrder.ReversibleFirstOrderModel := ⟨k 0, k 1, hk 0, hk 1⟩
   have he : k = pairRates M := funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
   rw [he, funext (pair_production M)]
   exact ⟨_, LinearSystems.trajectory_globalForward (pairJacobian M) a⟩

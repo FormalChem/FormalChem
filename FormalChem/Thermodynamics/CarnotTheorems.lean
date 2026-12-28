@@ -74,13 +74,13 @@ theorem entropy_balance :
   add_neg_cancel _
 
 /-- Net heat equals cyclic work. -/
-theorem work_eq_net_heat (M : ModelAssumptions P) :
+theorem work_eq_net_heat (M : CyclicProcessLaw P) :
     P.workBy C.path = C.hotHeat + C.coldHeat :=
   (M.cycle_balance C.path).symm.trans C.heat_split
 
 /-- Gouy–Stodola decomposition: the cold temperature converts entropy production
 to lost work, and division by the hot heat converts lost work to lost efficiency. -/
-theorem efficiency_decomposition (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
+theorem efficiency_decomposition (M : CyclicProcessLaw P) (hq : 0 < C.hotHeat) :
     efficiency C = carnotEfficiency Th Tc - (Tc / C.hotHeat) * entropyProduction C := by
   unfold efficiency carnotEfficiency entropyProduction
   rw [work_eq_net_heat C M]
@@ -88,13 +88,13 @@ theorem efficiency_decomposition (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
   ring
 
 /-- Carnot upper bound on efficiency. -/
-theorem efficiency_le_carnot (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
+theorem efficiency_le_carnot (M : CyclicProcessLaw P) (hq : 0 < C.hotHeat) :
     efficiency C ≤ carnotEfficiency Th Tc := by
   rw [efficiency_decomposition C M hq]
   exact sub_le_self _ (mul_nonneg (div_pos C.cold_pos hq).le (entropyProduction_nonneg C))
 
 /-- Carnot upper bound on work. -/
-theorem work_le_carnot (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
+theorem work_le_carnot (M : CyclicProcessLaw P) (hq : 0 < C.hotHeat) :
     P.workBy C.path ≤ C.hotHeat * carnotEfficiency Th Tc := by
   rw [mul_comm]
   exact (div_le_iff₀ hq).mp (efficiency_le_carnot C M hq)
@@ -106,19 +106,19 @@ theorem rejectedHeat_pos (hq : 0 < C.hotHeat) : 0 < rejectedHeat C := by
   exact neg_pos.mpr (neg_of_div_neg_left hc C.cold_pos.le)
 
 /-- Efficiency is strictly below unity. -/
-theorem efficiency_lt_one (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
+theorem efficiency_lt_one (M : CyclicProcessLaw P) (hq : 0 < C.hotHeat) :
     efficiency C < 1 :=
   (efficiency_le_carnot C M hq).trans_lt
     (sub_lt_self _ (div_pos C.cold_pos (C.cold_pos.trans C.cold_lt_hot)))
 
 /-- Criterion for Carnot efficiency. -/
-theorem efficiency_eq_carnot_iff (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
+theorem efficiency_eq_carnot_iff (M : CyclicProcessLaw P) (hq : 0 < C.hotHeat) :
     efficiency C = carnotEfficiency Th Tc ↔ entropyProduction C = 0 := by
   rw [efficiency_decomposition C M hq, sub_eq_self, mul_eq_zero]
   simp [(div_pos C.cold_pos hq).ne']
 
 /-- Criterion for efficiency below the Carnot limit. -/
-theorem efficiency_lt_carnot_iff (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
+theorem efficiency_lt_carnot_iff (M : CyclicProcessLaw P) (hq : 0 < C.hotHeat) :
     efficiency C < carnotEfficiency Th Tc ↔ 0 < entropyProduction C := by
   rw [efficiency_decomposition C M hq, sub_lt_self_iff,
     mul_pos_iff_of_pos_left (div_pos C.cold_pos hq)]
@@ -126,7 +126,7 @@ theorem efficiency_lt_carnot_iff (M : ModelAssumptions P) (hq : 0 < C.hotHeat) :
 /-- Carnot's second theorem permits different state spaces and process data
 for the two reversible working substances. -/
 theorem reversible_efficiencies_eq {Other : Type*} {D : ProcessData Other}
-    (C' : Cycle D Th Tc) (M : ModelAssumptions P) (M' : ModelAssumptions D)
+    (C' : Cycle D Th Tc) (M : CyclicProcessLaw P) (M' : CyclicProcessLaw D)
     (hq : 0 < C.hotHeat) (hq' : 0 < C'.hotHeat)
     (hr : entropyProduction C = 0) (hr' : entropyProduction C' = 0) :
     efficiency C = efficiency C' :=
@@ -148,7 +148,7 @@ private theorem weighted_heat_nonpos :
   linarith only [h]
 
 /-- A cycle extracting heat from the cold bath necessarily consumes work. -/
-theorem refrigerator_work_pos (M : ModelAssumptions P) (hq : 0 < C.coldHeat) :
+theorem refrigerator_work_pos (M : CyclicProcessLaw P) (hq : 0 < C.coldHeat) :
     0 < workOn P C.path := by
   have h := weighted_heat_nonpos C
   rw [workOn, work_eq_net_heat C M]
@@ -156,14 +156,14 @@ theorem refrigerator_work_pos (M : ModelAssumptions P) (hq : 0 < C.coldHeat) :
   nlinarith only [h, mul_pos hq (sub_pos.mpr C.cold_lt_hot)]
 
 /-- Carnot bound on refrigerator performance. -/
-theorem refrigeratorCOP_le_carnot (M : ModelAssumptions P) (hq : 0 < C.coldHeat) :
+theorem refrigeratorCOP_le_carnot (M : CyclicProcessLaw P) (hq : 0 < C.coldHeat) :
     refrigeratorCOP C ≤ Tc / (Th - Tc) := by
   apply (div_le_div_iff₀ (refrigerator_work_pos C M hq) (sub_pos.mpr C.cold_lt_hot)).2
   rw [workOn, work_eq_net_heat C M]
   linarith only [weighted_heat_nonpos C]
 
 /-- Carnot bound on heat pump performance. -/
-theorem heatPumpCOP_le_carnot (M : ModelAssumptions P) (hq : 0 < C.coldHeat) :
+theorem heatPumpCOP_le_carnot (M : CyclicProcessLaw P) (hq : 0 < C.coldHeat) :
     heatPumpCOP C ≤ Th / (Th - Tc) := by
   apply (div_le_div_iff₀ (refrigerator_work_pos C M hq) (sub_pos.mpr C.cold_lt_hot)).2
   rw [workOn, work_eq_net_heat C M]
@@ -229,7 +229,7 @@ private abbrev exampleProcess : ProcessData (ℝ × ℝ) where
   heat q := q
   workBy {a b} q := q - (b.1 - a.1)
 
-private theorem exampleLaws : ModelAssumptions exampleProcess where
+private theorem exampleLaws : CyclicProcessLaw exampleProcess where
   accessible _ _ := ⟨(0 : ℝ)⟩
   heat_append _ _ := rfl
   workBy_append _ _ := by dsimp [exampleProcess]; ring
@@ -254,7 +254,7 @@ private def exampleCycle : Cycle exampleProcess 400 300 where
 
 /-- A reversible engine with positive work attains the bound between 400 K and 300 K. -/
 theorem exists_reversible_carnot_cycle :
-    ∃ (D : ProcessData.{0, 0} (ℝ × ℝ)) (_ : ModelAssumptions D) (E : Cycle D 400 300),
+    ∃ (D : ProcessData.{0, 0} (ℝ × ℝ)) (_ : CyclicProcessLaw D) (E : Cycle D 400 300),
       E.hotHeat = 400 ∧ rejectedHeat E = 300 ∧ D.workBy E.path = 100 ∧
       entropyProduction E = 0 ∧ efficiency E = 1 / 4 := by
   refine ⟨exampleProcess, exampleLaws, exampleCycle, rfl, ?_, ?_, ?_, ?_⟩

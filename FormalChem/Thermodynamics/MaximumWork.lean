@@ -93,7 +93,7 @@ variable {e a b}
 energy balance. Entropy and volume may be any state functions satisfying the
 single-bath Clausius inequality on this path. -/
 def ofFirstLawPath {X : Type*} {D : FirstLawCycle.ProcessData X}
-    (M : FirstLawCycle.ModelAssumptions D) (ref : X) (S V : X → ℝ)
+    (M : FirstLawCycle.CyclicProcessLaw D) (ref : X) (S V : X → ℝ)
     (e : Environment) {x y : X} (p : D.Path x y)
     (hs : D.heat p / e.temperature ≤ S y - S x) :
     Process e ⟨FirstLawCycle.internalEnergy D M ref x, S x, V x⟩
@@ -234,7 +234,7 @@ theorem maximum_work_from_heat {T Q : ℝ} (hT : e.temperature < T) (hQ : 0 < Q)
 /-- A measured two-reservoir engine delivers at most the availability withdrawn
 from its hot bath, with equality exactly when the upstream cycle generates no entropy. -/
 theorem carnot_heat_exergy {X : Type*} {D : FirstLawCycle.ProcessData X} {T : ℝ}
-    (M : FirstLawCycle.ModelAssumptions D) (C : CarnotTheorems.Cycle D T e.temperature)
+    (M : FirstLawCycle.CyclicProcessLaw D) (C : CarnotTheorems.Cycle D T e.temperature)
     (hq : 0 < C.hotHeat) (hu : b.energy - a.energy = -C.hotHeat)
     (hs : b.entropy - a.entropy = -C.hotHeat / T) (hv : b.volume = a.volume) :
     availability e a - availability e b = C.hotHeat * CarnotTheorems.carnotEfficiency T

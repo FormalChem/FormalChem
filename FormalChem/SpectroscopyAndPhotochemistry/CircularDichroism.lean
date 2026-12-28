@@ -229,7 +229,7 @@ theorem kuhnFactor_abs_le_dipole_norm_ratio {μ m : Dipole H} {x y : H} {left ri
 absorption. In detailed balance the total emission rate is then proportional
 to the electric dipole strength, since the magnetic interference cancels. -/
 theorem einstein_absorption_balance
-    (model : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions)
+    (model : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.EinsteinCoefficientSystem)
     {μ m : Dipole H} {x y : H} {left right T lower upper A B₁₂ B₂₁ density calibration : ℝ}
     (line : RosenfeldAbsorption μ m x y left right)
     (eqm : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium

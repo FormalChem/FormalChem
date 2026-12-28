@@ -509,7 +509,7 @@ open Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients in
 /-- Natural linewidth tied to the upstream Einstein coefficients: whenever the two-level
 populations match the Planck spectrum at two distinct temperatures, the spontaneous rate
 satisfies `A₂₁ = B₂₁ · (Planck prefactor)`, hence `Γ = ħ B₂₁ · (Planck prefactor)`. -/
-theorem naturalLinewidth_eq (m : ModelAssumptions) {ħ A21 B12 B21 T1 T2 L1 U1 L2 U2 : ℝ}
+theorem naturalLinewidth_eq (m : EinsteinCoefficientSystem) {ħ A21 B12 B21 T1 T2 L1 U1 L2 U2 : ℝ}
     (hT1 : 0 < T1) (hT2 : 0 < T2) (hne : T1 ≠ T2) (hB : 0 < B12)
     (eq1 : Equilibrium m T1 L1 U1 A21 B12 B21 (planckDensity m T1))
     (eq2 : Equilibrium m T2 L2 U2 A21 B12 B21 (planckDensity m T2)) :

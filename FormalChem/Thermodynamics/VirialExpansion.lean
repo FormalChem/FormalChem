@@ -2,7 +2,7 @@ module
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateInterface
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import Chemlib.Thermodynamics.VanDerWaals
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -79,15 +79,16 @@ theorem vdwExpansion (h₀ : 0 ≤ b * ρ) (h₁ : b * ρ < 1) :
   ring
 
 /-- The second coefficient vanishes at the Boyle temperature. -/
-theorem vdwSecond_at_boyle (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) :
+theorem vdwSecond_at_boyle (M : Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters a b R) :
     vdwSecond a b R (vdwBoyle a b R) = 0 := by
   unfold vdwSecond vdwBoyle
   field_simp [M.attraction_pos.ne', M.excludedVolume_pos.ne', M.gasConstant_pos.ne']
   ring
 
 /-- Temperature dependence of the sign of the second coefficient. -/
-theorem vdwSecond_sign (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hT : 0 <
-    T) :
+theorem vdwSecond_sign
+    (M : Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters a b R)
+    (hT : 0 < T) :
     (vdwSecond a b R T < 0 ↔ T < vdwBoyle a b R) ∧
     (0 < vdwSecond a b R T ↔ vdwBoyle a b R < T) := by
   obtain ⟨_, hb, hR⟩ := M
@@ -340,7 +341,7 @@ theorem density_absRemainder_limit (hZ : ContDiffAt ℝ 2 Z 0) (h₀ : Z 0 = 1) 
 
 open Chemlib.Foundations.Premises Chemlib.Foundations.Units
 open Chemlib.Thermodynamics.EquationOfStateClass
-open Chemlib.Thermodynamics.EquationOfStateQuantity
+open Chemlib.Thermodynamics.EquationOfStateClass
 open Chemlib.Thermodynamics.VanDerWaals (VanDerWaalsFluid)
 
 /-- Molar density is reciprocal molar volume, in moles per cubic metre. -/

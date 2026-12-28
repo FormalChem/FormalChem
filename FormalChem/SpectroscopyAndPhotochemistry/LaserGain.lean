@@ -59,7 +59,7 @@ the weighted detailed-balance relation. `lineShape` collects the positive
 lineshape, photon-energy and group-velocity factors of the cross section. -/
 structure GainMedium where
   /-- Atomic levels and statistical weights. -/
-  atom : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions
+  atom : Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.EinsteinCoefficientSystem
   /-- Absorption coefficient. -/
   B12 : ℝ
   /-- Stimulated emission coefficient. -/

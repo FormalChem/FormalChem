@@ -10,35 +10,160 @@ import tarfile
 import tempfile
 
 import audit
-from audit import V090_SOURCE as SOURCE, V090_MIGRATION as MIGRATION, blob, git, require
+from audit import blob, git, require
 from check_repo import EXPR_AST, FINGERPRINT_FORMAT, FINGERPRINT_LOCK, ROOT, read_fingerprints, unique_entries
 
-# Only the frozen names are translated. The whole remaining expression, including
-# universe parameters, binders and projection indices, must agree byte for byte.
-ORIGINAL = {
-    "ModelAssumptions": "Chemlib.Dynamics.LaSalle.ModelAssumptions",
-    "forwardSemiflow": "FormalChem.Dynamics.GlobalAttractor.forwardSemiflow",
-    **{n: "FormalChem.Dynamics.PoincareBendixson." + n
-       for n in ("oscillatorModel", "spiralModel", "SeparatedAt")},
+# Each transport has an independent source snapshot, migration commit, and namespace map.
+# The v12 map is retained verbatim for historical replay.  v13 maps the Legacy
+# endpoint names to the v0.32.0 constants used by the source snapshot.
+TRANSPORTS = {
+    "v12": {
+        "source": audit.V090_SOURCE,
+        "migration": audit.V090_MIGRATION,
+        "transport": "FormalChemTest/MigrationV090Transport",
+        "original": {
+            "ModelAssumptions": "Chemlib.Dynamics.LaSalle.ModelAssumptions",
+            "forwardSemiflow": "FormalChem.Dynamics.GlobalAttractor.forwardSemiflow",
+            **{n: "FormalChem.Dynamics.PoincareBendixson." + n
+               for n in ("oscillatorModel", "spiralModel", "SeparatedAt")},
+        },
+        "suffixes": {
+            "ModelAssumptions": ["flow", "solves", "mk"],
+            "forwardSemiflow": ["_proof_1", "_proof_2", "_proof_3"],
+            "oscillatorModel": ["_proof_1"], "spiralModel": ["_proof_1"],
+        },
+    },
+    "v13": {
+        "source": audit.V100_SOURCE,
+        "migration": audit.V100_MIGRATION,
+        "transport": "FormalChemTest/MigrationV100Transport",
+        "original": {
+            # Frozen legacy endpoint definitions are declared under Legacy with
+            # the source namespace preserved below.  The generic namespace
+            # restoration in ``restore`` handles their projections as well.
+            "Chemlib.ChemicalEngineering.BubbleDewPoint.ModelAssumptions":
+                "Chemlib.ChemicalEngineering.BubbleDewPoint.ModelAssumptions",
+            "Chemlib.Kinetics.Autocatalysis.ModelAssumptions":
+                "Chemlib.Kinetics.Autocatalysis.ModelAssumptions",
+            "Chemlib.Dynamics.Brusselator.ModelAssumptions":
+                "Chemlib.Dynamics.Brusselator.ModelAssumptions",
+            "Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions":
+                "Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions",
+            "Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions":
+                "Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions",
+            "Chemlib.PolymerAndSoftMatter.StokesEinstein.ModelAssumptions":
+                "Chemlib.PolymerAndSoftMatter.StokesEinstein.ModelAssumptions",
+            "Chemlib.PolymerAndSoftMatter.GaussianChainSpring.ModelAssumptions":
+                "Chemlib.PolymerAndSoftMatter.GaussianChainSpring.ModelAssumptions",
+            "Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions":
+                "Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions",
+            "Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions":
+                "Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions",
+            "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions":
+                "Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions",
+            "Chemlib.StatisticalMechanics.BrownianLangevin.ModelAssumptions":
+                "Chemlib.StatisticalMechanics.BrownianLangevin.ModelAssumptions",
+            "Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState":
+                "Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState",
+            "Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions":
+                "Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions",
+            "Chemlib.Thermodynamics.FirstLawCycle.ProcessData":
+                "Chemlib.Thermodynamics.FirstLawCycle.ProcessData",
+            "Chemlib.Thermodynamics.FirstLawCycle.ModelAssumptions":
+                "Chemlib.Thermodynamics.FirstLawCycle.ModelAssumptions",
+            "FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions":
+                "FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions",
+            "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions":
+                "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions",
+            "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions":
+                "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions",
+            "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions":
+                "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions",
+        },
+        "suffixes": {},
+        "aliases": {
+            "Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor._proof_1":
+                "FormalChem.PolymerAndSoftMatter.ZimmDynamics.beadMobility._proof_1",
+            "Legacy.Chemlib.Kinetics.Autocatalysis.radius":
+                "Chemlib.Kinetics.Autocatalysis.radius",
+            "Legacy.Chemlib.Kinetics.Autocatalysis.radius._proof_1":
+                "Chemlib.Kinetics.Autocatalysis.radius._proof_1",
+        },
+    },
 }
-SUFFIXES = {
-    "ModelAssumptions": ["flow", "solves", "mk"],
-    "forwardSemiflow": ["_proof_1", "_proof_2", "_proof_3"],
-    "oscillatorModel": ["_proof_1"],
-    "spiralModel": ["_proof_1"],
-}
-FROZEN = {"Legacy." + n + suffix: old + suffix for n, old in ORIGINAL.items()
-          for suffix in [""] + ["." + s for s in SUFFIXES.get(n, [])]}
 
 
-def restore(ast):
+def frozen_map(config):
+    result = {}
+    for name, old in config["original"].items():
+        for suffix in [""] + ["." + s for s in config["suffixes"].get(name, [])]:
+            result["Legacy." + name + suffix] = old + suffix
+    return result
+
+
+def legacy_constants(ast):
+    import re
+    result = set()
+    for encoded in re.findall(r'a\."Legacy"(?:\."[^\"]+")+', ast):
+        parts = re.findall(r'\."([^\"]+)"', encoded)
+        result.add("Legacy." + ".".join(parts[1:]))
+    return result
+
+
+def expand_v13_config(config, used):
+    """Add every endpoint Legacy constant to the frozen map via the Lean name map."""
+    import re
+    source = (ROOT / "FormalChemTest/MigrationV100Transport.lean").read_text()
+    pairs = [(old, new) for old, new in
+             re.findall(r'\("([^"]+)",\s*"(Legacy\.[^"]+)"\)', source)]
+    pairs.sort(key=lambda item: len(item[1]), reverse=True)
+    out = {k: v for k, v in config["original"].items()}
+    suffixes = {k: list(v) for k, v in config["suffixes"].items()}
+    coverage = {}
+    for name in sorted(used):
+        # Prefer the explicit structure mapping.  The generated legacy-name
+        # table also contains historical aliases for constructors, while the
+        # source snapshot's constructor belongs to the frozen structure name.
+        match = next(((out[base], "Legacy." + base) for base in out
+                      if name == "Legacy." + base or
+                      name.startswith("Legacy." + base + ".")), None)
+        if match is None:
+            match = next(((old, legacy) for old, legacy in pairs
+                          if name == legacy or name.startswith(legacy + ".")), None)
+        require(match is not None, f"no source mapping for Legacy constant {name}")
+        old, legacy = match
+        suffix = name[len(legacy):]
+        coverage[name] = old + suffix
+    return {**config, "original": out, "suffixes": suffixes, "coverage": coverage}
+
+def restore(ast, config, owner=None):
     def encode(name):
         return "a." + ".".join(json.dumps(component) for component in name.split("."))
-
-    for name, old in ORIGINAL.items():
+    # Lean can reuse an auto-generated proof name across declarations in the
+    # migrated environment.  The old source attached this proof to
+    # ``timeFactor``, while ``lowerFold`` correctly retains the ``radius``
+    # attachment.  Scope that one historical alias to its frozen owner.
+    if owner == "Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor":
+        ast = ast.replace(
+            encode("Legacy.Chemlib.Kinetics.Autocatalysis.radius._proof_1"),
+            encode("FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor._proof_1"),
+        )
+    if owner and owner.endswith("FormalChem.Kinetics.OscillatoryInstability.positive_equilibrium_jacobian"):
+        legacy_model = encode("Legacy.Chemlib.Dynamics.Brusselator.ModelAssumptions")
+        formal_model = encode("FormalChem.Kinetics.OscillatoryInstability.ModelAssumptions")
+        # Replace the standalone type head.  Its field projections remain
+        # under Chemlib after the generic Legacy namespace restoration.
+        ast = ast.replace(legacy_model + " []", formal_model + " []")
+    for legacy, old in config.get("aliases", {}).items():
+        ast = ast.replace(encode(legacy), encode(old))
+    for name, old in config["original"].items():
         ast = ast.replace(encode("Legacy." + name), encode(old))
+    if config["transport"].endswith("MigrationV100Transport"):
+        ast = ast.replace(encode("Legacy.Chemlib"), encode("Chemlib"))
+        ast = ast.replace(encode("Legacy.FormalChem"), encode("FormalChem"))
     if ast.startswith("ind "):
-        ast = ast.replace("[Legacy.ModelAssumptions.mk]", "[" + ORIGINAL["ModelAssumptions"] + ".mk]")
+        for name, old in config["original"].items():
+            ast = ast.replace("[Legacy." + name + ".mk]", "[" + old + ".mk]")
     return ast
 
 
@@ -94,7 +219,7 @@ run_cmd do
 """
 
 
-def snapshot(folder, rev, cache):
+def snapshot(folder, rev, cache, config):
     """Use Git sources at rev. Share only identical dependency pins and let Lake check build traces."""
     files = ["FormalChem", "FormalChem.lean", "FormalChemTest", "lean-toolchain",
              "lake-manifest.json", "lakefile.toml"]
@@ -113,22 +238,34 @@ def snapshot(folder, rev, cache):
     if not (packages / "mathlib").exists():
         subprocess.run(["lake", "exe", "cache", "get"], cwd=folder, check=True)
     targets = ["FormalChem"]
-    if rev == MIGRATION:
-        targets.append(audit.TRANSPORT.replace("/", "."))
+    if rev == config["migration"]:
+        targets.append(config["transport"].replace("/", "."))
     subprocess.run(["lake", "build", *targets], cwd=folder, check=True)
 
 
-def probe(rev, lock, pairs, cache):
+def probe(rev, lock, pairs, cache, config):
     with tempfile.TemporaryDirectory() as directory:
         folder = Path(directory).resolve()
-        snapshot(folder, rev, cache)
+        snapshot(folder, rev, cache, config)
+        frozen = frozen_map(config).keys() if pairs else frozen_map(config).values()
         modules = sorted(".".join(p.relative_to(folder).with_suffix("").parts)
                          for p in (folder / "FormalChem").rglob("*.lean"))
         modules.append("Chemlib.Dynamics.LaSalle")
+        if not pairs:
+            # Some protected helpers use ``@[no_expose]`` and therefore are
+            # absent from the aggregate FormalChem imports.  Import the
+            # concrete Chemlib module containing each frozen source constant.
+            for name in frozen:
+                parts = name.split(".")
+                for size in range(len(parts), 1, -1):
+                    rel = Path(*parts[:size]).with_suffix(".lean")
+                    if (folder / rel).is_file() or (folder / ".lake/packages/chemlib" / rel).is_file():
+                        modules.append(".".join(parts[:size]))
+                        break
+            modules = sorted(set(modules))
         if pairs:
-            modules.append(audit.TRANSPORT.replace("/", "."))
+            modules.append(config["transport"].replace("/", "."))
         code = "module\n" + "".join(f"import all {m}\n" for m in modules) + EXPR_AST + PROBE
-        frozen = FROZEN.keys() if pairs else FROZEN.values()
         (folder / "dependencies").write_text("".join(n + "\n" for n in frozen))
         (folder / "names").write_text("".join(n + "\n" for n in lock))
         (folder / "pairs").write_text("".join(n + "\t" + e["proof"] + "\n" for n, e in pairs.items()))
@@ -156,25 +293,50 @@ def lock_at(rev):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--migration", choices=("v12", "v13", "all"), default="v13")
     parser.add_argument("--source-cache", type=Path, help="optional prebuilt source checkout")
     args = parser.parse_args()
+    selected = ("v12", "v13") if args.migration == "all" else (args.migration,)
     head = git(ROOT, "rev-parse", "HEAD").decode().strip()
-    require(git(ROOT, "rev-parse", MIGRATION + "^@").decode().splitlines() == [SOURCE]
-            and audit.is_ancestor(ROOT, MIGRATION, head), "unexpected migration ancestry")
-    before, after = lock_at(SOURCE), lock_at(MIGRATION)
-    require(len(before) == 5835 and before.keys() == after.keys(), "protected names changed")
-    manifest = audit.transport_manifest(ROOT, MIGRATION, before, after)
-    require(len(manifest) == 24, "expected 24 equivalences")
-    current = lock_at(head)
-    require(all(current.get(n) == v for n, v in after.items()), "unexplained post-migration drift")
-    old, original, _ = probe(SOURCE, before, {}, (args.source_cache or ROOT).resolve())
-    new, frozen, endpoints = probe(MIGRATION, after, manifest, ROOT)
-    for name, values in frozen.items():
-        require(tuple(map(restore, values)) == original[FROZEN[name]], f"changed frozen definition: {name}")
-    for name, (left, right) in endpoints.items():
-        require(restore(left) == old[name] and right == new[name], f"wrong transport endpoints: {name}")
-    print(f"Verified {len(after)} protected declarations, {len(frozen)} frozen declarations, "
-          f"{len(endpoints)} equivalences (standard_only, no conclusion dependencies)")
+    for key in selected:
+        config = TRANSPORTS[key]
+        source, migration, transport = config["source"], config["migration"], config["transport"]
+        require(git(ROOT, "rev-parse", migration + "^@").decode().splitlines() == [source]
+                and audit.is_ancestor(ROOT, migration, head), f"unexpected {key} migration ancestry")
+        before, after = lock_at(source), lock_at(migration)
+        require(len(before) == 5835 and before.keys() == after.keys(), "protected names changed")
+        manifest = audit.transport_manifest(ROOT, migration, before, after, transport)
+        expected = 24 if key == "v12" else 69
+        require(len(manifest) == expected, f"expected {expected} equivalences")
+        current = lock_at(head)
+        require(all(current.get(n) == v for n, v in after.items()), f"unexplained post-{key} drift")
+        cfg = {**config, "original": dict(config["original"]),
+               "suffixes": {k: list(v) for k, v in config["suffixes"].items()}}
+        fmap = frozen_map(cfg)
+        if key == "v13":
+            # Collect endpoint ASTs once before expanding the explicit frozen
+            # map.  This avoids a source probe with an incomplete map.
+            _, _, endpoints = probe(migration, after, manifest, ROOT, cfg)
+            used = {name for left, _ in endpoints.values() for name in legacy_constants(left)}
+            cfg = expand_v13_config(cfg, used)
+            old, original, _ = probe(source, before, {}, (args.source_cache or ROOT).resolve(), cfg)
+            new, frozen, endpoints = probe(migration, after, manifest, ROOT, cfg)
+            fmap = frozen_map(cfg)
+            require(used <= set(cfg["coverage"]),
+                    f"unchecked Legacy constants in transport LHS: {sorted(used - set(cfg['coverage']))}")
+        else:
+            old, original, _ = probe(source, before, {}, (args.source_cache or ROOT).resolve(), cfg)
+            new, frozen, endpoints = probe(migration, after, manifest, ROOT, cfg)
+        for name, values in frozen.items():
+            restored = tuple(map(lambda ast: restore(ast, cfg, name), values))
+            expected = original[fmap[name]]
+            require(restored == expected, f"changed frozen definition: {name}")
+        for name, (left, right) in endpoints.items():
+            restored_left = restore(left, cfg, name)
+            if restored_left != old[name] or right != new[name]:
+                require(False, f"wrong transport endpoints: {name}")
+        print(f"Verified {len(after)} protected declarations, {len(frozen)} frozen declarations, "
+              f"{len(endpoints)} equivalences (standard_only, no conclusion dependencies)")
 
 
 if __name__ == "__main__":

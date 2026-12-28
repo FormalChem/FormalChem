@@ -2,7 +2,7 @@ module
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateInterface
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import FormalChem.Thermodynamics.VirialExpansion
 public import Chemlib.Thermodynamics.MaxwellRelations
 public import Chemlib.Thermodynamics.VanDerWaals
@@ -42,7 +42,7 @@ Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
   `(lo, hi)` (`pressureDrop_cools`) and strictly heating when `lo < hi` and `coefficient < 0` on
   `(lo, hi)` (`pressureDrop_heats`, whereas at `lo = hi` open-interval sign hypotheses hold
   vacuously with `θ lo = θ hi`); for a van der Waals fluid
-  (`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R`) on the physical branch `b < V`
+  (`Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters a b R`) on the physical branch `b < V`
   (dimensionless `b / V ∈ (0, 1)`), `inversionPressure` peaks uniquely at `V = 3 * b` with `p = a
   / (3 * b^2)` (`inversionPressure_maximum`), and given a critical-point proof `hc :
   Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc` attains `9 * p_c` and `T = 3 * T_c`
@@ -57,7 +57,7 @@ Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
   critical singularity invalidates `entropy_pressure_partial`, `enthalpy_pressure_partial`, and
   `isenthalpic_slope`; breaking `continuous`, `enthalpy_eq`, or `temperature_diff` removes
   `pressureDrop_cools`, `pressureDrop_heats`, and `idealGas_throttling`; and violating `b < V` or
-  `Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions` breaks `vanDerWaals_inversion`,
+  `Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters` breaks `vanDerWaals_inversion`,
   `inversionPressure_maximum`, `inversionPeak_critical_ratios`, and
   `inversionTemperature_lt_dilute_limit`.
 - **Regime-independent results**: `entropy_pressure_partial` and `enthalpy_pressure_partial`
@@ -369,7 +369,7 @@ def inversionPressure (a b V : ℝ) : ℝ := (a / b ^ 2) * (2 * b / V - 3 * (b /
 
 /-- Exact inversion locus on a physical, differentiable van der Waals branch. -/
 theorem vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z ≠ 0)
-    {a b R : ℝ} (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hV : b <
+    {a b R : ℝ} (M : Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters a b R) (hV : b <
       volume G z)
     (heos : ∀ᶠ t in 𝓝 z.1, (z.2 + a / volume G (t, z.2) ^ 2) *
       (volume G (t, z.2) - b) = R * t) :
@@ -417,7 +417,7 @@ theorem vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z
 
 /-- The peak is unique; completing the square in reciprocal volume gives the bound. -/
 theorem inversionPressure_maximum {a b R V : ℝ} (M :
-    Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R)
+    Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters a b R)
     (hV : b < V) :
     inversionPressure a b V ≤ a / (3 * b ^ 2) ∧
     (inversionPressure a b V = a / (3 * b ^ 2) ↔ V = 3 * b) := by
@@ -434,7 +434,7 @@ theorem inversionPressure_maximum {a b R V : ℝ} (M :
 
 /-- Peak pressure and temperature expressed in the critical constants of the same EOS. -/
 theorem inversionPeak_critical_ratios {a b R Tc Vc : ℝ}
-    (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hc :
+    (M : Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters a b R) (hc :
       Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc) :
     inversionPressure a b (3 * b) = 9 * Chemlib.Thermodynamics.VanDerWaals.pressure a b R Tc Vc ∧
     inversionTemperature a b R (3 * b) = 8 * a / (9 * R * b) ∧
@@ -469,7 +469,7 @@ theorem inversionTemperature_dilute_limit (a b R : ℝ) :
 
 /-- Upper bound from the dilute inversion temperature. -/
 theorem inversionTemperature_lt_dilute_limit {a b R V : ℝ}
-    (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hV : b < V) :
+    (M : Chemlib.Thermodynamics.VanDerWaals.VanDerWaalsParameters a b R) (hV : b < V) :
     inversionTemperature a b R V < 2 * a / (R * b) := by
   have hv := M.excludedVolume_pos.trans hV
   have hx := div_pos M.excludedVolume_pos hv

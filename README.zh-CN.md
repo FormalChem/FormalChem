@@ -29,7 +29,7 @@
 [`chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib.*`）之上。每条活跃条目都是登记在
 [`formalization.yaml`](formalization.yaml) 中的 `proved` `core_library` 模块，经过内核验证，并由独立双盲语义审计覆盖。
 
-本库依赖 [`FormalChem/chemlib@v0.32.0`](https://github.com/FormalChem/chemlib/tree/v0.32.0)，
+本库依赖 [`FormalChem/chemlib@v0.33.1`](https://github.com/FormalChem/chemlib/tree/v0.33.1)，
 使用 Lean `v4.36.0` 与 `mathlib` `v4.36.0`；全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ### 三层结构
@@ -50,17 +50,17 @@
 
 ## 一览
 
-| 指标 | `FormalChem` | `chemlib`（`v0.32.0`） | 核心栈合计 |
+| 指标 | `FormalChem` | `chemlib`（`v0.33.1`） | 核心栈合计 |
 |---|---:|---:|---:|
-| 活跃目录条目 | **266**（另 **111** 个已晋升） | **420**（另 4 条退役） | **686** |
-| 登记定理 | **5,835** | **9,116** | **14,951** |
-| 已审声明 | **5,835** | **9,128** | **14,963** |
-| `verified_faithful` | **54** | **212** | **266** |
-| `verified_with_caveats` | **212** | **208** | **420** |
+| 活跃目录条目 | **266**（另 **111** 个已晋升） | **419**（另 4 条退役） | **685** |
+| 登记定理 | **5,835** | **9,114** | **14,949** |
+| 已审声明 | **5,835** | **9,126** | **14,961** |
+| `verified_faithful` | **52** | **212** | **264** |
+| `verified_with_caveats` | **214** | **207** | **421** |
 | `stale` | **0** | **0** | **0** |
-| 有见证的前提结构体 | **81** 个模块中 **101** 个（**101/101**） | **123** | **224** |
+| 有见证的前提结构体 | **81** 个模块中 **101** 个（**101/101**） | **121** | **222** |
 | 核心接口组 | — | **11** 个内核准入核心类（3 个原接口降级为普通结构体） | — |
-| Lean 模块 | **307** 个原生模块（306 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（22 个登记命名空间） | **456**（433 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
+| Lean 模块 | **307** 个原生模块（306 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（22 个登记命名空间） | **455**（432 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
 
 每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **81 / 81**
 个含前提模块均配备五点式 `## ModelAssumptions` 文档串，机器可读任务板在 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
@@ -68,7 +68,7 @@
 
 全部 **307 / 307** 个已编译 `.olean` 文件均携带 Lean 4.36 原生 module 数据（`lake exe module-system`），
 **0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **53 / 306** 个库模块（17%）为导入孤立模块
-（既不导入也不被其他本地模块导入）。仓库另含 [`FormalChemTest/`](FormalChemTest/) 下 **5** 个模块与
+（既不导入也不被其他本地模块导入）。仓库另含 [`FormalChemTest/`](FormalChemTest/) 下 **6** 个模块与
 [`Examples/`](Examples/) 下 **8** 个端到端工作流示例。
 
 ---
@@ -78,7 +78,7 @@
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.32.0
+lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.33.1
 python3 -B scripts/kernel.py --type-index  # 构建后重新生成 catalog/type_index.json.gz
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
@@ -107,7 +107,7 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 | 路径 | 内容 |
 |---|---|
-| [`FormalChem/`](FormalChem/) | **306** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**307** 个原生模块；`FormalChem.*`，**266** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **5** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
+| [`FormalChem/`](FormalChem/) | **306** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**307** 个原生模块；`FormalChem.*`，**266** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **6** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
 | [`formalization.yaml`](formalization.yaml) | 条目、声明与公理档位的权威登记簿 |
 | [`catalog/`](catalog/) | 领域目录、语义元数据、专家审查队列，以及纯 AST 声明类型索引 [`catalog/type_index.json.gz`](catalog/type_index.json.gz)（覆盖 **306** 个模块的 **15,417** 条声明，由 `python3 -B scripts/kernel.py --type-index` 生成） |
 | [`docs/`](docs/) | 自动生成的索引与手写指南 |

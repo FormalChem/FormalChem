@@ -352,7 +352,7 @@ theorem adapted_row_slope {D : Submodule ℂ X} {n : ℕ} (x : D) (hn : ‖x‖ 
     (b : OrthonormalBasis (Fin n) ℂ Dᗮ) (E K s : ℝ) (levels : Fin n → ℝ)
     (gap : ∀ i, levels i ≠ E) (V : X →L[ℂ] X) (hV : V.toLinearMap.IsSymmetric)
     (hx : compression D V x = (s : ℂ) • x) :
-    let M : Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n :=
+    let M : Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel n :=
       splitModel x b E levels gap V hV
     ∃ (e : ℂ → ℂ) (w : ℂ → Fin n → ℂ), AnalyticAt ℂ e 0 ∧ e 0 = E ∧
       (∀ᶠ t in 𝓝 0, M.Eigenpair t (e t) (w t)) ∧
