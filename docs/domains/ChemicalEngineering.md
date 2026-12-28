@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ChemicalEngineering:begin -->
-14 proved entries; 310 kernel-verified theorems in the `ChemicalEngineering` namespace.
+14 proved entries; 310 kernel-verified theorems; 1 statement-audited entries carrying 0 audited declarations in the `ChemicalEngineering` namespace.
 <!-- generated:domain-summary:ChemicalEngineering:end -->
 
 <!-- generated:domain-table:ChemicalEngineering:begin -->
@@ -23,6 +23,7 @@
 | `M5-W33-UnderwoodReflux` | `FormalChem/ChemicalEngineering/UnderwoodReflux.lean` | 29 | 0 | Underwood equations for minimum reflux |
 | `M6-TransportAndStoichiometryBridge` | `FormalChem/ChemicalEngineering/TransportAndStoichiometryBridge.lean` | 10 | 0 | Diffusion and reversible dissociative electron transfer |
 | `M6-ChemicalEngineeringSynthesis` | `FormalChem/ChemicalEngineering/ChemicalEngineeringSynthesis.lean` | 6 | 0 | Reactor, utility and separation design bounds |
+| `TASK-42-OpenOpenAxialDispersionMoments` | `FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean` | 0 | 0 | Open-open axial-dispersion concentration moment boundary-value problem |
 <!-- generated:domain-table:ChemicalEngineering:end -->
 
 *Assumptions.* Reactors assume constant volumetric flow, no pressure drop or temperature gradient, ideal plug flow or complete mixing, and a positive strictly increasing consumption rate on the operating interval. The Semenov model uses a lumped heat capacity, one zero-order Arrhenius source, linear Newton cooling and the Frank-Kamenetskii linearization in the exponent. Transport assumes isothermal first-order reaction with constant diffusivity, Fickian quasi-steady diffusion, no external mass-transfer resistance, and a strictly positive Thiele modulus. Separations assume ideal stages and constant molar flow. Fenske additionally assumes constant relative volatility $\alpha > 1$ and total reflux; Kremser works at a finite positive absorption factor $A = L/(mV)$ with a dilute solute, a linear equilibrium relation and a solute-free entering solvent, or concentrations measured relative to inlet equilibrium.
