@@ -206,7 +206,7 @@ theorem yStar_concave (hα : 1 < α) {a x b : ℝ} (ha : 0 ≤ a) (hax : a ≤ x
 
 /-- The binary Raoult–Dalton model in `BubbleDewPoint` gives the constant-volatility curve. -/
 theorem yStar_eq_relativeVolatility_vapor
-    (n : Chemlib.ChemicalEngineering.BubbleDewPoint.ModelAssumptions Bool)
+    (n : Chemlib.ChemicalEngineering.BubbleDewPoint.BubbleDewSystem Bool)
     (hx0 : 0 < n.x true) (hx1 : n.x true < 1) (hyf : 0 < n.y false)
     (hα : 1 < n.sat true / n.sat false) :
     n.y true = yStar (n.sat true / n.sat false) (n.x true) := by

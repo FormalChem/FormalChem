@@ -681,6 +681,21 @@ def check_line_limits(limit):
         require(count <= limit, f"line limit: {name}: {count} > {limit}")
 
 
+def check_docgen_pin_guard():
+    """Keep the docgen lock on the same Chemlib revision as the project lock."""
+    def chemlib(path):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rows = [row for row in data.get("packages", []) if row.get("name") == "chemlib"]
+        require(len(rows) == 1, f"invalid Chemlib pin in {path}")
+        return rows[0].get("rev"), rows[0].get("inputRev")
+    root_manifest = ROOT / "lake-manifest.json"
+    docgen_manifest = ROOT / "tools/docgen/lake-manifest.json"
+    if not root_manifest.is_file() or not docgen_manifest.is_file():
+        return
+    root_pin = chemlib(root_manifest)
+    docgen_pin = chemlib(docgen_manifest)
+    require(docgen_pin == root_pin, "docgen Chemlib pin drift")
+
 def check_modules(entries=None):
     if entries is None:
         entries, _ = validate_entries()
@@ -1155,6 +1170,7 @@ def main():
     entries, proved_files = validate_entries()
     check_expert_review_queue(entries)
     check_modules(entries)
+    check_docgen_pin_guard()
     with (ROOT / "formalchem.toml").open("rb") as stream:
         quality = tomllib.load(stream)["quality"]
     forbid_bare_tactic = quality["require_zero_bare_mathlib_tactic_import"]

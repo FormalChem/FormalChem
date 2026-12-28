@@ -1,3 +1,61 @@
+## [0.10.0] - 2026-12-28
+
+Synchronized with [`FormalChem/chemlib@v0.33.1`](https://github.com/FormalChem/chemlib/releases/tag/v0.33.1) (`7bf6c287`) on
+Lean `v4.36.0` / Mathlib `v4.36.0` (`fc4f59e5`, byte-identical). This is a lockstep dependency migration: the migration
+commit `496b93fa` updates **28** local `FormalChem/*.lean` files (the `ModelAssumptions` → domain-semantic structure
+renames, `EquationOfStateQuantity` → `EquationOfStateClass` consolidation, and module relocations for the
+`*Core` → `<Module>/Basic` and dimensional-module moves), keeps all **5,835** protected declarations (**0** added,
+**0** removed, **0** renamed), and accounts for every protected declaration with zero blind fingerprint refresh:
+**5,766** declarations retain byte-identical locked ASTs, and the **69** Group C statement-fingerprint changes (owned
+by **23** entries) are each backed by an independent-structure Lean equivalence theorem in
+`FormalChemTest/MigrationV100Transport.lean` (**0** `abbrev` aliases, standard three axioms `propext` /
+`Classical.choice` / `Quot.sound`, zero conclusion dependencies, **19** frozen legacy definitions).
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v13`**: dependency migration record for `v0.32.0` → `v0.33.1` (`b692c1ae` → `7bf6c287`),
+  binding the **69** changed declaration fingerprints (owned by **23** Group C entries), **28** changed local
+  `FormalChem/*.lean` files, **320** changed watched upstream `Chemlib/*.lean` files (**271** modified, **24**
+  added, **25** removed), and the upstream audit/catalog digests.
+- **201 post-migration dual-blind re-audits** anchored at `63898bb2` (descending from `496b93fa`) for every
+  affected entry, covering **5,835 / 5,835** active declarations: **36** `verified_faithful`, **165**
+  `verified_with_caveats`, **0** `needs_revision`, **0** `stale`. Existing caveats are preserved verbatim; the
+  **23** Group C owners add the `MigrationV100Transport` type-transport caveat, the **2** field-type-only entries
+  (`M5-W25-LaserGain`, `M5-W29-SilicateWeathering`) add the rename caveat, and `M5-W29-RoothaanHall` replaces
+  its stale `BrillouinTheorem.ModelAssumptions` spelling with `BrillouinTheorem.HartreeFockSystem`. Two entries
+  (`M5-W29-SilicateWeathering`, `M6-SoftMatterBiochemSynthesis`) move from `verified_faithful` to
+  `verified_with_caveats` under the new truthful migration caveat, giving **52** `verified_faithful` and **214**
+  `verified_with_caveats` across the **266** active entries.
+- **Protected declaration accountability (`5,835 / 5,835`)**: `FormalChemTest/MigrationV100Transport.lean` and
+  `FormalChemTest/MigrationV100Transport.manifest.json` bind every changed declaration to its two locked ASTs and
+  a distinct Lean equivalence theorem at the migration commit; `scripts/replay_transport.py --migration v13`
+  replays the transport left- and right-hand sides at both pinned commits. No `--update-fingerprints` blanket
+  refresh was used.
+- **Generalized v12 + v13 migration auditing**: `scripts/audit.py` and `scripts/replay_transport.py` generalize
+  transport replay and dependency-migration verification across the v12 and v13 ranges, and
+  `scripts/check_repo.py` adds `check_docgen_pin_guard` to keep `tools/docgen/lake-manifest.json` pinned to the
+  same `chemlib@v0.33.1` revision as the root `lake-manifest.json`.
+
+### Changed
+
+- **Dependency upgraded** to `chemlib@v0.33.1` (`7bf6c287`): **419** proved entries (**9,114** registered
+  theorems; **4** retired entries in `v0.33.0`, **13** in total), **9,126** audited declarations, **212**
+  `verified_faithful`, **207** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **121** witnessed
+  premise structures, **11** kernel-admitted core classes, **455** compiled modules (**432** non-barrel + **22**
+  barrels + root `Chemlib.lean`), and **22,825** indexed type declarations.
+- **Combined core stack with `chemlib@v0.33.1`**: **685** active entries, **14,949** registered theorems,
+  **14,961** audited declarations, **264** `verified_faithful`, **421** `verified_with_caveats`, **0** `stale`,
+  and **222** witnessed premise structures.
+- **Docs**: updated bilingual READMEs, task guides, `lakefile.toml`, and `CITATION.cff` to `0.10.0` /
+  `chemlib@v0.33.1`, and refreshed the generated documentation (`docs/ASSUMPTION_LEDGER.md` line counts and
+  audit coverage blocks).
+
+### Verification
+
+- `python3 -B scripts/check_repo.py` (full kernel axiom check), `python3 -B scripts/docs_build.py --check`,
+  `python3 -B scripts/build_blueprint.py --check`, and `python3 -B scripts/self_test_ci.py --fast` all exit `0`
+  with **0** stale records.
+
 ## [0.9.0] - 2026-12-27
 
 Synchronized with [`FormalChem/chemlib@v0.32.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.32.0) (`b692c1ae`) on

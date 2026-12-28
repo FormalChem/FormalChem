@@ -292,7 +292,7 @@ theorem discrete_diffusion_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1
   exact (div_pos (mul_pos (by linarith) (by linarith)) (by positivity)).ne'
 
 /-- Solvent parameters and the dimensionless constant in the subchain drag. -/
-structure ModelAssumptions extends chain : GaussianChainSpring.ModelAssumptions,
+structure ModelAssumptions extends chain : GaussianChainSpring.GaussianChainModel,
     Chemlib.Foundations.Premises.PositiveTemperature where
   /-- Solvent viscosity. -/
   eta : ℝ

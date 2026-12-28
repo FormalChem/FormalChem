@@ -2,7 +2,7 @@ module
 
 public import Chemlib.Foundations.Premises
 public import Chemlib.Thermodynamics.EquationOfStateInterface
-public import Chemlib.Thermodynamics.EquationOfStateQuantity
+public import Chemlib.Thermodynamics.EquationOfStateInterface
 public import FormalChem.Thermodynamics.VirialExpansion
 public import FormalChem.Thermodynamics.ColligativeProperties
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv

@@ -472,7 +472,7 @@ theorem stationary_iff_canonical (M : Model n) {S C : Mat n} (hc : Cᵀ * S * C 
 /-- A determinant satisfying the upstream Slater–Condon single-substitution rule
 has the same occupied–virtual stationarity test in its molecular-orbital basis. -/
 theorem brillouin_stationarity {p q : ℕ} (N :
-    Chemlib.QuantumChemistry.BrillouinTheorem.ModelAssumptions p q)
+    Chemlib.QuantumChemistry.BrillouinTheorem.HartreeFockSystem p q)
     (M : Model n) {C S : Mat n} (hc : Cᵀ * S * C = 1) (s : Finset (Fin n))
     (a : {i // i ∈ s} → Fin p) (r : {i // i ∉ s} → Fin q)
     (basis_match : ∀ i j, (Cᵀ * fock M (density C s) * C) i.val j.val =

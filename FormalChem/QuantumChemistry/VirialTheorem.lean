@@ -106,15 +106,15 @@ end Operator
 /-- In the prerequisite's perturbation model, a commutator tangent to a
 change of basis gives zero first variation of the actual analytic eigenvalue. -/
 theorem perturbation_commutator_stationary {n : ℕ}
-    (M : Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions n)
+    (M : Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel n)
     (D : Matrix (Option (Fin n)) (Option (Fin n)) ℂ)
     (hD : M.perturbation = M.unperturbedMatrix * D - D * M.unperturbedMatrix) :
     ∃ (e : ℂ → ℂ) (w : ℂ → Fin n → ℂ), e 0 = M.base ∧
       (∀ᶠ t in 𝓝 0, M.Eigenpair t (e t) (w t)) ∧ HasDerivAt e 0 0 := by
   obtain ⟨e, w, _, hw, he, h0, h⟩ := M.analytic_eigenpair
   have hd := congrArg (fun A : Matrix (Option (Fin n)) (Option (Fin n)) ℂ => A none none) hD
-  simp only [Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation,
-    Chemlib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbedMatrix,
+  simp only [Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel.perturbation,
+    Chemlib.QuantumChemistry.PerturbationSeries.PerturbationModel.unperturbedMatrix,
     Matrix.sub_apply, Matrix.diagonal_mul, Option.elim_none, Matrix.mul_diagonal, mul_comm,
     sub_self, Complex.ofReal_eq_zero] at hd
   exact ⟨e, w, he, h, by simpa [hd] using M.first_order hw h0 h⟩

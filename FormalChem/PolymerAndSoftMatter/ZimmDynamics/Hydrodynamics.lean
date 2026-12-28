@@ -87,7 +87,7 @@ theorem pairSum_by_separation (N : ℕ) (f : ℕ → ℝ) :
 
 /-- The inverse-distance moment of the Gaussian end-to-end density fixes
 the dimensionless amplitude A = sqrt(6/pi) for a theta subchain. -/
-theorem gaussian_inverse_distance (G : GaussianChainSpring.ModelAssumptions) :
+theorem gaussian_inverse_distance (G : GaussianChainSpring.GaussianChainModel) :
     (∫ r in Ioi (0:ℝ), r⁻¹ * (4*π*r^2 * GaussianChainSpring.density G r)) =
       √(6/π) / (G.length * √(G.segments:ℝ)) := by
   let rate := Chemlib.PolymerAndSoftMatter.FreelyJointedChain.radialRate G.segments G.length

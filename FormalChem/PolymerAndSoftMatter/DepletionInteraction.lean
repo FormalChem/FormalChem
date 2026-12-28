@@ -76,12 +76,12 @@ private theorem overlapVolume_pos {a r : ℝ} (hr : 0 ≤ r) (hlt : r < 2 * a) :
 
 /-- The ideal pressure is the molar van 't Hoff pressure evaluated at the mass
 concentration `n * Mn / N_A` corresponding to number density `n`. -/
-def pressure (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions) (N_A n : ℝ) : ℝ :=
+def pressure (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel) (N_A n : ℝ) : ℝ :=
   Chemlib.PolymerAndSoftMatter.OsmoticVirial.idealPressure m (n * m.Mn / N_A)
 
 /-- Ideal osmotic pressure in terms of number density. -/
 theorem pressure_eq_number_density (m :
-    Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions) (N_A n : ℝ) :
+    Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel) (N_A n : ℝ) :
     pressure m N_A n = n * (m.R / N_A) * m.T := by
   unfold pressure Chemlib.PolymerAndSoftMatter.OsmoticVirial.idealPressure
   rw [div_eq_mul_inv (n * m.Mn), div_eq_mul_inv m.R]
@@ -150,7 +150,7 @@ theorem potential_strictMono_distance {p R σ : ℝ} (hp : 0 < p) (hR : 0 < R) :
 
 /-- Well depth increases with depletant concentration. -/
 theorem depth_strictMono_concentration (m :
-    Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions)
+    Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel)
     {N_A R σ r : ℝ} (hN : 0 < N_A) (hR : 0 < R)
     (hr : 2 * R ≤ r) (hlt : r < 2 * (R + σ)) :
     StrictMono (fun n => depth (pressure m N_A n) R σ r) := by
@@ -162,7 +162,7 @@ theorem depth_strictMono_concentration (m :
 
 /-- Higher depletant concentration lowers the potential. -/
 theorem potential_strictAnti_concentration (m :
-    Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions)
+    Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel)
     {N_A R σ r : ℝ} (hN : 0 < N_A) (hR : 0 < R)
     (hr : 2 * R ≤ r) (hlt : r < 2 * (R + σ)) :
     StrictAnti (fun n => potential (pressure m N_A n) R σ r) := by
@@ -171,7 +171,7 @@ theorem potential_strictAnti_concentration (m :
 
 /-- Well depth scales linearly with concentration. -/
 theorem depth_linear_concentration (m :
-    Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions) (N_A n R σ r : ℝ) :
+    Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel) (N_A n R σ r : ℝ) :
     depth (pressure m N_A n) R σ r = n * depth (pressure m N_A 1) R σ r := by
   simp only [depth, potential, pressure_eq_number_density]
   ring
@@ -186,7 +186,7 @@ theorem attraction_range {p R σ : ℝ} (hp : 0 < p) (hR : 0 < R) :
 
 /-- Attraction range for an ideal depletant. -/
 theorem ideal_attraction_range (m :
-    Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions) {N_A n R σ : ℝ}
+    Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel) {N_A n R σ : ℝ}
     (hN : 0 < N_A) (hn : 0 < n) (hR : 0 < R) :
     {h : ℝ | 0 ≤ h ∧ potential (pressure m N_A n) R σ (2 * R + h) ≠ 0} = Ico 0 (2 * σ) := by
   apply attraction_range _ hR
@@ -196,7 +196,7 @@ theorem ideal_attraction_range (m :
 /-- Identifying the ideal depletant's exclusion radius with its hydrodynamic
 radius expresses the measured range directly in terms of the diffusion coefficient. -/
 theorem range_from_diffusion (s :
-    Chemlib.PolymerAndSoftMatter.StokesEinstein.ModelAssumptions) {p R : ℝ}
+    Chemlib.PolymerAndSoftMatter.StokesEinstein.StokesEinsteinModel) {p R : ℝ}
     (hp : 0 < p) (hR : 0 < R) :
     {h : ℝ | 0 ≤ h ∧ potential p R s.a (2 * R + h) ≠ 0} =
       Ico 0 (2 * Chemlib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius s.k s.T s.eta

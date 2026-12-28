@@ -32,7 +32,7 @@ open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos)
 
 /-- Arrhenius adsorption is per unit pressure, with reference pressure `p₀`. -/
 def langmuirModelOfArrhenius (ν Ea Ed R T nMax p p₀ : ℝ)
-    (hν : 0 < ν) (hn : 0 < nMax) (hp : 0 < p) (hp₀ : 0 < p₀) : ModelAssumptions where
+    (hν : 0 < ν) (hn : 0 < nMax) (hp : 0 < p) (hp₀ : 0 < p₀) : LangmuirParameters where
   ka := arrhenius ν Ea R T / p₀
   ka_pos := div_pos (arrhenius_pos hν) hp₀
   kd := arrhenius ν Ed R T
@@ -45,7 +45,7 @@ def langmuirModelOfArrhenius (ν Ea Ed R T nMax p p₀ : ℝ)
 /-- Specialize both activation factors to the SI molar gas constant at temperature `T`. -/
 def langmuirModelOfArrheniusSI (ν Ea Ed T nMax p p₀ : ℝ)
     (hν : 0 < ν) (hT : 0 < T) (hn : 0 < nMax) (hp : 0 < p) (hp₀ : 0 < p₀) :
-    ModelAssumptions :=
+    LangmuirParameters :=
   let state := Chemlib.Foundations.Units.thermalStateOf T hT
   langmuirModelOfArrhenius ν Ea Ed state.R state.T nMax p p₀ hν hn hp hp₀
 
@@ -166,7 +166,7 @@ open Chemlib.ChemicalEngineering.HenryLaw (henryConstant)
 
 /-- The finite lattice supplies the free energy; the derivative is the continuum one. -/
 theorem finiteLattice_osmoticPressure_tendsto
-    (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions)
+    (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel)
     {N ns0 np0 : ℕ} {cEff : ℝ} (hN : 0 < N) (hns : 0 < ns0) (hnp : 0 < np0) (hcEff : 0 < cEff)
     (hchain : (N : ℝ) = chainSites m) :
     let φ : ℝ := ((N * np0 : ℕ) : ℝ) / ((ns0 + N * np0 : ℕ) : ℝ)
@@ -191,7 +191,7 @@ theorem finiteLattice_osmoticPressure_tendsto
 /-- Curvature at infinite dilution in mass-concentration coordinates. The cubic tail for
 positive concentrations is bounded by `OsmoticVirial.osmoticPressure_remainder_bound`. -/
 theorem osmoticPressure_secondDeriv_zero
-    (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions) :
+    (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel) :
     HasDerivAt (deriv (osmoticPressure m)) (2 * m.R * m.T * secondVirial m) 0 := by
   let slope (x : ℝ) := -(m.R * m.T / m.V1) * (-m.vBar / (1 - m.vBar * x) +
     (1 - 1 / chainSites m) * m.vBar + 2 * m.χ * m.vBar ^ 2 * x)
@@ -219,7 +219,7 @@ theorem osmoticPressure_secondDeriv_zero
 `deriv (deriv (osmoticPressure m)) 0 = 2 * m.R * m.T * secondVirial m`, consuming
 `OsmoticVirial.osmoticPressure_remainder_bound`. -/
 theorem osmoticPressure_taylor_remainder_bound
-    (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.ModelAssumptions)
+    (m : Chemlib.PolymerAndSoftMatter.OsmoticVirial.OsmoticVirialModel)
     {c : ℝ} (hc : 0 ≤ c) (hφ : m.vBar * c < 1) :
     |osmoticPressure m c - idealPressure m c -
         (deriv (deriv (osmoticPressure m)) 0 / 2) * c ^ 2| ≤
