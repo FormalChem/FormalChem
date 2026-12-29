@@ -132344,3 +132344,125 @@ audited_declarations:
 - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.limiting_current
 - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.no_depletion_iff
 ```
+
+```yaml
+record_id: SA-M5-W21-AlkaneIsomers-v9
+audit_kind: catalog_entry
+entry_id: M5-W21-AlkaneIsomers
+module: FormalChem/Structure/AlkaneIsomers.lean
+watched_files:
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/PolyaEnumeration.lean
+- Chemlib/Structure/StructureClass.lean
+- FormalChem/Structure/AlkaneIsomers.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 10001539064b826c4b0a7ff4e6ffc5c83cee7d31
+review_date: '2026-12-29'
+scope: independent dual-blind proof-only re-audit after heartbeat optimization commit 10001539
+derived_status: fresh
+supersedes: SA-M5-W21-AlkaneIsomers-v8
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The enumeration counts unlabelled topological carbon skeletons of maximum degree four with implicit hydrogens; stereoisomers,
+  conformers, isotopes, heteroatom substitution, and three-dimensional geometry are not modelled.
+- The recursive species and Pólya–Otter recurrence are formal combinatorial constructions; a bijection with isomorphism classes
+  of unrooted simple-graph carbon trees is outside the proved declarations of this module.
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 10001539064b826c4b0a7ff4e6ffc5c83cee7d31
+notes: 'Proof-only heartbeat optimization at 10001539 (peak 225k -> 150k heartbeats, removed maxHeartbeats 1000000, added
+  private per-index helper lemmas). Zero public statement changes, zero fingerprint drift, standard_only verified.'
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_two
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_three
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_four
+- FormalChem.Structure.AlkaneIsomers.graded_burnside
+- FormalChem.Structure.AlkaneIsomers.cycleCoeff_eq_coeff
+- FormalChem.Structure.AlkaneIsomers.radical_zero
+- FormalChem.Structure.AlkaneIsomers.radical_recurrence
+- FormalChem.Structure.AlkaneIsomers.radical_divisibility
+- FormalChem.Structure.AlkaneIsomers.radical_initial
+- FormalChem.Structure.AlkaneIsomers.card_planted
+- FormalChem.Structure.AlkaneIsomers.vertex_recurrence
+- FormalChem.Structure.AlkaneIsomers.edge_recurrence
+- FormalChem.Structure.AlkaneIsomers.symmetry_recurrence
+- FormalChem.Structure.AlkaneIsomers.alkane_initial
+- FormalChem.Structure.AlkaneIsomers.center_dissimilarity
+- FormalChem.Structure.AlkaneIsomers.height_stabilizes
+- FormalChem.Structure.AlkaneIsomers.alkane_eq_center_coeff
+- FormalChem.Structure.AlkaneIsomers.alkane_nonneg
+```
+
+```yaml
+record_id: SA-M5-W32-DegreeBoundedTrees-v9
+audit_kind: catalog_entry
+entry_id: M5-W32-DegreeBoundedTrees
+module: FormalChem/Structure/DegreeBoundedTrees.lean
+watched_files:
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/PolyaEnumeration.lean
+- Chemlib/Structure/StructureClass.lean
+- FormalChem/Structure/AlkaneIsomers.lean
+- FormalChem/Structure/DegreeBoundedTrees.lean
+- FormalChem/Structure/DegreeBoundedTrees/Inventories.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 10001539064b826c4b0a7ff4e6ffc5c83cee7d31
+review_date: '2026-12-29'
+scope: independent dual-blind proof-only re-audit after heartbeat optimization commit 10001539
+derived_status: fresh
+supersedes: SA-M5-W32-DegreeBoundedTrees-v8
+auditors:
+  claude_sonnet_5_5: verified_faithful
+  minimax_m4: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  generating_model_family: openai
+  independent_of_author: true
+  review_commit: 10001539064b826c4b0a7ff4e6ffc5c83cee7d31
+notes: 'Proof-only heartbeat optimization at 10001539 (Inventories peak 224k -> 80k heartbeats, AlkaneIsomers peak 225k ->
+  150k heartbeats, removed maxHeartbeats 1000000, added private per-index helper lemmas). Zero public statement changes,
+  zero fingerprint drift, standard_only verified.'
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Structure.DegreeBoundedTrees.planted_cycle_index
+- FormalChem.Structure.DegreeBoundedTrees.vertex_cycle_index
+- FormalChem.Structure.DegreeBoundedTrees.otter_dissymmetry
+- FormalChem.Structure.DegreeBoundedTrees.butane_dissymmetry
+- FormalChem.Structure.DegreeBoundedTrees.free_card_centered
+- FormalChem.Structure.DegreeBoundedTrees.otter_count
+- FormalChem.Structure.DegreeBoundedTrees.planted_supermultiplicative
+- FormalChem.Structure.DegreeBoundedTrees.planted_growth
+- FormalChem.Structure.DegreeBoundedTrees.otter_growth
+- FormalChem.Structure.DegreeBoundedTrees.finite_tree_iso_class
+- FormalChem.Structure.DegreeBoundedTrees.planted_coeff
+- FormalChem.Structure.DegreeBoundedTrees.free_coeff
+- FormalChem.Structure.DegreeBoundedTrees.planted_first_ten
+- FormalChem.Structure.DegreeBoundedTrees.free_first_ten
+- FormalChem.Structure.DegreeBoundedTrees.planted_exponential_bound
+```

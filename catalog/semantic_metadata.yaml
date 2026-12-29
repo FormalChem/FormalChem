@@ -1446,7 +1446,7 @@ entries:
     - The index type may be any finite type, including the empty type.
     - The perturbation bound is stated in the operator norm of the perturbing matrix.
   M5-W21-AlkaneIsomers:
-    record_id: SA-M5-W21-AlkaneIsomers-v8
+    record_id: SA-M5-W21-AlkaneIsomers-v9
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.AlkaneIsomers.card_planted
     rationale: Rooted and edge-rooted branch recurrences built from cycle indices of permutation groups
@@ -2657,7 +2657,7 @@ entries:
       extension by neighbour multiplicities shows equal stable histograms decide isomorphism for trees.
     caveats: []
   M5-W32-DegreeBoundedTrees:
-    record_id: SA-M5-W32-DegreeBoundedTrees-v8
+    record_id: SA-M5-W32-DegreeBoundedTrees-v9
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.DegreeBoundedTrees.otter_count
     rationale: Planted and free tree series built from the cycle indices of the symmetric groups, with
