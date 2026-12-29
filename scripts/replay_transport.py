@@ -419,6 +419,8 @@ def snapshot(folder, rev, cache, config):
         shutil.copytree(cache / ".lake/build", folder / ".lake/build")
     if not (packages / "mathlib").exists():
         subprocess.run(["lake", "exe", "cache", "get"], cwd=folder, check=True)
+    if not (packages / "chemlib").exists():
+        subprocess.run(["lake", "exe", "chemlib-cache", "get"], cwd=folder, check=False)
     targets = ["FormalChem"]
     if rev == config["migration"]:
         targets.append(config["transport"].replace("/", "."))
@@ -475,7 +477,7 @@ def lock_at(rev):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--migration", choices=("v12", "v13", "v14", "all"), default="v13")
+    parser.add_argument("--migration", choices=("v12", "v13", "v14", "all"), default="v14")
     parser.add_argument("--source-cache", type=Path, help="optional prebuilt source checkout")
     args = parser.parse_args()
     selected = ("v12", "v13", "v14") if args.migration == "all" else (args.migration,)
@@ -490,7 +492,8 @@ def main():
         manifest = audit.transport_manifest(ROOT, migration, before, after, transport)
         expected = config["expected"]
         require(len(manifest) == expected, f"expected {expected} equivalences")
-        current = lock_at(head)
+        next_rev = {"v12": audit.V100_SOURCE, "v13": audit.V110_SOURCE}.get(key, head)
+        current = lock_at(next_rev)
         require(all(current.get(n) == v for n, v in after.items()), f"unexplained post-{key} drift")
         cfg = {**config, "original": dict(config["original"]),
                "suffixes": {k: list(v) for k, v in config["suffixes"].items()}}
