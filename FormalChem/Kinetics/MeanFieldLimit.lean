@@ -133,7 +133,7 @@ theorem uniform_mean_square {X : Ω → ℝ → E} {c : ℝ → E} {M : Ω → �
     (hC : (∫ ω, pathSup T (M ω) ^ 2 ∂μ) ≤ C / V) :
     (∫ ω, pathSup T (fun s => X ω s-c s)^2 ∂μ) ≤ Real.exp (2*L*T)*C/V := by
   have he : Real.exp (2*L*T) = Real.exp (L*T)^2 := by
-    rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+    rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
   rw [he, mul_div_assoc]
   apply le_trans _ (mul_le_mul_of_nonneg_left hC (sq_nonneg _))
   rw [← integral_const_mul]
@@ -154,7 +154,7 @@ theorem uniform_mean_square_initial {X : Ω → ℝ → E} {c : ℝ → E} {M : 
     (hC : (∫ ω, pathSup T (M ω) ^ 2 ∂μ) ≤ C / V) :
     (∫ ω, pathSup T (fun s => X ω s-c s)^2 ∂μ) ≤ 2*Real.exp (2*L*T)*(a^2+C/V) := by
   have he : Real.exp (2*L*T) = Real.exp (L*T)^2 := by
-    rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+    rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
   have hp : 0 ≤ 2 * Real.exp (L*T)^2 := by positivity
   rw [he]
   apply le_trans _ (mul_le_mul_of_nonneg_left (add_le_add_right hC (a^2)) hp)

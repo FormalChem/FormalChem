@@ -510,7 +510,7 @@ theorem high_frequency_phase :
   rw [← ray_arg]
   apply ((continuousAt_arg (x := 1 - I) (Or.inl (by simp))).tendsto.comp (direction_limit p)).congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with w hw
-  rw [impedance_ray p hw, arg_real_mul _ (div_pos (res_pos p) (mul_pos two_pos (rate_pos p hw)))]
+  rw [impedance_ray p hw, arg_ofReal_mul (div_pos (res_pos p) (mul_pos two_pos (rate_pos p hw)))]
   rfl
 
 /-- Penetration depth follows an inverse square root law. -/

@@ -343,6 +343,7 @@ theorem exact_recovery_at_schmidtRank (T : E →ₗ[ℂ] F) (k : ℕ)
 
 -- Retain the DecidableEq parameter of the public theorem.
 set_option linter.unusedDecidableInType false in
+set_option linter.unusedFintypeInType false in
 /-- For any two physical block configurations, concatenate their ordered lists
 of site matrices and contract between the open boundary indices. -/
 @[nolint unusedArguments]
@@ -415,7 +416,7 @@ private theorem local_minimizer_exists (H : {H : E →L[ℂ] E // H.IsSymmetric}
   let S := A.range
   let x : S := ⟨A old, ⟨old, rfl⟩⟩
   let f (u : S) := H.val.reApplyInnerSelf (u : E)
-  have hf : Continuous f := H.val.reApplyInnerSelf_continuous.comp continuous_subtype_val
+  have hf : Continuous f := H.val.reApplyInnerSelf_continuous.comp continuous_subtypeVal
   let := FiniteDimensional.proper_rclike ℂ S
   have hx : x ∈ Metric.sphere (0 : S) 1 := by simpa [x] using ho
   obtain ⟨y, hy, hmin⟩ := (isCompact_sphere (0 : S) 1).exists_isMinOn ⟨x, hx⟩ hf.continuousOn

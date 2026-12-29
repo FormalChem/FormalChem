@@ -57,7 +57,8 @@ private theorem backward_bounded {h : E →ᵇ F} (hl : LipschitzWith 1 h)
     have step (w : E × F) (b : ℝ) (he : e w ≤ b) (ht : e (T w) ≤ b) : e w ≤ q*b := by
       let v : E × F := (w.1,h w.1)
       have hv : dist w v = e w := max_eq_right (by simp [v])
-      have dg := (m.lip.dist_le_mul w v).trans (mul_le_mul_of_nonneg_left (hv.le.trans he) m.k.2)
+      have dg := (m.lip.dist_le_mul w v).trans
+        (mul_le_mul_of_nonneg_left (hv.le.trans he) m.k.val_nonneg)
       have dx : dist (T w).1 (T v).1 ≤ m.k*b := by
         simp only [eqT,Prod.fst_add, v,dist_add_left]
         exact (le_max_left _ _).trans dg
@@ -71,7 +72,7 @@ private theorem backward_bounded {h : E →ᵇ F} (hl : LipschitzWith 1 h)
       rw [← recover w,← recover v]
       apply (m.normalBlock.symm.toContinuousLinearMap.dist_le_opNorm _ _).trans
       apply (mul_le_mul m.normal_bound ((dist_sub_sub_le _ _ _ _).trans
-        (add_le_add dy ((le_max_right _ _).trans dg))) dist_nonneg m.u.2).trans
+        (add_le_add dy ((le_max_right _ _).trans dg))) dist_nonneg m.u.val_nonneg).trans
       exact le_of_eq (by dsimp [q]; ring)
     have bd (j n : ℕ) : e (T^[n] z) ≤ q^j*(M+‖h‖) := by
       induction j generalizing n with
@@ -252,7 +253,7 @@ private theorem center_energy (r : RateAssumptions M) {h : X → Y}
     simpa only [dist_eq_norm,add_comm] using H
   have bd : dist z (a,h a) ≤ ‖z.1-a‖+‖z.2-h z.1‖ :=
     max_le (by rw [dist_eq_norm]; exact le_add_of_nonneg_right (norm_nonneg _)) dy
-  have df := (force_distance r z (a,h a)).1.trans (mul_le_mul_of_nonneg_left bd r.L.2)
+  have df := (force_distance r z (a,h a)).1.trans (mul_le_mul_of_nonneg_left bd r.L.val_nonneg)
   have H := neg_le_of_abs_le ((abs_real_inner_le_norm (z.1-a) _).trans
     (mul_le_mul_of_nonneg_left df (norm_nonneg _)))
   change _ ≤ ⟪_,(M.center z.1 + _) - (M.center a + _)⟫
@@ -281,7 +282,7 @@ private theorem terminal_tracking (r : RateAssumptions M) {h : X → Y} (g : Cen
     change ⟪e t,de t⟫ ≤ -(r.α-2*r.L)*‖e t‖^2 at eb
     have gap : 0 ≤ (r.α-4*(r.L : ℝ))*‖e t‖^2 :=
       mul_nonneg (sub_nonneg.mpr r.small.le) (sq_nonneg _)
-    have sqb : 0 ≤ (r.L : ℝ)*(‖b t‖-‖e t‖)^2 := mul_nonneg r.L.2 (sq_nonneg _)
+    have sqb : 0 ≤ (r.L : ℝ)*(‖b t‖-‖e t‖)^2 := mul_nonneg r.L.val_nonneg (sq_nonneg _)
     linarith only [cb,eb,sqb,gap]
   have H := weighted_mono (fun t => (hb t).norm_sq.sub (he t).norm_sq) bound hs
   change Real.exp _*(‖b s‖^2-‖e s‖^2) ≤ Real.exp _*(‖b T‖^2-‖e T‖^2) at H
@@ -360,7 +361,8 @@ theorem reduction [FiniteDimensional ℝ X] (r : RateAssumptions M) {h : X → Y
     (LocallyAttracting M.flow ↔ LocallyAttracting (reducedFlow M g)) := by
   let _R := reducedFlow M g
   have graph_bd (x : X) : ‖(x,h x)‖ = ‖x‖ := max_eq_left (graph_norm hl g.zero x)
-  have gap : 0 < r.α-2*(r.L : ℝ) := by linarith only [r.small,show 0 ≤ (r.L : ℝ) from r.L.2]
+  have gap : 0 < r.α-2*(r.L : ℝ) := by
+    linarith only [r.small, show 0 ≤ (r.L : ℝ) from r.L.val_nonneg]
   refine ⟨⟨?_,?_⟩,⟨?_,?_⟩⟩
   · intro H ε hε
     obtain ⟨δ,hδ,bd⟩ := H ε hε
@@ -402,7 +404,7 @@ theorem carr_approximation [FiniteDimensional ℝ X] (r : RateAssumptions M) {h 
     (fun x => h x-φ x) =O[𝓝 0] (fun x => ‖x‖^p) := by
   obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show p ≠ 0 by omega)
   let a := r.α-2*(r.L : ℝ)
-  have ha : 0 < a := by dsimp [a]; linarith only [r.small,show 0 ≤ (r.L : ℝ) from r.L.2]
+  have ha : 0 < a := by dsimp [a]; linarith only [r.small,show 0 ≤ (r.L : ℝ) from r.L.val_nonneg]
   let β := a/(2*((n:ℝ)+1))
   have hβ : 0 < β := by dsimp [β]; positivity
   have rate : ((n:ℝ)+1)*β = a/2 := by dsimp [β]; field_simp

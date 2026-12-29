@@ -232,7 +232,7 @@ def model : DominatedModel E F := by
           : gain o * o.L * amplification o ≤ o.k) (norm_nonneg _)
     · have H := o.lip.dist_le_mul (orbit o x t) (orbit o y t)
       simp only [dist_eq_norm] at H
-      exact H.trans (mul_le_mul_of_nonneg_left (separation o x y ht) o.L.2)
+      exact H.trans (mul_le_mul_of_nonneg_left (separation o x y ht) o.L.val_nonneg)
   have flatR : HasFDerivAt R (0 : (E × F) →L[ℝ] (E × F)) 0 := by
     rw [hasFDerivAt_iff_isLittleO,isLittleO_iff]
     intro η hη
@@ -330,7 +330,7 @@ theorem center_positive_multiplier {E : Type*} [NormedAddCommGroup E] [NormedSpa
     have repr : a = Real.exp ε * Real.exp ε := by
       rw [← Real.exp_add, show ε+ε = Real.log a by dsimp [ε]; ring,
           Real.exp_log (zero_lt_one.trans ha)]
-    rw [repr,mul_pow, mul_comm ε (n:ℝ), Real.exp_nat_mul] at e
+    rw [repr,mul_pow, mul_comm ε (n:ℝ), Real.exp_natCast_mul] at e
     exact hn.not_ge ((mul_le_mul_iff_left₀ (pow_pos (Real.exp_pos _) n)).mp e)
   rcases lt_trichotomy μ 1 with h | eq | h
   · have inv : A.symm v = μ⁻¹ • v := A.injective (by simp [map_smul,eigen,smul_smul,hμ.ne'])

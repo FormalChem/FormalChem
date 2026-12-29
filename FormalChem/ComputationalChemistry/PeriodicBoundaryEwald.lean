@@ -128,7 +128,7 @@ private theorem sumGauss₁ {c : ℝ} (hc : 0 < c) (x : ℝ) :
     have hn : Summable (fun n : ℕ => exp (-b * (n:ℝ)^2)) := by
       apply Summable.of_nonneg_of_le (fun _ => (exp_pos _).le) (f := fun n : ℕ => (exp (-b))^n)
       · intro n
-        rw [← Real.exp_nat_mul, Real.exp_le_exp]
+        rw [← Real.exp_natCast_mul, Real.exp_le_exp]
         have : (n:ℝ) ≤ (n:ℝ)^2 := by exact_mod_cast (show n ≤ n^2 by nlinarith)
         nlinarith
       · apply summable_geometric_of_lt_one (exp_pos _).le
@@ -169,17 +169,18 @@ theorem lattice_gaussian_summable {c : ℝ} (hc : 0 < c) (x : Point) : Summable 
 
 /-- Phase of a reciprocal mode. -/
 @[no_expose] def phase (x : Point) (k : Mode) : ℂ :=
-  triple (fun n => fourier n (x 0 : UnitAddCircle))
-    (fun n => fourier n (x 1 : UnitAddCircle)) (fun n => fourier n (x 2 : UnitAddCircle)) k
+  triple (fun n => AddCircle.fourier n (x 0 : UnitAddCircle))
+    (fun n => AddCircle.fourier n (x 1 : UnitAddCircle))
+    (fun n => AddCircle.fourier n (x 2 : UnitAddCircle)) k
 
 private theorem norm_phase (x : Point) (k : Mode) : ‖phase x k‖ = 1 := by
-  simp only [phase, triple, norm_mul, fourier_apply, Circle.norm_coe, mul_one]
+  simp only [phase, triple, norm_mul, AddCircle.fourier_apply, Circle.norm_coe, mul_one]
 
 private def wave (a x : ℝ) (k : ℤ) : ℂ :=
-  (exp (-π / a^2 * (k:ℝ)^2) : ℂ) * fourier k (x : UnitAddCircle)
+  (exp (-π / a^2 * (k:ℝ)^2) : ℂ) * AddCircle.fourier k (x : UnitAddCircle)
 
 private theorem norm_wave (a x : ℝ) (k : ℤ) : ‖wave a x k‖ = exp (-π / a^2 * (k:ℝ)^2) := by
-  simp only [wave, norm_mul, fourier_apply, Circle.norm_coe, mul_one, Complex.norm_real,
+  simp only [wave, norm_mul, AddCircle.fourier_apply, Circle.norm_coe, mul_one, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos (exp_pos _)]
 
 private theorem wave_sum {a : ℝ} (ha : 0 < a) (x : ℝ) : Summable fun k => ‖wave a x k‖ := by
@@ -372,7 +373,7 @@ private theorem corrected_deriv {a : ℝ} (ha : 0 < a) (x : Point) (k : Mode) :
     simpa only [corrected, reciprocalTerm, waveDensity, uniformCorrection, gaussian, radiusSq,
       phase, triple, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, Int.cast_zero, zero_add,
       zero_pow (by decide : 2 ≠ 0), add_zero, mul_zero, Real.exp_zero, div_zero, zero_mul,
-      ite_true, fourier_zero, mul_one, Complex.one_re] using
+      ite_true, AddCircle.fourier_zero, mul_one, Complex.one_re] using
       (show HasDerivAt (fun t : ℝ => -(1/(2*t^2))) (a⁻¹^3) a by
         convert h using 1 <;> first | rfl | (dsimp; field_simp; ring))
   · have hd : radiusSq 0 k ≠ 0 := fun h => hz (origin_unique h)

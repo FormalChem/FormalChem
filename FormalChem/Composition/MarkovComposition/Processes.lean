@@ -1,6 +1,7 @@
 module
 
 public import FormalChem.Composition.HypergraphCategory
+public import Mathlib.LinearAlgebra.Matrix.Dual
 public import Chemlib.Composition.SignalFlowGraphs
 public import Chemlib.Dynamics.DetailedBalance
 

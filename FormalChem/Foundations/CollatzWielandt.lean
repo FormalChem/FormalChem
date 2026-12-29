@@ -60,10 +60,23 @@ private theorem realEigenvalue_le_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0
   obtain ⟨s, _, hs, _, _, _, hrad⟩ := exists_spectral_radius hA
   have h := le_iSup₂ (f := fun (z : ℂ) (_ : z ∈ spectrum ℂ (A.map Complex.ofReal)) =>
     (‖z‖₊ : ℝ≥0∞)) (r : ℂ) (complexEigenvalue_iff.mp hz)
-  rw [← spectralRadius_eq_of_unital, hrad, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm,
-    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr] at h
-  simpa [radius, hrad, ENNReal.toReal_ofReal hs, ENNReal.toReal_ofReal hr] using
-    ENNReal.toReal_mono ENNReal.ofReal_ne_top h
+  have hspectral : (⨆ z ∈ spectrum ℂ (A.map Complex.ofReal), (‖z‖₊ : ℝ≥0∞)) =
+      spectralRadius ℂ (A.map Complex.ofReal) := by
+    simpa only [eNorm_eq_nnNorm] using (spectralRadius_eq_of_unital (A.map Complex.ofReal)).symm
+  have hnorm : ENNReal.ofReal r = (‖(r : ℂ)‖₊ : ℝ≥0∞) := by
+    calc
+      ENNReal.ofReal r = ENNReal.ofReal ‖r‖ := by
+        rw [Real.norm_eq_abs, abs_of_nonneg hr]
+      _ = (‖r‖₊ : ℝ≥0∞) := ENNReal.ofReal_eq_coe_nnreal (norm_nonneg r)
+      _ = (‖(r : ℂ)‖₊ : ℝ≥0∞) := by norm_num [Complex.norm_real, abs_of_nonneg hr]
+  have h' : ENNReal.ofReal r ≤ spectralRadius ℂ (A.map Complex.ofReal) := by
+    rw [hnorm, ← hspectral]
+    exact h
+  rw [hrad] at h'
+  have hreal : r ≤ s := by
+    simpa [ENNReal.toReal_ofReal hr, ENNReal.toReal_ofReal hs] using
+      ENNReal.toReal_mono ENNReal.ofReal_ne_top h'
+  simpa [radius, hrad, ENNReal.toReal_ofReal hs] using hreal
 
 omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 private theorem positive_coord {x : ι → ℝ} (hx : 0 ≤ x) (hn : x ≠ 0) : ∃ i, 0 < x i := by

@@ -1,6 +1,7 @@
 module
 
 public import FormalChem.Composition.PassiveNetworks.Dirichlet
+public import Mathlib.LinearAlgebra.Matrix.Dual
 
 /-!
 # Complex port relations of resistive and inductive networks

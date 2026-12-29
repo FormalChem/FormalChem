@@ -584,13 +584,13 @@ private structure Profile (r : Space → ℝ) : Prop where
 
 private theorem profile_of_finite {r : Space → ℝ} (hr : r ∈ finiteDensities) : Profile r := by
   refine ⟨hr.2.1, (integrable_norm_rpow_iff hr.2.1.aestronglyMeasurable (by norm_num)
-    (by norm_num [ENNReal.div_eq_top])).mp ?_⟩
+    (by norm_num [ENNReal.div_eq_top_iff])).mp ?_⟩
   simpa [Real.norm_eq_abs, abs_of_nonneg (hr.1 _), ENNReal.toReal_div] using hr.2.2.1
 
 private theorem absPower {r : Space → ℝ} (h : Profile r) :
     Integrable (fun x => |r x| ^ (5/3 : ℝ)) := by
   simpa [Real.norm_eq_abs, ENNReal.toReal_div] using
-    h.lp.integrable_norm_rpow (by norm_num) (by norm_num [ENNReal.div_eq_top])
+    h.lp.integrable_norm_rpow (by norm_num) (by norm_num [ENNReal.div_eq_top_iff])
 
 private theorem radius_estimate {r : Space → ℝ} (h : Profile r) :
     ∃ C : ℝ, ∀ x : Space, Integrable (fun y => |r y| / ‖x-y‖) ∧ (∫ y, |r y| / ‖x-y‖) ≤ C := by

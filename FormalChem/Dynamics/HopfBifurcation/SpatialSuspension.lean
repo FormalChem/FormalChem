@@ -221,7 +221,7 @@ theorem spatial_suspension_data :
   filter_upwards [small.filter_mono nhdsWithin_le_nhds,rate.filter_mono nhdsWithin_le_nhds,
     self_mem_nhdsWithin] with a sz rt ha
   have ha' : 0 < a := ha
-  let L' : ℝ≥0 := ⟨a*K,mul_nonneg ha'.le K.2⟩
+  let L' : ℝ≥0 := ⟨a*K,mul_nonneg ha'.le K.val_nonneg⟩
   let V' := a • V
   have lip' : LipschitzWith L' V' := by
     apply LipschitzWith.of_dist_le_mul
@@ -270,7 +270,14 @@ theorem spatial_suspension_data :
     forcing_flat := by
       have H := dV.const_smul a
       change HasFDerivAt V' _ 0 at H
-      simpa only [smul_zero] using H
+      change HasFDerivAt V' (a • (0 : (SpatialCenter × ℝ) →L[ℝ] (SpatialCenter × ℝ))) 0 at H
+      have hz : a • (0 : (SpatialCenter × ℝ) →L[ℝ] (SpatialCenter × ℝ)) = 0 := by
+        apply ContinuousLinearMap.ext
+        intro z
+        change a • (0 : SpatialCenter × ℝ) = 0
+        simp
+      rw [hz] at H
+      exact H
     L := L'
     lip := lip'
     ode := by

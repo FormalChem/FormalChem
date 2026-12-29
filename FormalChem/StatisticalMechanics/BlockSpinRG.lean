@@ -117,7 +117,7 @@ theorem partition_decimation (K : ℝ) (n : ℕ) :
     partition (transfer K) (2*n+1) =
       exp (2*(n+1 : ℝ)*bondShift K) * partition (transfer (blockCoupling 2 K)) n := by
   rw [partition_trace, partition_trace, show 2*n+1+1 = 2*(n+1) by omega,
-    pow_mul, transfer_square, smul_pow, trace_smul, smul_eq_mul, ← Real.exp_nat_mul]
+    pow_mul, transfer_square, smul_pow, trace_smul, smul_eq_mul, ← Real.exp_natCast_mul]
   push_cast
   ring_nf
 

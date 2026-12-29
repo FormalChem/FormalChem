@@ -1,4 +1,5 @@
 module
+public import Mathlib.Data.Fintype.CardEmbedding
 public import FormalChem.Composition.RuleSchemes.SiteGraphs
 public import FormalChem.Composition.StochasticPetri
 public import Mathlib.Order.FixedPoints
@@ -17,7 +18,6 @@ An overlap is admissible only if the union is still a matching.
 Each admissible overlap occurs once, including the disjoint overlap. Labelled embeddings count
 events; quotienting by pattern automorphisms forgets the labelling of an occurrence.
 -/
-
 @[expose] public section
 
 namespace FormalChem.Composition.RuleSchemes
@@ -312,7 +312,7 @@ open scoped Classical in
 theorem action_coefficient [Fintype V] [Fintype X] (r : Rule V) (G H : Graph X) :
     (action X r (Finsupp.single G 1)) H =
       ((Finset.univ.filter (fun f => Preserves (lhs r) G f ∧ productAt r f G = H)).card : ℤ) := by
-  rw [action, LinearMap.sum_apply, Finsupp.finsetSum_apply, ← Finset.sum_boole]
+  rw [action, LinearMap.sum_apply, sum_apply, ← Finset.sum_boole]
   apply Finset.sum_congr rfl
   intro f _
   by_cases hm : Preserves (lhs r) G f <;> by_cases hp : productAt r f G = H <;>

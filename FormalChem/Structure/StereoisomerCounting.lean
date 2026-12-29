@@ -509,7 +509,11 @@ private theorem coeff_term {k : ℕ} (js : List ℕ) (d : Fin k →₀ ℕ) :
   | nil =>
     simp only [List.map_nil, List.prod_nil, coeff_one, termCoeff]
     have h : 0 = d ↔ ∀ c, d c = 0 := by simp [Finsupp.ext_iff, eq_comm]
-    by_cases hz : 0 = d <;> simp_all
+    by_cases hz : 0 = d
+    · simp [hz, h.mp hz]
+    · have hzd : ¬ d = 0 := fun hd => hz hd.symm
+      have hne : ¬ (∀ c, d c = 0) := fun hall => hz (h.mpr hall)
+      simp [hzd, hne]
   | cons j js ih =>
     simp only [List.map_cons, List.prod_cons, powerSum, Finset.sum_mul, coeff_sum,
       X_pow_eq_monomial, coeff_monomial_mul', Finsupp.single_le_iff,
@@ -520,6 +524,10 @@ private theorem coeff_term {k : ℕ} (js : List ℕ) (d : Fin k →₀ ℕ) :
     · have hd : ⇑(d - Finsupp.single c j) = fun i => d i - if c = i then j else 0 := by
         funext i
         simp only [Finsupp.tsub_apply, Finsupp.single_apply]
+        by_cases e : i = c
+        · simp [e]
+        · have ec : ¬ c = i := fun h => e h.symm
+          simp [e, ec]
       exact (ih (d - Finsupp.single c j)).trans (by rw [hd])
     · simp
 

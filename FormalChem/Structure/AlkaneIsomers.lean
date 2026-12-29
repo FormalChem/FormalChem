@@ -1,7 +1,9 @@
 module
 
+
 public import Chemlib.Structure.PolyaEnumeration
 public import Mathlib.GroupTheory.Perm.Cycle.Factors
+
 public import Mathlib.Algebra.Polynomial.Expand
 public import Mathlib.Tactic.LinearCombination
 
@@ -397,8 +399,10 @@ theorem symmetry_recurrence (n : ℕ) :
 def alkane (n : ℕ) : ℤ :=
   (vertexCount n : ℤ) - edgeCount n + symmetricCount n
 
+set_option maxHeartbeats 1000000 in
+-- Increase maxHeartbeats because Lean 4.37.1 times out while deciding this finite enumeration.
 /-- Initial alkane isomer counts. -/
-theorem alkane_initial : ((List.range 10).map fun n => alkane (n+1)) =
+lemma alkane_initial : ((List.range 10).map fun n => alkane (n+1)) =
     [1,1,1,2,3,5,9,18,35,75] := by decide
 
 noncomputable section
@@ -532,9 +536,7 @@ private theorem map_inventory {m : ℕ} (a : Fin m → ℕ) (j : ℕ) :
 
 private theorem inventory_coeff {m : ℕ} (a : Fin m → ℕ) (i : Fin m) :
     (polynomialOf a).coeff i.val = a i := by
-  simp only [polynomialOf, coeff_map, inventory, finsetSum_coeff, mul_one, coeff_monomial_apply,
-    Fin.val_inj, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  rfl
+  simp [polynomialOf, inventory, Finsupp.single_apply, Fin.val_inj]
 
 private theorem symmetricTriple_coeff {m : ℕ} (a : Fin m → ℕ) (i : ℕ) :
     (symmetricTriple (polynomialOf a)).coeff i = (three a i : ℚ) / 6 := by

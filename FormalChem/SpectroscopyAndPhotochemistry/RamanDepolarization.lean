@@ -363,7 +363,7 @@ theorem traceless_skew_inverse (A : Tensor) (hm : mean A = 0) (hk : 0 < skewAnis
   · right
     have hz : parallelPower A = 0 := by linarith
     have hpos : 0 < perpendicularPower A := by linarith
-    exact ⟨hz, ENNReal.div_eq_top.mpr (Or.inl
+    exact ⟨hz, ENNReal.div_eq_top_iff.mpr (Or.inl
       ⟨(ENNReal.ofReal_pos.mpr hpos).ne', by simp [hz]⟩)⟩
 
 section PointGroup

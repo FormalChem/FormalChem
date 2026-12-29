@@ -80,7 +80,7 @@ theorem vdw_planar_inv_second_power {A_H h : ℝ} (hh : h ≠ 0) :
 /-- Elementary cubic lower bound on the exponential for nonnegative arguments. -/
 private lemma exp_cube_lower {x : ℝ} (hx : 0 ≤ x) : (x / 3) ^ 3 ≤ Real.exp x := by
   have e : Real.exp x = Real.exp (x / 3) ^ 3 := by
-    rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+    rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
   rw [e]
   exact pow_le_pow_left₀ (by positivity) (by have := Real.add_one_le_exp (x / 3); linarith) 3
 
@@ -278,7 +278,7 @@ private lemma signSlope_two_div_neg {a B κ : ℝ} (hκ : 0 < κ)
     (hthr : Real.exp 1 ^ 2 * a * κ / 4 < B) : signSlope a B κ (2 / κ) < 0 := by
   have harg : -κ * (2 / κ) = -2 := by field_simp
   have he21 : Real.exp 1 ^ 2 * Real.exp (-2) = 1 := by
-    rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]; norm_num
   have hval : signSlope a B κ (2 / κ) = a - 4 * B * Real.exp (-2) / κ := by
     rw [signSlope, harg]; field_simp; ring
   have h1 : Real.exp 1 ^ 2 * a * κ < 4 * B := by linarith

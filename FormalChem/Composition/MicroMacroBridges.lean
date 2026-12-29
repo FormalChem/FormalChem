@@ -85,7 +85,7 @@ theorem monomial_exp_eq_exp_complexEnergy (N : ReactionNetwork S C R)
     (β : ℝ) (E_S : S → ℝ) (c : C) :
     monomial (N.complexVec c) (fun i => Real.exp (-(β * E_S i))) =
       Real.exp (-(β * complexEnergy N E_S c)) := by
-  simp only [monomial, ← Real.exp_nat_mul, ← Real.exp_sum, complexEnergy,
+  simp only [monomial, ← Real.exp_natCast_mul, ← Real.exp_sum, complexEnergy,
     Finset.mul_sum, ← Finset.sum_neg_distrib]
   congr 1
   apply Finset.sum_congr rfl

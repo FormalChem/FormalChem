@@ -727,7 +727,7 @@ private lemma profile_energy {u : ℝ} (hu : 0 < u) :
   intro k
   have hd : damping k (2*u) = damping k u ^ 2 := by
     unfold damping
-    rw [← exp_nat_mul]
+    rw [← exp_natCast_mul]
     push_cast
     ring_nf
   rw [hd]

@@ -216,8 +216,8 @@ private theorem orbital_orthogonal (g : C3v) : (orbitals g)ᵀ = orbitals g⁻¹
 
 private theorem modes_character : modes.character = (c3vRep 2).character := by
   funext g
-  change LinearMap.trace ℂ _ (planarAction rootThree g).toLin' = _
-  rw [Matrix.trace_toLin'_eq, c3v_character_entries, column_label]
+  change LinearMap.trace ℂ _ (planarAction rootThree g).mulVecLin = _
+  rw [Matrix.trace_mulVecLin_eq, c3v_character_entries, column_label]
   rcases g with ⟨l⟩ | ⟨l⟩ <;> fin_cases l <;>
     norm_num [planarAction, Matrix.trace, Fin.sum_univ_two, c3vTable]
 
@@ -269,7 +269,7 @@ private theorem modes_nontotal : ¬ Nonempty (modes.Equiv (trivial ℂ C3v ℂ))
 
 private theorem trace_character : (fun g => (orbitals g).trace) = modes.character := by
   funext g
-  exact (Matrix.trace_toLin'_eq _).symm
+  exact (Matrix.trace_mulVecLin_eq _).symm
 
 /-- Multiplicities of the active triangular mode. -/
 theorem active_multiplicities :
@@ -639,8 +639,8 @@ private theorem trace_doublet (g : Td) : eDoublet.character g = (eTrace g : ℂ)
   fin_cases j <;> norm_num [c3vTable]
 
 private theorem trace_polar (g : Td) : t₂.character g = ((axes g).trace : ℂ) := by
-  change LinearMap.trace ℂ _ ((Complex.ofRealHom.mapMatrix (spatial g)).toLin') = _
-  rw [Matrix.trace_toLin'_eq]
+  change LinearMap.trace ℂ _ (Complex.ofRealHom.mapMatrix (spatial g)).mulVecLin = _
+  rw [Matrix.trace_mulVecLin_eq]
   simp [Matrix.trace, spatial, integral, RingHom.mapMatrix_apply]
 
 private theorem trace_axial (g : Td) : (FreeOrbit.axial spatial).character g =
@@ -677,7 +677,7 @@ theorem symmetric_square_decomposition (g : Td) :
   rw [symmetric_square_character]
   change ((eOrbitals g).trace ^ 2 + (eOrbitals (g ^ 2)).trace) / 2 = _
   have tr (u : Td) : (eOrbitals u).trace = eDoublet.character u :=
-    (Matrix.trace_toLin'_eq _).symm
+    (Matrix.trace_mulVecLin_eq _).symm
   simp only [tr, trace_doublet]
   apply (div_eq_iff (by norm_num : (2 : ℂ) ≠ 0)).2
   have h : ∀ u : Td, (eTrace u)^2 + eTrace (u^2) = (1 + eTrace u) * 2 := by decide
@@ -749,7 +749,7 @@ theorem real_vibration_decomposition (g : Td) :
   have hp : (realPolar.character g : ℂ) = t₂.character g := by
     change (LinearMap.trace ℝ _ (spatial g).toLin' : ℂ) =
       LinearMap.trace ℂ _ (Complex.ofRealHom.mapMatrix (spatial g)).toLin'
-    simp [Matrix.trace_toLin'_eq, Matrix.trace, RingHom.mapMatrix_apply]
+    simp [Matrix.trace_mulVecLin_eq, Matrix.trace, RingHom.mapMatrix_apply]
   have ha : (realAxial.character g : ℂ) = (FreeOrbit.axial spatial).character g := by
     change (LinearMap.trace ℝ _ ((spatial g).det • realPolar g) : ℂ) =
       LinearMap.trace ℂ _ (((spatial g).det : ℂ) • t₂ g)

@@ -53,6 +53,8 @@ theorem planted_first_ten :
   simp_rw [planted_coeff, card_planted]
   decide
 
+set_option maxHeartbeats 1000000 in
+-- Increase maxHeartbeats because this finite coefficient computation times out under Lean 4.37.1.
 /-- First ten unrooted-tree counts. -/
 theorem free_first_ten :
     ((List.range 10).map fun n => PowerSeries.coeff (n+1) freeSeries) =

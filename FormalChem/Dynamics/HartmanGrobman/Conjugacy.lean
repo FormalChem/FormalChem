@@ -305,11 +305,11 @@ private theorem contracting_step (T : P ≃ₜ P) (f g : V) (q k : ℝ≥0)
     rw [dist_sub_right]
     apply (hg.dist_le_mul _ _).trans
     rw [dist_add_left]
-    exact mul_le_mul_of_nonneg_left (dist_coe_le_dist _) k.2
+    exact mul_le_mul_of_nonneg_left (dist_coe_le_dist _) k.val_nonneg
   have h₁ (z : P) : dist (S (u z).1) (S (v z).1) ≤ q * D :=
     (S.toContinuousLinearMap.dist_le_opNorm _ _).trans
       (mul_le_mul hs ((le_max_left _ _).trans (show dist (u z) (v z) ≤ D from dist_coe_le_dist z))
-        dist_nonneg q.2)
+        dist_nonneg q.val_nonneg)
   have h₂ (z : P) : dist (forcing f g u z).1 (forcing f g v z).1 ≤ k * D :=
     (le_max_left _ _).trans (hd z)
   have h₃ : dist ((u (T x)).2 - (forcing f g u x).2) ((v (T x)).2 - (forcing f g v x).2)
@@ -324,10 +324,10 @@ private theorem contracting_step (T : P ≃ₜ P) (f g : V) (q k : ℝ≥0)
   rw [NNReal.coe_add, add_mul]
   refine max_le ((dist_add_add_le _ _ _ _).trans (add_le_add (h₁ _) (h₂ _))) ?_
   apply (U.symm.toContinuousLinearMap.dist_le_opNorm _ _).trans
-  apply (mul_le_mul hu h₃ dist_nonneg q.2).trans
+  apply (mul_le_mul hu h₃ dist_nonneg q.val_nonneg).trans
   rw [mul_add]
   have hq : (q : ℝ) ≤ 1 := by exact_mod_cast (le_self_add.trans hsmall.le : q ≤ 1)
-  exact add_le_add_right (mul_le_of_le_one_left (mul_nonneg k.2 (dist_nonneg (x := u)
+  exact add_le_add_right (mul_le_of_le_one_left (mul_nonneg k.val_nonneg (dist_nonneg (x := u)
       (y := v))) hq) _
 
 private theorem step_fixed_iff (T : P ≃ₜ P) (f g u : V)
@@ -416,7 +416,7 @@ theorem discrete_conjugacy (T : P ≃ₜ P) (g : V) (hT : ∀ x, T x = S.prodCon
   have hz : LipschitzWith k (0 : V) := LipschitzWith.of_dist_le_mul fun _ _ => by
     change dist (0 : P) 0 ≤ _
     rw [dist_self]
-    exact mul_nonneg k.2 dist_nonneg
+    exact mul_nonneg k.val_nonneg dist_nonneg
   obtain ⟨u, hu', _⟩ := unique_between S U T L g 0 hT hL q k hs hu hz hsmall
   obtain ⟨v, hv', _⟩ := unique_between S U L T 0 g hL hT q k hs hu hg hsmall
   let h : P ≃ₜ P :=
@@ -479,7 +479,7 @@ theorem flow_conjugacy (Φ Ψ : Flow ℝ P) (R : ℝ → P →L[ℝ] P)
   have hz : LipschitzWith k (0 : V) := LipschitzWith.of_dist_le_mul fun _ _ => by
     change dist (0 : P) 0 ≤ _
     rw [dist_self]
-    exact mul_nonneg k.2 dist_nonneg
+    exact mul_nonneg k.val_nonneg dist_nonneg
   have unique := unique_between S U (Φ.toHomeomorph 1) (Ψ.toHomeomorph 1) g 0 hT
     (fun x => (one x).trans (add_zero _).symm) q k hs hu hz hsmall
   refine ⟨h, ?_, u, he⟩

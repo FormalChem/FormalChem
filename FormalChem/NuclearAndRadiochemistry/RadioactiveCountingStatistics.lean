@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
+public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -70,7 +71,7 @@ theorem binomialSlotLimit (rate time : ℝ≥0) :
 theorem intervalCountLaw {counts : Measure ℕ} [IsFiniteMeasure counts] {rate time : ℝ≥0}
     (h : HasSlotLimit counts rate time) : counts = poissonMeasure (rate * time) := by
   exact Measure.ext_of_measureReal_singleton fun k =>
-    tendsto_nhds_unique (h k) (binomialSlotLimit rate time k)
+    tendsto_nhds_unique (h k) ((binomialSlotLimit rate time) k)
 
 private abbrev mass (x : ℝ≥0) (n : ℕ) : ℝ :=
   Real.exp (-(x : ℝ)) * (x : ℝ) ^ n / n.factorial

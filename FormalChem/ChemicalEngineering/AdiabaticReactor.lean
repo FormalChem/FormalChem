@@ -267,7 +267,7 @@ private theorem rate_at_reciprocal {T : ℝ} {n : ℕ} (h : (8 : ℝ) / T = n) :
     exampleRate T = (729 / 2) / (3 : ℝ) ^ n := by
   unfold exampleRate arrhenius
   rw [show -(8 * Real.log 3) / T = -((n : ℝ) * Real.log 3) by rw [← h]; ring,
-    Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by norm_num : (0 : ℝ) < 3)]
+    Real.exp_neg, Real.exp_natCast_mul, Real.exp_log (by norm_num : (0 : ℝ) < 3)]
   ring
 
 private theorem example_values :

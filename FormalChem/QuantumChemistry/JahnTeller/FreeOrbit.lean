@@ -623,7 +623,7 @@ private theorem abelian_rigid_bound [Finite G] [IsMulCommutative G] (T : G →* 
   let : Fintype G := Fintype.ofFinite G
   have tr (h : G) : (polar T).character h = ((T h).trace : ℂ) := by
     change LinearMap.trace ℂ _ (mat T h).toLin' = _
-    rw [Matrix.trace_toLin'_eq]
+    rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     simp [mat, Matrix.trace]
   have p := abelian_vector_bound (polar T) (fun h => by simp [tr]) (fun e => hg
     (polar_injective T hf e)) i

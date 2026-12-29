@@ -45,7 +45,8 @@ theorem treeCount_of_isTree (h : G.IsTree) : treeCount G = 1 := by
   refine ⟨⟨fun a b => ?_⟩, ⟨⟨G, le_rfl, h⟩⟩⟩
   apply Subtype.ext
   have hm := isTree_iff_minimal_connected.mp h
-  exact (hm.eq_of_le a.2.2.connected a.2.1).trans (hm.eq_of_le b.2.2.connected b.2.1).symm
+  exact (hm.eq_of_le a.property.2.connected a.property.1).trans
+    (hm.eq_of_le b.property.2.connected b.property.1).symm
 
 /-- Choose the canonical orientation for the given ordering of the atoms. -/
 def oriented [LinearOrder V] : MatrixTree.Graph V G.edgeSet where

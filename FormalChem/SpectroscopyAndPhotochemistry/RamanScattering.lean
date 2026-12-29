@@ -217,7 +217,7 @@ def population (T : ℝ) (v : ℕ) : ℝ :=
 theorem population_geometric (T : ℝ) (v : ℕ) :
     population M T v = (1 - thermalFactor M T) * thermalFactor M T ^ v := by
   unfold population thermalFactor
-  rw [← exp_nat_mul]
+  rw [← exp_natCast_mul]
   congr 2
   simp only [levelEnergy, Nat.cast_zero, zero_add]
   ring

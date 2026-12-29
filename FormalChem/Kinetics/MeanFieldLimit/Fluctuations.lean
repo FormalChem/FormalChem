@@ -562,7 +562,7 @@ theorem decay_variance_bound {c : ℝ} (hc : 0 ≤ c) {p : unitInterval} {V : �
   rw [(decay_moments h _).2]
   have hv : 0 < (V : ℝ) := by exact_mod_cast hV
   have hn : (initialCount V c : ℝ) ≤ c * V := Nat.floor_le (mul_nonneg hc hv.le)
-  have hp : 0 ≤ (p : ℝ) * (1-p) := mul_nonneg p.2.1 (sub_nonneg.mpr p.2.2)
+  have hp : 0 ≤ (p : ℝ) * (1-p) := mul_nonneg p.property.1 (sub_nonneg.mpr p.property.2)
   have hh : (p : ℝ) * (1-p) ≤ 1/4 := by nlinarith [sq_nonneg ((p : ℝ)-1/2)]
   calc
     _ = (initialCount V c : ℝ) * ((p : ℝ) * (1-p)) / (V : ℝ)^2 := by ring

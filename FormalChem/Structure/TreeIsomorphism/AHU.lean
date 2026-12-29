@@ -518,8 +518,11 @@ private theorem entries_count (xs : List (Item k)) :
   | nil => simp [childEntries,weight]
   | cons x xs =>
     rw [childEntries]
-    have := entries_count (nextFrom 0 (x::xs))
-    have := weight_conservation (x::xs) 0
+    change (nextFrom 0 (x::xs)).length + childEntries (nextFrom 0 (x::xs)) +
+      (x::xs).length = weight (x::xs)
+    have hcount := entries_count (nextFrom 0 (x::xs))
+    have hweight := weight_conservation (x::xs) 0
+    simp only [List.length_cons] at hcount hweight ⊢
     omega
 termination_by weight xs
 decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons] at this; omega
@@ -698,9 +701,14 @@ private theorem counted_spec (xs : List (Item k)) : counted xs = (number xs,fore
   cases xs with
   | nil => simp [counted,number,forestSteps]
   | cons x xs =>
-    rw [counted,number,forestSteps,counted_spec (nextFrom 0 (x::xs))]
+    simp only [counted]
+    generalize hbelow : counted (nextFrom 0 (x::xs)) = below
+    have hbelow' : below = (number (nextFrom 0 (x::xs)), forestSteps (nextFrom 0 (x::xs))) := by
+      rw [← hbelow]
+      exact counted_spec (nextFrom 0 (x::xs))
+    rw [hbelow']
     simp only [scan_spec]
-    rfl
+    simp [liftLevel, levelSteps, forestSteps, number, Radix.sortTuples, Radix.tupleSteps]
 termination_by weight xs
 decreasing_by have := weight_conservation (x::xs) 0; simp only [List.length_cons] at this; omega
 

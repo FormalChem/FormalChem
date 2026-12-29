@@ -323,7 +323,7 @@ theorem wielandt_sum_le (s : Finset I) :
     change (∑ i ∈ (∅ : Finset I), _) ≤ (∑ i ∈ (∅ : Finset I), _) + ∑ i : Fin 0, _
     simp
   have hk : s.card ≤ d := by simpa using s.card_le_univ
-  have hk0 := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
+  have hk0 := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hs)
   -- Cap the spectrum at the smallest of the top s.card eigenvalues. The excess has nonnegative
   -- spectrum.
   let t := hB.eigenvalues₀ ⟨s.card - 1, by omega⟩
