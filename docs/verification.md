@@ -8,14 +8,14 @@ The build and every machine check described here are reproducible from a clean c
 
 | Requirement | Notes |
 |---|---|
-| [`elan`](https://github.com/leanprover/elan) | Reads `lean-toolchain` and selects `leanprover/lean4:v4.36.0` |
+| [`elan`](https://github.com/leanprover/elan) | Reads `lean-toolchain` and selects `leanprover/lean4:v4.37.1` |
 | Python 3 with `PyYAML` | `pip install pyyaml`, or `python3-yaml` from your package manager |
 | Disk and memory | Mathlib oleans dominate; a warm cache keeps a full audit practical |
 
 ## The commands
 
 ```bash
-lake exe cache get          # fetch precompiled Mathlib v4.36.0 oleans
+lake exe cache get          # fetch precompiled Mathlib v4.37.1 oleans
 bash scripts/build_all.sh   # build the core library (single target)
 python3 -B scripts/check_repo.py
 ```

@@ -8,7 +8,7 @@
 FormalChem 把可复用化学与逐篇工作分开，依赖方向单向，并由 CI 强制。
 
 ```text
-Mathlib v4.36.0（固定版本，外部）
+Mathlib v4.37.1（固定版本，外部）
       │
 Chemlib/（FormalChem/chemlib@v0.5.0）  严格审计的稳定上游核心库
       │
@@ -93,8 +93,8 @@ FormalChem/                       面向域的核心库（本仓，FormalChem.*�
 ## 校验链
 
 ```text
-lean-toolchain            → 固定 Lean 4.36.0
-lakefile.toml             → 固定 Mathlib v4.36.0，autoImplicit = false
+lean-toolchain            → 固定 Lean 4.37.1
+lakefile.toml             → 固定 Mathlib v4.37.1，autoImplicit = false
 scripts/build_all.sh      → 构建全部库目标
 scripts/check_repo.py     → 卫生、目录、源码扫描、索引同步
 scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计

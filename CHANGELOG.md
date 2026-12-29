@@ -1,3 +1,58 @@
+## [0.11.0] - 2026-12-29
+
+Synchronized with [`FormalChem/chemlib@v0.34.1`](https://github.com/FormalChem/chemlib/releases/tag/v0.34.1) (`3e221aaa`) in a
+lockstep Lean `v4.36.0` → `v4.37.1` / Mathlib `v4.37.1` (`58f6e1ab`) / `doc-gen4@v4.37.1` upgrade. The single migration
+commit `7a218e6e` updates **67** local `FormalChem/*.lean` files, keeps all **5,835** protected declarations (**0** added,
+**0** removed, **0** weakened), and accounts for every protected declaration with zero blind fingerprint refresh:
+**5,763** declarations retain byte-identical locked ASTs, and the **72** changed statement ASTs (owned by **16** entries)
+are Lean `v4.37.1` / Mathlib instance-path and representation-only equivalences, each backed by a distinct Lean
+equivalence theorem in `FormalChemTest/MigrationV110Transport.lean` (standard three axioms `propext` /
+`Classical.choice` / `Quot.sound`, no proof-term dependency on a protected conclusion beyond constants named in the
+statement itself).
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v14`**: dependency migration record for `v0.33.1` → `v0.34.1` (`7bf6c287` → `3e221aaa`) and
+  Lean `v4.36.0` → `v4.37.1`, binding the **72** changed declaration fingerprints, **67** changed local
+  `FormalChem/*.lean` files, **95** changed watched upstream `Chemlib/*.lean` files, and the upstream audit/catalog
+  digests.
+- **266 post-migration dual-blind re-audits** anchored at `2744cdb3` (descending from `7a218e6e`) for every active
+  entry, covering **5,835 / 5,835** active declarations: **52** `verified_faithful`, **214** `verified_with_caveats`,
+  **0** `needs_revision`, **0** `stale`. Both auditors (`claude_sonnet_5_5`, `minimax_m4`) returned identical verdicts
+  and caveats for all **266** entries; the **72** changed statements are documented in each owner's record notes.
+- **Protected declaration accountability (`5,835 / 5,835`)**: `FormalChemTest/MigrationV110Transport.lean` and
+  `FormalChemTest/MigrationV110Transport.manifest.json` bind every changed declaration to its two locked ASTs;
+  `scripts/replay_transport.py --migration v14` replays the transport left- and right-hand sides at both pinned
+  commits. No `--update-fingerprints` blanket refresh was used.
+
+### Changed
+
+- **Toolchain and dependencies upgraded** to Lean `v4.37.1`, Mathlib `v4.37.1`, `chemlib@v0.34.1`, and
+  `doc-gen4@v4.37.1` (`tools/docgen/` stays pinned to the same `chemlib` revision as the root manifest).
+- **Combined core stack with `chemlib@v0.34.1`**: **685** active entries, **14,951** registered theorems,
+  **14,978** audited declarations, **320** `verified_faithful`, **365** `verified_with_caveats`, **0** `stale`, and
+  **222** witnessed premise structures.
+- **`scripts/replay_transport.py`**: the transport probe now checks the **proof term** of every equivalence theorem
+  for dependencies on protected conclusions, ignoring constants the statement itself names (statements built with
+  `decl_type%` legitimately mention a protected conclusion, e.g. `first_orthogonality` in `transport_64`, `_71` and
+  `_72`), replacing the hard-coded `v14` per-theorem exemption.
+- **`scripts/self_test_ci.py`**: the corpus check (`export_corpus.py --check-only`) is enforced unconditionally; the
+  temporary deferral used before the `SA-MIGRATION-DEPS-v14` ledger append is removed.
+- **`scripts/docs_build.py`**: audited-declaration totals count only entries with an explicit
+  `status == "statement_audited"`; an `in_progress` entry is never counted (covered by a negative fixture in
+  `self_test_ci.py`).
+- **Docs**: updated bilingual READMEs, task guides, architecture/verification/glossary pages, `lakefile.toml`, and
+  `CITATION.cff` to `0.11.0` / Lean `v4.37.1` / `chemlib@v0.34.1`; `docs/domains/Meta.md` now names
+  `isDeclaredNonPending`; regenerated derived documentation, indices, blueprint, and corpus.
+
+### Verification
+
+- `python3 -B scripts/check_repo.py` (full kernel axiom check over all **5,835** declarations),
+  `python3 -B scripts/docs_build.py --check`, `python3 -B scripts/export_ai_index.py --check`,
+  `python3 -B scripts/build_blueprint.py --check`, `python3 -B scripts/export_corpus.py --check-only`,
+  `python3 -B scripts/self_test_ci.py`, and `python3 -B scripts/replay_transport.py --migration v14` all exit `0`
+  with **0** stale records.
+
 ## [0.10.0] - 2026-12-28
 
 Synchronized with [`FormalChem/chemlib@v0.33.1`](https://github.com/FormalChem/chemlib/releases/tag/v0.33.1) (`7bf6c287`) on

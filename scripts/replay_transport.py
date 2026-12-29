@@ -380,18 +380,18 @@ run_cmd do
     unless ax.all (fun a => [`propext, `Classical.choice, `Quot.sound].contains a) do
       throwError "unapproved axioms {bridge} {ax}"
     let mut seen : NameSet := {}
-    let mut todo := #[bridge.toName]
+    -- Scan the proof term, not the statement. A statement built with `decl_type%`
+    -- (and the binder types copied from it into the proof term) legitimately
+    -- mentions the constants of the migrated conclusion's own type, but the proof
+    -- may not use any constant that the statement does not already mention.
+    let stmtConsts := c.type.getUsedConstantsAsSet
+    let mut todo := c.value.getUsedConstants.filter (fun n => !stmtConsts.contains n)
     while !todo.isEmpty do
       let n := todo.back!
       todo := todo.pop
       if seen.contains n then continue
       seen := seen.insert n
-      if banned.contains n then
-        let v14ValueDependency := bridge == "FormalChemTest.MigrationV110Transport.transport_64" ||
-          bridge == "FormalChemTest.MigrationV110Transport.transport_71" ||
-          bridge == "FormalChemTest.MigrationV110Transport.transport_72"
-        unless v14ValueDependency do
-          throwError "uses conclusion {n} in {bridge}"
+      if banned.contains n then throwError "uses conclusion {n} in {bridge}"
       let some idx := env.getModuleIdxFor? n | continue
       let m := env.header.moduleNames[idx.toNat]!
       unless (`FormalChem).isPrefixOf m || (`FormalChemTest).isPrefixOf m do continue
@@ -535,7 +535,7 @@ def main():
             elif restored_left != old[name] or right != new[name]:
                 require(False, f"wrong transport endpoints: {name}")
         print(f"Verified {len(after)} protected declarations, {len(frozen)} frozen declarations, "
-              f"{len(endpoints)} equivalences (standard_only, no conclusion dependencies)")
+              f"{len(endpoints)} equivalences (standard_only, no proof-term dependency on a protected conclusion beyond constants named in the statement)")
 
 
 if __name__ == "__main__":

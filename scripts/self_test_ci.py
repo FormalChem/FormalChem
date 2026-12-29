@@ -1456,18 +1456,8 @@ def main():
         check_static(root, env)
         check_archives(root, env)
         if not args.fast:
-            corpus = subprocess.run(
-                [sys.executable, "-B", "scripts/export_corpus.py", "--check-only"],
-                cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            if corpus.returncode:
-                # Wave 4B owns the ledger/docs append.  Keep this gate explicit
-                # while the v14 migration row is intentionally absent from the
-                # protected audit document in Wave 4A.
-                if audit.current_dependency(ROOT, ROOT / ".lake/packages/chemlib") == audit.V034_UPSTREAM \
-                        and "missing v14 dependency migration" in corpus.stdout:
-                    print("PASS corpus check deferred until SA-MIGRATION-DEPS-v14 ledger append", flush=True)
-                else:
-                    raise subprocess.CalledProcessError(corpus.returncode, corpus.args, corpus.stdout)
+            subprocess.run([sys.executable, "-B", "scripts/export_corpus.py", "--check-only"],
+                           cwd=ROOT, env=env, check=True)
             check_kernel(root, env)
             check_large_type(env)
         check_review(root, env)
