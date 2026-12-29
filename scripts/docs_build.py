@@ -120,6 +120,8 @@ class Registry:
         return self.declarations(entry, "verified_declarations")
 
     def audited(self, entry: dict) -> int:
+        if entry.get("status") != "statement_audited":
+            return 0
         return self.declarations(entry, "audited_declarations")
 
     @property
@@ -154,7 +156,7 @@ class Registry:
             if entry["status"] == "proved":
                 proved += 1
                 theorems += self.verified(entry)
-            else:
+            elif entry["status"] == "statement_audited":
                 audited += 1
                 declarations += self.audited(entry)
         return proved, audited, theorems, declarations
@@ -338,8 +340,8 @@ def render_bykind(reg: Registry, lang: str) -> str:
         if not entries:
             continue
         proved = sum(1 for e in entries if e["status"] == "proved")
-        audited = len(entries) - proved
-        theorems = sum(reg.verified(e) for e in entries)
+        audited = sum(1 for e in entries if e["status"] == "statement_audited")
+        theorems = sum(reg.verified(e) for e in entries if e["status"] == "proved")
         detail = label(lang, f"{proved} proved", f"{proved} 条已证")
         if audited:
             detail += label(lang, f" + {audited} statement-audited",
@@ -382,9 +384,9 @@ def render_matrix(reg: Registry, lang: str) -> str:
     for domain in [reg.domains[index] for index in order]:
         entries = reg.in_domain(domain)
         d_proved = sum(1 for e in entries if e["status"] == "proved")
-        d_audited = len(entries) - d_proved
-        d_theorems = sum(reg.verified(e) for e in entries)
-        d_declarations = sum(reg.audited(e) for e in entries)
+        d_audited = sum(1 for e in entries if e["status"] == "statement_audited")
+        d_theorems = sum(reg.verified(e) for e in entries if e["status"] == "proved")
+        d_declarations = sum(reg.audited(e) for e in entries if e["status"] == "statement_audited")
         proved += d_proved
         audited += d_audited
         theorems += d_theorems
@@ -401,9 +403,9 @@ def render_matrix(reg: Registry, lang: str) -> str:
 def render_domain_summary(reg: Registry, domain: str, lang: str) -> str:
     entries = reg.in_domain(domain)
     proved = sum(1 for e in entries if e["status"] == "proved")
-    audited = len(entries) - proved
-    theorems = sum(reg.verified(e) for e in entries)
-    declarations = sum(reg.audited(e) for e in entries)
+    audited = sum(1 for e in entries if e["status"] == "statement_audited")
+    theorems = sum(reg.verified(e) for e in entries if e["status"] == "proved")
+    declarations = sum(reg.audited(e) for e in entries if e["status"] == "statement_audited")
     pieces = [label(lang, f"{number(proved)} proved entries",
                     f"{number(proved)} 个已证条目"),
               label(lang, f"{number(theorems)} kernel-verified theorems",
