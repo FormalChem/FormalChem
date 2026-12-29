@@ -86,7 +86,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 ## Lean and Mathlib
 
-**Mathlib.** The Lean 4 mathematics library that `ChemPaperLib` builds on, pinned to `v4.36.0`.
+**Mathlib.** The Lean 4 mathematics library that `ChemPaperLib` builds on, pinned to `v4.37.1`.
 
 **Lake.** Lean's build system; `lakefile.toml` declares the libraries built by `scripts/build_all.sh`.
 

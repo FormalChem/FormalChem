@@ -53,7 +53,7 @@ theorem zero_eigenvalue_count :
   classical
   let ev := (laplacian_posSemidef G).1.eigenvalues
   have h := G.laplacian.mulVecLin.finrank_range_add_finrank_ker
-  change G.laplacian.rank + _ = _ at h
+  rw [finrank_range_mulVecLin] at h
   rw [(laplacian_posSemidef G).1.rank_eq_card_non_zero_eigs, kernel_finrank, Module.finrank_pi] at h
   change Fintype.card {v // ev v ≠ 0} + Nat.card G.Component = _ at h
   change Fintype.card {v // ev v = 0} = _

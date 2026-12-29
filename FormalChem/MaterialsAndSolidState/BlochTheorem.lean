@@ -537,7 +537,7 @@ theorem periodic_one (H : End ℂ (BlochTheorem.State N E)) (h : BlochTheorem.Pe
     PeriodicOperator (lineState.conjAlgEquiv ℂ H) := by
   intro a f
   obtain ⟨g, rfl⟩ := lineState.surjective f
-  simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conjAlgEquiv_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply, shift_one, h (a 0) g]
 
 /-- The one-dimensional fiber agrees with the chain fiber. -/
@@ -630,7 +630,7 @@ theorem hamiltonian_bloch_fiber (H : End ℂ (State N E)) (h : PeriodicOperator 
   rw [Bravais.fiber_one] at hh
   apply Bravais.lineState.injective
   simpa only [Bravais.blochLift_one, LinearEquiv.conjAlgEquiv_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using hh
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using hh
 
 /-- One occupied Fourier coefficient determines the entire character of a
 simultaneous translation eigenstate, even at a degenerate energy. -/

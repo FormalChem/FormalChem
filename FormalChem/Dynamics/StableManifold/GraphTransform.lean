@@ -66,7 +66,7 @@ private theorem base_lip (hs : ‖S‖ ≤ s) (hg : LipschitzWith k g)
   apply (dist_add_add_le _ _ _ _).trans
   refine add_le_add ((S.dist_le_opNorm _ _).trans (by gcongr)) ?_
   exact (le_max_left _ _).trans ((hg.dist_le_mul _ _).trans
-    (mul_le_mul_of_nonneg_left (by simpa using (lift_lip hp).dist_le_mul x y) k.2))
+    (mul_le_mul_of_nonneg_left (by simpa using (lift_lip hp).dist_le_mul x y) k.val_nonneg))
 
 private def transform (p : E →ᵇ F) : E →ᵇ F :=
   ofNormedAddCommGroup (fun x => U.symm (p (base S g p x) - (g (liftGraph p x)).2))
@@ -84,16 +84,18 @@ private theorem transform_graph (hs : ‖S‖ ≤ s) (hu : ‖U.symm.toContinuou
     have hd := (lift_lip p.property.1).dist_le_mul x y
     simp only [NNReal.coe_one, one_mul] at hd
     have hj := (hg.dist_le_mul (liftGraph p.val x) (liftGraph p.val y)).trans
-      (mul_le_mul_of_nonneg_left hd k.2)
+      (mul_le_mul_of_nonneg_left hd k.val_nonneg)
     have hp := p.property.1.dist_le_mul (base S g p.val x) (base S g p.val y)
     simp only [NNReal.coe_one, one_mul] at hp
     apply (U.symm.toContinuousLinearMap.dist_le_opNorm _ _).trans
     apply (mul_le_mul hu ((dist_sub_sub_le _ _ _ _).trans
-      (add_le_add (hp.trans hb) ((le_max_right _ _).trans hj))) dist_nonneg u.2).trans
+      (add_le_add (hp.trans hb) ((le_max_right _ _).trans hj))) dist_nonneg u.val_nonneg).trans
     have h : (u : ℝ) * (s + 3 * k) < 1 := by exact_mod_cast gap.domination
     rw [NNReal.coe_add, ← add_mul, ← mul_assoc]
     exact mul_le_of_le_one_left dist_nonneg ((mul_le_mul_of_nonneg_left (by
-        have hk : 0 ≤ (k : ℝ) := k.2; linarith : (s : ℝ) + k + k ≤ s + 3*k) u.2).trans h.le)
+        have hk : 0 ≤ (k : ℝ) := k.val_nonneg
+        linarith : (s : ℝ) + k + k ≤ s + 3*k)
+      u.val_nonneg).trans h.le)
   · change U.symm (p.val (S 0 + (g (0, p.val 0)).1) - (g (0, p.val 0)).2) = 0
     change g (0,0) = 0 at h0
     simp [p.property.2, h0]
@@ -107,7 +109,7 @@ private theorem transform_contraction (hu : ‖U.symm.toContinuousLinearMap‖ �
   let D := dist p r
   have hd : dist (liftGraph p.val x) (liftGraph r.val x) ≤ D :=
     max_le (by simp [liftGraph, D]) (dist_coe_le_dist x)
-  have hj := (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left hd k.2)
+  have hj := (hg.dist_le_mul _ _).trans (mul_le_mul_of_nonneg_left hd k.val_nonneg)
   have hb : dist (base S g p.val x) (base S g r.val x) ≤ k * D := by
     unfold base
     rw [dist_add_left]
@@ -119,7 +121,7 @@ private theorem transform_contraction (hu : ‖U.symm.toContinuousLinearMap‖ �
       (dist_coe_le_dist _))
   apply (U.symm.toContinuousLinearMap.dist_le_opNorm _ _).trans
   apply (mul_le_mul hu ((dist_sub_sub_le _ _ _ _).trans
-    (add_le_add hpr ((le_max_right _ _).trans hj))) dist_nonneg u.2).trans
+    (add_le_add hpr ((le_max_right _ _).trans hj))) dist_nonneg u.val_nonneg).trans
   push_cast
   dsimp [D]
   ring_nf
@@ -189,7 +191,7 @@ private theorem bounded_on_graph {p : E →ᵇ F} (hp : LipschitzWith 1 p)
     let v := w n
     let a := (v.1, p v.1)
     have hd : dist v a ≤ b := max_le (by simp only [dist_self, a]; positivity) h
-    have hj := (hg.dist_le_mul v a).trans (mul_le_mul_of_nonneg_left hd k.2)
+    have hj := (hg.dist_le_mul v a).trans (mul_le_mul_of_nonneg_left hd k.val_nonneg)
     have hb : dist (T v).1 (T a).1 ≤ k*b := by
       change dist (S v.1 + _) (S v.1 + _) ≤ _
       rw [dist_add_left]
@@ -207,7 +209,7 @@ private theorem bounded_on_graph {p : E →ᵇ F} (hp : LipschitzWith 1 p)
     rw [← eqv v, ← eqv a]
     apply (U.symm.toContinuousLinearMap.dist_le_opNorm _ _).trans
     apply (mul_le_mul hu ((dist_sub_sub_le _ _ _ _).trans
-      (add_le_add hv ((le_max_right _ _).trans hj))) dist_nonneg u.2).trans
+      (add_le_add hv ((le_max_right _ _).trans hj))) dist_nonneg u.val_nonneg).trans
     push_cast
     exact le_of_eq (by ring)
   exact dist_le_zero.mp (squeeze_error (T := Nat.succ) (e := e)
@@ -310,7 +312,7 @@ private theorem jet_est {V : F →L[ℝ] F} {J : (E × F) →L[ℝ] (E × F)} {A
   apply (mul_le_mul hu ((norm_sub_le _ _).trans (add_le_add ((B.le_opNorm _).trans
     ((mul_le_of_le_one_left (norm_nonneg _) hb).trans ((norm_add_le _ _).trans
     (add_le_add hS ((norm_fst_le _).trans hJ))))) ((norm_snd_le _).trans hJ)))
-    (norm_nonneg _) u.2).trans
+    (norm_nonneg _) u.val_nonneg).trans
   exact le_of_eq (by ring)
 
 private theorem jet_dist {V : F →L[ℝ] F} {J : (E × F) →L[ℝ] (E × F)}
@@ -327,7 +329,7 @@ private theorem jet_dist {V : F →L[ℝ] F} {J : (E × F) →L[ℝ] (E × F)}
     ((A.le_opNorm v).trans (mul_le_of_le_one_left (norm_nonneg _) ha)))).trans (by gcongr)
   have h₂ : dist a c ≤ k*(b*‖v‖) := by
     apply (J.dist_le_opNorm _ _).trans
-    apply mul_le_mul hj _ dist_nonneg k.2
+    apply mul_le_mul hj _ dist_nonneg k.val_nonneg
     apply max_le (by simp only [dist_self]; positivity)
     rw [dist_eq_norm] at hac ⊢
     exact ((A-C).le_opNorm v).trans (by gcongr)
@@ -347,7 +349,7 @@ private theorem jet_dist {V : F →L[ℝ] F} {J : (E × F) →L[ℝ] (E × F)}
   apply (V.dist_le_opNorm _ _).trans
   apply (mul_le_mul hu ((dist_sub_sub_le _ _ _ _).trans (add_le_add
     ((dist_triangle _ (D (S v+a.1)) _).trans (add_le_add h₄ h₅))
-    ((le_max_right _ _).trans h₂))) dist_nonneg u.2).trans
+    ((le_max_right _ _).trans h₂))) dist_nonneg u.val_nonneg).trans
   exact le_of_eq (by ring)
 
 private theorem jet_field {X : Type*} [TopologicalSpace X] [CompleteSpace F]
@@ -363,8 +365,8 @@ private theorem jet_field {X : Type*} [TopologicalSpace X] [CompleteSpace F]
     (d.val.norm_coe_le_norm x).trans (mem_closedBall_zero_iff.mp d.property)
   have hgap : (u : ℝ)*(s+3*k) < 1 := by exact_mod_cast gap.domination
   have small : (u : ℝ)*(s+2*k) ≤ 1 := by
-    have hk : 0 ≤ (k:ℝ) := k.2
-    exact (mul_le_mul_of_nonneg_left (by linarith) u.2).trans hgap.le
+    have hk : 0 ≤ (k:ℝ) := k.val_nonneg
+    exact (mul_le_mul_of_nonneg_left (by linarith) u.val_nonneg).trans hgap.le
   let val (d : Y) (x : X) := jet S V (J x) (d.val x) (d.val (T x))
   have cont (d : Y) : Continuous (val d) := by
     have cg : Continuous (fun x => graphLin (d.val x)) :=
@@ -422,7 +424,7 @@ private theorem exact_secants {p : E →ᵇ F} (hp : LipschitzWith 1 p)
       have hab : ‖a-b‖ ≤ k * err x y := by
         rw [← dist_eq_norm]
         apply ((J (x,y)).dist_le_opNorm _ _).trans
-        apply mul_le_mul (hj _) _ dist_nonneg k.2
+        apply mul_le_mul (hj _) _ dist_nonneg k.val_nonneg
         exact max_le (by simp [err]) (by rw [dist_eq_norm])
       have coord : X x-X y = S v + a.1 := by
         change S x + (g (x,p x)).1 - (S y + (g (y,p y)).1) = S (x-y) + _
@@ -465,8 +467,9 @@ private theorem exact_secants {p : E →ᵇ F} (hp : LipschitzWith 1 p)
         abel
       rw [regroup]
       apply (mul_le_mul hu ((norm_sub_le ..).trans (add_le_add ((norm_add_le ..).trans
-        (add_le_add hnext (hB.trans (mul_le_mul_of_nonneg_left (ih x y) k.2))))
-        (hsnd.trans (mul_le_mul_of_nonneg_left (ih x y) k.2)))) (norm_nonneg _) u.2).trans
+        (add_le_add hnext (hB.trans (mul_le_mul_of_nonneg_left (ih x y) k.val_nonneg))))
+        (hsnd.trans (mul_le_mul_of_nonneg_left (ih x y) k.val_nonneg))))
+      (norm_nonneg _) u.val_nonneg).trans
       rw [pow_succ]
       dsimp only [v,c]
       ring_nf
@@ -723,13 +726,15 @@ theorem stableGraph_linearization [CompleteSpace E] [CompleteSpace F]
       exact (hdec _ n).trans (mul_le_of_le_one_left (norm_nonneg _)
         (pow_le_one₀ (by positivity) (by exact_mod_cast small.le)))
     apply norm_le_zero_iff.mp
-    apply squeeze_error (e := fun n => ‖(w n).2‖) (T := Nat.succ) q.2 (by exact_mod_cast hq) bd
+    apply squeeze_error (e := fun n => ‖(w n).2‖) (T := Nat.succ)
+      q.val_nonneg (by exact_mod_cast hq) bd
       (fun b _ n _ hn => ?_) (by positivity) 0
     have next : U.symm (w (n+1)).2 = (w n).2 := by
       unfold w
       rw [iterate_succ_apply']
       exact U.symm_apply_apply _
     rw [← next]
-    exact (U.symm.toContinuousLinearMap.le_opNorm _).trans (mul_le_mul hu hn (norm_nonneg _) q.2)
+    exact (U.symm.toContinuousLinearMap.le_opNorm _).trans
+      (mul_le_mul hu hn (norm_nonneg _) q.val_nonneg)
 
 end FormalChem.Dynamics.StableManifold

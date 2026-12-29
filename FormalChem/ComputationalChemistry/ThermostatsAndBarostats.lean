@@ -149,22 +149,23 @@ def gibbsMeasure (M : ModelAssumptions) (U : ℝ → ℝ) (Z : ℝ) : Measure ((
 private theorem ergodic_mean {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {T : X → X} (hT : Ergodic T μ)
     (g : Lp ℝ 2 μ) :
-    Tendsto (fun n => birkhoffAverage ℝ (Lp.compMeasurePreserving T hT.1) id n g)
+    Tendsto (fun n => birkhoffAverage ℝ (Lp.compMeasurePreserving T hT.toMeasurePreserving) id n g)
       atTop (𝓝 ((memLp_const (∫ x, g x ∂μ)).toLp _ : Lp ℝ 2 μ)) := by
-  let A := (Lp.compMeasurePreservingₗᵢ (E := ℝ) (p := 2) ℝ T hT.1).toContinuousLinearMap
+  let A := (Lp.compMeasurePreservingₗᵢ (E := ℝ) (p := 2) ℝ T
+    hT.toMeasurePreserving).toContinuousLinearMap
   let S := A.eqLocus (1 : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ)
   let u : S := S.orthogonalProjectionOnto g
-  have fix : Lp.compMeasurePreserving T hT.1 (u : Lp ℝ 2 μ) = u := u.prop
-  have hu := (Lp.coeFn_compMeasurePreserving (u : Lp ℝ 2 μ) hT.1).symm
+  have fix : Lp.compMeasurePreserving T hT.toMeasurePreserving (u : Lp ℝ 2 μ) = u := u.prop
+  have hu := (Lp.coeFn_compMeasurePreserving (u : Lp ℝ 2 μ) hT.toMeasurePreserving).symm
   rw [fix] at hu
   obtain ⟨c, hc⟩ := hT.ae_eq_const_of_ae_eq_comp_ae (Lp.aestronglyMeasurable (u : Lp ℝ 2 μ)) hu
   let one : Lp ℝ 2 μ := (memLp_const (1 : ℝ)).toLp _
   have hone : one =ᵐ[μ] fun _ => (1 : ℝ) := (memLp_const _).coeFn_toLp
   have oneFix : one ∈ S := by
-    change Lp.compMeasurePreserving T hT.1 one = one
+    change Lp.compMeasurePreserving T hT.toMeasurePreserving one = one
     apply Lp.ext
-    exact (Lp.coeFn_compMeasurePreserving one hT.1).trans
-      ((hT.1.quasiMeasurePreserving.ae_eq_comp hone).trans hone.symm)
+    exact (Lp.coeFn_compMeasurePreserving one hT.toMeasurePreserving).trans
+      ((hT.toMeasurePreserving.quasiMeasurePreserving.ae_eq_comp hone).trans hone.symm)
   have integral_inner_one (v : Lp ℝ 2 μ) : inner ℝ v one = ∫ x, v x ∂μ := by
     rw [L2.inner_def]
     apply integral_congr_ae
@@ -190,7 +191,8 @@ theorem ergodic_physical_sampling (M : ModelAssumptions) (U : ℝ → ℝ) (Z : 
     [IsProbabilityMeasure (gibbsMeasure M U Z)] {T : (ℝ × ℝ) × ℝ → (ℝ × ℝ) × ℝ}
     (hT : Ergodic T (gibbsMeasure M U Z)) (f : ℝ × ℝ → ℝ)
     (hf : MemLp (f ∘ Prod.fst) 2 (gibbsMeasure M U Z)) :
-    Tendsto (fun n => birkhoffAverage ℝ (Lp.compMeasurePreserving T hT.1) id n (hf.toLp _))
+    Tendsto (fun n => birkhoffAverage ℝ
+      (Lp.compMeasurePreserving T hT.toMeasurePreserving) id n (hf.toLp _))
       atTop (𝓝 ((memLp_const (∫ z, f z.1 ∂gibbsMeasure M U Z)).toLp _ :
         Lp ℝ 2 (gibbsMeasure M U Z))) := by
   have h := ergodic_mean hT (hf.toLp _)

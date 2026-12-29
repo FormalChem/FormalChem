@@ -7,7 +7,7 @@
 FormalChem separates reusable chemistry from per-paper work. The import direction is one-way and enforced.
 
 ```text
-Mathlib v4.36.0  (pinned, external)
+Mathlib v4.37.1  (pinned, external)
       │
 Chemlib/  (FormalChem/chemlib@v0.5.0)   Strictly audited stable upstream core library
       │
@@ -92,8 +92,8 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 ## Verification chain
 
 ```text
-lean-toolchain            → pins Lean 4.36.0
-lakefile.toml             → pins Mathlib v4.36.0, autoImplicit = false
+lean-toolchain            → pins Lean 4.37.1
+lakefile.toml             → pins Mathlib v4.37.1, autoImplicit = false
 scripts/build_all.sh      → lake build of every library target
 scripts/check_repo.py     → hygiene, catalog, source scan, index sync
 scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations

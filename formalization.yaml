@@ -3,10 +3,10 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.33.1
+upstream_rev: v0.34.1
 license: Apache-2.0
-lean_version: 4.36.0
-toolchain: leanprover/lean4:v4.36.0
+lean_version: 4.37.1
+toolchain: leanprover/lean4:v4.37.1
 domains:
 - Foundations
 - Structure

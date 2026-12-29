@@ -158,10 +158,10 @@ private theorem continuous_branch {c d : ℝ} {S : Set ℝ} (hc : ContinuousOn p
   have emb := hc.domRestrict.isClosedEmbedding (f := (Icc c d).domRestrict p)
     (fun u v he => Subtype.ext (hi u.property v.property he))
   have hk : Continuous k := emb.isEmbedding.isInducing.continuous_iff.mpr (by
-    convert continuous_subtype_val (p := fun z => z ∈ S) using 1
+    convert continuous_subtypeVal (p := fun z => z ∈ S) using 1
     funext z
     exact (hr z z.property).2)
-  exact continuousOn_iff_continuous_domRestrict.mpr (continuous_subtype_val.comp hk)
+  exact continuousOn_iff_continuous_domRestrict.mpr (continuous_subtypeVal.comp hk)
 
 /-- Continuity of the signed area. -/
 theorem phi_continuousOn (h : Loop p f a s t b) :

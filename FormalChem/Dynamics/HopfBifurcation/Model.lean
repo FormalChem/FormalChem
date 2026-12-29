@@ -149,7 +149,7 @@ private def primitive (h : Path E) : Path E :=
   ⟨fun t => ∫ s in (0:ℝ)..t.val, IccExtend zero_le_one h s,
     (intervalIntegral.continuous_primitive ((h.continuous.Icc_extend'
         (h := zero_le_one)).intervalIntegrable) 0).comp
-      continuous_subtype_val⟩
+      continuous_subtypeVal⟩
 
 private def primitiveOperator : Path E →L[ℝ] Path E := by
   let L : Path E →ₗ[ℝ] Path E := {
@@ -165,8 +165,8 @@ private def primitiveOperator : Path E →L[ℝ] Path E := by
   intro t
   apply (intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := (t:ℝ))
     (fun s _ => h.norm_coe_le_norm (projIcc 0 1 zero_le_one s))).trans
-  rw [sub_zero,abs_of_nonneg t.2.1]
-  exact mul_le_of_le_one_right (norm_nonneg h) t.2.2
+  rw [sub_zero,abs_of_nonneg t.property.1]
+  exact mul_le_of_le_one_right (norm_nonneg h) t.property.2
 
 /-- Local smooth dependence on elapsed time and initial state via the
 integral equation on a fixed unit interval. At zero elapsed time the
@@ -180,7 +180,7 @@ private theorem solution_smooth_at_zero (v : E → E) (cv : ContDiff ℝ ∞ v) 
   let R (p : (ℝ × E) × Path E) := p.2 - C p.1.2 - p.1.1 • primitiveOperator (V.comp p.2)
   let U (p : ℝ × E) : Path E := ⟨fun s => φ (s.val*p.1) p.2,
     ((continuous_iff_continuousAt.mpr fun t => (ode p.2 t).continuousAt).comp
-      (continuous_subtype_val.mul continuous_const))⟩
+      (continuous_subtypeVal.mul continuous_const))⟩
   let p₀ : ℝ × E := (0,x₀)
   let u₀ := C x₀
   have cC : ContDiff ℝ ∞ C := ContinuousLinearMap.contDiff _
@@ -205,8 +205,8 @@ private theorem solution_smooth_at_zero (v : E → E) (cv : ContDiff ℝ ∞ v) 
     apply congrArg (p.1 • ·)
     apply intervalIntegral.integral_congr
     intro t ht
-    have hts : t ∈ Icc (0:ℝ) 1 := (uIcc_of_le s.2.1 ▸ ht : t ∈ Icc 0 s.val) |>.imp id
-        (·.trans s.2.2)
+    have hts : t ∈ Icc (0:ℝ) 1 := (uIcc_of_le s.property.1 ▸ ht : t ∈ Icc 0 s.val) |>.imp id
+        (·.trans s.property.2)
     rw [IccExtend_of_mem zero_le_one _ hts]
     rfl
   have solves (p : ℝ × E) : R (p,U p) = 0 := by
@@ -223,8 +223,8 @@ private theorem solution_smooth_at_zero (v : E → E) (cv : ContDiff ℝ ∞ v) 
       have bnd : ‖primitive (V.comp (U p)) s‖ ≤ B := by
         refine (intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := s.val)
           (fun t _ => bound ((U p) (projIcc 0 1 zero_le_one t)))).trans ?_
-        rw [sub_zero,abs_of_nonneg s.2.1]
-        exact mul_le_of_le_one_right hB s.2.2
+        rw [sub_zero,abs_of_nonneg s.property.1]
+        exact mul_le_of_le_one_right hB s.property.2
       have split : φ (s.val*p.1) p.2-x₀ = (φ (s.val*p.1) p.2-p.2)+(p.2-x₀) := by abel
       rw [split]
       apply (norm_add_le ..).trans

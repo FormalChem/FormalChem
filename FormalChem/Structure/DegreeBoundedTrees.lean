@@ -224,7 +224,7 @@ private theorem matches_one (n : ℕ) : Matches n 1 1 := by
 
 private theorem matches_X (n : ℕ) : Matches n Polynomial.X PowerSeries.X := by
   intro i _
-  simp [Polynomial.coeff_X, PowerSeries.coeff_X, eq_comm]
+  simp [Polynomial.coeff_X, PowerSeries.coeff_X]
 
 private theorem Matches.pow {n p f} (h : Matches n p f) (k : ℕ) : Matches n (p^k) (f^k) := by
   induction k with

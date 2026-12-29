@@ -1,7 +1,9 @@
 module
 
+
 public import Chemlib.Structure.PolyaEnumeration
 public import Mathlib.GroupTheory.Perm.Cycle.Factors
+
 public import Mathlib.Algebra.Polynomial.Expand
 public import Mathlib.Tactic.LinearCombination
 
@@ -397,9 +399,26 @@ theorem symmetry_recurrence (n : ℕ) :
 def alkane (n : ℕ) : ℤ :=
   (vertexCount n : ℤ) - edgeCount n + symmetricCount n
 
+private lemma alkane_initial_1 : alkane 1 = 1 := by decide
+private lemma alkane_initial_2 : alkane 2 = 1 := by decide
+private lemma alkane_initial_3 : alkane 3 = 1 := by decide
+private lemma alkane_initial_4 : alkane 4 = 2 := by decide
+private lemma alkane_initial_5 : alkane 5 = 3 := by decide
+private lemma alkane_initial_6 : alkane 6 = 5 := by decide
+private lemma alkane_initial_7 : alkane 7 = 9 := by decide
+private lemma alkane_initial_8 : alkane 8 = 18 := by decide
+private lemma alkane_initial_9 : alkane 9 = 35 := by decide
+private lemma alkane_initial_10 : alkane 10 = 75 := by decide
+
 /-- Initial alkane isomer counts. -/
-theorem alkane_initial : ((List.range 10).map fun n => alkane (n+1)) =
-    [1,1,1,2,3,5,9,18,35,75] := by decide
+lemma alkane_initial : ((List.range 10).map fun n => alkane (n+1)) =
+    [1,1,1,2,3,5,9,18,35,75] := by
+  change [alkane 1, alkane 2, alkane 3, alkane 4, alkane 5, alkane 6, alkane 7, alkane 8,
+    alkane 9, alkane 10] = _
+  simp only [alkane_initial_1, alkane_initial_2, alkane_initial_3, alkane_initial_4,
+    alkane_initial_5, alkane_initial_6, alkane_initial_7, alkane_initial_8,
+    alkane_initial_9, alkane_initial_10]
+
 
 noncomputable section
 
@@ -415,8 +434,9 @@ def symmetricTriple (a : ℚ[X]) : ℚ[X] :=
 
 /-- The normalized S₄ cycle index evaluated on a branch polynomial. -/
 def symmetricQuadruple (a : ℚ[X]) : ℚ[X] :=
-  (1/24 : ℚ) • (a^4 + 6 * (a^2 * Polynomial.expand ℚ 2 a) + 3 * (Polynomial.expand ℚ 2 a)^2 +
-    8 * (a * Polynomial.expand ℚ 3 a) + 6 * Polynomial.expand ℚ 4 a)
+  (1/24 : ℚ) • (a^4 + 6 * (a^2 * Polynomial.expand ℚ 2 a) +
+    3 * (Polynomial.expand ℚ 2 a)^2 + 8 * (a * Polynomial.expand ℚ 3 a) +
+      6 * Polynomial.expand ℚ 4 a)
 
 /-- Planted trees of height at most h. Height zero contains just hydrogen. -/
 def heightInventory : ℕ → ℚ[X]
@@ -451,8 +471,8 @@ subtracting an unordered edge, and restoring the interchangeable halves,
 gives the same inventory at every height cutoff. -/
 theorem center_dissimilarity (h : ℕ) :
     let a := heightInventory h
-    centerInventory h = (1 + X * symmetricQuadruple a) - symmetricPair (a-1) + Polynomial.expand ℚ 2
-      (a-1) := by
+    centerInventory h = (1 + X * symmetricQuadruple a) - symmetricPair (a-1) +
+      Polynomial.expand ℚ 2 (a-1) := by
   induction h with
   | zero =>
     norm_num [centerInventory, heightInventory, symmetricPair, symmetricQuadruple]
@@ -510,7 +530,8 @@ private theorem agree_subst {n j : ℕ} {a b : ℚ[X]} (hj : 0 < j) (h : Agree n
   simp only [coeff_expand hj, h _ ((Nat.div_le_self i j).trans hi)]
 
 private theorem agree_indices {n : ℕ} {a b : ℚ[X]} (h : Agree n a b) :
-    Agree n (symmetricPair a) (symmetricPair b) ∧ Agree n (symmetricTriple a) (symmetricTriple b) ∧
+    Agree n (symmetricPair a) (symmetricPair b) ∧
+      Agree n (symmetricTriple a) (symmetricTriple b) ∧
       Agree n (symmetricQuadruple a) (symmetricQuadruple b) := by
   have e₂ := agree_subst (j := 2) (by decide) h
   have e₃ := agree_subst (j := 3) (by decide) h
@@ -532,9 +553,7 @@ private theorem map_inventory {m : ℕ} (a : Fin m → ℕ) (j : ℕ) :
 
 private theorem inventory_coeff {m : ℕ} (a : Fin m → ℕ) (i : Fin m) :
     (polynomialOf a).coeff i.val = a i := by
-  simp only [polynomialOf, coeff_map, inventory, finsetSum_coeff, mul_one, coeff_monomial_apply,
-    Fin.val_inj, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  rfl
+  simp [polynomialOf, inventory, Finsupp.single_apply, Fin.val_inj]
 
 private theorem symmetricTriple_coeff {m : ℕ} (a : Fin m → ℕ) (i : ℕ) :
     (symmetricTriple (polynomialOf a)).coeff i = (three a i : ℚ) / 6 := by
@@ -551,10 +570,10 @@ private theorem symmetricQuadruple_coeff {m : ℕ} (a : Fin m → ℕ) (i : ℕ)
   let s := inventory a
   let f := s 1 ^ 4 + 6 * (s 1 ^ 2 * s 2) + 3 * s 2 ^ 2 + 8 * (s 1 * s 3) + 6 * s 4
   have h : f.map (Nat.castRingHom ℚ) = (polynomialOf a)^4 +
-      6 * ((polynomialOf a)^2 * Polynomial.expand ℚ 2 (polynomialOf a)) + 3 * (Polynomial.expand ℚ 2
-        (polynomialOf a))^2 +
-      8 * (polynomialOf a * Polynomial.expand ℚ 3 (polynomialOf a)) + 6 * Polynomial.expand ℚ 4
-        (polynomialOf a) := by
+      6 * ((polynomialOf a)^2 * Polynomial.expand ℚ 2 (polynomialOf a)) +
+      3 * (Polynomial.expand ℚ 2 (polynomialOf a))^2 +
+      8 * (polynomialOf a * Polynomial.expand ℚ 3 (polynomialOf a)) +
+      6 * Polynomial.expand ℚ 4 (polynomialOf a) := by
     simp [f, s, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_inventory]
   rw [symmetricQuadruple, ← h, AddMonoidAlgebra.coeff_smul_apply, coeff_map, four_eq]
   change (1/24 : ℚ) * (f.coeff i : ℚ) = (f.coeff i : ℚ) / 24

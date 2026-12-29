@@ -4,6 +4,7 @@ public import FormalChem.Dynamics.KamkeComparison
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import Mathlib.Topology.Baire.LocallyCompactRegular
 
 /-!
 # Limit sets and generic convergence for strongly monotone semiflows
@@ -73,8 +74,8 @@ private theorem invariant_omega (x : D) : IsInvariant F (omega F x) :=
 private theorem strong_open : IsOpen {z : D × D | StrictlyBelow z.1.val z.2.val} := by
   simp only [StrictlyBelow, ofPred_forall]
   exact isOpen_iInter_of_finite fun i => isOpen_lt
-    ((continuous_apply i).comp (continuous_subtype_val.comp continuous_fst))
-    ((continuous_apply i).comp (continuous_subtype_val.comp continuous_snd))
+    ((continuous_apply i).comp (continuous_subtypeVal.comp continuous_fst))
+    ((continuous_apply i).comp (continuous_subtypeVal.comp continuous_snd))
 
 private theorem strong_eventually {α : Type*} {l : Filter α} {u v : α → D} {a b : D}
     (hu : Tendsto u l (𝓝 a)) (hv : Tendsto v l (𝓝 b)) (hab : StrictlyBelow a.val b.val) :
@@ -631,7 +632,7 @@ private theorem lower_sequence [NeZero n] (hD : IsOpen D) (hF : StronglyMonotone
   have hu : Tendsto u (𝓝 0) (𝓝 x.val) := by
     have hc : Continuous u := by unfold u; fun_prop
     simpa [u] using hc.tendsto 0
-  have hn := hu.eventually ((hD.isOpenMap_subtype_val V hV).mem_nhds (mem_image_of_mem _ hx))
+  have hn := hu.eventually ((hD.isOpenMap_subtypeVal V hV).mem_nhds (mem_image_of_mem _ hx))
   obtain ⟨a, ha, hI⟩ := exists_Ioc_subset_of_mem_nhds hn (exists_lt (0 : ℝ))
   obtain ⟨s, hmono, hmem, hs⟩ := hd.exists_seq_strictMono_tendsto_of_lt ha
   have hm (k : ℕ) := hI (show s k ∈ Ioc a 0 from ⟨(hmem k).1.1, (hmem k).1.2.le⟩)

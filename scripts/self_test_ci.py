@@ -42,7 +42,16 @@ def prepare(root, env):
                  ".lake/packages/chemlib/Chemlib/Megatheorems/registry.yaml"):
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / name, target)
+        source = ROOT / name
+        if source.is_file():
+            shutil.copy2(source, target)
+    registry = root / ".lake/packages/chemlib/formalization.yaml"
+    if not registry.exists():
+        registry.write_text("schema_version: 1\nproject: chemlib\nentries: []\n")
+    legacy_registry = root / ".lake/packages/chemlib/Chemlib/Megatheorems/registry.yaml"
+    legacy_registry.parent.mkdir(parents=True, exist_ok=True)
+    legacy_registry.write_text(
+        "schema_version: 1\nallowed_standard_axioms:\n- propext\n- Classical.choice\n- Quot.sound\nmegatheorems: []\n")
 
     # This miniature repository has no historical ledger or migration commits.
     (root / "scripts/audit.py").write_text(
@@ -75,7 +84,7 @@ def prepare(root, env):
     (root / METADATA).parent.mkdir()
     upstream = {"id": "upstream_example", "domain": "Foundations", "status": "proved"}
     (root / ".lake/packages/chemlib/formalization.yaml").write_text(
-        json.dumps({"schema_version": 1, "entries": [upstream]}))
+        json.dumps({"schema_version": 1, "project": "chemlib", "entries": [upstream]}))
     target = {"domain": "Foundations", "priority_tier": "P1_hub", "status": "queued",
               "selection_rationale": "Synthetic review queue fixture.",
               "reviewer": None, "reviewed_commit": None, "verdict": None}
@@ -149,6 +158,13 @@ def check_review(root, env):
 
 
 def check_static(root, env):
+    # Negative fixture for status accounting. An in_progress entry must never
+    # be counted as a statement_audited entry or declaration total.
+    from docs_build import Registry
+    fixture = {"status": "in_progress", "audited_declarations": [{"module": "M", "declarations": ["d"]}]}
+    if Registry().audited(fixture) != 0:
+        raise ValueError("in_progress entry was counted as statement_audited")
+    print("PASS docs_build status fixture: in_progress is excluded from audited totals", flush=True)
     expect(root, env, CHECK, "static control", "Lean source scan passed.", reject=False)
     check_repo.check_docgen_pin_guard()
     v100 = root / "FormalChemTest/MigrationV100Transport.manifest.json"
@@ -357,7 +373,7 @@ def check_transport_manifest():
                     audit.TRANSPORT + ".lean": lean}[path]
 
         with patch.object(audit, "blob", read):
-            audit.transport_manifest(ROOT, "migration", before, after)
+            audit.transport_manifest(ROOT, "migration", before, after, audit.TRANSPORT)
 
     replay({name: entry})
     for entries in ({}, {name: entry, "extra": entry}):

@@ -108,7 +108,7 @@ theorem bounded_cutoff {f : P → P} {k : ℝ≥0} {s : Set P} (hs : s ∈ 𝓝 
       ((clip_lipschitz b).dist_le_mul x.2 y.2 |>.trans_eq (one_mul _))
   have lip' : LipschitzWith k (f ∘ p) := LipschitzWith.of_dist_le_mul fun x y =>
     (hf.dist_le_mul _ (mem x) _ (mem y)).trans (mul_le_mul_of_nonneg_left (lip.dist_le_mul x y
-      |>.trans_eq (one_mul _)) k.2)
+      |>.trans_eq (one_mul _)) k.val_nonneg)
   have near (x : P) (hx : ‖x‖ ≤ b) : p x = x :=
     Prod.ext (clip_eq hb.le ((norm_fst_le _).trans hx)) (clip_eq hb.le ((norm_snd_le _).trans hx))
   have hzero : (0 : P) ∈ s := mem_of_mem_nhds hs
@@ -117,7 +117,7 @@ theorem bounded_cutoff {f : P → P} {k : ℝ≥0} {s : Set P} (hs : s ∈ 𝓝 
          _ ≤ k * b + ‖f 0‖ := by
             apply add_le_add_left
             exact (hf.dist_le_mul _ (mem x) _ hzero).trans (by
-              rw [dist_zero_right]; exact mul_le_mul_of_nonneg_left (hp x) k.2)
+              rw [dist_zero_right]; exact mul_le_mul_of_nonneg_left (hp x) k.val_nonneg)
   refine ⟨g, lip', ?_⟩
   filter_upwards [Metric.ball_mem_nhds (0 : P) hb] with x hx
   change f x = f (p x)
@@ -241,11 +241,11 @@ private theorem solution_on_interval (v : P → P) (K : ℝ≥0) (lip : Lipschit
   have vn (z : P) : ‖v z‖ ≤ K * ‖z‖ := by simpa [zero] using lip.dist_le_mul z 0
   have pn (z : P) : ‖p z‖ ≤ ‖z‖ := by
     simpa [near 0 (by simpa using hb.le)] using plip.dist_le_mul z 0
-  let L : ℝ≥0 := ⟨K * b, mul_nonneg K.2 hb.le⟩
+  let L : ℝ≥0 := ⟨K * b, mul_nonneg K.val_nonneg hb.le⟩
   let τ : Icc (-T) T := ⟨0, by constructor <;> linarith⟩
   have pic : IsPicardLindelof (fun _ => v ∘ p) τ x (L * T.toNNReal) 0 L K := by
     refine ⟨fun _ _ => vlip.lipschitzOnWith, fun _ _ => continuousOn_const,
-      fun _ _ z _ => (vn _).trans (mul_le_mul_of_nonneg_left (hp z) K.2), ?_⟩
+      fun _ _ z _ => (vn _).trans (mul_le_mul_of_nonneg_left (hp z) K.val_nonneg), ?_⟩
     simp [τ, Real.toNNReal_of_nonneg hT.le]
   obtain ⟨y, hy, hdy⟩ := pic.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
   have der (t : ℝ) (ht : t ∈ Ioo (-T) T) : HasDerivAt y (v (p (y t))) t :=
@@ -254,7 +254,7 @@ private theorem solution_on_interval (v : P → P) (K : ℝ≥0) (lip : Lipschit
   have habs : |t| < T := abs_lt.mpr ht
   have he := symmetric_bound (t := t) (K := K) (ε := 0)
     (fun s hs => der s (abs_lt.mp (hs.trans_lt habs)))
-    (fun s _ => by simpa using (vn (p (y s))).trans (mul_le_mul_of_nonneg_left (pn _) K.2))
+    (fun s _ => by simpa using (vn (p (y s))).trans (mul_le_mul_of_nonneg_left (pn _) K.val_nonneg))
   rw [gronwallBound_ε0, show y 0 = x from hy] at he
   have hbound : ‖y t‖ ≤ b := by
     apply he.trans
@@ -317,7 +317,7 @@ private theorem global_flow (v : P → P) (K : ℝ≥0) (lip : LipschitzWith K v
 private def growthFactor (K : ℝ≥0) : ℝ≥0 :=
   ⟨Real.exp K / K * (Real.exp K - 1), by
     apply mul_nonneg (by positivity)
-    exact sub_nonneg.mpr (Real.one_le_exp K.2)⟩
+    exact sub_nonneg.mpr (Real.one_le_exp K.val_nonneg)⟩
 
 private theorem cutoff_flow_estimates (A : P →L[ℝ] P) (Ψ : Flow ℝ P)
     (lin : ∀ x t, HasDerivAt (Ψ · x) (A (Ψ t x)) t)
@@ -345,7 +345,7 @@ private theorem cutoff_flow_estimates (A : P →L[ℝ] P) (Ψ : Flow ℝ P)
       rw [gronwallBound_ε0, Flow.map_zero_apply, Flow.map_zero_apply, ← dist_eq_norm,
         ← dist_eq_norm, mul_comm] at he
       exact he.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by
-        simpa using mul_le_mul_of_nonneg_left hs K.2)) dist_nonneg)
+        simpa using mul_le_mul_of_nonneg_left hs K.val_nonneg)) dist_nonneg)
     let d (s : ℝ) := (Φ s x - Ψ s x) - (Φ s y - Ψ s y)
     have hd (s : ℝ) : HasDerivAt d (A (d s) + (g (Φ s x) - g (Φ s y))) s := by
       convert ((sol x s).sub (lin x s)).sub ((sol y s).sub (lin y s)) using 1
@@ -354,7 +354,7 @@ private theorem cutoff_flow_estimates (A : P →L[ℝ] P) (Ψ : Flow ℝ P)
       (fun s _ => hd s) (fun s hs => norm_add_le_of_le (operator _) (by
         rw [← dist_eq_norm]
         exact (hg.dist_le_mul _ _).trans
-          (mul_le_mul_of_nonneg_left (bound s (by simpa using hs)) k.2)))
+          (mul_le_mul_of_nonneg_left (bound s (by simpa using hs)) k.val_nonneg)))
     have h₀ : d 0 = 0 := by simp [d]
     rw [h₀, norm_zero, gronwallBound_of_K_ne_0 (NNReal.coe_ne_zero.mpr hK.ne'), abs_one] at he
     change ‖d 1‖ ≤ (k : ℝ) * _ * dist x y
@@ -377,7 +377,7 @@ private theorem extended_flow (v : P → P) (A : P →L[ℝ] P) (Ψ : Flow ℝ P
   obtain ⟨k, hk, hk'⟩ := exists_between (lt_min zero_lt_one (div_pos (tsub_pos_of_lt hq) hp))
   have hsmall : q + k * C < 1 := by
     apply lt_tsub_iff_left.mp
-    exact (mul_le_mul_of_nonneg_left (le_self_add : C ≤ C + 1) k.2).trans_lt
+    exact (mul_le_mul_of_nonneg_left (le_self_add : C ≤ C + 1) k.val_nonneg).trans_lt
       ((lt_div_iff₀ hp).mp (lt_min_iff.mp hk').2)
   obtain ⟨s, hsn, happ⟩ := (smooth.hasStrictFDerivAt deriv one_ne_zero).approximates_deriv_on_nhds
     (Or.inr hk)
@@ -433,12 +433,12 @@ theorem local_flow_conjugacy [DecidableEq m] [DecidableEq n]
   let q : ℝ≥0 := ⟨Real.exp (-a.rate), (Real.exp_pos _).le⟩
   have hq : q < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr a.rate_pos)
   have hs : ‖S.toContinuousLinearMap‖ ≤ q := by
-    apply S.toContinuousLinearMap.opNorm_le_bound q.2
+    apply S.toContinuousLinearMap.opNorm_le_bound q.val_nonneg
     intro x
     change ‖matrixFlow A 1 x‖ ≤ Real.exp (-a.rate) * ‖x‖
     simpa using (block_contracts a).1.2 1 zero_le_one x
   have hu : ‖U.symm.toContinuousLinearMap‖ ≤ q := by
-    apply U.symm.toContinuousLinearMap.opNorm_le_bound q.2
+    apply U.symm.toContinuousLinearMap.opNorm_le_bound q.val_nonneg
     intro x
     change ‖matrixFlow B (-1) x‖ ≤ Real.exp (-a.rate) * ‖x‖
     simpa using (block_contracts a).2.2 1 zero_le_one x

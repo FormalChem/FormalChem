@@ -36,7 +36,7 @@ theorem dense_quasiconvergent (hD : IsOpen D) (hF : StronglyMonotone F)
       (volume.interior_eq_empty_of_null hnull)
   apply dense_iff_inter_open.mpr
   intro U hU hne
-  obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := hd.inter_open_nonempty _ (hD.isOpenMap_subtype_val U hU)
+  obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := hd.inter_open_nonempty _ (hD.isOpenMap_subtypeVal U hU)
     (hne.image Subtype.val)
   exact ⟨x, hx, by_contra fun hn => h ⟨x, hn, rfl⟩⟩
 
@@ -110,7 +110,7 @@ private theorem rate_gap {f : State n → State n} (hD : IsOpen D) (hseg : PConv
 private abbrev trajectory (F : Flow ℝ≥0 D) (x : D) (t : ℝ) := (F t.toNNReal x).val
 
 private theorem trajectory_cont (x : D) : Continuous (trajectory F x) :=
-  continuous_subtype_val.comp (F.continuous continuous_real_toNNReal continuous_const)
+  continuous_subtypeVal.comp (F.continuous continuous_real_toNNReal continuous_const)
 
 private theorem no_meeting {f : State n → State n} (hD : IsOpen D) (hf : ContDiffOn ℝ 1 f D)
     (hs : ∀ x : D, Chemlib.Dynamics.IsGlobalForwardSolution f x.val (trajectory F x))
@@ -320,7 +320,7 @@ private theorem exchange_mean (t : ℝ) (x : State 2) : mean (exchange t x) = me
     apply continuous_pi
     intro i
     have hv (j : Fin 2) : Continuous (fun z : ℝ≥0 × (univ : Set (State 2)) => z.2.val j) :=
-      (continuous_apply j).comp (continuous_subtype_val.comp continuous_snd)
+      (continuous_apply j).comp (continuous_subtypeVal.comp continuous_snd)
     unfold exchange mean
     fun_prop
   map_zero' x := by ext i; simp [exchange]

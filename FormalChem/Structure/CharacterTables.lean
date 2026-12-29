@@ -76,7 +76,7 @@ theorem character_inverse (ρ : Representation ℂ G V) (g : G) :
     conv_rhs => rw [he, inv_smul_smul₀ hne]
   simp only [Representation.character, LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace,
     Matrix.diag_apply, LinearMap.toMatrix_apply, map_sum, hi, hv, map_smul,
-    Finsupp.smul_apply, Basis.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+    smul_apply, Basis.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]
 
 private theorem inner_inverse (ρ : Representation ℂ G V) (f : G → ℂ) :
     characterInner ρ.character f =
@@ -718,7 +718,7 @@ theorem c3v_character_entries (i : Fin 3) (g : C3v) :
     | r j => by_cases h : j = 0 <;> simp [h, c3vTable, c3vColumn]
     | sr j => simp [c3vTable, c3vColumn]
   · change LinearMap.trace ℂ _ (Matrix.toLin' ((Int.castRingHom ℂ).mapMatrix (planarInt g))) = _
-    rw [Matrix.trace_toLin'_eq]
+    rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     have ht : ∀ x : C3v, (planarInt x).trace =
       (match x with | .r j => if j = 0 then 2 else -1 | .sr _ => 0) := by decide
     change ((planarInt g).map (Int.castRingHom ℂ)).trace = _

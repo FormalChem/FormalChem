@@ -9,14 +9,14 @@
 
 | 要求 | 说明 |
 |---|---|
-| [`elan`](https://github.com/leanprover/elan) | 读取 `lean-toolchain`，选择 `leanprover/lean4:v4.36.0` |
+| [`elan`](https://github.com/leanprover/elan) | 读取 `lean-toolchain`，选择 `leanprover/lean4:v4.37.1` |
 | Python 3 + `PyYAML` | `pip install pyyaml`，或系统包 `python3-yaml` |
 | 磁盘与内存 | Mathlib oleans 体积大；缓存热时一次完整审计才谈得上实用 |
 
 ## 命令
 
 ```bash
-lake exe cache get          # 拉取预编译 Mathlib v4.36.0 oleans
+lake exe cache get          # 拉取预编译 Mathlib v4.37.1 oleans
 bash scripts/build_all.sh   # 构建单一核心库目标（FormalChem）
 python3 -B scripts/check_repo.py
 ```

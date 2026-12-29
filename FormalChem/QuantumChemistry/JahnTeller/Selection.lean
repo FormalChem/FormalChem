@@ -217,8 +217,8 @@ theorem invariant_tensor_iff_scalar (R : G →* OrbitalMatrix d) [IsIrreducible 
       simpa [orth, Matrix.mul_assoc, ← map_mul] using he.symm
     let L : IntertwiningMap (electronicRep R) (electronicRep R) :=
       ⟨A.val.toLin', fun g => by
-        change A.val.toLin'.comp (R g).toLin' = (R g).toLin'.comp A.val.toLin'
-        rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, comm]⟩
+        change A.val.mulVecLin.comp (R g).mulVecLin = (R g).mulVecLin.comp A.val.mulVecLin
+        rw [← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, comm]⟩
     obtain ⟨c, hc⟩ := IsIrreducible.algebraMap_intertwiningMap_bijective_of_isAlgClosed.2 L
     refine ⟨c, Matrix.toLinAlgEquiv'.injective ?_⟩
     rw [map_smul, map_one]
@@ -287,7 +287,7 @@ theorem c3v_planar_coupling :
   let R := (Int.castRingHom ℂ).mapMatrix.toMonoidHom.comp planarInt
   have hχ (g : C3v) : (R g).trace = (c3vRep 2).character g := by
     change (R g).trace = LinearMap.trace ℂ _ (R g).toLin'
-    rw [Matrix.trace_toLin'_eq]
+    rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
   have h := symmetric_square_multiplicity R (c3vRep 2).ρ
   rw [funext hχ] at h
   exact_mod_cast h.symm.trans c3v_coupling_multiplicities.2.2
@@ -558,7 +558,7 @@ theorem doublet_eigenvalues (E K F : ℝ) (hF : 0 < F) (q : ℝ × ℝ) (z : ℝ
   change LinearMap.det ((doubletHamiltonian E K F q).toLin' - z • 1) = 0 ↔ _
   have hlin : ((doubletHamiltonian E K F q) - z • 1).toLin' =
       (doubletHamiltonian E K F q).toLin' - z • 1 := by simp; rfl
-  rw [← hlin, LinearMap.det_toLin', hf,
+  rw [← hlin, Matrix.toLin'_apply', Matrix.det_mulVecLin, hf,
     mul_eq_zero, sub_eq_zero, sub_eq_zero]
   exact or_congr eq_comm eq_comm
 

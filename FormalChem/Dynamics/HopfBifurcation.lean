@@ -247,7 +247,7 @@ theorem periodic_reduction [CompleteSpace X] [CompleteSpace Y] (rates : RateAssu
   obtain ⟨h,hl,g⟩ := exists_centerGraph M
   refine ⟨h,g,hl,fun {T} hT z => ⟨fun ret => ?_,fun ⟨eqn,ret⟩ => ?_⟩⟩
   · have gap : 0 < rates.α-2*(rates.L : ℝ) := by
-      linarith only [rates.small, show 0 ≤ (rates.L : ℝ) from rates.L.2]
+      linarith only [rates.small, show 0 ≤ (rates.L : ℝ) from rates.L.val_nonneg]
     have H := exponential_attraction rates g hl z T hT.le
     rw [ret] at H
     have decay : Real.exp (-(rates.α-2*(rates.L : ℝ))*T) < 1 :=
@@ -351,14 +351,14 @@ theorem orbital_stability_reduction [FiniteDimensional ℝ X] (rates : RateAssum
     (OrbitallyAttracting M.flow ((fun x => (x, h x)) '' K) ↔
         OrbitallyAttracting (reducedFlow M g) K) := by
   exact tracking_reduction _ _ (liftGraph h) (Isometry.of_dist_eq (graph_dist hl))
-    (flow_lift g) (by linarith only [rates.small,show 0 ≤ (rates.L : ℝ) from rates.L.2])
+    (flow_lift g) (by linarith only [rates.small,show 0 ≤ (rates.L : ℝ) from rates.L.val_nonneg])
     (orbit_tracking rates g hl) K
 
 /-- Restriction of a flow to a level set of a conserved parameter. -/
 def levelFlow {V : Type*} [TopologicalSpace V] (Φ : Flow ℝ V) (π : V → ℝ) (μ : ℝ)
     (frozen : ∀ t z, π (Φ t z) = π z) : Flow ℝ {z : V // π z = μ} where
   toFun t z := ⟨Φ t z.val,(frozen t z.val).trans z.property⟩
-  cont' := (Φ.cont'.comp (continuous_fst.prodMk (continuous_subtype_val.comp
+  cont' := (Φ.cont'.comp (continuous_fst.prodMk (continuous_subtypeVal.comp
       continuous_snd))).subtype_mk _
   map_zero' _ := Subtype.ext (Φ.map_zero_apply _)
   map_add' _ _ _ := Subtype.ext (Φ.map_add ..)
@@ -379,7 +379,7 @@ theorem fiber_stability_reduction [FiniteDimensional ℝ X] (rates : RateAssumpt
     (OrbitallyAttracting Φ (j '' K) ↔ OrbitallyAttracting R K) := by
   intro R Φ j
   have gap : 0 < rates.α-2*(rates.L : ℝ) := by
-      linarith only [rates.small, show 0 ≤ (rates.L : ℝ) from rates.L.2]
+      linarith only [rates.small, show 0 ≤ (rates.L : ℝ) from rates.L.val_nonneg]
   apply tracking_reduction R Φ j (Isometry.of_dist_eq fun x y => graph_dist hl x.val y.val)
     (fun t x => Subtype.ext (flow_lift g t x.val)) gap _ K
   intro z k
@@ -505,7 +505,7 @@ private def sliceEquiv (C : X ≃L[ℝ] (ℝ × Plane)) (μ : ℝ) :
   uniformContinuous_toFun := (C.symm.toContinuousLinearMap.lipschitzWith.uniformContinuous.comp
     (uniformContinuous_const.prodMk uniformContinuous_id)).subtype_mk (fun z => by simp)
   uniformContinuous_invFun := uniformContinuous_snd.comp
-      (C.toContinuousLinearMap.lipschitzWith.uniformContinuous.comp uniformContinuous_subtype_val)
+      (C.toContinuousLinearMap.lipschitzWith.uniformContinuous.comp uniformContinuous_subtypeVal)
 
 /-- The phase point in the full parameter fiber above a planar point. -/
 def fiberGraphPoint (C : X ≃L[ℝ] (ℝ × Plane)) (h : X → Y) (μ : ℝ) (z : Plane) :

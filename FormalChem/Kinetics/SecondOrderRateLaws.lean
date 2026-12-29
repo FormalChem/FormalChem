@@ -174,7 +174,7 @@ theorem halving_intervals (hc : IsSolution k c) (hk : 0 < k) (h₀ : 0 < c 0)
   rw [first_order_trajectory hb (m * (Real.log 2 / k))]
   congr 1
   rw [show -k * (m * (Real.log 2 / k)) = -(m : ℝ) * Real.log 2 by field_simp [hk.ne'] ]
-  rw [neg_mul, Real.exp_neg, Real.exp_nat_mul]
+  rw [neg_mul, Real.exp_neg, Real.exp_natCast_mul]
   rw [Real.exp_log (by norm_num : (0 : ℝ) < 2)]
 
 /-- The two reactants in a unit-stoichiometry reaction share the loss rate. -/

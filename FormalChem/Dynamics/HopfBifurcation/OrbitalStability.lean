@@ -430,7 +430,7 @@ private theorem flow_window_gronwall {F : ℝ → Plane → Plane} (M : FlowAssu
     (by simp : dist (Φ 0 z) (Φ 0 k) ≤ dist z k) t ht
   rw [sub_zero] at bound
   exact bound.trans (mul_le_mul_of_nonneg_left
-    (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht.2 L.2)) dist_nonneg)
+    (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht.2 L.val_nonneg)) dist_nonneg)
 
 /-- Arbitrary phases near a periodic orbit first meet the positive ray within
 two periods, at a section radius that approaches the cycle radius. -/

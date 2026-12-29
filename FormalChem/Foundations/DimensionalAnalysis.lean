@@ -108,10 +108,11 @@ theorem isDimensionless_smul {k n : ℕ} {D : Matrix (Fin k) (Fin n) ℚ} {w : F
 /-- Rank and nullity of the dimension map sum to the number of variables. -/
 theorem rankNullity {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) :
     D.rank + piGroupCount D = n := by
-  change Module.finrank ℚ (LinearMap.range D.mulVecLin) +
-    Module.finrank ℚ (LinearMap.ker D.mulVecLin) = n
-  simpa only [Module.finrank_fin_fun] using
-    LinearMap.finrank_range_add_finrank_ker D.mulVecLin
+  rw [← Matrix.finrank_range_mulVecLin]
+  change Module.finrank ℚ D.mulVecLin.range + Module.finrank ℚ D.mulVecLin.ker = n
+  have h := LinearMap.finrank_range_add_finrank_ker D.mulVecLin
+  rw [Module.finrank_pi] at h
+  simpa using h
 
 /-- The dimension map determines the number of independent dimensionless groups. -/
 theorem piGroupCount_eq {k n : ℕ} (D : Matrix (Fin k) (Fin n) ℚ) :
@@ -236,7 +237,8 @@ private theorem ker_mulVecLin_eq_range_vecMulLinear {k n m : ℕ} {D : Matrix (F
     simpa [Matrix.row] using hind.rank_matrix
   have hkerB : Module.finrank ℚ (LinearMap.ker B.mulVecLin) = n - m := by
     have h := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    have hr : Module.finrank ℚ (LinearMap.range B.mulVecLin) = B.rank := rfl
+    have hr : Module.finrank ℚ (LinearMap.range B.mulVecLin) = B.rank :=
+      Matrix.finrank_range_mulVecLin B
     have hd : Module.finrank ℚ (Fin n → ℚ) = n := by simp
     omega
   have hspanD : Module.finrank ℚ (dimensionlessSpace D) = m := by
@@ -245,13 +247,13 @@ private theorem ker_mulVecLin_eq_range_vecMulLinear {k n m : ℕ} {D : Matrix (F
     simpa [Set.finrank] using h.symm
   have hrankD : Module.finrank ℚ (LinearMap.range D.vecMulLinear) = n - m := by
     have h := LinearMap.finrank_range_add_finrank_ker D.mulVecLin
-    have hr : Module.finrank ℚ (LinearMap.range D.mulVecLin) = D.rank := rfl
+    have hr : Module.finrank ℚ (LinearMap.range D.mulVecLin) = D.rank :=
+      Matrix.finrank_range_mulVecLin D
     have hk : Module.finrank ℚ (LinearMap.ker D.mulVecLin) = m := hspanD
     have hd : Module.finrank ℚ (Fin n → ℚ) = n := by simp
     have htr : Module.finrank ℚ (LinearMap.range D.vecMulLinear) = D.rank := by
       rw [htrans]
-      change Dᵀ.rank = D.rank
-      exact Matrix.rank_transpose D
+      rw [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose]
     omega
   exact (Submodule.eq_of_le_of_finrank_eq hle (hrankD.trans hkerB.symm)).symm
 

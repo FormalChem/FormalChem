@@ -466,7 +466,7 @@ private theorem term_tsum (x : ℝ) (hx : 0 < x) :
       = x * Real.exp (-x) * (-Real.exp (-x)) ^ n := by
     intro n
     have he : Real.exp (-(((n : ℝ) + 1) * x)) = Real.exp (-x) * Real.exp (-x) ^ n := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add]
+      rw [← Real.exp_natCast_mul, ← Real.exp_add]
       congr 1; ring
     rw [he, show (-Real.exp (-x)) ^ n = (-1 : ℝ) ^ n * Real.exp (-x) ^ n by
       rw [← neg_one_mul, mul_pow]]

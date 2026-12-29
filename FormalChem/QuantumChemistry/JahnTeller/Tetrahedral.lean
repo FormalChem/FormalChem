@@ -30,7 +30,7 @@ theorem permutation_character (g : G) :
   simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply, MonoidAlgebra.basis_apply,
     ofMulAction_single]
   change (∑ x : X, (Finsupp.single (g • x) (1 : ℂ)) x) = _
-  simp [Finsupp.single_apply]
+  simp [Finsupp.single_apply, eq_comm]
 
 open Classical in
 /-- The fixed-coset formula for induction, with s choosing a transporter from

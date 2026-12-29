@@ -100,7 +100,7 @@ theorem saturationFactor_at_halfLives {lam : ℝ} (hl : 0 < lam) (n : ℕ) :
     saturationFactor lam (n * (Real.log 2 / lam)) = 1 - (1 / 2 : ℝ) ^ n := by
   rw [saturationFactor_eq, show -lam * (n * (Real.log 2 / lam)) = n * (-Real.log 2) by
     field_simp [hl.ne']]
-  rw [Real.exp_nat_mul, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), one_div]
+  rw [Real.exp_natCast_mul, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), one_div]
 
 /-- Saturation approaches unity. -/
 theorem saturationFactor_tendsto_one {lam : ℝ} (hl : 0 < lam) :

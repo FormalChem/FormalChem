@@ -111,7 +111,7 @@ theorem uniform_mesh_correlation [Fintype A] [Nonempty A] {L p : ℝ} {n : ℕ} 
     (M : ModelAssumptions S A (Real.exp (-(L / n) / p))) (q : S) :
     expectedProjection M (M.tangent q) n q = Real.exp (-L / p) := by
   have h := discrete_tangent_correlation M 0 n q
-  rw [Nat.dist_zero_left, ← Real.exp_nat_mul] at h
+  rw [Nat.dist_zero_left, ← Real.exp_natCast_mul] at h
   rw [h]
   congr 1
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -133,7 +133,7 @@ theorem discrete_continuum_limit {s p : ℝ} (hs : 0 ≤ s) :
       exact (le_div_iff₀ (show 0 < b from hb')).mp (Nat.floor_le (div_nonneg hs hb'.le))
   convert (hmesh.neg.div_const p).rexp using 1
   funext b
-  rw [← Real.exp_nat_mul]
+  rw [← Real.exp_natCast_mul]
   congr 1
   ring
 

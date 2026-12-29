@@ -163,7 +163,7 @@ theorem identifiable_tfae {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ) :
   tfae_have 3 ↔ 4 := by
     have h := E.mulVecLin.finrank_range_add_finrank_ker
     rw [Module.finrank_pi] at h
-    rw [← Submodule.finrank_eq_zero, Matrix.rank]
+    rw [← Submodule.finrank_eq_zero, ← Matrix.finrank_range_mulVecLin]
     omega
   tfae_have 2 → 5 := gram_posDef E
   tfae_have 5 → 2 := fun h x y hxy => h.mulVec_injective (by

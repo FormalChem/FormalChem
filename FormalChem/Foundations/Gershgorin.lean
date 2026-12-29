@@ -91,7 +91,7 @@ theorem gershgorin_row {A : Matrix n n ℂ} {v : n → ℂ} {μ : ℂ}
 
 private theorem charpoly_isRoot_iff_eigenpair {A : Matrix n n ℂ} {μ : ℂ} :
     A.charpoly.IsRoot μ ↔ ∃ v : n → ℂ, A.mulVec v = μ • v ∧ v ≠ 0 := by
-  rw [← Matrix.charpoly_toLin', ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
+  rw [← Matrix.charpoly_mulVecLin, ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
   constructor
   · intro h
     obtain ⟨v, hv, hne⟩ := h.exists_hasEigenvector
@@ -170,7 +170,7 @@ private theorem continuous_root_count {m : ℕ} (p : unitInterval → ℂ[X])
     apply continuous_finsetProd
     intro i _
     exact continuous_const.sub
-      (continuous_subtype_val.comp ((continuous_apply i).comp continuous_snd))
+      (continuous_subtypeVal.comp ((continuous_apply i).comp continuous_snd))
   let : CompactSpace E := isCompact_iff_compactSpace.mp hE.isCompact
   let proj : E → unitInterval := fun e => e.val.1
   have heq (e : E) : p (proj e) = ∏ i, (X - C (e.val.2 i : ℂ)) := by
@@ -191,15 +191,15 @@ private theorem continuous_root_count {m : ℕ} (p : unitInterval → ℂ[X])
     rw [Multiset.map_map]
     rfl
   have hquot := Topology.IsQuotientMap.of_surjective_continuous hsurj
-    (show Continuous proj from continuous_fst.comp continuous_subtype_val)
+    (show Continuous proj from continuous_fst.comp continuous_subtypeVal)
   let W : Set K := Subtype.val ⁻¹' U
   have hw : IsClopen W := by
-    refine ⟨hU.isClosed.preimage continuous_subtype_val, ?_⟩
+    refine ⟨hU.isClosed.preimage continuous_subtypeVal, ?_⟩
     have hc : Wᶜ = Subtype.val ⁻¹' V := by
       ext x
       exact ⟨fun hx => x.property.resolve_left hx, fun hx hu => Set.disjoint_left.mp hdis hu hx⟩
     rw [← isClosed_compl_iff, hc]
-    exact hV.isClosed.preimage continuous_subtype_val
+    exact hV.isClosed.preimage continuous_subtypeVal
   apply hquot.continuous_iff.mpr
   have he (e : E) : ((p (proj e)).roots.filter (· ∈ U)).card =
       ∑ i, LocallyConstant.charFn ℕ hw (e.val.2 i) := by
@@ -210,7 +210,7 @@ private theorem continuous_root_count {m : ℕ} (p : unitInterval → ℂ[X])
   simp_rw [he]
   exact continuous_finsetSum _ fun i _ =>
     (LocallyConstant.charFn ℕ hw).continuous.comp
-      ((continuous_apply i).comp (continuous_snd.comp continuous_subtype_val))
+      ((continuous_apply i).comp (continuous_snd.comp continuous_subtypeVal))
 
 private theorem center_mem_disc (A : Matrix n n ℂ) (i : n) :
     A i i ∈ Metric.closedBall (A i i) (rowRadius A i) :=

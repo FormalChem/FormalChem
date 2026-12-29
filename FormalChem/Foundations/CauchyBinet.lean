@@ -145,11 +145,11 @@ variable [MeasurableSpace E] [BorelSpace E]
 
 /-- Intrinsic m-volume, including families in ambient dimension different from m. -/
 theorem parallelepiped_volume_sq (v : Fin m → E) :
-    (μHE[m].real (parallelepiped v)) ^ 2 = (gram ℝ v).det := by
+    (μHE[m].real (parallelepiped ℝ v)) ^ 2 = (gram ℝ v).det := by
   let b := EuclideanSpace.basisFun (Fin m) ℝ
   let f := b.toBasis.constr ℝ v
   have hv : f ∘ b = v := funext fun i => b.toBasis.constr_basis ℝ v i
-  have h := f.euclideanHausdorffMeasure_image_eq_normDet_mul_volume (parallelepiped b)
+  have h := f.euclideanHausdorffMeasure_image_eq_normDet_mul_volume (parallelepiped ℝ b)
   rw [finrank_euclideanSpace_fin, image_parallelepiped, hv, b.volume_parallelepiped, mul_one] at h
   rw [measureReal_def, h, ENNReal.toReal_ofReal f.normDet_nonneg]
   simpa only [← hv, Function.comp_def, RCLike.ofReal_real_eq_id,
@@ -157,21 +157,21 @@ theorem parallelepiped_volume_sq (v : Fin m → E) :
 
 /-- Squared volume from coordinates in a possibly nonorthogonal basis. -/
 theorem parallelepiped_volume_sq_in_basis (b : Basis (Fin n) ℝ E) (v : Fin m → E) :
-    (μHE[m].real (parallelepiped v)) ^ 2 =
+    (μHE[m].real (parallelepiped ℝ v)) ^ 2 =
       ((b.toMatrix v)ᵀ * gram ℝ b * b.toMatrix v).det := by
   rw [parallelepiped_volume_sq, ← gram_in_basis]
 
 /-- Positive intrinsic volume detects independent spanning vectors. -/
 theorem parallelepiped_volume_pos_iff (v : Fin m → E) :
-    0 < μHE[m].real (parallelepiped v) ↔ LinearIndependent ℝ v := by
+    0 < μHE[m].real (parallelepiped ℝ v) ↔ LinearIndependent ℝ v := by
   rw [linearIndependent_iff_gram_det_pos, ← parallelepiped_volume_sq]
-  have := measureReal_nonneg (μ := μHE[m]) (s := parallelepiped v)
+  have := measureReal_nonneg (μ := μHE[m]) (s := parallelepiped ℝ v)
   constructor <;> intro h <;> nlinarith
 
 /-- In full dimension the same coordinate expression gives squared Lebesgue volume. -/
 theorem lebesgue_volume_sq_in_basis [FiniteDimensional ℝ E]
     (b : Basis (Fin n) ℝ E) (v : Fin n → E) :
-    (volume.real (parallelepiped v)) ^ 2 = ((b.toMatrix v)ᵀ * gram ℝ b * b.toMatrix v).det := by
+    (volume.real (parallelepiped ℝ v)) ^ 2 = ((b.toMatrix v)ᵀ * gram ℝ b * b.toMatrix v).det := by
   have hd : finrank ℝ E = n := by simpa using finrank_eq_card_basis b
   rw [← InnerProductSpace.euclideanHausdorffMeasure_eq_volume, hd]
   exact parallelepiped_volume_sq_in_basis b v

@@ -83,7 +83,7 @@ private theorem smooth_cutoff {f : P → P} (hf : ContDiffAt ℝ 1 f 0)
     (hball (hcut x)).2.comp x ccut.contDiffAt
   have lip : LipschitzWith k (f ∘ cut) := LipschitzWith.of_dist_le_mul fun x y => by
     apply (hl.dist_le_mul _ (hball (hcut x)).1 _ (hball (hcut y)).1).trans
-    apply (mul_le_mul_of_nonneg_left (hcLip.dist_le_mul x y) (k/L).2).trans
+    apply (mul_le_mul_of_nonneg_left (hcLip.dist_le_mul x y) (k/L).val_nonneg).trans
     change (k:ℝ)/L*(L*dist x y) ≤ k*dist x y
     rw [← mul_assoc,div_mul_cancel₀ _ (show (L:ℝ) ≠ 0 by exact_mod_cast hL.ne')]
   have nb (x : P) : ‖f (cut x)‖ ≤ (k/L : ℝ≥0)*r + ‖f 0‖ := by
@@ -91,7 +91,7 @@ private theorem smooth_cutoff {f : P → P} (hf : ContDiffAt ℝ 1 f 0)
     apply add_le_add_left
     rw [← dist_eq_norm]
     apply (hl.dist_le_mul _ (hball (hcut x)).1 _ (mem_of_mem_nhds hN)).trans
-    exact mul_le_mul_of_nonneg_left (hcut x).le (k/L).2
+    exact mul_le_mul_of_nonneg_left (hcut x).le (k/L).val_nonneg
   refine ⟨ofNormedAddCommGroup (f ∘ cut) cs.continuous _ nb,lip,cs,?_⟩
   have t : Tendsto (fun x : P => a⁻¹ • x) (𝓝 0) (𝓝 0) := by
     simpa using ((continuous_const_smul (a⁻¹ : ℝ) : Continuous (fun x : P =>
@@ -137,7 +137,7 @@ theorem localStableManifold [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
   have hs' : (s:ℝ) < 1 := cs
   have hu' : (u:ℝ) < 1 := cu
   have at0 : ∀ᶠ k : ℝ in 𝓝 0, u*(1+2*k) < (1:ℝ) ∧ u*(s+3*k) < (1:ℝ) ∧ s+k < (1:ℝ) := by
-    have h : (u:ℝ)*s < 1 := (mul_le_of_le_one_right u.2 hs'.le).trans_lt hu'
+    have h : (u:ℝ)*s < 1 := (mul_le_of_le_one_right u.val_nonneg hs'.le).trans_lt hu'
     have a := (show Continuous (fun k : ℝ => u*(1+2*k)) by fun_prop).continuousAt (x := 0)
     have b := (show Continuous (fun k : ℝ => u*(s+3*k)) by fun_prop).continuousAt (x := 0)
     have c := (show Continuous (fun k : ℝ => s+k) by fun_prop).continuousAt (x := 0)
@@ -312,7 +312,7 @@ private theorem patch_flow [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
     · exact (mul_comm M ‖x‖ ▸ (lt_div_iff₀ hM').mp hx).trans_le (min_le_left ..)
     · have expn : b^n = Real.exp (-a*(n:ℝ)) := by
         calc b^n = (Real.exp (Real.log b))^n := by rw [Real.exp_log hb]
-             _ = _ := by rw [← Real.exp_nat_mul]; congr 1; dsimp [a]; ring
+             _ = _ := by rw [← Real.exp_natCast_mul]; congr 1; dsimp [a]; ring
       have power : q^n ≤ Real.exp a*Real.exp (-a*t) := by
         apply (pow_le_pow_left₀ hq (by dsimp [b]; linarith : q ≤ b) n).trans
         rw [expn,← Real.exp_add,Real.exp_le_exp]
@@ -390,11 +390,11 @@ theorem hyperbolicFlowManifolds {m n : Type*} [Fintype m] [DecidableEq m] [Finty
   let q : ℝ≥0 := ⟨Real.exp (-split.rate),(Real.exp_pos _).le⟩
   have hq : q < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr split.rate_pos)
   apply flowStableUnstableManifolds (matrixBlock B) (matrixBlock A) Φ fixed smooth dT _ _ hq hq
-  · apply ContinuousLinearMap.opNorm_le_bound _ q.2
+  · apply ContinuousLinearMap.opNorm_le_bound _ q.val_nonneg
     intro x
     exact (Matrix.linfty_opNorm_mulVec _ _).trans (mul_le_mul_of_nonneg_right
       (by simpa [q] using split.stable 1 zero_le_one) (norm_nonneg x))
-  · apply ContinuousLinearMap.opNorm_le_bound _ q.2
+  · apply ContinuousLinearMap.opNorm_le_bound _ q.val_nonneg
     intro x
     exact (Matrix.linfty_opNorm_mulVec _ _).trans (mul_le_mul_of_nonneg_right
       (by simpa [q] using split.unstable 1 zero_le_one) (norm_nonneg x))
@@ -631,7 +631,7 @@ theorem saddle_instantiates :
   let q : ℝ≥0 := ⟨b,(Real.exp_pos _).le⟩
   have small : q < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
   have op : ‖A.toContinuousLinearMap‖ ≤ (q:ℝ) := by
-    apply ContinuousLinearMap.opNorm_le_bound _ q.2
+    apply ContinuousLinearMap.opNorm_le_bound _ q.val_nonneg
     intro x
     change ‖Real.exp (-1)*x‖ ≤ Real.exp (-1)*‖x‖
     rw [norm_mul,Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]

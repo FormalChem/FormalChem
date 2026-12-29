@@ -7,8 +7,8 @@
 <!-- generated:badges:begin -->
 <p>
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
-  <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
+  <img alt="Lean 4.37.1" src="https://img.shields.io/badge/Lean-4.37.1-2f4f4f?style=flat-square">
+  <img alt="Mathlib v4.37.1" src="https://img.shields.io/badge/Mathlib-v4.37.1-1f6feb?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
 </p>
@@ -30,8 +30,8 @@ audited core library [`chemlib`](https://github.com/FormalChem/chemlib) (`Chemli
 entry is a `proved` `core_library` module registered in [`formalization.yaml`](formalization.yaml),
 kernel-checked, and covered by an independent dual-blind semantic audit.
 
-The library depends on [`FormalChem/chemlib@v0.33.1`](https://github.com/FormalChem/chemlib/tree/v0.33.1)
-with Lean `v4.36.0` and `mathlib` `v4.36.0`; all dependency revisions are locked in
+The library depends on [`FormalChem/chemlib@v0.34.1`](https://github.com/FormalChem/chemlib/tree/v0.34.1)
+with Lean `v4.37.1` and `mathlib` `v4.37.1`; all dependency revisions are locked in
 [`lake-manifest.json`](lake-manifest.json).
 
 ### Three-layer stack
@@ -53,13 +53,13 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 
 ## At a glance
 
-| Metric | `FormalChem` | `chemlib` (`v0.33.1`) | Combined core stack |
+| Metric | `FormalChem` | `chemlib` (`v0.34.1`) | Combined core stack |
 |---|---:|---:|---:|
 | Active catalog entries | **266** (+ **111** promoted) | **419** (+ 4 retired) | **685** |
-| Registered theorems | **5,835** | **9,114** | **14,949** |
-| Audited declarations | **5,835** | **9,126** | **14,961** |
-| `verified_faithful` | **52** | **212** | **264** |
-| `verified_with_caveats` | **214** | **207** | **421** |
+| Registered theorems | **5,835** | **9,116** | **14,951** |
+| Audited declarations | **5,835** | **9,143** | **14,978** |
+| `verified_faithful` | **52** | **268** | **320** |
+| `verified_with_caveats` | **214** | **151** | **365** |
 | `stale` | **0** | **0** | **0** |
 | Witnessed premise structures | **101** across 81 modules (**101/101**) | **121** | **222** |
 | Core interface groups | — | **11** kernel-admitted core classes (3 former interfaces demoted to plain structures) | — |
@@ -71,10 +71,10 @@ uses the `standard_only` axiom profile, all **81 / 81** premise-bearing modules 
 (`TASK-36`–`TASK-47`) in [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) and
 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml).
 
-All **307 / 307** compiled `.olean` files carry Lean 4.36 native module data (`lake exe module-system`),
+All **307 / 307** compiled `.olean` files carry Lean 4.37 native module data (`lake exe module-system`),
 **0** `maxHeartbeats` overrides are declared (`module_overrides: {}`), and **53 / 306** library modules
 (17%) are import-isolated (neither importing nor imported by another local module). The repository also
-ships **6** `FormalChemTest/` modules and **8** workflow
+ships **7** `FormalChemTest/` modules and **8** workflow
 examples under [`Examples/`](Examples/).
 
 ---
@@ -84,7 +84,7 @@ examples under [`Examples/`](Examples/).
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the core library; resolves chemlib@v0.33.1
+lake build FormalChem              # build the core library; resolves chemlib@v0.34.1
 python3 -B scripts/kernel.py --type-index  # regenerate catalog/type_index.json.gz after building
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check

@@ -400,17 +400,18 @@ V100_SOURCE = "3c3e60299b12af005aab0eb51773dff7f870401e"
 # named pin makes the v13 range explicit in the audit ledger.
 V100_MIGRATION = "496b93fac0acd60821a3ff97c3f9f16dc20f0456"
 V033_UPSTREAM = "7bf6c287fbfe9ef87839f99b2bacd54941943cee"
-TRANSPORTS = {12: TRANSPORT, 13: V100_TRANSPORT}
-V100_TRANSPORT = "FormalChemTest/MigrationV100Transport"
-V100_SOURCE = "3c3e60299b12af005aab0eb51773dff7f870401e"
-V033_UPSTREAM = "7bf6c287fbfe9ef87839f99b2bacd54941943cee"
-TRANSPORTS = {12: TRANSPORT, 13: V100_TRANSPORT}
+V110_SOURCE = "1a355a93e469f271d230b3289f8fc8bc3443cdbe"
+V110_MIGRATION = "7a218e6e5559164711a0e9e61f3c56b3dcff0fcc"
+V034_UPSTREAM = "3e221aaab48dbf0fa8a0c2eaddc34aca2aab4f15"
+V110_TRANSPORT = "FormalChemTest/MigrationV110Transport"
+TRANSPORTS = {12: TRANSPORT, 13: V100_TRANSPORT, 14: V110_TRANSPORT}
 
 
 def transport_manifest(root, migration, before, after, transport=None):
     """Bind every changed name to its two locked ASTs and a distinct Lean theorem at M."""
     names = {n for n in before.keys() & after.keys() if before[n] != after[n]}
-    transport = transport or TRANSPORT
+    if transport is None:
+        raise ValueError("missing registered transport")
     data = blob(root, migration, transport + ".manifest.json", missing_ok=not names)
     if data is None and not names:
         return {}
@@ -617,6 +618,9 @@ def validate_deps_migrations(root, upstream, head, watches, rows, row_index, blo
             if expected == 13:
                 require((source, migration, to_commit) == (V100_SOURCE, V100_MIGRATION, V033_UPSTREAM),
                         "unexpected v13 migration range")
+            if expected == 14:
+                require((source, migration, to_commit) == (V110_SOURCE, V110_MIGRATION, V034_UPSTREAM),
+                        "unexpected v14 migration range")
             required |= affected_entries(root, upstream, source, migration, manifest, delta, upstream_delta)
         for key in sorted(required):
             require(key in rows and row_index.get(key, -1) > index
@@ -855,6 +859,8 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
         require(len(migrations) >= 12, "missing v12 dependency migration")
     if not pre_audit and current == V033_UPSTREAM:
         require(len(migrations) >= 13, "missing v13 dependency migration")
+    if not pre_audit and current == V034_UPSTREAM:
+        require(len(migrations) >= 14, "missing v14 dependency migration")
     watches = migration_watches(root, upstream, migrations[:11])
     deps = validate_deps_migrations(root, upstream, head, watches, rows, row_index,
                                     migrations, promoted_by_commit=promoted_by_commit)

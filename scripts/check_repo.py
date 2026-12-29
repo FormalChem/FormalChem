@@ -23,6 +23,18 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = Path(".lake/packages/chemlib")
 REGISTRY = UPSTREAM / "Chemlib/Megatheorems/registry.yaml"
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def registry_path(root=ROOT):
+    """Locate the upstream declaration registry across the v0.34 schema move."""
+    root = Path(root)
+    legacy = root / REGISTRY
+    if legacy.is_file():
+        return legacy
+    current = root / UPSTREAM / "formalization.yaml"
+    if current.is_file():
+        return current
+    return legacy
 DOMAINS = [
     "Foundations", "Structure", "QuantumChemistry", "Thermodynamics", "StatisticalMechanics",
     "Kinetics", "SurfaceAndCatalysis", "Electrochemistry", "MaterialsAndSolidState",
@@ -239,6 +251,12 @@ def identifier(value):
 
 def registry_entries(path):
     data = load_yaml(path)
+    # Chemlib v0.34 folded its declaration catalog into formalization.yaml and
+    # removed the retired Megatheorems registry.  There are no active
+    # megatheorem axioms in that schema.
+    if data.get("project") == "chemlib" and "megatheorems" not in data:
+        require(isinstance(data.get("entries"), list), "expected entries list")
+        return {}
     standard = data.get("allowed_standard_axioms")
     require(isinstance(standard, list) and all(identifier(s) for s in standard)
             and len(standard) == len(STANDARD) and set(standard) == STANDARD,
@@ -1135,7 +1153,7 @@ def verify_kernel(entries, *, update=False, stats=False):
     require(not missing, f"missing public witnesses: {sorted(missing)}")
     witnesses = [(row["file"].removesuffix(".lean").replace("/", "."), row["fqn"], candidates[row["fqn"]])
                  for row in structures.rows]
-    fingerprints = kernel_probe(modules, declarations, witnesses, registry_entries(ROOT / REGISTRY),
+    fingerprints = kernel_probe(modules, declarations, witnesses, registry_entries(registry_path()),
                                 stats=stats)
     check_fingerprints(fingerprints, update)
     return True
@@ -1166,7 +1184,7 @@ def main():
         return 1
     print("Public hygiene passed.", flush=True)
     good = True
-    registered = registry_entries(ROOT / REGISTRY)
+    registered = registry_entries(registry_path())
     entries, proved_files = validate_entries()
     check_expert_review_queue(entries)
     check_modules(entries)

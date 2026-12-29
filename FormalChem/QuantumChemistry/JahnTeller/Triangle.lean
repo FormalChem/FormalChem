@@ -223,8 +223,8 @@ theorem rigid_actions (g : C3v) (t w : Site → ℝ) :
 
 private theorem polar_character (g : C3v) :
     (polar ℂ).character g = (![3,0,1] : Site → ℂ) (c3vColumn g) := by
-  change LinearMap.trace ℂ _ ((sites g)⁻¹.permMatrix ℂ).toLin' = _
-  rw [Matrix.trace_toLin'_eq]
+  change LinearMap.trace ℂ _ ((sites g)⁻¹.permMatrix ℂ).mulVecLin = _
+  rw [Matrix.trace_mulVecLin_eq]
   simp only [Matrix.trace, Matrix.diag_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply,
     Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq]
   change (∑ i : Site, (if (sites g).symm i = i then (1 : ℂ) else 0)) = _
@@ -406,7 +406,8 @@ def planar {k : Type} [Field k] [CharZero k] (t : k) (ht : t ^ 2 = 3) :
     apply LinearMap.ext
     intro q
     apply frame_injective (parameter_ne_zero ht)
-    simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, frame_covariance ht, map_mul]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
+      frame_covariance ht, map_mul]
     rfl
 
 /-- Traceless symmetric tensor for a planar distortion. -/

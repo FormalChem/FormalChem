@@ -46,20 +46,56 @@ theorem free_coeff (n : ℕ) :
     PowerSeries.coeff (n+1) freeSeries = (centerInventory (n+1)).coeff (n+1) := by
   simp [freeSeries, PowerSeries.coeff_one, alkane_eq_center_coeff (n+1) (n+1) le_rfl]
 
+private lemma planted_first_ten_1 : PowerSeries.coeff 1 plantedSeries = 1 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_2 : PowerSeries.coeff 2 plantedSeries = 1 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_3 : PowerSeries.coeff 3 plantedSeries = 2 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_4 : PowerSeries.coeff 4 plantedSeries = 4 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_5 : PowerSeries.coeff 5 plantedSeries = 8 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_6 : PowerSeries.coeff 6 plantedSeries = 17 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_7 : PowerSeries.coeff 7 plantedSeries = 39 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_8 : PowerSeries.coeff 8 plantedSeries = 89 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_9 : PowerSeries.coeff 9 plantedSeries = 211 := by
+  rw [planted_coeff, card_planted]
+  decide
+private lemma planted_first_ten_10 : PowerSeries.coeff 10 plantedSeries = 507 := by
+  rw [planted_coeff, card_planted]
+  decide
+
 /-- First ten planted-tree counts. -/
 theorem planted_first_ten :
     ((List.range 10).map fun n => PowerSeries.coeff (n+1) plantedSeries) =
       [1,1,2,4,8,17,39,89,211,507] := by
-  simp_rw [planted_coeff, card_planted]
-  decide
+  change [PowerSeries.coeff 1 plantedSeries, PowerSeries.coeff 2 plantedSeries,
+    PowerSeries.coeff 3 plantedSeries, PowerSeries.coeff 4 plantedSeries,
+    PowerSeries.coeff 5 plantedSeries, PowerSeries.coeff 6 plantedSeries,
+    PowerSeries.coeff 7 plantedSeries, PowerSeries.coeff 8 plantedSeries,
+    PowerSeries.coeff 9 plantedSeries, PowerSeries.coeff 10 plantedSeries] = _
+  simp only [planted_first_ten_1, planted_first_ten_2, planted_first_ten_3, planted_first_ten_4,
+    planted_first_ten_5, planted_first_ten_6, planted_first_ten_7, planted_first_ten_8,
+    planted_first_ten_9, planted_first_ten_10]
 
 /-- First ten unrooted-tree counts. -/
 theorem free_first_ten :
     ((List.range 10).map fun n => PowerSeries.coeff (n+1) freeSeries) =
       [1,1,1,2,3,5,9,18,35,75] := by
-  simp only [freeSeries, map_sub, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false,
-    sub_zero, PowerSeries.coeff_mk]
-  decide
+  have h := congrArg (List.map (fun z : ℤ => (z : ℚ))) alkane_initial
+  simpa [freeSeries, PowerSeries.coeff_one, List.range, Function.comp_def] using h
 
 private def positivePolynomials : Subsemiring ℚ[X] where
   carrier := {p | ∀ n, 0 ≤ p.coeff n}

@@ -70,7 +70,7 @@ private theorem normal_range :
   apply Submodule.eq_of_le_of_finrank_eq
   · rw [mulVecLin_mul]
     exact LinearMap.range_comp_le_range _ _
-  · change (N.interiorᵀ * N.interior).rank = N.interiorᵀ.rank
+  · rw [finrank_range_mulVecLin, finrank_range_mulVecLin]
     rw [rank_transpose_mul_self, rank_transpose]
 
 private theorem exists_extension_map :

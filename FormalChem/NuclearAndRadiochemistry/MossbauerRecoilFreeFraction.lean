@@ -136,7 +136,7 @@ def gibbsOccupation (u : ℝ) :=
 theorem oscillator_mean_occupation {u : ℝ} (hu : 0 < u) :
     gibbsOccupation u = 1 / (Real.exp u - 1) := by
   simpa only [meanOccupation, excitationPartition, neg_mul, neg_mul_eq_mul_neg,
-    Real.exp_nat_mul, gibbsOccupation] using meanOccupation_eq hu
+    Real.exp_natCast_mul, gibbsOccupation] using meanOccupation_eq hu
 
 /-- Recoil-free probability for a given displacement variance. -/
 def recoilFreeFraction (k v : ℝ) := Real.exp (-(k ^ 2 * v))
@@ -174,9 +174,10 @@ def gibbsVarianceFactor (u : ℝ) :=
 private theorem gibbs_variance_factor {u : ℝ} (hu : 0 < u) :
     gibbsVarianceFactor u = 1 + 2 * (1 / (Real.exp u - 1)) := by
   have hw : Summable (fun n : ℕ => Real.exp (-u) ^ n) := by
-    simpa only [neg_mul, neg_mul_eq_mul_neg, Real.exp_nat_mul] using (excitation_hasSum hu).summable
+    simpa only [neg_mul, neg_mul_eq_mul_neg, Real.exp_natCast_mul] using
+      (excitation_hasSum hu).summable
   have hz : (∑' n : ℕ, Real.exp (-u) ^ n) = (1 - Real.exp (-u))⁻¹ := by
-    simpa only [excitationPartition, neg_mul, neg_mul_eq_mul_neg, Real.exp_nat_mul] using
+    simpa only [excitationPartition, neg_mul, neg_mul_eq_mul_neg, Real.exp_natCast_mul] using
       excitationPartition_eq hu
   have hq := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hu)
   have hn := hasSum_coe_mul_geometric_of_norm_lt_one

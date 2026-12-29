@@ -198,7 +198,10 @@ theorem composition_coefficient (G : Type*) [Group G] [Fintype G] [MulAction G S
         (monomial_sum_one (R := ℚ) Finset.univ (fun i => Finsupp.single (f i) 1)).symm
     rw [hw, coeff_monomial]
     change _ = ((if content f = d then 1 else 0 : ℕ) : ℚ)
-    split <;> norm_num
+    by_cases hfd : content f = d
+    · simp [hfd]
+    · have hfd' : ¬ d = content f := fun h => hfd (Eq.symm h)
+      simp [hfd, hfd']
 
 end Compositions
 

@@ -491,7 +491,8 @@ theorem gap_alone_counterexample :
   refine ⟨C, A, B, htr, rfl, ?_, ?_⟩
   · norm_num [gap, zeroPoint, A, B, Fin.sum_univ_two]
   · have hs (m : ℕ) : Real.sinh (m * L) = ((2 : ℝ)^m - ((2 : ℝ)^m)⁻¹) / 2 := by
-      rw [Real.sinh_eq, Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+      rw [Real.sinh_eq, Real.exp_neg, Real.exp_natCast_mul,
+        Real.exp_log (by norm_num : (0 : ℝ) < 2)]
     have h1 := hs 1
     have h3 := hs 3
     have h7 := hs 7

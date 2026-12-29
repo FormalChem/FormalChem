@@ -140,10 +140,11 @@ private theorem kick_deriv [Finite ι] (τ : ℝ) (z : Phase ι) (hq : Different
 private theorem kick_jacobian (τ : ℝ) (z : Phase ι) (hq : DifferentiableAt ℝ F z.1) :
     jacobianPhase (kickStep F τ) z = kickMat τ (jacobianForce F z.1) := by
   apply Matrix.toLin'.injective
-  rw [jacobianPhase, (kick_deriv F τ z hq).fderiv, Matrix.toLin'_toMatrix']
+  rw [jacobianPhase, Matrix.toLin'_apply',
+    (kick_deriv F τ z hq).fderiv, LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, kickMat, Matrix.fromBlocks_mulVec]
+  rw [Matrix.toLin'_apply', kickMat, Matrix.mulVecLin_apply, Matrix.fromBlocks_mulVec]
   simp only [Matrix.one_mulVec, Matrix.zero_mulVec, add_zero, Matrix.smul_mulVec,
     jacobianForce, LinearMap.toMatrix'_mulVec]
   change Sum.elim (x ∘ Sum.inl) (x ∘ Sum.inr + τ • fderiv ℝ F z.1 (x ∘ Sum.inl)) = _
@@ -169,10 +170,11 @@ private theorem drift_as_linear (τ : ℝ) : driftStep m τ = ⇑(driftLinear m 
 private theorem drift_jacobian (τ : ℝ) (z : Phase ι) :
     jacobianPhase (driftStep m τ) z = driftMat m τ := by
   apply Matrix.toLin'.injective
-  rw [jacobianPhase, drift_as_linear, (driftLinear m τ).fderiv, Matrix.toLin'_toMatrix']
+  rw [jacobianPhase, Matrix.toLin'_apply', drift_as_linear,
+    (driftLinear m τ).fderiv, LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, driftMat, Matrix.fromBlocks_mulVec]
+  rw [Matrix.toLin'_apply', driftMat, Matrix.mulVecLin_apply, Matrix.fromBlocks_mulVec]
   simp only [Matrix.one_mulVec, Matrix.zero_mulVec, zero_add, Matrix.smul_mulVec]
   funext i
   cases i with

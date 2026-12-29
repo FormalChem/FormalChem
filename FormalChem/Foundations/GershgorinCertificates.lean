@@ -91,7 +91,7 @@ theorem eigenvalue_mem_scaled_disc (hw : ∀ i, 0 < w i)
     (hμ : Module.End.HasEigenvalue A.toLin' μ) :
     ∃ i, ‖μ - A i i‖ ≤ scaledRadius A w i := by
   apply root_mem_scaled_disc hw
-  rwa [← Matrix.charpoly_toLin', ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
+  rwa [← Matrix.charpoly_mulVecLin, ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
 
 /-- A uniform certificate for every matrix in the entrywise error bounds. -/
 theorem root_mem_scaled_interval_disc (hw : ∀ i, 0 < w i)
@@ -119,14 +119,14 @@ theorem eigenvalue_mem_scaled_interval_disc (hw : ∀ i, 0 < w i)
     (hμ : Module.End.HasEigenvalue A.toLin' μ) :
     ∃ i, ‖μ - C i i‖ ≤ intervalRadius C E w i := by
   apply root_mem_scaled_interval_disc hw herr
-  rwa [← Matrix.charpoly_toLin', ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
+  rwa [← Matrix.charpoly_mulVecLin, ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
 
 /-- The unweighted interval discs enclose every eigenvalue of the realization. -/
 theorem eigenvalue_mem_interval_disc (herr : ∀ i j, ‖A i j - C i j‖ ≤ E i j)
     (hμ : Module.End.HasEigenvalue A.toLin' μ) :
     ∃ i, ‖μ - C i i‖ ≤ E i i + ∑ j ∈ Finset.univ.erase i, (‖C i j‖ + E i j) := by
   apply root_mem_interval_disc herr
-  rwa [← Matrix.charpoly_toLin', ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
+  rwa [← Matrix.charpoly_mulVecLin, ← Module.End.hasEigenvalue_iff_isRoot_charpoly]
 
 /-- Strict dominance in modulus excludes a zero eigenvalue for every realization. -/
 theorem isUnit_of_interval_dominance (hw : ∀ i, 0 < w i)

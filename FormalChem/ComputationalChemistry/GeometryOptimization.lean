@@ -411,8 +411,8 @@ theorem index_one_iff_unique_negative [Nontrivial ι] (df : ∀ᶠ x in 𝓝 0, 
   constructor
   · rintro ⟨⟨L, hL, hmin⟩, hn⟩
     refine ⟨⟨LinearMap.ker L, ?_, hmin⟩, fun _ ⟨S, hS, hlocal⟩ => hn ?_⟩
-    · exact (L.quotKerEquivOfSurjective (LinearMap.surjective hL)).finrank_eq.trans
-        (Module.finrank_self ℝ)
+    · have hsurj := LinearMap.range_eq_top.mp (Module.Dual.range_eq_top_of_ne_zero hL)
+      exact (L.quotKerEquivOfSurjective hsurj).finrank_eq.trans (Module.finrank_self ℝ)
     · have hdim := S.finrank_quotient_add_finrank
       have htop : S = ⊤ := Submodule.eq_top_of_finrank_eq (by omega)
       rw [htop] at hlocal

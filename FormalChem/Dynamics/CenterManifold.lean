@@ -508,7 +508,7 @@ theorem quadratic_firstExit {x ε : ℝ} (hx : 0 < x) (small : ‖(x, x ^ 2)‖ 
     (isCompact_closedBall (0:ℝ × ℝ) ε).exists_bound_of_continuousOn reg.continuous.continuousOn
   have vLip : LipschitzWith (K*1) (quadraticField ∘ P) :=
     LipschitzWith.of_dist_le_mul fun a c => (lip.dist_le_mul _ (inS a) _ (inS c)).trans
-      (by simpa using mul_le_mul_of_nonneg_left (lipP.dist_le_mul a c) K.2)
+      (by simpa using mul_le_mul_of_nonneg_left (lipP.dist_le_mul a c) K.val_nonneg)
   let T := 2*ε/x^3
   have hT : 0 < T := by dsimp [T]; positivity
   obtain ⟨p,init,ode⟩ := bounded_segment _ vLip (Real.toNNReal b)
@@ -613,13 +613,13 @@ private theorem scalar_interval (v : ℝ → ℝ) (K : ℝ≥0) (lip : Lipschitz
   have vn (z : ℝ) : ‖v z‖ ≤ K * ‖z‖ := by simpa [zero] using lip.dist_le_mul z 0
   have pn (z : ℝ) : ‖p z‖ ≤ ‖z‖ := by
     simpa [near 0 (by simpa using hb.le)] using plip.dist_le_mul z 0
-  obtain ⟨y,hy,der⟩ := bounded_segment (v ∘ p) (lip.comp plip) ⟨K*b,mul_nonneg K.2 hb.le⟩
-    (fun z => (vn _).trans (mul_le_mul_of_nonneg_left (hp z) K.2)) x hT
+  obtain ⟨y,hy,der⟩ := bounded_segment (v ∘ p) (lip.comp plip) ⟨K*b,mul_nonneg K.val_nonneg hb.le⟩
+    (fun z => (vn _).trans (mul_le_mul_of_nonneg_left (hp z) K.val_nonneg)) x hT
   refine ⟨y, hy, fun t ht => ?_⟩
   have habs : |t| < T := abs_lt.mpr ht
   have he := symmetric_gronwall (t := t) (K := K) (ε := 0)
     (fun s hs => der s (abs_lt.mp (hs.trans_lt habs)))
-    (fun s _ => by simpa using (vn (p (y s))).trans (mul_le_mul_of_nonneg_left (pn _) K.2))
+    (fun s _ => by simpa using (vn (p (y s))).trans (mul_le_mul_of_nonneg_left (pn _) K.val_nonneg))
   rw [gronwallBound_ε0, show y 0 = x from hy] at he
   have hbound : ‖y t‖ ≤ b := by
     apply he.trans

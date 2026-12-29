@@ -243,7 +243,7 @@ def partition {A : Type*} (b : ℝ) (E : A → ℝ) := ∑' a, weight b E a
 
 private theorem level_weight (b w : ℝ) (n : ℕ) :
     weight b (level w) n = Real.exp (-(b * w) / 2) * Real.exp (-(b * w)) ^ n := by
-  rw [weight, level_eq, ← Real.exp_nat_mul, ← Real.exp_add]
+  rw [weight, level_eq, ← Real.exp_natCast_mul, ← Real.exp_add]
   congr 1
   ring
 

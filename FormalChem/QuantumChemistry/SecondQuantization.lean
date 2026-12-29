@@ -260,7 +260,7 @@ theorem vacuum_unique (v : Fock n) :
     ext S
     by_cases he : S = ∅
     · subst S; simp [vacuum, ket_apply]
-    obtain ⟨p, hp⟩ := nonempty_iff_ne_empty.mpr he
+    obtain ⟨p, hp⟩ := ne_empty_iff_nonempty.mp he
     have hz := congrArg (fun w : Fock n => w (S.erase p)) (h p)
     simp [annihilate_apply, hp] at hz
     simpa [vacuum, ket_apply, Ne.symm he] using hz.resolve_left (by simp [signAt])

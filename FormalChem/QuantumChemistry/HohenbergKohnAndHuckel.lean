@@ -135,7 +135,7 @@ theorem hueckel_cos_sum_zero (N : ℕ) (hN : 2 ≤ N) :
   convert hre using 1
   apply Finset.sum_congr rfl
   intro j _
-  rw [← Complex.exp_nat_mul, ← Complex.exp_ofReal_mul_I_re]
+  rw [← Complex.exp_natCast_mul, ← Complex.exp_ofReal_mul_I_re]
   congr 2
   push_cast
   ring

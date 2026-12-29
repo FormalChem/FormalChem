@@ -87,7 +87,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 ## Lean 与 Mathlib
 
-**Mathlib。** `ChemPaperLib` 所依赖的 Lean 4 数学库，固定在 `v4.36.0`。
+**Mathlib。** `ChemPaperLib` 所依赖的 Lean 4 数学库，固定在 `v4.37.1`。
 
 **Lake。** Lean 的构建系统；`lakefile.toml` 声明 `scripts/build_all.sh` 构建的库。
 

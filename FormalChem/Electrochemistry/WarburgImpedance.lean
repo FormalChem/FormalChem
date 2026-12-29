@@ -279,7 +279,7 @@ theorem impedance_magnitudes (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
 /-- The Warburg phase is minus one eighth of a turn. -/
 theorem impedance_arg (m : ModelAssumptions) {ω : ℝ} (hω : 0 < ω) :
     (impedance m ω).arg = -Real.pi / 4 := by
-  rw [impedance, arg_real_mul _ (div_pos (coefficient_pos m) (Real.sqrt_pos.mpr hω))]
+  rw [impedance, arg_ofReal_mul (div_pos (coefficient_pos m) (Real.sqrt_pos.mpr hω))]
   have hn : ‖(1 - I : ℂ)‖ = √2 := by norm_num [Complex.norm_def, normSq_apply]
   have hs : 1 / √2 = √2 / 2 := by
     field_simp
