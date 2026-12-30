@@ -124,9 +124,10 @@ domain_enum_notes: >
   another (Petri-net semantics for reaction networks, state equations and
   invariants, composition and refinement of mechanisms, and the conditions
   under which the composite inherits the persistence, stability or
-  thermodynamic properties of its parts). `Megatheorems` and `Meta` appear in
-  `formalization.yaml` as Lean namespaces but are internal library bookkeeping,
-  not catalog science domains, and are therefore not part of this enum.
+  thermodynamic properties of its parts). `Meta` appears in
+  `formalization.yaml` as an internal infrastructure Lean namespace (the former
+  `Megatheorems` namespace was retired in `v0.12.0`), not a catalog science
+  domain, and is therefore not part of this enum.
   Adding or renaming a catalog domain requires a schema version bump.
 
 catalog_graduation_note: >

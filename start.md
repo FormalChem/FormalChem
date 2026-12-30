@@ -135,11 +135,12 @@ These apply to every contribution, with no exceptions and no privileged shortcut
   stated premises, not written into a `def` or a premise field and relabeled a derivation.
   Empirical correlations state their applicability window, unit conventions, and limitations.
 - **Assumptions are data, witnessed and documented.** Every premise-bearing structure
-  (`*Assumptions`, `*Hypotheses`, `*Premise`, `*Regularity`) carries a same-file public
-  zero-argument non-vacuity witness proving its hypotheses are jointly satisfiable, and the
-  module header carries a complete five-point `## ModelAssumptions` docstring: (1) structure and
+  (suffix `*Assumptions`, `*Hypotheses`, `*Premise`, `*Regularity`, or registered in
+  `catalog/premise_structures.yaml`) carries a same-file public zero-argument non-vacuity
+  witness proving its hypotheses are jointly satisfiable, and every library module header carries
+  a `## Physical Scope` docstring (all five points for premise-bearing modules: (1) structure and
   fields, (2) encoded idealizations, (3) validity regime and dimensionless window, (4) failure
-  modes when premises are dropped, (5) regime-independent algebraic results.
+  modes when premises are dropped, (5) regime-independent algebraic results).
 - **File length.** Target ≤ 1,000 lines per file; 1,500 lines is a hard ceiling that the
   linter enforces on promotion into `chemlib`.
 - **Do not touch the protected zone.** The `CODEOWNERS`-governed paths — governance documents,
@@ -261,8 +262,8 @@ the seven hard criteria in [`GOVERNANCE.md`](GOVERNANCE.md), applied in this ord
    `standard_only`.
 3. **Downward closure and unidirectional imports** — every transitive dependency already lives
    in `chemlib`; no bare `import Mathlib`.
-4. **Explicit typed premises, a non-vacuity witness, and the five-point `## ModelAssumptions`
-   docstring** for every premise-bearing structure.
+4. **Explicit typed premises, a non-vacuity witness, and the `## Physical Scope`
+   docstring** (five-point format for every premise-bearing structure).
 5. **First-principles honesty and physical faithfulness** — no target law written into a `def`;
    all five Stage 1 rubrics pass without `block`.
 6. **Mathlib standard-linter compliance** — zero warnings under `mathlibStandardSet` +

@@ -27,13 +27,13 @@ python3 -B scripts/check_repo.py
 
 **1. 公开文件敏感信息检查。** 扫描全部已跟踪及未跟踪但未被忽略的文件，匹配私钥块、访问令牌、个人绝对路径与内部线程标识；文件名命中私有治理命名规则时直接失败。这些规则是固定模式，散文里的个人姓名等不在匹配范围内，由人工审查负责。
 
-**2. 工具链与目录。** `lean-toolchain` 必须固定发行版；`formalization.yaml` 必须声明 `schema_version: 1`、项目名、`FormalChem`、Apache-2.0，以及与 `lean-toolchain` 完全一致的 Lean 版本与工具链字符串，并列出完整的 22 域；登记 385 条 `core_library` 条目（全部 `proved`），不含研究轨道条目。每个条目须有非空的 `id`、`title`、`domain`、`kind`、`path`、`status`、`axioms`，ID 唯一，域、类型、状态、公理配置取值合法。YAML 重复键被拒绝。
+**2. 工具链与目录。** `lean-toolchain` 必须固定发行版；`formalization.yaml` 必须声明 `schema_version: 1`、项目名、`FormalChem`、Apache-2.0，以及与 `lean-toolchain` 完全一致的 Lean 版本与工具链字符串，并列出完整的 21 个命名空间（20 个活跃科学/接口域加 `Meta`；原 `Megatheorems` 已于 `v0.12.0` 退役）；登记 **266** 条活跃 `core_library` 条目（全部 `proved`），不含研究轨道条目。每个条目须有非空的 `id`、`title`、`domain`、`kind`、`path`、`status`、`axioms`，ID 唯一，域、类型、状态、公理配置取值合法。YAML 重复键被拒绝。
 
 **3. 声明归属。** 对 `proved` 条目，`verified_declarations` 中的每个模块必须解析到条目自身 `path` 内的 `.lean` 文件——若声明了 `proof_path` 则解析到该文件。对 `statement_audited` 条目，`audited_declarations` 同理，且必须存在 `semantic_audit_record`。这道检查阻止条目为自己不定义的定理记账。
 
-**4. Megatheorem 注册表。** `registry.yaml` 必须恰好声明三条标准公理；每个登记项需要 `Chemlib.Megatheorems.` 下唯一完全限定名、匹配模块，以及非空的 `reference`、`justification`、`review_record`，`discharge_status` 取 `open` / `in_progress` / `discharged`。
+**4. 上游公理注册表兼容检查。** 原 `Megatheorems` 命名空间已于 `chemlib@v0.34.0` 与 `FormalChem@v0.12.0` 退役；`check_repo.py` 确认上游 `formalization.yaml` 不存在活跃 megatheorem 公理（仅对历史快照保留兼容分支）。
 
-**5. 源码策略。** 项目源码、vendored 源码以及支撑 `proved` 条目的每个文件都会被去除注释与字符串后做词法扫描，拒绝：`unsafe`、`implemented_by`、`native_decide`、`import all`、`@[csimp]`、`@[extern]`，以及 `Chemlib/Megatheorems/` 之外的任何 `axiom`。`sorry` 与 `admit` 在每个 core、vendored 以及 `proved` 来源中被拒绝；该规则按文件适用，因此不在这些集合内的 Lean 文件（例如独立的 `statement_audited` 目标）不受这一条约束。核心库模块导入 `Papers`、`Conjectures`、`ComparatorChallenges` 是错误。在 `Chemlib/Megatheorems/` 下——即扫描器能解析公理目标的文件——对公理施加全局自动化属性会被拒绝；属性名单固定于扫描器中（`simp`、`grind`、`grind!`、`grind?`、`grind!?`、`aesop`、`instance`、`default_instance`）。
+**5. 源码策略。** 项目源码以及支撑 `proved` 条目的每个文件都会被去除注释与字符串后做词法扫描，拒绝：`unsafe`、`implemented_by`、`native_decide`、`import all`、`@[csimp]`、`@[extern]`，以及任何本地 `axiom`。`sorry` 与 `admit` 在每个 core 以及 `proved` 来源中被拒绝。核心库模块导入 `Papers`、`Conjectures`、`ComparatorChallenges` 以及裸 `import Mathlib` / `import Mathlib.Tactic` 均为错误。全部 **306** 个 `FormalChem/**/*.lean` 文件还必须携带精确的 `## Physical Scope` 模块文档小节（其中登记于 `catalog/premise_structures.yaml` 的 **101** 个含前提结构体须包含至少 5 条要点），且物理行数不超过 800 行。
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 

@@ -34,12 +34,12 @@ def load():
     rows = []
     for item in sorted(formal['entries'], key=lambda x: x['id']):
         if item.get('status') != 'proved': continue
-        ident = item['id']; sem = semantic.get(ident, {}); audit = audits.get(ident, {})
+        ident = item['id']; sem = semantic.get(ident, {}); audit_row = audits.get(ident, {})
         module = (item.get('verified_declarations') or [{}])[0].get('module')
         if not module:
             module = '.'.join(Path(item['path']).with_suffix('').parts)
         if module not in sources: raise ValueError(f'missing Lean module: {module}')
-        rows.append({'id': ident, 'title': item.get('title', ident), 'domain': item.get('domain', 'Foundations'), 'path': item.get('path', sources[module]['path']), 'source': sources[module]['path'], 'module': module, 'status': item.get('status'), 'depth': sem.get('derivation_depth', 'L0_mathematical_foundation'), 'verdict': audit.get('verdict', 'unknown'), 'theorem': sem.get('primary_theorem', ''), 'reference': sem.get('rationale', ''), 'caveats': audit.get('caveats', []), 'imports': sources[module]['imports']})
+        rows.append({'id': ident, 'title': item.get('title', ident), 'domain': item.get('domain', 'Foundations'), 'path': item.get('path', sources[module]['path']), 'source': sources[module]['path'], 'module': module, 'status': item.get('status'), 'depth': sem.get('derivation_depth', 'L0_mathematical_foundation'), 'verdict': audit_row.get('verdict', 'unknown'), 'theorem': sem.get('primary_theorem', ''), 'reference': sem.get('rationale', ''), 'caveats': audit_row.get('caveats', []), 'imports': sources[module]['imports']})
     return formal, rows, sources, sorted(set(premise_names))
 
 

@@ -11,7 +11,7 @@ contact_links:
     about: Append-only public record of independent dual-blind semantic audits and coverage status.
   - name: Assumption Ledger
     url: https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md
-    about: Inventory of ModelAssumptions structures, validity windows, and shared premises across core and incubation modules.
+    about: Inventory of domain-semantic premise structures, ## Physical Scope validity windows, and shared premises across core modules.
   - name: Audited Core Library Issues (FormalChem/chemlib)
     url: https://github.com/FormalChem/chemlib/issues
     about: File bugs, API proposals, or promotion requests targeting the standalone audited stable core library (Chemlib.*).

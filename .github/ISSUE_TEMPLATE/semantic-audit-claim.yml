@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this form to claim an independent semantic audit of a registered entry in `FormalChem/FormalChem` or a `FormalChem/` -> `FormalChem/chemlib` promotion candidate. No Lean proof work is required—your role is to check whether the formalized definitions, `ModelAssumptions`, and theorem statements faithfully match the intended chemistry or physics.
+        Use this form to claim an independent semantic audit of a registered entry in `FormalChem/FormalChem` or a `FormalChem/` -> `FormalChem/chemlib` promotion candidate. No Lean proof work is required—your role is to check whether the formalized definitions, domain-semantic premise structures (`## Physical Scope`), and theorem statements faithfully match the intended chemistry or physics.
 
         - Please review [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md), [`docs/AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics) (especially `correctness.md` and `physical-faithfulness.md`) before claiming.
         - To audit or report issues in an already-promoted stable core module (`Chemlib.*`), please open an issue in [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib/issues).

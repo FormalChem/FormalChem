@@ -10,12 +10,11 @@ FormalChem 把可复用化学与逐篇工作分开，依赖方向单向，并由
 ```text
 Mathlib v4.37.1（固定版本，外部）
       │
-Chemlib/（FormalChem/chemlib@v0.5.0）  严格审计的稳定上游核心库
+Chemlib/（FormalChem/chemlib@v0.35.0）  严格审计的稳定上游核心库
       │
 FormalChem/                       面向域的核心库（本仓，FormalChem.*）
-      │   ├── <Domain>/            已验证模块，每个科学域一个目录
-      │   ├── Meta/                类型化的域、条目类型、状态、公理配置
-      │   └── Megatheorems/        已登记上游公理（注册表默认空）
+      │   ├── <Domain>/            已验证模块，每个科学域一个目录（20 个活跃科学/接口域）
+      │   └── Meta/                类型化的域、条目类型、状态、公理配置（1 个基础设施命名空间）
       │
       └──▶ FormalChem/FormalChem-Research   （下游伴随仓库）
            ├── Papers/<PaperSlug>/      单篇论文或单个标准模型的形式化
@@ -30,9 +29,8 @@ FormalChem/                       面向域的核心库（本仓，FormalChem.*�
 
 | 层次 | 保证 |
 |---|---|
-| `Chemlib/`（`FormalChem/chemlib@v0.5.0`） | 稳定上游核心，于 v0.5 拆出并以固定版本作为依赖；可复用定义与定理，无 `sorry`，`standard_only` 公理 |
+| `Chemlib/`（`FormalChem/chemlib@v0.35.0`） | 稳定上游核心，于 v0.5 拆出并以固定版本作为依赖；可复用定义与定理，无 `sorry`，`standard_only` 公理 |
 | `FormalChem/` | 可复用定义与定理，零 `sorry`，`standard_only` 公理，不导入论文/猜想/comparator 层 |
-| `Chemlib/Megatheorems/` | 唯一允许出现 `axiom` 的位置，须登记并审计；注册表位于上游核心 |
 | `FormalChem-Research`（伴随仓库） | 伴随论文、猜想路线套件、comparator 挑战与 vendored 持久性基座，各自带陈述文件、对齐说明与审计记录 |
 
 ## 目录（catalog）
@@ -60,7 +58,7 @@ FormalChem/                       面向域的核心库（本仓，FormalChem.*�
 
 | 字段 | 取值 |
 |---|---|
-| `domain` | 登记域：各科学域加 `Composition` 接口域、`Megatheorems` 与 `Meta` |
+| `domain` | 21 个登记命名空间：20 个活跃科学/接口域加 `Meta` 基础设施命名空间（`Megatheorems` 已于 `v0.12.0` 退役） |
 | `kind` | `core_library`、`paper`、`conjecture`、`comparator` |
 | `status` | `planned`、`in_progress`、`statement_audited`、`proved` |
 | `axioms` | `standard_only`、`megatheorems`、`pending_proof` |
@@ -105,15 +103,15 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 
 ## 假设纪律
 
-物理内容以数据表达，而非散文。依赖近似条件的模块声明一个结构或参数记录——若干域中的 `ModelAssumptions`，以及 `MMParams`、`VHTRates`、`FrumkinAdsorptionNetwork`、`MassAssumptions` 等——其字段承载适用范围约束及其证明义务。定理在该结构上量化，因此结论不会悄悄依赖未声明的物理前提。
+物理内容以数据表达，而非散文。依赖近似条件的模块声明领域语义前提结构体——统一登记在 `catalog/premise_structures.yaml`（如 `MMParams`、`VHTRates`、`FrumkinAdsorptionNetwork`、`MassAssumptions`、`CoupledClusterAmplitudeModel` 等）——其字段承载适用范围约束及其证明义务。定理在该结构上量化，因此结论不会悄悄依赖未声明的物理前提。
 
-`FormalChem/` 的已证核心库模块几乎都带 Lean 模块文档字符串（`/-!`），多数显式声明或记录 `ModelAssumptions`；其余文件的假设体现在定理签名与参数记录里。[`domains/README.md`](domains/README.md) 按域汇总。
+`FormalChem/` 的全部 **306** 个库模块均配备带 `## Physical Scope` 小节的 Lean 模块文档字符串（`/-!`），全部 **101** 个前提结构体均附同文件公开零参数可满足性见证与五点式 `## Physical Scope` 说明。[`domains/README.md`](domains/README.md) 按域汇总。
 
 这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查；这些审查的公开记录就在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中，逐条覆盖全部核心 `proved` 条目——另见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。
 
 ## 公理控制
 
-允许的公理恰好是 `propext`、`Classical.choice`、`Quot.sound`。其他任何公理必须登记在 [`Chemlib/Megatheorems/registry.yaml`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/registry.yaml)，并附出处、理由、消解状态与审查记录；准入规则见[其 README](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.zh-CN.md)。两道防线：
+允许的公理恰好是 `propext`、`Classical.choice`、`Quot.sound`（`standard_only`）。原 `Megatheorems` 命名空间已于 `chemlib@v0.34.0` 与 `FormalChem@v0.12.0` 退役，核心库内禁止任何本地 `axiom` 声明。两道防线：
 
 - `scripts/verify_axioms.sh` 在 Lean 环境中计算每个具名定理的传递公理集，并在任何档位下拒绝 `sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler`。
 - `scripts/check_repo.py` 拒绝在 megatheorem 命名空间的公理上施加全局自动化属性（`simp`、`grind`、`aesop`、`instance`、`default_instance`）。该扫描按目录与名称判定，不解析别名，因此它降低而非消除“注册公理被隐式使用”的风险；人工审查仍然必要。

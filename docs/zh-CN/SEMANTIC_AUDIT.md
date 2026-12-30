@@ -7,7 +7,7 @@
 
 - 已审活跃 `proved` 条目：**266 / 266**（100.0%）
 - 登记簿共 **377** 个条目，其中 **266** 个活跃，**111** 个已移至上游。
-- 活跃条目审计结论：`verified_faithful`：**52**，`verified_with_caveats`：**214**，`needs_revision`：**0**
+- 活跃条目审计结论：`verified_faithful`：**45**，`verified_with_caveats`：**221**，`needs_revision`：**0**
 - 已审声明：**5,835 / 5,835**（100.0%）
 - 压缩基线：`SA-BASELINE-COMPACT-v1`，锚定 `588c7f89163edf6151b4032ed2d89b0ca8a24887`（承接 362 条记录）
 <!-- generated:coverage:end -->
@@ -19,7 +19,7 @@
 ## 方法
 
 - 每条 `proved` 条目由两个不同模型家族的审稿人独立盲审，联合结论取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
-- `scripts/audit.py` 在每次 `scripts/check_repo.py` 运行时校验登记簿：基线块 `SA-BASELINE-COMPACT-v1` 与归档账本逐字段做密码学校对；基线之后新增或更新的记录必须带完整的 `caveats` 与 `provenance`（`independent_of_author: true`、`review_commit == audited_commit`），并满足两个互异的非作者审稿家族。
+- `scripts/audit.py` 在每次 `scripts/check_repo.py` 运行时校验登记簿：基线块 `SA-BASELINE-COMPACT-v1` 与归档账本逐字段做密码学校对；`docs/audit_archive/` 中的历史归档分片须与英文页末尾 `## Shard Manifest` 的 SHA-256 摘要逐字节一致；基线之后新增或更新的记录必须带完整的 `caveats` 与 `provenance`（`independent_of_author: true`、`review_commit == audited_commit`），并满足两个互异的非作者审稿家族。
 - 监听文件集合覆盖条目自身及传递依赖的本地 `FormalChem/**/*.lean`、上游 `Chemlib/**/*.lean`，以及 `lean-toolchain` 与 `lake-manifest.json`。
 - 依赖升级通过前向迁移记录 `SA-MIGRATION-DEPS-v{n}` 声明并校验；受影响的本地 `FormalChem/` 文件必须伴随新的基线后审计记录。
 
@@ -31,4 +31,6 @@
 | 归档账本 SHA-256 | `02a50d915642b7eb018ae9579630d456f71a4b5e74a5908bd779681943a08d98` |
 | 归档内容 | 完整的 `v0.5.0`–`v0.19.0` 审计账本，包含 174 条非目录的拆分前/迁移历史记录、`SA-INFRA-Premises` 基础设施记录、全部 629 条已被替代的版本与 15 个历史迁移块 |
 
-完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。362 条基线承接记录、基线后复审与晋升记录、依赖迁移块及基线块见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。
+| 压缩后归档分片 | `docs/audit_archive/SEMANTIC_AUDIT_001.md`–`SEMANTIC_AUDIT_005.md`（1,642 条承接、被替代、已晋升及 `v1`–`v14` 依赖迁移记录，由英文页 `## Shard Manifest` 按 SHA-256 校验） |
+
+完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。当前活跃的 266 条 `v0.12.0` 双盲审计记录、`SA-MIGRATION-DEPS-v15`、基线块及分片清单见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。

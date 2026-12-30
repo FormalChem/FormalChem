@@ -2,11 +2,11 @@
 
 > 中文版： [`zh-CN/GETTING_STARTED_TASKS.md`](zh-CN/GETTING_STARTED_TASKS.md)。英文页为准；两页在同一次提交内维护。
 
-FormalChem has closed its Version 1 foundation catalog (**0** active targets remaining) and, following the split of the stable core into [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) and the research tracks into [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), holds **266 proved `core_library` entries** (**5,835** kernel-verified theorems under `standard_only` axioms with zero `sorry` across **307** native Lean 4.36 modules and **20** active chemistry domains (**22** registered domain namespaces in [`formalization.yaml`](../formalization.yaml)); 111 modules (2,082 registered theorems) were promoted to `chemlib` and retired locally—31 in `v0.21.0`, 30 in `v0.24.0`, 30 in `v0.25.0`, and 20 in `v0.27.0`). All **266 / 266 (100.0%)** entries currently carry passing dual-model independent semantic audits (**54** `verified_faithful`, **212** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, **0** `stale`). That makes the next highest-leverage work **upgrading `verified_with_caveats` entries, assumption clarity, physical depth, Mathlib upstreaming, frontier suites in `FormalChem-Research`, and build optimization**.
+FormalChem has closed its Version 1 foundation catalog (**0** active targets remaining) and, following the split of the stable core into [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) and the research tracks into [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), holds **266 proved `core_library` entries** (**5,835** kernel-verified theorems under `standard_only` axioms with zero `sorry` across **307** native Lean 4.37.1 modules and **20** active chemistry domains (**21** registered namespaces in [`formalization.yaml`](../formalization.yaml): 20 active domains + `Meta`); 111 modules (2,082 registered theorems) were promoted to `chemlib` and retired locally—31 in `v0.21.0`, 30 in `v0.24.0`, 30 in `v0.25.0`, and 20 in `v0.27.0`). All **266 / 266 (100.0%)** entries currently carry passing dual-model independent semantic audits (**45** `verified_faithful`, **221** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, **0** `stale`). That makes the next highest-leverage work **upgrading `verified_with_caveats` entries, assumption clarity, physical depth, Mathlib upstreaming, frontier suites in `FormalChem-Research`, and build optimization**.
 
 This guide organizes concrete, ready-to-claim tasks into **six tracks** by background and Lean experience so you can pick up a self-contained contribution in five minutes.
 
-> **Contribution paths.** The machine-readable task board [`roadmap/open_tasks.yaml`](../roadmap/open_tasks.yaml) lists **12 open tasks** (`TASK-36`–`TASK-47`): the earlier **35** tracked tasks (`TASK-1`–`TASK-35`, including `TASK-13` and `TASK-21`–`TASK-23`) are closed, and the current board targets remaining caveats, bridges, and module extensions. New contributions also start from the open directions below—new physics-fidelity modules, reducing the remaining **212** `verified_with_caveats` entries, upstream promotions to [`chemlib`](https://github.com/FormalChem/chemlib), and the ready Mathlib upstream drafts under [`roadmap/mathlib_upstream/`](../roadmap/mathlib_upstream/README.md). Scope and claim work by opening a GitHub Issue or discussion; the in-repo CLI under [`tools/worker/`](../tools/worker/README.md) remains available:
+> **Contribution paths.** The machine-readable task board [`roadmap/open_tasks.yaml`](../roadmap/open_tasks.yaml) lists **12 open tasks** (`TASK-36`–`TASK-47`): the earlier **35** tracked tasks (`TASK-1`–`TASK-35`, including `TASK-13` and `TASK-21`–`TASK-23`) are closed, and the current board targets remaining caveats, bridges, and module extensions. New contributions also start from the open directions below—new physics-fidelity modules, reducing the remaining **221** `verified_with_caveats` entries, upstream promotions to [`chemlib`](https://github.com/FormalChem/chemlib), and the ready Mathlib upstream drafts under [`roadmap/mathlib_upstream/`](../roadmap/mathlib_upstream/README.md). Scope and claim work by opening a GitHub Issue or discussion; the in-repo CLI under [`tools/worker/`](../tools/worker/README.md) remains available:
 >
 > ```bash
 > uv tool install "git+https://github.com/FormalChem/FormalChem.git#subdirectory=tools/worker"
@@ -22,8 +22,8 @@ This guide organizes concrete, ready-to-claim tasks into **six tracks** by backg
 
 | Track | Best suited for | Lean required? | Typical first PR | Where to start |
 |---|---|---|---|---|
-| **[1. Semantic Fidelity Audits](#track-1--semantic-fidelity-audits)** | Chemists, physicists, reviewers | **None** | Upgrade one of the **212** `verified_with_caveats` entries to `verified_faithful` or audit a newly proposed `FormalChem/` module in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Browse the **212** `verified_with_caveats` entries in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (currently **0** `needs_revision`, **0** unaudited) |
-| **[2. `## ModelAssumptions` Docstrings & Blueprints](#track-2---modelassumptions-module-docstrings--blueprint-proposals)** | Chemists, students, Lean newcomers | Minimal (docstring / Markdown) | Review or extend 5-point `## ModelAssumptions` docstrings or open a blueprint issue | Browse [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
+| **[1. Semantic Fidelity Audits](#track-1--semantic-fidelity-audits)** | Chemists, physicists, reviewers | **None** | Upgrade one of the **221** `verified_with_caveats` entries to `verified_faithful` or audit a newly proposed `FormalChem/` module in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Browse the **221** `verified_with_caveats` entries in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (currently **0** `needs_revision`, **0** unaudited) |
+| **[2. `## Physical Scope` Docstrings & Blueprints](#track-2---physical-scope-module-docstrings--blueprint-proposals)** | Chemists, students, Lean newcomers | Minimal (docstring / Markdown) | Review or extend `## Physical Scope` docstrings (five-point format for premise-bearing modules) or open a blueprint issue | Browse [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 Modules & Cross-Layer Bridges](#track-3--starter-to-advanced-lean-4-modules--cross-layer-bridges)** | Lean 4 / Mathlib users | Starter to advanced | Migrate a premise record onto `Foundations/Premises.lean`, add a falsification window, or prove a deeper reduction | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 & §6 |
 | **[4. Upstreaming Math Lemmas to Mathlib](#track-4--upstreaming-general-math-lemmas-to-mathlib)** | Mathlib contributors | Intermediate | Extract 1 of the 5 pure-math gaps into a Mathlib PR (or evaluate 2 dimensional-analysis wrappers on Zulip) | [`FormalChem/Foundations/`](../FormalChem/Foundations/) |
 | **[5. Frontier Papers, Conjectures & Comparators](#track-5--frontier-papers-conjectures--comparator-challenges)** | Researchers & advanced Lean users | Intermediate to advanced | Prove a comparator challenge, audit an open conjecture, or graduate a paper suite — in the companion repo | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) |
@@ -50,10 +50,10 @@ Every contribution—whether from core maintainers, external domain scientists, 
 
 ### What to audit
 
-- **Full core semantic audit coverage (266 / 266 = 100.0% entries; 5,835 / 5,835 = 100.0% declarations; 0 `stale`).** In [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), all **266 / 266 (100.0%)** core `proved` entries hold current independent dual-model blind semantic audits: **54** `verified_faithful`, **212** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, and **0** `stale`. Since PR #159 the active ledger carries the 362 baseline records under `SA-BASELINE-COMPACT-v1` anchored at commit `588c7f89`, with post-baseline re-audit, promotion, and dependency-migration records appended; the full `v0.5.0`–`v0.19.0` history — 174 non-catalog pre-split/transferred legacy records (including the `chemlib`- and `FormalChem-Research`-transferred entries) plus the transferred `SA-INFRA-Premises` record, 629 superseded versions, and 15 historical migration blocks — is archived at that commit (`git show 588c7f89:docs/SEMANTIC_AUDIT.md`).
+- **Full core semantic audit coverage (266 / 266 = 100.0% entries; 5,835 / 5,835 = 100.0% declarations; 0 `stale`).** In [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), all **266 / 266 (100.0%)** core `proved` entries hold current independent dual-model blind semantic audits: **45** `verified_faithful`, **221** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, and **0** `stale`. Since PR #159 the active ledger carries `SA-BASELINE-COMPACT-v1` anchored at commit `588c7f89`; historical post-compaction carried, superseded, promoted, and `v1`–`v14` migration records are stored byte-for-byte in SHA-256-verified shards under `docs/audit_archive/`, while the full pre-compaction `v0.5.0`–`v0.19.0` history is archived at `588c7f89` (`git show 588c7f89:docs/SEMANTIC_AUDIT.md`).
 - **Next open audit targets (0 `needs_revision`, 0 unaudited).** Focus new semantic-audit PRs on:
   1. Checking [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) — currently **0** open `needs_revision` items; if new items appear, resolve them and append dual-blind `v(n+1)` re-audits;
-  2. Strengthening assumptions, docstrings, or proofs on any of the **212 `verified_with_caveats` `core_library` entries** in `FormalChem/` (listed in [`domains/README.md`](domains/README.md)) and re-auditing toward `verified_faithful`;
+  2. Strengthening assumptions, docstrings, or proofs on any of the **221 `verified_with_caveats` `core_library` entries** in `FormalChem/` (listed in [`domains/README.md`](domains/README.md)) and re-auditing toward `verified_faithful`;
   3. Auditing newly proposed core modules upon admission.
 - **Admission expectation for new suites.** Newly ingested frontier suites and flagship entries are expected to carry independent dual-blind semantic audit records upon admission so audit coverage does not regress as the catalog expands.
 
@@ -75,15 +75,15 @@ For every registered declaration in the target entry (`verified_declarations` in
 
 ---
 
-## Track 2 — `## ModelAssumptions` Module Docstrings & Blueprint Proposals
+## Track 2 — `## Physical Scope` Module Docstrings & Blueprint Proposals
 
 **Lean required: Low.** Editing a module docstring (`/-! ... -/`) requires no proof engineering, and drafting a module blueprint requires only clear chemistry and mathematics.
 
-### `## ModelAssumptions` docstring coverage (complete: 81 / 81 modules)
+### `## Physical Scope` docstring coverage (complete: 306 / 306 modules)
 
-Across the core library (`FormalChem/`), **81 modules** declare **101 local premise structures** (765 fields: 683 local explicit plus 82 inherited from the shared premise base), and thirteen shared base structures—`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, the composite `ThermalState`, `PositiveVolume`, `PositivePressure`, `PositiveAmount`, `PositiveConcentration`, `PositiveActivity`, and the composites `FluidState` and `SolutionState`—live upstream in `Chemlib/Foundations/Premises.lean`. All **101 / 101 (100%)** local structures carry a same-file public zero-binder satisfiability witness, and **all 81 / 81 (100%)** premise-bearing modules carry a structured `## ModelAssumptions` docstring section with the five required points.
+Across the core library (`FormalChem/`), all **306 / 306 (100%)** library modules carry a `## Physical Scope` section inside their top-level `/-! ... -/` docstring. **81 modules** declare **101 local domain-semantic premise structures** (registered in `catalog/premise_structures.yaml`), and thirteen shared base structures—`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, the composite `ThermalState`, `PositiveVolume`, `PositivePressure`, `PositiveAmount`, `PositiveConcentration`, `PositiveActivity`, and the composites `FluidState` and `SolutionState`—live upstream in `Chemlib/Foundations/Premises.lean`. All **101 / 101 (100%)** local structures carry a same-file public zero-binder satisfiability witness and five-point `## Physical Scope` documentation.
 
-Use [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 to review a module's premise structure and registered theorems, and keep the `## ModelAssumptions` subsection in the module's top-level `/-! ... -/` docstring covering all **five required points** (see [`start.md`](../start.md#4-hard-mathematical-and-physical-standards)):
+Use [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 to review a module's premise structure and registered theorems, and keep the `## Physical Scope` subsection in the module's top-level `/-! ... -/` docstring covering all **five required points** on premise-bearing modules (see [`start.md`](../start.md#4-hard-mathematical-and-physical-standards)):
 
 1. **Premise structure name and field summary** (listing local fields and any inherited shared-base fields).
 2. **Physical idealizations encoded** (e.g., ideal gas, mean-field lateral interactions, zero electronic coupling, steady-state balance).
@@ -98,7 +98,7 @@ Recompile the modified module with `lake build <Module>` and run `python3 -B scr
 Because the Version 1 foundation catalog is closed (**0** active targets), new foundation work begins with a blueprint:
 
 - Open a GitHub issue proposing a new module, a higher-fidelity regime extension (for example, non-ideal activity models, quantum corrections, or transport couplings), or an open-problem blueprint.
-- State the target domain, primary textbook or journal reference, 3–5 concrete target theorems, and the exact `ModelAssumptions` boundary **before** writing Lean proofs. See [`catalog/README.md`](../catalog/README.md) for the catalog schema and [`start.md`](../start.md#3-choosing-and-claiming-work) for the distinction between known theorems (**Foundation**) and genuinely open questions (**Problem**).
+- State the target domain, primary textbook or journal reference, 3–5 concrete target theorems, and the exact domain-semantic premise structure and `## Physical Scope` boundary **before** writing Lean proofs. See [`catalog/README.md`](../catalog/README.md) for the catalog schema and [`start.md`](../start.md#3-choosing-and-claiming-work) for the distinction between known theorems (**Foundation**) and genuinely open questions (**Problem**).
 
 ---
 
@@ -108,9 +108,9 @@ Because the Version 1 foundation catalog is closed (**0** active targets), new f
 
 ### Starter Lean 4 tasks
 
-1. **Shared-premise `extends` migrations onto [`Chemlib/Foundations/Premises.lean`](https://github.com/FormalChem/chemlib/blob/v0.34.1/Chemlib/Foundations/Premises.lean).**
+1. **Shared-premise `extends` migrations onto [`Chemlib/Foundations/Premises.lean`](https://github.com/FormalChem/chemlib/blob/v0.35.0/Chemlib/Foundations/Premises.lean).**
    - `Foundations/Premises.lean` provides `PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, and `ThermalState`. Currently **18** local model structures inherit from it.
-   - For the next set of shared-premise migrations, inspect [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §6 and §4 for remaining `ModelAssumptions` records that redeclare local `T`, `R`, `kB`, `F`, or `h` alongside positivity proofs.
+   - For the next set of shared-premise migrations, inspect [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §6 and §4 for remaining domain-semantic premise structures that redeclare local `T`, `R`, `kB`, `F`, or `h` alongside positivity proofs.
    - **Contract:** preserve all public theorem types and names identically (add compatibility projection aliases if existing code expects names such as `temperature_pos` or `gas_pos`), update the local/inherited field accounting in [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), and verify zero `sorry` under `standard_only`.
 2. **Concrete counterexample and regime-boundary witnesses.**
    - Formalize explicit finite counterexamples showing that dropping a Tier-2 model premise (such as an ideal-solution activity assumption, a dilute-gas limit, a mean-field closure, or detailed balance) falsifies a module's main conclusion.
@@ -151,7 +151,7 @@ Several foundational theorems in [`FormalChem/Foundations/`](../FormalChem/Found
 
 ### Upstreaming checklist
 
-- Strip `ModelAssumptions`, `modelAssumptions_nonempty`, and chemistry-specific application sections before opening a Mathlib PR.
+- Strip chemistry-specific premise structures, witnesses, and application sections before opening a Mathlib PR.
 - Generalize concrete types (`Fin m`, `ℚ`, `ℝ`) to Mathlib conventions (`[Fintype n] [DecidableEq n]`, `[CommRing R]`, `[Field K] [LinearOrder K] [IsStrictOrderedRing K]`) where natural, and keep imports minimal.
 - Do **not** alter existing `FormalChem.Foundations.*` or `Chemlib.Foundations.*` public signatures locally until an upstream PR is merged and FormalChem explicitly upgrades its pinned Mathlib version.
 
@@ -201,7 +201,7 @@ For larger or exploratory research programs, FormalChem follows a **two-stage mo
    - Profile a target locally with `lake env lean -Dprofiler=true <file>`, replace slow tactics with cleaner algebraic or term proofs while keeping **every registered declaration signature and `standard_only` axiom profile unchanged**, and report before/after timings in your PR.
 2. **Verification scripts & repository hygiene (`scripts/`).**
    - Profile module heartbeats locally with `python3 -B scripts/profile_heartbeats.py --git-diff main --max-files 20 --fail-on-regression`, and verify Blueprint artifacts with `python3 -B scripts/build_blueprint.py --check`.
-   - Regenerate the pure-AST declaration type index with `python3 -B scripts/kernel.py --type-index`, which rewrites `catalog/type_index.json.gz` (**15,417** unique public declarations across **306** library modules) for Loogle-style type-signature search after building `FormalChem`.
+   - Regenerate the pure-AST declaration type index with `python3 -B scripts/kernel.py --type-index`, which rewrites `catalog/type_index.json.gz` (**15,601** unique public declarations across **306** library modules) for Loogle-style type-signature search after building `FormalChem`.
    - Discuss any new check or script change in an issue first. Keep [`scripts/check_repo.py`](../scripts/check_repo.py) reproducible and fail-closed, and add a corresponding fault-injection case in [`scripts/self_test_ci.py`](../scripts/self_test_ci.py) whenever adding a new rejection rule.
 3. **Bilingual documentation parity.**
    - English pages are canonical and Chinese mirrors under `docs/zh-CN/` and `*.zh-CN.md` are maintained in the same commit. Improving clarity, fixing broken links, or keeping newly added domain entries synchronized across both languages is always welcome.

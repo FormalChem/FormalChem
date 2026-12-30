@@ -399,18 +399,21 @@ def check_transport_manifest():
 def check_sharded_ledger():
     """Exercise fail-closed archive loading without invoking Lean."""
     baseline = "```yaml\nrecord_id: SA-BASELINE-COMPACT-v1\naudit_kind: baseline\n```\n"
+    active = "```yaml\nrecord_id: SA-example-v2\naudit_kind: catalog_entry\n```\n"
     shard = "```yaml\nrecord_id: SA-example-v1\naudit_kind: catalog_entry\n```\n".encode()
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         (root / "docs/audit_archive").mkdir(parents=True)
         def write(manifest, tail=""):
             (root / audit.REGISTRY).write_text(
-                baseline + "<!-- generated:archive:begin -->\n" + manifest
+                baseline + active + "<!-- generated:archive:begin -->\n" + manifest
                 + "<!-- generated:archive:end -->\n" + tail, encoding="utf-8")
             (root / "docs/audit_archive/shard.md").write_bytes(shard)
         sha = hashlib.sha256(shard).hexdigest()
-        write(f"| Shard | Count | SHA-256 |\n| shard.md | 1 | {sha} |\n")
-        audit.load_ledger_bytes(root)
+        write(f"| Shard | Records | SHA-256 |\n|---|---|---|\n| shard.md | 1 | {sha} |\n")
+        expanded = [yaml.safe_load(b)["record_id"] for b in audit.BLOCK.findall(audit.load_ledger_bytes(root))]
+        if expanded != ["SA-BASELINE-COMPACT-v1", "SA-example-v1", "SA-example-v2"]:
+            raise ValueError(f"unexpected sharded ledger order: {expanded}")
         cases = [
             ("missing shard", lambda: (root / "docs/audit_archive/shard.md").unlink()),
             ("tampered SHA-256", lambda: write(f"| shard.md | 1 | {'0' * 64} |\n")),
@@ -1401,10 +1404,9 @@ def audited_fixture(env):
 
 def check_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
-    pre_audit_env = {**env, "FORMALCHEM_PRE_AUDIT": "1"}
-    expect(ROOT, pre_audit_env, [*command, "--out", "scripts"], "reject in-repository corpus",
+    expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    expect(ROOT, pre_audit_env, [*command, "--check-only"], "offline corpus",
+    expect(ROOT, env, [*command, "--check-only"], "offline corpus",
            "Corpus: 271 entries / 5825 declarations / v2=183", reject=False)
 
 
@@ -1547,7 +1549,7 @@ def main():
         check_archives(root, env)
         if not args.fast:
             subprocess.run([sys.executable, "-B", "scripts/export_corpus.py", "--check-only"],
-                           cwd=ROOT, env={**env, "FORMALCHEM_PRE_AUDIT": "1"}, check=True)
+                           cwd=ROOT, env=env, check=True)
             check_kernel(root, env)
             check_large_type(env)
         check_review(root, env)

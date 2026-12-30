@@ -6,7 +6,7 @@ FormalChem is designed for AI-assisted work and holds it to the same standard as
 
 ## Permitted axioms
 
-Only `propext`, `Classical.choice` and `Quot.sound`. Any other axiom must be registered in [`Chemlib/Megatheorems/`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.md) with a reference, a justification, a discharge status and a review record. Novel lemmas of a target paper may never be axiomatized, and no physical approximation may be encoded as an axiom. The registry is currently empty.
+Only `propext`, `Classical.choice` and `Quot.sound`. Local `axiom` declarations are forbidden across `FormalChem/` and `Chemlib/` (the former `Megatheorems` namespace was retired in `chemlib@v0.34.0` and `FormalChem@v0.12.0`). Novel lemmas of a target paper may never be axiomatized, and no physical approximation may be encoded as an axiom.
 
 ## Required properties of a claimed result
 
@@ -21,7 +21,7 @@ Only `propext`, `Classical.choice` and `Quot.sound`. Any other axiom must be reg
 
 Type-checking proves a proof inhabits a type. It cannot establish that the type is the intended model: a vacuous definition, an unsatisfiable hypothesis set, or a sign error all type-check perfectly.
 
-Every statement, every `ModelAssumptions` structure and every correspondence with the source literature must therefore pass independent semantic review before an entry reaches `statement_audited`, and before any entry is described as proved. The review is performed by someone who did not produce the statement.
+Every statement, every domain-semantic premise structure (`## Physical Scope`), and every correspondence with the source literature must therefore pass independent semantic review before an entry reaches `statement_audited`, and before any entry is described as proved. The review is performed by someone who did not produce the statement.
 
 For `statement_audited` entries the catalog records the review in `semantic_audit_record`, and `scripts/check_repo.py` requires that field. For `proved` entries the review is recorded in the public registry [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) and its Chinese overview [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md). The registry is anchored at the compaction baseline `SA-BASELINE-COMPACT-v1` (commit `588c7f89163edf6151b4032ed2d89b0ca8a24887`), which carries one baseline record per active proved entry and cross-checks every carried field against the archived pre-compaction ledger; the full historical ledger remains permanently archived at that commit. Records appended after the baseline are append-only, versioned, and must carry explicit author provenance, two independent verdicts reproduced verbatim from distinct non-author model families, the joint verdict taken as the stricter of the two, `caveats` consistent with that verdict, the audited declaration snapshot, and watched files. `scripts/audit.py`, invoked through `scripts/check_repo.py`, machine-checks that ledger on every CI run—the baseline anchor and carried records are verified against the archived ledger, each record's declaration set agrees with `formalization.yaml` at the current commit, watched files cover local and upstream transitive Lean dependencies, and a record whose watched files or declarations have drifted is rejected as stale. Dependency upgrades are recorded as forward `SA-MIGRATION-DEPS-v{n}` blocks that bind the toolchain, manifest, catalog pin, statement fingerprints, and changed watched upstream files, and require a fresh post-migration audit for any changed local module.
 

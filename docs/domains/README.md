@@ -2,7 +2,7 @@
 
 > Chinese edition: [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md). The English pages are authoritative; this index is maintained in the same commit as the Chinese one.
 
-The registered domains — the scientific domains plus the `Composition` interface domain, `Megatheorems` and `Meta` — fix where chemistry lives in the repository. This index carries the registry totals and the coverage matrix; each domain has its own page recording what is verified there, the premises the results rest on, and where the next depth lies.
+The registered domains — the 20 active scientific and interface domains plus the `Meta` infrastructure namespace (`21` registered namespaces; `Megatheorems` retired in `v0.12.0`) — fix where chemistry lives in the repository. This index carries the registry totals and the coverage matrix; each domain has its own page recording what is verified there, the premises the results rest on, and where the next depth lies.
 
 Every figure on this page and on the domain pages is generated from [`formalization.yaml`](../../formalization.yaml) by [`scripts/docs_build.py`](../../scripts/docs_build.py), so it cannot drift from the registry. The per-domain pages are English-only; the bilingual scope is defined in [`../README.md`](../README.md). [`../ASSUMPTION_LEDGER.md`](../ASSUMPTION_LEDGER.md) answers the complementary question, structure by structure: under which premises does each result hold, and what fails when a premise is violated. [`PROOFS.md`](../PROOFS.md) remains the authoritative per-theorem index.
 
@@ -12,7 +12,7 @@ Every figure on this page and on the domain pages is generated from [`formalizat
 - **5,835** kernel-verified theorems
 - **266** proved entries of **266** registry entries
 - **0** statement-audited entries (**0** hash-locked audited declarations)
-- **22** registered namespaces (20 not counting the two infrastructure ones)
+- **21** registered namespaces (20 not counting the Meta infrastructure namespace)
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
@@ -23,7 +23,7 @@ By entry kind (verified theorems): `core_library` **5,835** (266 proved).
 By layer: Layer 1 — 44 proved entries / 1,001 theorems; Layer 2 — 75 proved entries / 1,960 theorems; Layer 3 — 75 proved entries / 1,265 theorems; Layer 4 — 72 proved entries / 1,609 theorems.
 <!-- generated:bylayer:end -->
 
-Two facts the counts do not carry. First, the Version 1 foundation catalog is closed: every in-scope module has graduated into [`ChemPaperLib/`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib), and the few that did not are marked out of scope, leaving no active module targets. Second, `Megatheorems` holds no registered axiom, so every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`).
+Two facts the counts do not carry. First, the Version 1 foundation catalog is closed: every in-scope module has graduated into [`ChemPaperLib/`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib), and the few that did not are marked out of scope, leaving no active module targets. Second, every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`), with no non-standard axioms.
 
 ## Domain matrix
 
@@ -33,7 +33,6 @@ Two facts the counts do not carry. First, the Version 1 foundation catalog is cl
 | `Foundations` | 1 | 19 | 0 | 288 | 0 |
 | `Dynamics` | 1 | 11 | 0 | 313 | 0 |
 | `Composition` | 1 | 14 | 0 | 400 | 0 |
-| `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
 | `Meta` | 1 | 0 | 0 | 0 | 0 |
 | `Structure` | 2 | 15 | 0 | 308 | 0 |
 | `QuantumChemistry` | 2 | 15 | 0 | 484 | 0 |
@@ -62,7 +61,6 @@ Two facts the counts do not carry. First, the Version 1 foundation catalog is cl
 - [`Foundations`](Foundations.md)
 - [`Dynamics`](Dynamics.md)
 - [`Composition`](Composition.md)
-- [`Megatheorems`](Megatheorems.md)
 - [`Meta`](Meta.md)
 
 ### Layer 2 — Core Physical & Theoretical Chemistry

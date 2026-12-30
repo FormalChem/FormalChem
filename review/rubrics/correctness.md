@@ -15,10 +15,10 @@ Verify that every claimed theorem is genuinely proved without unsound escape hat
 
 - **`COR-1` — Zero forbidden constructs and sound axiom footprint**
   - No `sorry`, `admit`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, or `@[extern]` in proved modules.
-  - No `axiom` outside an explicitly registered, reviewed entry in `Megatheorems/registry.yaml`.
-  - All declarations claimed as `proved` belong to the entry's own module and verify under `standard_only` (`propext`, `Classical.choice`, `Quot.sound`) unless explicitly registered under `megatheorems`.
+  - No local `axiom` declarations anywhere in `FormalChem/` or `Chemlib/` (all active core entries use `standard_only`).
+  - All declarations claimed as `proved` belong to the entry's own module and verify under `standard_only` (`propext`, `Classical.choice`, `Quot.sound`).
 - **`COR-2` — Non-vacuity and edge-case degeneracy check**
-  - Verify that premises are jointly satisfiable (`ModelAssumptions` or premise bundles are inhabited by a concrete witness).
+  - Verify that premises are jointly satisfiable (every domain-semantic premise structure is inhabited by a concrete same-file public witness).
   - Check finite-index types for `[Nonempty ι]` when sums, partition functions, or averages would collapse to `0` on an empty type.
   - Check Lean totalization traps: `x / 0 = 0`, `Real.log 0 = 0`, `Real.sqrt x = 0` for `x < 0`, `sInf ∅ = 0`, and natural-number subtraction `a - b = 0` for `a < b`. Verify hypotheses exclude degenerate inputs where totalization would mask divergence or produce spurious equalities.
 - **`COR-3` — Statement-to-prose and catalog fidelity**

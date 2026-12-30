@@ -2,7 +2,7 @@
 
 > 英文版：[`README.md`](../../domains/README.md)（本页为域目录索引）。中英两页在同一次提交内维护，英文页为准；逐域页面为英文单语，双语范围见 [`../README.md`](../README.md)。
 
-登记域——各科学域，加 `Composition` 接口域与 `Megatheorems`、`Meta` 两个基础设施命名空间——界定了化学在本仓中的位置。本页给出登记簿总量与覆盖矩阵；每个域各有单独页面，记录该域已验证的内容、结果所依赖的前提，以及下一步的深度所在。
+登记域——20 个活跃科学/接口域加 `Meta` 基础设施命名空间（共 21 个登记命名空间；原 `Megatheorems` 已于 `v0.12.0` 退役）——界定了化学在本仓中的位置。本页给出登记簿总量与覆盖矩阵；每个域各有单独页面，记录该域已验证的内容、结果所依赖的前提，以及下一步的深度所在。
 
 本页与各域页面上的所有数字都由 [`scripts/docs_build.py`](../../../scripts/docs_build.py) 从 [`formalization.yaml`](../../../formalization.yaml) 生成，不会与登记簿脱节。逐域页面为英文单语；[`../ASSUMPTION_LEDGER.md`](../ASSUMPTION_LEDGER.md) 逐结构回答互补的问题：每条结果在哪些前提下成立，前提被违反时什么会失效。
 
@@ -12,7 +12,7 @@
 - **5,835** 条内核验证定理
 - **266** 个已证条目，共 **266** 条登记
 - **0** 个已审陈述条目 (**0** 条哈希锁定的已审声明)
-- **22** 个登记命名空间（其中 20 个非基础设施域）
+- **21** 个登记命名空间（其中 20 个非基础设施域，另有 Meta 基础设施命名空间）
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
@@ -23,7 +23,7 @@
 按层： 第 1 层 —— 44 条已证条目 / 1,001 条定理；第 2 层 —— 75 条已证条目 / 1,960 条定理；第 3 层 —— 75 条已证条目 / 1,265 条定理；第 4 层 —— 72 条已证条目 / 1,609 条定理.
 <!-- generated:bylayer:end -->
 
-两点数字之外的事实。第一，第一版地基目录已关闭：范围内模块均已并入 `ChemPaperLib/`，未并入的少数模块标为超出范围，目录中不再有待做目标。第二，`Megatheorems` 未登记任何公理，因此全部已证条目都处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`）。
+两点数字之外的事实。第一，第一版地基目录已关闭：范围内模块均已并入 `ChemPaperLib/`，未并入的少数模块标为超出范围，目录中不再有待做目标。第二，全部已证条目均使用 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），不含任何非标准公理。
 
 ## 域矩阵
 
@@ -33,7 +33,6 @@
 | `Foundations` | 1 | 19 | 0 | 288 | 0 |
 | `Dynamics` | 1 | 11 | 0 | 313 | 0 |
 | `Composition` | 1 | 14 | 0 | 400 | 0 |
-| `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
 | `Meta` | 1 | 0 | 0 | 0 | 0 |
 | `Structure` | 2 | 15 | 0 | 308 | 0 |
 | `QuantumChemistry` | 2 | 15 | 0 | 484 | 0 |
@@ -62,7 +61,6 @@
 - [`Foundations`](../../domains/Foundations.md)
 - [`Dynamics`](../../domains/Dynamics.md)
 - [`Composition`](../../domains/Composition.md)
-- [`Megatheorems`](../../domains/Megatheorems.md)
 - [`Meta`](../../domains/Meta.md)
 
 ### 第 2 层 —— 核心物理与理论化学

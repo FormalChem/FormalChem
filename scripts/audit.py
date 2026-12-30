@@ -61,7 +61,7 @@ def _ledger_bytes(data, shard, actual=None):
         if not line.startswith("|") or "Shard" in line:
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) != 3 or set(cells) == {""} or set(cells) <= {"-"}:
+        if len(cells) != 3 or set(cells) == {""} or all(set(c) <= {"-", ":"} for c in cells):
             continue
         rel, count, sha = cells
         require(re.fullmatch(r"[0-9a-f]{64}", sha), f"invalid archive shard digest: {rel}")
@@ -79,10 +79,12 @@ def _ledger_bytes(data, shard, actual=None):
     actual = set() if actual is None else set(actual)
     require(actual == listed, f"unlisted archive shards: {sorted(actual ^ listed)}")
     blocks = BLOCK.findall(before.encode("utf-8"))
-    require(blocks and any(BASELINE_RECORD.encode() in block for block in blocks),
+    require(blocks and BASELINE_RECORD.encode() in blocks[0],
             "missing baseline record")
-    archived = "\n".join(text for _, text in sorted(rows))
-    return before.encode() + archived.encode() + rest.split(ARCHIVE_END, 1)[1].encode()
+    baseline = b"```yaml\n" + blocks[0] + b"\n```\n"
+    active = b"\n".join(b"```yaml\n" + block + b"\n```" for block in blocks[1:])
+    archived = "\n".join(text for _, text in sorted(rows)).encode("utf-8")
+    return baseline + archived + (b"\n" + active if active else b"")
 
 
 def load_ledger_bytes(root):

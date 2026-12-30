@@ -17,7 +17,7 @@
 
 ## 严谨性
 
-**公理如何受限？** 只允许 `propext`、`Classical.choice`、`Quot.sound`。其他公理须通过 [`Chemlib/Megatheorems/`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.zh-CN.md) 的准入条件；那一页是政策的权威表述，包括 CI 执行哪些检查。注册表当前为空。
+**公理如何受限？** 只允许 `propext`、`Classical.choice`、`Quot.sound`。`FormalChem/` 与 `Chemlib/` 内禁止任何本地 `axiom` 声明（原 `Megatheorems` 命名空间已于 `chemlib@v0.34.0` 与 `FormalChem@v0.12.0` 退役）；全部活跃定理均在 `standard_only` 档位下通过内核核验。
 
 **贡献者能为了过关加一条公理吗？** 不能。目标论文的新引理永不可公理化；可准入的 megatheorem 必须是固定 Mathlib 中缺失的既有上游结果，且不得编码任何物理近似。
 

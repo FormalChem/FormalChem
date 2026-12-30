@@ -39,6 +39,7 @@
 /lean-toolchain                         @hukq16
 /docs/SEMANTIC_AUDIT.md                 @hukq16
 /docs/zh-CN/SEMANTIC_AUDIT.md           @hukq16
+/docs/audit_archive/                    @hukq16
 
 # Zone 3: Open core chemistry formalization library.
 # Left unowned intentionally so contributors can iterate under Lean CI,

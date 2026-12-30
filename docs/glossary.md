@@ -38,7 +38,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **Compiler-trust axioms.** `Lean.ofReduceBool` and `Lean.trustCompiler`. These would let native evaluation stand in for proof; both are rejected under every profile, alongside `sorryAx`.
 
-**Megatheorem.** A registered upstream axiom in `ChemPaperLib/Megatheorems/`, admitted only under the criteria in [its README](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.md). The registry is empty.
+**Megatheorem (retired).** Historical namespace (`Chemlib/Megatheorems/`) originally reserved for audited upstream axioms; retired in `chemlib@v0.34.0` and `FormalChem@v0.12.0`. All active core theorems verify under `standard_only` axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 **Contagion firewall.** The CI rule forbidding global automation attributes (`simp`, `grind`, `aesop`, `instance`, `default_instance`) on axioms, so a registered axiom cannot be discharged implicitly inside unrelated proofs.
 
@@ -48,7 +48,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 ## Assumptions and models
 
-**`ModelAssumptions`.** A typed structure carrying the empirical content of a result—ideal solution, dilute limit, mean-field interaction, and so on—passed as a hypothesis so that no physical approximation is hidden inside a definition. Several domains use this name; others use a parameter record whose fields carry the same restrictions. Where a module has a docstring or a `## ModelAssumptions` section it restates them in words, and [`domains/README.md`](domains/README.md) collects them per domain.
+**Premise structure & `## Physical Scope`.** A typed domain-semantic structure (registered in `catalog/premise_structures.yaml`) carrying the empirical content of a result—ideal solution, dilute limit, mean-field interaction, and so on—passed as a hypothesis so that no physical approximation is hidden inside a definition. Each premise structure carries a same-file public non-vacuity witness, every library module carries a `## Physical Scope` docstring section (five-point format for premise-bearing modules), and [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) and [`domains/README.md`](domains/README.md) collect them per domain.
 
 **Ideal solution.** A model in which activity coefficients are one, so concentrations may stand for activities. Used in `M3-AcidBase` and `M3-BeerLambert`.
 

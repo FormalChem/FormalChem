@@ -26,7 +26,7 @@ tasks:
     Hamiltonian whose per-step change is O(h^3), prove a finite-time energy-drift bound, and
     show that the harmonic results are recovered as a special case. Preserve every registered
     declaration name and type, add a satisfiability witness for any new premise structure, and
-    keep `## ModelAssumptions` in sync. Acceptance:
+    keep `## Physical Scope` in sync. Acceptance:
     `lake build FormalChem.ComputationalChemistry.MolecularDynamics && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-37
   title: 'GaussianIntegrals: normalized primitives and the T = 0 Boys recurrence'
@@ -73,7 +73,7 @@ tasks:
     endothermic reaction. Prove that the existing non-relativistic threshold is recovered as
     a low-energy limit under an explicit small-velocity hypothesis, and record where the exact
     and approximate thresholds differ. Preserve existing public theorem types and update
-    `## ModelAssumptions` with the new relativistic scope. Acceptance:
+    `## Physical Scope` with the new relativistic scope. Acceptance:
     `lake build FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-39
   title: 'NormalModesThermochemistry: linear-molecule 3N − 5 mode count and rotor partition'
@@ -96,7 +96,7 @@ tasks:
     weighted-Hessian hypotheses. Add a linear-rotor rotational spectrum and partition function
     next to the existing free rigid-rotation sector, and prove that the existing nonlinear count
     is recovered under the `Nonlinear` hypothesis. Keep every existing public declaration name and
-    type, and record the linear-molecule regime in `## ModelAssumptions`. Acceptance:
+    type, and record the linear-molecule regime in `## Physical Scope`. Acceptance:
     `lake build FormalChem.ComputationalChemistry.NormalModesThermochemistry && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-40
   title: 'FloryRehnerSwelling: ionic Donnan contribution to swelling equilibrium'
@@ -121,7 +121,7 @@ tasks:
     a dimensionally consistent residual chemical potential, prove existence and uniqueness of a
     positive swelling equilibrium under explicit monotonicity and feasibility hypotheses, and
     recover the existing neutral network equilibrium when the fixed charge vanishes. Keep the
-    existing registered signatures intact and update the `## ModelAssumptions` docstring for
+    existing registered signatures intact and update the `## Physical Scope` docstring for
     the ionic scope. Acceptance:
     `lake build FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling && lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-41
@@ -245,7 +245,7 @@ tasks:
     where applicable, and proves the scalar height profile is recovered under coherent SI
     units. Add a lattice free-energy comparison showing how the discrete profile connects to
     the continuum chemical potential already proved in the module. Keep existing theorem types
-    unchanged and record the new units in `## ModelAssumptions`. Acceptance:
+    unchanged and record the new units in `## Physical Scope`. Acceptance:
     `lake build FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-46
   title: 'Mathlib upstream: prepare Majorization.lean PR draft'
