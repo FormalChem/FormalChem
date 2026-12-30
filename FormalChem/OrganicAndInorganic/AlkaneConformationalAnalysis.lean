@@ -23,7 +23,7 @@ the fitted profiles are outside the model. No absolute barrier is assigned.
 Reference: Carey and Sundberg, Advanced Organic Chemistry, Part A, 5th ed.,
 chapter 3 (2007).
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Angles are in radians. The ethane barrier v and butane
   scales b, s are molar energies (J·mol⁻¹), with v > 0 and 0 < s < b. The gas constant

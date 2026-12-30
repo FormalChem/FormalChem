@@ -19,6 +19,13 @@ the Voigt profile uses detuning from the unperturbed line center.
 The model excludes collisional narrowing, speed-dependent homogeneous
 broadening and saturation. Reference: Demtroeder, Laser Spectroscopy,
 Vol. 1: Basic Principles, 4th ed. (2008), Ch. 3.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

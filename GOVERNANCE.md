@@ -9,7 +9,7 @@ For concrete decision tiers, lazy-consensus windows, and merge authority, see [`
 ## 1. Guiding Principles
 
 1. **Kernel soundness and semantic fidelity are both mandatory.** Lean's kernel certifies that a proof inhabits a type; independent domain and mathematical review certifies that the type accurately captures the intended chemistry. Neither substitutes for the other.
-2. **Assumptions are data, never hidden prose.** Physical idealizations, regime boundaries, and unit conventions must be explicit typed hypotheses (`ModelAssumptions` or domain-specific premise structures) accompanied by satisfiability witnesses and documentation.
+2. **Assumptions are data, never hidden prose.** Physical idealizations, regime boundaries, and unit conventions must be explicit typed hypotheses (domain-semantic premise structures registered in `catalog/premise_structures.yaml`) accompanied by satisfiability witnesses and `## Physical Scope` documentation.
 3. **Equal bar for all contributors.** Human researchers, Lean formalizers, and AI-assisted contributors are held to the exact same verification, review, and attribution standards documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AI-POLICY.md`](docs/AI-POLICY.md). There are no privileged shortcuts around CI or independent review.
 4. **Honest status reporting.** Proved theorems, statement-audited open problems, and unproved specifications are strictly separated. Unverified upstream work is never presented as locally reproduced.
 5. **Openness and permissive licensing.** All FormalChem original contributions are accepted under the Apache-2.0 license ([`LICENSE`](LICENSE)).
@@ -30,7 +30,7 @@ Technical review and long-term curation are organized into four Domain Working G
 
 | Working Group | Covered Namespaces |
 |---|---|
-| **WG-1: Mathematical & Systems Foundations** | `Foundations`, `Dynamics`, `Composition`, `Megatheorems`, `Meta` |
+| **WG-1: Mathematical & Systems Foundations** | `Foundations`, `Dynamics`, `Composition`, `Meta` |
 | **WG-2: Core Physical & Theoretical Chemistry** | `Structure`, `QuantumChemistry`, `Thermodynamics`, `StatisticalMechanics`, `Kinetics`, `SpectroscopyAndPhotochemistry` |
 | **WG-3: Chemical Subdisciplines & Computation** | `OrganicAndInorganic`, `AnalyticalChemistry`, `Biochemistry`, `NuclearAndRadiochemistry`, `ComputationalChemistry` |
 | **WG-4: Materials, Interfaces & Applied Chemistry** | `SurfaceAndCatalysis`, `Electrochemistry`, `MaterialsAndSolidState`, `PolymerAndSoftMatter`, `ChemicalEngineering`, `EnvironmentalAndGeochemistry` |
@@ -52,7 +52,7 @@ FormalChem governs all research, incubation, and stable library code within a si
 
 ### Zone 1 — Maintainer-Governed Specifications, Governance, and Infrastructure
 
-- **Paths**: `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/`, `review/`, `.github/`, `scripts/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `docs/SEMANTIC_AUDIT.md`, and `docs/zh-CN/SEMANTIC_AUDIT.md`. The megatheorem registry lives upstream in `FormalChem/chemlib` (`Chemlib/Megatheorems/registry.yaml`).
+- **Paths**: `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/`, `review/`, `.github/`, `scripts/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `docs/SEMANTIC_AUDIT.md`, `docs/zh-CN/SEMANTIC_AUDIT.md`, and `docs/audit_archive/`. (The former `Megatheorems` namespace was retired in `chemlib@v0.34.0` and `FormalChem@v0.12.0`; all core proofs use `standard_only` axioms.)
 - **Write and merge authority**: Changes require explicit human Maintainer review and merge. Automated contributors may propose changes via pull requests, never self-merge them.
 - **Rationale**: Separating specification, rubric, and verification-harness ownership from proof generation prevents circular self-approval and protects the trusted computing base of the repository.
 
@@ -88,9 +88,9 @@ No module may enter or remain in `Chemlib/` unless it satisfies **all seven hard
    - Every transitive internal dependency of the module also resides in `Chemlib/`.
    - Zero imports from `FormalChem/`, the companion research tracks (`Papers/`, `Conjectures/`, `ComparatorChallenges/`), or vendored persistence packages, and zero bare `import Mathlib`.
 
-4. **Explicit Typed Physical Premises, Non-Vacuity Witness, and Five-Point `## ModelAssumptions` Docstring**
-   - Every premise-bearing structure (`*Assumptions`, `*Hypotheses`, `*Premise`, `*Regularity`) declared in the module is accompanied by a same-file public zero-argument satisfiability witness proving the hypotheses are jointly non-vacuous.
-   - The module header docstring (`/-! ... -/`) includes a complete `## ModelAssumptions` section documenting all five required points: (1) structure name and local/inherited fields, (2) encoded physical idealizations, (3) validity regime and dimensionless window, (4) failure modes when key premises are dropped, and (5) regime-independent algebraic/structural results (see [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)).
+4. **Explicit Typed Physical Premises, Non-Vacuity Witness, and `## Physical Scope` Docstring**
+   - Every premise-bearing structure (suffix `*Assumptions`, `*Hypotheses`, `*Premise`, `*Regularity`, or listed in `catalog/premise_structures.yaml`) declared in the module is accompanied by a same-file public zero-argument satisfiability witness proving the hypotheses are jointly non-vacuous.
+   - Every library module header docstring (`/-! ... -/`) includes a `## Physical Scope` section; for premise-bearing modules it documents all five required points: (1) structure name and local/inherited fields, (2) encoded physical idealizations, (3) validity regime and dimensionless window, (4) failure modes when key premises are dropped, and (5) regime-independent algebraic/structural results (see [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md)).
 
 5. **First-Principles Honesty and Physical Faithfulness**
    - Target physical laws are derived from stated premises rather than encoded directly into a `def` or assumption field and mislabeled as derivations.

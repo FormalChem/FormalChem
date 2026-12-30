@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Persistence length of a worm-like chain
 
-## ModelAssumptions
+## PersistenceLengthModel
 
 The discrete chain has unit tangents, a fixed bond angle, and a symmetric
 choice of transverse direction. Each pair of opposite azimuths has mean
@@ -23,6 +23,13 @@ the contour square.
 
 Reference: O. Kratky and G. Porod, *Röntgenuntersuchung gelöster
 Fadenmoleküle*, Recl. Trav. Chim. Pays-Bas **68** (1949), 1106–1122.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -37,7 +44,7 @@ noncomputable section
 
 /-- A finite symmetric quadrature of the freely rotating one-bond transition.
 The Boolean selects one of the two opposite azimuths in a pair. -/
-structure ModelAssumptions (State Azimuth : Type*) (α : ℝ) where
+structure PersistenceLengthModel (State Azimuth : Type*) (α : ℝ) where
   /-- The turning cosine lies strictly between zero and one. -/
   cosine_mem : α ∈ Ioo 0 1
   /-- Tangent vector in each state. -/
@@ -56,7 +63,7 @@ variable {S A : Type*} {α : ℝ}
 
 /-- A concrete realization at every admissible bond angle. In this planar
 example there is a single azimuth pair and turns are independent fair signs. -/
-def planarChain (hα : α ∈ Ioo 0 1) : ModelAssumptions ℝ Unit α where
+def planarChain (hα : α ∈ Ioo 0 1) : PersistenceLengthModel ℝ Unit α where
   cosine_mem := hα
   tangent q := ![Real.cos q, Real.sin q, 0]
   turn q _ ε := if ε then q + Real.arccos α else q - Real.arccos α
@@ -72,13 +79,13 @@ def planarChain (hα : α ∈ Ioo 0 1) : ModelAssumptions ℝ Unit α where
     fin_cases k <;> simp [Real.cos_add, Real.cos_sub, Real.sin_add, Real.sin_sub, hcos] <;> ring
 
 /-- Conditional expectation of the projection after a given number of bonds. -/
-def expectedProjection [Fintype A] (M : ModelAssumptions S A α) (v : Fin 3 → ℝ) :
+def expectedProjection [Fintype A] (M : PersistenceLengthModel S A α) (v : Fin 3 → ℝ) :
     ℕ → S → ℝ
   | 0, q => projection v (M.tangent q)
   | n + 1, q => (∑ a : A, (expectedProjection M v n (M.turn q a true) +
       expectedProjection M v n (M.turn q a false)) / 2) / Fintype.card A
 
-private theorem propagate [Fintype A] [Nonempty A] (M : ModelAssumptions S A α)
+private theorem propagate [Fintype A] [Nonempty A] (M : PersistenceLengthModel S A α)
     (v : Fin 3 → ℝ) (n : ℕ) (q : S) :
     expectedProjection M v n q = α ^ n * projection v (M.tangent q) := by
   induction n generalizing q with
@@ -98,7 +105,7 @@ private theorem propagate [Fintype A] [Nonempty A] (M : ModelAssumptions S A α)
 
 /-- Condition on the entire state at the earlier of the two bonds. The answer
 is independent of this state, hence also of its initial distribution. -/
-theorem discrete_tangent_correlation [Fintype A] [Nonempty A] (M : ModelAssumptions S A α)
+theorem discrete_tangent_correlation [Fintype A] [Nonempty A] (M : PersistenceLengthModel S A α)
     (i j : ℕ) (q : S) :
     expectedProjection M (M.tangent q) (Nat.dist i j) q = α ^ Nat.dist i j := by
   rw [propagate]
@@ -108,7 +115,7 @@ theorem discrete_tangent_correlation [Fintype A] [Nonempty A] (M : ModelAssumpti
 /-- On a uniform subdivision of the full contour the endpoint separation is
 exactly L. This identity already holds before taking the continuum limit. -/
 theorem uniform_mesh_correlation [Fintype A] [Nonempty A] {L p : ℝ} {n : ℕ} (hn : 0 < n)
-    (M : ModelAssumptions S A (Real.exp (-(L / n) / p))) (q : S) :
+    (M : PersistenceLengthModel S A (Real.exp (-(L / n) / p))) (q : S) :
     expectedProjection M (M.tangent q) n q = Real.exp (-L / p) := by
   have h := discrete_tangent_correlation M 0 n q
   rw [Nat.dist_zero_left, ← Real.exp_natCast_mul] at h
@@ -142,7 +149,7 @@ chains. States and azimuth sets can vary with the mesh index. -/
 theorem chain_continuum_limit {ι : Type*} {l : Filter ι} {b : ι → ℝ} {s p : ℝ}
     (hs : 0 ≤ s) (hb : Tendsto b l (𝓝[>] 0))
     {State Azimuth : ι → Type*} [∀ i, Fintype (Azimuth i)] [∀ i, Nonempty (Azimuth i)]
-    (M : ∀ i, ModelAssumptions (State i) (Azimuth i) (Real.exp (-(b i) / p)))
+    (M : ∀ i, PersistenceLengthModel (State i) (Azimuth i) (Real.exp (-(b i) / p)))
     (q : ∀ i, State i) :
     Tendsto (fun i => expectedProjection (M i) ((M i).tangent (q i)) ⌊s / b i⌋₊ (q i)) l
       (𝓝 (Real.exp (-s / p))) := by
@@ -463,7 +470,7 @@ theorem kuhn_chain_limit {p : ℝ} (hp : 0 < p) :
 end
 
 /-- Existence of admissible chain parameters. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℝ Unit (1 / 2)) :=
+theorem PersistenceLengthModel_nonempty : Nonempty (PersistenceLengthModel ℝ Unit (1 / 2)) :=
   ⟨planarChain (by constructor <;> norm_num)⟩
 
 end FormalChem.PolymerAndSoftMatter.PersistenceLength

@@ -26,15 +26,23 @@ pH `(pKa₁ + pKa₂)/2`, whose distance to either `pKa` can be arbitrarily larg
 No spacing assumption is needed for the strict monotonicity, peak or uniqueness
 results proved here.
 
-## ModelAssumptions
+## PolyproticSpeciationModel
 
-1. `ModelAssumptions` requires at least one dissociation step, positive constants for all steps,
+1. `PolyproticSpeciationModel` requires at least one dissociation step, positive constants for
+  all steps,
    positive analytical acid concentration and a positive water product.
 2. Successive mass-action ratios describe a single acid family in equilibrium with water.
 3. For positive hydrogen concentration h, each dimensionless ratio Kᵢ/h crosses unity at equal
    adjacent populations. No minimum separation between crossings is required.
 4. Competing complexation can remove species from this family and change the mass balance.
 5. `sum_alpha` normalizes the fractions given positive step constants and h alone.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -45,7 +53,7 @@ open Finset Set
 noncomputable section
 
 /-- Positivity assumptions for successive acid dissociation equilibria. -/
-structure ModelAssumptions (n : ℕ) (K : ℕ → ℝ) (Ca Kw : ℝ) : Prop where
+structure PolyproticSpeciationModel (n : ℕ) (K : ℕ → ℝ) (Ca Kw : ℝ) : Prop where
   protic : 0 < n
   constants_pos : ∀ i < n, 0 < K i
   acid_pos : 0 < Ca
@@ -188,7 +196,8 @@ theorem mean_hasDerivAt (hk : ∀ i < n, 0 < K i) (hh : 0 < h) :
   intro i _
   ring
 
-private theorem mean_pos (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : 0 < mean n K h := by
+private theorem mean_pos (m : PolyproticSpeciationModel n K Ca Kw) (hh : 0 < h) : 0 < mean n K
+  h := by
   apply sum_pos'
   · intro i hi
     exact mul_nonneg (Nat.cast_nonneg _) (alpha_pos m.constants_pos hh (by simpa using hi)).le
@@ -196,7 +205,8 @@ private theorem mean_pos (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : 0 < mea
     simpa using alpha_pos m.constants_pos hh m.protic
 
 /-- The protonation index has positive variance. -/
-theorem variance_pos (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : 0 < variance n K h := by
+theorem variance_pos (m : PolyproticSpeciationModel n K Ca Kw) (hh : 0 < h) : 0 < variance n K
+  h := by
   apply sum_pos'
   · intro i hi
     exact mul_nonneg (sq_nonneg _) (alpha_pos m.constants_pos hh (by simpa using hi)).le
@@ -204,7 +214,8 @@ theorem variance_pos (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : 0 < varianc
     simpa using sq_pos_of_pos (mean_pos m hh)
 
 /-- The mean index increases strictly with hydrogen concentration. -/
-theorem mean_strictMonoOn (m : ModelAssumptions n K Ca Kw) : StrictMonoOn (mean n K) (Ioi 0) := by
+theorem mean_strictMonoOn (m : PolyproticSpeciationModel n K Ca Kw) : StrictMonoOn (mean n K)
+  (Ioi 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioi _)
     (fun _ hx => (mean_hasDerivAt m.constants_pos hx).continuousAt.continuousWithinAt)
   intro x hx
@@ -212,7 +223,8 @@ theorem mean_strictMonoOn (m : ModelAssumptions n K Ca Kw) : StrictMonoOn (mean 
   rw [(mean_hasDerivAt m.constants_pos hh).deriv]
   exact div_pos (variance_pos m hh) hh
 
-private theorem mean_lt (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : mean n K h < n := by
+private theorem mean_lt (m : PolyproticSpeciationModel n K Ca Kw) (hh : 0 < h) : mean n K h < n
+  := by
   have hp : 0 < ∑ i ∈ range (n+1), ((n : ℝ) - i) * alpha n K i h := by
     apply sum_pos'
     · intro i hi
@@ -225,7 +237,7 @@ private theorem mean_lt (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) : mean n K
     sub_pos, mean] using hp
 
 /-- Both terminal species are strictly monotone and have no interior peak. -/
-theorem terminal_fractions_monotone (m : ModelAssumptions n K Ca Kw) :
+theorem terminal_fractions_monotone (m : PolyproticSpeciationModel n K Ca Kw) :
     StrictAntiOn (alpha n K 0) (Ioi 0) ∧ StrictMonoOn (alpha n K n) (Ioi 0) := by
   constructor
   · apply strictAntiOn_of_deriv_neg (convex_Ioi _)
@@ -245,7 +257,8 @@ theorem terminal_fractions_monotone (m : ModelAssumptions n K Ca Kw) :
 /-- Compactify positive hydrogen concentration by `h = t/(1-t)`. Clearing
 denominators gives a polynomial with opposite endpoint signs for each
 intermediate proton count. -/
-private theorem mean_hits (m : ModelAssumptions n K Ca Kw) {k : ℕ} (hk : 0 < k) (hkn : k < n) :
+private theorem mean_hits (m : PolyproticSpeciationModel n K Ca Kw) {k : ℕ} (hk : 0 < k) (hkn :
+  k < n) :
     ∃ h > 0, mean n K h = k := by
   let P (t : ℝ) := ∑ i ∈ range (n+1), ((i : ℝ) - k) * coeff K i * t^i * (1-t)^(n-i)
   have p0 : P 0 = -(k : ℝ) := by
@@ -290,7 +303,7 @@ private theorem mean_hits (m : ModelAssumptions n K Ca Kw) {k : ℕ} (hk : 0 < k
 /-- Every intermediate fraction increases to a unique peak and decreases
 after it. The exact peak condition is the mean bound-proton count, even
 when dissociation constants overlap. -/
-theorem intermediate_fraction_unimodal (m : ModelAssumptions n K Ca Kw) {i : ℕ}
+theorem intermediate_fraction_unimodal (m : PolyproticSpeciationModel n K Ca Kw) {i : ℕ}
     (hi : 0 < i) (hin : i < n) :
     ∃! a, 0 < a ∧ mean n K a = i ∧
       StrictMonoOn (alpha n K i) (Ioc 0 a) ∧ StrictAntiOn (alpha n K i) (Ici a) := by
@@ -316,7 +329,7 @@ theorem intermediate_fraction_unimodal (m : ModelAssumptions n K Ca Kw) {i : ℕ
     exact (mean_strictMonoOn m).injOn hb.1 ha (hb.2.1.trans he.symm)
 
 /-- Derivative of the mean index with respect to log concentration. -/
-theorem mean_log_h_hasDerivAt (m : ModelAssumptions n K Ca Kw) (u : ℝ) :
+theorem mean_log_h_hasDerivAt (m : PolyproticSpeciationModel n K Ca Kw) (u : ℝ) :
     HasDerivAt (fun v => mean n K (Real.exp v)) (variance n K (Real.exp u)) u := by
   apply ((mean_hasDerivAt m.constants_pos (Real.exp_pos u)).comp u (Real.hasDerivAt_exp
     u)).congr_deriv
@@ -326,7 +339,7 @@ theorem mean_log_h_hasDerivAt (m : ModelAssumptions n K Ca Kw) (u : ℝ) :
 def baseOfH (n : ℕ) (K : ℕ → ℝ) (Ca Kw h : ℝ) :=
   Kw / h - h + Ca * (n - mean n K h)
 
-private theorem base_deriv (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
+private theorem base_deriv (m : PolyproticSpeciationModel n K Ca Kw) (hh : 0 < h) :
     HasDerivAt (baseOfH n K Ca Kw) (-(Kw/h^2) - 1 - Ca * (variance n K h / h)) h := by
   have hw := (hasDerivAt_const h Kw).div (hasDerivAt_id h) hh.ne'
   have ha := ((mean_hasDerivAt m.constants_pos hh).const_sub (n : ℝ)).const_mul Ca
@@ -334,7 +347,7 @@ private theorem base_deriv (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
   dsimp
   ring
 
-private theorem base_anti (m : ModelAssumptions n K Ca Kw) :
+private theorem base_anti (m : PolyproticSpeciationModel n K Ca Kw) :
     StrictAntiOn (baseOfH n K Ca Kw) (Ioi 0) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioi _)
     (fun _ hx => (base_deriv m hx).continuousAt.continuousWithinAt)
@@ -355,7 +368,7 @@ private theorem balance_iff (Cb : ℝ) :
   constructor <;> intro he <;> linarith
 
 /-- Charge balance has a unique positive solution. -/
-theorem chargeBalance_existsUnique (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :
+theorem chargeBalance_existsUnique (m : PolyproticSpeciationModel n K Ca Kw) (Cb : ℝ) :
     ∃! h, 0 < h ∧ ChargeBalance n K Ca Kw Cb h := by
   let b := max 1 (Kw + Ca*n - Cb + 1)
   let d := max (Kw+1) (Cb+1)
@@ -382,19 +395,20 @@ theorem chargeBalance_existsUnique (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :
   exact (base_anti m).injOn hy.1 hx (((balance_iff Cb).mp hy.2).trans he.symm)
 
 /-- Positive solution selected from the existence theorem. -/
-def hydrogen (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :=
+def hydrogen (m : PolyproticSpeciationModel n K Ca Kw) (Cb : ℝ) :=
   (chargeBalance_existsUnique m Cb).exists.choose
 
-private theorem hydrogen_spec (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :
+private theorem hydrogen_spec (m : PolyproticSpeciationModel n K Ca Kw) (Cb : ℝ) :
     0 < hydrogen m Cb ∧ ChargeBalance n K Ca Kw Cb (hydrogen m Cb) :=
   (chargeBalance_existsUnique m Cb).exists.choose_spec
 
 /-- pH obtained from the charge-balance solution. -/
-def titrationPH (m : ModelAssumptions n K Ca Kw) (Cb : ℝ) :=
+def titrationPH (m : PolyproticSpeciationModel n K Ca Kw) (Cb : ℝ) :=
   -Real.log (hydrogen m Cb) / Real.log 10
 
 /-- Adding base strictly increases the titration pH. -/
-theorem titrationPH_strictMono (m : ModelAssumptions n K Ca Kw) : StrictMono (titrationPH m) := by
+theorem titrationPH_strictMono (m : PolyproticSpeciationModel n K Ca Kw) : StrictMono
+  (titrationPH m) := by
   intro a b hab
   obtain ⟨ha, hea⟩ := hydrogen_spec m a
   obtain ⟨hb, heb⟩ := hydrogen_spec m b
@@ -411,7 +425,7 @@ def capacity (n : ℕ) (K : ℕ → ℝ) (Ca Kw h : ℝ) :=
   Real.log 10 * (h + Kw / h + Ca * variance n K h)
 
 /-- Full capacity is the positive slope of required base concentration against pH. -/
-theorem bufferCapacity_hasDerivAt_pos (m : ModelAssumptions n K Ca Kw) (p : ℝ) :
+theorem bufferCapacity_hasDerivAt_pos (m : PolyproticSpeciationModel n K Ca Kw) (p : ℝ) :
     HasDerivAt (fun q : ℝ => baseOfH n K Ca Kw ((10:ℝ)^(-q)))
       (capacity n K Ca Kw ((10:ℝ)^(-p))) p ∧ 0 < capacity n K Ca Kw ((10:ℝ)^(-p)) := by
   have hh := Real.rpow_pos_of_pos (by norm_num : (0:ℝ) < 10) (-p)
@@ -426,15 +440,15 @@ theorem bufferCapacity_hasDerivAt_pos (m : ModelAssumptions n K Ca Kw) (p : ℝ)
       (add_pos (add_pos hh (div_pos m.water_pos hh)) (mul_pos m.acid_pos (variance_pos m hh)))
 
 /-- An explicit realization of the dissociation assumptions. -/
-theorem modelAssumptions_satisfiable {n : ℕ} (hn : 0 < n) :
-    ∃ K Ca Kw, ModelAssumptions n K Ca Kw :=
+theorem PolyproticSpeciationModel_satisfiable {n : ℕ} (hn : 0 < n) :
+    ∃ K Ca Kw, PolyproticSpeciationModel n K Ca Kw :=
   ⟨fun _ => 1, 1, 1, hn, fun _ _ => zero_lt_one, zero_lt_one, zero_lt_one⟩
 
 /-- Summing individual ionic charges recovers the acid term in electroneutrality.
 Each physical contribution to capacity is strictly positive. The acid
 contribution requires a genuine protonation step and positive population,
 the water contribution requires a positive ion product. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
+theorem PolyproticSpeciationModel_bridge (m : PolyproticSpeciationModel n K Ca Kw) (hh : 0 < h) :
     (∑ i ∈ range (n+1), ((n : ℝ) - i) * (Ca * alpha n K i h)) = Ca * (n - mean n K h) ∧
     0 < Kw/h ∧ 0 < Ca * variance n K h ∧
       Real.log 10 * (h + Kw/h) < capacity n K Ca Kw h := by
@@ -452,7 +466,7 @@ theorem modelAssumptions_bridge (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
 private def thirdMoment (n : ℕ) (K : ℕ → ℝ) (h : ℝ) :=
   ∑ i ∈ range (n+1), ((i : ℝ) - mean n K h)^3 * alpha n K i h
 
-private theorem variance_deriv (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
+private theorem variance_deriv (m : PolyproticSpeciationModel n K Ca Kw) (hh : 0 < h) :
     HasDerivAt (variance n K) (thirdMoment n K h / h) h := by
   apply (HasDerivAt.fun_sum (u := range (n+1)) (fun i _ =>
     (((mean_hasDerivAt m.constants_pos hh).const_sub (i : ℝ)).pow 2).mul
@@ -465,7 +479,7 @@ private theorem variance_deriv (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
   dsimp
   ring
 
-private theorem capacity_deriv (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
+private theorem capacity_deriv (m : PolyproticSpeciationModel n K Ca Kw) (hh : 0 < h) :
     HasDerivAt (capacity n K Ca Kw)
       (Real.log 10 * (1 - Kw/h^2 + Ca * thirdMoment n K h / h)) h := by
   apply ((((hasDerivAt_id h).add ((hasDerivAt_const h Kw).div (hasDerivAt_id h) hh.ne')).add
@@ -476,7 +490,7 @@ private theorem capacity_deriv (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
 /-- Explicit separated-diprotic counterexample with `Ka₁ = 10⁻³`, `Ka₂ = 10⁻⁷`,
 `Ca = Ka₂`, and `Kw = (3334/6667) Ka₂²`. At `h = Ka₂` (where populations are
 proportional to `(10000, 10000, 1)` in increasing bound-proton order), the
-theorem directly proves `ModelAssumptions`, exact charge balance at the first
+theorem directly proves `PolyproticSpeciationModel`, exact charge balance at the first
 stoichiometric equivalence (`Cb = Ca`), and strictly positive buffer-capacity
 derivative `0 < deriv (capacity 2 K a Kw) a` (with its exact rational multiple
 of `Real.log 10`).
@@ -492,7 +506,7 @@ theorem separated_diprotic_counterexample :
     let a : ℝ := 1/10000000
     let K : ℕ → ℝ := fun i => if i = 0 then a else 1/1000
     let Kw := (3334/6667 : ℝ) * a^2
-    ModelAssumptions 2 K a Kw ∧ ChargeBalance 2 K a Kw a a ∧
+    PolyproticSpeciationModel 2 K a Kw ∧ ChargeBalance 2 K a Kw a a ∧
       deriv (capacity 2 K a Kw) a = Real.log 10 * (148181477037/296340742963) ∧
       0 < deriv (capacity 2 K a Kw) a := by
   dsimp only
@@ -500,7 +514,7 @@ theorem separated_diprotic_counterexample :
   let K : ℕ → ℝ := fun i => if i = 0 then a else 1/1000
   let Kw := (3334/6667 : ℝ) * a^2
   have ha : 0 < a := by norm_num [a]
-  have m : ModelAssumptions 2 K a Kw := by
+  have m : PolyproticSpeciationModel 2 K a Kw := by
     refine ⟨by decide, fun i _ => ?_, ha, by positivity [Kw]⟩
     unfold K
     split <;> positivity

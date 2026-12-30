@@ -15,7 +15,7 @@ incoming velocities, and elastic scattering preserves their total kinetic energy
 Collision counts below distinguish projectile and target populations.
 Reference: R. D. Present, Kinetic Theory of Gases (1958), Chapters 2-3.
 
-## Physical scope
+## Physical Scope
 
 The collision model applies to a dilute classical monatomic gas
 (`density * diameter^3 ≪ 1`) with independent incoming Maxwell velocities and

@@ -22,13 +22,20 @@ The cubic Taylor coefficient controls the slope of 2 log Z(x) / x^2
 at zero. Maximizing this quotient constructs coexistence for the full
 free energy. A moment recurrence excludes oblate global equilibria.
 
-## ModelAssumptions
+## MaierSaupeNematicModel
 
-- **Premise structure**: `ModelAssumptions` supplies T, Boltzmann constant and coupling U.
+- **Premise structure**: `MaierSaupeNematicModel` supplies T, Boltzmann constant and coupling U.
 - **Physical idealizations**: The mean field couples to the second Legendre polynomial.
 - **Validity regime**: Positive U and absolute temperature, with a uniform axis measure.
 - **Failure modes**: At zero coupling the physical potential loses its isolated minima.
 - **Regime-independent results**: The axis partition is positive at every real field.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -492,7 +499,7 @@ theorem zero_coupling_flat (thermal S : ℝ) : freeEnergy 0 thermal S = 0 := by
 open Chemlib.Foundations.Premises Chemlib.StatisticalMechanics.CanonicalSystem
 
 /-- Thermal state, aligning energy per molecule and trial order parameter. -/
-structure ModelAssumptions extends ThermalState, BoltzmannConstant where
+structure MaierSaupeNematicModel extends ThermalState, BoltzmannConstant where
   /-- Interaction strength. -/
   U : ℝ
   /-- The orientational coupling is positive. -/
@@ -501,10 +508,10 @@ structure ModelAssumptions extends ThermalState, BoltzmannConstant where
   S : ℝ
 
 /-- An isotropic trial state with unit positive scales. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem MaierSaupeNematicModel_nonempty : Nonempty MaierSaupeNematicModel :=
   ⟨⟨⟨⟨1, zero_lt_one⟩, ⟨1, zero_lt_one⟩⟩, ⟨1, zero_lt_one⟩, 1, zero_lt_one, 0⟩⟩
 
-variable (s : ModelAssumptions)
+variable (s : MaierSaupeNematicModel)
 
 /-- Orientational field at temperature T. -/
 def field := s.U * s.S / (s.kB * s.T)
@@ -523,7 +530,7 @@ private theorem partition_positive (x : ℝ) : 0 < partition x := by
   simp [h] at hm
 
 /-- Canonical orientation ensemble at fixed order, before the mean-field correction. -/
-@[no_expose] instance : CanonicalEnsemble ModelAssumptions where
+@[no_expose] instance : CanonicalEnsemble MaierSaupeNematicModel where
   invTemp m := (m.kB * m.T)⁻¹
   partitionZ m := partition (field m)
   meanEnergy := meanOrientation

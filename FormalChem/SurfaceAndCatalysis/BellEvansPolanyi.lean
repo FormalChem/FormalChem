@@ -11,7 +11,7 @@ public import FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff
 /-!
 # Bell-Evans-Polanyi linear free-energy relation
 
-## ModelAssumptions
+## BellEvansPolanyiModel
 
 Across the reaction family the forward barrier is affine in reaction enthalpy
 with fixed slope α and intercept β. Both directions share a transition state.
@@ -28,6 +28,13 @@ offset plays the role of the reaction enthalpy. The tangent slope lies between
 zero and one for offsets strictly within ± the reorganization energy. The
 quadratic remainder measures the error away from tangency. This construction
 neglects electronic coupling and does not predict nonadiabatic transition rates.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -73,7 +80,7 @@ theorem barriers_pos_iff {α : ℝ} (hα : 0 < α) (hα' : α < 1) (β H : ℝ) 
   constructor <;> rintro ⟨hf, hr⟩ <;> constructor <;> linarith only [hf, hr]
 
 /-- Thermal state and prefactors consistent with reaction entropy. -/
-structure ModelAssumptions extends ThermalState where
+structure BellEvansPolanyiModel extends ThermalState where
   /-- Reaction entropy. -/
   ΔS : ℝ
   /-- Forward prefactor. -/
@@ -87,7 +94,7 @@ structure ModelAssumptions extends ThermalState where
   /-- Entropy constraint on the prefactor ratio. -/
   prefactor_ratio : Af / Ar = Real.exp (ΔS / R)
 
-variable (M : ModelAssumptions)
+variable (M : BellEvansPolanyiModel)
 
 /-- Forward Arrhenius rate. -/
 def forwardRate (α β H : ℝ) : ℝ := arrhenius M.Af (forwardBarrier α β H) M.R M.T
@@ -272,7 +279,7 @@ theorem diabaticBarrier_bep_tangent_error {lam : ℝ} (hlam : lam ≠ 0) (ΔE₀
     nlinarith [sq_nonneg (ΔE - ΔE₀)]
 
 /-- Existence of compatible kinetic prefactors. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem BellEvansPolanyiModel_nonempty : Nonempty BellEvansPolanyiModel :=
   ⟨{ R := 1, R_pos := one_pos, T := 1, T_pos := one_pos, ΔS := 1,
      Af := Real.exp 1, Af_pos := Real.exp_pos _, Ar := 1, Ar_pos := one_pos,
      prefactor_ratio := by simp }⟩

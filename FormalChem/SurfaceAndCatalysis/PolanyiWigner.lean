@@ -17,7 +17,15 @@ division by `M`, never a change of the physical population. A molecular event is
 once per adsorbate, freeing `m` sites, whereas a recombination event is counted once per
 unordered occupied edge and frees two. The recombinative channel is thus second order,
 and it takes the mean-field pair occupancy `θ²` as an input boundary: pair statistics
-correlated beyond the product of single-site occupancies are not derived here. -/
+correlated beyond the product of single-site occupancies are not derived here.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
+-/
 
 @[expose] public section
 

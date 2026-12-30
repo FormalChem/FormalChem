@@ -15,7 +15,7 @@ public import Chemlib.Meta.ChemTactics
 /-!
 # Reactor, utility and separation design bounds
 
-## Physical scope
+## Physical Scope
 
 Each comparison uses its own steady model. Reaction enthalpy is per unit converted feed,
 with constant positive feed capacity and zero reaction heat capacity. Residence times

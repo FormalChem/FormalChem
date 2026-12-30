@@ -12,6 +12,13 @@ Any constant nuclear repulsion cancels in the energy differences.
 
 References: T. Koopmans, Physica **1** (1934), 104–113;
 A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, Ch. 3.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

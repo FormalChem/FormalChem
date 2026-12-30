@@ -8,7 +8,7 @@ public import Chemlib.Structure.ChemicalGraph
 
 Reference: N. Trinajstić, *Chemical Graph Theory*, 2nd ed. (1992), Ch. 2.
 
-## ModelAssumptions
+## ValenceConstraintModel
 
 A finite simple graph records the heavy atoms and their σ bonds. Each vertex
 has a prescribed neutral valence. For single bonds its coordination number is
@@ -16,6 +16,13 @@ its degree, bounded by that valence. Implicit hydrogens fill the unused valences
 The carbon specialization uses valence four. For the organic formula the labels
 C, N, O and X have valences 4, 3, 2 and 1. Each additional bond order consumes
 one valence at each endpoint. The cycle and DBE formulas assume connectivity.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -30,7 +37,7 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 open scoped Classical in
 /-- Local coordination bounds in a single-bonded skeleton. -/
-structure ModelAssumptions (valence : V → ℕ) : Prop where
+structure ValenceConstraintModel (valence : V → ℕ) : Prop where
   /-- Degree does not exceed valence. -/
   degree_le : ∀ v, degreeSequence G v ≤ valence v
 
@@ -46,38 +53,38 @@ theorem handshaking : ∑ v, degreeSequence G v = 2 * G.edgeFinset.card :=
 
 open scoped Classical in
 /-- Carbon coordination is at most four. -/
-theorem carbon_maxDegree_le_four (h : ModelAssumptions G (fun _ => 4)) :
+theorem carbon_maxDegree_le_four (h : ValenceConstraintModel G (fun _ => 4)) :
     G.maxDegree ≤ 4 :=
   G.maxDegree_le_of_forall_degree_le 4 h.degree_le
 
 open scoped Classical in
 /-- Every single bond uses two units of valence, one at each endpoint. -/
-theorem valence_balance {valence : V → ℕ} (h : ModelAssumptions G valence) :
+theorem valence_balance {valence : V → ℕ} (h : ValenceConstraintModel G valence) :
     implicitHydrogens G valence + 2 * G.edgeFinset.card = ∑ v, valence v := by
   rw [implicitHydrogens, ← handshaking, ← sum_add_distrib]
   exact sum_congr rfl fun v _ => Nat.sub_add_cancel (h.degree_le v)
 
 open scoped Classical in
 /-- Hydrogen count from total valence and edge count. -/
-theorem implicitHydrogens_eq {valence : V → ℕ} (h : ModelAssumptions G valence) :
+theorem implicitHydrogens_eq {valence : V → ℕ} (h : ValenceConstraintModel G valence) :
     implicitHydrogens G valence = (∑ v, valence v) - 2 * G.edgeFinset.card := by
   have := valence_balance G h
   omega
 
 open scoped Classical in
-private theorem carbon_balance (h : ModelAssumptions G (fun _ => 4)) :
+private theorem carbon_balance (h : ValenceConstraintModel G (fun _ => 4)) :
     implicitHydrogens G (fun _ => 4) + 2 * G.edgeFinset.card = 4 * Fintype.card V := by
   simpa [mul_comm] using valence_balance G h
 
 open scoped Classical in
 /-- Edge bound for a carbon skeleton. -/
-theorem carbon_edge_bound (h : ModelAssumptions G (fun _ => 4)) :
+theorem carbon_edge_bound (h : ValenceConstraintModel G (fun _ => 4)) :
     G.edgeFinset.card ≤ 2 * Fintype.card V := by
   have := carbon_balance G h
   omega
 
 /-- The hydrogen count of a carbon skeleton is even. -/
-theorem carbon_hydrogens_even (h : ModelAssumptions G (fun _ => 4)) :
+theorem carbon_hydrogens_even (h : ValenceConstraintModel G (fun _ => 4)) :
     Even (implicitHydrogens G (fun _ => 4)) := by
   have := carbon_balance G h
   rw [Nat.even_iff]
@@ -89,7 +96,7 @@ theorem tree_edge_count (h : G.IsTree) : G.edgeFinset.card + 1 = Fintype.card V 
   h.card_edgeFinset
 
 /-- Hydrogen count for an acyclic alkane. -/
-theorem alkane_formula (h : ModelAssumptions G (fun _ => 4)) (ht : G.IsTree) :
+theorem alkane_formula (h : ValenceConstraintModel G (fun _ => 4)) (ht : G.IsTree) :
     implicitHydrogens G (fun _ => 4) = 2 * Fintype.card V + 2 := by
   have := tree_edge_count G ht
   have := carbon_balance G h
@@ -132,7 +139,7 @@ theorem connectedCycleRank_zero_iff_tree (hc : G.Connected) :
     rw [tree_edge_count G ht, Nat.sub_self]
 
 /-- Balance between hydrogen count and cycle rank. -/
-theorem carbon_hydrogens_add_twice_rank (h : ModelAssumptions G (fun _ => 4))
+theorem carbon_hydrogens_add_twice_rank (h : ValenceConstraintModel G (fun _ => 4))
     (hc : G.Connected) :
     implicitHydrogens G (fun _ => 4) + 2 * connectedCycleRank G = 2 * Fintype.card V + 2 := by
   have := carbon_balance G h
@@ -141,7 +148,7 @@ theorem carbon_hydrogens_add_twice_rank (h : ModelAssumptions G (fun _ => 4))
   omega
 
 /-- Hydrogen count at a given cycle rank. -/
-theorem carbon_hydrogens_of_rank (h : ModelAssumptions G (fun _ => 4)) (hc : G.Connected) :
+theorem carbon_hydrogens_of_rank (h : ValenceConstraintModel G (fun _ => 4)) (hc : G.Connected) :
     implicitHydrogens G (fun _ => 4) = 2 * Fintype.card V + 2 - 2 * connectedCycleRank G := by
   have := carbon_hydrogens_add_twice_rank G h hc
   omega
@@ -185,7 +192,7 @@ theorem sum_incidentExcess (extra : Sym2 V → ℕ) :
 
 open scoped Classical in
 /-- Each atom has enough valence for all its heavy-atom bond orders. -/
-structure OrganicModelAssumptions (atom : V → OrganicAtom) (extra : Sym2 V → ℕ) : Prop where
+structure OrganicValenceConstraintModel (atom : V → OrganicAtom) (extra : Sym2 V → ℕ) : Prop where
   /-- Total bond order does not exceed valence. -/
   bondOrder_le : ∀ v, degreeSequence G v + incidentExcess G extra v ≤ (atom v).valence
 
@@ -212,7 +219,7 @@ private theorem organic_valence_sum (atom : V → OrganicAtom) :
 open scoped Classical in
 /-- Valence balance for an organic formula. -/
 theorem organic_formula_balance (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
-    (h : OrganicModelAssumptions G atom extra) (hc : G.Connected) :
+    (h : OrganicValenceConstraintModel G atom extra) (hc : G.Connected) :
     2 * degreeOfUnsaturation G extra + organicHydrogens G atom extra + atomCount atom .halogen =
       2 * atomCount atom .carbon + 2 + atomCount atom .nitrogen := by
   have hv : organicHydrogens G atom extra + (∑ v, (degreeSequence G v + incidentExcess G extra v)) =
@@ -227,7 +234,7 @@ theorem organic_formula_balance (atom : V → OrganicAtom) (extra : Sym2 V → �
 
 /-- Twice the degree of unsaturation from atom counts. -/
 theorem twice_dbe_eq (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
-    (h : OrganicModelAssumptions G atom extra) (hc : G.Connected) :
+    (h : OrganicValenceConstraintModel G atom extra) (hc : G.Connected) :
     2 * degreeOfUnsaturation G extra = 2 * atomCount atom .carbon + 2 + atomCount atom .nitrogen
       - organicHydrogens G atom extra - atomCount atom .halogen := by
   have := organic_formula_balance G atom extra h hc
@@ -235,7 +242,7 @@ theorem twice_dbe_eq (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
 
 /-- Parity relation between nitrogen and hydrogen counts. -/
 theorem nitrogen_rule (atom : V → OrganicAtom) (extra : Sym2 V → ℕ)
-    (h : OrganicModelAssumptions G atom extra) (hc : G.Connected) :
+    (h : OrganicValenceConstraintModel G atom extra) (hc : G.Connected) :
     Odd (atomCount atom .nitrogen) ↔ Odd (organicHydrogens G atom extra +
       atomCount atom .halogen) := by
   have := organic_formula_balance G atom extra h hc
@@ -246,14 +253,15 @@ end
 
 open scoped Classical in
 /-- Existence of single-bond valence data. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (⊥ : SimpleGraph (Fin 1)) (fun _ => 4)) :=
+theorem ValenceConstraintModel_nonempty :
+    Nonempty (ValenceConstraintModel (⊥ : SimpleGraph (Fin 1)) (fun _ => 4)) :=
   ⟨⟨fun v => by simp [degreeSequence]⟩⟩
 
 open scoped Classical in
 /-- Existence of organic valence data. -/
-theorem organicModelAssumptions_nonempty :
-    Nonempty (OrganicModelAssumptions (⊥ : SimpleGraph (Fin 1)) (fun _ => .carbon) (fun _ => 0)) :=
+theorem OrganicValenceConstraintModel_nonempty :
+    Nonempty (OrganicValenceConstraintModel (⊥ : SimpleGraph (Fin 1)) (fun _ => .carbon) (fun _
+  => 0)) :=
   ⟨⟨fun v => by simp [degreeSequence, incidentExcess]⟩⟩
 
 section ChemicalGraphBridge

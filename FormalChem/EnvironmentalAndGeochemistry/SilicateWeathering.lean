@@ -23,6 +23,13 @@ The steady-state equation reduces to a quadratic in positive temperature.
 A physical forward trajectory exists from each physical initial pressure. The squared
 displacement from equilibrium decreases outside
 equilibrium and forces convergence of both pressure and temperature.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

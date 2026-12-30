@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 /-!
 # Streeter–Phelps oxygen sag in a river
 
-## Physical scope
+## Physical Scope
 
 A fully mixed parcel moves at constant positive velocity without dispersion. First-order
 oxidation of its remaining biochemical oxygen demand supplies the oxygen deficit, and

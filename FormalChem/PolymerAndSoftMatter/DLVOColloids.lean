@@ -38,6 +38,13 @@ described here and in the primary reference, the van der Waals interaction energ
 `1/h`, namely `-A_H R / (12 h)` (`vdwSphere`); see `vdw_sphere_inv_first_power` versus
 `vdw_planar_inv_second_power`. The sphere-sphere `1/h` form is the one formalized as the
 DLVO `potential` below.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

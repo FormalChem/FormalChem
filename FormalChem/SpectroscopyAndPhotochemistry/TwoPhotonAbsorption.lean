@@ -8,13 +8,10 @@ sum and a switch-on transient. Across the continuum observation band the
 projected dipoles are constant, the density may vary, and the outer one-photon
 resonances are excluded. The golden-rule limit concerns the coefficient in
 perturbation theory, with the final energy integrated before taking long times.
-
 Reference: M. Göppert-Mayer, *Über Elementarakte mit zwei Quantensprüngen*,
 Annalen der Physik 9 (1931), 273–294.
-
-## ModelAssumptions
-
-1. `ModelAssumptions` supplies energies, frequencies, dipoles, positive ℏ and nonzero first
+## TwoPhotonAbsorptionModel
+1. `TwoPhotonAbsorptionModel` supplies energies, frequencies, dipoles, positive ℏ and nonzero first
    detunings. `SecondColorAssumptions` supplies dipoles and nonzero detunings in reverse order.
    `BandAssumptions` requires a bounded nonnegative measurable integrable density continuous at
    the center and a positive outer gap on its nonzero set. `TwoColorBandAssumptions` adds the
@@ -27,14 +24,16 @@ Annalen der Physik 9 (1931), 273–294.
 4. A resonant intermediate state invalidates the off-resonance denominator. A closing outer gap
    removes uniform transient control.
 5. `kernel_off_resonance` evaluates the time kernel for any nonzero frequency difference.
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
-
 @[expose] public section
-
 namespace FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption
-
 noncomputable section
-
 open Complex MeasureTheory Filter
 open scoped Topology BigOperators
 open FermiGoldenRule
@@ -46,14 +45,11 @@ def kernel (d t : ℝ) : ℂ := ∫ s in 0..t, phase d s
 theorem kernel_off_resonance {d : ℝ} (hd : d ≠ 0) (t : ℝ) :
     kernel d t = (phase d t - 1) / (I * d) := by
   simp [kernel, phase, integral_exp_mul_complex (mul_ne_zero I_ne_zero (ofReal_ne_zero.mpr hd))]
-
 /-- The resonant kernel equals the elapsed time. -/
 @[simp] theorem kernel_resonance (t : ℝ) : kernel 0 t = t := by
   simp [kernel, phase]
-
 private lemma phase_norm (d t : ℝ) : ‖phase d t‖ = 1 := by
   simpa [phase, ofReal_mul, mul_assoc] using norm_exp_I_mul_ofReal (d * t)
-
 private lemma kernel_bound {d : ℝ} (hd : d ≠ 0) (t : ℝ) :
     ‖kernel d t‖ ≤ 2 / |d| := by
   rw [kernel_off_resonance hd, norm_div, norm_mul, norm_I, one_mul, norm_real, Real.norm_eq_abs]
@@ -61,7 +57,6 @@ private lemma kernel_bound {d : ℝ} (hd : d ≠ 0) (t : ℝ) :
   have h := norm_sub_le (phase d t) 1
   norm_num [phase_norm] at h
   exact h
-
 private lemma kernel_norm (d t : ℝ) :
     ‖kernel d t‖ = |t * Real.sinc (d * t / 2)| := by
   by_cases hd : d = 0
@@ -74,13 +69,11 @@ private lemma kernel_norm (d t : ℝ) :
     Real.sinc_of_ne_zero (div_ne_zero (mul_ne_zero hd ht) (by norm_num))]
   congr 1
   field_simp
-
 private lemma phase_add (a b t : ℝ) : phase (a + b) t = phase a t * phase b t := by
   unfold phase
   rw [← Complex.exp_add]
   push_cast
   ring_nf
-
 /-- Exact evaluation of the ordered double integral for one intermediate level.
 The outer detuning and the sum detuning may vanish. -/
 theorem ordered_integral {a : ℝ} (ha : a ≠ 0) (b t : ℝ) :
@@ -91,10 +84,9 @@ theorem ordered_integral {a : ℝ} (ha : a ≠ 0) (b t : ℝ) :
   rw [intervalIntegral.integral_div, intervalIntegral.integral_sub]
   · rfl
   all_goals apply Continuous.intervalIntegrable; unfold phase; fun_prop
-
 /-- Energies and projected dipoles for a single chronological ordering.
 The first color couples the initial level to the intermediate manifold. -/
-structure ModelAssumptions (ι : Type*) where
+structure TwoPhotonAbsorptionModel (ι : Type*) where
   /-- Reduced Planck constant. -/
   hbar : ℝ
   /-- Positive action scale. -/
@@ -116,40 +108,41 @@ structure ModelAssumptions (ι : Type*) where
 
 variable {ι : Type*} [Fintype ι]
 
-namespace ModelAssumptions
+namespace TwoPhotonAbsorptionModel
 
 /-- Final energy at two-photon resonance. -/
-def center (p : ModelAssumptions ι) := p.initial + p.hbar * (p.first + p.second)
+def center (p : TwoPhotonAbsorptionModel ι) := p.initial + p.hbar * (p.first + p.second)
 /-- Energy detuning of an intermediate state. -/
-def denominator (p : ModelAssumptions ι) (m : ι) := p.energy m - p.initial - p.hbar * p.first
+def denominator (p : TwoPhotonAbsorptionModel ι) (m : ι) := p.energy m - p.initial - p.hbar *
+  p.first
 /-- Angular detuning of the second interaction. -/
-def outer (p : ModelAssumptions ι) (E : ℝ) (m : ι) := (E - p.energy m) / p.hbar - p.second
+def outer (p : TwoPhotonAbsorptionModel ι) (E : ℝ) (m : ι) := (E - p.energy m) / p.hbar - p.second
 /-- Contribution of a virtual path. -/
-def pathWeight (p : ModelAssumptions ι) (m : ι) : ℂ :=
+def pathWeight (p : TwoPhotonAbsorptionModel ι) (m : ι) : ℂ :=
   p.leave m * p.enter m / (p.denominator m : ℂ)
 /-- Coherent sum over intermediate states. -/
-def matrixElement (p : ModelAssumptions ι) : ℂ := ∑ m, p.pathWeight m
+def matrixElement (p : TwoPhotonAbsorptionModel ι) : ℂ := ∑ m, p.pathWeight m
 
 /-- The ordered second-order Dyson amplitude. Each absorption vertex uses
 `-field/2` from the component proportional to `exp(-iωt)`. -/
-def dyson (p : ModelAssumptions ι) (field₁ field₂ E t : ℝ) : ℂ :=
+def dyson (p : TwoPhotonAbsorptionModel ι) (field₁ field₂ E t : ℝ) : ℂ :=
   (-I / p.hbar) ^ 2 * ∑ m,
     ((-field₂ / 2 : ℝ) * p.leave m) * ((-field₁ / 2 : ℝ) * p.enter m) *
     ∫ s in 0..t, phase (p.outer E m) s *
       (∫ u in 0..s, phase (p.denominator m / p.hbar) u)
 
 /-- Common field factor in the amplitude. -/
-def prefactor (p : ModelAssumptions ι) (f g : ℝ) : ℂ :=
+def prefactor (p : TwoPhotonAbsorptionModel ι) (f g : ℝ) : ℂ :=
   I / p.hbar * (f / 2 : ℝ) * (g / 2 : ℝ)
 /-- Resonant part of the ordered amplitude. -/
-def secular (p : ModelAssumptions ι) (f g E t : ℝ) : ℂ :=
+def secular (p : TwoPhotonAbsorptionModel ι) (f g E t : ℝ) : ℂ :=
   p.prefactor f g * p.matrixElement * kernel ((E - p.center) / p.hbar) t
 /-- Transient contribution from the outer detunings. -/
-def transient (p : ModelAssumptions ι) (f g E t : ℝ) : ℂ :=
+def transient (p : TwoPhotonAbsorptionModel ι) (f g E t : ℝ) : ℂ :=
   p.prefactor f g * ∑ m, p.pathWeight m * kernel (p.outer E m) t
 
 /-- Decomposition into secular and transient terms. -/
-theorem dyson_eq (p : ModelAssumptions ι) (f g E t : ℝ) :
+theorem dyson_eq (p : TwoPhotonAbsorptionModel ι) (f g E t : ℝ) :
     p.dyson f g E t = p.secular f g E t - p.transient f g E t := by
   unfold dyson secular transient matrixElement
   rw [mul_assoc, Finset.sum_mul, ← mul_sub, ← Finset.sum_sub_distrib]
@@ -167,12 +160,12 @@ theorem dyson_eq (p : ModelAssumptions ι) (f g E t : ℝ) :
   push_cast
   field_simp [hh, hd, I_ne_zero]
 
-end ModelAssumptions
+end TwoPhotonAbsorptionModel
 
 /-- A bounded, integrable density, continuous at the two-photon energy.
 A positive frequency gap separates the observation band from each outer
 one-photon resonance of the abruptly switched-on field. -/
-structure BandAssumptions (p : ModelAssumptions ι) where
+structure BandAssumptions (p : TwoPhotonAbsorptionModel ι) where
   /-- Final-state density. -/
   density : ℝ → ℝ
   /-- Nonnegative density. -/
@@ -210,12 +203,12 @@ private lemma kernel_bound_time (d t : ℝ) : ‖kernel d t‖ ≤ |t| := by
   rw [kernel_norm, abs_mul]
   exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sinc_le_one _)
 
-namespace ModelAssumptions
+namespace TwoPhotonAbsorptionModel
 
-private def transientBound (p : ModelAssumptions ι) (f g gap : ℝ) :=
+private def transientBound (p : TwoPhotonAbsorptionModel ι) (f g gap : ℝ) :=
   ‖p.prefactor f g‖ * ∑ m, ‖p.pathWeight m‖ * (2 / gap)
 
-private lemma transient_le (p : ModelAssumptions ι) (f g E t : ℝ) {gap : ℝ}
+private lemma transient_le (p : TwoPhotonAbsorptionModel ι) (f g E t : ℝ) {gap : ℝ}
     (hg : 0 < gap) (hs : ∀ m, gap ≤ |p.outer E m|) :
     ‖p.transient f g E t‖ ≤ p.transientBound f g gap := by
   unfold transient transientBound
@@ -229,7 +222,7 @@ private lemma transient_le (p : ModelAssumptions ι) (f g E t : ℝ) {gap : ℝ}
     (div_le_div_of_nonneg_left (by norm_num) hg (hs m))
 
 /-- Explicit inverse-time bound throughout the detected band. -/
-theorem transient_div_time_bound (p : ModelAssumptions ι) (B : BandAssumptions p)
+theorem transient_div_time_bound (p : TwoPhotonAbsorptionModel ι) (B : BandAssumptions p)
     (f g E : ℝ) (hE : B.density E ≠ 0) {t : ℝ} (ht : 0 < t) :
     ‖p.transient f g E t / t‖ ≤
       (‖p.prefactor f g‖ * ∑ m, ‖p.pathWeight m‖ * (2 / B.gap)) / t := by
@@ -237,7 +230,7 @@ theorem transient_div_time_bound (p : ModelAssumptions ι) (B : BandAssumptions 
   exact div_le_div_of_nonneg_right (p.transient_le f g E t B.gap_pos (B.separated E hE)) ht.le
 
 /-- The transient contribution vanishes after division by time. -/
-theorem transient_div_time_limit (p : ModelAssumptions ι) (B : BandAssumptions p)
+theorem transient_div_time_limit (p : TwoPhotonAbsorptionModel ι) (B : BandAssumptions p)
     (f g E : ℝ) (hE : B.density E ≠ 0) :
     Tendsto (fun t : ℝ => p.transient f g E t / t) atTop (𝓝 0) := by
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
@@ -247,7 +240,7 @@ theorem transient_div_time_limit (p : ModelAssumptions ι) (B : BandAssumptions 
     exact p.transient_div_time_bound B f g E hE ht
   · exact tendsto_const_nhds.div_atTop tendsto_id
 
-private lemma transient_measurable (p : ModelAssumptions ι) (f g t : ℝ) :
+private lemma transient_measurable (p : TwoPhotonAbsorptionModel ι) (f g t : ℝ) :
     Measurable (fun E => p.transient f g E t) := by
   unfold transient
   apply measurable_const.mul
@@ -256,7 +249,7 @@ private lemma transient_measurable (p : ModelAssumptions ι) (f g t : ℝ) :
   apply measurable_const.mul
   exact (kernel_measurable t).comp (by unfold outer; fun_prop)
 
-end ModelAssumptions
+end TwoPhotonAbsorptionModel
 
 private lemma probability_error {s r : ℂ} {K : ℝ} (hr : ‖r‖ ≤ K) :
     |‖s - r‖ ^ 2 - ‖s‖ ^ 2| ≤ K * (2 * ‖s‖ + K) := by
@@ -267,7 +260,8 @@ private lemma probability_error {s r : ℂ} {K : ℝ} (hr : ‖r‖ ≤ K) :
   · linarith [norm_sub_le s r]
 
 omit [Fintype ι] in
-private lemma continuum_limit_with_transient (p : ModelAssumptions ι) (B : BandAssumptions p)
+private lemma continuum_limit_with_transient (p : TwoPhotonAbsorptionModel ι) (B :
+  BandAssumptions p)
     (f g : ℝ) (M : ℂ) (full remainder : ℝ → ℝ → ℂ)
     (split_amp : ∀ E t, full E t = p.prefactor f g * M * kernel ((E - p.center) / p.hbar) t -
       remainder E t)
@@ -281,7 +275,8 @@ private lemma continuum_limit_with_transient (p : ModelAssumptions ι) (B : Band
   have hSm t : Measurable (fun E => S E t) :=
     measurable_const.mul ((kernel_measurable t).comp (by fun_prop))
   have hprob E t : ‖S E t‖ ^ 2 = firstOrderProbability p.hbar v (E - p.center) t := by
-    simp [S, v, ModelAssumptions.prefactor, kernel_norm, Real.norm_eq_abs, abs_of_pos p.hbar_pos,
+    simp [S, v, TwoPhotonAbsorptionModel.prefactor, kernel_norm, Real.norm_eq_abs, abs_of_pos
+  p.hbar_pos,
       firstOrderProbability, mul_pow, div_pow, sq_abs]
     ring
   let err := fun t E : ℝ =>
@@ -374,18 +369,18 @@ private lemma continuum_limit_with_transient (p : ModelAssumptions ι) (B : Band
 energy. The squared transient and its interference with the secular amplitude
 both disappear in the rate. Setting both frequencies and field amplitudes equal
 gives the monochromatic Göppert-Mayer coefficient. -/
-theorem dyson_rate_limit (p : ModelAssumptions ι) (B : BandAssumptions p) (f g : ℝ) :
+theorem dyson_rate_limit (p : TwoPhotonAbsorptionModel ι) (B : BandAssumptions p) (f g : ℝ) :
     Tendsto (fun t : ℝ => (∫ E, ‖p.dyson f g E t‖ ^ 2 * B.density E) / t) atTop
       (𝓝 (2 * Real.pi / p.hbar * (|f / 2| * |g / 2| * ‖p.matrixElement‖) ^ 2 *
         B.density p.center)) := by
   apply continuum_limit_with_transient p B f g p.matrixElement (p.dyson f g) (p.transient f g)
     (p.dyson_eq f g) (p.transient_measurable f g) (K := p.transientBound f g B.gap)
-  · unfold ModelAssumptions.transientBound
+  · unfold TwoPhotonAbsorptionModel.transientBound
     positivity [B.gap_pos]
   · exact fun E t hE => p.transient_le f g E t B.gap_pos (B.separated E hE)
 
 /-- The other polarization supplies its own entrance dipole and virtual gap. -/
-structure SecondColorAssumptions (p : ModelAssumptions ι) where
+structure SecondColorAssumptions (p : TwoPhotonAbsorptionModel ι) where
   /-- Entrance dipoles for reversed order. -/
   enterSecond : ι → ℂ
   /-- Exit dipoles for reversed order. -/
@@ -394,31 +389,33 @@ structure SecondColorAssumptions (p : ModelAssumptions ι) where
   virtualSecond : ∀ m, p.energy m - p.initial - p.hbar * p.second ≠ 0
 
 /-- Exchange the chronological order of the two colors. -/
-def reverseOrder (p : ModelAssumptions ι) (q : SecondColorAssumptions p) : ModelAssumptions ι :=
+def reverseOrder (p : TwoPhotonAbsorptionModel ι) (q : SecondColorAssumptions p) :
+  TwoPhotonAbsorptionModel ι :=
   { p with first := p.second, second := p.first, enter := q.enterSecond,
            leave := q.leaveFirst, virtual := q.virtualSecond }
 /-- Coherent matrix element for both orderings. -/
-def twoColorElement (p : ModelAssumptions ι) (q : SecondColorAssumptions p) : ℂ :=
+def twoColorElement (p : TwoPhotonAbsorptionModel ι) (q : SecondColorAssumptions p) : ℂ :=
   ∑ m, (p.leave m * p.enter m / (p.denominator m : ℂ) +
     q.leaveFirst m * q.enterSecond m / ((p.energy m - p.initial - p.hbar * p.second : ℝ) : ℂ))
 /-- The two mixed terms in the Dyson expansion share a final-energy resonance.
 Their intermediate denominators use the frequency absorbed first. -/
-theorem two_color_dyson (p : ModelAssumptions ι) (q : SecondColorAssumptions p) (f g E t : ℝ) :
+theorem two_color_dyson (p : TwoPhotonAbsorptionModel ι) (q : SecondColorAssumptions p) (f g E
+  t : ℝ) :
     p.dyson f g E t + (reverseOrder p q).dyson g f E t =
       p.prefactor f g * twoColorElement p q * kernel ((E - p.center) / p.hbar) t -
         (p.transient f g E t + (reverseOrder p q).transient g f E t) := by
   have hc : (reverseOrder p q).center = p.center := by
-    simp [reverseOrder, ModelAssumptions.center, add_comm]
+    simp [reverseOrder, TwoPhotonAbsorptionModel.center, add_comm]
   have hf : (reverseOrder p q).prefactor g f = p.prefactor f g := by
-    unfold ModelAssumptions.prefactor reverseOrder
+    unfold TwoPhotonAbsorptionModel.prefactor reverseOrder
     ring
   rw [p.dyson_eq, (reverseOrder p q).dyson_eq]
-  unfold ModelAssumptions.secular twoColorElement
+  unfold TwoPhotonAbsorptionModel.secular twoColorElement
   rw [hc, hf, Finset.sum_add_distrib, show (reverseOrder p q).hbar = p.hbar from rfl]
   change _ = p.prefactor f g * (p.matrixElement + (reverseOrder p q).matrixElement) * _ - _
   ring
 /-- Both time orderings are observed through the same density of final states. -/
-structure TwoColorBandAssumptions (p : ModelAssumptions ι) (q : SecondColorAssumptions p)
+structure TwoColorBandAssumptions (p : TwoPhotonAbsorptionModel ι) (q : SecondColorAssumptions p)
     extends BandAssumptions p where
   /-- Reverse frequency gap. -/
   reverseGap : ℝ
@@ -429,7 +426,7 @@ structure TwoColorBandAssumptions (p : ModelAssumptions ι) (q : SecondColorAssu
 /-- The continuum rate for the mixed two-color channel includes interference
 between the two time orderings. The same observation band must exclude outer
 one-photon resonances for either ordering. -/
-theorem two_color_rate_limit (p : ModelAssumptions ι) (q : SecondColorAssumptions p)
+theorem two_color_rate_limit (p : TwoPhotonAbsorptionModel ι) (q : SecondColorAssumptions p)
     (B : TwoColorBandAssumptions p q) (f g : ℝ) :
     Tendsto (fun t : ℝ => (∫ E, ‖p.dyson f g E t + (reverseOrder p q).dyson g f E t‖ ^ 2 *
       B.density E) / t) atTop
@@ -441,7 +438,7 @@ theorem two_color_rate_limit (p : ModelAssumptions ι) (q : SecondColorAssumptio
     (two_color_dyson p q f g) (fun t => (p.transient_measurable f g t).add (r.transient_measurable g
       f t))
     (K := p.transientBound f g B.gap + r.transientBound g f B.reverseGap)
-  · unfold ModelAssumptions.transientBound
+  · unfold TwoPhotonAbsorptionModel.transientBound
     positivity [B.gap_pos, B.reverseGap_pos]
   · intro E t hE
     exact (norm_add_le _ _).trans (add_le_add (p.transient_le f g E t B.gap_pos (B.separated E hE))
@@ -449,11 +446,12 @@ theorem two_color_rate_limit (p : ModelAssumptions ι) (q : SecondColorAssumptio
 /-- Coincident colors and identical dipoles give two copies of the single
 ordering when the photons are labeled. Removing this multiplicity gives the
 single-field matrix element. -/
-theorem identical_color_reduction (p : ModelAssumptions ι) (q : SecondColorAssumptions p)
+theorem identical_color_reduction (p : TwoPhotonAbsorptionModel ι) (q : SecondColorAssumptions p)
     (hw : p.first = p.second) (hi : q.enterSecond = p.enter) (hf : q.leaveFirst = p.leave) :
     twoColorElement p q / 2 = p.matrixElement := by
-  simp only [twoColorElement, ModelAssumptions.denominator, hi, hf, ← hw,
-    Finset.sum_add_distrib, ModelAssumptions.matrixElement, ModelAssumptions.pathWeight]
+  simp only [twoColorElement, TwoPhotonAbsorptionModel.denominator, hi, hf, ← hw,
+    Finset.sum_add_distrib, TwoPhotonAbsorptionModel.matrixElement,
+  TwoPhotonAbsorptionModel.pathWeight]
   ring
 /-- Conversion between real electric-field amplitude and cycle-averaged intensity. -/
 structure BeamAssumptions where
@@ -534,13 +532,13 @@ theorem ratio_scaling (b : BeamAssumptions) (h rho₂ rho₁ : ℝ) (M d : ℂ) 
 end BeamAssumptions
 
 /-- Monochromatic weak-field rate, expressed in measured intensity. -/
-theorem monochromatic_rate_limit (p : ModelAssumptions ι) (B : BandAssumptions p)
+theorem monochromatic_rate_limit (p : TwoPhotonAbsorptionModel ι) (B : BandAssumptions p)
     (b : BeamAssumptions) (hw : p.second = p.first) (field : ℝ) :
     Tendsto (fun t : ℝ => (∫ E, ‖p.dyson field field E t‖ ^ 2 * B.density E) / t) atTop
       (𝓝 (b.twoPhotonRate p.hbar (B.density (p.initial + 2 * p.hbar * p.first))
         p.matrixElement (b.intensity field))) := by
   have hc : p.center = p.initial + 2 * p.hbar * p.first := by
-    unfold ModelAssumptions.center
+    unfold TwoPhotonAbsorptionModel.center
     rw [hw]
     ring
   rw [b.field_rate, ← hc]
@@ -606,12 +604,12 @@ theorem path_selection (P Q : ParityAssumptions ι) (basis : Q.even = P.even) {i
   cases P.even m <;> cases P.even i <;> cases P.even f <;> decide
 /-- Opposite parities forbid a two-photon transition. -/
 theorem two_photon_forbidden (P Q : ParityAssumptions ι) (basis : Q.even = P.even)
-    (p : ModelAssumptions ι) {i f : ι}
+    (p : TwoPhotonAbsorptionModel ι) {i f : ι}
     (hi : ∀ m, p.enter m = P.dipole m i) (hf : ∀ m, p.leave m = Q.dipole f m)
     (hne : P.even f ≠ P.even i) : p.matrixElement = 0 := by
   apply Finset.sum_eq_zero
   intro m _
-  unfold ModelAssumptions.pathWeight
+  unfold TwoPhotonAbsorptionModel.pathWeight
   rw [hi, hf, show Q.dipole f m * P.dipole m i = 0 from
     by_contra fun h => hne (P.path_selection Q basis h).2.2, zero_div]
 
@@ -655,7 +653,7 @@ def parity (a : ThreeLevelAssumptions) : ParityAssumptions (Fin 3) where
     fin_cases i <;> fin_cases j <;>
       simp [parityOperator, Matrix.mul_diagonal, Matrix.diagonal_mul, paritySign, dipoles]
 /-- Ordered absorption data for the ladder. -/
-def model (a : ThreeLevelAssumptions) : ModelAssumptions (Fin 3) where
+def model (a : ThreeLevelAssumptions) : TwoPhotonAbsorptionModel (Fin 3) where
   hbar := a.hbar
   hbar_pos := a.hbar_pos
   initial := 0
@@ -681,15 +679,16 @@ theorem allowed_transition (a : ThreeLevelAssumptions) (b : BeamAssumptions) {rh
     a.model.matrixElement ≠ 0 ∧ 0 < b.twoPhotonRate a.hbar rho a.model.matrixElement J := by
   have hM : a.model.matrixElement =
       a.upperDipole * a.lowerDipole / ((a.middleEnergy - a.hbar * a.omega : ℝ) : ℂ) := by
-    simp [ModelAssumptions.matrixElement, Fin.sum_univ_three, ModelAssumptions.pathWeight,
-      ModelAssumptions.denominator, model, dipoles]
+    simp [TwoPhotonAbsorptionModel.matrixElement, Fin.sum_univ_three,
+  TwoPhotonAbsorptionModel.pathWeight,
+      TwoPhotonAbsorptionModel.denominator, model, dipoles]
   have hn : a.model.matrixElement ≠ 0 := by
     rw [hM]
     exact div_ne_zero (mul_ne_zero a.upper_ne a.lower_ne) (ofReal_ne_zero.mpr (sub_ne_zero.mpr
       a.detuned))
   refine ⟨?_, a.parity.one_photon_forbidden (i := 0) (f := 2) rfl, hM, hn,
     b.rate_positive a.hbar_pos hr hn hJ⟩
-  simp [model, ModelAssumptions.center]
+  simp [model, TwoPhotonAbsorptionModel.center]
   ring
 /-- In units ℏ = ω = 1, the levels 0, 1/2, 2 with unit adjacent
 dipoles give a signed two-photon matrix element of −2. -/
@@ -717,7 +716,7 @@ end ThreeLevelAssumptions
 end
 
 /-- Existence of three-level absorption data. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Fin 3)) :=
+theorem TwoPhotonAbsorptionModel_nonempty : Nonempty (TwoPhotonAbsorptionModel (Fin 3)) :=
   ⟨ThreeLevelAssumptions.exampleLevels.model⟩
 
 open ThreeLevelAssumptions (exampleLevels)
@@ -775,10 +774,11 @@ theorem nontrivial_bandAssumptions_witness :
       by_contra! h
       obtain ⟨h₁, h₂⟩ := abs_lt.mp h
       fin_cases m <;>
-        norm_num [ModelAssumptions.outer, ThreeLevelAssumptions.model, exampleLevels] at h₁ h₂ <;>
+        norm_num [TwoPhotonAbsorptionModel.outer, ThreeLevelAssumptions.model, exampleLevels]
+  at h₁ h₂ <;>
         linarith }
   refine ⟨B, ?_, hc, hk⟩
-  norm_num [B, ρ, ModelAssumptions.center, ThreeLevelAssumptions.model, exampleLevels]
+  norm_num [B, ρ, TwoPhotonAbsorptionModel.center, ThreeLevelAssumptions.model, exampleLevels]
 /-- A nontrivial common band for the two orderings. -/
 theorem nontrivial_twoColorBandAssumptions_witness :
     ∃ (q : SecondColorAssumptions exampleLevels.model)

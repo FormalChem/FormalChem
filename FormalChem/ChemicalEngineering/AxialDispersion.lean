@@ -20,6 +20,13 @@ The stated variance, CSTR limit and conversion interpolation are those of the cl
 
 Reference: H. S. Fogler, *Elements of Chemical Reaction Engineering*, 5th ed.,
 chapter 16 (2016), and the companion web chapter 18, §18.4.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

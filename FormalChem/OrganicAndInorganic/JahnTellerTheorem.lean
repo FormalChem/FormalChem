@@ -11,7 +11,7 @@ public import Mathlib.Tactic.Ring
 
 Reference: H. A. Jahn and E. Teller, Proc. R. Soc. A 161 (1937), 220–235.
 
-## Physical scope
+## Physical Scope
 
 In a real orbital basis the symmetric electronic bilinears split into the trace
 and a traceless pair. An active vibrational doublet couples to the pair with

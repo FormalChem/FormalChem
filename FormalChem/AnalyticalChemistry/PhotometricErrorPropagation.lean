@@ -8,29 +8,15 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Photometric error propagation
 
-## Physical scope
-
-An ideal single-wavelength Beer-Lambert slab has a constant attenuation coefficient.
-The physical domain requires absorptivity `0 < ε`, path length `0 < b`, and
-transmittance `0 < T < 1`. We propagate deterministic transmittance perturbations
-to first order, with amplitudes `σ` (additive), `σ * √T` (shot noise), and
-`σ * T` (multiplicative). The model excludes stray light, source drift, spectral
-overlap, nonlinear detector response, and statistical noise models.
-
-Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
-
-## ModelAssumptions
-
-1. `ModelAssumptions ε b T` records `absorptivity_pos` and `path_pos` for the slab and
-   `trans_pos` and `trans_lt_one` for the transmitted fraction.
-2. A single attenuation coefficient relates absorbance to concentration. The derivative
-   propagates a small change in transmittance with absorptivity and path length fixed.
-3. Dimensionless transmittance satisfies `0 < T < 1`, so optical depth `-log T` is positive.
-   For a local estimate, the perturbation should be small compared with `T`.
-4. Stray light can dominate at low transmission. Near unit transmission the inferred
-   concentration approaches zero, so a small absolute error can give a large relative error.
-5. The minima at depths one and two follow from the additive and shot noise curves alone.
-   Neither optimum requires values for absorptivity or path length.
+## Physical Scope
+- An ideal single-wavelength Beer-Lambert slab has a constant attenuation coefficient.
+- The physical domain requires absorptivity `0 < ε`, path length `0 < b`, and
+  transmittance `0 < T < 1`.
+- Deterministic transmittance perturbations propagate to first order with amplitudes
+  `σ`, `σ * √T`, and `σ * T`.
+- The model excludes stray light, source drift, spectral overlap, nonlinear detector
+  response, and statistical noise models.
+- Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
 -/
 
 @[expose] public section
@@ -59,14 +45,15 @@ def depthCurve (p x : ℝ) := exp (p * x) / x
 def errorCurve (p T : ℝ) := depthCurve p (-log T)
 
 /-- Positive optical parameters and admissible transmittance. -/
-structure ModelAssumptions (ε b T : ℝ) : Prop where
+structure PhotometricBeerLambertModel (ε b T : ℝ) : Prop where
   absorptivity_pos : 0 < ε
   path_pos : 0 < b
   trans_pos : 0 < T
   trans_lt_one : T < 1
 
 /-- The optical assumptions can be satisfied. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 (1 / 2)) := by
+theorem PhotometricBeerLambertModel_nonempty : Nonempty (PhotometricBeerLambertModel 1 1 (1 /
+  2)) := by
   exact ⟨by constructor <;> norm_num⟩
 
 variable {ε b T p x : ℝ}
@@ -111,7 +98,7 @@ theorem transmittance_of_radiativeAttenuation {c l : ℝ} {I : ℝ → ℝ}
   · rw [concentration, hA, mul_div_cancel_left₀ _ (mul_pos hε hl).ne']
 
 /-- Differential formula for relative concentration error. -/
-theorem differential_relative_error (h : ModelAssumptions ε b T) (dT : ℝ) :
+theorem differential_relative_error (h : PhotometricBeerLambertModel ε b T) (dT : ℝ) :
     |deriv (concentration ε b) T * dT / concentration ε b T| = relativeError |dT| T := by
   obtain ⟨hε, hb, ht, h1⟩ := h
   have hl := log_neg ht h1
@@ -271,7 +258,7 @@ theorem multiplicative_strictMono (hσ : 0 < x) :
     (neg_lt_neg (log_lt_log ha.1 hab))
 
 /-- Beer–Lambert inversion and its differential error formula. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions ε b T) (dT : ℝ) :
+theorem PhotometricBeerLambertModel_bridge (h : PhotometricBeerLambertModel ε b T) (dT : ℝ) :
     ε * b * concentration ε b T = absorbance T ∧
       |deriv (concentration ε b) T * dT / concentration ε b T| =
         |dT| * errorCurve 1 T :=

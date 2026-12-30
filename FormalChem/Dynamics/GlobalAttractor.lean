@@ -16,7 +16,7 @@ Nonemptiness requires a nonempty state space. Independence
 of the absorbing set holds for bounded absorbing sets. The unstable set uses
 complete trajectories with bounded past and alpha-limit contained in the equilibria.
 
-## ModelAssumptions for trajectory persistence
+## Physical Scope
 
 * **Premises.** A finite reaction network specifies the source and target multiplicities.
   A global forward solution satisfies the mass-action equation on the nonnegative half-line.

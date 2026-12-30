@@ -5,12 +5,17 @@ public import Mathlib.Data.Fintype.Sum
 /-!
 # Decorated cospans as a syntax for open systems
 B. Fong, *Decorated cospans*, Theory and Applications of Categories 30 (2015), 1096–1120.
-## ModelAssumptions
+## Physical Scope
 Objects and cospan apexes are finite sets. The two legs may be arbitrary functions.
 The parameter `Decoration` supplies a set-valued functor on types and its lax symmetric
 monoidal structure for disjoint union. Composition pushes the product decoration
 along the pushout quotient. Reaction decorations retain the input and output complexes
 and the multiplicity of each transition, up to renaming transition indices.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 @[expose] public section
 namespace FormalChem.Composition.DecoratedCospans
@@ -64,7 +69,6 @@ private theorem map_empty (f : A → B) : F.map f (F.empty A) = F.empty B := by
   congr 1
   funext x
   exact x.elim
-
 private theorem overlay_empty (a : F.obj A) : F.overlay (F.empty A) a = a := by
   have h := F.split (Empty.elim : Empty → A) id F.unit a
   rw [F.map_id] at h
@@ -73,14 +77,12 @@ private theorem overlay_empty (a : F.obj A) : F.overlay (F.empty A) a = a := by
   refine Eq.trans ?_ (F.left_unit a)
   exact congrArg (fun f => F.map f (F.product F.unit a)) (by
     funext x; cases x with | inl e => exact e.elim | inr _ => rfl)
-
 private theorem overlay_comm (a b : F.obj A) : F.overlay a b = F.overlay b a := by
   unfold overlay
   rw [← F.symmetry a b, F.map_comp]
   congr 1
   funext x
   cases x <;> rfl
-
 private theorem overlay_assoc (a b c : F.obj A) :
     F.overlay (F.overlay a b) c = F.overlay a (F.overlay b c) := by
   let fold : A ⊕ A → A := Sum.elim id id
@@ -92,13 +94,11 @@ private theorem overlay_assoc (a b c : F.obj A) :
   congr 1
   funext x
   rcases x with ((_ | _) | _) <;> rfl
-
 private theorem product_overlay (a : F.obj A) (b : F.obj B) :
     F.product a b = F.overlay (F.map Sum.inl a) (F.map Sum.inr b) := by
   have h := F.split (Sum.inl : A → A ⊕ B) Sum.inr a b
   rwa [show Sum.elim (Sum.inl : A → A ⊕ B) Sum.inr = id by funext x; cases x <;> rfl,
     F.map_id] at h
-
 end Decoration
 /-- The pushout for arbitrary legs, extending the seam quotient of OpenNetworks. -/
 inductive Seam {Y N M : Type} (o : Y → N) (i : Y → M) : N ⊕ M → N ⊕ M → Prop

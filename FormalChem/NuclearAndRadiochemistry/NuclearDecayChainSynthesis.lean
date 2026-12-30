@@ -19,7 +19,7 @@ public import FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold
 /-!
 # Nuclear energy balances and decay measurements
 
-## Physical scope
+## Physical Scope
 
 Masses in the beta and shell comparisons are expressed in energy units. The isobar
 comparison assumes the neutral-atom convention and annihilation at rest. Shell energies
@@ -39,7 +39,7 @@ open Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
 
 /-- Including both annihilation photons restores the complete isobaric mass difference. -/
 theorem positron_energy_balance {c : Coefficients}
-    (h : BetheWeizsackerMassFormula.ModelAssumptions c) {A : ℕ} (hA : 0 < A)
+    (h : BetheWeizsackerMassFormula.BetheWeizsackerMassModel c) {A : ℕ} (hA : 0 < A)
     (z : ℕ) (mH mn parent daughter m : ℝ) {p q : Momentum} (ha : RestAnnihilation m p q)
     (hp : atom parent m (z + 1) = atomicMass c mH mn A (z + 1))
     (hd : atom daughter m z = atomicMass c mH mn A z) :

@@ -15,6 +15,13 @@ exponential, and empirical-endpoint theorems assume a finite state space
 `[Fintype S]` (excluding unbounded birth reactions such as `∅ → A` without
 state-space truncation). Reaction labels are retained even for parallel jumps
 and self jumps. An inactive clock is omitted from comparisons.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

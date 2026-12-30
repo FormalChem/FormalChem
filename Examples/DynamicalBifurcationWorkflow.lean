@@ -21,7 +21,7 @@ open scoped BoundedContinuousFunction
 -- return to its starting point after a full oscillation.
 example {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
-    (m : ModelAssumptions X Y) (rates : RateAssumptions m)
+    (m : CenterManifoldModel X Y) (rates : RateAssumptions m)
     (C : X ≃L[ℝ] (ℝ × ℝ))
     (trace : ∀ (h : X →ᵇ Y) (g : CenterGraph m h), LipschitzWith 1 h →
       ∀ t s, C (reducedFlow m g t (C.symm (unitCycle s))) = unitCycle (s + t)) :

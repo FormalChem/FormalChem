@@ -10,13 +10,18 @@ A diagonal similarity rescales each off-diagonal entry by the ratio of two
 weights. Entrywise errors then enlarge the radius, including a separate term
 for the possible displacement of the center.
 
-## ModelAssumptions
+## Physical Scope
 
 The weights are strictly positive real numbers, including positive integers
 and rationals by coercion. The error bound is deterministic and implies that
 each error allowance is nonnegative. Excluding zero gives invertibility.
 Positive definiteness requires a Hermitian realization and discs strictly
 inside the open right half-plane. The center matrix need not be Hermitian.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

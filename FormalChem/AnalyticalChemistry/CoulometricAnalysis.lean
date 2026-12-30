@@ -15,7 +15,7 @@ initial amount. An additional positive net charge raises the apparent amount.
 Reference: Bard and Faulkner, Electrochemical Methods: Fundamentals and
 Applications, 2nd ed. (2001), Ch. 1.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Integrating current (A) over time (s) gives charge (C).
   The conversion from charge to amount (mol) requires a positive electron count
@@ -26,7 +26,7 @@ Applications, 2nd ed. (2001), Ch. 1.
   the total. Opposing currents can produce ratios outside this interval.
 - **Model choices**: The kinetic model couples `FirstOrderRateLaws.IsSolution`
   (`n′ = -k n`) to the analyte current `I = -z F n′`. The separate reaction
-  extent formula uses `FaradayLaws.ModelAssumptions`. The bias identity assumes
+  extent formula uses `FaradayLaws.FaradayLawsModel`. The bias identity assumes
   integrable currents, analyte charge `z F n` and arbitrary signed background charge.
 - **Validity window**: The current formula and finite-time balance are identities
   for any real rate coefficient `k` (s⁻¹) and oriented interval. Physical elapsed
@@ -174,7 +174,7 @@ theorem exhaustive_amount_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : �
 
 /-- Faradaic charge derived from the electrolysis laws. -/
 theorem faradayCharge_of_faradayLaws {z : ℕ} {M T : ℝ} {I : ℝ → ℝ}
-    (run : FormalChem.Electrochemistry.FaradayLaws.ModelAssumptions z M I 0 T) :
+    (run : FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel z M I 0 T) :
     charge I T = faradayCharge z Chemlib.Foundations.Units.faradayConstant.value
       (FormalChem.Electrochemistry.FaradayLaws.extent run.productRate 0 T) :=
   FormalChem.Electrochemistry.FaradayLaws.charge_eq_faraday_mul_extent run

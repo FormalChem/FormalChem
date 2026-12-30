@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Dimensioned chemical laws and bounds from the 2019 SI constants
 
-## Physical scope
+## Physical Scope
 
 Use consistent SI units and the positivity hypotheses stated for each law.
 `Quantity d` checks dimensions. Callers must convert scales such as kJ to J

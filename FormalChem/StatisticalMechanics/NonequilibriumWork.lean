@@ -15,12 +15,12 @@ experiment starts in the final canonical ensemble and reverses momentum at both
 ends of the inverse flow. Work is positive for energy supplied to the system.
 References: C. Jarzynski, Phys. Rev. Lett. 78 (1997), 2690–2693;
 G. E. Crooks, Phys. Rev. E 60 (1999), 2721–2726.
-## ModelAssumptions
-1. `ModelAssumptions` gives both endpoints measurable energies and positive partition
+## Physical Scope
+1. `NonequilibriumWorkModel` gives both endpoints measurable energies and positive partition
    integrals at the same positive inverse temperature β. Flow and reversal are measurable
    equivalences preserving the same volume. Reversal is involutive and preserves both energies.
 2. The isolated protocol assigns the entire energy change to work. In
-   `FiniteProtocol.ModelAssumptions`, endpoint energies and positive β accompany a nonnegative
+   `FiniteProtocol.FiniteProtocolModel`, endpoint energies and positive β accompany a nonnegative
    transition matrix with every row and column summing to one. The reverse kernel is its transpose.
 3. The identities impose no smallness bound on dimensionless β times work. The mean-work
    inequality requires integrable work. The translating trap example allows any shift with
@@ -29,24 +29,23 @@ G. E. Crooks, Phys. Rev. E 60 (1999), 2721–2726.
    In the finite sum, nonunit column sums likewise reweight the final states.
 5. Work antisymmetry follows from inversion, involution and endpoint symmetry alone.
    It needs neither a slow protocol nor a Gaussian work distribution.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
-
 @[expose] public section
-
 noncomputable section
-
 namespace FormalChem.StatisticalMechanics.NonequilibriumWork
-
 open MeasureTheory ProbabilityTheory Real Set Filter
 open scoped ENNReal NNReal ProbabilityTheory
-
 variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Integral of the Boltzmann weight. -/
 def partition (μ : Measure Ω) (β : ℝ) (H : Ω → ℝ) : ℝ :=
   ∫ x, exp (-β * H x) ∂μ
 /-- Helmholtz energy from the partition function. -/
 def helmholtz (β Z : ℝ) : ℝ := -log Z / β
-
 /-- A positive real Bochner integral also ensures integrability of the Boltzmann weight. -/
 structure Canonical (μ : Measure Ω) (β : ℝ) where
   /-- Energy of a microstate. -/
@@ -104,7 +103,7 @@ private theorem density_exp (hb : β ≠ 0) (x : Ω) :
 end Canonical
 
 /-- Endpoint data, phase volume, exact protocol and microscopic time reversal. -/
-structure ModelAssumptions (Ω : Type*) [MeasurableSpace Ω] where
+structure NonequilibriumWorkModel (Ω : Type*) [MeasurableSpace Ω] where
   /-- Phase volume. -/
   volume : Measure Ω
   /-- Common inverse temperature. -/
@@ -130,7 +129,7 @@ structure ModelAssumptions (Ω : Type*) [MeasurableSpace Ω] where
   /-- Final energy is even. -/
   final_even : ∀ x, final.energy (reversal x) = final.energy x
 
-variable (M : ModelAssumptions Ω)
+variable (M : NonequilibriumWorkModel Ω)
 
 /-- Final minus initial free energy. -/
 def deltaF := M.final.freeEnergy - M.initial.freeEnergy
@@ -379,7 +378,7 @@ variable {S : Type*} [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S
 /-- An isolated finite stochastic protocol with transition probabilities K(i,j).
 Microscopic reversal uses the transpose. Normalization in both directions makes
 K doubly stochastic; no symmetry assumption K(i,j) = K(j,i) is needed. -/
-structure ModelAssumptions (S : Type*) [Fintype S] where
+structure FiniteProtocolModel (S : Type*) [Fintype S] where
   /-- Inverse temperature. -/
   beta : ℝ
   /-- Positive inverse temperature. -/
@@ -397,7 +396,7 @@ structure ModelAssumptions (S : Type*) [Fintype S] where
   /-- Unit column sums. -/
   columns : ∀ j, ∑ i, transition i j = 1
 
-variable (K : ModelAssumptions S)
+variable (K : FiniteProtocolModel S)
 
 /-- Reference measure on endpoint pairs (i,j), with mass K(i,j). -/
 def paths : Measure (S × S) := Measure.count.withDensity
@@ -425,7 +424,7 @@ variable [Nonempty S]
 
 /-- The endpoints label the same path in each experiment. In the reverse
 experiment the second coordinate is the starting state and the first is the endpoint. -/
-def model : NonequilibriumWork.ModelAssumptions (S × S) where
+def model : NonequilibriumWorkModel (S × S) where
   volume := paths K
   beta := K.beta
   beta_pos := K.beta_pos
@@ -523,7 +522,7 @@ end FiniteProtocol
 namespace TranslatingTrap
 
 /-- Instantaneous displacement of a one-dimensional classical harmonic trap. -/
-structure ModelAssumptions where
+structure TranslatingTrapModel where
   /-- Inverse temperature. -/
   beta : ℝ
   /-- Particle mass. -/
@@ -539,7 +538,7 @@ structure ModelAssumptions where
   /-- Positive stiffness. -/
   stiffness_pos : 0 < stiffness
 
-variable (T : ModelAssumptions)
+variable (T : TranslatingTrapModel)
 
 /-- Hamiltonian of the displaced harmonic trap. -/
 def energy (a : ℝ) (z : ℝ × ℝ) : ℝ :=
@@ -611,7 +610,7 @@ theorem canonical_law (a : ℝ) : (endpoint T a).law =
     ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)]
   rfl
 /-- The quench fixes phase points. Physical time reversal acts by (x,p) ↦ (x,−p). -/
-def model : NonequilibriumWork.ModelAssumptions (ℝ × ℝ) where
+def model : NonequilibriumWorkModel (ℝ × ℝ) where
   volume := volume
   beta := T.beta
   beta_pos := T.beta_pos
@@ -743,7 +742,7 @@ theorem freeFlight_liouville (t : ℝ) : MeasurePreserving (freeFlight T t) volu
     (ae_of_all μ fun p => (measurePreserving_add_right μ (t * (p / T.mass))).map_eq)
   exact hs.comp (ht.comp hs)
 /-- Release the initial trap and restore the displaced final trap after free flight. -/
-def releaseProtocol (t : ℝ) : NonequilibriumWork.ModelAssumptions (ℝ × ℝ) :=
+def releaseProtocol (t : ℝ) : NonequilibriumWorkModel (ℝ × ℝ) :=
   { model T with flow := freeFlight T t, liouville := freeFlight_liouville T t }
 /-- Exponential work identity for release. -/
 theorem release_exponential_work (t : ℝ) :
@@ -756,10 +755,11 @@ theorem release_exponential_work (t : ℝ) :
 
 end TranslatingTrap
 /-- Existence of translating trap parameters. -/
-theorem TranslatingTrap.modelAssumptions_nonempty : Nonempty TranslatingTrap.ModelAssumptions :=
+theorem TranslatingTrap.translatingTrapModel_nonempty : Nonempty
+  TranslatingTrap.TranslatingTrapModel :=
   ⟨⟨1, 1, 1, 1, one_pos, one_pos, one_pos⟩⟩
 /-- Existence of a finite protocol. -/
-theorem FiniteProtocol.modelAssumptions_nonempty : Nonempty (FiniteProtocol.ModelAssumptions
+theorem FiniteProtocol.finiteProtocolModel_nonempty : Nonempty (FiniteProtocol.FiniteProtocolModel
     (Fin 2)) := by
   refine ⟨⟨1, one_pos, fun i => i.val, fun i => i.val, fun i j => if i = j then 1 else 0,
     ?_, ?_, ?_⟩⟩
@@ -770,8 +770,8 @@ theorem FiniteProtocol.modelAssumptions_nonempty : Nonempty (FiniteProtocol.Mode
   · intro j
     simp
 /-- Existence of a volume-preserving protocol. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (ℝ × ℝ)) :=
-  TranslatingTrap.modelAssumptions_nonempty.map TranslatingTrap.model
+theorem nonequilibriumWorkModel_nonempty : Nonempty (NonequilibriumWorkModel (ℝ × ℝ)) :=
+  TranslatingTrap.translatingTrapModel_nonempty.map TranslatingTrap.model
 
 open Chemlib.Foundations.Premises Chemlib.Foundations.Units
 open Chemlib.StatisticalMechanics.CanonicalSystem

@@ -16,9 +16,9 @@ constant fixed while varying the intrinsic reaction rate.
 
 Reference: O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), Ch. 21.
 
-## ModelAssumptions
+## DeactivationModel
 
-1. `ModelAssumptions` sets initial activity to one and its forward derivative to −k times
+1. `DeactivationModel` sets initial activity to one and its forward derivative to −k times
    activity.
 2. A constant fractional loss rate describes equivalent active sites without regeneration.
 3. For k positive the dimensionless exposure kt ranges from zero upwards. The differential law
@@ -27,6 +27,13 @@ Reference: O. Levenspiel, Chemical Reaction Engineering, 3rd ed. (1999), Ch. 21.
    rates.
 5. `conversion_of_balance` solves the algebraic balance for nonnegative d and u without a decay
    law.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -40,7 +47,7 @@ open Chemlib.Kinetics.ArrheniusLaw
 noncomputable section
 
 /-- Normalized activity and a first-order loss law over forward operating times. -/
-structure ModelAssumptions (k : ℝ) (a : ℝ → ℝ) : Prop where
+structure DeactivationModel (k : ℝ) (a : ℝ → ℝ) : Prop where
   /-- Initial activity is one. -/
   fresh : a 0 = 1
   /-- First-order loss of activity. -/
@@ -48,12 +55,12 @@ structure ModelAssumptions (k : ℝ) (a : ℝ → ℝ) : Prop where
 
 /-- The exponential trajectory realizes the initial condition and loss law. -/
 theorem firstOrder_exp_solution (k : ℝ) :
-    ModelAssumptions k (fun t => Real.exp (-k * t)) := by
+    DeactivationModel k (fun t => Real.exp (-k * t)) := by
   refine ⟨by simp, fun t _ => ?_⟩
   simpa [mul_comm] using ((hasDerivAt_id t).const_mul (-k)).exp
 
 /-- The integrating factor determines every solution on the physical half-line. -/
-theorem firstOrder_unique {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
+theorem firstOrder_unique {k : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a)
     {t : ℝ} (ht : 0 ≤ t) : a t = Real.exp (-k * t) := by
   let f := fun s => a s * Real.exp (k * s)
   have hf (s : ℝ) (hs : 0 ≤ s) : HasDerivAt f 0 s := by
@@ -69,7 +76,7 @@ theorem firstOrder_unique {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
   exact hprod
 
 /-- Embed a scalar activity trajectory in the single-coordinate forward flow. -/
-theorem firstOrder_forwardSolution {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a) :
+theorem firstOrder_forwardSolution {k : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a) :
     Chemlib.Dynamics.IsGlobalForwardSolution (fun (x : Unit → ℝ) i => -k * x i)
       (fun _ => 1) (fun t _ => a t) := by
   apply (Chemlib.Dynamics.isGlobalForwardSolution_iff_ici _ _ _).mpr
@@ -77,14 +84,14 @@ theorem firstOrder_forwardSolution {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumpt
     hasDerivWithinAt_pi.mpr fun _ => (h.loss t ht).hasDerivWithinAt⟩
 
 /-- First-order activity decreases in time. -/
-theorem firstOrder_strictAnti {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
+theorem firstOrder_strictAnti {k : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a)
     (hk : 0 < k) : StrictAntiOn a (Ici 0) := by
   intro s hs t ht hst
   rw [firstOrder_unique h ht, firstOrder_unique h hs]
   exact Real.exp_lt_exp.mpr (mul_lt_mul_of_neg_left hst (neg_lt_zero.mpr hk))
 
 /-- The half-life is the unique forward time at half the fresh activity. -/
-theorem firstOrder_halfLife_iff {k t : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
+theorem firstOrder_halfLife_iff {k t : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a)
     (hk : 0 < k) (ht : 0 ≤ t) : a t = 1 / 2 ↔ t = Real.log 2 / k := by
   rw [firstOrder_unique h ht, ← Real.exp_log (by norm_num : (0 : ℝ) < 1 / 2),
     Real.exp_eq_exp, Real.log_div (by norm_num) (by norm_num), Real.log_one, eq_div_iff hk.ne']
@@ -127,7 +134,7 @@ theorem conversion_of_balance {d u X : ℝ} (hd : 0 ≤ d) (hu : 0 ≤ u)
   linarith only [hbal]
 
 /-- Exit conversion decreases with deactivation. -/
-theorem exitConversion_strictAnti {d k : ℝ} {a X : ℝ → ℝ} (h : ModelAssumptions k a)
+theorem exitConversion_strictAnti {d k : ℝ} {a X : ℝ → ℝ} (h : DeactivationModel k a)
     (hd : 0 < d) (hk : 0 < k) (hbal : ∀ t ≥ 0, X t = d * a t * (1 - X t)) :
     StrictAntiOn X (Ici 0) := by
   have pos (t : ℝ) (ht : 0 ≤ t) : 0 < a t := firstOrder_unique h ht ▸ Real.exp_pos _
@@ -140,14 +147,14 @@ theorem exitConversion_strictAnti {d k : ℝ} {a X : ℝ → ℝ} (h : ModelAssu
 /-- Product accumulated at a fixed reactant concentration and fresh rate r. -/
 def cumulativeYield (r : ℝ) (a : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in 0..t, r * a s
 
-private theorem yield_integral {k r t : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
+private theorem yield_integral {k r t : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a)
     (ht : 0 ≤ t) : cumulativeYield r a t = ∫ s in 0..t, r * Real.exp (-k * s) := by
   apply intervalIntegral.integral_congr
   rw [uIcc_of_le ht]
   exact fun s hs => congrArg (r * ·) (firstOrder_unique h hs.1)
 
 /-- Integrated product yield. -/
-theorem cumulativeYield_eq {k r t : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
+theorem cumulativeYield_eq {k r t : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a)
     (hk : k ≠ 0) (ht : 0 ≤ t) :
     cumulativeYield r a t = (r / k) * (1 - Real.exp (-k * t)) := by
   rw [yield_integral h ht, intervalIntegral.integral_const_mul,
@@ -157,7 +164,7 @@ theorem cumulativeYield_eq {k r t : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions
 
 /-- Compare two ODE trajectories at the same positive duration and initial production rate. -/
 theorem cumulativeYield_strictAnti {k₁ k₂ r t : ℝ} {a b : ℝ → ℝ}
-    (ha : ModelAssumptions k₁ a) (hb : ModelAssumptions k₂ b)
+    (ha : DeactivationModel k₁ a) (hb : DeactivationModel k₂ b)
     (hk : k₁ < k₂) (hr : 0 < r) (ht : 0 < t) : cumulativeYield r b t < cumulativeYield r a t := by
   rw [yield_integral hb ht.le, yield_integral ha ht.le]
   have lt (s : ℝ) (hs : 0 < s) : r * Real.exp (-k₂ * s) < r * Real.exp (-k₁ * s) :=
@@ -166,7 +173,7 @@ theorem cumulativeYield_strictAnti {k₁ k₂ r t : ℝ} {a b : ℝ → ℝ}
     (by fun_prop) (by fun_prop) (fun s hs => (lt s hs.1).le) ⟨t, ⟨ht.le, le_rfl⟩, lt t ht⟩
 
 /-- Long-time limit of cumulative yield. -/
-theorem cumulativeYield_tendsto {k r : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a)
+theorem cumulativeYield_tendsto {k r : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a)
     (hk : 0 < k) : Tendsto (cumulativeYield r a) atTop (𝓝 (r / k)) := by
   have decay : Tendsto (fun t : ℝ => Real.exp (-k * t)) atTop (𝓝 0) :=
     Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hk))
@@ -177,7 +184,7 @@ theorem cumulativeYield_tendsto {k r : ℝ} {a : ℝ → ℝ} (h : ModelAssumpti
 
 /-- Constant effective rate fixes the required reciprocal temperature. -/
 theorem constantRate_iff_reciprocalTemperature {A E R T₀ T k t : ℝ} {a : ℝ → ℝ}
-    (h : ModelAssumptions k a) (ht : 0 ≤ t) (hA : 0 < A) (hE : 0 < E)
+    (h : DeactivationModel k a) (ht : 0 ≤ t) (hA : 0 < A) (hE : 0 < E)
     (hR : 0 < R) (hT₀ : 0 < T₀) (hT : 0 < T) :
     a t * arrhenius A E R T = arrhenius A E R T₀ ↔
       1 / T = 1 / T₀ - k * t / (E / R) := by
@@ -200,7 +207,7 @@ theorem constantRate_iff_reciprocalTemperature {A E R T₀ T k t : ℝ} {a : ℝ
 /-- A finite positive operating temperature exists exactly before reciprocal temperature vanishes.
 -/
 theorem constantRate_feasible_iff {A E R T₀ k t : ℝ} {a : ℝ → ℝ}
-    (h : ModelAssumptions k a) (ht : 0 ≤ t) (hA : 0 < A) (hE : 0 < E)
+    (h : DeactivationModel k a) (ht : 0 ≤ t) (hA : 0 < A) (hE : 0 < E)
     (hR : 0 < R) (hT₀ : 0 < T₀) :
     (∃ T > 0, a t * arrhenius A E R T = arrhenius A E R T₀) ↔
       0 < 1 / T₀ - k * t / (E / R) := by
@@ -215,7 +222,7 @@ theorem constantRate_feasible_iff {A E R T₀ k t : ℝ} {a : ℝ → ℝ}
 
 /-- The prescribed temperature increases with time at constant rate. -/
 theorem constantRate_temperature_strictMono {A E R T₀ k : ℝ} {a T : ℝ → ℝ} {times : Set ℝ}
-    (h : ModelAssumptions k a) (hk : 0 < k) (hA : 0 < A) (hE : 0 < E)
+    (h : DeactivationModel k a) (hk : 0 < k) (hA : 0 < A) (hE : 0 < E)
     (hR : 0 < R) (hT₀ : 0 < T₀) (hs : times ⊆ Ici 0) (hpos : ∀ t ∈ times, 0 < T t)
     (hrate : ∀ t ∈ times, a t * arrhenius A E R (T t) = arrhenius A E R T₀) :
     StrictMonoOn T times := by
@@ -227,7 +234,7 @@ theorem constantRate_temperature_strictMono {A E R T₀ k : ℝ} {a T : ℝ → 
   exact sub_lt_sub_left (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hlt hk) (div_pos hE hR)) _
 
 /-- Use the initial condition and differential law to identify the trajectory and its half-life. -/
-theorem modelAssumptions_bridge {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumptions k a) (hk : 0 < k) :
+theorem DeactivationModel_bridge {k : ℝ} {a : ℝ → ℝ} (h : DeactivationModel k a) (hk : 0 < k) :
     EqOn a (fun t => Real.exp (-k * t)) (Ici 0) ∧ a (Real.log 2 / k) = 1 / 2 :=
   ⟨fun _ ht => firstOrder_unique h ht,
     (firstOrder_halfLife_iff h hk (div_nonneg (Real.log_nonneg (by norm_num)) hk.le)).mpr rfl⟩
@@ -235,7 +242,7 @@ theorem modelAssumptions_bridge {k : ℝ} {a : ℝ → ℝ} (h : ModelAssumption
 end
 
 /-- Existence of a first-order deactivation trajectory. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 (fun t => Real.exp (-1 * t))) :=
+theorem DeactivationModel_nonempty : Nonempty (DeactivationModel 1 (fun t => Real.exp (-1 * t))) :=
   ⟨firstOrder_exp_solution 1⟩
 
 end FormalChem.SurfaceAndCatalysis.Deactivation

@@ -19,15 +19,22 @@ MBAR when each sample has its own bin. Identifiability concerns existing
 finite solutions. Sampling-limit variance comparisons require a statistical
 model for repeated sampling and a specified class of estimators.
 
-## ModelAssumptions
+## UmbrellaSamplingModel
 
-1. `ModelAssumptions` gives nonnegative bias kernels and histograms on finite windows and bins.
+1. `UmbrellaSamplingModel` gives nonnegative bias kernels and histograms on finite windows and bins.
    Every observed entry has positive kernel weight and every row and column has positive counts.
 2. Each window reweights the same underlying distribution by its own kernel.
 3. Boltzmann bias energies enter as dimensionless βV. No small-bias expansion is required.
 4. Disconnected window support can leave the relative normalization of components undetermined.
 5. `windowLaw_sum_one` normalizes one window on a nonempty finite set at positive β without
    histogram data.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -106,7 +113,7 @@ theorem singleWindow_pmf {β : ℝ} (hβ : 0 < β) (E V : X → ℝ) {S B : Fins
 end Canonical
 
 /-- Histogram entries may be effective counts. A positive entry requires support. -/
-structure ModelAssumptions (I X : Type*) [Fintype I] [Fintype X] where
+structure UmbrellaSamplingModel (I X : Type*) [Fintype I] [Fintype X] where
   /-- Window bias weights. -/
   kernel : I → X → ℝ
   /-- Histogram of sampled bins. -/
@@ -117,7 +124,7 @@ structure ModelAssumptions (I X : Type*) [Fintype I] [Fintype X] where
   row_pos : ∀ i, 0 < ∑ x, hist i x
   col_pos : ∀ x, 0 < ∑ i, hist i x
 
-variable (M : ModelAssumptions I X)
+variable (M : UmbrellaSamplingModel I X)
 
 /-- Sample size of a window. -/
 def count (i : I) := ∑ x, M.hist i x
@@ -351,7 +358,7 @@ theorem connected_unique_mod_gauge [Nonempty I] (hc : Connected M) {p q : Parame
     change q.2 x = p.2 x - c
     linarith [offsets i, h]
 
-private def separateWindows : ModelAssumptions Bool Bool where
+private def separateWindows : UmbrellaSamplingModel Bool Bool where
   kernel i x := if i = x then 1 else 0
   hist i x := if i = x then 1 else 0
   kernel_nonneg i x := by split <;> norm_num
@@ -362,7 +369,7 @@ private def separateWindows : ModelAssumptions Bool Bool where
 
 /-- Two disjoint one-bin windows admit independent shifts, even with all margins positive. -/
 theorem disconnected_nonidentifiable :
-    ∃ (M : ModelAssumptions Bool Bool) (p q : Parameters Bool Bool),
+    ∃ (M : UmbrellaSamplingModel Bool Bool) (p q : Parameters Bool Bool),
       ¬ Connected M ∧ WHAM M p ∧ WHAM M q ∧ ¬ ∃ c, q = shift p c := by
   let f (i : Bool) : ℝ := if i then 1 else 0
   let q : Parameters Bool Bool := (f, fun x => -f x)
@@ -391,7 +398,7 @@ theorem disconnected_nonidentifiable :
     linarith
 
 /-- Exact equilibrium histograms solve WHAM at the canonical free energies and log masses. -/
-theorem modelAssumptions_bridge [Nonempty X] {β : ℝ} (hβ : 0 < β) (E : X → ℝ)
+theorem UmbrellaSamplingModel_bridge [Nonempty X] {β : ℝ} (hβ : 0 < β) (E : X → ℝ)
     (hHist : ∀ i x, M.hist i x = count M i * (M.kernel i x * boltz β E x /
       (∑ y, M.kernel i y * boltz β E y))) :
     WHAM M ((fun i => -Real.log (∑ y, M.kernel i y * boltz β E y)),
@@ -412,7 +419,7 @@ theorem modelAssumptions_bridge [Nonempty X] {β : ℝ} (hβ : 0 < β) (E : X �
   apply (balanced_iff_wham M p).mp
   constructor <;> intro j <;> simp only [fit, count, pooled]
 
-private def overlappingWindows : ModelAssumptions Bool Bool where
+private def overlappingWindows : UmbrellaSamplingModel Bool Bool where
   kernel i x := if i && x then 3 else 1
   hist i x := if i then (if x then 3 else 1) else 2
   kernel_nonneg i x := by cases i <;> cases x <;> norm_num
@@ -422,7 +429,7 @@ private def overlappingWindows : ModelAssumptions Bool Bool where
   col_pos x := by cases x <;> norm_num [Fintype.sum_bool]
 
 /-- Two connected windows with different biases, different offsets, and positive bin masses. -/
-theorem model_exists : ∃ (M : ModelAssumptions Bool Bool) (p : Parameters Bool Bool),
+theorem model_exists : ∃ (M : UmbrellaSamplingModel Bool Bool) (p : Parameters Bool Bool),
     Connected M ∧ WHAM M p ∧ M.kernel true false ≠ M.kernel true true ∧ p.1 false ≠ p.1 true := by
   let f (i : Bool) : ℝ := if i then -Real.log 2 else 0
   let p : Parameters Bool Bool := (f, fun _ => -Real.log 2)

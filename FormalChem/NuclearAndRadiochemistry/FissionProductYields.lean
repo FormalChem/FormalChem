@@ -13,7 +13,7 @@ An event contributes both binary fragments, including two counts in a shared
 mass bin. The masses can refer to primary fragments or to products after prompt
 neutron emission, provided the event balance uses the same convention.
 
-## Physical scope
+## Physical Scope
 
 The primary event weights are nonnegative and sum to one. For complementary
 primary masses, the distribution of the lighter fragment determines both halves

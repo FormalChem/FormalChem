@@ -16,9 +16,9 @@ patterns and E enantiomeric pairs the two orbit counts are A + 2E and A + E.
 The model omits fluxional motion, geometric distortions and absolute configuration
 labels. See Harary and Palmer, *Graphical Enumeration* (1973), chapter 4.
 
-## ModelAssumptions
+## StereoisomerCountingModel
 
-1. `ModelAssumptions H` requires the subgroup of proper motions `H` to have index
+1. `StereoisomerCountingModel H` requires the subgroup of proper motions `H` to have index
    two in the full symmetry group. The other coset consists of improper motions.
 2. For a rigid regular tetrahedron or octahedron, each site carries one monodentate
    ligand. Exchanging two ligands of the same colour leaves the labelling unchanged.
@@ -28,6 +28,13 @@ labels. See Harary and Palmer, *Graphical Enumeration* (1973), chapter 4.
    orbits. Distortions or ligand exchange can also change the relevant site action.
 5. A singleton fibre represents an achiral pattern and a doubleton an enantiomeric
    pair. These counts give neither absolute configurations nor equilibrium abundances.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -38,7 +45,7 @@ open Equiv MulAction Chemlib.Structure.PolyaEnumeration
 open scoped BigOperators
 
 /-- The subgroup specifies the allowed proper motions of a finite action. -/
-structure ModelAssumptions {G : Type*} [Group G] (H : Subgroup G) : Prop where
+structure StereoisomerCountingModel {G : Type*} [Group G] (H : Subgroup G) : Prop where
   /-- Rotations have index two. -/
   index_two : H.index = 2
 
@@ -56,7 +63,7 @@ abbrev fullOrbit (x : X) := Quotient.mk (orbitRel G X) x
 
 /-- The fibre over a full orbit consists of the original and its image under
 any chosen improper operation. The two entries can coincide. -/
-theorem mirror_fibre (M : ModelAssumptions H) {t : G} (ht : t ∉ H) (x : X) :
+theorem mirror_fibre (M : StereoisomerCountingModel H) {t : G} (ht : t ∉ H) (x : X) :
     {q | forgetOrientation H q = fullOrbit x} =
       ({rotationOrbit H x, rotationOrbit H (t • x)} : Set _) := by
   ext q
@@ -78,7 +85,7 @@ theorem mirror_fibre (M : ModelAssumptions H) {t : G} (ht : t ∉ H) (x : X) :
 
 /-- A mirror orbit coincides with the original precisely when an improper
 operation stabilizes the labelled object itself. -/
-theorem mirror_eq_iff (M : ModelAssumptions H) {t : G} (ht : t ∉ H) (x : X) :
+theorem mirror_eq_iff (M : StereoisomerCountingModel H) {t : G} (ht : t ∉ H) (x : X) :
     rotationOrbit H (t • x) = rotationOrbit H x ↔ ∃ g : G, g ∉ H ∧ g • x = x := by
   constructor
   · intro he
@@ -101,7 +108,7 @@ noncomputable def multiplicity (q : orbitRel.Quotient G X) : ℕ :=
   Fintype.card {r : orbitRel.Quotient H X // forgetOrientation H r = q}
 
 /-- Number of rotation orbits above a full orbit. -/
-theorem mirror_multiplicity (M : ModelAssumptions H) (x : X) :
+theorem mirror_multiplicity (M : StereoisomerCountingModel H) (x : X) :
     multiplicity H (fullOrbit x) = if ∃ g : G, g ∉ H ∧ g • x = x then 1 else 2 := by
   classical
   obtain ⟨t, ht, _⟩ := H.index_eq_two_iff_exists_notMem_and.mp M.index_two
@@ -121,7 +128,7 @@ noncomputable def pairCount : ℕ :=
 
 variable (X) in
 /-- Decomposition into achiral orbits and mirror pairs. -/
-theorem orbit_decomposition (M : ModelAssumptions H) :
+theorem orbit_decomposition (M : StereoisomerCountingModel H) :
     Chemlib.Structure.BurnsideOrbits.orbitCount H X =
       achiralCount (X := X) H + 2 * pairCount (X := X) H ∧
     Chemlib.Structure.BurnsideOrbits.orbitCount G X =
@@ -150,7 +157,7 @@ theorem orbit_decomposition (M : ModelAssumptions H) :
 
 variable (X) in
 /-- Counts of the stereoisomer classes. -/
-theorem stereoisomer_counts (M : ModelAssumptions H) :
+theorem stereoisomer_counts (M : StereoisomerCountingModel H) :
     pairCount (X := X) H = Chemlib.Structure.BurnsideOrbits.orbitCount H X -
       Chemlib.Structure.BurnsideOrbits.orbitCount G X ∧
     achiralCount (X := X) H = 2 * Chemlib.Structure.BurnsideOrbits.orbitCount G X -
@@ -163,7 +170,7 @@ theorem stereoisomer_counts (M : ModelAssumptions H) :
 variable (X) [Fintype G]
 
 /-- Burnside averaging over the improper coset, including its exact denominator. -/
-theorem improper_burnside (M : ModelAssumptions H) :
+theorem improper_burnside (M : StereoisomerCountingModel H) :
     (∑ g : G with g ∉ H, Chemlib.Structure.BurnsideOrbits.fixedPointCount G X g) =
         Fintype.card H * achiralCount (X := X) H ∧
     achiralCount (X := X) H =
@@ -191,7 +198,7 @@ theorem improper_burnside (M : ModelAssumptions H) :
 
 omit [Fintype G] in
 /-- Count the individual chiral rotational orbits inside two-member fibres. -/
-theorem chiral_stereoisomer_count (M : ModelAssumptions H) :
+theorem chiral_stereoisomer_count (M : StereoisomerCountingModel H) :
     Fintype.card {r : orbitRel.Quotient H X // multiplicity H (forgetOrientation H r) = 2} =
       2 * (Chemlib.Structure.BurnsideOrbits.orbitCount H X -
         Chemlib.Structure.BurnsideOrbits.orbitCount G X) := by
@@ -213,7 +220,7 @@ end Mirror
 hypothesis for the orbit decomposition. -/
 theorem spatial_model {G : Subgroup Chemlib.Structure.PointGroupOperations.O3} (t : G)
     (h : t.val.val.det = -1) :
-    ModelAssumptions (Chemlib.Structure.PointGroupOperations.properRotations G) :=
+    StereoisomerCountingModel (Chemlib.Structure.PointGroupOperations.properRotations G) :=
   ⟨(ChiralityCriterion.normal_index_two_of_improper t h).2⟩
 
 /-- The permutation criterion agrees with spatial superposition on the regular
@@ -419,7 +426,8 @@ theorem octRotationGroup_order : Nat.card octRotationGroup = 24 := by
   rw [octRotationGroup, Subgroup.card_subtype, Nat.card_eq_fintype_card, group_orders.2.2.1]
 
 /-- Indices of rotation subgroups. -/
-theorem rotation_indices : ModelAssumptions tetraRot ∧ ModelAssumptions octRot := by
+theorem rotation_indices : StereoisomerCountingModel tetraRot ∧ StereoisomerCountingModel
+  octRot := by
   obtain ⟨ht, hf, ho, ha⟩ := group_orders
   have t := tetraRot.index_mul_card
   have o := octRot.index_mul_card
@@ -571,7 +579,7 @@ structure PatternCounts {G X : Type*} [Group G] [MulAction G X] [Fintype X]
   pair_count : pairCount (X := X) H = pairs
 
 private theorem counts_of_orbits {G X : Type*} [Group G] [MulAction G X] [Fintype X]
-    (H : Subgroup G) (M : ModelAssumptions H) {r f a e : ℕ}
+    (H : Subgroup G) (M : StereoisomerCountingModel H) {r f a e : ℕ}
     (hr : Nat.card (orbitRel.Quotient H X) = r) (hf : Nat.card (orbitRel.Quotient G X) = f)
     (ha : 2 * f - r = a) (he : r - f = e) : PatternCounts (X := X) H r f a e := by
   obtain ⟨hp, hA, _⟩ := stereoisomer_counts X H M

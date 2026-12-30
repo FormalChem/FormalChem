@@ -9,12 +9,11 @@ FormalChem separates reusable chemistry from per-paper work. The import directio
 ```text
 Mathlib v4.37.1  (pinned, external)
       │
-Chemlib/  (FormalChem/chemlib@v0.5.0)   Strictly audited stable upstream core library
+Chemlib/  (FormalChem/chemlib@v0.35.0)  Strictly audited stable upstream core library
       │
 FormalChem/                       Domain-oriented core library (this repository, FormalChem.*)
-      │   ├── <Domain>/            Verified modules, one directory per scientific domain
-      │   ├── Meta/                Typed domain, entry kind, status, axiom profile
-      │   └── Megatheorems/        Registered upstream axioms (registry, empty by default)
+      │   ├── <Domain>/            Verified modules, one directory per scientific domain (20 active domains)
+      │   └── Meta/                Typed domain, entry kind, status, axiom profile (1 infrastructure namespace)
       │
       └──▶ FormalChem/FormalChem-Research   (downstream companion repository)
            ├── Papers/<PaperSlug>/      Formalizations of one paper or one standard model
@@ -29,9 +28,8 @@ FormalChem/                       Domain-oriented core library (this repository,
 
 | Layer | Guarantee |
 |---|---|
-| `Chemlib/` (`FormalChem/chemlib@v0.5.0`) | The stable upstream core, split out in v0.5 and consumed as a pinned dependency; reusable definitions and theorems with no `sorry` and `standard_only` axioms |
+| `Chemlib/` (`FormalChem/chemlib@v0.35.0`) | The stable upstream core, split out in v0.5 and consumed as a pinned dependency; reusable definitions and theorems with no `sorry` and `standard_only` axioms |
 | `FormalChem/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the companion research tracks |
-| `Chemlib/Megatheorems/` | The only place an `axiom` may appear, registered and audited; the registry lives in the upstream core |
 | `FormalChem-Research` (companion repo) | Accompanying papers, conjecture-track suites, comparator challenges and the vendored persistence base, each with its own statement files, alignment notes and audit records |
 
 ## The catalog
@@ -59,7 +57,7 @@ Every declaration named in `verified_declarations` must resolve to a `.lean` fil
 
 | Field | Values |
 |---|---|
-| `domain` | the registered domains: the scientific domains plus the `Composition` interface domain, `Megatheorems` and `Meta` |
+| `domain` | the 21 registered namespaces: the 20 active scientific/interface domains plus the `Meta` infrastructure namespace (`Megatheorems` retired in `v0.12.0`) |
 | `kind` | `core_library`, `paper`, `conjecture`, `comparator` |
 | `status` | `planned`, `in_progress`, `statement_audited`, `proved` |
 | `axioms` | `standard_only`, `megatheorems`, `pending_proof` |
@@ -104,13 +102,13 @@ scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
 
 ## Assumption discipline
 
-Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a structure or a parameter record—`ModelAssumptions` in several domains, `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, and so on—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
+Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a domain-semantic premise structure—registered in `catalog/premise_structures.yaml` (e.g., `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, `CoupledClusterAmplitudeModel`, and 81 renamed domain-semantic structures)—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
 
-Almost every proved `core_library` module in `FormalChem/` carries a Lean module docstring (`/-!`), and most explicitly reference or document `ModelAssumptions`; in the remaining files the assumptions are those visible in theorem signatures and parameter records. The domain catalogue in [`domains/README.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), which tracks every core `proved` entry entry by entry—see also [`AI-POLICY.md`](AI-POLICY.md).
+Every one of the **306** library modules in `FormalChem/` carries a Lean module docstring (`/-!`) with a `## Physical Scope` section, and all **101** premise structures carry a same-file public zero-binder satisfiability witness and five-point `## Physical Scope` documentation. The domain catalogue in [`domains/README.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), which tracks every core `proved` entry entry by entry—see also [`AI-POLICY.md`](AI-POLICY.md).
 
 ## Axiom control
 
-Permitted axioms are exactly `propext`, `Classical.choice` and `Quot.sound`. Anything else must be registered in [`Chemlib/Megatheorems/registry.yaml`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/registry.yaml) with a reference, a justification, a discharge status and a review record; the admission rules are in [its README](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.md). Two guards apply:
+Permitted axioms are exactly `propext`, `Classical.choice` and `Quot.sound` (`standard_only`). The former `Megatheorems` namespace was retired in `chemlib@v0.34.0` and `FormalChem@v0.12.0`, so local `axiom` declarations are forbidden across the core library. Two guards apply:
 
 - `scripts/verify_axioms.sh` computes the transitive axiom set of each named theorem in the Lean environment and rejects `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler` under every profile.
 - `scripts/check_repo.py` rejects global automation attributes (`simp`, `grind`, `aesop`, `instance`, `default_instance`) on axioms in the megatheorem namespace. The scan is directory- and name-based and does not resolve aliases, so it narrows the risk of implicit use of a registered axiom rather than eliminating it; review still matters.

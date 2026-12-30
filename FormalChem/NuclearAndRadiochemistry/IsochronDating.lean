@@ -15,6 +15,13 @@ The lines used to test for a common initial ratio pass through the measured
 points with the slope dictated by the common age. Fitting a line to noisy data
 and estimating its slope error are statistical steps outside these balance laws.
 The uncertainty calculation propagates a supplied slope error at fixed decay rate.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

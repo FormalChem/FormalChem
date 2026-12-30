@@ -14,9 +14,9 @@ Consider AB(g) + e⁻ ⇌ A(g) + B⁻ at an electrode. Reduction is positive. Tw
 stagnant layers deliver AB to the electrode. The anion activity is buffered and
 absorbed into the formal potential. Gas activities use the same standard pressure.
 
-## ModelAssumptions
+## TransportStoichiometryModel
 
-- **Premise structure**: `ModelAssumptions` supplies two positive Fick slabs, a positive
+- **Premise structure**: `TransportStoichiometryModel` supplies two positive Fick slabs, a positive
   exchange current density and a transfer coefficient between zero and one.
 - **Physical idealizations**: One electron is transferred per event. The interfacial
   Butler–Volmer law uses the equilibrium voltage minus the applied voltage. Both
@@ -29,6 +29,13 @@ absorbed into the formal potential. Gas activities use the same standard pressur
   identities describe reaction contributions only, excluding reservoir exchange.
 - **Regime-independent results**: The two atomic balances and charge conservation
   hold for arbitrary signed extents, independently of kinetic and transport laws.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -45,7 +52,7 @@ open Chemlib.Thermodynamics.EquationOfStateClass
 open Chemlib.Electrochemistry.NernstQuantityBridge
 
 /-- Isothermal electrode with two diffusion layers in series. -/
-structure ModelAssumptions where
+structure TransportStoichiometryModel where
   /-- Outer diffusion slab. -/
   outer : FickSlab
   /-- Inner diffusion slab. -/
@@ -58,19 +65,19 @@ structure ModelAssumptions where
   transfer_mem : transfer ∈ Set.Ioo (0 : ℝ) 1
 
 /-- Different layer conductances and a symmetric transfer barrier in scaled units. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem TransportStoichiometryModel_nonempty : Nonempty TransportStoichiometryModel :=
   ⟨⟨⟨1, 1, one_pos, one_pos⟩, ⟨1, 2, one_pos, by norm_num⟩, 1, 1 / 2, one_pos,
     by norm_num [Set.mem_Ioo]⟩⟩
 
 /-- Species ordered as AB, A, B⁻ and e⁻, with reduction as the single column. -/
 def reduction : Matrix (Fin 4) Unit ℤ := Matrix.of fun i _ => ![-1, 1, 1, -1] i
 
-instance : StoichiometricSystem ModelAssumptions (Fin 4) Unit where
+instance : StoichiometricSystem TransportStoichiometryModel (Fin 4) Unit where
   ν _ := reduction
   change _ := (castReal reduction).mulVec
   balance _ _ := rfl
 
-variable (a : ModelAssumptions)
+variable (a : TransportStoichiometryModel)
 
 /-- The reaction source term preserves A atoms, B atoms and total signed charge. -/
 theorem atoms_and_charge (ξ : ℝ) :

@@ -6,7 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Artanh
 /-!
 # Exact block-spin decimation of the one-dimensional Ising chain
 
-## ModelAssumptions
+## Physical Scope
 
 The periodic chain has uniform nearest-neighbour coupling, zero external field and
 dimensionless coupling `K = βJ`. A block of size `b ≥ 1` retains both endpoints and
@@ -14,6 +14,11 @@ sums over its `b - 1` interior spins. The flow and correlation-length statements
 ferromagnetic coupling. The zero-temperature endpoint is represented by `t = 1`
 in the compactified coordinate `t = tanh K`. Lengths are measured in the lattice
 spacings of the corresponding chain. The thermal exponent uses `u = exp (-2K)`.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

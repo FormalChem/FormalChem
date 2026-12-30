@@ -39,7 +39,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **编译器信任公理。** `Lean.ofReduceBool` 与 `Lean.trustCompiler`：会让原生求值替代证明，任何档位下都被拒绝，与 `sorryAx` 并列。
 
-**Megatheorem。** `ChemPaperLib/Megatheorems/` 中的已登记上游公理，须满足[其 README](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.zh-CN.md) 的准入条件。注册表当前为空。
+**Megatheorem（已退役）。** 历史保留用于登记上游公理的命名空间（`Chemlib/Megatheorems/`），已于 `chemlib@v0.34.0` 与 `FormalChem@v0.12.0` 退役。当前全部活跃核心定理均在 `standard_only` 公理（`propext`、`Classical.choice`、`Quot.sound`）下核验通过。
 
 **传染防火墙。** 禁止在公理上施加全局自动化属性（`simp`、`grind`、`aesop`、`instance`、`default_instance`）的 CI 规则，避免注册公理在无关证明中被隐式消解。
 
@@ -49,7 +49,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 ## 假设与模型
 
-**`ModelAssumptions`。** 承载结论经验内容的类型化结构——理想溶液、稀溶液、平均场相互作用等——作为前提传入，使物理近似不会藏进定义。若干域使用该名字，其他域使用字段承载同样约束的参数记录。模块若有文档字符串或 `## ModelAssumptions` 小节会以文字复述，[`domains/README.md`](domains/README.md) 按域汇总。
+**前提结构体与 `## Physical Scope`。** 承载结论经验内容的类型化领域语义结构（登记于 `catalog/premise_structures.yaml`）——理想溶液、稀溶液、平均场相互作用等——作为前提传入，使物理近似不会藏进定义。每个前提结构体均附同文件公开非空见证，每个库模块均配备 `## Physical Scope` 文档小节（含前提模块为五点式），由 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) 与 [`domains/README.md`](domains/README.md) 按域汇总。
 
 **理想溶液。** 活度系数为 1，浓度可代替活度的模型。`M3-AcidBase` 与 `M3-BeerLambert` 使用。
 

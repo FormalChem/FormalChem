@@ -11,6 +11,13 @@ Angular momenta are measured in units of ℏ. The projection of the magnetic mom
 determines the first-order coupling. We use exact rational arithmetic for the
 dimensionless factors and line positions, and real numbers for energies and
 frequencies. The line sets describe magnetic selection rules, without intensities.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -20,13 +20,20 @@ With ΔHᵣ = products minus reactants and ΔCₚ = 0, the energy balance reads
 T = T₀ − (ΔHᵣ/Cₚ,tot) X. For Cₚ,tot > 0 the rise increases strictly with X only for
 ΔHᵣ < 0, when T − T₀ = |ΔHᵣ| X / Cₚ,tot; ΔHᵣ > 0 gives cooling.
 
-## ModelAssumptions
+## AdiabaticReactorModel
 
-- **Premise structure**: `ModelAssumptions` gives inlet state, kinetics and thermal response.
+- **Premise structure**: `AdiabaticReactorModel` gives inlet state, kinetics and thermal response.
 - **Physical idealizations**: An insulated well-mixed tank with constant species heat capacities.
 - **Validity regime**: Positive residence time and inertia, exothermic conversion.
 - **Failure modes**: The scalar transient excludes independent concentration dynamics.
 - **Regime-independent results**: The outlet balance allows nonzero reaction ΔCp.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -400,7 +407,7 @@ open Chemlib.Foundations Chemlib.Foundations.Units Chemlib.Foundations.QuantityB
 open Chemlib.ChemicalEngineering.Reactors
 
 /-- Inlet conditions and kinetic data at the trial outlet temperature. -/
-structure ModelAssumptions extends Chemlib.Foundations.Premises.ThermalState where
+structure AdiabaticReactorModel extends Chemlib.Foundations.Premises.ThermalState where
   /-- Outlet temperature. -/
   outlet : Premises.PositiveTemperature
   /-- Residence time. -/
@@ -420,11 +427,11 @@ structure ModelAssumptions extends Chemlib.Foundations.Premises.ThermalState whe
   inertia_pos : 0 < inertia
 
 /-- A first-order tank with unit residence time and a half-conversion steady state. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem AdiabaticReactorModel_nonempty : Nonempty AdiabaticReactorModel :=
   ⟨⟨thermalStateOf 1 zero_lt_one, ⟨3 / 2, by norm_num⟩, ⟨1⟩, fun _ => 1, ⟨-1⟩, ⟨1⟩,
     1, zero_lt_one, zero_lt_one, by norm_num, zero_lt_one, zero_lt_one⟩⟩
 
-variable (s : ModelAssumptions)
+variable (s : AdiabaticReactorModel)
 
 /-- Full-conversion rise as a temperature difference. -/
 def temperatureRise : Quantity (base .temperature) :=

@@ -15,6 +15,13 @@ exit-time densities on nonnegative elapsed times.
 
 Reference: P. V. Danckwerts, Continuous flow systems: distribution of
 residence times, Chemical Engineering Science 2 (1953), 1-13.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

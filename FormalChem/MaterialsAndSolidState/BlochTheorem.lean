@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Fourier.ZMod
 /-!
 # Bloch reduction on a finite Bravais lattice
 
-## ModelAssumptions
+## Physical Scope
 
 The primitive lattice directions have positive, possibly different periods.
 Born–von Karman boundary conditions identify cells modulo these periods.
@@ -25,6 +25,11 @@ can differ for oblique lattices. Both reductions preserve the spectrum.
 
 The one-dimensional specialization includes a repeated intracell operator
 and real nearest-neighbor hopping. Its scalar dispersion uses one orbital.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -713,7 +718,7 @@ theorem model_exists : ∃ f : State 4 ℂ, f ≠ 0 ∧
   · norm_num [disp]
 
 /-- The chain spectrum is the union of fibers in the first Brillouin zone. -/
-theorem modelAssumptions_bridge [FiniteDimensional ℂ E] (V : End ℂ E) (t : ℝ) :
+theorem blochTheoremModel_bridge [FiniteDimensional ℂ E] (V : End ℂ E) (t : ℝ) :
     spectrum ℂ (chain (N := N) V t) =
       {e | ∃ k ∈ Set.Ioc (-Real.pi) Real.pi, ∃ q : ZMod N,
         Circle.exp (momentum q) = Circle.exp k ∧ (fiber (chain V t) q).HasEigenvalue e} := by

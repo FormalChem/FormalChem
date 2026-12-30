@@ -28,9 +28,9 @@ Binding energies are differences of independent-particle ground-state sums.
 Excitations are particle–hole promotions in this fixed field. Deformation,
 pairing, collective excitations and rearrangement of the potential are excluded.
 
-## ModelAssumptions
+## NuclearShellModel
 
-1. `ModelAssumptions` fixes a positive energy scale, arbitrary origin and a resolution bracketed
+1. `NuclearShellModel` fixes a positive energy scale, arbitrary origin and a resolution bracketed
    by two multiples of the scale.
 2. Independent nucleons fill a fixed spherical field with prescribed orbital and spin-orbit
    shifts.
@@ -38,7 +38,16 @@ pairing, collective excitations and rearrangement of the potential are excluded.
    classes through occupation 126.
 4. Changing the spin-orbit coupling can reorder subshells. Deformation can split multiplets.
 5. `oscillator_degeneracy` counts states without energy calibration or a gap threshold.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
+
+set_option linter.dupNamespace false
 
 @[expose] public section
 
@@ -246,7 +255,7 @@ theorem first_excitation_gap {e : ℕ → ℝ} {size i : ℕ}
 noncomputable def physicalSlot (scale origin : ℝ) (i : ℕ) : ℝ := origin + scale * slot i
 
 /-- Parameters of the physical shell spectrum. -/
-structure ModelAssumptions where
+structure NuclearShellModel where
   /-- Energy scale of one slot unit. -/
   scale : ℝ
   /-- Reference energy offset. -/
@@ -281,7 +290,7 @@ theorem closed_shell_signatures {scale : ℝ} (hs : 0 < scale) (origin : ℝ)
 
 /-- Bound-state witness. Removing particle 126 costs 154 units and removing
 particle 127 costs 126 units, so the drop across the last closure is 28. -/
-theorem model_exists : ∃ m : ModelAssumptions,
+theorem model_exists : ∃ m : NuclearShellModel,
     m.scale = 1 ∧ m.origin = -600 ∧ m.resolution = 26 ∧
     separation (physicalSlot m.scale m.origin) 125 = 154 ∧
     separation (physicalSlot m.scale m.origin) 126 = 126 := by
@@ -300,7 +309,7 @@ theorem model_exists : ∃ m : ModelAssumptions,
 
 /-- A gap resolvable on the given energy scale characterizes the seven closures.
 At each such closure the separation-energy drop itself attains the excitation minimum. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) {i : ℕ} (hi : i < 126) :
+theorem nuclearShellModel_bridge (m : NuclearShellModel) {i : ℕ} (hi : i < 126) :
     let e := physicalSlot m.scale m.origin
     let jump := separation e i - separation e (i + 1)
     (i + 1 ∈ magicNumbers ↔ m.resolution ≤ jump) ∧

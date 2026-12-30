@@ -9,7 +9,7 @@ public import Mathlib.Order.Monotone.Basic
 /-!
 # Nuclear shielding, chemical shift and the field-independent ppm scale
 
-## Physical scope
+## Physical Scope
 
 A single isolated spin sits in a uniform applied field `B0`. Its nucleus carries an
 isotropic shielding constant `sigma`, taken smaller than one, so that the local field

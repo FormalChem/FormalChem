@@ -11,7 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 # Finite-lattice Kohn–Sham theory
 
-## Physical scope
+## Physical Scope
 
 The interacting states may be wavefunctions or ensembles. The one-body variable is a real
 density matrix: its diagonal is the site density, orthogonal conjugation rotates the

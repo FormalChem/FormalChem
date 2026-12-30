@@ -13,6 +13,13 @@ Perron vector attains both bounds in the interior of the cone.
 Reference: A. Berman and R. J. Plemmons, *Nonnegative Matrices in the
 Mathematical Sciences* (1994), Chapter 2, formula (2.11) and exercise (2.12) for the
 irreducible case.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -14,6 +14,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 An oriented separation hypothesis orders successive crossings. The local flow box
 then identifies the periodic orbit in a compact regular limit set. The harmonic
 oscillator and the polynomial Hopf field illustrate confinement to an annulus.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

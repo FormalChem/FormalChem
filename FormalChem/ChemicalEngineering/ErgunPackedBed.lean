@@ -18,6 +18,13 @@ length τ times the bed length. Solving the radial Stokes boundary value problem
 with no slip and averaging over the cross section gives the viscous coefficient
 32 τ. The tortuosity and shape factor τ = 25/12 and the kinetic head-loss
 coefficient f_K = 7/3 are empirical inputs for the packed bed.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

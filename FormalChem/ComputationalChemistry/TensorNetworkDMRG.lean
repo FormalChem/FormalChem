@@ -16,11 +16,18 @@ coefficient map is the composition of the two block maps through the virtual bon
 Its Schmidt coefficients are the singular values of this composition. Squared
 Hilbert–Schmidt distance is the squared state-vector distance before renormalization.
 
-## ModelAssumptions
+## TensorNetworkDMRGModel
 
 Finite complex Hilbert spaces, an open cut and a normalized pure state. For a local
 update the linear map from the active tensor to the full state fixes both environments.
 Minimization is exact over its nonzero image, before any subsequent truncation.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -47,7 +54,7 @@ def modes (T : E →ₗ[ℂ] F) := T.isSymmetric_adjoint_comp_self.eigenvectorBa
 abbrev weight (T : E →ₗ[ℂ] F) (i : ℕ) := T.singularValues i ^ 2
 
 /-- A contracted open-boundary MPS, normalized by its total Schmidt weight. -/
-structure ModelAssumptions (E F : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+structure TensorNetworkDMRGModel (E F : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [FiniteDimensional ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
     [FiniteDimensional ℂ F] (χ : ℕ) where
   /-- Left block of the cut. -/
@@ -144,7 +151,7 @@ private theorem entropy_bound (s : Finset ℕ) (p : ℕ → ℝ) (hp : ∀ i ∈
     _ = _ := by rw [sum_add_distrib, sum_sub_distrib, ← sum_mul, hn]; simp [hc.ne']
 
 /-- Entropy is bounded by the logarithm of the bond dimension. -/
-theorem entropy_le_log_bond {χ : ℕ} (m : ModelAssumptions E F χ) :
+theorem entropy_le_log_bond {χ : ℕ} (m : TensorNetworkDMRGModel E F χ) :
     entropy (m.leftBlock.comp m.rightBlock) ≤ Real.log χ := by
   let T := m.leftBlock.comp m.rightBlock
   have h := entropy_bound T.singularValues.support (weight T)
@@ -361,7 +368,7 @@ theorem chain_cut_rank_le {α β : Type*} [Fintype β] [DecidableEq β] {χ : �
 
 /-- A normalized MPS has a quantitative entropy bound on the squared error of
 a fixed-rank cut approximation. -/
-theorem entropy_controls_discardedWeight {χ : ℕ} (m : ModelAssumptions E F χ) (k : ℕ) :
+theorem entropy_controls_discardedWeight {χ : ℕ} (m : TensorNetworkDMRGModel E F χ) (k : ℕ) :
     let T := m.leftBlock.comp m.rightBlock
     Real.log (k + 1 : ℝ) * discardedWeight T k ≤ entropy T := by
   classical
@@ -489,7 +496,7 @@ theorem ground_state_representable {m n : ℕ}
   · exact (cutMap ψ).finrank_range_le.trans_eq finrank_euclideanSpace_fin
 
 /-- A maximally entangled two-level cut: both Schmidt weights are one half. -/
-theorem model_exists : ∃ m : ModelAssumptions (Bond 2) (Bond 2) 2,
+theorem model_exists : ∃ m : TensorNetworkDMRGModel (Bond 2) (Bond 2) 2,
     ∀ i < 2, weight (m.leftBlock.comp m.rightBlock) i = 1 / 2 := by
   let c : ℝ := (Real.sqrt 2)⁻¹
   let T : Bond 2 →ₗ[ℂ] Bond 2 := (c : ℂ) • LinearMap.id
@@ -519,7 +526,7 @@ theorem model_exists : ∃ m : ModelAssumptions (Bond 2) (Bond 2) 2,
   · simpa only [id_comp] using hw
 
 /-- Rank, entropy and truncation bounds for the contracted state. -/
-theorem modelAssumptions_bridge {χ : ℕ} (m : ModelAssumptions E F χ) :
+theorem TensorNetworkDMRGModel_bridge {χ : ℕ} (m : TensorNetworkDMRGModel E F χ) :
     let T := m.leftBlock.comp m.rightBlock
     T.singularValues.support.card ≤ χ ∧ entropy T ≤ Real.log χ ∧
     ∀ k (B : E →ₗ[ℂ] F), finrank ℂ B.range ≤ k →

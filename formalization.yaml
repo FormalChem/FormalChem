@@ -3,7 +3,7 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.34.1
+upstream_rev: v0.35.0
 license: Apache-2.0
 lean_version: 4.37.1
 toolchain: leanprover/lean4:v4.37.1
@@ -28,7 +28,6 @@ domains:
 - ComputationalChemistry
 - EnvironmentalAndGeochemistry
 - Composition
-- Megatheorems
 - Meta
 entries:
 - id: M3-MolecularDynamics
@@ -511,7 +510,7 @@ entries:
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_diff
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.gibbs_eq_iff
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_zero_flux_of_pos_temp
-    - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.SedimentationEquilibriumModel_nonempty
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_energy_ratio
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.empty_site_limit
     - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.closed_gibbs
@@ -566,7 +565,7 @@ entries:
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_neg
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti
-    - FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.ReactionEnthalpy.ReactionEnthalpyModel_nonempty
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.feed_balance
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.outlet_bounds
     - FormalChem.ChemicalEngineering.ReactionEnthalpy.fractional_heat_duty
@@ -698,8 +697,8 @@ entries:
     - FormalChem.AnalyticalChemistry.ConductometricTitration.weak_increases_before
     - FormalChem.AnalyticalChemistry.ConductometricTitration.weak_steepens_iff
     - FormalChem.AnalyticalChemistry.ConductometricTitration.weak_unique_intersection_iff
-    - FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_nonempty
-    - FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_bridge
+    - FormalChem.AnalyticalChemistry.ConductometricTitration.ConductometricTitrationModel_nonempty
+    - FormalChem.AnalyticalChemistry.ConductometricTitration.ConductometricTitrationModel_bridge
 - id: M4-W7-RedoxIndicatorTransition
   title: Redox indicator transition ranges and end-point detection
   domain: AnalyticalChemistry
@@ -725,14 +724,14 @@ entries:
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.two_electron_half_width
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_overlap_iff
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_on_monotone_segment_iff
-    - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_nonempty
+    - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.RedoxIndicatorTransitionModel_nonempty
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_of_electrochem_balance
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_of_ratio
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_at_formalPotential
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_hasDerivAt
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_max_slope_iff
     - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.mem_transitionRange_iff_oxFraction
-    - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_bridge
+    - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.RedoxIndicatorTransitionModel_bridge
 - id: M4-W6-OsmoticVirial
   title: Osmotic virial expansion for protein solutions
   domain: Biochemistry
@@ -758,9 +757,9 @@ entries:
     - FormalChem.Biochemistry.OsmoticVirial.repulsive_pressure_excess
     - FormalChem.Biochemistry.OsmoticVirial.attractive_pressure_deficit
     - FormalChem.Biochemistry.OsmoticVirial.quadratic_osmotic_stability
-    - FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_nonempty
-    - FormalChem.Biochemistry.OsmoticVirial.ModelAssumptions.temp_pos
-    - FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_bridge
+    - FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel_nonempty
+    - FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel.temp_pos
+    - FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel_bridge
 - id: M4-W6-ScatchardAnalysis
   title: Scatchard transformation and its statistical limitations
   domain: Biochemistry
@@ -871,7 +870,7 @@ entries:
     - FormalChem.Electrochemistry.FaradayLaws.efficiency_mem_unitInterval
     - FormalChem.Electrochemistry.FaradayLaws.efficiency_eq_one_iff
     - FormalChem.Electrochemistry.FaradayLaws.efficiency_singlePathway
-    - FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_nonempty
+    - FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel_nonempty
     - FormalChem.Electrochemistry.FaradayLaws.passedCharge_hasDerivAt
     - FormalChem.Electrochemistry.FaradayLaws.depositedMass_hasDerivAt
     - FormalChem.Electrochemistry.FaradayLaws.multiPathway_charge_conservation
@@ -879,7 +878,7 @@ entries:
     - FormalChem.Electrochemistry.FaradayLaws.multiPathway_efficiency_sum_eq_one_iff
     - FormalChem.Electrochemistry.FaradayLaws.faradayMass_dim
     - FormalChem.Electrochemistry.FaradayLaws.depositedMassQuantity_eq_faradayFirstLaw
-    - FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_bridge
+    - FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel_bridge
 - id: M4-W7-BirkhoffVonNeumann
   title: Birkhoff-von Neumann theorem on doubly stochastic matrices
   domain: Foundations
@@ -980,10 +979,10 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.primaryRate_le_shieldedRate
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.exposureDose_constant
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.time_distance_shielding
-    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.modelAssumptions_nonempty
-    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_bounds
-    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_le_total
-    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.exposure_from_reference
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel_nonempty
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel.primary_bounds
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel.primary_le_total
+    - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel.exposure_from_reference
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.doseWeighting_nonempty
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.uniformDose_derivative
     - FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.dose_ratio_units
@@ -1015,10 +1014,10 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.mass_lt_of_specificActivity_gt
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.aliquot_specificActivity
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.isotopeDilution_unknownMass
-    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.modelAssumptions_nonempty
-    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.corrected_yield
-    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.uncorrected_yield
-    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.max_iff_carrier_free
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel_nonempty
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel.corrected_yield
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel.uncorrected_yield
+    - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel.max_iff_carrier_free
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.isotopeDilutionAssumptions_nonempty
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.fraction_mem
     - FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.IsotopeDilutionAssumptions.true_activity
@@ -1083,10 +1082,10 @@ entries:
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_at_one
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_error
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_strictMono
-    - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_nonempty
+    - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.PhotometricBeerLambertModel_nonempty
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.transmittance_of_radiativeAttenuation
     - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.radiativeAttenuation_error_bound
-    - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_bridge
+    - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.PhotometricBeerLambertModel_bridge
 - id: M4-W10-StandardAdditionAndInternalStandard
   title: Standard addition and internal standardization
   domain: AnalyticalChemistry
@@ -1204,8 +1203,8 @@ entries:
     - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.double_lone_equatorial
     - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.octahedral_preferred_iff
     - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.octahedral_trans_before_cis
-    - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_nonempty
-    - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_bridge
+    - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.vseprGeometryModel_nonempty
+    - FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.vseprGeometryModel_bridge
 - id: M4-W10-DopplerBroadening
   title: Doppler broadening, Gaussian line shape and the Voigt profile
   domain: SpectroscopyAndPhotochemistry
@@ -1336,8 +1335,8 @@ entries:
     - FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_iff_reciprocalTemperature
     - FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_feasible_iff
     - FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono
-    - FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty
-    - FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge
+    - FormalChem.SurfaceAndCatalysis.Deactivation.DeactivationModel_nonempty
+    - FormalChem.SurfaceAndCatalysis.Deactivation.DeactivationModel_bridge
 - id: M4-W9-ResidenceTimeDistribution
   title: Residence time distributions of ideal reactors
   domain: ChemicalEngineering
@@ -1464,7 +1463,7 @@ entries:
     - FormalChem.Foundations.KKTDuality.optimal_iff_kkt
     - FormalChem.Foundations.KKTDuality.kkt_iff_zero_gap
     - FormalChem.Foundations.KKTDuality.active_with_zero_multiplier
-    - FormalChem.Foundations.KKTDuality.modelAssumptions_bridge
+    - FormalChem.Foundations.KKTDuality.kktDualityModel_bridge
 - id: M4-W13-Majorization
   title: Karamata majorization inequality and Schur convexity
   domain: Foundations
@@ -1690,8 +1689,8 @@ entries:
     - FormalChem.MaterialsAndSolidState.VoigtReussBounds.identical_phases_effective
     - FormalChem.MaterialsAndSolidState.VoigtReussBounds.pure_phase_effective
     - FormalChem.MaterialsAndSolidState.VoigtReussBounds.distinct_phases_can_attain_either
-    - FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_nonempty
-    - FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_bridge
+    - FormalChem.MaterialsAndSolidState.VoigtReussBounds.VoigtReussBoundsModel_nonempty
+    - FormalChem.MaterialsAndSolidState.VoigtReussBounds.VoigtReussBoundsModel_bridge
 - id: M4-W13-BetaDecayEnergetics
   title: Beta-decay energetics and the competition with electron capture
   domain: NuclearAndRadiochemistry
@@ -1717,7 +1716,7 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.ultrarelativistic_mean
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.nonrelativistic_mean
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.no_common_mean_fraction
-    - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.modelAssumptions_nonempty
+    - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.BetaDecayEnergeticsModel_nonempty
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.massEnergy_value
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.mass_defect_release
     - FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.betaPlus_SI_iff
@@ -1876,8 +1875,8 @@ entries:
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.subNernstianSlope
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.mixedDecadeSlope
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.firstOrderInterference
-    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_nonempty
-    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_bridge
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel_nonempty
+    - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel_bridge
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_partition_ratio
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_membrane_fractions
     - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_phaseBoundaryPotential
@@ -1942,8 +1941,8 @@ entries:
     - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.smoothedLine_shape
     - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.smoothedLine_half_max
     - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.lorentzian_resolution_loss
-    - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_nonempty
-    - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_bridge
+    - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.SignalAveragingModel_nonempty
+    - FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.SignalAveragingModel_bridge
 - id: M4-W11-CoulometricAnalysis
   title: Coulometric analysis and Faraday's law
   domain: AnalyticalChemistry
@@ -2090,7 +2089,7 @@ entries:
     - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_positive_definite_subspace
     - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_eq_iff_local_minimum
     - FormalChem.ComputationalChemistry.GeometryOptimization.morseIndex_has_higher_and_lower
-    - FormalChem.ComputationalChemistry.GeometryOptimization.modelAssumptions_nonempty
+    - FormalChem.ComputationalChemistry.GeometryOptimization.GeometryOptimizationModel_nonempty
     - FormalChem.ComputationalChemistry.GeometryOptimization.hessian_positive_iff
 - id: M4-W12-NormalModesThermochemistry
   title: Normal modes, zero-point energy and harmonic thermochemistry
@@ -2117,7 +2116,7 @@ entries:
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.helmholtz_additive
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.thermalCorrections_additive
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.quartic_minimum_flat_mode
-    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.modelAssumptions_nonempty
+    - FormalChem.ComputationalChemistry.NormalModesThermochemistry.NormalModesThermochemistryModel_nonempty
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.thermalEnergy_pos
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.spacing_pos
     - FormalChem.ComputationalChemistry.NormalModesThermochemistry.spacing_ratio_units
@@ -2150,7 +2149,7 @@ entries:
     - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.kernel_best_linear_unbiased
     - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.gaussian_posterior
     - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.covariance_only_counterexample
-    - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.KernelPotentialModel_bridge
 - id: M4-W12-BasisSetSuperpositionError
   title: Basis-set superposition error and counterpoise correction
   domain: ComputationalChemistry
@@ -2176,7 +2175,7 @@ entries:
     - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.reference_split_nonunique
     - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.strict_enlargement_equal_energy
     - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.counterpoise_inexact_example
-    - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.BasisSetSuperpositionError.BasisSetSuperpositionErrorModel_bridge
 - id: M4-W12-OverpotentialDecomposition
   title: Decomposition of cell overpotential
   domain: Electrochemistry
@@ -2334,8 +2333,8 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.DecayHeat.long_irradiation_limit
     - FormalChem.NuclearAndRadiochemistry.DecayHeat.wayWigner_measured_samples
     - FormalChem.NuclearAndRadiochemistry.DecayHeat.wayWigner_firstHour_fraction
-    - FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_nonempty
-    - FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_bridge
+    - FormalChem.NuclearAndRadiochemistry.DecayHeat.DecayHeatModel_nonempty
+    - FormalChem.NuclearAndRadiochemistry.DecayHeat.DecayHeatModel_bridge
 - id: M4-W14-FissionProductYields
   title: 'Fission product yields: normalisation and mass distribution'
   domain: NuclearAndRadiochemistry
@@ -2409,13 +2408,13 @@ entries:
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.enantiotopic_replacements_chiral
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.prochiral_parent_symmetries
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.prochiral_unique_enantiotopic_pair
-    - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_realized
+    - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ProchiralityModel_realized
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.whole_scaffold_counterexample
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.face_undefined_iff_coplanar
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.proper_frame_preserves_face
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.improper_frame_exchanges_faces
     - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.reflection_exchanges_re_si
-    - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_bridge
+    - FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ProchiralityModel_bridge
 - id: M4-W14-SN2WaldenInversion
   title: 'Bimolecular nucleophilic substitution: backside attack and Walden inversion'
   domain: OrganicAndInorganic
@@ -2478,7 +2477,7 @@ entries:
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.eyring_single_parameter_iff
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.selectivity_increases_iff
     - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.recover_two_couplings
-    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.modelAssumptions_bridge
+    - FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.GrunwaldWinsteinModel_bridge
 - id: M4-W14-BellEvansPolanyiRelation
   title: Bell-Evans-Polanyi local linear free-energy relation
   domain: OrganicAndInorganic
@@ -2611,7 +2610,7 @@ entries:
   verified_declarations:
   - module: FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula
     declarations:
-    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_satisfiable
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.BetheWeizsackerMassModel_satisfiable
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.massDefect_five_terms
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.smoothBinding_strictConcave
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.smoothBinding_vertex_gap
@@ -2637,7 +2636,7 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_second_deriv
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermi_quadratic_term
     - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.liquidDrop_smoothBinding_eq
-    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_bridge
+    - FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.BetheWeizsackerMassModel_bridge
 - id: M4-W15-HundsRulesTermSymbols
   title: Hund's rules and term symbols from microstate counting
   domain: OrganicAndInorganic
@@ -2662,9 +2661,9 @@ entries:
     - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.hund_third_below
     - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.hund_third_above
     - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.half_filled_level
-    - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_satisfiable
-    - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_nonempty
-    - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_bridge
+    - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_satisfiable
+    - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_nonempty
+    - FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_bridge
 - id: M4-W15-DissociativeAdsorption
   title: Dissociative Langmuir adsorption of diatomic molecules
   domain: SurfaceAndCatalysis
@@ -2722,9 +2721,9 @@ entries:
     - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.chargeBalance_existsUnique
     - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.titrationPH_strictMono
     - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.bufferCapacity_hasDerivAt_pos
-    - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_satisfiable
+    - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.PolyproticSpeciationModel_satisfiable
     - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.separated_diprotic_counterexample
-    - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_bridge
+    - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.PolyproticSpeciationModel_bridge
 - id: M4-W15-IsotopePatternMassSpectrometry
   title: Isotope patterns in mass spectrometry
   domain: AnalyticalChemistry
@@ -2789,7 +2788,7 @@ entries:
   verified_declarations:
   - module: FormalChem.SurfaceAndCatalysis.BETIsotherm
     declarations:
-    - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.betIsothermModel_nonempty
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine
@@ -2805,7 +2804,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine_twoLayer_counterexample
-    - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+    - FormalChem.SurfaceAndCatalysis.BETIsotherm.betIsothermModel_bridge
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_supersaturation_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_monolayer_counterexample
     - FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_limit
@@ -2924,8 +2923,8 @@ entries:
     - FormalChem.Electrochemistry.RandlesSevcik.peak_potentials_scan_rate_independent
     - FormalChem.Electrochemistry.RandlesSevcik.adsorption_peak_current
     - FormalChem.Electrochemistry.RandlesSevcik.scan_rate_discrimination
-    - FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_nonempty
-    - FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_bridge
+    - FormalChem.Electrochemistry.RandlesSevcik.RandlesSevcikModel_nonempty
+    - FormalChem.Electrochemistry.RandlesSevcik.RandlesSevcikModel_bridge
 - id: M4-W16-IrvingWilliamsSeries
   title: 'Irving-Williams series: full-shell 3d LFSE double hump and Mn-Zn stability order'
   domain: OrganicAndInorganic
@@ -2935,7 +2934,7 @@ entries:
   axioms: standard_only
   notes: The double-humped peaks (at d3 and d8) belong to the full 3d-shell high-spin LFSE weight, whereas the full Mn < Fe
     < Co < Ni < Cu > Zn (d5-d10) stability order requires the early Mn-Ni step margins (increment p n > -(2/5) * gain p for
-    n = 5, 6, 7, implied in ModelAssumptions by contracting radii, positive chargeFactor, and enhanced ligand field) in addition
+    n = 5, 6, 7, implied in the JahnTellerModel by contracting radii, positive chargeFactor, and enhanced ligand field) in addition
     to the explicit Ni < Cu and Cu > Zn margin conditions (a parameter set with Zn more stable than Cu shows the Zn margin
     condition cannot be dropped). With a positive d9 distortion term, the raw residual (logK - ionic) is not affine in unit
     LFSE across d5-d10, whereas the distortion-corrected residual (logK - ionic - (if n = 9 then distortion else 0) = weight
@@ -2956,9 +2955,9 @@ entries:
     - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.reversed_field_counterexample
     - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.enhanced_field_counterexample
     - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_of_assumptions
-    - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_satisfiable
+    - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.IrvingWilliamsModel_satisfiable
     - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.distortion_obstructs_affine_residual
-    - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_bridge
+    - FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.IrvingWilliamsModel_bridge
 - id: M4-W16-MaierSaupeNematic
   title: Maier-Saupe theory of the nematic transition
   domain: PolymerAndSoftMatter
@@ -2988,7 +2987,7 @@ entries:
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.below_transition
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.equilibrium_jump
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.zero_coupling_flat
-    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.MaierSaupeNematicModel_nonempty
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.canonical_freeEnergy
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.physical_potential
     - FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.transitionKelvin_pos
@@ -3025,7 +3024,7 @@ entries:
     - FormalChem.ComputationalChemistry.HartreeFockSCF.model_exists
     - FormalChem.ComputationalChemistry.HartreeFockSCF.fock_ne_multiplier_example
     - FormalChem.ComputationalChemistry.HartreeFockSCF.zero_curvature_descent
-    - FormalChem.ComputationalChemistry.HartreeFockSCF.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.HartreeFockSCF.HartreeFockSCFModel_bridge
 - id: M4-W17-MollerPlessetPerturbation
   title: Second-order Moller-Plesset perturbation theory
   domain: ComputationalChemistry
@@ -3057,7 +3056,7 @@ entries:
     - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersion_asymptotic
     - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.model_exists
     - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_nonvariational
-    - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.MollerPlessetPerturbation.MollerPlessetPerturbationModel_bridge
 - id: M4-W17-KohnShamDensityFunctional
   title: Kohn-Sham density functional theory and Janak's theorem
   domain: ComputationalChemistry
@@ -3117,7 +3116,7 @@ entries:
     - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.bennett_unbiased
     - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.bennett_minimum_variance
     - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.model_exists
-    - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.AlchemicalFreeEnergyModel_bridge
 - id: M4-W17-UmbrellaSamplingWHAM
   title: Umbrella sampling, weighted histogram analysis and optimal reweighting
   domain: ComputationalChemistry
@@ -3148,7 +3147,7 @@ entries:
     - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.connected_unique_mod_gauge
     - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.disconnected_nonidentifiable
     - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.model_exists
-    - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.UmbrellaSamplingModel_bridge
 - id: M4-W17-PeriodicBoundaryEwald
   title: Periodic boundary conditions and Ewald summation
   domain: ComputationalChemistry
@@ -3207,7 +3206,7 @@ entries:
     - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.berendsen_kinetic_moments
     - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.berendsen_variance_counterexample
     - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.model_exists
-    - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.ThermostatsAndBarostats.ThermostatBarostatModel_bridge
 - id: M4-W17-TensorNetworkDMRG
   title: Matrix product states and the density matrix renormalisation group
   domain: ComputationalChemistry
@@ -3238,7 +3237,7 @@ entries:
     - FormalChem.ComputationalChemistry.TensorNetworkDMRG.sweep_rayleigh_antitone
     - FormalChem.ComputationalChemistry.TensorNetworkDMRG.ground_state_representable
     - FormalChem.ComputationalChemistry.TensorNetworkDMRG.model_exists
-    - FormalChem.ComputationalChemistry.TensorNetworkDMRG.modelAssumptions_bridge
+    - FormalChem.ComputationalChemistry.TensorNetworkDMRG.TensorNetworkDMRGModel_bridge
 - id: M4-W17-BlochTheorem
   title: Bloch theorem for periodic potentials
   domain: MaterialsAndSolidState
@@ -3269,7 +3268,7 @@ entries:
     - FormalChem.MaterialsAndSolidState.BlochTheorem.band_reciprocal_period
     - FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy
     - FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
-    - FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge
+    - FormalChem.MaterialsAndSolidState.BlochTheorem.blochTheoremModel_bridge
     - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_group
     - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.translation_unitary
     - FormalChem.MaterialsAndSolidState.BlochTheorem.Bravais.phase_character
@@ -3364,7 +3363,7 @@ entries:
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue_opposed
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorTriples_card
     - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorCapacity_eq_two_mul_triples
-    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.modelAssumptions_bridge
+    - FormalChem.NuclearAndRadiochemistry.NuclearShellModel.nuclearShellModel_bridge
 - id: M4-W18-MossbauerRecoilFreeFraction
   title: Recoil energy and the Mossbauer recoilless fraction
   domain: NuclearAndRadiochemistry
@@ -3521,9 +3520,9 @@ entries:
     - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_iff
     - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_of_thermalEnergy_le
     - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_eventually
-    - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.modelAssumptions_nonempty
+    - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.MineralDissolutionModel_nonempty
     - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.reverse_pos_of_balance
-    - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.ModelAssumptions.of_forward_equilibrium
+    - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.MineralDissolutionModel.of_forward_equilibrium
 - id: M5-W20-WeylInequalities
   title: Weyl inequalities for Hermitian eigenvalue perturbation
   domain: Foundations
@@ -3619,7 +3618,7 @@ entries:
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.bronstedExponent_difference
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_enthalpyOfLogReverseRate
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logReverseRate
-    - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty
+    - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.BellEvansPolanyiModel_nonempty
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticCrossing_iff
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_eq_pes
     - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.hammond_postulate_hasDerivAt
@@ -3694,8 +3693,8 @@ entries:
     - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_strictMonoOn
     - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_zero
     - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_one
-    - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.modelAssumptions_nonempty
-    - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.ModelAssumptions.boltzmann_pos
+    - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.RamanScatteringModel_nonempty
+    - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.RamanScatteringModel.boltzmann_pos
 - id: M5-W21-CarnotTheorems
   title: Carnot bound for cyclic heat engines with arbitrary working substance
   domain: Thermodynamics
@@ -3877,9 +3876,9 @@ entries:
     - FormalChem.StatisticalMechanics.StructureFactor.structureFactor_spherical
     - FormalChem.StatisticalMechanics.StructureFactor.yukawa_decorrelation
     - FormalChem.StatisticalMechanics.StructureFactor.yukawa_structureFactor
-    - FormalChem.StatisticalMechanics.StructureFactor.modelAssumptions_nonempty
-    - FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions.temperature_pos
-    - FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions.boltzmann_pos
+    - FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel_nonempty
+    - FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel.temperature_pos
+    - FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel.boltzmann_pos
 - id: M5-W21-AlkaneIsomers
   title: Polya-Otter generating coefficients and rooted branch counts for alkane isomers
   domain: Structure
@@ -4044,8 +4043,8 @@ entries:
     - FormalChem.Structure.ValenceConstraints.organic_formula_balance
     - FormalChem.Structure.ValenceConstraints.twice_dbe_eq
     - FormalChem.Structure.ValenceConstraints.nitrogen_rule
-    - FormalChem.Structure.ValenceConstraints.modelAssumptions_nonempty
-    - FormalChem.Structure.ValenceConstraints.organicModelAssumptions_nonempty
+    - FormalChem.Structure.ValenceConstraints.ValenceConstraintModel_nonempty
+    - FormalChem.Structure.ValenceConstraints.OrganicValenceConstraintModel_nonempty
     - FormalChem.Structure.ValenceConstraints.totalBondOrder_eq_degreeSequence_of_single
     - FormalChem.Structure.ValenceConstraints.excessBondOrder_eq_zero_of_single
     - FormalChem.Structure.ValenceConstraints.implicitHydrogens_eq_chemlib_of_single
@@ -4115,11 +4114,11 @@ entries:
     - FormalChem.ChemicalEngineering.FilmTheory.interface_strictAntiOn_ratio
     - FormalChem.ChemicalEngineering.FilmTheory.interface_strictMonoOn_ratio
     - FormalChem.ChemicalEngineering.FilmTheory.interface_ratio_limit
-    - FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_nonempty
-    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.steady
-    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.pressure_flux
-    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.pressure_balance
-    - FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.overall_from_slabs
+    - FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel_nonempty
+    - FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.steady
+    - FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.pressure_flux
+    - FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.pressure_balance
+    - FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.overall_from_slabs
 - id: M5-W22-DryingKinetics
   title: Constant-rate and falling-rate drying periods
   domain: ChemicalEngineering
@@ -4156,7 +4155,7 @@ entries:
     - FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictAnti_final
     - FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictAnti_velocity
     - FormalChem.ChemicalEngineering.DryingKinetics.totalTime_tendsto_at_equilibrium
-    - FormalChem.ChemicalEngineering.DryingKinetics.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.DryingKinetics.DryingKineticsModel_nonempty
     - FormalChem.ChemicalEngineering.DryingKinetics.constantRate_of_wetBulb
     - FormalChem.ChemicalEngineering.DryingKinetics.slabMode_satisfies_diffusion_pde
     - FormalChem.ChemicalEngineering.DryingKinetics.slabMode_zeroFlux_center
@@ -4186,16 +4185,16 @@ entries:
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.parallel_surface_iff
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.lifetime_eq
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.column_firstOrderLoss
-    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_bridge
+    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_bridge
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.exponential_hasDerivAt
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.loss_unique
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.deposition_decay
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.deposition_eFoldingTime_iff
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.deposition_halfLife_iff
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.deposition_photolysis_lifetime
-    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_nonempty
-    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_totalLoss_pos
-    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_tendsto_zero
+    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_nonempty
+    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_totalLoss_pos
+    - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_tendsto_zero
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.layerResistance_pos
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.diffusiveLayer_flux_eq
     - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.layerResistance_const
@@ -4237,7 +4236,7 @@ entries:
     - FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_tendsto_pressure_zero
     - FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_tendsto_pressure_atTop
     - FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.log_pankowCoefficient_hasDerivAt
-    - FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.modelAssumptions_nonempty
+    - FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.GasParticlePartitioningModel_nonempty
 - id: M5-W22-CollatzWielandt
   title: Collatz-Wielandt formula and spectral radius bounds
   domain: Foundations
@@ -4339,7 +4338,7 @@ entries:
     - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_potential_eq_zero_iff
     - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_strong_salt_limit
     - FormalChem.Electrochemistry.DonnanEquilibrium.donnan_valence_power_product
-    - FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
+    - FormalChem.Electrochemistry.DonnanEquilibrium.DonnanEquilibriumModel_nonempty
     - FormalChem.Electrochemistry.DonnanEquilibrium.membraneAssumptions_witness
     - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.quotient_eq
     - FormalChem.Electrochemistry.DonnanEquilibrium.MembraneAssumptions.voltage
@@ -4371,7 +4370,7 @@ entries:
     - FormalChem.Dynamics.SaddleNodeBifurcation.critical_not_lyapunovStable
     - FormalChem.Dynamics.SaddleNodeBifurcation.branchOrbit_hasDerivAt
     - FormalChem.Dynamics.SaddleNodeBifurcation.branchOrbit_attraction
-    - FormalChem.Dynamics.SaddleNodeBifurcation.field_modelAssumptions
+    - FormalChem.Dynamics.SaddleNodeBifurcation.SaddleNodeModel_field
     - FormalChem.Dynamics.SaddleNodeBifurcation.rescaled_solution
     - FormalChem.Dynamics.SaddleNodeBifurcation.generic_fold_reduction
     - FormalChem.Dynamics.SaddleNodeBifurcation.equilibrium_graph
@@ -4443,12 +4442,12 @@ entries:
     - FormalChem.Kinetics.SurfaceCatalysis.series_slow_step_limit
     - FormalChem.Kinetics.SurfaceCatalysis.langmuirHinshelwood_rds
     - FormalChem.Kinetics.SurfaceCatalysis.eleyRideal_rds
-    - FormalChem.Kinetics.SurfaceCatalysis.modelAssumptions_nonempty
-    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.balance_iff
-    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.driven_affinity
-    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.displaced_ratio
-    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.turnover_and_control
-    - FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.two_step_source
+    - FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel_nonempty
+    - FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.balance_iff
+    - FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.driven_affinity
+    - FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.displaced_ratio
+    - FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.turnover_and_control
+    - FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.two_step_source
 - id: M5-W23-KineticIsotopeEffect
   title: Bigeleisen kinetic isotope effect theory from transition-state partition functions
   domain: Kinetics
@@ -4582,7 +4581,7 @@ entries:
     - FormalChem.PolymerAndSoftMatter.PersistenceLength.rod_limit
     - FormalChem.PolymerAndSoftMatter.PersistenceLength.coil_limit
     - FormalChem.PolymerAndSoftMatter.PersistenceLength.kuhn_chain_limit
-    - FormalChem.PolymerAndSoftMatter.PersistenceLength.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.PersistenceLength.PersistenceLengthModel_nonempty
 - id: M5-W23-DepletionInteraction
   title: Depletion interaction in colloid-polymer mixtures
   domain: PolymerAndSoftMatter
@@ -4822,7 +4821,7 @@ entries:
     - FormalChem.Thermodynamics.JouleThomson.inversionPeak_critical_ratios
     - FormalChem.Thermodynamics.JouleThomson.inversionTemperature_dilute_limit
     - FormalChem.Thermodynamics.JouleThomson.inversionTemperature_lt_dilute_limit
-    - FormalChem.Thermodynamics.JouleThomson.modelAssumptions_nonempty
+    - FormalChem.Thermodynamics.JouleThomson.JouleThomsonModel_nonempty
     - FormalChem.Thermodynamics.JouleThomson.inversion_boyle_bound
     - FormalChem.Thermodynamics.JouleThomson.secondVirial_pos_iff
     - FormalChem.Thermodynamics.JouleThomson.inversion_iff_bulkModulus
@@ -4896,7 +4895,7 @@ entries:
     - FormalChem.ChemicalEngineering.AdiabaticReactor.consecutive_stability
     - FormalChem.ChemicalEngineering.AdiabaticReactor.first_steady_stable
     - FormalChem.ChemicalEngineering.AdiabaticReactor.arrhenius_three_steady
-    - FormalChem.ChemicalEngineering.AdiabaticReactor.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.AdiabaticReactor.AdiabaticReactorModel_nonempty
     - FormalChem.ChemicalEngineering.AdiabaticReactor.steady_rise_ratio
     - FormalChem.ChemicalEngineering.AdiabaticReactor.tank_residence
     - FormalChem.ChemicalEngineering.AdiabaticReactor.outlet_enthalpy_balance
@@ -5083,7 +5082,7 @@ entries:
     - FormalChem.Electrochemistry.WarburgImpedance.nyquist_ray
     - FormalChem.Electrochemistry.WarburgImpedance.nyquist_slope
     - FormalChem.Electrochemistry.WarburgImpedance.randles_series_nyquist
-    - FormalChem.Electrochemistry.WarburgImpedance.modelAssumptions_nonempty
+    - FormalChem.Electrochemistry.WarburgImpedance.WarburgImpedanceModel_nonempty
 - id: M5-W24-KohlerActivation
   title: Kohler theory of cloud droplet activation
   domain: EnvironmentalAndGeochemistry
@@ -5119,7 +5118,7 @@ entries:
     - FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.supercriticalGap
     - FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.supercriticalGrowth
     - FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.exists_supercriticalTrajectory
-    - FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.modelAssumptions_nonempty
+    - FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.KohlerActivationModel_nonempty
 - id: M5-W24-LogarithmicNorm
   title: Logarithmic norm bounds for linear evolution
   domain: Foundations
@@ -5821,7 +5820,7 @@ entries:
   verified_declarations:
   - module: FormalChem.PolymerAndSoftMatter.RubberElasticity
     declarations:
-    - FormalChem.PolymerAndSoftMatter.RubberElasticity.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel_nonempty
     - FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_pos
     - FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_eq_molar
     - FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_strictMono_density
@@ -7332,7 +7331,7 @@ entries:
     - FormalChem.ChemicalEngineering.UnderwoodReflux.tendsto_binary_pure_reflux
     - FormalChem.ChemicalEngineering.UnderwoodReflux.binary_example
     - FormalChem.ChemicalEngineering.UnderwoodReflux.ternary_example
-    - FormalChem.ChemicalEngineering.UnderwoodReflux.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.UnderwoodReflux.UnderwoodRefluxModel_nonempty
 - id: M5-W33-CottrellResponse
   title: Cottrell current for a potential step
   domain: Electrochemistry
@@ -7385,7 +7384,7 @@ entries:
   verified_declarations:
   - module: FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling
     declarations:
-    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel_nonempty
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.coupling_monomer_count
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.affine_energy_from_network
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.mixingEnergy_hasDerivAt
@@ -7410,8 +7409,8 @@ entries:
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.good_solvent_swelling_scaling
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.half_fraction_witness
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.unit_coupling_witness
-    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.toPositiveTemperature_T
-    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos
+    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel.toPositiveTemperature_T
+    - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel.kBT_pos
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.swellingAssumptions_nonempty
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.osmotic_pressure_eos
     - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.osmotic_stationary_iff
@@ -7570,15 +7569,15 @@ entries:
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.discrete_diffusion_scaling
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.zimm_spectrum
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.cosine_mode_rate
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.zimm_spectrum
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.cosine_mode_rate
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_time_size
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_mode
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.zimm_spectrum
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.cosine_mode_rate
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.longest_time_size
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.longest_mode
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.rouse_ratio_scaling
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.faster_than_rouse
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.rouse_ratio_scaling
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.faster_than_rouse
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.eventually_shorter
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.rouse_ratio_scaling
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.faster_than_rouse
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.eventually_shorter
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.mode_weights_summable
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.zetaSum_pos
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.integrated_stress
@@ -7587,15 +7586,15 @@ entries:
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmViscoelasticAssumptions.viscosity_eq
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmViscoelasticAssumptions.intrinsic_viscosity_limit
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmViscoelasticAssumptions.mark_houwink
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor_pos
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.flory_fox
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mark_houwink
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor_pos
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.flory_fox
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.mark_houwink
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.solvent_exponents
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.worked_example
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel_nonempty
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmModeAssumptions_nonempty
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmViscoelasticAssumptions_nonempty
-    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.temperature_pos
+    - FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.temperature_pos
   - module: FormalChem.PolymerAndSoftMatter.ZimmDynamics.Hydrodynamics
     declarations:
     - FormalChem.PolymerAndSoftMatter.ZimmDynamics.oseen_preaverage
@@ -7751,7 +7750,7 @@ entries:
     - FormalChem.StatisticalMechanics.LatticeGas.dimer_partition
     - FormalChem.StatisticalMechanics.LatticeGas.dimer_numeric
     - FormalChem.StatisticalMechanics.LatticeGas.unit_pressure_jump
-    - FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty
+    - FormalChem.StatisticalMechanics.LatticeGas.LatticeGasModel_nonempty
     - FormalChem.StatisticalMechanics.LatticeGas.ensemble_independent_partition
     - FormalChem.StatisticalMechanics.LatticeGas.independent_grandPotential
 - id: M5-W34-RuleSchemes
@@ -7907,9 +7906,9 @@ entries:
     - FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeFlight_hamilton_equations
     - FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeFlight_liouville
     - FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.release_exponential_work
-    - FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.modelAssumptions_nonempty
-    - FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.modelAssumptions_nonempty
-    - FormalChem.StatisticalMechanics.NonequilibriumWork.modelAssumptions_nonempty
+    - FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.translatingTrapModel_nonempty
+    - FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.finiteProtocolModel_nonempty
+    - FormalChem.StatisticalMechanics.NonequilibriumWork.nonequilibriumWorkModel_nonempty
     - FormalChem.StatisticalMechanics.NonequilibriumWork.jarzynski_molar_energy
 - id: M5-W35-StereoisomerCounting
   title: Enumeration of tetrahedral and octahedral stereoisomers
@@ -8109,7 +8108,7 @@ entries:
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
     - FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
-    - FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
+    - FormalChem.QuantumChemistry.JahnTeller.JahnTellerModel_nonempty
     - FormalChem.QuantumChemistry.JahnTeller.RealDoublet.sqrt_three
   - module: FormalChem.QuantumChemistry.JahnTeller.FreeOrbit
     declarations:
@@ -8255,7 +8254,7 @@ entries:
   - module: FormalChem.Dynamics.CenterManifold.Model
     declarations:
     - FormalChem.Dynamics.CenterManifold.center_positive_multiplier
-    - FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty
+    - FormalChem.Dynamics.CenterManifold.CenterManifoldModel_nonempty
     - FormalChem.Dynamics.CenterManifold.dominatedModel_nonempty
     - FormalChem.Dynamics.CenterManifold.DominatedODE.separation
     - FormalChem.Dynamics.CenterManifold.DominatedODE.error_bound
@@ -8313,8 +8312,8 @@ entries:
     - FormalChem.QuantumChemistry.CoupledCluster.additive_correlation
     - FormalChem.QuantumChemistry.CoupledCluster.size_extensivity
     - FormalChem.QuantumChemistry.CoupledCluster.pair_cluster_restriction
-    - FormalChem.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty
-    - FormalChem.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty
+    - FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterAmplitudeModel_nonempty
+    - FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPerturbationModel_nonempty
     - FormalChem.QuantumChemistry.CoupledCluster.fragmentSolutionAssumptions_nonempty
   - module: FormalChem.QuantumChemistry.CoupledCluster.PairModel
     declarations:
@@ -8327,7 +8326,7 @@ entries:
     - FormalChem.QuantumChemistry.CoupledCluster.pair_ccd_monomer
     - FormalChem.QuantumChemistry.CoupledCluster.cisd_retained_space
     - FormalChem.QuantumChemistry.CoupledCluster.cisd_size_failure
-    - FormalChem.QuantumChemistry.CoupledCluster.pairModelAssumptions_nonempty
+    - FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPairModel_nonempty
 - id: M5-W36-HyperfineStructure
   title: Hyperfine structure from nuclear spin coupling
   domain: SpectroscopyAndPhotochemistry
@@ -8365,7 +8364,7 @@ entries:
     - FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_intervals
     - FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_hyperfine_lande
     - FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_quadrupole
-    - FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.modelAssumptions_nonempty
+    - FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.HyperfineStructureModel_nonempty
 - id: M5-W36-TwoPhotonAbsorption
   title: Two-photon absorption and its quadratic intensity dependence
   domain: SpectroscopyAndPhotochemistry
@@ -8380,9 +8379,9 @@ entries:
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_off_resonance
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_resonance
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ordered_integral
-    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.dyson_eq
-    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_bound
-    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_limit
+    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel.dyson_eq
+    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel.transient_div_time_bound
+    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel.transient_div_time_limit
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.dyson_rate_limit
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_dyson
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_rate_limit
@@ -8405,7 +8404,7 @@ entries:
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.two_photon_forbidden
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.allowed_transition
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.three_level_witness
-    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.modelAssumptions_nonempty
+    - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel_nonempty
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.bandAssumptions_nonempty
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.secondColorAssumptions_nonempty
     - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.twoColorBandAssumptions_nonempty
@@ -8694,7 +8693,7 @@ entries:
   - module: FormalChem.Dynamics.HopfBifurcation.Model
     declarations:
     - FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
-    - FormalChem.Dynamics.HopfBifurcation.modelAssumptions_nonempty
+    - FormalChem.Dynamics.HopfBifurcation.HopfBifurcationModel_nonempty
     - FormalChem.Dynamics.HopfBifurcation.scalar_implicit
     - FormalChem.Dynamics.HopfBifurcation.compact_field_flow
     - FormalChem.Dynamics.HopfBifurcation.cutoff_model
@@ -9073,7 +9072,7 @@ entries:
   verified_declarations:
   - module: FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge
     declarations:
-    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.modelAssumptions_nonempty
+    - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.TransportStoichiometryModel_nonempty
     - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.atoms_and_charge
     - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.extent_coordinates
     - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.pressure_ratio

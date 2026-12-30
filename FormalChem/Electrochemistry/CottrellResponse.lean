@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Cottrell current for a planar potential step
 
-## ModelAssumptions
+## CottrellResponseModel
 
 An instantaneous, diffusion-limited potential step holds the surface concentration at zero.
 The half-line initially contains a uniform concentration of one electroactive species.
@@ -29,6 +29,13 @@ the step creates a discontinuity at the space-time corner. The effective Nernst 
 matches the instantaneous surface flux to the steady planar limiting current density.
 
 Reference: Bard and Faulkner, *Electrochemical Methods*, 2nd ed., Ch. 5.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -44,7 +51,7 @@ open Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 noncomputable section
 
 /-- Positivity of the electrochemical and transport parameters in the Cottrell model. -/
-structure ModelAssumptions (n F A cb D : ℝ) : Prop where
+structure CottrellResponseModel (n F A cb D : ℝ) : Prop where
   electrons_pos : 0 < n
   faraday_pos : 0 < F
   area_pos : 0 < A
@@ -177,7 +184,7 @@ private theorem current_split (n F A cb : ℝ) (hD : 0 < D) (t : ℝ) :
   unfold cottrellCoefficient
   ring
 
-private theorem coefficient_pos (h : ModelAssumptions n F A cb D) :
+private theorem coefficient_pos (h : CottrellResponseModel n F A cb D) :
     0 < cottrellCoefficient n F A cb D := by
   rcases h with ⟨hn, hF, hA, hcb, hD⟩
   unfold cottrellCoefficient
@@ -189,7 +196,7 @@ theorem current_scaling (n F A cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
   rw [current_split n F A cb hD, div_mul_cancel₀ _ (Real.sqrt_pos.mpr ht).ne']
 
 /-- The current strictly decreases for positive time. -/
-theorem current_strictAntiOn (h : ModelAssumptions n F A cb D) :
+theorem current_strictAntiOn (h : CottrellResponseModel n F A cb D) :
     StrictAntiOn (current n F A cb D) (Ioi 0) := by
   intro a ha b _ hab
   rw [current_split n F A cb h.diffusivity_pos, current_split n F A cb h.diffusivity_pos]
@@ -208,7 +215,7 @@ private theorem current_hasDerivAt (n F A cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
   filter_upwards [lt_mem_nhds ht] with s hs using current_rpow n F A cb hD hs.le
 
 /-- The current has positive second derivative for positive time. -/
-theorem current_second_deriv_pos (h : ModelAssumptions n F A cb D) (ht : 0 < t) :
+theorem current_second_deriv_pos (h : CottrellResponseModel n F A cb D) (ht : 0 < t) :
     0 < deriv (deriv (current n F A cb D)) t := by
   have he : deriv (current n F A cb D) =ᶠ[𝓝 t] fun s =>
       cottrellCoefficient n F A cb D * (-(1 / 2) * s ^ (-(1 / 2) - 1 : ℝ)) := by
@@ -221,14 +228,14 @@ theorem current_second_deriv_pos (h : ModelAssumptions n F A cb D) (ht : 0 < t) 
     (Real.rpow_pos_of_pos ht _))
 
 /-- The current is strictly convex for positive time. -/
-theorem current_strictConvexOn (h : ModelAssumptions n F A cb D) :
+theorem current_strictConvexOn (h : CottrellResponseModel n F A cb D) :
     StrictConvexOn ℝ (Ioi 0) (current n F A cb D) :=
   strictConvexOn_of_deriv2_pos' (convex_Ioi _)
     (fun _ ht => (current_hasDerivAt n F A cb h.diffusivity_pos ht).continuousAt.continuousWithinAt)
     (fun _ ht => current_second_deriv_pos h ht)
 
 /-- The current diverges immediately after the potential step. -/
-theorem current_tendsto_zero_time (h : ModelAssumptions n F A cb D) :
+theorem current_tendsto_zero_time (h : CottrellResponseModel n F A cb D) :
     Tendsto (current n F A cb D) (𝓝[>] 0) atTop := by
   have hi := Real.tendsto_sqrt_atTop.comp (tendsto_inv_nhdsGT_zero (𝕜 := ℝ))
   change Tendsto (fun s => current n F A cb D s) _ _
@@ -278,14 +285,14 @@ theorem integrated_charge (n F A cb : ℝ) (hD : 0 < D) (ht : 0 ≤ t) :
   ring
 
 /-- The accumulated charge increases strictly in time. -/
-theorem charge_strictMonoOn (h : ModelAssumptions n F A cb D) :
+theorem charge_strictMonoOn (h : CottrellResponseModel n F A cb D) :
     StrictMonoOn (charge n F A cb D) (Ici 0) := by
   intro a ha b hb hab
   rw [charge_scaling n F A cb h.diffusivity_pos ha, charge_scaling n F A cb h.diffusivity_pos hb]
   exact mul_lt_mul_of_pos_left (Real.sqrt_lt_sqrt ha hab) (mul_pos zero_lt_two (coefficient_pos h))
 
 /-- The accumulated charge is strictly concave in time. -/
-theorem charge_strictConcaveOn (h : ModelAssumptions n F A cb D) :
+theorem charge_strictConcaveOn (h : CottrellResponseModel n F A cb D) :
     StrictConcaveOn ℝ (Ici 0) (charge n F A cb D) := by
   refine ⟨convex_Ici _, ?_⟩
   intro x hx y hy hxy a b ha hb hab
@@ -320,7 +327,7 @@ theorem current_eq_limitingCurrent (n F A cb : ℝ) (hD : 0 < D) (ht : 0 < t) :
   rw [Real.sq_sqrt hD.le]
 
 /-- At unit time with unit electrochemical factors and D = pi, current is one and charge two. -/
-theorem worked_example : ModelAssumptions 1 1 1 1 π ∧
+theorem worked_example : CottrellResponseModel 1 1 1 1 π ∧
     current 1 1 1 1 π 1 = 1 ∧ charge 1 1 1 1 π 1 = 2 := by
   refine ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, pi_pos⟩, ?_, ?_⟩
   · simp [cottrell_current 1 1 1 1 pi_pos (t := 1) zero_lt_one, pi_pos.ne']

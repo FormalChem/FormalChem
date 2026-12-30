@@ -1,6 +1,6 @@
 # FormalChem Research Roadmap
 
-This directory houses FormalChem's maintainer-curated research specifications (`roadmap/<Domain>/<Topic>/`). Every document here defines a concrete mathematical and chemical formalization target—its scientific formulation, explicit `ModelAssumptions`, existing library prerequisites, and acceptance criteria—**before** proof engineering begins.
+This directory houses FormalChem's maintainer-curated research specifications (`roadmap/<Domain>/<Topic>/`). Every document here defines a concrete mathematical and chemical formalization target—its scientific formulation, explicit domain-semantic premise structures (`## Physical Scope`), existing library prerequisites, and acceptance criteria—**before** proof engineering begins.
 
 `roadmap/` is governed as part of Zone 1 in [`GOVERNANCE.md`](../GOVERNANCE.md) and [`formalchem.toml`](../formalchem.toml). Nothing under `roadmap/` is compiled by `lake build`, and nothing here claims to be proved.
 
@@ -28,7 +28,7 @@ FormalChem separates **verified facts**, **onboarding tasks**, and **unproved re
 | Store | Role | Authoritative For |
 |---|---|---|
 | [`formalization.yaml`](../formalization.yaml) | Machine-checked registry verified by `scripts/check_repo.py` and the Lean kernel | All `proved` theorems and `statement_audited` targets (the sole source of verified counts) |
-| [`docs/GETTING_STARTED_TASKS.md`](../docs/GETTING_STARTED_TASKS.md) | Six-track contributor onboarding guide | Immediate, self-contained starter and intermediate tasks (semantic audits, `## ModelAssumptions` docstrings, shared-premise migrations, Mathlib upstreaming, build profiling) |
+| [`docs/GETTING_STARTED_TASKS.md`](../docs/GETTING_STARTED_TASKS.md) | Six-track contributor onboarding guide | Immediate, self-contained starter and intermediate tasks (semantic audits, `## Physical Scope` docstrings, shared-premise migrations, Mathlib upstreaming, build profiling) |
 | [`catalog/README.md`](../catalog/README.md) | Closed Version 1 textbook foundation catalog | Historical record of the Version 1 module graduation set (0 active targets remaining) |
 | [`ROADMAP.md`](ROADMAP.md) | Repository-level overview and upstream evaluation policy | External library evaluation, licensing policy, and high-level ecosystem positioning |
 | **`roadmap/`** (this directory) | Maintainer-curated deep research specifications | Open multi-step formalization topics, explicit assumption boundaries, and non-compiled specification sketches |
@@ -39,7 +39,7 @@ FormalChem separates **verified facts**, **onboarding tasks**, and **unproved re
 
 1. **Pick a topic** from the active index below (or propose a new one via a GitHub issue following Tier 2 review in [`DECISION_MAKING.md`](../DECISION_MAKING.md)).
 2. **Announce your claim** by opening or commenting on a GitHub issue referencing `roadmap/<Domain>/<Topic>/README.md` so contributors do not duplicate work.
-3. **Agree on `ModelAssumptions` first.** Confirm the exact premise structure, physical applicability window, and target theorem statements before investing in long proofs (see [`CONTRIBUTING.md`](../CONTRIBUTING.md)).
+3. **Agree on premise structures and `## Physical Scope` first.** Confirm the exact domain-semantic premise structure, physical applicability window, and target theorem statements before investing in long proofs (see [`CONTRIBUTING.md`](../CONTRIBUTING.md)).
 4. **Implement in the appropriate library layer:**
    - Reusable foundational or model modules target `ChemlibAlpha/<Domain>/` (or `ChemPaperLib/<Domain>/` during the `v0.4` transition) and become eligible for Tier 2 promotion into `Chemlib/` once all seven criteria in [`GOVERNANCE.md`](../GOVERNANCE.md) are met.
    - Single-paper suites and genuinely open problems target the companion repository `FormalChem/FormalChem-Research` (paper suites with a hash-locked `Statement.lean` and alignment README; open problems at `status: statement_audited` until proved or disproved).

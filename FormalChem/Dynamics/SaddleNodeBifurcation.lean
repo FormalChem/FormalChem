@@ -12,13 +12,20 @@ At the collision, the pole of the negative orbit is a forward endpoint.
 The affine fold reduction uses the Taylor polynomial on the critical
 parameter slice and strict differentiability for the parameter increment.
 
-## ModelAssumptions
+## SaddleNodeModel
 
 The field is C² near the fold. Its value and state derivative vanish there.
 Its pure state second derivative is 2a and its parameter derivative is b,
 with both coefficients nonzero.
 
 Reference: S. H. Strogatz, *Nonlinear Dynamics and Chaos*, 2nd ed., Ch. 3.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -260,7 +267,7 @@ theorem branchOrbit_attraction {r z : ℝ} (hr : 0 < r) (hz : -r < z) :
 
 /-- A generic fold of a C² field. The second coordinate is the parameter.
 The coefficients are half the pure state second derivative and the parameter derivative. -/
-structure ModelAssumptions (f : ℝ × ℝ → ℝ) (x₀ μ₀ a b : ℝ) : Prop where
+structure SaddleNodeModel (f : ℝ × ℝ → ℝ) (x₀ μ₀ a b : ℝ) : Prop where
   regularity : ContDiffAt ℝ 2 f (x₀, μ₀)
   equilibrium : f (x₀, μ₀) = 0
   critical : deriv (fun x => f (x, μ₀)) x₀ = 0
@@ -270,8 +277,8 @@ structure ModelAssumptions (f : ℝ × ℝ → ℝ) (x₀ μ₀ a b : ℝ) : Pro
   transverse_ne : b ≠ 0
 
 /-- The decreasing-quadratic family realizes the generic fold with a = −1 and b = 1. -/
-theorem field_modelAssumptions :
-    ModelAssumptions (fun p => field p.2 p.1) 0 0 (-1) 1 := by
+theorem SaddleNodeModel_field :
+    SaddleNodeModel (fun p => field p.2 p.1) 0 0 (-1) 1 := by
   refine ⟨?_, by norm_num [field], critical_equilibrium.2.1.deriv, ?_, ?_, by norm_num, one_ne_zero⟩
   · unfold field
     fun_prop
@@ -300,7 +307,7 @@ theorem rescaled_solution {f : ℝ × ℝ → ℝ} {x : ℝ → ℝ} {x₀ μ₀
     (hx.comp τ ((hasDerivAt_id τ).div_const |a|)).sub_const x₀
 
 private theorem slice_expansion {f : ℝ × ℝ → ℝ} {x₀ μ₀ a b : ℝ}
-    (h : ModelAssumptions f x₀ μ₀ a b) :
+    (h : SaddleNodeModel f x₀ μ₀ a b) :
     (fun x => f (x, μ₀) - a * (x - x₀) ^ 2) =o[𝓝 x₀] fun x => (x - x₀) ^ 2 := by
   let g := fun x => f (x, μ₀)
   have hg : ContDiffAt ℝ 2 g x₀ :=
@@ -324,7 +331,7 @@ private theorem slice_expansion {f : ℝ × ℝ → ℝ} {x₀ μ₀ a b : ℝ}
 /-- The normalized generic fold has quadratic coefficient ±1 and a remainder little-o of
 |ν| + y². Strict differentiability controls parameter increments uniformly as the state varies. -/
 theorem generic_fold_reduction {f : ℝ × ℝ → ℝ} {x₀ μ₀ a b : ℝ}
-    (h : ModelAssumptions f x₀ μ₀ a b) :
+    (h : SaddleNodeModel f x₀ μ₀ a b) :
     (a / |a| = -1 ∨ a / |a| = 1) ∧
     (fun p : ℝ × ℝ => rescaledField f x₀ μ₀ a b p - (p.2 + (a / |a|) * p.1 ^ 2))
       =o[𝓝 (0 : ℝ × ℝ)] fun p => |p.2| + p.1 ^ 2 := by
@@ -376,7 +383,7 @@ theorem generic_fold_reduction {f : ℝ × ℝ → ℝ} {x₀ μ₀ a b : ℝ}
 
 /-- Transversality makes the full nearby equilibrium locus a C² graph of parameter versus state. -/
 theorem equilibrium_graph {f : ℝ × ℝ → ℝ} {x₀ μ₀ a b : ℝ}
-    (h : ModelAssumptions f x₀ μ₀ a b) :
+    (h : SaddleNodeModel f x₀ μ₀ a b) :
     ∃ m : ℝ → ℝ, m x₀ = μ₀ ∧ ContDiffAt ℝ 2 m x₀ ∧
       ∀ᶠ p in 𝓝 (x₀, μ₀), f p = 0 ↔ m p.1 = p.2 := by
   have hi : (fderiv ℝ f (x₀, μ₀) ∘L .inr ℝ ℝ ℝ).IsInvertible := by

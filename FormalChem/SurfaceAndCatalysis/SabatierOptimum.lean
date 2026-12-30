@@ -27,9 +27,9 @@ latter bound precisely when the rates coincide.
 
 Reference: P. Sabatier, *La Catalyse en Chimie Organique* (1913), Ch. I.
 
-## ModelAssumptions
+## SabatierOptimumModel
 
-1. `ModelAssumptions` extends the thermal state with positive barrier slopes and prefactors, two
+1. `SabatierOptimumModel` extends the thermal state with positive barrier slopes and prefactors, two
    barrier offsets and reference and overall free energies.
 2. Two irreversible steps share a site and have opposite affine barrier responses to binding.
 3. Barrier energies divided by RT are dimensionless. The mathematical optimum allows every real
@@ -37,6 +37,13 @@ Reference: P. Sabatier, *La Catalyse en Chimie Organique* (1913), Ch. I.
 4. Reverse flux or coverage-dependent barriers can shift the maximum.
 5. The private theorem `series_geometric_bound` bounds the series rate by half the geometric
    mean for any two positive rates, with equality precisely when the rates coincide.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -51,7 +58,7 @@ open Filter Set Topology
 open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
 
 /-- Thermal and kinetic data for two sequential reaction steps. -/
-structure ModelAssumptions extends ThermalState where
+structure SabatierOptimumModel extends ThermalState where
   /-- First slope magnitude. -/
   a : ℝ
   /-- Second slope magnitude. -/
@@ -77,7 +84,7 @@ structure ModelAssumptions extends ThermalState where
   /-- Positive second prefactor. -/
   A₂_pos : 0 < A₂
 
-variable (M : ModelAssumptions)
+variable (M : SabatierOptimumModel)
 
 /-- First activation barrier. -/
 def barrierOne (x : ℝ) := BellEvansPolanyi.forwardBarrier M.a M.B₁ (x - M.Gref)
@@ -376,7 +383,7 @@ theorem symmetric_peak (hs : M.b = M.a) (hp : M.A₂ = M.A₁) :
   constructor <;> ring
 
 /-- Fix the material parameters and set the reaction free energy to ΔH − T ΔS. -/
-def atTemperature (H S t : ℝ) (ht : 0 < t) : ModelAssumptions :=
+def atTemperature (H S t : ℝ) (ht : 0 < t) : SabatierOptimumModel :=
   { M with G := H - t * S, T := t, T_pos := ht }
 
 /-- The enthalpy descriptor of the intermediate is its free energy plus t S_int. -/
@@ -413,7 +420,7 @@ theorem optimal_enthalpy_temperature_deriv (H S Sint t : ℝ) :
 
 /-- Half-slopes, unequal intercepts, unit thermal energy and equal prefactors.
 The optimum is displaced from G/2 = 1 to 2, where both barriers equal 2. -/
-def exampleCatalyst : ModelAssumptions where
+def exampleCatalyst : SabatierOptimumModel where
   a := 1/2
   b := 1/2
   A₁ := 1

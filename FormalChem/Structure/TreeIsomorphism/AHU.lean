@@ -3,7 +3,15 @@ module
 public import FormalChem.Structure.TreeIsomorphism.RootedTrees
 public import FormalChem.Structure.TreeIsomorphism.Radix
 
-/-! # Level ranks, canonical words and work bounds for the AHU algorithm -/
+/-! # Level ranks, canonical words and work bounds for the AHU algorithm
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
+-/
 
 @[expose] public section
 

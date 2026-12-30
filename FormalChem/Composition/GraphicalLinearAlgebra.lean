@@ -15,12 +15,17 @@ one-wire Hopf, Frobenius and mixed laws of Definitions 5.1 and 5.19 are
 verified below on circuits. The completeness theorem is for the matrix
 presentation (the span/cospan construction of §6).
 
-## ModelAssumptions
+## Physical Scope
 
 Signals form finite ordered banks over a field. Converse means relational
 converse, including for noninvertible maps. All linear maps between banks are
 matrices in the standard bases. The target PROP and its coherence data are
 those of `SignalFlowGraphs.Arity`.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

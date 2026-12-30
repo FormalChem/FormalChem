@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Agreeing on the statement, target track, and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later.
+        Agreeing on the statement, target track, and domain-semantic premise / `## Physical Scope` boundary before proof work avoids re-targeting proofs later.
 
         - New contributions start in this repository (`FormalChem/FormalChem`). See [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md), [`docs/AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics).
         - For bugs or direct PRs against already-promoted stable core modules (`Chemlib.*`), please file an issue or PR in [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib/issues).
@@ -60,7 +60,7 @@ body:
   - type: textarea
     id: model_assumptions
     attributes:
-      label: Explicit `ModelAssumptions` Boundary
+      label: Explicit Premise Structure & `## Physical Scope` Boundary
       description: "Cover all five points from `start.md` and `review/rubrics/physical-faithfulness.md`: (1) premise structure name and field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) what fails when each key premise is violated, and (5) which algebraic or structural results remain valid outside that regime. Also note the planned public zero-binder satisfiability witness."
       placeholder: |
         - Premise structure name and field summary: ...

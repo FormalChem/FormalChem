@@ -9,6 +9,13 @@ public import FormalChem.QuantumChemistry.SlaterCondonRules
 An occupation is the increasing exterior product of its occupied spin orbitals.
 Insertion and deletion use the number of occupied orbitals strictly to the left.
 All coordinates are real, as in the Slater–Condon integral kernels.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

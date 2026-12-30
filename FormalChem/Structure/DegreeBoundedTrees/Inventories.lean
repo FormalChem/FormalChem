@@ -4,7 +4,15 @@ public import FormalChem.Structure.AlkaneIsomers
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.RingTheory.PowerSeries.Expand
 
-/-! # Finite tree classes and coefficient bounds from height inventories -/
+/-! # Finite tree classes and coefficient bounds from height inventories
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
+-/
 
 @[expose] public section
 

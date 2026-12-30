@@ -4,6 +4,13 @@ public import FormalChem.Dynamics.CenterManifold.InvariantGraph
 
 /-!
 # Planar center manifolds and stability under reduction
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -23,7 +30,7 @@ def AsymptoticallyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- Asymptotic stability is equivalent to stability of the same kind on the center graph. -/
 theorem asymptoticallyStable_reduction {X Y : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] [FiniteDimensional ℝ X] [NormedAddCommGroup Y]
-    [InnerProductSpace ℝ Y] {M : ModelAssumptions X Y} (r : RateAssumptions M)
+    [InnerProductSpace ℝ Y] {M : CenterManifoldModel X Y} (r : RateAssumptions M)
     {h : X → Y} (g : CenterGraph M h) (hl : LipschitzWith 1 h) :
     AsymptoticallyStable M.flow ↔ AsymptoticallyStable (reducedFlow M g) :=
   and_congr (reduction r g hl).1 (reduction r g hl).2
@@ -201,7 +208,7 @@ private theorem cubic_instability (Φ : Flow ℝ ℝ) (V : ℝ → ℝ)
 /-- For a cutoff agreeing locally with x′ = xy, y′ = −y+x², the center
 graph has quartic error about x² and the reduced cubic has quintic error.
 Both the reduced and full equilibria are unstable. -/
-theorem quadratic_reduction (M : ModelAssumptions ℝ ℝ) (r : RateAssumptions M)
+theorem quadratic_reduction (M : CenterManifoldModel ℝ ℝ) (r : RateAssumptions M)
     (localField : ∀ᶠ z in 𝓝 (0 : ℝ × ℝ), velocity M z = (z.1 * z.2, -z.2 + z.1 ^ 2)) :
     ∃ (h : ℝ →ᵇ ℝ) (g : CenterGraph M h),
       ((fun x => h x-x^2) =O[𝓝 0] (fun x : ℝ => x^4)) ∧

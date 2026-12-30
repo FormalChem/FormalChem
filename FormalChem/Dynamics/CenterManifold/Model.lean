@@ -10,19 +10,26 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 /-!
 # Dominated cutoff equations and center growth
 
-## ModelAssumptions
+## CenterManifoldModel
 
 1. `DominatedModel` gives a complete split flow fixing zero. Its bounded forcing vanishes
    to first order there. The backward time-one map has a bounded C¹ remainder with the
    same vanishing property and Lipschitz constant at most `k`.
 2. The base block has norm at most `s` and the inverse normal block has norm at most `u`.
    The two bounds in `Gap` give contraction for graphs and their tangent maps.
-3. `ModelAssumptions` adds subexponential growth in both time directions on the base.
+3. `CenterManifoldModel` adds subexponential growth in both time directions on the base.
    Domination alone would allow an exponentially expanding base.
 4. `ODEAssumptions` gives the backward linear evolution and a bound on the perturbation
    of the time-one map. `ODEAssumptions.model` derives the required remainder estimate.
 5. `RateAssumptions` requires a neutral center, normal dissipation at rate `α` and a
    forcing Lipschitz bound `L` with `4 * L < α`. The linear example has `α = 1` and `L = 0`.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -86,11 +93,12 @@ def SubexponentialCenter (B : E →L[ℝ] E) : Prop :=
 
 /-- A center–stable cutoff has a neutral center block in addition to the
 domination needed for the graph transform. -/
-structure ModelAssumptions (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+structure CenterManifoldModel (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] extends DominatedModel E F where
   center_growth : SubexponentialCenter baseBlock
 
-instance : Coe (ModelAssumptions E F) (DominatedModel E F) := ⟨ModelAssumptions.toDominatedModel⟩
+instance : Coe (CenterManifoldModel E F) (DominatedModel E F) :=
+  ⟨CenterManifoldModel.toDominatedModel⟩
 
 /-- Data at the level of an autonomous cutoff ODE. The homogeneous
 backward evolution is supplied together with its generator and endpoint
@@ -270,10 +278,10 @@ def model : DominatedModel E F := by
 end DominatedODE
 
 /-- The return map of the cutoff ODE inherits its center spectral bound. -/
-def ODEAssumptions.model (o : ODEAssumptions E F) : ModelAssumptions E F :=
+def ODEAssumptions.model (o : ODEAssumptions E F) : CenterManifoldModel E F :=
   ⟨o.toDominatedODE.model,o.center_growth⟩
 
-variable (m : ModelAssumptions E F)
+variable (m : CenterManifoldModel E F)
 
 /-- Center and stable velocities of the cutoff system. -/
 def velocity (z : E × F) : E × F := (m.center z.1, m.stable z.2) + m.forcing z
@@ -290,12 +298,12 @@ structure CenterGraph (h : E → F) : Prop where
 section Estimates
 
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
-  [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] {M : ModelAssumptions X Y}
+  [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] {M : CenterManifoldModel X Y}
 
 /-- Quantitative center–stable splitting in real inner product coordinates.
 The center generator is energy-neutral and the normal generator dissipates
 energy at rate at least α. The cutoff Lipschitz constant is L. -/
-structure RateAssumptions (M : ModelAssumptions X Y) where
+structure RateAssumptions (M : CenterManifoldModel X Y) where
   /-- Normal dissipation rate. -/
   α : ℝ
   /-- Lipschitz bound for the forcing. -/
@@ -404,7 +412,7 @@ theorem dominatedModel_nonempty : Nonempty (DominatedModel ℝ ℝ) :=
   ⟨linearExample.model.toDominatedModel⟩
 
 /-- A linear example realizes the center manifold assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ℝ ℝ) :=
+theorem CenterManifoldModel_nonempty : Nonempty (CenterManifoldModel ℝ ℝ) :=
   ⟨linearExample.model⟩
 
 end FormalChem.Dynamics.CenterManifold

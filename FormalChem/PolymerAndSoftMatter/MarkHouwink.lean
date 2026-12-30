@@ -18,6 +18,13 @@ number average occurs at exponent −1. The continuous extension at zero is
 the mass-weighted geometric mean. For a polydisperse sample it lies strictly
 between the number and weight averages. At exponent 1 every sample attains
 the upper bound. Negative exponents here describe mathematical means.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

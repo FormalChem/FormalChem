@@ -6,7 +6,7 @@ public import Mathlib.Topology.Algebra.Order.Field
 
 /-! # Underwood equations for minimum reflux
 
-## ModelAssumptions
+## UnderwoodRefluxModel
 
 A single feed with quality `q` enters a column with constant relative volatilities and
 constant molar overflow. The feed has positive mole fractions summing to one. Components
@@ -40,6 +40,13 @@ pinch threshold agrees with the equilibrium-pinch formula of McCabe and Thiele.
 
 Reference: A. J. V. Underwood, *Fractional distillation of multicomponent mixtures*,
 Chemical Engineering Progress **44** (1948), 603–614.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -54,7 +61,7 @@ open scoped Topology BigOperators
 variable {ι : Type*} [Fintype ι]
 
 /-- Volatilities, feed composition, and two adjacent keys in order of increasing volatility. -/
-structure ModelAssumptions (ι : Type*) [Fintype ι] where
+structure UnderwoodRefluxModel (ι : Type*) [Fintype ι] where
   /-- Component volatilities. -/
   vol : ι → ℝ
   /-- Feed composition. -/
@@ -73,7 +80,7 @@ structure ModelAssumptions (ι : Type*) [Fintype ι] where
 /-- Underwood's sum for either the feed or the distillate composition. -/
 def underwoodSum (a x : ι → ℝ) (t : ℝ) : ℝ := ∑ i, a i * x i / (a i - t)
 
-variable (m : ModelAssumptions ι)
+variable (m : UnderwoodRefluxModel ι)
 
 private theorem offPole {t : ℝ} (ht : t ∈ Ioo (m.vol m.heavy) (m.vol m.light)) (i : ι) :
     m.vol i - t ≠ 0 := by
@@ -372,7 +379,7 @@ theorem tendsto_physicalReflux_zero (q : ℝ) (hq : 0 ≤ q) :
 def binaryFraction (x : ℝ) (i : Bool) : ℝ := if i then x else 1 - x
 
 /-- Binary feed with heavy-component volatility normalized to one. -/
-def binaryModel (a z : ℝ) (ha : 1 < a) (hz : z ∈ Ioo 0 1) : ModelAssumptions Bool where
+def binaryModel (a z : ℝ) (ha : 1 < a) (hz : z ∈ Ioo 0 1) : UnderwoodRefluxModel Bool where
   vol := fun i => if i then a else 1
   feed := binaryFraction z
   heavy := false
@@ -475,7 +482,7 @@ theorem binary_example :
   · rw [binary_pure_reflux]; norm_num
 
 /-- Worked three-component feed with a choice of lower or upper adjacent interval. -/
-def ternaryModel (upper : Bool) : ModelAssumptions (Fin 3) where
+def ternaryModel (upper : Bool) : UnderwoodRefluxModel (Fin 3) where
   vol := ![1, 2, 4]
   feed := ![16/27, 6/27, 5/27]
   heavy := if upper then 1 else 0
@@ -523,7 +530,7 @@ theorem ternary_example :
 end
 
 /-- Unconditional realizability witness for three-component Underwood reflux assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Fin 3)) :=
+theorem UnderwoodRefluxModel_nonempty : Nonempty (UnderwoodRefluxModel (Fin 3)) :=
   ⟨ternaryModel false⟩
 
 end FormalChem.ChemicalEngineering.UnderwoodReflux

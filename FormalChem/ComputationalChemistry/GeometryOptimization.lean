@@ -22,26 +22,26 @@ derivative at the origin give a uniform second-order estimate. Every sufficientl
 small nonzero displacement in the negative spectral subspace lowers the energy,
 and every such displacement in the positive spectral subspace raises it.
 The index-one saddle tests follow by specializing these results to hyperplanes.
-
 The Hessian BFGS update acts on bilinear forms, with gradient differences in
 the dual space. The convergence results distinguish Wolfe decrease, gradient
 convergence under an angle bound, and the rate of a full Newton step.
 For the line-search and BFGS methods see J. Nocedal and S. Wright,
 Numerical Optimization, second edition (2006), Chapters 3 and 6.
-
-## ModelAssumptions
-
-- **Premise structure**: `ModelAssumptions` supplies a real symmetric Hessian.
+## GeometryOptimizationModel
+- **Premise structure**: `GeometryOptimizationModel` supplies a real symmetric Hessian.
 - **Physical idealizations**: Displacements are unconstrained Cartesian coordinates.
 - **Validity regime**: The spectral test applies at stationary points in finite dimension.
 - **Failure modes**: Zero eigenvalues leave higher orders undecided.
 - **Regime-independent results**: Orthogonal diagonalization needs only symmetry.
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
-
 @[expose] public section
-
 namespace FormalChem.ComputationalChemistry.GeometryOptimization
-
 noncomputable section
 
 attribute [local instance 1100] NormedField.toNormedSpace -- Keep scalar derivatives over ℝ.
@@ -775,18 +775,18 @@ theorem damped_newton_wolfe_not_quadratic (a : ℝ) (ha : 0 < a) :
     rw [abs_of_pos (hx _), abs_of_pos (hx _), step] at hn
     nlinarith [mul_lt_mul_of_pos_right hsmall (hx n)]
 /-- A Cartesian Hessian with unrestricted off-diagonal couplings. -/
-structure ModelAssumptions (n : ℕ) where
+structure GeometryOptimizationModel (n : ℕ) where
   /-- Hessian matrix in the chosen coordinates. -/
   matrix : Matrix (Fin n) (Fin n) ℝ
   symmetric : matrix.IsHermitian
 
 /-- Isotropic unit curvature is admissible in every dimension. -/
-theorem modelAssumptions_nonempty : ∀ n : ℕ, Nonempty (ModelAssumptions n) :=
+theorem GeometryOptimizationModel_nonempty : ∀ n : ℕ, Nonempty (GeometryOptimizationModel n) :=
   fun _ => ⟨⟨1, Matrix.isHermitian_one⟩⟩
 
 open Matrix in
 /-- Spectral test for the original quadratic form, with no supplied change of basis. -/
-theorem hessian_positive_iff {n : ℕ} (s : ModelAssumptions n) :
+theorem hessian_positive_iff {n : ℕ} (s : GeometryOptimizationModel n) :
     (∀ x : Fin n → ℝ, x ≠ 0 → 0 < x ⬝ᵥ (s.matrix *ᵥ x)) ↔
       ∀ i, 0 < s.symmetric.eigenvalues i := by
   rw [← s.symmetric.posDef_iff_eigenvalues_pos, posDef_iff_dotProduct_mulVec]

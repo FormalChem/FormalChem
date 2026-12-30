@@ -5,7 +5,7 @@ public import FormalChem.QuantumChemistry.CoordinateScaling.Dilation
 /-!
 # Uniform coordinate scaling of density functionals
 
-## ModelAssumptions
+## Physical Scope
 
 Atomic units, positive compression parameters and Lebesgue volume are used throughout.
 Physical densities are nonnegative with fixed finite mass and finite energy. The
@@ -17,6 +17,11 @@ differentiability, where needed, appear as separate hypotheses. Degenerate kinet
 minimizers need not give strict correlation inequalities.
 
 Parr and Yang, *Density-Functional Theory of Atoms and Molecules* (1989).
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

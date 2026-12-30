@@ -23,13 +23,21 @@ fixed total particle number by the exponential profile, and the Gibbs inequality
 `u log(u/v) - u + v ≥ 0` makes the minimum unique. Particle interactions, polydispersity
 and convective instability are excluded.
 
-## ModelAssumptions
+## SedimentationEquilibriumModel
 
-- **Premise structure**: `ModelAssumptions` fixes a thermal bath and two density scales.
+- **Premise structure**: `SedimentationEquilibriumModel` fixes a thermal bath and two density
+  scales.
 - **Physical idealizations**: Ideal dilute particles occupy a finite height lattice.
 - **Validity regime**: Nonnegative occupancies at fixed total mass, positive temperature.
 - **Failure modes**: Zero reference density invalidates the logarithmic ratio.
 - **Regime-independent results**: The entropy term extends continuously to empty sites.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -363,7 +371,7 @@ open Chemlib.Foundations.Premises Chemlib.Foundations.Units
 open Chemlib.Foundations.QuantityBridge
 
 /-- Density scales for a finite column at positive absolute temperature. -/
-structure ModelAssumptions extends ThermalState, BoltzmannConstant where
+structure SedimentationEquilibriumModel extends ThermalState, BoltzmannConstant where
   /-- Equilibrium profile amplitude. -/
   C : ℝ
   /-- Reference concentration. -/
@@ -374,10 +382,10 @@ structure ModelAssumptions extends ThermalState, BoltzmannConstant where
   reference_pos : 0 < nref
 
 /-- Unit density scales at one kelvin. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem SedimentationEquilibriumModel_nonempty : Nonempty SedimentationEquilibriumModel :=
   ⟨⟨thermalStateOf 1 zero_lt_one, boltzmannConstantOfUnits, 1, 1, zero_lt_one, zero_lt_one⟩⟩
 
-variable (s : ModelAssumptions)
+variable (s : SedimentationEquilibriumModel)
 
 /-- Per-particle thermal energy in joules. -/
 def thermal : Quantity Energy :=

@@ -20,16 +20,23 @@ separation of the strict epigraph from a feasible level gives an affine
 minorant, and homogeneous Farkas certificates express this minorant using the
 constraint slacks, including when the primal infimum is not attained.
 
-## ModelAssumptions
+## KKTDualityModel
 
 1. `Program` stores an objective, affine rows and equality indices. `KKT` requires primal and
-   dual feasibility, complementary slackness and stationarity. `ModelAssumptions` requires a
+   dual feasibility, complementary slackness and stationarity. `KKTDualityModel` requires a
    globally convex differentiable objective and Slater feasibility.
 2. The finite program represents constraints exactly by affine equalities and inequalities.
 3. No physical scale or dimensionless cutoff enters. Slater requires strict slack on inequality
    rows while respecting equalities.
 4. With a nonconvex objective a stationary feasible point can fail to minimize the objective.
 5. `feasible_convex` follows from the constraint rows alone, independently of the objective.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -401,7 +408,7 @@ theorem kkt_iff_zero_gap (hf : ConvexOn ℝ univ P.objective) {x : Vec n} {w : V
       stationary_of_min P hd (tight_of_zero_gap P hx hw he).2⟩
 
 /-- Convexity, differentiability and strict feasibility of the program. -/
-structure ModelAssumptions (P : Program n m) : Prop where
+structure KKTDualityModel (P : Program n m) : Prop where
   convex : ConvexOn ℝ univ P.objective
   differentiable : Differentiable ℝ P.objective
   slater : Slater P
@@ -409,7 +416,7 @@ structure ModelAssumptions (P : Program n m) : Prop where
 /-- In minimizing the square on the nonnegative half-line, zero is
 optimal and the active inequality has a zero optimal multiplier. -/
 theorem active_with_zero_multiplier :
-    ∃ (Q : Program 1 1) (x : Vec 1) (w : Vec 1), ModelAssumptions Q ∧
+    ∃ (Q : Program 1 1) (x : Vec 1) (w : Vec 1), KKTDualityModel Q ∧
       Optimal Q x ∧ KKT Q x w ∧ dualFunction Q w = dualValue Q ∧
       (0 : Fin 1) ∉ Q.equalities ∧ slack Q x 0 = 0 ∧ w 0 = 0 := by
   let Q : Program 1 1 := ⟨fun x => (x 0) ^ 2, fun _ => vecCons 0 (fun _ => 1), ∅⟩
@@ -435,7 +442,7 @@ theorem active_with_zero_multiplier :
 
 /-- At a Slater witness any positive inequality multiplier makes the weak
 bound strict. Globally the values agree and KKT characterizes minimizers. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions P) :
+theorem kktDualityModel_bridge (M : KKTDualityModel P) :
     dualValue P = primalValue P ∧ (∀ x, Optimal P x ↔ ∃ w, KKT P x w) ∧
       ∃ x, Feasible P x ∧ ∀ w, DualFeasible P w → (∃ i ∉ P.equalities, 0 < w i) →
         dualFunction P w < (P.objective x : EReal) := by

@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # One-dimensional tight-binding bands
 
-## ModelAssumptions
+## Physical Scope
 
 The chain has one orbital per site, real nearest-neighbor hopping, and no
 interactions or spin–orbit coupling. In the monatomic chain the lattice
@@ -28,6 +28,11 @@ wave vector. Dimerization is prescribed independently of lattice energetics.
 
 The squared branch energy is nonnegative for all real hopping amplitudes.
 Its lower bound in terms of the hopping magnitudes also handles opposite signs.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

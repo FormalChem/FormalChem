@@ -16,6 +16,13 @@ at the initial energy to identify its point value. Constant fractional depletion
 is an additional kinetic assumption on the time interval of exponential decay.
 
 Reference: Cohen-Tannoudji, Diu and Laloë, *Quantum Mechanics*, Ch. XIII.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

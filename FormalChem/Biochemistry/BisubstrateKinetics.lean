@@ -41,7 +41,7 @@ four-form random binding model has a quadratic one. The collision model
 does not resolve encounter complexes. These comparisons concern the stated
 mechanisms and ordinary mass-action or rapid-equilibrium equations.
 
-## Physical scope
+## Physical Scope
 
 The reciprocal-line assay uses a positive numerator coefficient, a positive
 A concentration and two distinct positive B concentrations. The constant and

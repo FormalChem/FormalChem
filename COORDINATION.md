@@ -80,7 +80,7 @@ The following provenance rules apply:
 
 ### 2.1 Task claiming through GitHub Issues
 
-Open tasks from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) are published as GitHub Issues in `FormalChem/FormalChem` — currently **issues `#102`–`#126`** for `TASK-01` … `TASK-25`. Claims are recorded directly on the corresponding Issue; there is no separate lease repository.
+Open tasks from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) are published as GitHub Issues in `FormalChem/FormalChem` — the current board lists **12 open tasks** (`TASK-36`–`TASK-47`; earlier tasks `TASK-01`–`TASK-35` are closed). Claims are recorded directly on the corresponding Issue; there is no separate lease repository.
 
 > **Not a security boundary.** A claim comment records intent so two contributors can see who is working on what. It does not enforce access control; enforcement lives in `[HARD]` §1.
 
@@ -107,7 +107,7 @@ Open tasks from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) are publish
 
 ### 2.2 Avoiding duplicate work
 
-- Before starting a task from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) or a roadmap topic, check the task Issue (`#102`–`#126`) for an existing claim comment, or run `formalchem status`.
+- Before starting a task from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) (`TASK-36`–`TASK-47`) or a roadmap topic, check the corresponding task Issue for an existing claim comment, or run `formalchem status`.
 - Announce scope in the Issue before writing proofs, per [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - Release the claim as soon as work is merged or abandoned.
 

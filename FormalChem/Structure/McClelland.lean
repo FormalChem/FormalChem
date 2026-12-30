@@ -6,7 +6,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-! # McClelland bounds for total π-electron energy
 
-## Model assumptions
+## Physical Scope
 
 For the real, unweighted adjacency matrix of a finite simple graph, graph energy is the
 sum of the absolute eigenvalues with multiplicity. In half-filled alternant Hückel systems

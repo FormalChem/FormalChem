@@ -15,6 +15,13 @@ have nonpositive left derivative. An affine Gronwall barrier gives ordinary comp
 by letting its initial displacement and forcing tend to zero on each finite time interval.
 
 Reference: H. L. Smith, *Monotone Dynamical Systems* (1995), Chapter 1.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

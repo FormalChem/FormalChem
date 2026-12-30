@@ -20,6 +20,13 @@ Scope note: A surjective image can change deficiency. The exact
 change compares the dimensions lost from incidence and stoichiometric images.
 Identifying A and B in the network 0 → A, 0 → A+B gives 0 → X, 0 → 2X.
 Both reactions have constant mass-action flux, so the quotient also respects kinetics.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -11,7 +11,7 @@ affine series, energy differences from a shared transition state give the
 reverse law in the reverse free-energy coordinate. At fixed T * Delta-S,
 changing to reaction enthalpy shifts only the intercept.
 
-## Physical scope
+## Physical Scope
 
 The two diabatic parabolas have the same positive force constant and distinct
 minima. The reference reaction free energy lies strictly between minus and

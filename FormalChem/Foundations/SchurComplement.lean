@@ -10,6 +10,13 @@ A block elimination gives both the determinant and the Hermitian square
 completion. For a real Hessian with constraint Jacobian [P Q], group the
 multipliers with the dependent coordinates selected by the nonsingular minor P.
 Eliminating this bordered pivot leaves exactly the Hessian on feasible directions.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

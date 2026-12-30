@@ -31,6 +31,13 @@ solution of that rate field that starts at or above it. Everything is stated for
 real-valued or Banach-valued trajectories on a compact
 time interval and builds directly on the Mathlib Gronwall development; discrete stochastic analogues
 and blow-up classification beyond the stated comparison bound are not treated.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

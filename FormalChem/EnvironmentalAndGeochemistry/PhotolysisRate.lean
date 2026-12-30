@@ -19,6 +19,13 @@ balance determines the density profile. For an incident beam above the horizon
 the slant optical depth. The Beer–Lambert transfer ODE and the
 incident flux at infinite altitude uniquely determine the actinic flux.
 The resulting Chapman production profile peaks at unit slant optical depth.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

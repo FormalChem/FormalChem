@@ -21,6 +21,13 @@ For a positive path length and a full column rank absorptivity matrix, we study
 both ordinary least squares over real vectors and least squares over nonnegative
 concentrations. The latter projects the measured optical depths onto the convex
 cone of attainable absorbances.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -41,6 +41,87 @@ def digest(data):
     return hashlib.sha256(data).hexdigest() if data is not None else None
 
 
+ARCHIVE_BEGIN = "<!-- generated:archive:begin -->"
+ARCHIVE_END = "<!-- generated:archive:end -->"
+
+
+def _ledger_bytes(data, shard, actual=None):
+    """Expand a semantic ledger and its SHA-256-bound archive shards."""
+    text = data.decode("utf-8")
+    if ARCHIVE_BEGIN not in text:
+        require(ARCHIVE_END not in text, "invalid archive markers")
+        return data
+    require(text.count(ARCHIVE_BEGIN) == 1 and text.count(ARCHIVE_END) == 1,
+            "invalid archive markers")
+    before, rest = text.split(ARCHIVE_BEGIN, 1)
+    manifest, after = rest.split(ARCHIVE_END, 1)
+    require(not BLOCK.findall(after.encode()), "YAML fence after archive end")
+    rows, listed = [], set()
+    for line in manifest.splitlines():
+        if not line.startswith("|") or "Shard" in line:
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 3 or set(cells) == {""} or all(set(c) <= {"-", ":"} for c in cells):
+            continue
+        rel, count, sha = cells
+        require(re.fullmatch(r"[0-9a-f]{64}", sha), f"invalid archive shard digest: {rel}")
+        require(re.fullmatch(r"[0-9]+", count), f"invalid archive shard count: {rel}")
+        rel_path = Path(rel)
+        require(not rel_path.is_absolute() and rel_path.name == rel and rel_path.suffix == ".md",
+                f"invalid archive shard path: {rel}")
+        shard_bytes = shard(rel)
+        require(shard_bytes is not None and hashlib.sha256(shard_bytes).hexdigest() == sha,
+                f"archive shard SHA-256 mismatch: {rel}")
+        rows.append((rel, shard_bytes.decode("utf-8")))
+        require(rel not in listed, f"duplicate archive shard: {rel}")
+        listed.add(rel)
+    require(rows, "missing archive shard manifest")
+    actual = set() if actual is None else set(actual)
+    require(actual == listed, f"unlisted archive shards: {sorted(actual ^ listed)}")
+    blocks = BLOCK.findall(before.encode("utf-8"))
+    require(blocks and BASELINE_RECORD.encode() in blocks[0],
+            "missing baseline record")
+    baseline = b"```yaml\n" + blocks[0] + b"\n```\n"
+    active = b"\n".join(b"```yaml\n" + block + b"\n```" for block in blocks[1:])
+    archived = "\n".join(text for _, text in sorted(rows)).encode("utf-8")
+    return baseline + archived + (b"\n" + active if active else b"")
+
+
+def load_ledger_bytes(root):
+    """Read the active ledger, expanding a strictly validated shard manifest."""
+    root = Path(root)
+    path = root / REGISTRY
+    data = path.read_bytes()
+    def read_shard(rel):
+        target = root / "docs/audit_archive" / rel
+        archive = (root / "docs/audit_archive").resolve()
+        require(target.resolve().is_relative_to(archive), f"archive path traversal: {rel}")
+        return target.read_bytes() if target.is_file() else None
+    archive_dir = root / "docs/audit_archive"
+    actual = {p.name for p in archive_dir.glob("*.md")} if archive_dir.is_dir() else set()
+    require(not actual or ARCHIVE_BEGIN in data.decode("utf-8"), "missing archive markers")
+    return _ledger_bytes(data, read_shard, actual)
+
+
+def ledger_at(root, rev):
+    """Read a ledger at a Git revision, preserving the current loader contract."""
+    root = Path(root)
+    if rev is None:
+        return load_ledger_bytes(root)
+    data = blob(root, rev, REGISTRY)
+    text = data.decode("utf-8")
+    if ARCHIVE_BEGIN not in text:
+        return data
+    def read_shard(rel):
+        result = subprocess.run(["git", "-C", str(root), "show", f"{rev}:docs/audit_archive/{rel}"],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        return result.stdout if result.returncode == 0 else None
+    tree = tree_blobs(root, rev)
+    actual = {Path(path).name for path in tree if path.startswith("docs/audit_archive/")
+              and path.endswith(".md")}
+    return _ledger_bytes(data, read_shard, actual)
+
+
 class Loader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
     def construct_mapping(self, node, deep=False):
         mapping = super().construct_mapping(node, deep)
@@ -342,7 +423,7 @@ def ledger_rows(blocks):
 
 
 def baseline_rows(root):
-    archived = blob(root, COMPACT_BASELINE, REGISTRY)
+    archived = ledger_at(root, COMPACT_BASELINE)
     require(digest(archived) == ARCHIVED_LEDGER_SHA256, "archived ledger digest mismatch")
     return ledger_rows(BLOCK.findall(archived))
 
@@ -385,7 +466,7 @@ def watches_at(root, upstream, rev):
     require(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev), "invalid migration commits")
     entries = inventory(blob(root, rev, "formalization.yaml"))
     graph = graph_at(root, upstream, rev)
-    rows = ledger_rows(BLOCK.findall(blob(root, rev, REGISTRY)))
+    rows = ledger_rows(BLOCK.findall(ledger_at(root, rev)))
     return {key: required_files(entries[key], graph) | set(rows.get(key, {}).get("watched_files", ()))
             for key in active_local(entries)}
 
@@ -404,6 +485,9 @@ V110_SOURCE = "1a355a93e469f271d230b3289f8fc8bc3443cdbe"
 V110_MIGRATION = "7a218e6e5559164711a0e9e61f3c56b3dcff0fcc"
 V034_UPSTREAM = "3e221aaab48dbf0fa8a0c2eaddc34aca2aab4f15"
 V110_TRANSPORT = "FormalChemTest/MigrationV110Transport"
+V120_SOURCE = "a87b61af0511edc93adf8abd148279577d28de5b"
+V120_MIGRATION = "440fd08899dc7712ec5eaf297cf4a26de35b24ca"
+V035_UPSTREAM = "2ffd31331d6537e9400c9fcba73ebf379c160084"
 TRANSPORTS = {12: TRANSPORT, 13: V100_TRANSPORT, 14: V110_TRANSPORT}
 
 
@@ -411,7 +495,8 @@ def transport_manifest(root, migration, before, after, transport=None):
     """Bind every changed name to its two locked ASTs and a distinct Lean theorem at M."""
     names = {n for n in before.keys() & after.keys() if before[n] != after[n]}
     if transport is None:
-        raise ValueError("missing registered transport")
+        require(not names, "missing registered transport")
+        return {}
     data = blob(root, migration, transport + ".manifest.json", missing_ok=not names)
     if data is None and not names:
         return {}
@@ -566,6 +651,9 @@ def validate_deps_migrations(root, upstream, head, watches, rows, row_index, blo
         require(all(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev)
                     for rev in (from_commit, to_commit)), "invalid upstream migration commits")
         require(is_ancestor(upstream, from_commit, to_commit), "invalid upstream migration range")
+        if expected == 15:
+            require((source, migration, to_commit) == (V120_SOURCE, V120_MIGRATION, V035_UPSTREAM),
+                    "unexpected v15 migration range")
         before = deps_side(root, source, row, "before", row.get("upstream_from_rev"), from_commit)
         after = deps_side(root, migration, row, "after", row.get("upstream_to_rev"), to_commit)
         expected_removed = (promoted_by_commit or {}).get(migration, set())
@@ -693,7 +781,7 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
             "audit history does not descend from the compaction baseline")
     current = current_dependency(root, upstream, offline=offline)
     check_mirror(root)
-    blocks = BLOCK.findall((root / REGISTRY).read_bytes())
+    blocks = BLOCK.findall(load_ledger_bytes(root))
     require(blocks, "missing audit ledger")
     parsed = [yaml.load(block, Loader=Loader) for block in blocks]
     require(all(isinstance(row, dict) for row in parsed), "invalid audit record")
@@ -861,6 +949,8 @@ def check_audit(root, entries, kernel=False, pre_audit=False, *, offline=False):
         require(len(migrations) >= 13, "missing v13 dependency migration")
     if not pre_audit and current == V034_UPSTREAM:
         require(len(migrations) >= 14, "missing v14 dependency migration")
+    if not pre_audit and current == V035_UPSTREAM:
+        require(len(migrations) >= 15, "missing chemlib v0.35.0 migration record")
     watches = migration_watches(root, upstream, migrations[:11])
     deps = validate_deps_migrations(root, upstream, head, watches, rows, row_index,
                                     migrations, promoted_by_commit=promoted_by_commit)

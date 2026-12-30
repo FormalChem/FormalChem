@@ -1,3 +1,66 @@
+## [0.12.0] - 2026-12-30
+
+Synchronized with [`FormalChem/chemlib@v0.35.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.35.0) (`2ffd3133`) on
+Lean `v4.37.1` / Mathlib `v4.37.1` (`58f6e1ab`) / `doc-gen4@v4.37.1`. This is an explicitly disclosed **Class-3 breaking
+release** (documented in [`docs/MIGRATION_v0120.md`](docs/MIGRATION_v0120.md) with machine-readable mapping in
+[`docs/MIGRATION_v0120.json`](docs/MIGRATION_v0120.json)): all **81** generic `ModelAssumptions` premise structures (plus
+**1** `abbrev`) are renamed to collision-free domain-semantic names, all **306 / 306** library modules are unified under
+`## Physical Scope` docstrings, the empty `Megatheorems` namespace is retired (`22 → 21` registered namespaces),
+`docs/SEMANTIC_AUDIT.md` is sharded into SHA-256-bound archive shards under `docs/audit_archive/`, `scripts/replay_transport.py`
+`v14` replay is hardened with cryptographic delta commitments, and all **266 / 266** active entries carry fresh dual-blind
+re-audits with cleaned caveats. All **5,835** protected declarations are preserved (**+131 / -131** exact FQN renames, **0**
+dropped, **0** weakened, `standard_only` axioms throughout).
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v15`**: dependency migration record for `chemlib@v0.34.1` → `v0.35.0` (`3e221aaa` → `2ffd3133`,
+  commit `440fd088`), binding the upstream audit/catalog digests with **0** changed local `.lean` files and **0** changed
+  statement fingerprints at the pin bump.
+- **266 fresh `v0.12.0` dual-blind re-audits** anchored at frozen commit `b36d8470` (`2026-12-30`, auditors
+  `claude_sonnet_5_5` and `minimax_m4`, author family `codex`): **5,835 / 5,835** active declarations audited with **45**
+  `verified_faithful`, **221** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, and **500** cleaned caveats
+  (retiring stale migration-boilerplate caveats).
+- **Sharded audit archive (`docs/audit_archive/SEMANTIC_AUDIT_001.md`–`005.md`)**: **1,642** pre-`v0.12.0` carried,
+  superseded, promoted, and `v1`–`v14` migration records relocated byte-for-byte into `< 1.8 MB` chronological shards bound
+  by SHA-256 in the `## Shard Manifest` table of `docs/SEMANTIC_AUDIT.md` (`1.23 MB`), verified fail-closed by
+  `scripts/audit.py`.
+- **Machine-readable & human-readable migration map**: [`docs/MIGRATION_v0120.json`](docs/MIGRATION_v0120.json) and
+  [`docs/MIGRATION_v0120.md`](docs/MIGRATION_v0120.md) covering all **81** premise structures + **1** abbrev, **131**
+  renamed registered FQNs (+ **1** abbrev entry), and **94** witness aliases.
+- **Premise structure registry & `## Physical Scope` gate**: [`catalog/premise_structures.yaml`](catalog/premise_structures.yaml)
+  registers all **101** local premise structures (**101 / 101** witnessed); `scripts/check_repo.py` enforces exact-1
+  `## Physical Scope` on all **306 / 306** `FormalChem/**/*.lean` files and ≥5 bullets on all **101 / 101** premise
+  structures (`formalchem.toml` `require_five_point_physical_scope_for_core = true`).
+- **Cryptographic `v14` transport delta commitments**: [`scripts/v14_instance_deltas.json`](scripts/v14_instance_deltas.json)
+  replaces the vacuous `expected_old = actual_left` branch in `scripts/replay_transport.py` for all **34** structural shifts,
+  backed by Lean-free synthetic AST fault tests in `scripts/self_test_ci.py`.
+
+### Changed
+
+- **Premise structures & witnesses (Breaking, Class 3)**: hard-renamed all **81** `ModelAssumptions` structures + **1**
+  `abbrev`, **94** witnesses/bridges, **131** registered FQNs across **68** catalog entries, all internal/test/example
+  callers, and live equivalence terms in `FormalChemTest/MigrationV100Transport.lean` (`v13` replay updated to read its
+  historical manifest source from the pinned git blob).
+- **Retired empty `Megatheorems` namespace (`22 → 21` registered namespaces)**: removed `Megatheorems` from
+  `formalization.yaml`, `scripts/check_repo.py`, `scripts/docs_build.py`, `blueprint/`, and `docs/domains/`, retaining **20**
+  active scientific/interface domains + **1** infrastructure namespace (`Meta`).
+- **Combined core stack with `chemlib@v0.35.0`**: **685** active entries, **14,951** registered theorems, **14,978** audited
+  declarations, **313** `verified_faithful`, **372** `verified_with_caveats`, **0** `stale`, and **222** witnessed premise
+  structures.
+- **Policy, governance & templates**: amended `docs/DEPRECATION_POLICY.md` + `docs/zh-CN/DEPRECATION_POLICY.md` §3 to permit
+  SHA-256-bound `docs/audit_archive/` shard relocation; added `/docs/audit_archive/` to `.github/CODEOWNERS` and
+  `formalchem.toml` `protected_paths`; updated rubrics, templates, `CONTRIBUTING.md`, `GOVERNANCE.md`, `COORDINATION.md`,
+  `start.md`, `docs/GETTING_STARTED_TASKS.md`, `lakefile.toml`, `CITATION.cff`, and bilingual READMEs; regenerated
+  `catalog/type_index.json.gz` (**15,601** declarations across **306** modules), `docs_build.py`, and `build_blueprint.py`.
+
+### Verification
+
+- `LEAN_NUM_THREADS=1 python3 -B scripts/check_repo.py` (full kernel axiom check over **5,835** declarations, **101 / 101**
+  premise witnesses, **306 / 306** `## Physical Scope`, **266 / 266** fresh dual-blind audits, sharded ledger SHA-256),
+  `python3 -B scripts/docs_build.py --check`, `python3 -B scripts/build_blueprint.py --check`,
+  `python3 -B scripts/export_corpus.py --check-only`, `LEAN_NUM_THREADS=1 python3 -B scripts/self_test_ci.py`, and
+  `LEAN_NUM_THREADS=1 python3 -B scripts/replay_transport.py --migration v14` all exit `0` with **0** stale records.
+
 ## [0.11.0] - 2026-12-29
 
 Synchronized with [`FormalChem/chemlib@v0.34.1`](https://github.com/FormalChem/chemlib/releases/tag/v0.34.1) (`3e221aaa`) in a

@@ -1,15 +1,11 @@
 module
-
 public import FormalChem.Composition.PassiveNetworks.Dirichlet
 public import FormalChem.Composition.PassiveNetworks.RLGraph
 public import FormalChem.Composition.PassiveNetworks.Circuit
 public import Mathlib.CategoryTheory.Monoidal.Transport
-
 /-!
 # Passive linear networks, Dirichlet forms and black-boxing
-
-## ModelAssumptions
-
+## Physical Scope
 Finite real port banks carry potentials and currents. A weighted incidence row
 is the oriented potential drop times the square root of the conductance.
 Zero conductances, parallel edges and floating internal components are allowed.
@@ -17,7 +13,6 @@ The quadratic power is the sum of conductance times squared drop, and the
 variational Dirichlet energy is half this power. Internal potentials can be
 nonunique while boundary currents are unique. Purely resistive graphs satisfy
 the minimum-power principle and the real 1-Lipschitz Dirichlet contraction law.
-
 At a common angular frequency, `RLGraph.behavior` retains full complex RMS
 voltages and inward currents, including reactive currents in ideal inductors.
 Complex bilinear reciprocity makes the terminal relation Lagrangian even when
@@ -38,6 +33,11 @@ conductance of a single isolated branch at a prescribed voltage drop.
 
 Reference: J. C. Baez and B. Fong, *A compositional framework for passive
 linear networks*, Theory and Applications of Categories 33 (2018), 1158–1222.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

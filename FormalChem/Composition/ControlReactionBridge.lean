@@ -19,6 +19,13 @@ the whole temperature interval, which certifies the direction of the vector fiel
 each face of a rectangular state box (`cstr_box_faces_inward`). The certificate is
 stated for an unconstrained cooling input; actuator saturation, closed-loop control
 and trajectory analysis are outside this module.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

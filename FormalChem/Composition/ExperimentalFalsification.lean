@@ -24,6 +24,13 @@ The applications bound Arrhenius rates, Nernst potentials, Langmuir and BET cove
 Henry equilibrium pressures, adsorption equilibrium constants, vapour pressures,
 Michaelis–Menten rates and Debye–Hückel log activity coefficients. Each exclusion
 concerns the specified model, parameter interval and measurement tolerance.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

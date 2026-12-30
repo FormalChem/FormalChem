@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Field.ZMod
 H. A. Jahn and E. Teller, *Stability of polyatomic molecules in degenerate
 electronic states I: orbital degeneracy*, Proc. R. Soc. A **161** (1937), 220–235.
 
-## ModelAssumptions
+## JahnTellerModel
 
 The electronic block is a spin-free degenerate orbital level of a nonlinear
 molecule. Normal coordinates have positive harmonic stiffness. The finite point
@@ -54,6 +54,13 @@ For a linear molecule a transverse bend changes sign under the axial half-turn,
 whereas conjugation on an isolated integer-angular-momentum orbital doublet
 is trivial under that rotation. Quadratic bend terms can survive this
 selection rule, as in the Renner–Teller effect.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -74,7 +81,7 @@ variable [Fintype G] {W U : Type} [AddCommGroup W] [Module ℂ W] [FiniteDimensi
 /-- Physical data for a particular active normal direction. The embedding
 identifies the normal-mode multiplet inside the vibrational representation;
 the derivative along the chosen real displacement is Hermitian. -/
-structure ModelAssumptions (G W U : Type) [Group G] [AddCommGroup W] [Module ℂ W]
+structure JahnTellerModel (G W U : Type) [Group G] [AddCommGroup W] [Module ℂ W]
     [AddCommGroup U] [Module ℂ U] (d : ℕ) where
   /-- The orbital space has dimension at least two. -/
   degenerate : 2 ≤ d
@@ -127,7 +134,7 @@ set_option linter.unusedFintypeInType false in
 omit [FiniteDimensional ℂ U] in
 /-- A realized distortion moves the nuclei, splits the orbital slopes, and
 lowers the lowest adiabatic energy on the positive displacement ray. -/
-theorem jahn_teller_instability (M : ModelAssumptions G W U d) :
+theorem jahn_teller_instability (M : JahnTellerModel G W U d) :
     (∃ g, M.vibrations g (M.inclusion M.direction) ≠ M.inclusion M.direction) ∧
     ∃ i j : Fin d,
       let s := M.hermitian.eigenvalues i
@@ -160,7 +167,7 @@ theorem jahn_teller_instability (M : ModelAssumptions G W U d) :
 omit [Fintype G] [FiniteDimensional ℂ W] [FiniteDimensional ℂ U] in
 /-- The physical real-orbital hypothesis makes the electronic action unitary,
 and degeneracy gives at least two independent traceless symmetric tensors. -/
-theorem orbital_block_properties (M : ModelAssumptions G W U d) :
+theorem orbital_block_properties (M : JahnTellerModel G W U d) :
     (∀ g, (M.orbital g)ᴴ = M.orbital g⁻¹) ∧ 2 ≤ finrank ℂ (tensorTrace d).ker ∧
     (∀ A : symmetricTensors d, (∀ g, symmetricSquare M.orbital g A = A) ↔
       ∃ c : ℂ, A.val = c • 1) := by
@@ -174,7 +181,7 @@ theorem orbital_block_properties (M : ModelAssumptions G W U d) :
 omit [Fintype G] [FiniteDimensional ℂ W] [FiniteDimensional ℂ U] in
 /-- Every symmetry image and real amplitude on the physical distortion ray
 belongs to the fixed real subspace. -/
-theorem real_displacement_ray (M : ModelAssumptions G W U d) (g : G) (t : ℝ) :
+theorem real_displacement_ray (M : JahnTellerModel G W U d) (g : G) (t : ℝ) :
     M.conjugation ((t : ℂ) • M.vibrations g (M.inclusion M.direction)) =
       (t : ℂ) • M.vibrations g (M.inclusion M.direction) := by
   rw [M.conjugation.map_smulₛₗ, Complex.conj_ofReal, M.conjugation_equivariant, M.direction_real]
@@ -355,7 +362,7 @@ theorem real_internal_iff (D : (shape (k := ℂ)).range) :
 diag(F,-F). The positive physical matrix element F is independent of the
 character calculation that allows this channel. -/
 @[no_expose] noncomputable def molecule (energy K F : ℝ) (hK : 0 < K) (hF : 0 < F) :
-    ModelAssumptions C3v (Fin 2 → ℂ) (shape (k := ℂ)).range 2 where
+    JahnTellerModel C3v (Fin 2 → ℂ) (shape (k := ℂ)).range 2 where
   degenerate := by decide
   orbital := orbitals
   real_orbitals := orbital_real
@@ -766,8 +773,8 @@ theorem real_vibration_decomposition (g : Td) :
 end Tetrahedral
 
 /-- An explicit triangular model realizes the assumptions. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions Structure.CharacterTables.C3v (Fin 2 → ℂ)
+theorem JahnTellerModel_nonempty :
+    Nonempty (JahnTellerModel Structure.CharacterTables.C3v (Fin 2 → ℂ)
       (Triangle.shape (k := ℂ)).range 2) :=
   ⟨Triangle.molecule 0 1 1 one_pos one_pos⟩
 

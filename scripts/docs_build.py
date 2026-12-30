@@ -86,7 +86,8 @@ LAYER_NAMES = {
     3: ("Chemical Subdisciplines & Computation", "化学分支与计算"),
     4: ("Materials, Interfaces & Applied Chemistry", "材料、界面与应用化学"),
 }
-INFRASTRUCTURE_LAYER = {"Megatheorems": 1, "Meta": 1}
+INFRASTRUCTURE_LAYER = {"Meta": 1}
+PREMISE_REGISTRY = ROOT / "catalog" / "premise_structures.yaml"
 
 KIND_ORDER = ("core_library", "paper", "conjecture", "comparator")
 
@@ -208,8 +209,8 @@ def render_stats(reg: Registry, lang: str) -> str:
         + f" (**{number(reg.total_audited)}** "
         + label(lang, "hash-locked audited declarations", "条哈希锁定的已审声明") + ")",
         f"- **{number(len(reg.domains))}** "
-        + label(lang, f"registered namespaces ({scientific} not counting the two infrastructure ones)",
-                f"个登记命名空间（其中 {scientific} 个非基础设施域）"),
+        + label(lang, f"registered namespaces ({scientific} not counting the Meta infrastructure namespace)",
+                f"个登记命名空间（其中 {scientific} 个非基础设施域，另有 Meta 基础设施命名空间）"),
     ]
     return "\n".join(lines)
 
@@ -420,7 +421,20 @@ def render_domain_summary(reg: Registry, domain: str, lang: str) -> str:
                           f"（命名空间 `{domain}`）。")
 
 
-LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
+def premise_registry() -> tuple[tuple[str, ...], frozenset[str]]:
+    if not PREMISE_REGISTRY.is_file():
+        return ("Assumptions", "Hypotheses", "Premise", "Regularity"), frozenset()
+    data = yaml.safe_load(PREMISE_REGISTRY.read_text(encoding="utf-8"))
+    suffixes = tuple(data.get("suffixes", ()))
+    extras = frozenset(data.get("extra_structures", ()))
+    if not suffixes or not all(isinstance(x, str) and x for x in suffixes):
+        raise ValueError("invalid premise structure suffix registry")
+    if not all(isinstance(x, str) and x.startswith("FormalChem.") for x in extras):
+        raise ValueError("invalid premise structure extra registry")
+    return suffixes, extras
+
+
+LEDGER_SUFFIXES, LEDGER_EXTRAS = premise_registry()
 LEDGER_BASE = ".lake/packages/chemlib/Chemlib/Foundations/Premises.lean"
 
 _STRUCTURE = re.compile(
@@ -480,7 +494,7 @@ class Structures:
         for path in sorted((ROOT / "FormalChem").rglob("*.lean")):
             for row in self._scan(path, suffix_only=False):
                 self._parents[row["fqn"]] = row
-                if row["name"].endswith(LEDGER_SUFFIXES):
+                if row["name"].endswith(LEDGER_SUFFIXES) or row["fqn"] in LEDGER_EXTRAS:
                     self.rows.append(row)
         for row in self._scan(ROOT / LEDGER_BASE, suffix_only=False):
             row["from_base"] = True
@@ -1026,7 +1040,9 @@ def audit_coverage() -> dict:
     versions: dict[str, int] = {}
     baseline = None
     if SEMANTIC_REGISTRY.is_file():
-        for block in AUDIT_BLOCK_RE.findall(SEMANTIC_REGISTRY.read_text(encoding="utf-8")):
+        import audit
+        ledger = audit.load_ledger_bytes(ROOT)
+        for block in AUDIT_BLOCK_RE.findall(ledger.decode("utf-8")):
             row = yaml.safe_load(block)
             if not isinstance(row, dict):
                 continue
@@ -1124,7 +1140,10 @@ def coverage_outputs(check: bool) -> int:
             problems += 1
         if page_problems:
             continue
-        if any(name != "coverage" for name, _body, _s, _e in blocks):
+        allowed_page_blocks = {"coverage"}
+        if relative == "docs/SEMANTIC_AUDIT.md":
+            allowed_page_blocks.add("archive")
+        if any(name not in allowed_page_blocks for name, _body, _s, _e in blocks):
             print(f"[problem] {relative}: unexpected block on the audit page", flush=True)
             problems += 1
             continue

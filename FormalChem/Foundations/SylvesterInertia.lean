@@ -14,6 +14,13 @@ The indices measure the maximal dimensions of definite subspaces and the
 dimension of the radical. Orthogonal diagonalization identifies them with
 spectral multiplicities. At a stationary point of a potential these indices
 describe the curvature of its Hessian in any invertible tangent coordinates.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

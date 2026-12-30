@@ -19,6 +19,13 @@ identity combining the Percus–Yevick virial and compressibility pressure route
 Packing fraction is number density times the volume of one particle. Virial
 coefficients below use this volume as their unit. The exact second and third
 coefficients are evaluated separately from excluded-volume and overlap integrals.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -241,7 +248,7 @@ theorem inverse_structure_factor {ρ σ η : ℝ} {g : Space → ℝ}
   exact (eq_div_iff (left_ne_zero_of_mul_eq_one hm)).2 (by simpa only [mul_comm] using hm) |>.symm
 
 /-- Thermodynamic compressibility from the zero mode. -/
-theorem py_thermodynamic_compressibility (M : ModelAssumptions) {σ η : ℝ}
+theorem py_thermodynamic_compressibility (M : StructureFactorModel) {σ η : ℝ}
     (hσ : 0 < σ) (hη : η < 1) (packing : M.ρ * particleVolume σ = η)
     (oz : OrnsteinZernike M.ρ M.g (fun x => directCorrelation η σ ‖x‖)) :
     1 / (M.ρ * M.kB * M.T * M.κ) = lambdaOne η := by

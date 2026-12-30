@@ -45,6 +45,14 @@ def prepare(root, env):
         source = ROOT / name
         if source.is_file():
             shutil.copy2(source, target)
+    # The one-module synthetic fixture intentionally exercises legacy static checks
+    # without requiring the current 306-file physical-scope corpus.
+    policy = root / "formalchem.toml"
+    if policy.is_file():
+        text = policy.read_text(encoding="utf-8")
+        text = text.replace("require_five_point_physical_scope_for_core = true",
+                            "require_five_point_physical_scope_for_core = false")
+        policy.write_text(text, encoding="utf-8")
     registry = root / ".lake/packages/chemlib/formalization.yaml"
     if not registry.exists():
         registry.write_text("schema_version: 1\nproject: chemlib\nentries: []\n")
@@ -386,6 +394,76 @@ def check_transport_manifest():
     for token in (b"sorry", b"admit", b"axiom"):
         with rejected("forbidden transport proof token"):
             replay({name: entry}, source + token)
+
+
+def check_sharded_ledger():
+    """Exercise fail-closed archive loading without invoking Lean."""
+    baseline = "```yaml\nrecord_id: SA-BASELINE-COMPACT-v1\naudit_kind: baseline\n```\n"
+    active = "```yaml\nrecord_id: SA-example-v2\naudit_kind: catalog_entry\n```\n"
+    shard = "```yaml\nrecord_id: SA-example-v1\naudit_kind: catalog_entry\n```\n".encode()
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / "docs/audit_archive").mkdir(parents=True)
+        def write(manifest, tail=""):
+            (root / audit.REGISTRY).write_text(
+                baseline + active + "<!-- generated:archive:begin -->\n" + manifest
+                + "<!-- generated:archive:end -->\n" + tail, encoding="utf-8")
+            (root / "docs/audit_archive/shard.md").write_bytes(shard)
+        sha = hashlib.sha256(shard).hexdigest()
+        write(f"| Shard | Records | SHA-256 |\n|---|---|---|\n| shard.md | 1 | {sha} |\n")
+        expanded = [yaml.safe_load(b)["record_id"] for b in audit.BLOCK.findall(audit.load_ledger_bytes(root))]
+        if expanded != ["SA-BASELINE-COMPACT-v1", "SA-example-v1", "SA-example-v2"]:
+            raise ValueError(f"unexpected sharded ledger order: {expanded}")
+        cases = [
+            ("missing shard", lambda: (root / "docs/audit_archive/shard.md").unlink()),
+            ("tampered SHA-256", lambda: write(f"| shard.md | 1 | {'0' * 64} |\n")),
+            ("unlisted shard", lambda: (root / "docs/audit_archive/extra.md").write_bytes(shard)),
+            ("path traversal", lambda: write(f"| ../shard.md | 1 | {sha} |\n")),
+            ("missing markers", lambda: (root / audit.REGISTRY).write_text(baseline)),
+            ("duplicate markers", lambda: write(f"| shard.md | 1 | {sha} |\n") or
+             (root / audit.REGISTRY).write_text((root / audit.REGISTRY).read_text() + "<!-- generated:archive:begin -->")),
+            ("YAML fence in after", lambda: write(f"| shard.md | 1 | {sha} |\n", "```yaml\nbad: true\n```\n")),
+        ]
+        for label, mutate in cases:
+            write(f"| shard.md | 1 | {sha} |\n")
+            mutate()
+            try:
+                audit.load_ledger_bytes(root)
+            except ValueError:
+                print(f"PASS sharded ledger fault: {label}", flush=True)
+            else:
+                raise ValueError(f"accepted sharded ledger fault: {label}")
+
+
+def check_v14_ast_faults():
+    """Lean-free synthetic checks for strict v14 commitments and restrictions."""
+    import replay_transport as replay
+    old = ("app", ("const", 'a."Mathlib"."Old"', "[]"), ("lit", "natVal", "1"))
+    new = ("app", ("const", 'a."Mathlib"."New"', "[]"), ("lit", "natVal", "1"))
+    hunks = [{"path": [0], "old": list(old[1]), "new": list(new[1])}]
+    if replay._v14_apply_hunks(old, hunks) != new:
+        raise ValueError("v14 synthetic atom rename failed")
+    with rejected("v14 delta old subtree mismatch at (0,)"):
+        replay._v14_apply_hunks(old, [{"path": [0], "old": ["const", "wrong"], "new": list(new[1])}])
+    _, commitment = replay._v14_delta_commitment(old, new)
+    tampered = dict(commitment, diff_sha256="0" * 64)
+    with rejected("v14 delta sha256 mismatch: synthetic"):
+        replay._v14_verify_delta_commitment("synthetic", old, new, tampered)
+    tampered = dict(commitment, hunk_count=commitment["hunk_count"] + 1)
+    with rejected("v14 delta hunk count mismatch: synthetic"):
+        replay._v14_verify_delta_commitment("synthetic", old, new, tampered)
+    with rejected('unlisted v14 atom rename: a."Mathlib"."Old" -> a."Mathlib"."New"'):
+        replay.normalize_v14_source_tree(
+            '1 0 0 const a."Mathlib"."Old" []',
+            '1 0 0 const a."Mathlib"."New" []')
+    with rejected("v14 structural alignment allowlist mismatch"):
+        replay._v14_check_failed_alignments(set())
+    changed_domain = ("app", ("const", 'a."FormalChem"."Changed"', "[]"),
+                      ("lit", "natVal", "1"))
+    _, changed_commitment = replay._v14_delta_commitment(old, changed_domain)
+    with rejected("changed FormalChem/Chemlib constants: synthetic"):
+        replay._v14_verify_delta_commitment("synthetic", old, changed_domain, changed_commitment)
+    print("PASS v14 synthetic AST fault injections", flush=True)
 
 
 def check_affected_entries():
@@ -1306,8 +1384,20 @@ def audited_fixture(env):
             _git(snapshot, env, "clone", "-q", "--no-checkout", url, str(snapshot / upstream))
             _git(snapshot / upstream, env, "checkout", "-q", "--detach", pin)
         # Exercise today's validators against the fixture, including the export subprocess.
-        for name in ("audit.py", "check_repo.py", "export_corpus.py"):
+        for name in ("audit.py", "check_repo.py", "docs_build.py", "export_corpus.py"):
             shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
+        catalog = snapshot / "formalization.yaml"
+        if catalog.is_file():
+            catalog.write_text(catalog.read_text(encoding="utf-8").replace("- Megatheorems\n", ""),
+                               encoding="utf-8")
+        policy = snapshot / "formalchem.toml"
+        if policy.is_file():
+            text = policy.read_text(encoding="utf-8")
+            text = text.replace("require_five_point_model_assumptions_for_core = true",
+                                "require_five_point_model_assumptions_for_core = false")
+            text = text.replace("require_five_point_physical_scope_for_core = true",
+                                "require_five_point_physical_scope_for_core = false")
+            policy.write_text(text, encoding="utf-8")
         with patch.object(sys.modules[__name__], "ROOT", snapshot):
             yield
 
@@ -1443,6 +1533,8 @@ def main():
         check_parsers()
         check_record_rules()
         check_author_sources()
+        check_sharded_ledger()
+        check_v14_ast_faults()
         with audited_fixture(env):
             check_baseline_tampering()
             check_post_baseline()

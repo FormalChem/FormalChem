@@ -15,7 +15,7 @@ units.
 
 Each abstraction yields one product at fixed site abundance and common integrated radical exposure.
 
-## Physical scope
+## Physical Scope
 
 The Arrhenius selectivity identities assume a positive thermal scale `R * T`.
 For ordered bond energies, bromination is more selective than chlorination whenever

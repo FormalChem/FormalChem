@@ -14,7 +14,7 @@ Anodic current is positive. The terminal voltage is the metal potential
 relative to a reversible reference at the far side of the electrolyte.
 Subtracting two half-cell potentials gives the metal-to-metal cell voltage.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**. The exchange current density `i0` (A m⁻²)
   and inverse thermal voltage `f` (V⁻¹) are positive, and the transfer coefficient

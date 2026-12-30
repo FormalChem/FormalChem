@@ -24,7 +24,7 @@ Debye density is 3x² dx on 0 < x = ω/ω_D ≤ 1, with ħω_D = k_B Θ_D.
 Only the positive-frequency modes contribute to the integral. Temperature is
 absolute; zero occupation at T = 0 leaves the ground-state variance.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Boltzmann constant `kB` (`J·K⁻¹`, `0 < kB`); nuclear mass `mass`
   (`kg`, `0 < mass`), speed of light `c` (`m·s⁻¹`, `0 < c`), reduced Planck constant `hbar`

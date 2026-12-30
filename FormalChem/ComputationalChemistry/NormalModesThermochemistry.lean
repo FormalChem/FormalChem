@@ -22,13 +22,21 @@ and convergent oscillator traces. Energies use units with hbar = k_B = 1.
 Translation, free rigid rotation and electronic energy act on separate state
 labels; the translational and rotational spectra can be infinite.
 
-## ModelAssumptions
+## NormalModesThermochemistryModel
 
-- **Premise structure**: `ModelAssumptions` specifies thermal constants and a mode frequency.
+- **Premise structure**: `NormalModesThermochemistryModel` specifies thermal constants and a
+  mode frequency.
 - **Physical idealizations**: Independent harmonic modes, rigid rotation and ideal translation.
 - **Validity regime**: Positive angular frequencies and summable external spectra.
 - **Failure modes**: A free internal rotor cannot be counted as a zero-frequency mode.
 - **Regime-independent results**: The energy ratio is invariant under changes of units.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -435,17 +443,18 @@ open Chemlib.Foundations.Premises Chemlib.Foundations.Units
 open Chemlib.Foundations.QuantityBridge Chemlib.StatisticalMechanics.CanonicalSystem
 
 /-- A harmonic mode in a thermal bath, with ordinary Planck constant and angular frequency. -/
-structure ModelAssumptions extends ThermalState, PlanckConstant, BoltzmannConstant where
+structure NormalModesThermochemistryModel extends ThermalState, PlanckConstant,
+  BoltzmannConstant where
   /-- Mode angular frequency. -/
   omega : Quantity Frequency
   omega_pos : 0 < omega.value
 
 /-- A positive frequency at one kelvin, using the SI constants. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem NormalModesThermochemistryModel_nonempty : Nonempty NormalModesThermochemistryModel :=
   ⟨⟨thermalStateOf 1 zero_lt_one, planckConstantOfUnits, boltzmannConstantOfUnits,
     ⟨1⟩, zero_lt_one⟩⟩
 
-variable (s : ModelAssumptions)
+variable (s : NormalModesThermochemistryModel)
 
 /-- Per-particle thermal energy. -/
 def thermalEnergy : Quantity Energy :=
@@ -480,7 +489,7 @@ private theorem beta_gap_pos : 0 < beta s * gap s :=
   mul_pos (inv_pos.mpr (thermalEnergy_pos s)) (spacing_pos s s.omega_pos)
 
 /-- Oscillator with geometric occupations and physical energy levels including zero point. -/
-@[no_expose] instance : CanonicalEnsemble ModelAssumptions where
+@[no_expose] instance : CanonicalEnsemble NormalModesThermochemistryModel where
   invTemp := beta
   partitionZ m := partition (beta m) (level (gap m))
   meanEnergy m := gap m * (1 / 2 + ratio m / (1 - ratio m))

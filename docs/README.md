@@ -70,9 +70,9 @@ English is canonical. The front door and the core pages are mirrored in Simplifi
 | Foundation module targets, their references and difficulty | [`catalog/domains/<Domain>.yaml`](../catalog/README.md), format in [`catalog/schema.yaml`](../catalog/schema.yaml) |
 | Theorem-level proof index (registry-checked view) | [`PROOFS.md`](PROOFS.md) |
 | Statement targets for papers, conjectures, comparators | [`STATEMENTS.md`](STATEMENTS.md) |
-| Premise surface: per-structure assumptions, tiers and witnesses | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), extracted from `ChemPaperLib/**/*.lean` and cross-referenced to [`formalization.yaml`](../formalization.yaml) |
-| Registered axioms | [`../ChemPaperLib/Megatheorems/registry.yaml`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/registry.yaml) |
-| Domain taxonomy, typed | [`../ChemPaperLib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Meta/Status.lean) |
+| Premise surface: per-structure assumptions, tiers and witnesses | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), extracted from `FormalChem/**/*.lean` via [`catalog/premise_structures.yaml`](../catalog/premise_structures.yaml) and cross-referenced to [`formalization.yaml`](../formalization.yaml) |
+| Axiom policy & standard axioms | [`AI-POLICY.md`](AI-POLICY.md) (`standard_only`: `propext`, `Classical.choice`, `Quot.sound`; former `Megatheorems` namespace retired) |
+| Domain taxonomy, typed | [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.35.0/Chemlib/Meta/Status.lean) |
 | Build and audit behaviour | [`../scripts`](../scripts) |
 
 `scripts/check_repo.py` fails the build if an indexed row disagrees with the registry on ID, domain, path, status, axiom profile or the theorem set, so those fields cannot drift silently. `catalog/` is scanned for public hygiene like any other tracked file, but its schema and its entries are checked by review rather than by CI, and no kernel audit applies to a target that has no proof. Row order is not compared, and the `Statement / Target` text of `STATEMENTS.md` is only checked for being non-empty—so the prose there still needs review.

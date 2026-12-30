@@ -18,7 +18,7 @@ Evaluate whether definitions, structures, namespaces, and theorem signatures are
   - Avoid misleading names (e.g., naming a theorem `entropy_eq_beta_energy_sub_logZ` when the right-hand side is `+ Real.log Z`).
 - **`API-2` — Binder and parameter ergonomics (`autoImplicit = false`)**
   - All type variables and parameters are bound explicitly (`autoImplicit = false`, `relaxedAutoImplicit = false`).
-  - Prefer implicit binders `{x}` where Lean reliably infers the value from subsequent hypotheses, and explicit binders `(M : ModelAssumptions)` where callers supply physical parameters or models.
+  - Prefer implicit binders `{x}` where Lean reliably infers the value from subsequent hypotheses, and explicit binders `(M : <Domain>Model)` where callers supply physical parameters or domain-semantic premise structures.
   - Prefer polymorphic finite index types `{ι : Type*} [Fintype ι] [DecidableEq ι]` over hardcoded `Fin 3` when the underlying chemistry holds for arbitrary finite species/sites.
 - **`API-3` — Attribute hygiene (`@[simp]`, `@[ext]`, `@[gcongr]`, `@[positivity]`)**
   - Add `@[simp]` only on terminating, confluent, genuinely simplifying normal-form lemmas; never add global automation attributes to axioms (blocked in CI) or looping rewrite rules.
@@ -43,4 +43,4 @@ Evaluate whether definitions, structures, namespaces, and theorem signatures are
 
 ### Negative Example (Advisory Improvement)
 
-Declaring `theorem thm_4 (a b c d e : ℝ) (h1 : 0 < a) (h2 : 0 < b) ... : ...` with five positional ungrouped scalars instead of bundling the physical regime in a `ModelAssumptions` structure, and naming the theorem by a textbook section number rather than the physical relation it states.
+Declaring `theorem thm_4 (a b c d e : ℝ) (h1 : 0 < a) (h2 : 0 < b) ... : ...` with five positional ungrouped scalars instead of bundling the physical regime in a domain-semantic premise structure (e.g. `<Topic>Model`), and naming the theorem by a textbook section number rather than the physical relation it states.

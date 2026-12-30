@@ -18,7 +18,7 @@ are outside the model.
 Reference: J. O'M. Bockris and A. K. N. Reddy, *Modern Electrochemistry*,
 vol. 1 (1970), ch. 4.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity:** Viscosity `eta` (Pa·s), Stokes radius `a` (m), temperature
   (K) and trap stiffness (N/m) are positive. Drift speed divided by field magnitude

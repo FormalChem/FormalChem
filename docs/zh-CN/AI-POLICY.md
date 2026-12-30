@@ -7,7 +7,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 
 ## 允许的公理
 
-只有 `propext`、`Classical.choice`、`Quot.sound`。其他任何公理必须登记在 [`Chemlib/Megatheorems/`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.zh-CN.md)，附出处、理由、消解状态与审查记录。目标论文的新引理永不可公理化，任何物理近似都不得编码为公理。注册表当前为空。
+只有 `propext`、`Classical.choice`、`Quot.sound`。`FormalChem/` 与 `Chemlib/` 内禁止任何本地 `axiom` 声明（原 `Megatheorems` 命名空间已于 `chemlib@v0.34.0` 与 `FormalChem@v0.12.0` 退役）。目标论文的新引理永不可公理化，任何物理近似都不得编码为公理。
 
 ## 被主张结论的必要性质
 

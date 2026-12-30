@@ -12,6 +12,13 @@ A thin target with negligible burnup has constant production rate during
 irradiation. One product undergoes first-order decay. Cooling starts with
 the product inventory at shutdown and has no further production. Both
 phase clocks start at zero; only right derivatives are required there.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -12,7 +12,7 @@ removes two radicals, so the radical-loss coefficient is twice the event
 rate constant kt. All concentrations and rate constants are held fixed over
 the life of a tagged chain. Chain transfer and reverse propagation are absent.
 
-## Physical scope
+## Physical Scope
 
 The low-conversion steady-state regime assumes `0 < f ≤ 1`, positive `kd`, `i`,
 `kp` and `kt`, and nonnegative monomer and radical concentrations.

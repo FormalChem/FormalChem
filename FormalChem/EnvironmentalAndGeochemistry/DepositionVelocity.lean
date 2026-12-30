@@ -16,17 +16,24 @@ with height and need not match at the interface.
 In the mixed-layer model, height and removal rates are constant
 and the deposition reference concentration equals the bulk concentration.
 
-## ModelAssumptions
+## DepositionVelocityModel
 
 1. `FluxBalance` equates three resistance fluxes. `DiffusiveLayer` orders the endpoints and
    requires continuous concentration, continuous positive diffusivity and a Fick gradient.
-   `ModelAssumptions` adds positive height and resistances, nonnegative photolysis, continuous
-   bulk concentration, flux balance and a column budget.
+   `DepositionVelocityModel` adds positive height and resistances, nonnegative photolysis,
+   continuous bulk concentration, flux balance and a column budget.
 2. A well-mixed column feeds three steady transport and uptake steps in series.
 3. For forward time t the dimensionless exposures Jt and vt/H are nonnegative, with v the
    deposition velocity. Neither exposure needs to be small.
 4. Storage at an interface can make incoming and outgoing fluxes differ.
 5. `layerResistance_pos` uses ordered endpoints and continuous positive diffusivity alone.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -226,7 +233,7 @@ theorem lifetime_eq (H ra rb rc : ℝ) : lifetime H ra rb rc = H * (ra + rb + rc
 
 /-- A well-mixed column with no source. Its inventory per unit area is
 `H * C`. The same flux that crosses the three interfaces leaves this inventory. -/
-structure ModelAssumptions (H ra rb rc J : ℝ) (C flux lower surface : ℝ → ℝ) : Prop where
+structure DepositionVelocityModel (H ra rb rc J : ℝ) (C flux lower surface : ℝ → ℝ) : Prop where
   height_pos : 0 < H
   aerodynamic_pos : 0 < ra
   sublayer_pos : 0 < rb
@@ -239,7 +246,7 @@ structure ModelAssumptions (H ra rb rc J : ℝ) (C flux lower surface : ℝ → 
 variable {C flux lower surface : ℝ → ℝ}
 
 /-- The column balance yields a first-order loss equation. -/
-theorem column_firstOrderLoss (m : ModelAssumptions H ra rb rc J C flux lower surface) :
+theorem column_firstOrderLoss (m : DepositionVelocityModel H ra rb rc J C flux lower surface) :
     FirstOrderLoss (velocity ra rb rc / H + J) C := by
   refine ⟨m.continuous, fun u hu => ?_⟩
   have hflux := ((fluxBalance_iff m.aerodynamic_pos m.sublayer_pos m.surface_pos).1
@@ -253,27 +260,30 @@ theorem column_firstOrderLoss (m : ModelAssumptions H ra rb rc J C flux lower su
       ring)
 
 /-- The deposition assumptions imply the column loss model. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions H ra rb rc J C flux lower surface)
+theorem DepositionVelocityModel_bridge (m : DepositionVelocityModel H ra rb rc J C flux lower
+  surface)
     (ht : 0 ≤ t) : C t = C 0 * Real.exp (-(velocity ra rb rc / H + J) * t) :=
   concentration_eq_exponential (column_firstOrderLoss m) ht
 
 /-- The total loss rate is positive. -/
-theorem modelAssumptions_totalLoss_pos (m : ModelAssumptions H ra rb rc J C flux lower surface) :
+theorem DepositionVelocityModel_totalLoss_pos (m : DepositionVelocityModel H ra rb rc J C flux
+  lower surface) :
     0 < velocity ra rb rc / H + J :=
   add_pos_of_pos_of_nonneg
     (div_pos (velocity_pos m.aerodynamic_pos m.sublayer_pos m.surface_pos) m.height_pos)
     m.photolysis_nonneg
 
 /-- Column concentration vanishes in the long-time limit. -/
-theorem modelAssumptions_tendsto_zero (m : ModelAssumptions H ra rb rc J C flux lower surface) :
+theorem DepositionVelocityModel_tendsto_zero (m : DepositionVelocityModel H ra rb rc J C flux
+  lower surface) :
     Tendsto C atTop (𝓝 0) := by
   have h := Real.tendsto_exp_atBot.comp
-    (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr (modelAssumptions_totalLoss_pos m)))
+    (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr (DepositionVelocityModel_totalLoss_pos m)))
   have hC := h.const_mul (C 0)
   rw [mul_zero] at hC
   apply hC.congr'
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-  exact (modelAssumptions_bridge m ht).symm
+  exact (DepositionVelocityModel_bridge m ht).symm
 
 /-- The exponential is a solution at every time, including the initial time. -/
 theorem exponential_hasDerivAt (C₀ k t : ℝ) :
@@ -330,8 +340,8 @@ theorem deposition_photolysis_lifetime {a b : ℝ} {σ q light events : ℝ → 
 end
 
 /-- The column assumptions admit a realization. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 1 1 1 0 (fun _ => 0) (fun _ => 0)
+theorem DepositionVelocityModel_nonempty :
+    Nonempty (DepositionVelocityModel 1 1 1 1 0 (fun _ => 0) (fun _ => 0)
       (fun _ => 0) (fun _ => 0)) := by
   refine ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, le_rfl,
     continuousOn_const, fun _ _ => ⟨by simp, by simp, by simp⟩, ?_⟩⟩

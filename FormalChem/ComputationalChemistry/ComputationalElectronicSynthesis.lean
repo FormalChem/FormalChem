@@ -18,7 +18,7 @@ public import FormalChem.ComputationalChemistry.TensorNetworkDMRG
 /-!
 # Electronic structure, sampling and nuclear motion
 
-## Physical scope
+## Physical Scope
 
 The same overlap metric is used for occupied orbitals and population analysis.
 The frozen removal comparison assumes aligned energy references, without identifying
@@ -48,7 +48,7 @@ theorem closed_shell_zero_mode {n k m : ℕ} (C : Mat n k) (S : Sq n)
 
 open HartreeFockSCF KohnShamDensityFunctional in
 /-- The frozen removal error equals the difference of the two frontier energies. -/
-theorem frozen_removal_error {n k : ℕ} (M : HartreeFockSCF.ModelAssumptions n)
+theorem frozen_removal_error {n k : ℕ} (M : HartreeFockSCF.HartreeFockSCFModel n)
     (C : Mat n k) (i : Fin k) (e : ℝ) (hc : Cᵀ * M.S * C = 1)
     (he : let c := C * (single i 0 1 : Mat k 1)
           fock M (density C) * c = e • (M.S * c))

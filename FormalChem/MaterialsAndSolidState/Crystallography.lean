@@ -10,7 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Reciprocal lattices and diffraction geometry
 
-## ModelAssumptions
+## Physical Scope
 
 The rows of a real matrix are the three primitive basis vectors of a periodic
 lattice in Cartesian coordinates. A physical cell has nonzero determinant, and
@@ -22,6 +22,11 @@ on coordinate functions would overestimate the spacing for the cubic (110) plane
 The Bragg relation describes geometric diffraction with positive wavelength,
 plane spacing and diffraction order. The model omits structure factors, atomic
 form factors, absorption, superlattices, aperiodic structures and space-group chirality.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

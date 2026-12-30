@@ -4,7 +4,7 @@ public import Chemlib.Structure.TetrahedralChirality
 
 /-! # Orientation of a tetrahedral stereocenter
 
-## ModelAssumptions
+## Physical Scope
 
 * The four ligand positions around a single center are fixed in Cartesian coordinates.
   Bond relaxation and vibration are outside the model. For a noncoplanar configuration,
@@ -16,6 +16,8 @@ public import Chemlib.Structure.TetrahedralChirality
   action on coordinate differences uses the transpose of the spatial transformation.
 * A finite point group acts on the four sites. When ligand identities are specified, the
   action must preserve their labels. No classification of molecular point groups is assumed.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
 -/
 
 @[expose] public section

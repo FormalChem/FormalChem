@@ -43,13 +43,20 @@ system whose heat-capacity difference changes sign outside the window - for inst
 `T = 300` - therefore satisfies the hypotheses of the local statements.
 
 
-## ModelAssumptions
+## ReactionEnthalpyModel
 
-- **Premise structure**: `ModelAssumptions` fixes feed, a consumed species and conversion.
+- **Premise structure**: `ReactionEnthalpyModel` fixes feed, a consumed species and conversion.
 - **Physical idealizations**: Single-phase reaction at one temperature with a common extent.
 - **Validity regime**: Positive reference feed and conversion between zero and one.
 - **Failure modes**: An inert reference species cannot determine extent.
 - **Regime-independent results**: Enthalpy scales linearly with all extents.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -383,7 +390,8 @@ theorem heatPerConversion_strictAnti (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0 : 
 open Chemlib.Foundations Chemlib.Thermodynamics
 
 /-- A feed and fractional conversion referenced to a consumed species. -/
-structure ModelAssumptions (S : Type*) extends Chemlib.Foundations.Premises.PositiveAmount where
+structure ReactionEnthalpyModel (S : Type*) extends Chemlib.Foundations.Premises.PositiveAmount
+  where
   /-- Signed stoichiometric coefficients. -/
   nu : S → ℝ
   /-- Reference reactant. -/
@@ -394,10 +402,10 @@ structure ModelAssumptions (S : Type*) extends Chemlib.Foundations.Premises.Posi
   fraction : X ∈ Set.Icc (0 : ℝ) 1
 
 /-- Half conversion of a unit feed with unit consumption coefficient. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Unit) :=
+theorem ReactionEnthalpyModel_nonempty : Nonempty (ReactionEnthalpyModel Unit) :=
   ⟨⟨⟨1, zero_lt_one⟩, fun _ => -1, (), by norm_num, 1 / 2, by norm_num⟩⟩
 
-variable (s : ModelAssumptions ι)
+variable (s : ReactionEnthalpyModel ι)
 
 /-- Written reaction extent corresponding to consumption of the specified fraction. -/
 def extent := s.n * s.X / (-s.nu s.reactant)

@@ -11,6 +11,13 @@ operators refer to the Euclidean inner product. The index type of the matrix may
 be any finite type, including the empty type.
 
 Reference: R. Bhatia, *Matrix Analysis* (1997), Chapter 3.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

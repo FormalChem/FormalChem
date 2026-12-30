@@ -32,9 +32,9 @@ ordinate still lies on the BET line. Within the window, capping adsorption
 at one layer while retaining the first ratio 4*x gives noncollinear BET
 ordinates at x = 1/4, 1/2 and 3/4.
 
-## ModelAssumptions
+## BETIsothermModel
 
-1. `ModelAssumptions` fixes positive BET constant `c` and monolayer capacity, relative pressure
+1. `BETIsothermModel` fixes positive BET constant `c` and monolayer capacity, relative pressure
    `x`, a vacant fraction and fractions `occupied n` for exactly `n + 1` molecules. These
    occupied fractions sum to one minus the vacant fraction.
 2. Each site supports an unlimited column. The first molecule has occupancy ratio `c * x`
@@ -47,6 +47,13 @@ ordinates at x = 1/4, 1/2 and 3/4.
 5. The affine BET ordinate follows algebraically from the coverage formula in the stated
    domain. The line alone cannot establish multilayer equilibrium, as the continuation
    to negative coverage above saturation illustrates.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -57,7 +64,7 @@ noncomputable section
 open Filter Topology Set
 
 /-- Equilibrium of a vacant site and a column with n+1 adsorbed molecules. -/
-structure ModelAssumptions where
+structure BETIsothermModel where
   /-- BET adsorption constant. -/
   c : ℝ
   /-- Relative pressure. -/
@@ -99,7 +106,7 @@ private lemma factor_pos {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo 0 1) :
   nlinarith [mul_pos hc hx.1, hx.2]
 
 /-- Existence of normalized layer populations. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem betIsothermModel_nonempty : Nonempty BETIsothermModel := by
   refine ⟨⟨1, 1 / 2, 1, 1 / 2, fun n => 1 / 4 * (1 / 2) ^ n, by norm_num, by constructor <;>
     norm_num,
     by norm_num, by norm_num, fun n => by ring, ?_⟩⟩
@@ -137,7 +144,7 @@ private lemma moment_of_balance {a r v : ℝ} {u : ℕ → ℝ} (ha : 0 < a)
     field_simp [hden.ne', hsub.ne']
 
 /-- BET coverage from layer balance. -/
-theorem coverage_of_layer_balance (M : ModelAssumptions) :
+theorem coverage_of_layer_balance (M : BETIsothermModel) :
     HasSum (fun n : ℕ => (n + 1 : ℝ) * M.occupied n) (coverage M.c M.x) := by
   have h := moment_of_balance (mul_pos M.c_pos M.pressure.1)
     ⟨M.pressure.1.le, M.pressure.2⟩ M.first M.nextLayer M.normalized
@@ -415,7 +422,7 @@ theorem betOrdinate_monolayer_counterexample :
   linarith
 
 /-- Relation to the shared isotherm assumptions. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
+theorem betIsothermModel_bridge (M : BETIsothermModel) :
     HasSum (fun n : ℕ => (n + 1 : ℝ) * M.occupied n) (coverage M.c M.x) ∧
       betOrdinate M.x (M.capacity * coverage M.c M.x) =
         1 / (M.capacity * M.c) + ((M.c - 1) / (M.capacity * M.c)) * M.x :=

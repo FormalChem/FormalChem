@@ -18,6 +18,13 @@ and photorespiration are outside this balance.
 
 Reference: Blankenship, Molecular Mechanisms of Photosynthesis, 2nd ed.
 (2014), Ch. 6 (reaction centres) and Ch. 7 (oxygenic electron transfer).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

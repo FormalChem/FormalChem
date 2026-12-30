@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Alchemical free-energy changes on a finite state space
 
-## ModelAssumptions
+## AlchemicalFreeEnergyModel
 
 The state space is finite and nonempty. Volume and positive inverse temperature are
 fixed. The initial state has its canonical distribution. A discrete protocol switches
@@ -20,6 +20,13 @@ integrable mean Hamiltonian derivative.
 For two independent equilibrium samples, the Bennett equation balances two
 Fermi acceptances. Its population score has zero mean at the true free-energy difference.
 The variance comparison concerns the leading relative variance of bridge sampling.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -107,7 +114,7 @@ theorem thermodynamic_integration {β : ℝ} (hβ : 0 < β) (H D : ℝ → ι �
 
 /-- Each prefix of this schedule is a finite protocol. Stationarity is only required
 for the Hamiltonian reached at that step. -/
-structure ModelAssumptions (ι : Type*) [Fintype ι] where
+structure AlchemicalFreeEnergyModel (ι : Type*) [Fintype ι] where
   /-- Inverse temperature. -/
   β : ℝ
   beta_pos : 0 < β
@@ -133,7 +140,7 @@ def lastState : (n : ℕ) → History ι n → ι
   | 0, i => i
   | _+1, p => p.2
 
-variable (M : ModelAssumptions ι)
+variable (M : AlchemicalFreeEnergyModel ι)
 
 /-- Probability of a discrete switching path. -/
 def pathWeight : (n : ℕ) → History ι n → ℝ
@@ -322,10 +329,10 @@ theorem bennett_minimum_variance {β a b : ℝ} (hβ : 0 < β) (ha : 0 < a) (hb 
 
 /-- A two-state canonical refresh protocol has positive-probability one-step histories
 with different amounts of work. -/
-theorem model_exists : ∃ (N : ModelAssumptions Bool) (u v : History Bool 1),
+theorem model_exists : ∃ (N : AlchemicalFreeEnergyModel Bool) (u v : History Bool 1),
     0 < pathWeight N 1 u ∧ 0 < pathWeight N 1 v ∧ work N 1 u < work N 1 v := by
   let H := fun (n : ℕ) (i : Bool) => if i then (n : ℝ) else 0
-  let N : ModelAssumptions Bool := {
+  let N : AlchemicalFreeEnergyModel Bool := {
     β := 1
     beta_pos := zero_lt_one
     H := H
@@ -339,7 +346,7 @@ theorem model_exists : ∃ (N : ModelAssumptions Bool) (u v : History Bool 1),
   · norm_num [work, lastState, N, H]
 
 /-- Normalization and work identities under the protocol assumptions. -/
-theorem modelAssumptions_bridge (n : ℕ) :
+theorem AlchemicalFreeEnergyModel_bridge (n : ℕ) :
     (∑ p, pathWeight M n p = 1) ∧
     (∑ p, pathWeight M n p * Real.exp (-(M.β * work M n p))) =
       Real.exp (-(M.β * deltaF M.β (M.H 0) (M.H n))) ∧

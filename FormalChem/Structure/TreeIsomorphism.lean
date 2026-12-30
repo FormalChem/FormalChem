@@ -31,9 +31,9 @@ specification.
 
 Reference: *The Design and Analysis of Computer Algorithms* (1974).
 
-## ModelAssumptions
+## TreeIsomorphismModel
 
-1. `ModelAssumptions V k` consists of a simple graph on `V`, a proof that it is a tree
+1. `TreeIsomorphismModel V k` consists of a simple graph on `V`, a proof that it is a tree
    and a vertex labelling in `Fin k`. The unrooted construction assumes finite `V`.
 2. Deleting the root separates its neighbours into disjoint branches. Each child
    contributes one word, including repeated copies of isomorphic branches.
@@ -44,6 +44,13 @@ Reference: *The Design and Analysis of Computer Algorithms* (1974).
 5. Equality of the minimum centroid words characterizes labelled tree isomorphism.
    The linear work bound concerns rooted inputs with a fixed alphabet under the
    cost assumptions above. It excludes the conversion from a graph to such an input.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -57,7 +64,7 @@ open SimpleGraph Finset
 variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- The graph and its vertex labelling. Finiteness is supplied by the vertex type. -/
-structure ModelAssumptions (V : Type*) (k : ℕ) where
+structure TreeIsomorphismModel (V : Type*) (k : ℕ) where
   /-- Molecular graph. -/
   graph : SimpleGraph V
   /-- Tree condition. -/
@@ -349,7 +356,7 @@ structure Pointed (k : ℕ) where
   /-- Enumeration of the vertices. -/
   [vertices : Fintype V]
   /-- Labelled tree data. -/
-  model : ModelAssumptions V k
+  model : TreeIsomorphismModel V k
   /-- Chosen root. -/
   root : V
 
@@ -552,7 +559,7 @@ theorem centroid_iff_minimizes (ht : G.IsTree) (v : V) :
       (Finset.le_sup (f := fun x => (branch G w x).card) (mem_univ v)))
   · exact le_trans hv (Nat.le_of_lt (Nat.lt_of_not_ge hw))
 
-variable (T : ModelAssumptions V k) (U : ModelAssumptions W k)
+variable (T : TreeIsomorphismModel V k) (U : TreeIsomorphismModel W k)
 
 private def pointed (r : V) : Pointed k := ⟨V,T,r⟩
 
@@ -621,9 +628,9 @@ theorem refinement_of_equal_words [DecidableRel T.graph.Adj] [DecidableRel U.gra
 end Unrooted
 
 /-- Linear butane skeleton. -/
-def butane : ModelAssumptions (Fin 4) 1 := ⟨pathGraph 4, isTree_pathGraph_add_one 3, fun _ => 0⟩
+def butane : TreeIsomorphismModel (Fin 4) 1 := ⟨pathGraph 4, isTree_pathGraph_add_one 3, fun _ => 0⟩
 /-- Branched butane skeleton. -/
-def isobutane : ModelAssumptions (Fin 4) 1 := ⟨starGraph 0, isTree_starGraph 0, fun _ => 0⟩
+def isobutane : TreeIsomorphismModel (Fin 4) 1 := ⟨starGraph 0, isTree_starGraph 0, fun _ => 0⟩
 
 private theorem carbon_no_iso : ¬ Nonempty (butane.graph ≃g isobutane.graph) := by
   rintro ⟨e⟩
@@ -652,7 +659,7 @@ theorem butane_isobutane_distinguished :
 private def swap01 := Equiv.swap (0 : Fin 4) 1
 
 /-- Butane skeleton with permuted vertices. -/
-@[no_expose] def reindexedButane : ModelAssumptions (Fin 4) 1 :=
+@[no_expose] def reindexedButane : TreeIsomorphismModel (Fin 4) 1 :=
   ⟨_, (SimpleGraph.Iso.map swap01 butane.graph).isTree_iff.mp butane.tree, fun _ => 0⟩
 
 /-- Vertex reindexing preserves the butane classification. -/

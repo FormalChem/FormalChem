@@ -7,7 +7,7 @@ public import FormalChem.Kinetics.OscillatoryInstability.Amplitude
 /-!
 # Oscillatory instability of the homogeneous Brusselator
 
-## ModelAssumptions
+## Physical Scope
 
 The step 2X + Y → 3X contributes x²y to X and −x²y to Y.
 The feeds and rate constants are positive and constant. Both species share a
@@ -25,6 +25,11 @@ a fixed point of its two-crossing return map. Near onset the full kinetic
 orbit has a transverse multiplier in (0,1). In the fixed linear rotation
 coordinates its radius divided by √(B − Bc) lies uniformly in every open
 bracket about 1/√(−2ℓ₁) for sufficiently small positive excess.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

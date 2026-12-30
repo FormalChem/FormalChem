@@ -16,8 +16,8 @@ Ensure that formalized definitions, signs, constants, units, premise bundles, an
 - **`PF-1` — Sign, prefactor, and unit-convention fidelity**
   - Verify signs and constants against standard IUPAC / primary literature conventions (e.g., Gibbs free energy $\Delta G = \Delta H - T \Delta S$, Nernst sign for reduction vs oxidation potentials, entropy production $\sigma \ge 0$, Butler–Volmer anodic/cathodic symmetry factor $\alpha \in (0, 1)$, Onsager matrix $L = -J\,\mathrm{diag}(c)$).
   - Verify dimensional consistency: every exponential argument, logarithm argument, and additive combination of physical quantities must be dimensionally homogeneous; if reduced units ($k_B = 1$, $\hbar = 1$, $RT = 1$) are used, they must be stated explicitly in both code comments and docstrings.
-- **`PF-2` — Explicit, non-vacuous, physically realizable `ModelAssumptions`**
-  - Physical idealizations (ideal gas, dilute solution, mean-field lateral interaction, single-site Langmuir adsorption, harmonic oscillator, zero non-adiabatic coupling) must live in a typed premise structure (`ModelAssumptions` or domain equivalent), not baked silently into an opaque `def`.
+- **`PF-2` — Explicit, non-vacuous, physically realizable premise structures**
+  - Physical idealizations (ideal gas, dilute solution, mean-field lateral interaction, single-site Langmuir adsorption, harmonic oscillator, zero non-adiabatic coupling) must live in a typed domain-semantic premise structure (registered in `catalog/premise_structures.yaml`), not baked silently into an opaque `def`.
   - Every premise structure must have a concrete, physically realizable, same-file public zero-argument satisfiability witness (e.g., positive temperature, positive rate constants, non-degenerate basis) demonstrating the regime is non-empty.
 - **`PF-3` — First-principles derivation vs phenomenological postulate**
   - Distinguish rigorously between:
@@ -43,7 +43,7 @@ Ensure that formalized definitions, signs, constants, units, premise bundles, an
 
 ### Positive Example (Pass)
 
-In `StatisticalMechanics/Equipartition.lean`, Gaussian partition integrals are derived analytically from Mathlib measure theory for any positive quadratic stiffness `0 < c` and positive thermal scale `0 < k, 0 < T` (extending `PositiveTemperature`), yielding `c * ⟨x^2⟩ = k * T / 2`, `idealGasHeatCapacity = 3 * N * k / 2`, and `dulongPetit = 3 * N * k`. A concrete witness (`T = k = c = 1`) proves `ModelAssumptions` non-empty, and the docstring explicitly notes the classical high-temperature validity regime $\hbar\omega / (k_B T) \ll 1$ and the exclusion of quantum freeze-out and anharmonicity.
+In `StatisticalMechanics/Equipartition.lean`, Gaussian partition integrals are derived analytically from Mathlib measure theory for any positive quadratic stiffness `0 < c` and positive thermal scale `0 < k, 0 < T` (extending `PositiveTemperature`), yielding `c * ⟨x^2⟩ = k * T / 2`, `idealGasHeatCapacity = 3 * N * k / 2`, and `dulongPetit = 3 * N * k`. A concrete witness (`T = k = c = 1`) proves the premise structure non-empty, and the `## Physical Scope` docstring explicitly notes the classical high-temperature validity regime $\hbar\omega / (k_B T) \ll 1$ and the exclusion of quantum freeze-out and anharmonicity.
 
 ### Negative Examples (Block)
 

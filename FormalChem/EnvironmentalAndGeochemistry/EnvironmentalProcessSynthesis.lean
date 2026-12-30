@@ -17,7 +17,7 @@ public import FormalChem.Electrochemistry.DonnanEquilibrium
 /-!
 # Coupled environmental and process responses
 
-## Physical scope
+## Physical Scope
 
 The absorber has fixed total inorganic carbon, bulk gas pressure and film coefficients.
 The aerosol model allocates a fixed steady inventory to a fixed number of droplets,
@@ -82,7 +82,7 @@ theorem enrichment_deepens_sag {ι : Type*} [Finite ι] [Nonempty ι] [Decidable
 
 open DryingKinetics ErgunPackedBed in
 /-- A shorter drying cycle is equivalent to a larger bed pressure gradient. -/
-theorem drying_pressure_tradeoff (s : DryingKinetics.ModelAssumptions)
+theorem drying_pressure_tradeoff (s : DryingKinetics.DryingKineticsModel)
     {x y e d mu rho v w : ℝ} (hx : s.critical ≤ x) (hy : y ∈ Ioc s.equilibrium s.critical)
     (hxy : y < x) (he : e ∈ Ioo 0 1) (hd : 0 < d) (hm : 0 < mu) (hr : 0 < rho)
     (hv : 0 < v) (hw : 0 < w) :

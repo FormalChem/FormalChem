@@ -15,6 +15,13 @@ gives its existence even at operators where the norm has no two-sided derivative
 
 Reference: G. Söderlind, *The logarithmic norm. History and modern theory*,
 BIT Numerical Mathematics 46 (2006), 631–652.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

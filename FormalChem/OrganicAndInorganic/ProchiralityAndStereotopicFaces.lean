@@ -19,15 +19,22 @@ to distinguish all four ligands. Chirality of the whole tagged scaffold alone
 is a weaker condition. Face coordinates list a viewing point and the three
 face ligands in priority order, with axes chosen so positive volume denotes Re.
 
-## ModelAssumptions
+## ProchiralityModel
 
-1. `ModelAssumptions` requires mirror superposability of the parent under the chosen operation
+1. `ProchiralityModel` requires mirror superposability of the parent under the chosen operation
    group and injective labels after marking the selected site.
 2. Site permutations encode allowed motions and a distinct marker records a single substitution.
 3. This is a discrete symmetry criterion with no dimensionless tolerance for near symmetry.
 4. Unresolved labels after substitution can retain an improper symmetry and prevent chirality.
 5. `marked_match_iff` reduces marked matching to parent matching and site transfer for any
    labels.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -163,7 +170,7 @@ theorem enantiotopic_replacements_chiral (G : Subgroup Operation) (l : Site → 
 
 /-- Parent achirality and the chemical one-replacement criterion for a
 tetrahedral centre with four distinguishable ligands in the product. -/
-structure ModelAssumptions (G : Subgroup Operation) (l : Site → L) (i : Site) : Prop where
+structure ProchiralityModel (G : Subgroup Operation) (l : Site → L) (i : Site) : Prop where
   /-- The parent is superposable on its mirror image. -/
   parentMirror : Superposable G mirror l l
   /-- Marking distinguishes every site. -/
@@ -192,7 +199,7 @@ private theorem swap_matches {l : Site → L} {i j : Site} (h : l j = l i) :
 /-- All molecular operations of a locally resolved parent are the identity
 or the interchange of the repeated ligands. Both actually occur. -/
 theorem prochiral_parent_symmetries {G : Subgroup Operation} {l : Site → L} {i : Site}
-    (M : ModelAssumptions G l i) :
+    (M : ProchiralityModel G l i) :
     ∃ j ≠ i, ∀ g : Operation, (g ∈ G ∧ Matches g l l) ↔ g = 1 ∨ g = Equiv.swap i j := by
   obtain ⟨s, hs, hl, hsign⟩ := M.parentMirror
   have odd : Perm.sign s = -1 := by
@@ -241,7 +248,7 @@ private theorem only_pair {G : Subgroup Operation} {l : Site → L} {i j : Site}
 
 /-- Uniqueness of the enantiotopic partner in the prochiral case. -/
 theorem prochiral_unique_enantiotopic_pair {G : Subgroup Operation} {l : Site → L} {i : Site}
-    (M : ModelAssumptions G l i) :
+    (M : ProchiralityModel G l i) :
     ∃! p : Finset Site, ∃ a b, Enantiotopic G l a b ∧ p = {a, b} := by
   obtain ⟨j, hj, h⟩ := prochiral_parent_symmetries M
   refine ⟨{i, j}, ⟨i, j, (only_pair hj h i j).2 (Or.inl ⟨rfl, rfl⟩), rfl⟩, ?_⟩
@@ -251,8 +258,8 @@ theorem prochiral_unique_enantiotopic_pair {G : Subgroup Operation} {l : Site �
   · exact Finset.pair_comm _ _
 
 /-- A tetrahedron of type AABC realizes both model hypotheses. -/
-theorem modelAssumptions_realized :
-    ModelAssumptions ⊤ (fun k : Site => if k = 1 then 0 else k) 0 := by
+theorem ProchiralityModel_realized :
+    ProchiralityModel ⊤ (fun k : Site => if k = 1 then 0 else k) 0 := by
   constructor
   · refine ⟨mirror, trivial, ?_, by simp [map_mul, sign_mirror]⟩
     apply swap_matches
@@ -348,8 +355,8 @@ theorem reflection_exchanges_re_si (p : Site → Fin 3 → ℝ) (S : Matrix (Fin
   opposite_of_neg (orient_reflection p S hS)
 
 /-- The assumptions yield a distinct enantiotopic partner. -/
-theorem modelAssumptions_bridge {G : Subgroup Operation} {l : Site → L} {i : Site}
-    (M : ModelAssumptions G l i) :
+theorem ProchiralityModel_bridge {G : Subgroup Operation} {l : Site → L} {i : Site}
+    (M : ProchiralityModel G l i) :
     ∃ j ≠ i, Enantiotopic G l i j ∧ ¬ Superposable G mirror (marked l i) (marked l i) ∧
       ∀ a b, Enantiotopic G l a b ↔ (a = i ∧ b = j) ∨ (a = j ∧ b = i) := by
   obtain ⟨j, hj, hg⟩ := prochiral_parent_symmetries M

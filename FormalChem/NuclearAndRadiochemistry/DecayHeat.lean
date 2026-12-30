@@ -19,9 +19,9 @@ Finite irradiation at constant production multiplies each weight by its buildup
 fraction. The continuum limit of increasingly fine and broad finite spectra and
 the late-time limit of a fixed finite inventory are different limits.
 
-## ModelAssumptions
+## DecayHeatModel
 
-1. `ModelAssumptions energy rate N` combines `depletion`, `rate_pos`, `energy_nonneg` and
+1. `DecayHeatModel energy rate N` combines `depletion`, `rate_pos`, `energy_nonneg` and
    `initial_nonneg`. The field `active` requires positive initial population and deposited
    energy in at least one common channel.
 2. Each channel decays independently at a constant rate and deposits fixed energy per decay.
@@ -32,6 +32,13 @@ the late-time limit of a fixed finite inventory are different limits.
    spectrum eventually decays exponentially, so a continuum power law can fail at late times.
 5. Integrating the constant-production kernel gives `1 - exp (-r * T)` for all real `r` and
    `T`, independently of the inventory and the assumed distribution of decay rates.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -54,7 +61,7 @@ def heatPower (energy rate : ι → ℝ) (N : ι → ℝ → ℝ) (t : ℝ) : �
   ∑ i, energy i * (rate i * N i t)
 
 /-- An active finite inventory, with nonnegative deposited energies and populations. -/
-structure ModelAssumptions (energy rate : ι → ℝ) (N : ι → ℝ → ℝ) : Prop where
+structure DecayHeatModel (energy rate : ι → ℝ) (N : ι → ℝ → ℝ) : Prop where
   /-- Post-shutdown inventory obeys the depletion law. -/
   depletion : Decays rate N
   /-- All decay rates are positive. -/
@@ -145,7 +152,7 @@ theorem integrated_heat_inventory_loss {rate : ι → ℝ} {N : ι → ℝ → �
       ring
 
 private theorem heat_antitone {energy rate : ι → ℝ} {N : ι → ℝ → ℝ}
-    (h : ModelAssumptions energy rate N) : AntitoneOn (heatPower energy rate N) (Ici 0) := by
+    (h : DecayHeatModel energy rate N) : AntitoneOn (heatPower energy rate N) (Ici 0) := by
   intro s hs t ht hst
   rw [heatPower_exponential_sum h.depletion energy ht,
     heatPower_exponential_sum h.depletion energy hs]
@@ -156,7 +163,7 @@ private theorem heat_antitone {energy rate : ι → ℝ} {N : ι → ℝ → ℝ
     (mul_nonneg (h.energy_nonneg i) (mul_nonneg (h.rate_pos i).le (h.initial_nonneg i)))
 
 private theorem heat_positive {energy rate : ι → ℝ} {N : ι → ℝ → ℝ}
-    (h : ModelAssumptions energy rate N) {t : ℝ} (ht : 0 ≤ t) : 0 < heatPower energy rate N t := by
+    (h : DecayHeatModel energy rate N) {t : ℝ} (ht : 0 ≤ t) : 0 < heatPower energy rate N t := by
   rw [heatPower_exponential_sum h.depletion energy ht]
   obtain ⟨i, he, hn⟩ := h.active
   exact Finset.sum_pos' (fun j _ => mul_nonneg (mul_nonneg (h.energy_nonneg j)
@@ -174,7 +181,7 @@ private theorem heat_integrable {rate : ι → ℝ} {N : ι → ℝ → ℝ} (h 
 
 /-- Bounds on the first-hour energy relative to an hour at operating power. -/
 theorem firstHour_fraction_bounds {energy rate : ι → ℝ} {N : ι → ℝ → ℝ}
-    (h : ModelAssumptions energy rate N) {P : ℝ} (hP : 0 < P) :
+    (h : DecayHeatModel energy rate N) {P : ℝ} (hP : 0 < P) :
     let Q := heatPower energy rate N
     Q 3600 / P ≤ (∫ s in (0 : ℝ)..3600, Q s) / (3600 * P) ∧
       (∫ s in (0 : ℝ)..3600, Q s) / (3600 * P) ≤ Q 0 / P := by
@@ -193,7 +200,7 @@ theorem firstHour_fraction_bounds {energy rate : ι → ℝ} {N : ι → ℝ →
 
 /-- Constant-rate depletion alone allows every strictly positive first-hour fraction. -/
 theorem firstHour_fraction_arbitrary {q : ℝ} (hq : 0 < q) :
-    ∃ N : Unit → ℝ → ℝ, ModelAssumptions (fun _ => 1) (fun _ => 1) N ∧
+    ∃ N : Unit → ℝ → ℝ, DecayHeatModel (fun _ => 1) (fun _ => 1) N ∧
       (∫ s in (0 : ℝ)..3600, heatPower (fun _ => 1) (fun _ => 1) N s) / 3600 = q := by
   let k := 3600 * q / (1 - exp (-3600))
   have hd : 0 < 1 - exp (-3600) := sub_pos.mpr (exp_lt_one_iff.mpr (by norm_num))
@@ -202,7 +209,7 @@ theorem firstHour_fraction_arbitrary {q : ℝ} (hq : 0 < q) :
   have hn : Decays (fun _ => 1) N := by
     intro i t _
     convert ((exp_deriv (-1) t).const_mul k).hasDerivWithinAt using 1 <;> simp [N]
-  have hm : ModelAssumptions (fun _ => 1) (fun _ => 1) N :=
+  have hm : DecayHeatModel (fun _ => 1) (fun _ => 1) N :=
     ⟨hn, fun _ => zero_lt_one, fun _ => zero_le_one, fun _ => by simpa [N] using hk.le,
       ⟨(), zero_lt_one, by simpa [N] using hk⟩⟩
   refine ⟨N, hm, ?_⟩
@@ -410,8 +417,8 @@ theorem wayWigner_firstHour_fraction :
 
 /-- Endpoint powers bracket the average; measured endpoint bounds therefore bound
 the energy fraction for an active inventory independently of its number of channels. -/
-theorem modelAssumptions_bridge {energy rate : ι → ℝ} {N : ι → ℝ → ℝ}
-    (h : ModelAssumptions energy rate N) {P lower upper : ℝ} (hP : 0 < P)
+theorem DecayHeatModel_bridge {energy rate : ι → ℝ} {N : ι → ℝ → ℝ}
+    (h : DecayHeatModel energy rate N) {P lower upper : ℝ} (hP : 0 < P)
     (end_bound : lower * P ≤ heatPower energy rate N 3600)
     (start_bound : heatPower energy rate N 0 ≤ upper * P) :
     let fraction := (∫ s in (0 : ℝ)..3600, heatPower energy rate N s) / (3600 * P)
@@ -427,8 +434,8 @@ end
 namespace FormalChem.NuclearAndRadiochemistry.DecayHeat
 
 /-- A single species realizes the shutdown assumptions. -/
-theorem modelAssumptions_nonempty :
-    ∃ N : Unit → ℝ → ℝ, Nonempty (ModelAssumptions (fun _ => 1) (fun _ => 1) N) := by
+theorem DecayHeatModel_nonempty :
+    ∃ N : Unit → ℝ → ℝ, Nonempty (DecayHeatModel (fun _ => 1) (fun _ => 1) N) := by
   obtain ⟨N, h, _⟩ := firstHour_fraction_arbitrary (q := 1) one_pos
   exact ⟨N, ⟨h⟩⟩
 

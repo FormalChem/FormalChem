@@ -10,13 +10,18 @@ An invertible change of variables carries each definite subspace to one of
 the same dimension. The variational characterization then preserves the sign
 at every ordered rank. Block elimination uses the same congruence operation.
 
-## ModelAssumptions
+## Physical Scope
 
 The spectra are those of finite complex Hermitian matrices. Inertia counts
 multiplicities, including exact zeros. For a positive semidefinite pivot the
 off-diagonal columns must be in its range, witnessed by a solution of `A * X = B`.
 No inverse or rank threshold is used for that pivot. Principal minors are
 compared on the same coordinates under positive semidefinite increments.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

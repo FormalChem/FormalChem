@@ -13,6 +13,13 @@ The spectral order in Mathlib is decreasing, so index |V| − 2 gives λ₂.
 References: M. Fiedler, *Algebraic connectivity of graphs* (1973), and
 *A property of eigenvectors of nonnegative symmetric matrices and its application
 to graph theory* (1975).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

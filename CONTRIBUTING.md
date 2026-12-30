@@ -43,11 +43,12 @@ python3 -B scripts/check_repo.py
    `python3 -B scripts/check_repo.py` passes with axiom checking enabled, and generating a proof
    is never a substitute for independent semantic review of its statement.
 
-## Premise structures (`ModelAssumptions`)
+## Premise structures and `## Physical Scope`
 
-Physical hypotheses must always appear explicitly in theorem types or typed premise structures,
-never hidden inside definitions. Declare a new `ModelAssumptions` (or domain-specific premise)
-structure **only when** at least one of the following holds:
+Physical hypotheses must always appear explicitly in theorem types or typed domain-semantic
+premise structures (registered in `catalog/premise_structures.yaml`), never hidden inside
+definitions. Declare a new domain-semantic premise structure (for example `<Topic>Model` or
+`<Topic>Assumptions`) **only when** at least one of the following holds:
 
 1. substantive theorems or core definitions in the module consume it directly (explicitly or via
    `variable`),
@@ -57,9 +58,10 @@ structure **only when** at least one of the following holds:
 
 When theorems only need a few independent scalar positivity or domain conditions (`0 < x`), place
 them directly in theorem signatures or reuse `Chemlib.Foundations.Premises` — do not add a
-boilerplate `ModelAssumptions` wrapper paired only with a forwarding `modelAssumptions_bridge`.
-Every premise structure that is declared must still carry a same-file public zero-argument
-non-vacuity witness.
+boilerplate premise wrapper paired only with a forwarding bridge. Every premise structure that is
+declared must carry a same-file public zero-argument non-vacuity witness, and every library
+module must carry a `## Physical Scope` module docstring section (with all five required points
+for premise-bearing modules).
 
 If you are an AI agent, follow [`docs/AI-POLICY.md`](docs/AI-POLICY.md) exactly, and remember that
 your own self-review summary is a pre-PR self-check — it does not waive the repository's

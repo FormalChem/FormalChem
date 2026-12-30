@@ -17,7 +17,7 @@ public import FormalChem.Biochemistry.SequenceAlignmentOptimality
 /-!
 # Polymer conformation, transport and biochemical readout
 
-## Physical scope
+## Physical Scope
 
 Colloid energies add at a common surface gap in a dilute sedimenting bath.
 Each residue contributes one fixed contour increment. Sequence substitutions
@@ -84,7 +84,7 @@ theorem extension_loss {N Ne a b p thermal friction : ℝ} (hn : 0 < N)
 
 open ZimmDynamics MarkHouwink in
 /-- The limiting log reduced viscosity has the Mark–Houwink slope fixed by coil size. -/
-theorem dilute_log_viscosity (M : ZimmDynamics.ModelAssumptions)
+theorem dilute_log_viscosity (M : ZimmDynamics.ZimmDynamicsModel)
     {nu m mass avogadro : ℝ} (hu : 1 / 3 < nu) (hm : 0 < m) (hM : 0 < mass)
     (ha : 0 < avogadro) :
     let K := M.floryFactor avogadro nu * M.length ^ 3 / m ^ (3 * nu)

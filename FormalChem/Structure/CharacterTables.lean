@@ -11,26 +11,26 @@ public import Chemlib.Structure.PointGroupOperations
 Finite point groups over the complex numbers, following Cotton, *Chemical Applications
 of Group Theory*, chapter 4. The character table is indexed by distinct irreducible
 characters and by conjugacy classes.
-## ModelAssumptions
+## Physical Scope
 Representations are finite dimensional over ℂ. The finite group acts exactly.
-The spatial example is an ideal trigonal pyramid with three equivalent ligands. -/
+The spatial example is an ideal trigonal pyramid with three equivalent ligands.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
+-/
 @[expose] public section
-
 noncomputable section
-
 namespace FormalChem.Structure.CharacterTables
-
 open Module Representation CategoryTheory
 open scoped ComplexConjugate BigOperators
-
 variable {G : Type} [Group G] [Fintype G]
 variable {V W : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
   [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
-
 /-- The Hermitian inner product on functions, with normalized counting measure. -/
 def characterInner (f h : G → ℂ) : ℂ :=
   (Nat.card G : ℂ)⁻¹ * ∑ g, conj (f g) * h g
-
 omit [Fintype G] [FiniteDimensional ℂ V] in
 /-- Characters are constant on conjugacy classes. -/
 theorem character_conjugate (ρ : Representation ℂ G V) (g h : G) :

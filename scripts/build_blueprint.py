@@ -5,6 +5,8 @@ import argparse, html, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import yaml
 
+import audit
+
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK = re.compile(rb"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 IMPORT = re.compile(r"(?m)^\s*(?:(?:public|meta|private)\s+)*import\s+([\w.']+)")
@@ -17,7 +19,7 @@ def load():
     semantic = yaml.safe_load((ROOT / 'catalog/semantic_metadata.yaml').read_text())['entries']
     if isinstance(semantic, list): semantic = {x['id']: x for x in semantic}
     audits = {}
-    for raw in BLOCK.findall((ROOT / 'docs/SEMANTIC_AUDIT.md').read_bytes()):
+    for raw in BLOCK.findall(audit.load_ledger_bytes(ROOT)):
         row = yaml.safe_load(raw)
         if isinstance(row, dict) and row.get('audit_kind') == 'catalog_entry':
             key = row.get('entry_id')
@@ -32,12 +34,12 @@ def load():
     rows = []
     for item in sorted(formal['entries'], key=lambda x: x['id']):
         if item.get('status') != 'proved': continue
-        ident = item['id']; sem = semantic.get(ident, {}); audit = audits.get(ident, {})
+        ident = item['id']; sem = semantic.get(ident, {}); audit_row = audits.get(ident, {})
         module = (item.get('verified_declarations') or [{}])[0].get('module')
         if not module:
             module = '.'.join(Path(item['path']).with_suffix('').parts)
         if module not in sources: raise ValueError(f'missing Lean module: {module}')
-        rows.append({'id': ident, 'title': item.get('title', ident), 'domain': item.get('domain', 'Foundations'), 'path': item.get('path', sources[module]['path']), 'source': sources[module]['path'], 'module': module, 'status': item.get('status'), 'depth': sem.get('derivation_depth', 'L0_mathematical_foundation'), 'verdict': audit.get('verdict', 'unknown'), 'theorem': sem.get('primary_theorem', ''), 'reference': sem.get('rationale', ''), 'caveats': audit.get('caveats', []), 'imports': sources[module]['imports']})
+        rows.append({'id': ident, 'title': item.get('title', ident), 'domain': item.get('domain', 'Foundations'), 'path': item.get('path', sources[module]['path']), 'source': sources[module]['path'], 'module': module, 'status': item.get('status'), 'depth': sem.get('derivation_depth', 'L0_mathematical_foundation'), 'verdict': audit_row.get('verdict', 'unknown'), 'theorem': sem.get('primary_theorem', ''), 'reference': sem.get('rationale', ''), 'caveats': audit_row.get('caveats', []), 'imports': sources[module]['imports']})
     return formal, rows, sources, sorted(set(premise_names))
 
 

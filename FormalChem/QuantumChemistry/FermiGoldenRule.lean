@@ -10,6 +10,13 @@ Its normalization is obtained by integrating a nonnegative Laplace integral
 in two orders. The parameter `h` is the reduced Planck constant ℏ.
 Energy integration then gives Dirac's continuum rate
 (Proc. Roy. Soc. A 114 (1927), 243–265).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

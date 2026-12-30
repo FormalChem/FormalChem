@@ -34,7 +34,7 @@ example : secondVariation (gaussian 1) (gaussian 1) < 0 :=
   gaussian_secondVariation.2
 
 open CoupledCluster NormedSpace in
-example {n : ℕ} (m : CoupledCluster.ModelAssumptions n) :
+example {n : ℕ} (m : CoupledCluster.CoupledClusterAmplitudeModel n) :
     exp (coords m.T) * exp (-(coords m.T)) = 1 :=
   (exponential_inverse m).1
 
@@ -45,7 +45,7 @@ example : twoSiteStep (twoSiteStep (twoSiteDensity 0)) = twoSiteDensity 0 ∧
   rw [h₀]
   exact ⟨h₁, hne.symm⟩
 
-example (m : ModelAssumptions) {n : ℝ} (hn : 0 < n) :
+example (m : ZimmDynamicsModel) {n : ℝ} (hn : 0 < n) :
     m.modeTime (1 / 2) n 1 =
       m.dragFactor * m.eta * (m.size (1 / 2) n) ^ 3 / (3 * m.kB * m.T) :=
   m.longest_time_size hn

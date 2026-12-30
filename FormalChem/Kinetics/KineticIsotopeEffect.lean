@@ -22,6 +22,13 @@ reactant over surface. Its reciprocal, oriented 1/2, enters as surface over
 reactant. The classical limit of the excitation correction uses the excitation
 weight divided by its classical value. The unnormalized excitation ratio
 retains a frequency-product factor.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

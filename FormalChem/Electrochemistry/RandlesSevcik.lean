@@ -28,7 +28,7 @@ branch retains the forward history. Comparing rates requires the same reduced
 switching potential and branch windows, with corresponding extrema selected.
 No universal peak separation for arbitrary switching protocols is asserted.
 
-## ModelAssumptions
+## RandlesSevcikModel
 
 - **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: temperature
   `T` (`K`, `T_pos : 0 < T`), molar gas constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), and
@@ -56,24 +56,31 @@ No universal peak separation for arbitrary switching protocols is asserted.
   (`peak_potentials_scan_rate_independent`), and comparing two positive scan rates distinguishes
   diffusion (`√(w / v)`) from adsorption (`w / v`) if and only if `w ≠ v`
   (`scan_rate_discrimination`).
-- **Failure modes**: Violating any positivity field in `ModelAssumptions` or taking `v ≤ 0` (or
+- **Failure modes**: Violating any positivity field in `RandlesSevcikModel` or taking `v ≤ 0` (or
   `G ≤ 0` in `scan_rate_discrimination`, which additionally requires `0 < G`) removes the
   hypotheses of `abel_current_similarity`, `randles_sevcik_peak_current`,
   `peak_current_scan_rate_ratio`, `peak_potentials_scan_rate_independent`,
-  `scan_rate_discrimination`, and `modelAssumptions_bridge` (at `v = 0` or `thermal m = 0`,
+  `scan_rate_discrimination`, and `RandlesSevcikModel_bridge` (at `v = 0` or `thermal m = 0`,
   Lean's `x / 0 = 0` collapses `scanTime` and `amplitude` to `0`); a scan window `W` fails to
   attain the global peak if and only if `W` contains no global maximizer of `trace loading`
   (`window_attains_peak_iff`—merely omitting the chosen `peakCoordinate` does not itself rule out
   another global maximizer, whereas stopping at `z ≤ -Real.log 10` stays strictly below the peak
   by `truncated_scan_counterexample`); and varying the reduced switching potential `s` across
-  scan rates breaks `peak_potentials_scan_rate_independent`. Outside `ModelAssumptions`,
+  scan rates breaks `peak_potentials_scan_rate_independent`. Outside `RandlesSevcikModel`,
   `nernst_coverage_bounds` (for `0 < z`), `universal_peak_exists`,
   `truncated_scan_counterexample` (for `z ≤ -Real.log 10`), and `triangular_scan_extrema` (for `a
   ≤ s ≤ e`) hold purely from the dimensionless Nernst occupancy and Abel kernel, while
   `planar_step_diffusion` (for `0 < D`, `0 < t`) and `planar_step_limits` (for `0 < D`) hold for
   any semi-infinite 1D step-diffusion problem independently of voltammetry.
-- **Prerequisite structure**: `ModelAssumptions` (8 local fields; `extends ThermalState,
+- **Prerequisite structure**: `RandlesSevcikModel` (8 local fields; `extends ThermalState,
   FaradayConstant`).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -88,7 +95,7 @@ open scoped Topology
 noncomputable section
 
 /-- Positive bulk and thermodynamic data; scan rate is varied independently. -/
-structure ModelAssumptions extends ThermalState, FaradayConstant where
+structure RandlesSevcikModel extends ThermalState, FaradayConstant where
   /-- Electron transfer number. -/
   n : ℝ
   /-- Electrode area. -/
@@ -103,10 +110,10 @@ structure ModelAssumptions extends ThermalState, FaradayConstant where
   C_pos : 0 < C
 
 /-- Thermal voltage for the electrode reaction. -/
-def thermal (m : ModelAssumptions) := Chemlib.Electrochemistry.NernstEquation.nernstSlope
+def thermal (m : RandlesSevcikModel) := Chemlib.Electrochemistry.NernstEquation.nernstSlope
     m.R m.T m.n m.F
 
-private theorem thermal_pos (m : ModelAssumptions) : 0 < thermal m :=
+private theorem thermal_pos (m : RandlesSevcikModel) : 0 < thermal m :=
   Chemlib.Electrochemistry.NernstEquation.nernst_slope_pos m.R_pos m.T_pos m.n_pos m.F_pos
 
 /-- Equilibrium occupancy at dimensionless potential `z`. -/
@@ -118,7 +125,7 @@ def loading (z : ℝ) := exp z / (1 + exp z) ^ 2
 private theorem loading_pos (z : ℝ) : 0 < loading z := by unfold loading; positivity
 
 /-- The linear potential ramp gives the Nernst occupancy. -/
-theorem nernst_linear_ramp (m : ModelAssumptions) (E0 v t : ℝ) :
+theorem nernst_linear_ramp (m : RandlesSevcikModel) (E0 v t : ℝ) :
     let z := v / thermal m * t
     Chemlib.Electrochemistry.NernstEquation.nernst E0 m.R m.T m.n m.F (occupancy z / (1 -
         occupancy z)) =
@@ -247,22 +254,22 @@ def trace (b : ℝ → ℝ) (z : ℝ) := ∫ r : ℝ, b (z - r ^ 2)
 
 /-- Duhamel superposition of the Fick flux for unit boundary steps, weighted
 by the physical time derivative of the surface loading and by the Jacobian. -/
-def current (m : ModelAssumptions) (b : ℝ → ℝ) (v t : ℝ) :=
+def current (m : RandlesSevcikModel) (b : ℝ → ℝ) (v t : ℝ) :=
   m.n * m.F * m.A * m.C * ∫ r : ℝ,
     (-m.D * deriv (fun x => stepResponse m.D x (r ^ 2)) 0) *
       (v / thermal m * b (v / thermal m * (t - r ^ 2))) * |r|
 
 /-- Current scale for a linear potential scan. -/
-def amplitude (m : ModelAssumptions) (v : ℝ) :=
+def amplitude (m : RandlesSevcikModel) (v : ℝ) :=
   m.n * m.F * m.A * m.C * √m.D * √(v / thermal m) / √π
 
-private theorem amplitude_pos (m : ModelAssumptions) {v : ℝ} (hv : 0 < v) : 0 < amplitude m v :=
+private theorem amplitude_pos (m : RandlesSevcikModel) {v : ℝ} (hv : 0 < v) : 0 < amplitude m v :=
   div_pos (mul_pos (mul_pos (mul_pos (mul_pos (mul_pos m.n_pos m.F_pos) m.A_pos) m.C_pos)
     (Real.sqrt_pos.2 m.D_pos)) (Real.sqrt_pos.2 (div_pos hv (thermal_pos m))))
     (Real.sqrt_pos.2 Real.pi_pos)
 
 /-- The Abel current separates into an amplitude and a universal trace. -/
-theorem abel_current_similarity (m : ModelAssumptions) (b : ℝ → ℝ) {v : ℝ}
+theorem abel_current_similarity (m : RandlesSevcikModel) (b : ℝ → ℝ) {v : ℝ}
     (hv : 0 < v) (t : ℝ) :
     current m b v t = amplitude m v * trace b (v / thermal m * t) := by
   let a := v / thermal m
@@ -457,15 +464,15 @@ private theorem peak_max (z : ℝ) : trace loading z ≤ trace loading peakCoord
 def peakCoefficient := trace loading peakCoordinate / √π
 
 /-- Time at which a linear scan reaches a given coordinate. -/
-def scanTime (m : ModelAssumptions) (v z : ℝ) := z / (v / thermal m)
+def scanTime (m : RandlesSevcikModel) (v z : ℝ) := z / (v / thermal m)
 
-private theorem current_at_coordinate (m : ModelAssumptions) (b : ℝ → ℝ) {v : ℝ}
+private theorem current_at_coordinate (m : RandlesSevcikModel) (b : ℝ → ℝ) {v : ℝ}
     (hv : 0 < v) (z : ℝ) : current m b v (scanTime m v z) = amplitude m v * trace b z := by
   rw [abel_current_similarity m b hv, scanTime, mul_div_cancel₀ _ (div_pos hv (thermal_pos m)).ne']
 
 /-- Exact window condition: the recorded value equals the global peak iff the
 window contains a point with maximal dimensionless trace. -/
-theorem window_attains_peak_iff (m : ModelAssumptions) {v : ℝ} (hv : 0 < v) (W : Set ℝ) :
+theorem window_attains_peak_iff (m : RandlesSevcikModel) {v : ℝ} (hv : 0 < v) (W : Set ℝ) :
     (∃ z ∈ W, current m loading v (scanTime m v z) =
       current m loading v (scanTime m v peakCoordinate)) ↔
     ∃ z ∈ W, ∀ u, trace loading u ≤ trace loading z := by
@@ -481,7 +488,7 @@ theorem window_attains_peak_iff (m : ModelAssumptions) {v : ℝ} (hv : 0 < v) (W
 
 /-- The maximum over all physical times and its exact Randles-Sevcik law.
 The product n * sqrt(n) is the three-halves power of the electron number. -/
-theorem randles_sevcik_peak_current (m : ModelAssumptions) {v : ℝ} (hv : 0 < v) :
+theorem randles_sevcik_peak_current (m : RandlesSevcikModel) {v : ℝ} (hv : 0 < v) :
     (∀ t, current m loading v t ≤ current m loading v (scanTime m v peakCoordinate)) ∧
     current m loading v (scanTime m v peakCoordinate) =
       peakCoefficient * (m.F * √m.F / (√m.R * √m.T)) *
@@ -499,7 +506,7 @@ theorem randles_sevcik_peak_current (m : ModelAssumptions) {v : ℝ} (hv : 0 < v
     ring
 
 /-- Peak currents scale as the square root of the scan rate. -/
-theorem peak_current_scan_rate_ratio (m : ModelAssumptions) {v w : ℝ} (hv : 0 < v) (hw : 0 < w) :
+theorem peak_current_scan_rate_ratio (m : RandlesSevcikModel) {v w : ℝ} (hv : 0 < v) (hw : 0 < w) :
     current m loading w (scanTime m w peakCoordinate) /
       current m loading v (scanTime m v peakCoordinate) = √(w / v) := by
   rw [(randles_sevcik_peak_current m hw).2, (randles_sevcik_peak_current m hv).2,
@@ -593,12 +600,12 @@ theorem triangular_scan_extrema {a s e : ℝ} (ha : a ≤ s) (he : s ≤ e) :
   exact ⟨cyclic_occupancy_deriv s, p, hp, q, hq, hmax, hmin⟩
 
 /-- Electrode potential along the triangular scan. -/
-def cyclicPotential (m : ModelAssumptions) (E0 s v t : ℝ) :=
+def cyclicPotential (m : RandlesSevcikModel) (E0 s v t : ℝ) :=
   E0 - thermal m * triangle s (v / thermal m * t)
 
 /-- A single pair of peak coordinates works for every positive scan rate.
 The individual potentials and their signed separation have thermal scale RT/(nF). -/
-theorem peak_potentials_scan_rate_independent (m : ModelAssumptions) (E0 : ℝ)
+theorem peak_potentials_scan_rate_independent (m : RandlesSevcikModel) (E0 : ℝ)
     {a s e : ℝ} (ha : a ≤ s) (he : s ≤ e) :
     ∃ p ∈ Icc a s, ∃ q ∈ Icc s e, ∀ v > 0,
       IsMaxOn (fun z => current m (cyclicLoading s) v (scanTime m v z)) (Icc a s) p ∧
@@ -624,11 +631,11 @@ theorem peak_potentials_scan_rate_independent (m : ModelAssumptions) (E0 : ℝ)
       (amplitude_pos m hv).le, trivial, trivial, by ring⟩
 
 /-- Charge stored in a reversible monolayer with surface excess G. -/
-def surfaceCharge (m : ModelAssumptions) (G v t : ℝ) :=
+def surfaceCharge (m : RandlesSevcikModel) (G v t : ℝ) :=
   m.n * m.F * m.A * G * occupancy (v / thermal m * t)
 
 /-- The adsorption current peaks at the midpoint of the transition. -/
-theorem adsorption_peak_current (m : ModelAssumptions) {G v : ℝ} (hG : 0 < G) (hv : 0 < v) :
+theorem adsorption_peak_current (m : RandlesSevcikModel) {G v : ℝ} (hG : 0 < G) (hv : 0 < v) :
     IsMaxOn (deriv (surfaceCharge m G v)) univ 0 ∧
     deriv (surfaceCharge m G v) 0 = m.n * m.F * m.A * G / (4 * thermal m) * v := by
   let a := v / thermal m
@@ -653,7 +660,7 @@ theorem adsorption_peak_current (m : ModelAssumptions) {G v : ℝ} (hG : 0 < G) 
 
 /-- The ratios at two positive scan rates distinguish diffusion and adsorption
 exactly when the two scan rates differ. -/
-theorem scan_rate_discrimination (m : ModelAssumptions) {G v w : ℝ}
+theorem scan_rate_discrimination (m : RandlesSevcikModel) {G v w : ℝ}
     (hG : 0 < G) (hv : 0 < v) (hw : 0 < w) :
     current m loading w (scanTime m w peakCoordinate) /
       current m loading v (scanTime m v peakCoordinate) =
@@ -677,13 +684,13 @@ theorem scan_rate_discrimination (m : ModelAssumptions) {G v w : ℝ}
     simp [hv.ne']
 
 /-- The scan model admits positive parameters. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem RandlesSevcikModel_nonempty : Nonempty RandlesSevcikModel :=
   ⟨{ R := 1, T := 1, F := 1, n := 1, A := 1, D := 1, C := 1,
      R_pos := one_pos, T_pos := one_pos, F_pos := one_pos, n_pos := one_pos,
      A_pos := one_pos, D_pos := one_pos, C_pos := one_pos }⟩
 
 /-- Positive model parameters yield positive thermal voltage and peak currents. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) {v G : ℝ} (hv : 0 < v) (hG : 0 < G) :
+theorem RandlesSevcikModel_bridge (m : RandlesSevcikModel) {v G : ℝ} (hv : 0 < v) (hG : 0 < G) :
     0 < thermal m ∧
     0 < current m loading v (scanTime m v peakCoordinate) ∧
     0 < deriv (surfaceCharge m G v) 0 := by

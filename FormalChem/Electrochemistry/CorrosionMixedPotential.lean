@@ -13,7 +13,7 @@ are positive potential increments per natural-log unit (multiply by log 10 for
 volts per decade). Currents use a common density unit. The cathodic branch is
 given as a magnitude and enters the net current with a minus sign.
 
-## Physical scope
+## Physical Scope
 
 Both exchange current densities and both Tafel slopes must be positive.
 The equilibrium potentials may have either sign or ordering. The Tafel

@@ -11,7 +11,7 @@ public import Mathlib.Tactic.Ring
 
 /-! # Distillation, absorption and material efficiency
 
-## ModelAssumptions
+## Physical Scope
 
 * Fenske distillation uses ideal equilibrium stages, constant molar flow, constant relative
   volatility `1 < α`, and total reflux. The light-component mole fractions in the bottoms and
@@ -24,6 +24,8 @@ public import Mathlib.Tactic.Ring
 * Mass conservation gives `mReact = mProd + mWaste`, with positive theoretical product mass
   and nonnegative stoichiometric waste. At fractional yield `0 < Y ≤ 1`, the product shortfall
   counts toward waste and the recovered product mass is `Y * mProd`.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
 -/
 
 @[expose] public section

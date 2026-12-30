@@ -19,8 +19,8 @@ open Chemlib.Foundations.Units Chemlib.Foundations.StoichiometricSystem
 
 -- Calibrate the one-electron cell against the membrane's cation transfer potential.
 -- In steady operation every mole absorbed by the films feeds one reduction event.
-example (cell : TransportAndStoichiometryBridge.ModelAssumptions)
-    (film : FilmTheory.ModelAssumptions) (m : MembraneAssumptions)
+example (cell : TransportAndStoichiometryBridge.TransportStoichiometryModel)
+    (film : FilmTheory.TwoFilmModel) (m : MembraneAssumptions)
     (E : Quantity ElectricPotential) (s : OneElectron) (calibration : s.val = m.transfer)
     (steady : film.flux = rate cell s E) :
     film.bulkP = film.slope * film.bulkC ↔ E = m.inside - m.outside := by

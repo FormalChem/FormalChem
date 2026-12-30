@@ -4,7 +4,7 @@
 
 FormalChem builds a machine-checked Lean 4 foundation for the whole of theoretical, computational and mathematical chemistry. This page records where the project is, what it plans next, and the rules by which it adopts outside work. Verified content and per-domain detail live in [`README.md`](../README.md), [`PAPERS.md`](../docs/PAPERS.md) and [`docs/domains/README.md`](../docs/domains/README.md).
 
-The scientific scope is aligned with IUPAC divisions and ACS technical disciplines: the scientific domains, plus the `Composition` interface domain and the `Megatheorems` and `Meta` infrastructure namespaces, are the registered namespaces in [`formalization.yaml`](../formalization.yaml) and mirrored in [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Meta/Status.lean).
+The scientific scope is aligned with IUPAC divisions and ACS technical disciplines: the 20 active scientific and interface domains plus the `Meta` infrastructure namespace (`21` registered namespaces; the former `Megatheorems` namespace was retired in `v0.12.0`) are registered in [`formalization.yaml`](../formalization.yaml) and mirrored in [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.35.0/Chemlib/Meta/Status.lean).
 
 ### Domain layers
 
@@ -12,7 +12,7 @@ The registered namespaces and the catalog enumerations are unchanged. For naviga
 
 | Layer | Domains |
 |---|---|
-| **1. Mathematical & Systems Foundations** (5) | `Foundations`, `Dynamics`, `Composition`, `Megatheorems`, `Meta` |
+| **1. Mathematical & Systems Foundations** (4) | `Foundations`, `Dynamics`, `Composition`, `Meta` |
 | **2. Core Physical & Theoretical Chemistry** (6) | `Structure`, `QuantumChemistry`, `Thermodynamics`, `StatisticalMechanics`, `Kinetics`, `SpectroscopyAndPhotochemistry` |
 | **3. Chemical Subdisciplines & Computation** (5) | `OrganicAndInorganic`, `AnalyticalChemistry`, `Biochemistry`, `NuclearAndRadiochemistry`, `ComputationalChemistry` |
 | **4. Materials, Interfaces & Applied Chemistry** (6) | `SurfaceAndCatalysis`, `Electrochemistry`, `MaterialsAndSolidState`, `PolymerAndSoftMatter`, `ChemicalEngineering`, `EnvironmentalAndGeochemistry` |
@@ -174,7 +174,7 @@ The table below proposes sub-namespaces for six interdisciplinary fields within 
 
 **Planned.**
 - **Staging namespace for experimental modules.** Experimental modules guarded so that stable modules cannot import them, alongside sidecar literature `annotations/`.
-- **Statement-signature checks and `VacuityAudit`.** Comparator-style definitional signature comparison for `ComparatorChallenges/`, and satisfiability checks confirming that `ModelAssumptions` hypotheses are not vacuous.
+- **Statement-signature checks and `VacuityAudit`.** Comparator-style definitional signature comparison for `ComparatorChallenges/`, and satisfiability checks confirming that domain-semantic premise hypotheses are not vacuous.
 - **Catalog schema `v0.4`.** Explicit `premise_gaps` metadata, so any remaining modelling or mathematical gap is surfaced in the catalog rather than in a reviewer's memory.
 - **Domain-scoped automation.** `chem_stoich`, `chem_thermo` and `chem_kinetics` simp sets, so rewriting stays predictable and does not pollute global tactic search.
 
@@ -198,4 +198,4 @@ Beyond the core proof library, ecosystem tooling and documentation are organised
 2. Read [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`AI-POLICY.md`](../docs/AI-POLICY.md) and [`docs/architecture.md`](../docs/architecture.md).
 3. Identify the domain in [`docs/domains/README.md`](../docs/domains/README.md)—including what it already covers and which gaps remain in [`catalog/domains/`](../catalog/README.md).
 4. For an open problem, work in the companion repository `FormalChem/FormalChem-Research`; an existing audited statement there may already cover it.
-5. For a core module, open a proposal naming the target domain and stating the `ModelAssumptions` boundary before any proof work begins. A statement agreed first is cheaper than a proof that has to be re-targeted.
+5. For a core module, open a proposal naming the target domain and stating the domain-semantic premise structure and `## Physical Scope` boundary before any proof work begins. A statement agreed first is cheaper than a proof that has to be re-targeted.

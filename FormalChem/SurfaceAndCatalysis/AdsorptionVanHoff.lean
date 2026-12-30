@@ -18,7 +18,7 @@ describes molecular adsorption on equivalent sites, without phase transitions.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern Catalysis
 and Kinetics (2003), chapter 2.
 
-## Physical scope
+## Physical Scope
 
 - **Parameters**: The gas constant `R` (J·mol⁻¹·K⁻¹) and relative gas pressure `p` (dimensionless,
   referenced to `p°`) are positive. Standard molar adsorption enthalpy `H` (J·mol⁻¹) is negative

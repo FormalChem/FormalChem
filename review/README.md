@@ -47,19 +47,19 @@ All five Stage 1 angles run independently against the exact target commit. If **
 | Angle | Rubric | Primary Focus |
 |---|---|---|
 | `correctness` | [`rubrics/correctness.md`](rubrics/correctness.md) | Proof completeness, forbidden constructs, theorem-vs-prose fidelity, vacuous premises, Lean totalization edge cases |
-| `physical-faithfulness` | [`rubrics/physical-faithfulness.md`](rubrics/physical-faithfulness.md) | Dimensional and unit consistency, non-vacuous `ModelAssumptions` witnesses, derivation vs hidden postulate, regime windows, falsification honesty |
+| `physical-faithfulness` | [`rubrics/physical-faithfulness.md`](rubrics/physical-faithfulness.md) | Dimensional and unit consistency, non-vacuous premise-structure witnesses, derivation vs hidden postulate, regime windows, falsification honesty |
 | `reuse` | [`rubrics/reuse.md`](rubrics/reuse.md) | Reuse of Mathlib and core library abstractions (`Foundations/Premises.lean`, `ReactionNetwork`, `OpenSimplex`, `Units`) instead of duplicating definitions |
 | `scope` | [`rubrics/scope.md`](rubrics/scope.md) | Alignment with claimed `roadmap/` topic or PR scope, three-zone ownership boundaries, unidirectional imports, statement hash-lock respect |
 | `attribution` | [`rubrics/attribution.md`](rubrics/attribution.md) | Apache-2.0/MIT license compatibility, upstream evaluation and pinned-SHA attribution, honest external-work claims, public hygiene |
 
 ### Stage 2 — Advisory Angles
 
-Stage 2 runs only after all five Stage 1 angles pass (`pass` or `pass_with_caveats`). Stage 2 findings do not block exploratory or `ChemlibAlpha/` merges by themselves, though specific criteria—such as the five-point `## ModelAssumptions` docstring and the 1,500-line file ceiling—become hard requirements upon promotion to `Chemlib/` (see [`GOVERNANCE.md`](../GOVERNANCE.md)).
+Stage 2 runs only after all five Stage 1 angles pass (`pass` or `pass_with_caveats`). Stage 2 findings do not block exploratory merges by themselves, though specific criteria—such as the `## Physical Scope` docstring (five-point format for premise-bearing modules) and the 800-line file ceiling—are enforced by `check_repo.py` and required on promotion to `Chemlib/` (see [`GOVERNANCE.md`](../GOVERNANCE.md)).
 
 | Angle | Rubric | Primary Focus |
 |---|---|---|
 | `api-design` | [`rubrics/api-design.md`](rubrics/api-design.md) | Mathlib naming style, explicit/implicit binder ergonomics, `simp`/`ext` hygiene, cross-domain composability |
-| `documentation` | [`rubrics/documentation.md`](rubrics/documentation.md) | Module header docstring, five-point `## ModelAssumptions` section, primary citations, alignment with `formalization.yaml` and `DERIVATION.md` |
+| `documentation` | [`rubrics/documentation.md`](rubrics/documentation.md) | Module header docstring, `## Physical Scope` section (five points for premise-bearing modules), primary citations, alignment with `formalization.yaml` and `DERIVATION.md` |
 | `proof-quality` | [`rubrics/proof-quality.md`](rubrics/proof-quality.md) | File length (≤ 1,000 recommended; 1,500 hard ceiling in `Chemlib`), tactic robustness, avoiding build hotspots, linter readiness |
 | `quality-pass` | [`rubrics/quality-pass.md`](rubrics/quality-pass.md) | Holistic synthesis, `ChemlibAlpha → Chemlib` promotion readiness, Mathlib upstreaming candidates |
 

@@ -27,7 +27,7 @@ with critical radius `r_c = √(3B/A)` and critical log-supersaturation
 supersaturations). At fixed `A` and solute composition, `r_c` and `ln S_c` scale
 exactly as the square root and inverse square root of dry solute volume, respectively.
 
-## ModelAssumptions
+## KohlerActivationModel
 
 - **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`,
   `T_pos : 0 < T`); surface tension `γ` (`J·m⁻²`, `γ_pos`), water molar mass `M` (`kg·mol⁻¹`,
@@ -48,11 +48,18 @@ exactly as the square root and inverse square root of dry solute volume, respect
 - **Failure modes**: Violating `dilute_raoult`, `water_content`, or `stationary` (such as
   concentrated solutions or variable surface tension) invalidates `kohlerCurve`, and taking
   `ambient ≤ criticalSupersaturation A B` breaks `supercriticalGap` and `supercriticalGrowth`.
-  For any positive `A` and `B` independently of `ModelAssumptions`, the analytical Köhler curve
+  For any positive `A` and `B` independently of `KohlerActivationModel`, the analytical Köhler curve
   properties (`logSupersaturation_deriv`, `stationary_iff`, `strictBranches`, `criticalValue`,
   `strictGlobalMaximum`, `soluteScaling`, `dryRadiusScaling`) and `raoultLog_firstOrder` still
   hold.
-- **Prerequisite structure**: `ModelAssumptions` (22 local fields; `extends ThermalState`).
+- **Prerequisite structure**: `KohlerActivationModel` (22 local fields; `extends ThermalState`).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -85,7 +92,7 @@ theorem raoultLog_firstOrder :
   simpa using (((hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_div h (by norm_num)).log (by norm_num))
 
 /-- Local equilibrium and dilute composition at one wet radius. -/
-structure ModelAssumptions extends ThermalState where
+structure KohlerActivationModel extends ThermalState where
   /-- Surface tension. -/
   γ : ℝ
   /-- Molar mass of water. -/
@@ -121,7 +128,7 @@ structure ModelAssumptions extends ThermalState where
   equilibrium : saturationRatio = kelvinFactor * waterActivity
 
 /-- The curvature and solute contributions give the Köhler curve. -/
-theorem kohlerCurve (m : ModelAssumptions) :
+theorem kohlerCurve (m : KohlerActivationModel) :
     let A := kelvinCoefficient m.γ m.M m.ρ m.R m.T
     let B := soluteCoefficient m.i m.n m.M m.ρ
     0 < A ∧ 0 < B ∧ m.kelvinFactor = Real.exp (A / m.r) ∧
@@ -478,7 +485,7 @@ theorem exists_supercriticalTrajectory (hA : 0 < A) (hB : 0 < B) {ambient G init
 end
 
 /-- The activation model admits a realization. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem KohlerActivationModel_nonempty : Nonempty KohlerActivationModel := by
   let water := 4 * Real.pi / 3
   refine ⟨{
     γ := 1, M := 1, ρ := 1, R := 1, T := 1, i := 1, n := 1, r := 1

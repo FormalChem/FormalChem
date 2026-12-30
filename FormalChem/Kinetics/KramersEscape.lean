@@ -16,7 +16,7 @@ action (one closed orbit integral of momentum against displacement).
 We take addition of the two resistances as an interpolation assumption and
 prove turnover for both the full spatial factor and its overdamped replacement.
 
-## ModelAssumptions
+## Physical Scope
 
 The physical setting is classical thermal escape over a high barrier in one
 dimension, with harmonic well and inverted parabolic barrier approximations.
@@ -25,6 +25,11 @@ the results are algebraic in the barrier height. Friction is per unit mass.
 The series law specifies the interpolation between the limiting regimes.
 
 Reference: H. A. Kramers, Physica 7 (1940), 284–304.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

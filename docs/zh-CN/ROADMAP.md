@@ -5,7 +5,7 @@
 
 FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 基础。本页记录项目当前所在位置、下一步计划，以及采纳外部工作时遵循的规则。已验证内容与逐域细节见 [`README.zh-CN.md`](../../README.zh-CN.md)、[`docs/zh-CN/PAPERS.md`](PAPERS.md) 与 [`docs/zh-CN/domains/README.md`](domains/README.md)。
 
-科学范围对齐 IUPAC 分部与 ACS 技术分类，由各科学域加 `Composition` 接口域与 `Megatheorems`、`Meta` 两个基础设施命名空间构成，登记于 [`formalization.yaml`](../../formalization.yaml)，并在 [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Meta/Status.lean) 中镜像。
+科学范围对齐 IUPAC 分部与 ACS 技术分类，由 20 个活跃科学/接口域加 `Meta` 基础设施命名空间（共 21 个登记命名空间；原 `Megatheorems` 命名空间已于 `v0.12.0` 退役）构成，登记于 [`formalization.yaml`](../../formalization.yaml)，并在 [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.35.0/Chemlib/Meta/Status.lean) 中镜像。
 
 ### 域分层
 
@@ -13,7 +13,7 @@ FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 �
 
 | 层 | 域 |
 |---|---|
-| **1. 数学与系统底座**（5） | `Foundations`、`Dynamics`、`Composition`、`Megatheorems`、`Meta` |
+| **1. 数学与系统底座**（4） | `Foundations`、`Dynamics`、`Composition`、`Meta` |
 | **2. 核心物理与理论化学**（6） | `Structure`、`QuantumChemistry`、`Thermodynamics`、`StatisticalMechanics`、`Kinetics`、`SpectroscopyAndPhotochemistry` |
 | **3. 化学分支与计算**（5） | `OrganicAndInorganic`、`AnalyticalChemistry`、`Biochemistry`、`NuclearAndRadiochemistry`、`ComputationalChemistry` |
 | **4. 材料、界面与应用化学**（6） | `SurfaceAndCatalysis`、`Electrochemistry`、`MaterialsAndSolidState`、`PolymerAndSoftMatter`、`ChemicalEngineering`、`EnvironmentalAndGeochemistry` |
@@ -176,7 +176,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 **计划中。**
 - **实验模块的暂存命名空间。** 实验模块受保护，稳定模块不得导入，并配以旁注文献 `annotations/`。
-- **陈述签名检查与 `VacuityAudit`。** 对 `ComparatorChallenges/` 做 comparator 式的定义性签名比较，并检查 `ModelAssumptions` 假设可满足、非空泛。
+- **陈述签名检查与 `VacuityAudit`。** 对 `ComparatorChallenges/` 做 comparator 式的定义性签名比较，并检查领域语义前提结构假设可满足、非空泛。
 - **目录 schema `v0.4`。** 显式 `premise_gaps` 元数据，把剩余的建模或数学缺口写进目录，而不是留在审稿人的记忆里。
 - **域内自动化。** `chem_stoich`、`chem_thermo`、`chem_kinetics` 等 simp 集合，使重写可预测，不污染全局战术搜索。
 
@@ -200,4 +200,4 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 2. 阅读 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md)、[`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md) 与 [`docs/zh-CN/architecture.md`](architecture.md)。
 3. 在 [`docs/zh-CN/domains/README.md`](domains/README.md) 中确认所属域，以及它已覆盖什么、[`catalog/domains/`](../../catalog/README.md) 中仍有哪些待认领目标。
 4. 对开放问题，先在伴随仓库 `FormalChem/FormalChem-Research` 中查现有陈述；已有的经审查陈述可能已经覆盖它。
-5. 对核心模块，先开提案，写明目标域与 `ModelAssumptions` 边界，再开始证明。先议定陈述，比事后返工一个证明便宜。
+5. 对核心模块，先开提案，写明目标域、领域语义前提结构体与 `## Physical Scope` 边界，再开始证明。先议定陈述，比事后返工一个证明便宜。

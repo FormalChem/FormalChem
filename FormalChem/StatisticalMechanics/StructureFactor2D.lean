@@ -5,7 +5,7 @@ public import FormalChem.MaterialsAndSolidState.CrystallographyD
 /-!
 # Static structure factor of a finite planar configuration
 
-## ModelAssumptions
+## Physical Scope
 
 There are N > 0 point scatterers of equal unit weight in the Euclidean plane.
 The wave vector is in angular units. We square the norm of the coherent amplitude
@@ -14,6 +14,11 @@ continuum approximation or thermodynamic limit is taken.
 
 For the A₂ peak calculation the positions have integer coordinates in the primitive
 basis. Any finite choice of sites is allowed. The argument also permits repeated sites.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

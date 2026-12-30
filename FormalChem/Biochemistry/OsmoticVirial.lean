@@ -21,9 +21,10 @@ pressure correction for an unaggregated neutral solute. The separate ideal
 Donnan calculation uses a positive monovalent salt reservoir concentration.
 Reference: Cantor and Schimmel, Biophysical Chemistry Part III (1980), Ch. 16.
 
-## ModelAssumptions
+## OsmoticVirialEquationModel
 
-- **Premise structure**: `ModelAssumptions` (`extends PositiveTemperature`; 2 inherited fields `T`
+- **Premise structure**: `OsmoticVirialEquationModel` (`extends PositiveTemperature`; 2
+  inherited fields `T`
   [`K`], `T_pos : 0 < T` and 20 local fields: solute molar mass `M` [`kg·mol⁻¹`, `mass_pos`],
   solvent partial molar volume `v` [`m³·mol⁻¹`, `volume_pos`], dimensionless radial pair weight
   `weight : ℝ → ℝ` with `integrable : IntegrableOn (shellDeficit weight) (Ioi 0)`,
@@ -45,7 +46,8 @@ Reference: Cantor and Schimmel, Biophysical Chemistry Part III (1980), Ch. 16.
 - **Validity regime**: Asymptotically valid in the dilute limit `c → 0⁺` (`𝓝[>] 0`, where the
   dimensionless virial correction `|M * massVirial M weight * c| ≪ 1`), yielding
   `osmoticPressure_from_solvent`, `osmoticPressure_expansion`, `reducedPressure_slope`,
-  `reducedPressure_dilute`, and `modelAssumptions_bridge`, plus `repulsive_pressure_excess` (under
+  `reducedPressure_dilute`, and `OsmoticVirialEquationModel_bridge`, plus
+  `repulsive_pressure_excess` (under
   `attraction m.weight < repulsion m.weight`) and `attractive_pressure_deficit` (under `repulsion
   m.weight < attraction m.weight`); for the truncated quadratic osmotic pressure with `A =
   massVirial M weight < 0`, positive osmotic stiffness `0 < deriv P c` holds if and only if `c <
@@ -54,20 +56,30 @@ Reference: Cantor and Schimmel, Biophysical Chemistry Part III (1980), Ch. 16.
 - **Failure modes**: Dropping `T_pos`, `mass_pos`, or `volume_pos` removes the hypotheses of
   `osmoticPressure_from_solvent`, `reducedPressure_slope`, `reducedPressure_dilute`,
   `repulsive_pressure_excess`, `attractive_pressure_deficit`, `quadratic_osmotic_stability`, and
-  `modelAssumptions_bridge` (e.g., `T ≤ 0` reverses or zeroes the pressure-excess and stiffness
+  `OsmoticVirialEquationModel_bridge` (e.g., `T ≤ 0` reverses or zeroes the pressure-excess and
+  stiffness
   signs, while `v = 0` prevents cancelling `m.v` in `osmoticPressure_from_solvent`); violating
   `integrable` (such as unscreened `1/r` potentials) breaks `secondVirial_split`,
-  `secondVirial_pos_iff`, `secondVirial_neg_iff`, `theta_iff`, and `modelAssumptions_bridge`;
+  `secondVirial_pos_iff`, `secondVirial_neg_iff`, `theta_iff`, and
+  `OsmoticVirialEquationModel_bridge`;
   violating the `o(activity^2)` tail or activity limits breaks `osmoticPressure_expansion` and
   `reducedPressure_slope`; and taking `s ≤ 0` or `M ≤ 0` breaks `donnan_mass_coefficient` (at `s =
   0` the totalized limit expression `0` disagrees with the diverging `O(1/c)` excess for `z ≠ 0`).
 - **Regime-independent results**: `secondVirial_of_meanForce` holds for any finite state space, `0
-  < β`, and arbitrary radial energies `E` without integrability or `ModelAssumptions`;
+  < β`, and arbitrary radial energies `E` without integrability or `OsmoticVirialEquationModel`;
   `secondVirial_split`, `secondVirial_pos_iff`, `secondVirial_neg_iff`, and `theta_iff` require
   only `IntegrableOn (shellDeficit g) (Ioi 0)`; `hardSphere_secondVirial` requires only `0 ≤ d`;
-  `donnan_ion_excess` and `donnan_mass_coefficient` are independent of `ModelAssumptions`; and
+  `donnan_ion_excess` and `donnan_mass_coefficient` are independent of
+  `OsmoticVirialEquationModel`; and
   `quadratic_osmotic_stability` holds for all `c ≥ 0` using only `m.mass_pos` and `m.T_pos`
-  (though `ModelAssumptions` bundles the dilute-limit fields).
+  (though `OsmoticVirialEquationModel` bundles the dilute-limit fields).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -186,7 +198,7 @@ def logGrand (g : ℝ → ℝ) (tail : ℝ → ℝ) (a : ℝ) : ℝ := a + pairC
 /-- Dilute grand-canonical inputs along positive mass concentrations. The two tails
 are normalized by activity squared. mu is the solvent chemical potential change
 at reservoir pressure, and v is the constant solvent partial molar volume. -/
-structure ModelAssumptions extends Chemlib.Foundations.Premises.PositiveTemperature where
+structure OsmoticVirialEquationModel extends Chemlib.Foundations.Premises.PositiveTemperature where
   /-- Solute molar mass. -/
   M : ℝ
   /-- Solvent partial molar volume. -/
@@ -220,12 +232,13 @@ structure ModelAssumptions extends Chemlib.Foundations.Premises.PositiveTemperat
     activity c * deriv (logGrand weight tail) (activity c)
 
 /-- Compatibility projection for the shared positivity premise. -/
-theorem ModelAssumptions.temp_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+theorem OsmoticVirialEquationModel.temp_pos (self : OsmoticVirialEquationModel) : 0 < self.T :=
+  self.T_pos
 
 /-- Experimental second virial coefficient on the mass concentration scale. -/
 def massVirial (M : ℝ) (g : ℝ → ℝ) : ℝ := avogadroConstant.value * secondVirial g / M ^ 2
 
-variable (m : ModelAssumptions)
+variable (m : OsmoticVirialEquationModel)
 
 private theorem particle_count_expansion : ∀ᶠ c in 𝓝[>] 0, avogadroConstant.value / m.M * c =
     m.activity c * (1 + (2 * pairCluster m.weight + m.countTail c) * m.activity c) := by
@@ -359,7 +372,7 @@ theorem quadratic_osmotic_stability (c : ℝ) (hc : 0 ≤ c) :
     constructor <;> intro h <;> linarith only [h]
 
 /-- The dilute pressure is positive and its reduced slope measures net pair repulsion. -/
-theorem modelAssumptions_bridge :
+theorem OsmoticVirialEquationModel_bridge :
     (∀ᶠ c in 𝓝[>] 0, 0 < m.pressure c) ∧
     Tendsto (fun c => (m.pressure c / (gasConstant.value * m.T * c) - 1 / m.M) / c)
       (𝓝[>] 0) (𝓝 (avogadroConstant.value * (2 * Real.pi *
@@ -375,7 +388,7 @@ end
 
 open Filter MeasureTheory Chemlib.Foundations.Units in
 /-- A realization of the osmotic model. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem OsmoticVirialEquationModel_nonempty : Nonempty OsmoticVirialEquationModel := by
   have shell : shellDeficit (fun _ => 1) = fun _ => 0 := by
     funext r
     simp [shellDeficit]

@@ -36,7 +36,7 @@ Includes:
 Includes:
 - New incubation modules in `ChemlibAlpha/` (and standard non-breaking core modules in `ChemPaperLib/` during the `v0.4` transition).
 - Paper formalizations, conjecture proof developments and comparator re-proofs now live in the companion repository `FormalChem/FormalChem-Research` and follow its review process.
-- Adding five-point `## ModelAssumptions` docstrings, non-vacuity witnesses, or shared-premise migrations that preserve all public theorem signatures verbatim.
+- Adding `## Physical Scope` docstrings (five-point format for premise-bearing modules), non-vacuity witnesses, or shared-premise migrations that preserve all public theorem signatures verbatim.
 - Build-time and tactic-performance optimizations that preserve all registered declaration names, types, and `standard_only` axiom profiles.
 
 ### Tier 2 — `Chemlib` Promotion and Cross-Module API Evolution
@@ -53,7 +53,7 @@ Includes:
 - Amending `GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `AI-POLICY.md`, or `CONTRIBUTING.md`.
 - Modifying `review/rubrics/*.md`, `review/schema.yaml`, `.github/CODEOWNERS`, `.github/workflows/*.yml`, or verification logic in `scripts/check_repo.py` and `scripts/verify_axioms.sh`.
 - Modifying any registered declaration so that its kernel type changes the entry in `scripts/statement_fingerprints.json` (`verified_declarations` of a `proved` entry). Statement edits must be reviewed as statement changes with independent semantic re-audit, never bundled silently into proof-repair passes.
-- Registering a new axiom in `Megatheorems/registry.yaml`.
+- Introducing any non-standard axiom outside the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`).
 - Upgrading the pinned Lean/Mathlib toolchain (`lean-toolchain`, `lake-manifest.json`), changing repository structure or root namespaces, appointing/removing Maintainers, or cutting major releases (such as `v0.5.0`).
 
 ---

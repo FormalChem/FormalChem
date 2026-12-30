@@ -17,7 +17,7 @@ requires units with the same element inventory and compatible attachment sites.
 These are constructions in this chain model, not a graph realization theorem for
 arbitrary Benson count vectors.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Group increments `increments g`, species offsets `offset i`,
   observed ideal-gas formation enthalpies `observed i`, and uncertainty radii `radius i` share

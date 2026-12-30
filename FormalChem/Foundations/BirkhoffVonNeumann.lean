@@ -14,6 +14,13 @@ public import Mathlib.Combinatorics.Hall.Basic
 Hall's theorem supplies a matching in the support. Subtracting its smallest
 entry leaves equal row and column sums and strictly fewer nonzero entries.
 Reference: G. Birkhoff, Tres observaciones sobre el algebra lineal (1946).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

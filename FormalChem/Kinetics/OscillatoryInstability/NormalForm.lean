@@ -7,6 +7,13 @@ public import Chemlib.Dynamics.LogisticGrowth
 
 /-!
 # Brusselator equilibrium, onset and the cubic normal form
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -20,11 +27,11 @@ open Chemlib.Kinetics
 open scoped NNReal
 
 /-- Parameter assumptions for the Brusselator. -/
-abbrev ModelAssumptions := Brusselator.BrusselatorParameters
+abbrev BrusselatorNormalFormModel := Brusselator.BrusselatorParameters
 
 /-- The positive steady state is the unique zero, and its concentration
 Jacobian is the derivative of the original polynomial field. -/
-theorem positive_equilibrium_jacobian (m : ModelAssumptions) :
+theorem positive_equilibrium_jacobian (m : BrusselatorNormalFormModel) :
     (∀ z, field m.A m.B z = 0 ↔ z = steadyState m.A m.B) ∧
     (∀ i, 0 < steadyState m.A m.B i) ∧
     HasFDerivAt (field m.A m.B) (jacobian m.A m.B).mulVecLin.toContinuousLinearMap

@@ -16,6 +16,13 @@ parametrized by its unique crossing of the unit sphere.
 
 Reference: L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed.,
 §2.8 (2001).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

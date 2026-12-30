@@ -1,5 +1,6 @@
 """Replay the v0.9.0 equivalences in separate source and migration environments."""
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -124,7 +125,8 @@ def legacy_constants(ast):
 def expand_v13_config(config, used):
     """Add every endpoint Legacy constant to the frozen map via the Lean name map."""
     import re
-    source = (ROOT / "FormalChemTest/MigrationV100Transport.lean").read_text()
+    source = blob(ROOT, audit.V100_MIGRATION,
+                  "FormalChemTest/MigrationV100Transport.lean").decode()
     pairs = [(old, new) for old, new in
              re.findall(r'\("([^"]+)",\s*"(Legacy\.[^"]+)"\)', source)]
     pairs.sort(key=lambda item: len(item[1]), reverse=True)
@@ -147,10 +149,14 @@ def expand_v13_config(config, used):
         coverage[name] = old + suffix
     return {**config, "original": out, "suffixes": suffixes, "coverage": coverage}
 
-# Lean v4.36.0 -> v4.37.1 elaboration normalization for the v14 source.
-# The endpoint checker expands the compact DAG into a structural tree and
-# permits only atom-level Mathlib constant renames. It never substitutes a
-# whole AST or a declaration fingerprint.
+"""Lean v4.36.0 -> v4.37.1 normalization and v14 regression checks.
+
+Normalisable declarations may use exactly the four observed Mathlib atom
+renames in ``V14_ATOM_RENAMES``.  The 34 declarations in
+``V14_STRUCTURAL_INSTANCE_SHIFTS`` are pinned by cryptographic ``diff_sha256``
+commitments in ``scripts/v14_instance_deltas.json`` and must preserve their
+complete FormalChem/Chemlib domain-constant set.
+"""
 def _v14_ast_tree(ast):
     head, *segments = ast.split(";")
     fields = head.split(" ")
@@ -214,6 +220,74 @@ def _v14_align_trees(old, new, path=(), renames=None):
         return False
     return all(_v14_align_trees(a, b, path + (i,), renames)
                for i, (a, b) in enumerate(zip(old[1:], new[1:])))
+
+
+def _v14_diff(old, new, path=()):
+    """Return maximal differing subtrees as ``(path, old_sub, new_sub)``."""
+    if old == new:
+        return []
+    if (isinstance(old, tuple) and isinstance(new, tuple)
+            and old[0] == new[0] and len(old) == len(new)):
+        nested = []
+        for index, (left, right) in enumerate(zip(old[1:], new[1:])):
+            nested.extend(_v14_diff(left, right, path + (index,)))
+        if nested:
+            return nested
+    return [(path, old, new)]
+
+
+def _v14_subtree_constants(node):
+    return _v14_domain_constants(node)
+
+
+def _v14_apply_hunks(tree, hunks):
+    """Apply a regression-pinned list of old-to-new subtree replacements."""
+    def replace(node, path, old, new, at=()):
+        if at == tuple(path):
+            require(node == old, f"v14 delta old subtree mismatch at {path}")
+            return new
+        require(isinstance(node, tuple), f"v14 delta path enters atom at {path}")
+        index = path[len(at)] + 1
+        values = list(node)
+        require(0 <= index < len(values), f"v14 delta path out of range at {path}")
+        values[index] = replace(values[index], path, old, new, at + (path[len(at)],))
+        return tuple(values)
+    result = tree
+    for item in hunks:
+        require(isinstance(item, dict) and set(item) == {"path", "old", "new"},
+                "invalid v14 instance delta")
+        path = tuple(item["path"])
+        old, new = _v14_from_json(item["old"]), _v14_from_json(item["new"])
+        result = replace(result, path, old, new)
+    return result
+
+
+def _v14_to_json(node):
+    return list(node) if isinstance(node, tuple) else node
+
+
+def _v14_from_json(node):
+    if not isinstance(node, list):
+        return node
+    return tuple(_v14_from_json(value) for value in node)
+
+
+# This file is a regression pin for the v14 endpoint-shape deltas.  It is not
+# independent evidence for the migration and must always be checked against the
+# source and migration probes below.
+V14_INSTANCE_DELTAS_PATH = ROOT / "scripts/v14_instance_deltas.json"
+if V14_INSTANCE_DELTAS_PATH.is_file():
+    V14_INSTANCE_DELTAS = json.loads(V14_INSTANCE_DELTAS_PATH.read_text())
+else:
+    V14_INSTANCE_DELTAS = {}
+V14_ATOM_RENAMES = {
+    'a."ChainCompletePartialOrder"."instOfCompleteLattice"':
+        'a."CompleteLattice"."toCompletePartialOrder"',
+    'a."ChainCompletePartialOrder"."toPartialOrder"':
+        'a."CompletePartialOrder"."toPartialOrder"',
+    'a."Complex"."instField"': 'a."Complex"."commRing"',
+    'a."Real"."instField"': 'a."Real"."commRing"',
+}
 
 
 def _v14_apply_renames(tree, renames, path=()):
@@ -306,11 +380,45 @@ def _v14_check_structural_invariants(name, old_tree, new_tree):
             f"changed outer forallE binders: {name}")
 
 
+def _v14_delta_commitment(old_tree, actual_left):
+    hunks = [{"path": list(path), "old": _v14_to_json(old_sub),
+              "new": _v14_to_json(new_sub)}
+             for path, old_sub, new_sub in _v14_diff(old_tree, actual_left)]
+    require(len(hunks) > 0, "empty v14 delta")
+    payload = json.dumps(hunks, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False).encode("utf-8")
+    return hunks, {"hunk_count": len(hunks),
+                   "diff_sha256": hashlib.sha256(payload).hexdigest()}
+
+
+def _v14_verify_delta_commitment(name, old_tree, actual_left, committed):
+    require(isinstance(committed, dict)
+            and set(committed) == {"hunk_count", "diff_sha256"},
+            f"missing or malformed v14 delta commitment: {name}")
+    hunks, expected = _v14_delta_commitment(old_tree, actual_left)
+    require(_v14_subtree_constants(old_tree) == _v14_subtree_constants(actual_left),
+            f"changed FormalChem/Chemlib constants: {name}")
+    require(len(hunks) == committed["hunk_count"],
+            f"v14 delta hunk count mismatch: {name}")
+    require(expected["diff_sha256"] == committed["diff_sha256"],
+            f"v14 delta sha256 mismatch: {name}")
+    return hunks
+
+
+def _v14_check_failed_alignments(failed_alignments):
+    require(failed_alignments == set(V14_STRUCTURAL_INSTANCE_SHIFTS),
+            "v14 structural alignment allowlist mismatch")
+
+
 def normalize_v14_source_tree(source_ast, target_ast):
     old, new = _v14_ast_tree(source_ast), _v14_ast_tree(target_ast)
     renames = []
-    if not _v14_align_trees(old, new, renames=renames):
+    aligned = _v14_align_trees(old, new, renames=renames)
+    if not aligned:
         return None
+    for _path, old_atom, new_atom in renames:
+        require(V14_ATOM_RENAMES.get(old_atom) == new_atom,
+                f"unlisted v14 atom rename: {old_atom} -> {new_atom}")
     return _v14_apply_renames(old, renames)
 
 def restore(ast, config, owner=None):
@@ -479,6 +587,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--migration", choices=("v12", "v13", "v14", "all"), default="v14")
     parser.add_argument("--source-cache", type=Path, help="optional prebuilt source checkout")
+    parser.add_argument("--emit-v14-deltas", action="store_true",
+                        help="write the observed v14 structural instance-shape regression pin")
     args = parser.parse_args()
     selected = ("v12", "v13", "v14") if args.migration == "all" else (args.migration,)
     head = git(ROOT, "rev-parse", "HEAD").decode().strip()
@@ -492,7 +602,8 @@ def main():
         manifest = audit.transport_manifest(ROOT, migration, before, after, transport)
         expected = config["expected"]
         require(len(manifest) == expected, f"expected {expected} equivalences")
-        next_rev = {"v12": audit.V100_SOURCE, "v13": audit.V110_SOURCE}.get(key, head)
+        next_rev = {"v12": audit.V100_SOURCE, "v13": audit.V110_SOURCE,
+                    "v14": audit.V120_SOURCE}.get(key, head)
         current = lock_at(next_rev)
         require(all(current.get(n) == v for n, v in after.items()), f"unexplained post-{key} drift")
         cfg = {**config, "original": dict(config["original"]),
@@ -516,27 +627,41 @@ def main():
             restored = tuple(map(lambda ast: restore(ast, cfg, name), values))
             expected = original[fmap[name]]
             require(restored == expected, f"changed frozen definition: {name}")
+        emitted_deltas = {}
+        failed_alignments = set()
         for name, (left, right) in endpoints.items():
             restored_left = restore(left, cfg, name)
             if key == "v14":
                 old_tree, new_tree = _v14_ast_tree(old[name]), _v14_ast_tree(new[name])
                 if name in V14_STRUCTURAL_INSTANCE_SHIFTS:
                     _v14_check_structural_invariants(name, old_tree, new_tree)
-                expected_old = normalize_v14_source_tree(old[name], new[name])
                 actual_left = _v14_ast_tree(restored_left)
                 actual_right = _v14_ast_tree(right)
+                expected_old = normalize_v14_source_tree(old[name], new[name])
                 if expected_old is None:
-                    # These declarations contain a known Mathlib instance-path
-                    # reshaping that cannot be represented as atom renames.
-                    # Keep the allowlist explicit and require the migration
-                    # endpoint to remain exactly the new locked AST.
+                    failed_alignments.add(name)
                     require(name in V14_STRUCTURAL_INSTANCE_SHIFTS,
                             f"unmapped v14 AST reshaping: {name}")
-                    expected_old = actual_left
+                    hunks, commitment = _v14_delta_commitment(old_tree, actual_left)
+                    require(_v14_subtree_constants(old_tree)
+                            == _v14_subtree_constants(actual_left),
+                            f"changed FormalChem/Chemlib constants: {name}")
+                    if not args.emit_v14_deltas:
+                        committed = V14_INSTANCE_DELTAS.get(name)
+                        hunks = _v14_verify_delta_commitment(
+                            name, old_tree, actual_left, committed)
+                    deltas = hunks
+                    expected_old = _v14_apply_hunks(old_tree, deltas)
+                    emitted_deltas[name] = commitment
                 require(actual_left == expected_old and actual_right == _v14_ast_tree(new[name]),
                         f"wrong transport endpoints: {name}")
             elif restored_left != old[name] or right != new[name]:
                 require(False, f"wrong transport endpoints: {name}")
+        if key == "v14":
+            _v14_check_failed_alignments(failed_alignments)
+            if args.emit_v14_deltas:
+                V14_INSTANCE_DELTAS_PATH.write_text(
+                    json.dumps(emitted_deltas, sort_keys=True, separators=(",", ":")) + "\n")
         print(f"Verified {len(after)} protected declarations, {len(frozen)} frozen declarations, "
               f"{len(endpoints)} equivalences (standard_only, no proof-term dependency on a protected conclusion beyond constants named in the statement)")
 

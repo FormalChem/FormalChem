@@ -16,6 +16,13 @@ The coordinate u = x/a ranges from -1 to 1. Projected crack area is 2a;
 the two exposed faces together have area 4a. Energies are changes from the
 uncracked state. Signed loads give the algebraic continuation of this model;
 the tensile threshold concerns nonnegative loads.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

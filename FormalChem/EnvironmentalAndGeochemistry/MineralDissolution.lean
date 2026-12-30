@@ -16,15 +16,23 @@ is held fixed.
 
 Reference: A. C. Lasaga, *Kinetic Theory in the Earth Sciences* (1998), Ch. 4.
 
-## ModelAssumptions
+## MineralDissolutionModel
 
-1. `ModelAssumptions` requires positive forward and reverse constants and positive K with kf =
+1. `MineralDissolutionModel` requires positive forward and reverse constants and positive K
+  with kf =
    kr K.
 2. One reversible surface reaction consumes a solid of unit activity at uniform sites.
 3. For positive Q/K, unity separates undersaturation from supersaturation. Only a local linear
    approximation would require small |A/(RT)|.
 4. Transport limitation or changing reactive area can obscure the intrinsic flux response.
 5. `affinity_eq_log` rewrites the affinity for positive Q and K independently of rate constants.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -64,7 +72,7 @@ theorem saturationRatio_eq_exp {R T Q K : ℝ} (hu : 0 < R * T) (hQ : 0 < Q) (hK
 def netRate (kf kr Q : ℝ) : ℝ := kf - kr * Q
 
 /-- Equality of the two elementary fluxes when the aqueous activity equals K. -/
-structure ModelAssumptions (kf kr K : ℝ) : Prop where
+structure MineralDissolutionModel (kf kr K : ℝ) : Prop where
   forward_pos : 0 < kf
   reverse_pos : 0 < kr
   equilibrium_pos : 0 < K
@@ -76,14 +84,14 @@ theorem reverse_pos_of_balance {kf kr K : ℝ} (hf : 0 < kf) (hK : 0 < K)
   pos_of_mul_pos_left (hf.trans_eq hb) hK.le
 
 /-- Construct the kinetic assumptions from the forward and equilibrium constants. -/
-theorem ModelAssumptions.of_forward_equilibrium {kf kr K : ℝ} (hf : 0 < kf)
-    (hK : 0 < K) (hb : kf = kr * K) : ModelAssumptions kf kr K :=
+theorem MineralDissolutionModel.of_forward_equilibrium {kf kr K : ℝ} (hf : 0 < kf)
+    (hK : 0 < K) (hb : kf = kr * K) : MineralDissolutionModel kf kr K :=
   ⟨hf, reverse_pos_of_balance hf hK hb, hK, hb⟩
 
 /-- Eyring rates for a common saddle satisfy the equilibrium flux condition. -/
 theorem eyring_balance {kB h R T : ℝ} (hk : 0 < kB) (hh : 0 < h) (hR : 0 < R)
     (hT : 0 < T) (saddle solid aqueous : ℝ) :
-    ModelAssumptions (gibbsRate kB h R T (saddle - solid))
+    MineralDissolutionModel (gibbsRate kB h R T (saddle - solid))
       (gibbsRate kB h R T (saddle - aqueous)) (Real.exp (-(aqueous - solid) / (R * T))) := by
   have hp (G : ℝ) : 0 < gibbsRate kB h R T G :=
     mul_pos (div_pos (mul_pos hk hT) hh) (Real.exp_pos _)
@@ -95,7 +103,7 @@ theorem eyring_balance {kB h R T : ℝ} (hk : 0 < kB) (hh : 0 < h) (hR : 0 < R)
 barriers −RT log F and −RT log B and a dissolution equilibrium constant F/B. -/
 theorem eyring_balance_of_activationRatios {kB h R T F B : ℝ}
     (hk : 0 < kB) (hh : 0 < h) (hR : 0 < R) (hT : 0 < T) (hF : 0 < F) (hB : 0 < B) :
-    ModelAssumptions (gibbsRate kB h R T (activationGibbs R T F))
+    MineralDissolutionModel (gibbsRate kB h R T (activationGibbs R T F))
       (gibbsRate kB h R T (activationGibbs R T B)) (F / B) := by
   have rate (X : ℝ) (hX : 0 < X) :
       gibbsRate kB h R T (activationGibbs R T X) = kB * T / h * X := by
@@ -105,7 +113,7 @@ theorem eyring_balance_of_activationRatios {kB h R T F B : ℝ}
   exact ⟨by positivity, by positivity, div_pos hF hB, by field_simp⟩
 
 /-- Eliminating the reverse constant by detailed balance gives the saturation law. -/
-theorem netRate_eq_saturation {kf kr K : ℝ} (m : ModelAssumptions kf kr K) (Q : ℝ) :
+theorem netRate_eq_saturation {kf kr K : ℝ} (m : MineralDissolutionModel kf kr K) (Q : ℝ) :
     netRate kf kr Q = kf * (1 - saturationRatio Q K) := by
   rw [netRate, saturationRatio, m.balance]
   field_simp [m.equilibrium_pos.ne']
@@ -120,13 +128,13 @@ theorem affinityRate_eq (k u A : ℝ) :
   ring
 
 /-- The physical flux difference at Q equals the rate in affinity coordinates. -/
-theorem netRate_eq_affinityRate {kf kr K R T Q : ℝ} (m : ModelAssumptions kf kr K)
+theorem netRate_eq_affinityRate {kf kr K R T Q : ℝ} (m : MineralDissolutionModel kf kr K)
     (hu : 0 < R * T) (hQ : 0 < Q) :
     netRate kf kr Q = affinityRate kf (R * T) (affinity R T Q K) := by
   rw [netRate_eq_saturation m, affinityRate_eq, saturationRatio_eq_exp hu hQ m.equilibrium_pos]
 
 /-- The net dissolution rate agrees with the Lasaga expression. -/
-theorem netRate_eq_lasaga {kf kr K R T Q : ℝ} (m : ModelAssumptions kf kr K)
+theorem netRate_eq_lasaga {kf kr K R T Q : ℝ} (m : MineralDissolutionModel kf kr K)
     (hu : 0 < R * T) (hQ : 0 < Q) :
     netRate kf kr Q = kf * (1 - Real.exp (-(affinity R T Q K) / (R * T))) := by
   rw [netRate_eq_affinityRate m hu hQ, affinityRate_eq]
@@ -172,7 +180,7 @@ theorem affinityRate_strictConcaveOn {k u : ℝ} (hk : 0 < k) (hu : 0 < u) :
 
 /-- Equilibrium, dissolution and precipitation correspond to zero, positive and
 negative affinity respectively. -/
-theorem netRate_sign {kf kr K R T Q : ℝ} (m : ModelAssumptions kf kr K)
+theorem netRate_sign {kf kr K R T Q : ℝ} (m : MineralDissolutionModel kf kr K)
     (hu : 0 < R * T) (hQ : 0 < Q) :
     (netRate kf kr Q = 0 ↔ affinity R T Q K = 0) ∧
     (0 < netRate kf kr Q ↔ 0 < affinity R T Q K) ∧
@@ -288,7 +296,7 @@ theorem fixedAffinity_deriv_pos_eventually {C R T E : ℝ} (hC : 0 < C) (hR : 0 
 end
 
 /-- The dissolution assumptions admit a realization. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1) :=
+theorem MineralDissolutionModel_nonempty : Nonempty (MineralDissolutionModel 1 1 1) :=
   ⟨⟨one_pos, one_pos, one_pos, (one_mul 1).symm⟩⟩
 
 end FormalChem.EnvironmentalAndGeochemistry.MineralDissolution

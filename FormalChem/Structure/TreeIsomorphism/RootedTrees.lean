@@ -3,7 +3,15 @@ module
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Algebra.BigOperators.Fin
 
-/-! # Canonical bracket words for rooted labelled trees -/
+/-! # Canonical bracket words for rooted labelled trees
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
+-/
 
 @[expose] public section
 

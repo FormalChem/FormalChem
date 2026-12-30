@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Shift
 /-!
 # Gaussian plume from a continuous point source
 
-## ModelAssumptions
+## GaussianPlumeModel
 
 A passive tracer is emitted at a constant positive rate into a uniform positive wind.
 The crosswind and vertical eddy diffusivities are positive constants. Downwind
@@ -16,6 +16,13 @@ nonnegative. The free-space kernel also admits signed heights for image sources.
 
 Reference: J. M. Stockie, *The mathematics of atmospheric dispersion modeling*
 (2011), SIAM Review 53, 349–372.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -27,7 +34,7 @@ open Real Set MeasureTheory
 noncomputable section
 
 /-- Positive source strength, wind speed and transverse diffusivities. -/
-structure ModelAssumptions (Q u Ky Kz : ℝ) : Prop where
+structure GaussianPlumeModel (Q u Ky Kz : ℝ) : Prop where
   rate_pos : 0 < Q
   wind_pos : 0 < u
   crosswind_diffusivity_pos : 0 < Ky
@@ -77,7 +84,7 @@ private theorem kernel_heat (a s : ℝ) (hD : 0 < D) (ht : 0 < t) :
   field_simp
 
 /-- The travel-time change of variable and the product rule for two heat kernels. -/
-private theorem transport_product (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x)
+private theorem transport_product (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x)
     (y z : ℝ) (v : ℝ → ℝ → ℝ)
     (hv : HasDerivAt (fun t => v t z) (Kz * deriv (deriv (v (x / u))) z) (x / u)) :
     u * deriv (fun w => Q / u * kernel Ky 0 (w / u) y * v (w / u) z) x =
@@ -91,7 +98,7 @@ private theorem transport_product (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x)
   field_simp [h.wind_pos.ne']
 
 /-- Steady advection balances transverse diffusion on the entire plane. -/
-theorem freePlume_pde (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H y z : ℝ) :
+theorem freePlume_pde (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) (H y z : ℝ) :
     u * deriv (fun w => freePlume Q u Ky Kz H w y z) x =
       Ky * deriv (deriv (fun s => freePlume Q u Ky Kz H x s z)) y +
       Kz * deriv (deriv (fun s => freePlume Q u Ky Kz H x y s)) z := by
@@ -105,7 +112,7 @@ private theorem image_deriv (D H t : ℝ) :
   exact deriv_fun_add (kernel_space ..).differentiableAt (kernel_space ..).differentiableAt
 
 /-- The reflected field satisfies the same PDE, in particular throughout `z ≥ 0`. -/
-theorem reflectedPlume_pde (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H y z : ℝ) :
+theorem reflectedPlume_pde (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) (H y z : ℝ) :
     u * deriv (fun w => reflectedPlume Q u Ky Kz H w y z) x =
       Ky * deriv (deriv (fun s => reflectedPlume Q u Ky Kz H x s z)) y +
       Kz * deriv (deriv (fun s => reflectedPlume Q u Ky Kz H x y s)) z := by
@@ -138,7 +145,7 @@ theorem kernel_eq_gaussian (hD : 0 < D) (hu : 0 < u) (hx : 0 < x) (a s : ℝ) :
   ring_nf
 
 /-- Centreline concentration at ground level for a source of arbitrary height. -/
-theorem centreline_ground (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
+theorem centreline_ground (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
     reflectedPlume Q u Ky Kz H x 0 0 =
       Q / (π * u * spread Ky u x * spread Kz u x) *
         exp (-(H ^ 2) / (2 * spread Kz u x ^ 2)) := by
@@ -154,12 +161,12 @@ theorem centreline_ground (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ
   rw [Real.sq_sqrt (by positivity)]
 
 /-- Ground-level centerline concentration for a ground source. -/
-theorem centreline_ground_source (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) :
+theorem centreline_ground_source (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) :
     reflectedPlume Q u Ky Kz 0 x 0 0 = Q / (π * u * spread Ky u x * spread Kz u x) := by
   simp [centreline_ground h hx]
 
 /-- The centerline concentration is positive. -/
-theorem centreline_pos (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
+theorem centreline_pos (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
     0 < reflectedPlume Q u Ky Kz H x 0 0 := by
   rw [centreline_ground h hx, spread, spread]
   obtain ⟨hQ, hu, hy, hz⟩ := h
@@ -167,7 +174,7 @@ theorem centreline_pos (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
 
 /-- Integrating out the crosswind Gaussian leaves only the vertical profile.
 The upstream mass normalization evaluates the real integral with `integral_gaussian`. -/
-theorem crosswind_integral (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H z : ℝ) :
+theorem crosswind_integral (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) (H z : ℝ) :
     (∫ y, reflectedPlume Q u Ky Kz H x y z) =
       Q / u * (kernel Kz H (x / u) z + kernel Kz (-H) (x / u) z) := by
   unfold reflectedPlume
@@ -197,7 +204,7 @@ private theorem image_half_mass (hD : 0 < D) (ht : 0 < t) (H : ℝ) :
     integral_kernel hD ht]
 
 /-- Advective flux through each positive downwind plane equals the source emission rate. -/
-theorem plane_flux (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
+theorem plane_flux (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
     u * (∫ z in Ici 0, ∫ y, reflectedPlume Q u Ky Kz H x y z) = Q := by
   simp_rw [crosswind_integral h hx]
   rw [integral_Ici_eq_integral_Ioi, integral_const_mul,
@@ -225,7 +232,7 @@ theorem peak_spread_iff (hu : 0 < u) (hz : 0 < Kz) (hH : 0 < H) (hx : 0 < x) :
   constructor <;> intro he <;> field_simp at he ⊢ <;> linarith
 
 /-- Factoring out the constant amplitude exposes the dependence on downwind distance. -/
-private theorem centreline_distance (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
+private theorem centreline_distance (h : GaussianPlumeModel Q u Ky Kz) (hx : 0 < x) (H : ℝ) :
     reflectedPlume Q u Ky Kz H x 0 0 =
       (Q / (π * u * √(2 * Ky / u) * √(2 * Kz / u))) / x *
         exp (-(peakDistance u Kz H / x)) := by
@@ -248,7 +255,7 @@ private theorem centreline_distance (h : ModelAssumptions Q u Ky Kz) (hx : 0 < x
   ring
 
 /-- Strict global maximality among all other positive downwind distances. -/
-theorem unique_downwind_maximum (h : ModelAssumptions Q u Ky Kz) (hH : 0 < H)
+theorem unique_downwind_maximum (h : GaussianPlumeModel Q u Ky Kz) (hH : 0 < H)
     (hx : 0 < x) (hne : x ≠ peakDistance u Kz H) :
     reflectedPlume Q u Ky Kz H x 0 0 <
       reflectedPlume Q u Ky Kz H (peakDistance u Kz H) 0 0 := by
@@ -274,11 +281,11 @@ theorem unique_downwind_maximum (h : ModelAssumptions Q u Ky Kz) (hH : 0 < H)
 
 /-- Unit emission, wind and diffusivities with height two give a peak at distance one. -/
 theorem unit_parameter_witness :
-    ModelAssumptions 1 1 1 1 ∧ peakDistance 1 1 2 = 1 ∧
+    GaussianPlumeModel 1 1 1 1 ∧ peakDistance 1 1 2 = 1 ∧
       (∀ x : ℝ, 0 < x → x ≠ 1 → reflectedPlume 1 1 1 1 2 x 0 0 <
         reflectedPlume 1 1 1 1 2 1 0 0) ∧
       (∫ z in Ici 0, ∫ y, reflectedPlume 1 1 1 1 2 1 y z) = 1 := by
-  have h : ModelAssumptions 1 1 1 1 := ⟨one_pos, one_pos, one_pos, one_pos⟩
+  have h : GaussianPlumeModel 1 1 1 1 := ⟨one_pos, one_pos, one_pos, one_pos⟩
   have hp : peakDistance 1 1 2 = 1 := by norm_num [peakDistance]
   refine ⟨h, hp, ?_, ?_⟩
   · intro x hx hne

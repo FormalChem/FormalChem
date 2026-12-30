@@ -4,6 +4,13 @@ public import FormalChem.Dynamics.HopfBifurcation.ReturnMap
 
 /-!
 # Return multipliers and orbital stability of the local Hopf branch
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -27,7 +34,7 @@ def OrbitallyAttracting {V : Type*} [PseudoMetricSpace V] (Φ : Flow ℝ V) (K :
     ∀ ε > (0:ℝ), ∀ᶠ t in atTop, ∃ y ∈ K, dist (Φ t z) y < ε
 
 section LocalFamily
-variable {F : ℝ → Plane → Plane} (M : ModelAssumptions F)
+variable {F : ℝ → Plane → Plane} (M : HopfBifurcationModel F)
 
 /-- Nondegenerate Hopf bifurcation for a smooth planar vector field. The
 periodic solutions satisfy the original ODE at all real times. -/
@@ -622,7 +629,7 @@ private theorem stable_local_transfer (Φ Ψ : Flow ℝ Plane) (K U : Set Plane)
 /-- A smooth local Hopf family admits a complete cutoff flow. Its branch
 solves the original equation inside the cutoff ball. Any complete flow of
 the original equation has the same orbital stability on that branch. -/
-theorem local_branch_orbital_stability {F : ℝ → Plane → Plane} (M : ModelAssumptions F) :
+theorem local_branch_orbital_stability {F : ℝ → Plane → Plane} (M : HopfBifurcationModel F) :
     ∃ (B : HopfBranch F M.toPlanarJet) (Φ : ℝ → Flow ℝ Plane),
       (∀ μ z t, ‖(μ,Φ μ t z)‖ < 1 → HasDerivAt (Φ μ · z) (F μ (Φ μ t z)) t) ∧
       (∀ᶠ r in 𝓝[>] (0:ℝ), let μ := r^2*B.q r

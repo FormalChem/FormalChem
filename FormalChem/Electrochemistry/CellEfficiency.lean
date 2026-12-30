@@ -15,7 +15,7 @@ ageing, heat integration, and auxiliary loads.
 
 Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 1.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Reversible cell voltage magnitude `reversible`
   (`V`, `0 < reversible`), target and side reaction current densities `target` and `side`

@@ -109,7 +109,8 @@ def sources(head, changed, catalog):
     tree = set(git("ls-tree", "-r", "-z", "--name-only", head).split("\0"))
     targets = {p for p in changed if p in tree and p.endswith(".lean")}
     # Keep audit edits in the patch without importing the full history of peer verdicts.
-    paths = {p for p in changed if p.endswith(".md") and PurePosixPath(p).name != "SEMANTIC_AUDIT.md"}
+    paths = {p for p in changed if p.endswith(".md") and PurePosixPath(p).name != "SEMANTIC_AUDIT.md"
+             and not p.startswith("docs/audit_archive/")}
     paths.add("README.md")
     files = blobs(head, targets)
     core = set()

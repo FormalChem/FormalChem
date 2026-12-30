@@ -179,5 +179,5 @@ example_report:
       file: "FormalChem/Thermodynamics/Thermochemistry.lean"
       line: 17
       check_item: "PF-3"
-      evidence: "Illustrative hypothetical finding: a candidate module-header ## ModelAssumptions block omits the dimensionless validity bounds for its empirical correlation."
-      required_fix: "Illustrative hypothetical fix: document the explicit applicability bounds in ## ModelAssumptions before Chemlib promotion."
+      evidence: "Illustrative hypothetical finding: a candidate module-header ## Physical Scope block omits the dimensionless validity bounds for its empirical correlation."
+      required_fix: "Illustrative hypothetical fix: document the explicit applicability bounds in ## Physical Scope before Chemlib promotion."
