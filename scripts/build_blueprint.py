@@ -5,6 +5,8 @@ import argparse, html, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import yaml
 
+import audit
+
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK = re.compile(rb"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 IMPORT = re.compile(r"(?m)^\s*(?:(?:public|meta|private)\s+)*import\s+([\w.']+)")
@@ -17,7 +19,7 @@ def load():
     semantic = yaml.safe_load((ROOT / 'catalog/semantic_metadata.yaml').read_text())['entries']
     if isinstance(semantic, list): semantic = {x['id']: x for x in semantic}
     audits = {}
-    for raw in BLOCK.findall((ROOT / 'docs/SEMANTIC_AUDIT.md').read_bytes()):
+    for raw in BLOCK.findall(audit.load_ledger_bytes(ROOT)):
         row = yaml.safe_load(raw)
         if isinstance(row, dict) and row.get('audit_kind') == 'catalog_entry':
             key = row.get('entry_id')

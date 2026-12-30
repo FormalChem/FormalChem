@@ -28,7 +28,6 @@ domains:
 - ComputationalChemistry
 - EnvironmentalAndGeochemistry
 - Composition
-- Megatheorems
 - Meta
 entries:
 - id: M3-MolecularDynamics

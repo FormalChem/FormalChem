@@ -42,7 +42,7 @@ DOMAINS = [
     "AnalyticalChemistry", "PolymerAndSoftMatter", "ChemicalEngineering",
     "SpectroscopyAndPhotochemistry", "NuclearAndRadiochemistry",
     "ComputationalChemistry", "EnvironmentalAndGeochemistry", "Composition",
-    "Megatheorems", "Meta",
+    "Meta",
 ]
 TRACKS = {"paper", "conjecture", "comparator"}
 IDENT_PART = r"[A-Za-z_][A-Za-z0-9₀-₉_'!?]*"
@@ -699,6 +699,34 @@ def check_line_limits(limit):
         require(count <= limit, f"line limit: {name}: {count} > {limit}")
 
 
+def check_physical_scope(*, require_five=False):
+    """Require one module-docstring Physical Scope section per core file."""
+    files = sorted((ROOT / "FormalChem").rglob("*.lean"))
+    require(len(files) == 306, f"expected 306 FormalChem Lean files, found {len(files)}")
+    sections = {}
+    for path in files:
+        source = path.read_text(encoding="utf-8")
+        comments = re.findall(r"/-!.*?-/", source, re.S)
+        matches = [comment for comment in comments
+                   if re.findall(r"^## Physical Scope\s*$", comment, re.M)]
+        require(len(matches) == 1,
+                f"expected exactly one Physical Scope heading in {path.relative_to(ROOT)}")
+        heading = re.findall(r"^## Physical Scope\s*$", matches[0], re.M)
+        require(len(heading) == 1, f"duplicate Physical Scope heading: {path.relative_to(ROOT)}")
+        sections[path.relative_to(ROOT).as_posix()] = matches[0]
+    if require_five:
+        import docs_build
+        structures = docs_build.Structures()
+        require(len(structures.rows) == 101, f"premise structure count is {len(structures.rows)}, expected 101")
+        require(len(structures.witnesses) == 101, f"premise witness count is {len(structures.witnesses)}, expected 101/101")
+        for row in structures.rows:
+            comment = sections.get(row["file"])
+            require(comment is not None, f"missing Physical Scope for premise file: {row['file']}")
+            tail = comment.split("## Physical Scope", 1)[1]
+            bullets = re.findall(r"^\s*[-*+]\s+\S", tail, re.M)
+            require(len(bullets) >= 5, f"Physical Scope needs five bullets: {row['fqn']}")
+
+
 def check_docgen_pin_guard():
     """Keep the docgen lock on the same Chemlib revision as the project lock."""
     def chemlib(path):
@@ -1191,6 +1219,11 @@ def main():
     check_docgen_pin_guard()
     with (ROOT / "formalchem.toml").open("rb") as stream:
         quality = tomllib.load(stream)["quality"]
+    if quality.get("require_five_point_physical_scope_for_core", False):
+        check_physical_scope(require_five=True)
+    elif quality.get("require_five_point_model_assumptions_for_core", False):
+        # Retained for historical snapshots before the v0.12.0 gate rename.
+        pass
     forbid_bare_tactic = quality["require_zero_bare_mathlib_tactic_import"]
     require(type(forbid_bare_tactic) is bool, "require_zero_bare_mathlib_tactic_import must be boolean")
     require(forbid_bare_tactic, "bare Mathlib.Tactic imports must be forbidden")
