@@ -5,10 +5,10 @@
 <!-- generated:coverage:begin -->
 **Generated coverage** — active `proved` entries in [`formalization.yaml`](../formalization.yaml) compared with the latest `catalog_entry` records in this registry:
 
-- Active `proved` entries audited: **266 / 266** (100.0%)
-- **266** active entries + **111** promoted entries = **377** total ledger entries.
-- Active entry verdicts: `verified_faithful`: **45**, `verified_with_caveats`: **221**, `needs_revision`: **0**
-- Audited declarations: **5,835 / 5,835** (100.0%)
+- Active `proved` entries audited: **268 / 268** (100.0%)
+- **268** active entries + **111** promoted entries = **379** total ledger entries.
+- Active entry verdicts: `verified_faithful`: **45**, `verified_with_caveats`: **223**, `needs_revision`: **0**
+- Audited declarations: **5,865 / 5,865** (100.0%)
 - Compaction baseline: `SA-BASELINE-COMPACT-v1` at `588c7f89163edf6151b4032ed2d89b0ca8a24887` (362 carried records)
 <!-- generated:coverage:end -->
 
@@ -46,9 +46,9 @@ archived_ledger_sha256: 02a50d915642b7eb018ae9579630d456f71a4b5e74a5908bd7796819
 carried_records_count: 362
 ```
 
-## Active Audit Records (266)
+## Active Audit Records (268)
 
-All **266** active catalog records below are fresh `v0.12.0` dual-blind audits anchored at `b36d84709699f6a62a673fdb2c2d604211b1f637` (`2026-12-30`), following `SA-MIGRATION-DEPS-v15` (`chemlib@v0.35.0`). **0 / 266** active entries rely on carried baseline records; all superseded working-ledger records are preserved byte-for-byte in the chronological archive shards listed in the Shard Manifest below.
+All **268** active catalog records below are fresh dual-blind audits: **266** `v0.12.0` audits anchored at `b36d84709699f6a62a673fdb2c2d604211b1f637` (`2026-12-30`), following `SA-MIGRATION-DEPS-v15` (`chemlib@v0.35.0`), plus **2** fresh `v1` audits anchored at `d812ba8d5455d39a58fe2f5c7ecf1fe0c8a90059` (`2026-12-31`) for `M5-W22-FilmInterfacialResistance` and `M5-W24-AxialDispersionOpenMoments`. **0 / 268** active entries rely on carried baseline records; all superseded working-ledger records are preserved byte-for-byte in the chronological archive shards listed in the Shard Manifest below.
 
 ### `SA-MIGRATION-DEPS-v15`
 
@@ -24785,6 +24785,247 @@ audited_declarations:
 - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.source_from_diffusion
 - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.limiting_current
 - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.no_depletion_iff
+```
+
+### `SA-M5-W22-FilmInterfacialResistance-v1`
+
+```yaml
+record_id: SA-M5-W22-FilmInterfacialResistance-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-FilmInterfacialResistance
+module: FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
+watched_files:
+- Chemlib/Bridges/LinearTransportInterface.lean
+- Chemlib/Bridges/StoichiometricSystemInterface.lean
+- Chemlib/ChemicalEngineering/ConsecutiveReactions.lean
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/ChemicalEngineering/DimensionalTransport.lean
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/HagenPoiseuille.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/FlowClass.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/LimitingCurrent.lean
+- Chemlib/Electrochemistry/NernstPlanck.lean
+- Chemlib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+- Chemlib/EnvironmentalAndGeochemistry/Units.lean
+- Chemlib/Foundations/ChemicalSystemClass.lean
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/ReactionNetworkClass.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/DomainSimpSets.lean
+- Chemlib/Meta/MaxwellTactics.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Meta/StoichTactics.lean
+- Chemlib/Meta/ThermoTactics.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium/Basic.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClausiusInequality.lean
+- Chemlib/Thermodynamics/EntropyProduction.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseClass.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/Units.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
+- FormalChem/ChemicalEngineering/FilmTheory.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: d812ba8d5455d39a58fe2f5c7ecf1fe0c8a90059
+review_date: '2026-12-31'
+scope: independent dual-blind semantic audit at d812ba8d
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Steady planar two-film model with constant film conductances and a constant passive linear interfacial
+  kinetic resistance (R >= 0 in the gas-pressure basis), excluding chemical-reaction enhancement (Hatta
+  number or enhancement factor), interfacial accumulation, and active or nonlinear interfaces.
+- Uses linear Henry equilibrium (pi = m * ci at zero kinetic drop) in a dilute single-solute basis without
+  bulk-flow (Stefan) correction; R is a free phenomenological parameter not derived from a microscopic
+  rate law, and the Treybal reference covers only the base no-resistance film model.
+- resistiveFlux_zero_drive omits positivity and nonvanishing hypotheses on kG, kL, m, and R, so it includes
+  degenerate cases with resistiveTotal = 0 that hold only via totalized division (0 / 0 = 0); physical
+  interpretation requires the declared validity regime (0 < kG, 0 < kL, 0 < m, 0 <= R).
+provenance:
+  author_kind: human
+  independent_of_author: true
+  review_commit: d812ba8d5455d39a58fe2f5c7ecf1fe0c8a90059
+notes: 'Dual-blind semantic audit at d812ba8d for PR #185 (FilmInterfacialResistance). Verified all 17
+  theorems, series-resistance reduction at R = 0, monotonicity sign split, typed Fick-slab ResistiveFilmModel,
+  and non-vacuous witnesses.'
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveTotal_pos
+- FormalChem.ChemicalEngineering.FilmTheory.ResistiveInterface.pressure_balance
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_iff
+- FormalChem.ChemicalEngineering.FilmTheory.ResistiveInterface.flux_eq
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_existsUnique
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_zero_iff
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveTotal_zero
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_zero
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_strictAntiOn
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_strictMonoOn
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_zero_drive
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_limit
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_nonempty
+- FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.steady
+- FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.flux_eq
+- FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.idealInterface
+- FormalChem.ChemicalEngineering.FilmTheory.resistiveFilmModel_nonempty
+```
+
+### `SA-M5-W24-AxialDispersionOpenMoments-v1`
+
+```yaml
+record_id: SA-M5-W24-AxialDispersionOpenMoments-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-AxialDispersionOpenMoments
+module: FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
+watched_files:
+- Chemlib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+- Chemlib/Bridges/StoichiometricSystemInterface.lean
+- Chemlib/ChemicalEngineering/ConsecutiveReactions.lean
+- Chemlib/ChemicalEngineering/ConversionSelectivity.lean
+- Chemlib/ChemicalEngineering/Reactors.lean
+- Chemlib/Composition/OpenNetworks.lean
+- Chemlib/Composition/PetriNet.lean
+- Chemlib/Composition/StoichiometricMonoid.lean
+- Chemlib/Dynamics/DetailedBalance.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/FlowClass.lean
+- Chemlib/Dynamics/LinearSystems.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/ChemicalSystemClass.lean
+- Chemlib/Foundations/DimensionalChemistry.lean
+- Chemlib/Foundations/DirectedMatrixTree.lean
+- Chemlib/Foundations/LinearTransportClass.lean
+- Chemlib/Foundations/MatrixTree.lean
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/QuantityBridge.lean
+- Chemlib/Foundations/StoichiometricSystemClass.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ActivatedRateClass.lean
+- Chemlib/Kinetics/ActivatedRateInterface.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/CollisionTheory.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/EquilibriumFromKinetics.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/ReactionNetworkClass.lean
+- Chemlib/Kinetics/ReversibleClass.lean
+- Chemlib/Kinetics/ReversibleFirstOrder.lean
+- Chemlib/Kinetics/ReversibleInterface.lean
+- Chemlib/Kinetics/StoichiometryBridge.lean
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Basic.lean
+- Chemlib/Meta/DimEq.lean
+- Chemlib/Meta/DomainSimpSets.lean
+- Chemlib/Meta/MaxwellTactics.lean
+- Chemlib/Meta/SimpSets.lean
+- Chemlib/Meta/StoichTactics.lean
+- Chemlib/Meta/ThermoTactics.lean
+- Chemlib/Meta/UnitConvertTactics.lean
+- Chemlib/StatisticalMechanics/CanonicalInterface.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium/Basic.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/EquationOfStateClass.lean
+- Chemlib/Thermodynamics/EquationOfStateInterface.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseClass.lean
+- Chemlib/Thermodynamics/StoichiometryBridge.lean
+- Chemlib/Thermodynamics/VanDerWaals.lean
+- FormalChem/ChemicalEngineering/AxialDispersion.lean
+- FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
+- FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: d812ba8d5455d39a58fe2f5c7ecf1fe0c8a90059
+review_date: '2026-12-31'
+scope: independent dual-blind semantic audit at d812ba8d
+derived_status: fresh
+supersedes: null
+auditors:
+  claude_sonnet_5_5: verified_with_caveats
+  minimax_m4: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Solves a tracer-only (no reaction or Damkohler term) open-open boundary-value problem on two infinite
+  half-lines with a point pulse at x = 0 and constant positive Peclet number, yielding openVariance =
+  2/p + 8/p^2 rather than a finite closed-closed (Danckwerts) or finite-vessel open-open result.
+- The moment equations (m' = p * (m - j), j' = source), pulse flux jump, upstream flux decay, and downstream
+  no-growing-mode condition exp(-p * x) * mRight x -> 0 (which asserts mRight = o(exp(p * x)), weaker
+  than boundedness) are taken as the OpenMomentBalance premise (which does not itself carry p > 0); differentiating
+  the time-dependent impulse PDE under an improper time integral and discarding boundary terms is not
+  formalized.
+- Outlet observables at x = 1 are resident-concentration moments normalized by unit zeroth moment; closed-versus-open
+  comparisons compare observables with different means (1 vs 1 + 2/p) using absolute rather than mean-normalized
+  variances, and the first-passage benchmark 2/p in openVariance_gt_firstPassage is a literal not derived
+  from a first-passage BVP in this module.
+- openNetFlux_outlet_moments computes moments of the signed net conservative flux j = c - c'/p, which
+  is not a nonnegative density, so 2/p + 5/p^2 is a formal moment combination rather than a statistical
+  residence-time variance.
+provenance:
+  author_kind: human
+  independent_of_author: true
+  review_commit: d812ba8d5455d39a58fe2f5c7ecf1fe0c8a90059
+notes: 'Dual-blind semantic audit at d812ba8d for PR #183 (AxialDispersionOpenMoments). Verified all 13
+  theorems, half-line moment ODE solutions and uniqueness, openVariance = 2/p + 8/p^2 derivation, closed-vs-open
+  strict outlet inequalities, net-flux outlet moments, and non-vacuous witnesses.'
+audited_declarations_count: 13
+audited_declarations:
+- FormalChem.ChemicalEngineering.AxialDispersion.openMomentBalance_unique
+- FormalChem.ChemicalEngineering.AxialDispersion.openMomentZero_solves
+- FormalChem.ChemicalEngineering.AxialDispersion.openMomentOne_solves
+- FormalChem.ChemicalEngineering.AxialDispersion.openMomentTwo_solves
+- FormalChem.ChemicalEngineering.AxialDispersion.openMomentHierarchy_solves
+- FormalChem.ChemicalEngineering.AxialDispersion.openMomentBalance_nonempty
+- FormalChem.ChemicalEngineering.AxialDispersion.openMomentHierarchy_unique
+- FormalChem.ChemicalEngineering.AxialDispersion.openVariance_from_balances
+- FormalChem.ChemicalEngineering.AxialDispersion.openVariance_gt_firstPassage
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_lt_openVariance
+- FormalChem.ChemicalEngineering.AxialDispersion.closed_open_outlet_mean_lt
+- FormalChem.ChemicalEngineering.AxialDispersion.closed_open_outlet_variance_lt
+- FormalChem.ChemicalEngineering.AxialDispersion.openNetFlux_outlet_moments
 ```
 
 ## Shard Manifest

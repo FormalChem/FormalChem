@@ -37,6 +37,13 @@
 \leanok
 \proves{FormalChem.ChemicalEngineering.DryingKinetics.slabMeanMoisture_satisfies_balance}
 
+\section{Finite interfacial resistance in two-film mass transfer}
+\label{FormalChem.ChemicalEngineering.FilmInterfacialResistance}
+\lean{FormalChem.ChemicalEngineering.FilmInterfacialResistance}
+\leanok
+\uses{FormalChem.ChemicalEngineering.FilmTheory}
+\proves{FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.flux_eq}
+
 \section{Two-film theory and overall mass-transfer coefficients}
 \label{FormalChem.ChemicalEngineering.FilmTheory}
 \lean{FormalChem.ChemicalEngineering.FilmTheory}
@@ -56,6 +63,13 @@
 \leanok
 \uses{FormalChem.ChemicalEngineering.ResidenceTimeDistribution}
 \proves{FormalChem.ChemicalEngineering.AxialDispersion.wehner_wilhelm}
+
+\section{Open-open axial dispersion concentration moments and boundary observables}
+\label{FormalChem.ChemicalEngineering.AxialDispersionOpenMoments}
+\lean{FormalChem.ChemicalEngineering.AxialDispersionOpenMoments}
+\leanok
+\uses{FormalChem.ChemicalEngineering.AxialDispersion}
+\proves{FormalChem.ChemicalEngineering.AxialDispersion.openVariance_from_balances}
 
 \section{Solution-diffusion model of membrane gas separation}
 \label{FormalChem.ChemicalEngineering.MembraneSeparation}

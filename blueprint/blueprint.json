@@ -25,9 +25,9 @@
     "Composition",
     "Meta"
   ],
-  "entries": 266,
+  "entries": 268,
   "github": "https://github.com/FormalChem/FormalChem",
   "lean_version": "4.37.1",
-  "modules": 306,
+  "modules": 308,
   "title": "FormalChem Blueprint"
 }

@@ -9,18 +9,18 @@ Every figure on this page and on the domain pages is generated from [`formalizat
 ## Status summary
 
 <!-- generated:stats:begin -->
-- **5,835** kernel-verified theorems
-- **266** proved entries of **266** registry entries
+- **5,865** kernel-verified theorems
+- **268** proved entries of **268** registry entries
 - **0** statement-audited entries (**0** hash-locked audited declarations)
 - **21** registered namespaces (20 not counting the Meta infrastructure namespace)
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
-By entry kind (verified theorems): `core_library` **5,835** (266 proved).
+By entry kind (verified theorems): `core_library` **5,865** (268 proved).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-By layer: Layer 1 — 44 proved entries / 1,001 theorems; Layer 2 — 75 proved entries / 1,960 theorems; Layer 3 — 75 proved entries / 1,265 theorems; Layer 4 — 72 proved entries / 1,609 theorems.
+By layer: Layer 1 — 44 proved entries / 1,001 theorems; Layer 2 — 75 proved entries / 1,960 theorems; Layer 3 — 75 proved entries / 1,265 theorems; Layer 4 — 74 proved entries / 1,639 theorems.
 <!-- generated:bylayer:end -->
 
 Two facts the counts do not carry. First, the Version 1 foundation catalog is closed: every in-scope module has graduated into [`ChemPaperLib/`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib), and the few that did not are marked out of scope, leaving no active module targets. Second, every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`), with no non-standard axioms.
@@ -49,9 +49,9 @@ Two facts the counts do not carry. First, the Version 1 foundation catalog is cl
 | `Electrochemistry` | 4 | 11 | 0 | 266 | 0 |
 | `MaterialsAndSolidState` | 4 | 13 | 0 | 269 | 0 |
 | `PolymerAndSoftMatter` | 4 | 13 | 0 | 342 | 0 |
-| `ChemicalEngineering` | 4 | 14 | 0 | 310 | 0 |
+| `ChemicalEngineering` | 4 | 16 | 0 | 340 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 14 | 0 | 297 | 0 |
-| **Total** | | **266** | **0** | **5,835** | **0** |
+| **Total** | | **268** | **0** | **5,865** | **0** |
 <!-- generated:matrix:end -->
 
 ## Domain pages

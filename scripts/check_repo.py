@@ -702,7 +702,7 @@ def check_line_limits(limit):
 def check_physical_scope(*, require_five=False):
     """Require one module-docstring Physical Scope section per core file."""
     files = sorted((ROOT / "FormalChem").rglob("*.lean"))
-    require(len(files) >= 308, f"expected at least 308 FormalChem Lean files, found {len(files)}")
+    require(len(files) == 308, f"expected 308 FormalChem Lean files, found {len(files)}")
     sections = {}
     for path in files:
         source = path.read_text(encoding="utf-8")
@@ -725,7 +725,7 @@ def check_physical_scope(*, require_five=False):
     if require_five:
         import docs_build
         structures = docs_build.Structures()
-        require(len(structures.rows) >= 102, f"premise structure count is {len(structures.rows)}, expected at least 102")
+        require(len(structures.rows) == 102, f"premise structure count is {len(structures.rows)}, expected 102")
         require(len(structures.witnesses) == len(structures.rows),
                 f"premise witness count is {len(structures.witnesses)}, expected {len(structures.rows)}/{len(structures.rows)}")
         for row in structures.rows:

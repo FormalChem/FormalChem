@@ -1687,6 +1687,24 @@ entries:
     - The slab diffusion theorems constructively verify only the leading cosine eigenmode Xeq + A cos(pi
       x / (2 L)) exp(-pi^2 D t / (4 L^2)) matched to the lumped falling-rate ODE via (2/pi) A = critical
       - equilibrium and decay d v = pi^2 D / (4 L^2), rather than solving general initial moisture profiles.
+  M5-W22-FilmInterfacialResistance:
+    record_id: SA-M5-W22-FilmInterfacialResistance-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.flux_eq
+    rationale: Augments the steady two-film balance with a passive linear interfacial kinetic pressure
+      drop, deriving the series-resistance flux formula, unique interface coordinates, exact R = 0 reduction
+      to FilmTheory, monotonicity sign split, infinite-resistance extinction limit, and a typed Fick-slab
+      bridge.
+    caveats:
+    - Steady planar two-film model with constant film conductances and a constant passive linear interfacial
+      kinetic resistance (R >= 0 in the gas-pressure basis), excluding chemical-reaction enhancement (Hatta
+      number or enhancement factor), interfacial accumulation, and active or nonlinear interfaces.
+    - Uses linear Henry equilibrium (pi = m * ci at zero kinetic drop) in a dilute single-solute basis
+      without bulk-flow (Stefan) correction; R is a free phenomenological parameter not derived from a
+      microscopic rate law, and the Treybal reference covers only the base no-resistance film model.
+    - resistiveFlux_zero_drive omits positivity and nonvanishing hypotheses on kG, kL, m, and R, so it
+      includes degenerate cases with resistiveTotal = 0 that hold only via totalized division (0 / 0 =
+      0); physical interpretation requires the declared validity regime (0 < kG, 0 < kL, 0 < m, 0 <= R).
   M5-W22-FilmTheory:
     record_id: SA-M5-W22-FilmTheory-v8
     derivation_depth: L3_first_principles
@@ -1882,6 +1900,30 @@ entries:
     - Closed-closed Danckwerts boundary conditions with constant velocity and first-order decay; open-open
       variance 2/Pe + 8/Pe^2 is defined and its zero-Pe limit proved without an in-file derivation of
       that variance formula.
+  M5-W24-AxialDispersionOpenMoments:
+    record_id: SA-M5-W24-AxialDispersionOpenMoments-v1
+    derivation_depth: L3_first_principles
+    primary_theorem: FormalChem.ChemicalEngineering.AxialDispersion.openVariance_from_balances
+    rationale: Solves the steady conservative concentration-moment boundary-value hierarchy on two infinite
+      half-lines with a point pulse and growing-mode exclusion, proving half-line uniqueness, deriving
+      openVariance = 2/p + 8/p^2 and net-flux outlet moments, and establishing strict closed-versus-open
+      outlet inequalities.
+    caveats:
+    - Solves a tracer-only (no reaction or Damkohler term) open-open boundary-value problem on two infinite
+      half-lines with a point pulse at x = 0 and constant positive Peclet number, yielding openVariance
+      = 2/p + 8/p^2 rather than a finite closed-closed (Danckwerts) or finite-vessel open-open result.
+    - The moment equations (m' = p * (m - j), j' = source), pulse flux jump, upstream flux decay, and
+      downstream no-growing-mode condition exp(-p * x) * mRight x -> 0 (which asserts mRight = o(exp(p
+      * x)), weaker than boundedness) are taken as the OpenMomentBalance premise (which does not itself
+      carry p > 0); differentiating the time-dependent impulse PDE under an improper time integral and
+      discarding boundary terms is not formalized.
+    - Outlet observables at x = 1 are resident-concentration moments normalized by unit zeroth moment;
+      closed-versus-open comparisons compare observables with different means (1 vs 1 + 2/p) using absolute
+      rather than mean-normalized variances, and the first-passage benchmark 2/p in openVariance_gt_firstPassage
+      is a literal not derived from a first-passage BVP in this module.
+    - openNetFlux_outlet_moments computes moments of the signed net conservative flux j = c - c'/p, which
+      is not a nonnegative density, so 2/p + 5/p^2 is a formal moment combination rather than a statistical
+      residence-time variance.
   M5-W24-JouleThomson:
     record_id: SA-M5-W24-JouleThomson-v8
     derivation_depth: L3_first_principles
