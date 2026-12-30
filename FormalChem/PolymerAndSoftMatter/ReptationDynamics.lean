@@ -1,22 +1,17 @@
 module
-
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Chemlib.PolymerAndSoftMatter.RouseDynamics
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Tactic.NormNum.RealSqrt
-
 /-!
 # Reptation in a fixed tube
-
-## ModelAssumptions
-
+## Physical Scope
 A monodisperse Gaussian chain moves along a fixed primitive path. Friction is
 additive. An absorbing end removes the original tube segment. The initially
 uniform interior density is imposed in mean square; the boundary values for
 positive time are zero. The plateau modulus, tube diameter, Kuhn length,
 friction and temperature are held fixed when varying chain length.
-
 The first Dirichlet mode has spectral renewal time τ_d = L²/(π² D_t).
 The catalog scaling time L²/D_t = π² τ_d = ζ N³ b⁴/(a² k_B T) differs
 by the exact factor π². Both times scale as N³.
@@ -32,6 +27,11 @@ diffusion, while the curvilinear mean-square crossing time gives 1/(3Z).
 The former falls below one for Z > π²/6. The finite-Z slope concerns only
 the specified Doi contour-length correction with constant positive amplitude
 and Z > c². Constraint release, tube dilation and polydispersity are excluded.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

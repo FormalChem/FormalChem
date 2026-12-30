@@ -21,9 +21,9 @@ shielding and source strength are held fixed during each exposure.
 
 Catalog reference: Knoll, Radiation Detection and Measurement (4th ed., 2010), Ch. 17.
 
-## ModelAssumptions
+## RadiationDoseModel
 
-- **Premise structure**: `ModelAssumptions` combines `SphereBalance` and `HomogeneousRemoval`
+- **Premise structure**: `RadiationDoseModel` combines `SphereBalance` and `HomogeneousRemoval`
   with source strength, conversion, two radii, shield thickness, scatter fraction and duration.
   `DoseWeightingAssumptions` also fixes deposits, masses and both sets of weights.
   Its uniform deposition model requires positive masses and normalized tissue weights.
@@ -37,6 +37,13 @@ Catalog reference: Knoll, Radiation Detection and Measurement (4th ed., 2010), C
   attenuation or time-dependent output requires a different exposure integral.
 - **Regime-independent results**: `exposureDose_constant` holds for any constant rate and
   duration. Tissue weighting is independent of the source geometry.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -189,7 +196,7 @@ theorem time_distance_shielding {flux transmission : ℝ → ℝ} {source mu r�
   ring
 
 /-- One steady exposure with an unshielded reference measurement. -/
-structure ModelAssumptions where
+structure RadiationDoseModel where
   /-- Particle emission rate. -/
   source : ℝ
   /-- Unshielded fluence rate versus radius. -/
@@ -232,7 +239,7 @@ structure ModelAssumptions where
   duration_nonneg : 0 ≤ duration
 
 /-- A unit source with inverse-square flux and one attenuation length of shielding. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem RadiationDoseModel_nonempty : Nonempty RadiationDoseModel := by
   refine ⟨⟨1, fun r => 1 / (4 * Real.pi * r ^ 2), 1, 1, 2, 1, fun x => Real.exp (-x),
     1, 1 / 2, 1, by norm_num, ?_, by norm_num, by norm_num, by norm_num, by norm_num,
     ?_, by norm_num, by norm_num, by norm_num⟩⟩
@@ -242,12 +249,12 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     simpa [mul_comm] using ((hasDerivAt_id' x).neg.exp.hasDerivWithinAt (s := Set.Ici 0))
 
 /-- Primary transmission stays strictly positive and cannot exceed unity. -/
-theorem ModelAssumptions.primary_bounds (m : ModelAssumptions) :
+theorem RadiationDoseModel.primary_bounds (m : RadiationDoseModel) :
     0 < m.transmission m.x ∧ m.transmission m.x ≤ 1 :=
   transmission_bounds m.removal m.mu_nonneg m.x_nonneg
 
 /-- Omitting scatter gives a lower bound on the dose rate behind the shield. -/
-theorem ModelAssumptions.primary_le_total (m : ModelAssumptions) :
+theorem RadiationDoseModel.primary_le_total (m : RadiationDoseModel) :
     doseRate m.conversion m.flux m.r * m.transmission m.x ≤
       shieldedRate (doseRate m.conversion m.flux m.r) (m.transmission m.x) m.scatter := by
   apply primaryRate_le_shieldedRate _ m.primary_bounds.1.le m.scatter_nonneg
@@ -256,7 +263,7 @@ theorem ModelAssumptions.primary_le_total (m : ModelAssumptions) :
   exact mul_nonneg m.conversion_pos.le (div_nonneg m.source_pos.le (by positivity))
 
 /-- Predict total exposure from the unshielded dose rate at the reference radius. -/
-theorem ModelAssumptions.exposure_from_reference (m : ModelAssumptions) :
+theorem RadiationDoseModel.exposure_from_reference (m : RadiationDoseModel) :
     exposureDose (fun _ => shieldedRate (doseRate m.conversion m.flux m.r)
       (m.transmission m.x) m.scatter) m.duration =
       m.duration * doseRate m.conversion m.flux m.r₀ * (m.r₀ / m.r) ^ 2 *

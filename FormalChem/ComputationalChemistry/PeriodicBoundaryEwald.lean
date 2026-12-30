@@ -20,6 +20,13 @@ of the positive Ewald parameter. A nonzero charge makes the sum of squared charg
 positive, so the self-energy correction is strictly negative. Separation gives
 positive squared distances for all periodic images of distinct particles, where
 the Coulomb splitting formula applies.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

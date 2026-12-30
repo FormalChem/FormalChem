@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Fluorescence quenching and homogeneous spectral lines
 
-## ModelAssumptions
+## Physical Scope
 
 * The single-molecule Jablonski model has states S₀, S₁ and T₁. The excited
   population is stationary. Radiative decay has first-order rate `kr > 0`,
@@ -27,6 +27,8 @@ public import Mathlib.Tactic.Ring
   The normalized signal has a two-sided punctured limit (`𝓝[≠] 0`): away
   from zero its drive dependence is through the square. This includes the
   physical right limit (`𝓝[>] 0`) and the left limit (`𝓝[<] 0`).
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
 -/
 
 @[expose] public section

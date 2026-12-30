@@ -5,7 +5,7 @@ public import FormalChem.MaterialsAndSolidState.Crystallography
 /-!
 # Reciprocal geometry in arbitrary dimension and the triangular lattice
 
-## ModelAssumptions
+## Physical Scope
 
 Rows are primitive vectors in orthonormal Cartesian coordinates. Cell volumes are
 oriented determinants. Physical lattices have nonzero determinant. Reciprocal
@@ -15,6 +15,11 @@ The planar A₂ lattice is scaled to unit nearest-neighbor distance. Its packing
 density counts one disk per primitive cell, with diameter equal to the shortest
 nonzero lattice displacement. This computes the density of that periodic packing.
 Thue's theorem on global optimality among planar disk packings is outside this model.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

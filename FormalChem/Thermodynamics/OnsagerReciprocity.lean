@@ -23,7 +23,7 @@ References include Onsager, *Reciprocal Relations in Irreversible Processes*
 I and II (1931), Casimir, *On Onsager's Principle of Microscopic Reversibility*
 (1945), and de Groot and Mazur, *Non-Equilibrium Thermodynamics* (1962).
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure.** `Equilibrium` assumes stationary, contractive evolution
   with reversal by an orthogonal involution. `Microscopic.Model` specifies a

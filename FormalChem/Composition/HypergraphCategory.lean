@@ -15,6 +15,13 @@ Thus apex relabeling is quotiented out, while isolated apex points are retained.
 The four operations are the forward and reversed cospans of the codiagonal and
 the unique function from the empty set. In the strict presentation the feet are
 numbered by finite ordinals and tensor concatenates consecutive blocks of ports.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

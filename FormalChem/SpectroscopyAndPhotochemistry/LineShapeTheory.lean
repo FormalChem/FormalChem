@@ -24,6 +24,13 @@ Gaussian of root-mean-square width `Δ`, whose full width at half maximum reuses
 
 Reference: Kubo, Note on the Stochastic Theory of Resonance Absorption,
 Journal of the Physical Society of Japan 9 (1954), 935-944.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

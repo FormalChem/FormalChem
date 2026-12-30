@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-## ModelAssumptions
+## Physical Scope
 
 1. `MassAssumptions` requires a strictly positive mass for each coordinate.
 2. Velocity Verlet alternates position-dependent force kicks with free drift at fixed mass.
@@ -19,6 +19,11 @@ public import Mathlib.Tactic.Ring
 4. Large steps can destabilize oscillations. Velocity-dependent forces change the kick map.
 5. `verletStep_reversible` cancels the kicks and drift under step reversal without mass
    positivity.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

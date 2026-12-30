@@ -14,9 +14,9 @@ the effective stiffness is the infimum of twice the stored energy over the
 kinematically compatible fields. Geometry enters only through that class; a
 uniform strain is a compatible trial for every cell considered here.
 
-## ModelAssumptions
+## VoigtReussBoundsModel
 
-1. `Phases` stores a fraction and two moduli. `ModelAssumptions` bounds the fraction in [0, 1]
+1. `Phases` stores a fraction and two moduli. `VoigtReussBoundsModel` bounds the fraction in [0, 1]
    and requires positive moduli. `UnitLoad` requires integrable strains and squares in both
    phases and volume mean strain one.
 2. Scalar linear elasticity assigns each phase a constant modulus and quadratic energy.
@@ -26,6 +26,13 @@ uniform strain is a compatible trial for every cell considered here.
    comparison.
 5. `uniform_strain_response` averages the stress of a constant strain without modulus sign
    bounds.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -45,7 +52,7 @@ structure Phases where
   second : ℝ
 
 /-- Volume fractions and stability of the two scalar Hooke laws. -/
-structure ModelAssumptions (p : Phases) : Prop where
+structure VoigtReussBoundsModel (p : Phases) : Prop where
   /-- The first volume fraction is nonnegative. -/
   fraction_nonneg : 0 ≤ p.fraction
   /-- The second volume fraction is nonnegative. -/
@@ -121,7 +128,7 @@ private theorem mean_at_stress (p : Phases) (s : ℝ) :
   ring
 
 /-- Inverting both phase laws gives the prescribed stress at every point. -/
-theorem uniform_stress_response {p : Phases} (h : ModelAssumptions p) (s : ℝ) :
+theorem uniform_stress_response {p : Phases} (h : VoigtReussBoundsModel p) (s : ℝ) :
     stress p (strainAtStress p s) = (phaseConstants s s : Field X Y) ∧
     volumeMean μ ν p (strainAtStress p s) =
       (p.fraction / p.first + (1 - p.fraction) / p.second) * s := by
@@ -142,14 +149,14 @@ theorem reuss_eq_harmonic (p : Phases) :
     reuss μ ν p = 1 / (p.fraction / p.first + (1 - p.fraction) / p.second) := by
   simp [reuss, mean_at_stress, one_div]
 
-private theorem denominator_pos {p : Phases} (h : ModelAssumptions p) :
+private theorem denominator_pos {p : Phases} (h : VoigtReussBoundsModel p) :
     0 < p.fraction * p.second + (1 - p.fraction) * p.first := by
   rcases eq_or_lt_of_le h.fraction_nonneg with hf | hf
   · simp [← hf, h.first_pos]
   · exact add_pos_of_pos_of_nonneg (mul_pos hf h.second_pos)
       (mul_nonneg (sub_nonneg.mpr h.fraction_le_one) h.first_pos.le)
 
-private theorem compliance_pos {p : Phases} (h : ModelAssumptions p) :
+private theorem compliance_pos {p : Phases} (h : VoigtReussBoundsModel p) :
     0 < p.fraction / p.first + (1 - p.fraction) / p.second := by
   have he : p.fraction / p.first + (1 - p.fraction) / p.second =
       (p.fraction * p.second + (1 - p.fraction) * p.first) / (p.first * p.second) := by
@@ -157,7 +164,7 @@ private theorem compliance_pos {p : Phases} (h : ModelAssumptions p) :
   rw [he]
   exact div_pos (denominator_pos h) (mul_pos h.first_pos h.second_pos)
 
-private theorem normalized_reuss {p : Phases} (h : ModelAssumptions p) :
+private theorem normalized_reuss {p : Phases} (h : VoigtReussBoundsModel p) :
     (p.fraction / p.first + (1 - p.fraction) / p.second) * reuss μ ν p = 1 := by
   rw [reuss_eq_harmonic]
   field_simp [(compliance_pos h).ne']
@@ -173,7 +180,7 @@ private theorem load_uniform (p : Phases) : UnitLoad μ ν p (phaseConstants 1 1
   rw [mean_constants]
   ring
 
-private theorem load_reuss {p : Phases} (h : ModelAssumptions p) :
+private theorem load_reuss {p : Phases} (h : VoigtReussBoundsModel p) :
     UnitLoad μ ν p (strainAtStress p (reuss μ ν p)) := by
   apply load_constants
   exact (mean_at_stress μ ν p _).trans (normalized_reuss μ ν h)
@@ -186,7 +193,7 @@ private theorem energy_constants (p : Phases) (u v : ℝ) :
 private theorem energy_uniform (p : Phases) : energy μ ν p (phaseConstants 1 1) = voigt μ ν p := by
   simp [energy_constants, voigt_eq_arithmetic]
 
-private theorem energy_reuss {p : Phases} (h : ModelAssumptions p) :
+private theorem energy_reuss {p : Phases} (h : VoigtReussBoundsModel p) :
     energy μ ν p (strainAtStress p (reuss μ ν p)) = reuss μ ν p := by
   rw [strainAtStress, energy_constants]
   let r := reuss μ ν p
@@ -220,7 +227,7 @@ theorem energy_excess (p : Phases) {e : Field X Y} (he : UnitLoad μ ν p e) (u 
   simp only [energy, volumeMean, integral_const_mul]
   ring
 
-private theorem tangent_bound {p : Phases} (h : ModelAssumptions p) {e : Field X Y}
+private theorem tangent_bound {p : Phases} (h : VoigtReussBoundsModel p) {e : Field X Y}
     (he : UnitLoad μ ν p e) (u v : ℝ)
     (work : p.fraction * (p.first * u) * ((∫ x, e.1 x ∂μ) - u) +
       (1 - p.fraction) * (p.second * v) * ((∫ y, e.2 y ∂ν) - v) = 0) :
@@ -235,7 +242,7 @@ private theorem tangent_bound {p : Phases} (h : ModelAssumptions p) {e : Field X
     (mul_nonneg (mul_nonneg (sub_nonneg.mpr h.fraction_le_one) h.second_pos.le)
       (integral_nonneg fun _ => sq_nonneg _))
 
-private theorem reuss_le_energy {p : Phases} (h : ModelAssumptions p) {e : Field X Y}
+private theorem reuss_le_energy {p : Phases} (h : VoigtReussBoundsModel p) {e : Field X Y}
     (he : UnitLoad μ ν p e) : reuss μ ν p ≤ energy μ ν p e := by
   let r := reuss μ ν p
   calc
@@ -252,14 +259,15 @@ private theorem reuss_le_energy {p : Phases} (h : ModelAssumptions p) {e : Field
 
 variable {A : Set (Field X Y)}
 
-private theorem energy_lower {p : Phases} (h : ModelAssumptions p) :
+private theorem energy_lower {p : Phases} (h : VoigtReussBoundsModel p) :
     BddBelow (energy μ ν p '' {e | e ∈ A ∧ UnitLoad μ ν p e}) := by
   refine ⟨reuss μ ν p, ?_⟩
   rintro _ ⟨e, ⟨_, he⟩, rfl⟩
   exact reuss_le_energy μ ν h he
 
 /-- The Reuss modulus bounds effective stiffness from below. -/
-theorem reuss_le_effective {p : Phases} (h : ModelAssumptions p) (ha : phaseConstants 1 1 ∈ A) :
+theorem reuss_le_effective {p : Phases} (h : VoigtReussBoundsModel p) (ha : phaseConstants 1 1
+  ∈ A) :
     reuss μ ν p ≤ effective μ ν p A := by
   unfold effective
   apply le_csInf (s := energy μ ν p '' {e | e ∈ A ∧ UnitLoad μ ν p e})
@@ -268,14 +276,15 @@ theorem reuss_le_effective {p : Phases} (h : ModelAssumptions p) (ha : phaseCons
   exact reuss_le_energy μ ν h he
 
 /-- The Voigt modulus bounds effective stiffness from above. -/
-theorem effective_le_voigt {p : Phases} (h : ModelAssumptions p) (ha : phaseConstants 1 1 ∈ A) :
+theorem effective_le_voigt {p : Phases} (h : VoigtReussBoundsModel p) (ha : phaseConstants 1 1
+  ∈ A) :
     effective μ ν p A ≤ voigt μ ν p := by
   rw [← energy_uniform]
   exact csInf_le (energy_lower μ ν h) ⟨_, ⟨ha, load_uniform μ ν p⟩, rfl⟩
 
 /-- A compatible uniform strain is an equilibrium if its stress does no work
 on any admissible strain increment. Its trial energy is then exact. -/
-theorem effective_eq_voigt_of_uniform_strain {p : Phases} (h : ModelAssumptions p)
+theorem effective_eq_voigt_of_uniform_strain {p : Phases} (h : VoigtReussBoundsModel p)
     (ha : phaseConstants 1 1 ∈ A)
     (equilibrium : ∀ e ∈ A, UnitLoad μ ν p e →
       p.fraction * p.first * ((∫ x, e.1 x ∂μ) - 1) +
@@ -290,7 +299,7 @@ theorem effective_eq_voigt_of_uniform_strain {p : Phases} (h : ModelAssumptions 
   exact tangent_bound μ ν h he 1 1 (by simpa using equilibrium e hm he)
 
 /-- If the common-stress strain field is compatible, it attains the lower bound. -/
-theorem effective_eq_reuss_of_uniform_stress {p : Phases} (h : ModelAssumptions p)
+theorem effective_eq_reuss_of_uniform_stress {p : Phases} (h : VoigtReussBoundsModel p)
     (ha : phaseConstants 1 1 ∈ A) (hs : strainAtStress p (reuss μ ν p) ∈ A) :
     effective μ ν p A = reuss μ ν p := by
   apply le_antisymm _ (reuss_le_effective μ ν h ha)
@@ -298,7 +307,7 @@ theorem effective_eq_reuss_of_uniform_stress {p : Phases} (h : ModelAssumptions 
   exact csInf_le (energy_lower μ ν h) ⟨_, ⟨hs, load_reuss μ ν h⟩, rfl⟩
 
 /-- Exact gap in terms of the squared stiffness difference. -/
-theorem voigt_reuss_gap {p : Phases} (h : ModelAssumptions p) :
+theorem voigt_reuss_gap {p : Phases} (h : VoigtReussBoundsModel p) :
     voigt μ ν p - reuss μ ν p =
       p.fraction * (1 - p.fraction) * (p.first - p.second) ^ 2 /
       (p.fraction * p.second + (1 - p.fraction) * p.first) := by
@@ -309,20 +318,20 @@ theorem voigt_reuss_gap {p : Phases} (h : ModelAssumptions p) :
   ring
 
 /-- Equality requires a pure phase or equal stiffnesses. -/
-theorem bounds_coincide_iff {p : Phases} (h : ModelAssumptions p) :
+theorem bounds_coincide_iff {p : Phases} (h : VoigtReussBoundsModel p) :
     voigt μ ν p = reuss μ ν p ↔ p.fraction = 0 ∨ p.fraction = 1 ∨ p.first = p.second := by
   rw [← sub_eq_zero, voigt_reuss_gap μ ν h]
   simp [div_eq_zero_iff, (denominator_pos h).ne', mul_eq_zero, sub_eq_zero, or_assoc]
   tauto
 
 /-- For a genuine mixture equality characterizes equal stiffnesses. -/
-theorem bounds_coincide_iff_same_stiffness {p : Phases} (h : ModelAssumptions p)
+theorem bounds_coincide_iff_same_stiffness {p : Phases} (h : VoigtReussBoundsModel p)
     (hf : 0 < p.fraction) (hg : p.fraction < 1) :
     voigt μ ν p = reuss μ ν p ↔ p.first = p.second := by
   simp [bounds_coincide_iff μ ν h, hf.ne', hg.ne]
 
 /-- Identical phase stiffnesses determine the effective modulus. -/
-theorem identical_phases_effective {p : Phases} (h : ModelAssumptions p)
+theorem identical_phases_effective {p : Phases} (h : VoigtReussBoundsModel p)
     (ha : phaseConstants 1 1 ∈ A) (hk : p.first = p.second) :
     effective μ ν p A = p.first := by
   have hv : voigt μ ν p = p.first := by rw [voigt_eq_arithmetic, hk]; ring
@@ -331,7 +340,8 @@ theorem identical_phases_effective {p : Phases} (h : ModelAssumptions p)
     ((hr.symm.trans hv) ▸ reuss_le_effective μ ν h ha)
 
 /-- A pure phase retains its own stiffness. -/
-theorem pure_phase_effective {p : Phases} (h : ModelAssumptions p) (ha : phaseConstants 1 1 ∈ A) :
+theorem pure_phase_effective {p : Phases} (h : VoigtReussBoundsModel p) (ha : phaseConstants 1
+  1 ∈ A) :
     (p.fraction = 0 → effective μ ν p A = p.second) ∧
     (p.fraction = 1 → effective μ ν p A = p.first) := by
   have collapse (hc : p.fraction = 0 ∨ p.fraction = 1 ∨ p.first = p.second) :
@@ -349,12 +359,12 @@ strain. In series only the overall elongation is fixed. The minimizing
 fields attain opposite bounds with the same unequal phase stiffnesses. -/
 theorem distinct_phases_can_attain_either :
     let p : Phases := ⟨1 / 2, 1, 4⟩
-    ModelAssumptions p ∧ reuss μ ν p < voigt μ ν p ∧
+    VoigtReussBoundsModel p ∧ reuss μ ν p < voigt μ ν p ∧
       effective μ ν p {e | (∫ x, e.1 x ∂μ) = 1 ∧ (∫ y, e.2 y ∂ν) = 1} = voigt μ ν p ∧
       effective μ ν p univ = reuss μ ν p := by
   dsimp only
   let p : Phases := ⟨1 / 2, 1, 4⟩
-  have h : ModelAssumptions p := by constructor <;> norm_num [p]
+  have h : VoigtReussBoundsModel p := by constructor <;> norm_num [p]
   refine ⟨h, ?_, effective_eq_voigt_of_uniform_strain μ ν h (A := {e |
     (∫ x, e.1 x ∂μ) = 1 ∧ (∫ y, e.2 y ∂ν) = 1}) ?_ ?_,
     effective_eq_reuss_of_uniform_stress μ ν h (mem_univ _) (mem_univ _)⟩
@@ -364,7 +374,7 @@ theorem distinct_phases_can_attain_either :
     simp [he₁, he₂]
 
 /-- Positive Reuss and Voigt bounds on the effective stiffness. -/
-theorem modelAssumptions_bridge {p : Phases} (h : ModelAssumptions p)
+theorem VoigtReussBoundsModel_bridge {p : Phases} (h : VoigtReussBoundsModel p)
     (ha : phaseConstants 1 1 ∈ A) :
     0 < reuss μ ν p ∧ reuss μ ν p ≤ effective μ ν p A ∧ effective μ ν p A ≤ voigt μ ν p :=
   ⟨by rw [reuss_eq_harmonic]; exact one_div_pos.mpr (compliance_pos h),
@@ -373,7 +383,7 @@ theorem modelAssumptions_bridge {p : Phases} (h : ModelAssumptions p)
 end
 
 /-- A half-volume mixture realizes the assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions ⟨1 / 2, 1, 4⟩) := by
+theorem VoigtReussBoundsModel_nonempty : Nonempty (VoigtReussBoundsModel ⟨1 / 2, 1, 4⟩) := by
   refine ⟨⟨?_, ?_, ?_, ?_⟩⟩ <;> norm_num
 
 end FormalChem.MaterialsAndSolidState.VoigtReussBounds

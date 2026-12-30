@@ -29,6 +29,13 @@ to the base peak it admits an exponential upper bound, but can remain 1 over
 several successive atom counts. For p = 1/4 this happens at n = 1 and 2,
 and the ratio is strictly smaller at n = 4. A mode is any integer in
 [(n+1)p - 1, (n+1)p]; an integral endpoint gives two adjacent modes.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

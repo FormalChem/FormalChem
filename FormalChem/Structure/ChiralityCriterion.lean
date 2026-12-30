@@ -8,11 +8,16 @@ public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 Reference: IUPAC, *Basic terminology of stereochemistry* (1996), p. 2203.
 
-## ModelAssumptions
+## Physical Scope
 
 Coordinates are relative to the geometric centroid. An orthogonal operation can
 permute sites carrying equal labels. The tetrahedral example describes four
 ligands around a centre at the origin, with no additional internal ligand geometry.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -13,6 +13,13 @@ Projection gives a separator with an explicit gap in Euclidean coordinates.
 Limits of normalized separators yield support even for sets with empty interior.
 On the real line, left and right secants bound the possible supporting slopes.
 Two contacts with the same supporting line determine an affine coexistence segment.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

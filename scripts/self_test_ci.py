@@ -45,6 +45,14 @@ def prepare(root, env):
         source = ROOT / name
         if source.is_file():
             shutil.copy2(source, target)
+    # The one-module synthetic fixture intentionally exercises legacy static checks
+    # without requiring the current 306-file physical-scope corpus.
+    policy = root / "formalchem.toml"
+    if policy.is_file():
+        text = policy.read_text(encoding="utf-8")
+        text = text.replace("require_five_point_physical_scope_for_core = true",
+                            "require_five_point_physical_scope_for_core = false")
+        policy.write_text(text, encoding="utf-8")
     registry = root / ".lake/packages/chemlib/formalization.yaml"
     if not registry.exists():
         registry.write_text("schema_version: 1\nproject: chemlib\nentries: []\n")
@@ -1382,9 +1390,10 @@ def audited_fixture(env):
 
 def check_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
-    expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
+    pre_audit_env = {**env, "FORMALCHEM_PRE_AUDIT": "1"}
+    expect(ROOT, pre_audit_env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    expect(ROOT, env, [*command, "--check-only"], "offline corpus",
+    expect(ROOT, pre_audit_env, [*command, "--check-only"], "offline corpus",
            "Corpus: 271 entries / 5825 declarations / v2=183", reject=False)
 
 
@@ -1527,7 +1536,7 @@ def main():
         check_archives(root, env)
         if not args.fast:
             subprocess.run([sys.executable, "-B", "scripts/export_corpus.py", "--check-only"],
-                           cwd=ROOT, env=env, check=True)
+                           cwd=ROOT, env={**env, "FORMALCHEM_PRE_AUDIT": "1"}, check=True)
             check_kernel(root, env)
             check_large_type(env)
         check_review(root, env)

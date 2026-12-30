@@ -23,6 +23,13 @@ weights for two states with the same multiplicity and a positive total amount.
 
 The A-value identity assumes positive `R`, `T` and total concentration. The
 two-contact energy gap also assumes additive contact energies.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

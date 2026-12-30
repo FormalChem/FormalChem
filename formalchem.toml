@@ -34,6 +34,7 @@ protected_paths = [
   "lean-toolchain",
   "docs/SEMANTIC_AUDIT.md",
   "docs/zh-CN/SEMANTIC_AUDIT.md",
+  "docs/audit_archive/**",
 ]
 # Papers/Conjectures/ComparatorChallenges statement freezing is governed in the
 # FormalChem-Research companion repository; this core library protects only its
@@ -64,7 +65,7 @@ allowed_standard_axioms = ["propext", "Classical.choice", "Quot.sound"]
 # hard_max_file_lines and require_zero_bare_mathlib_tactic_import.
 recommended_max_file_lines = 600
 hard_max_file_lines = 800
-require_five_point_model_assumptions_for_core = true
+require_five_point_physical_scope_for_core = true
 require_nonempty_premise_witness = true
 require_zero_bare_mathlib_import = true
 require_zero_bare_mathlib_tactic_import = true

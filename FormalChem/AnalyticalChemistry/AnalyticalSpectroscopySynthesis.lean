@@ -24,6 +24,13 @@ The electrochemical comparison uses matched temperature and positive ionic charg
 Optical channels see identical linear amplification. The line profile is centred before
 smoothing. The final loss uses separately calibrated weights to express mass variance,
 column dispersion and spectral residual in common units.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -35,8 +42,8 @@ open FormalChem.SpectroscopyAndPhotochemistry
 open ConductometricTitration PolyproticSpeciationAndTitration in
 /-- A mismatch in the pH coordinate forces a strict conductivity penalty at a strong endpoint. -/
 theorem endpoint_penalty {n : ℕ} {K : ℕ → ℝ} {Ca Kw : ℝ}
-    (p : PolyproticSpeciationAndTitration.ModelAssumptions n K Ca Kw)
-    (s : ConductometricTitration.ModelAssumptions) (m : MolarConductivities)
+    (p : PolyproticSpeciationAndTitration.PolyproticSpeciationModel n K Ca Kw)
+    (s : ConductometricTitration.ConductometricTitrationModel) (m : MolarConductivities)
     (hH : m.cation < m.hydrogen) (hB : 0 < m.cation + m.hydroxide)
     {v : ℝ} (hv : 0 ≤ v) :
     corrected s m .strong (equivalenceVolume s) < corrected s m .strong v ↔
@@ -48,9 +55,9 @@ theorem endpoint_penalty {n : ℕ} {K : ℕ → ℝ} {Ca Kw : ℝ}
 
 open IonSelectiveElectrodeSelectivity RedoxIndicatorTransition in
 /-- A cation electrode reports the same potential increment as a matched redox couple. -/
-theorem matched_nernst_increment (M : RedoxIndicatorTransition.ModelAssumptions)
+theorem matched_nernst_increment (M : RedoxIndicatorTransition.RedoxIndicatorTransitionModel)
     (n : ℕ+) {E : ℝ → ℝ} {ref x y : ℝ}
-    (h : IonSelectiveElectrodeSelectivity.ModelAssumptions E ref M.R M.T M.F (n : ℕ))
+    (h : IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel E ref M.R M.T M.F (n : ℕ))
     (hx : 0 < x) (hy : 0 < y) :
     E x - E y = potential M n (x / y) - M.formalPotential := by
   rw [nernstPotentialDifference h hx hy, potential_eq_log_ratio M n (div_pos hx hy),

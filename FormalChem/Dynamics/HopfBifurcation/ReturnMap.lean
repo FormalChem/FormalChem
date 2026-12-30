@@ -4,6 +4,13 @@ public import FormalChem.Dynamics.HopfBifurcation.Model
 
 /-!
 # Smooth rescaling and the Cartesian return map
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -16,9 +16,9 @@ The ridge loss uses a sum of squared errors. For prediction, observations and
 target are centred by their known means. Second moments determine the linear
 prediction error; joint Gaussianity identifies it with the conditional variance.
 
-## ModelAssumptions
+## KernelPotentialModel
 
-1. `ModelAssumptions` specifies centered square-integrable observations and target, a positive
+1. `KernelPotentialModel` specifies centered square-integrable observations and target, a positive
    semidefinite kernel matrix, positive noise variance, training covariance K + rI and target
    cross-covariance k.
 2. The diagonal noise term assigns equal extra variance to each training observation.
@@ -27,6 +27,13 @@ prediction error; joint Gaussianity identifies it with the conditional variance.
 4. Correlated measurement errors can change the covariance. Second moments alone cannot
    establish Gaussian conditional laws.
 5. `expansion_evaluation` evaluates a finite kernel expansion by the reproducing property alone.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -400,7 +407,7 @@ theorem gaussian_posterior (hG : HasGaussianLaw (fun ω => (T ω, Y ω)) P)
 
 /-- Moment assumptions for a scalar query, a latent training kernel, and
 a positive diagonal observation noise variance. -/
-structure ModelAssumptions (P : Measure Ω) (Y : Ω → I → ℝ) (T : Ω → ℝ)
+structure KernelPotentialModel (P : Measure Ω) (Y : Ω → I → ℝ) (T : Ω → ℝ)
     (K : Matrix I I ℝ) (k : I → ℝ) (r : ℝ) : Prop where
   kernel_psd : K.PosSemidef
   noise_pos : 0 < r
@@ -412,8 +419,8 @@ structure ModelAssumptions (P : Measure Ω) (Y : Ω → I → ℝ) (T : Ω → �
   query_mean : ∫ ω, T ω ∂P = 0
 
 /-- Prediction bounds under the covariance assumptions. -/
-theorem modelAssumptions_bridge {K : Matrix I I ℝ} {k : I → ℝ} {r : ℝ}
-    (h : ModelAssumptions P Y T K k r) :
+theorem KernelPotentialModel_bridge {K : Matrix I I ℝ} {k : I → ℝ} {r : ℝ}
+    (h : KernelPotentialModel P Y T K k r) :
     let b := (K + r • 1)⁻¹ *ᵥ k
     (∫ ω, predict b Y ω ∂P = ∫ ω, T ω ∂P) ∧
       (∀ c ≠ b, Var[T - predict b Y; P] < Var[T - predict c Y; P]) ∧
@@ -438,14 +445,14 @@ theorem covariance_only_counterexample :
     let P := uniformOn (Set.univ : Set (Fin 3))
     let Y := fun (i : Fin 3) (_ : Unit) => (![(-1), 0, 1] : Fin 3 → ℝ) i
     let T := fun i => 3 * Y i () ^ 2 - 2
-    ModelAssumptions P Y T ((1 / 3 : ℝ) • 1) 0 (1 / 3) ∧
+    KernelPotentialModel P Y T ((1 / 3 : ℝ) • 1) 0 (1 / 3) ∧
       Var[T - predict ((observationCov P Y)⁻¹ *ᵥ queryCov P Y T) Y; P] = 2 ∧
       Var[T; P | observedSigma Y] = 0 := by
   dsimp only
   let P := uniformOn (Set.univ : Set (Fin 3))
   let Y := fun (i : Fin 3) (_ : Unit) => (![(-1), 0, 1] : Fin 3 → ℝ) i
   let T := fun i => 3 * Y i () ^ 2 - 2
-  have hm : ModelAssumptions P Y T ((1 / 3 : ℝ) • 1) 0 (1 / 3) := by
+  have hm : KernelPotentialModel P Y T ((1 / 3 : ℝ) • 1) 0 (1 / 3) := by
     refine ⟨Matrix.PosSemidef.one.smul (by norm_num), by norm_num, ?_, ?_,
       fun _ => .of_discrete, .of_discrete, ?_, ?_⟩
     · ext i j

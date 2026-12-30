@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Zimm dynamics in dilute solution
 
-## ModelAssumptions
+## ZimmDynamicsModel
 
 The pair mobility is the Oseen tensor. Isotropy makes its equilibrium mean a
 scalar matrix. The fluctuation-dissipation relation gives the bead increment
@@ -34,6 +34,13 @@ coordinate rate and have the common dilute equilibrium weight c N_A k_B T / M.
 Their modulus integrated over positive time gives the excess solution viscosity.
 The infinite positive-mode series represents the continuum spectrum.
 Reference: B. H. Zimm, J. Chem. Phys. 24 (1956), 269–278.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -292,7 +299,7 @@ theorem discrete_diffusion_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1
   exact (div_pos (mul_pos (by linarith) (by linarith)) (by positivity)).ne'
 
 /-- Solvent parameters and the dimensionless constant in the subchain drag. -/
-structure ModelAssumptions extends chain : GaussianChainSpring.GaussianChainModel,
+structure ZimmDynamicsModel extends chain : GaussianChainSpring.GaussianChainModel,
     Chemlib.Foundations.Premises.PositiveTemperature where
   /-- Solvent viscosity. -/
   eta : ℝ
@@ -304,11 +311,11 @@ structure ModelAssumptions extends chain : GaussianChainSpring.GaussianChainMode
   dragFactor_pos : 0 < dragFactor
 
 /-- Compatibility projection for the shared positivity premise. -/
-theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+theorem ZimmDynamicsModel.temperature_pos (self : ZimmDynamicsModel) : 0 < self.T := self.T_pos
 
-namespace ModelAssumptions
+namespace ZimmDynamicsModel
 
-variable (M : ModelAssumptions)
+variable (M : ZimmDynamicsModel)
 
 /-- Chain size from the size exponent. -/
 def size (nu n : ℝ) := M.length * n^nu
@@ -344,7 +351,7 @@ def cosineDrift (nu : ℝ) {N : ℕ} (x : Fin N → ℝ) : Fin N → ℝ :=
     let L := (N:ℝ) / p.val
     ((-M.modeMobility nu L * M.modeSpring nu L) * ((v ⬝ᵥ x) / (v ⬝ᵥ v))) • v
 
-end ModelAssumptions
+end ZimmDynamicsModel
 
 /-- Continuum cosine-mode assumptions at size exponent nu. The positive
 prefactors are independent of wavelength. The drift law specifies the
@@ -420,7 +427,7 @@ end ZimmModeAssumptions
 
 /-- Subchain Stokes drag and thermal spring curvature realize the continuum
 mode assumptions with the physical solvent and segment parameters. -/
-def canonicalZimmModeModel (M : ModelAssumptions) (nu : ℝ) : ZimmModeAssumptions nu where
+def canonicalZimmModeModel (M : ZimmDynamicsModel) (nu : ℝ) : ZimmModeAssumptions nu where
   mobilityFactor := (M.dragFactor * M.eta * M.length)⁻¹
   mobilityFactor_pos :=
     inv_pos.mpr (mul_pos (mul_pos M.dragFactor_pos M.viscosity_pos) M.length_pos)
@@ -435,25 +442,25 @@ def canonicalZimmModeModel (M : ModelAssumptions) (nu : ℝ) : ZimmModeAssumptio
   lifetime := M.modeTime nu
   drift := M.cosineDrift nu
   subchain_mobility L hL := by
-    rw [Real.rpow_sub hL, Real.rpow_one, ModelAssumptions.modeMobility, ModelAssumptions.size]
+    rw [Real.rpow_sub hL, Real.rpow_one, ZimmDynamicsModel.modeMobility, ZimmDynamicsModel.size]
     ring
   collective_spring L hL := by
     rw [Real.rpow_neg hL.le, Real.rpow_add hL, Real.rpow_one,
-      mul_comm 2 nu, Real.rpow_mul hL.le, Real.rpow_two, ModelAssumptions.modeSpring]
+      mul_comm 2 nu, Real.rpow_mul hL.le, Real.rpow_two, ZimmDynamicsModel.modeSpring]
     ring
   relaxation_rate _ _ := rfl
   coordinate_lifetime _ _ _ _ := rfl
-  cosine_drift x := by simp only [ModelAssumptions.cosineDrift, neg_mul]
+  cosine_drift x := by simp only [ZimmDynamicsModel.cosineDrift, neg_mul]
 
-private theorem canonical_timeFactor (M : ModelAssumptions) (nu : ℝ) :
+private theorem canonical_timeFactor (M : ZimmDynamicsModel) (nu : ℝ) :
     (canonicalZimmModeModel M nu).timeFactor = M.timeFactor := by
   simp only [ZimmModeAssumptions.timeFactor, canonicalZimmModeModel, RouseDynamics.spring_eq,
-    ModelAssumptions.timeFactor, div_eq_mul_inv, mul_inv_rev, inv_inv]
+    ZimmDynamicsModel.timeFactor, div_eq_mul_inv, mul_inv_rev, inv_inv]
   ring
 
-namespace ModelAssumptions
+namespace ZimmDynamicsModel
 
-variable (M : ModelAssumptions)
+variable (M : ZimmDynamicsModel)
 
 /-- Mode spectrum of the explicit dynamics. -/
 theorem zimm_spectrum {nu n p : ℝ} (hn : 0 < n) (hp : 0 < p) :
@@ -483,11 +490,11 @@ theorem longest_mode {nu n p : ℝ} (hnu : 0 ≤ nu) (hn : 0 < n) (hp : 1 ≤ p)
   exact mul_le_of_le_one_right (mul_nonneg (M.timeFactor_pos.le) (Real.rpow_nonneg hn.le _))
     (Real.rpow_le_one_of_one_le_of_nonpos hp (by linarith))
 
-end ModelAssumptions
+end ZimmDynamicsModel
 
 namespace ZimmModeAssumptions
 
-variable {nu : ℝ} (Z : ZimmModeAssumptions nu) (M : ModelAssumptions)
+variable {nu : ℝ} (Z : ZimmModeAssumptions nu) (M : ZimmDynamicsModel)
 
 /-- The ratio to the actual discrete first Rouse time, with its power of N
 removed, has a positive finite amplitude for positive bead friction. -/
@@ -527,9 +534,9 @@ theorem faster_than_rouse {friction : ℝ} (hnu : 3 * nu < 2) (hf : 0 < friction
 
 end ZimmModeAssumptions
 
-namespace ModelAssumptions
+namespace ZimmDynamicsModel
 
-variable (M : ModelAssumptions)
+variable (M : ZimmDynamicsModel)
 
 /-- The ratio to the actual discrete first Rouse time, with its power of N
 removed, has a positive finite amplitude for positive bead friction. -/
@@ -564,7 +571,7 @@ theorem eventually_shorter {nu friction : ℝ} (hnu : 3 * nu < 2) (hf : 0 < fric
   have hr := div_pos hf (mul_pos hs (RouseDynamics.eigenvalue_pos Nat.zero_lt_one hN))
   simpa only [one_mul, RouseDynamics.relaxationTime] using (div_lt_iff₀ hr).mp hratio
 
-end ModelAssumptions
+end ZimmDynamicsModel
 
 /-- Positive modes start at p = 1; the translation mode carries no stress. -/
 def modeWeight (nu : ℝ) (j : ℕ) : ℝ := ((j:ℝ)+1)^(-(3*nu))
@@ -694,9 +701,9 @@ theorem mark_houwink {m mass : ℝ} (hm : 0 < m) (hM : 0 < mass) (he : 0 < eta)
 
 end ZimmViscoelasticAssumptions
 
-namespace ModelAssumptions
+namespace ZimmDynamicsModel
 
-variable (M : ModelAssumptions)
+variable (M : ZimmDynamicsModel)
 
 /-- Continuum Flory–Fox factor, including the sum over positive stress modes. -/
 def floryFactor (avogadro nu : ℝ) := avogadro * M.dragFactor * zetaSum nu / 6
@@ -738,7 +745,7 @@ theorem mark_houwink {nu m mass : ℝ} (hnu : 1 / 3 < nu) (hm : 0 < m) (hM : 0 <
   simp only [Nat.cast_ofNat, mul_comm nu (3:ℝ)]
   ring
 
-end ModelAssumptions
+end ZimmDynamicsModel
 
 /-- Viscosity exponents in the specified solvent regimes. -/
 theorem solvent_exponents :
@@ -749,7 +756,7 @@ theorem solvent_exponents :
 theta chain has lifetime 8/3. For two beads at unit separation the finite
 Kirkwood radius is 2 and the self and pair diffusion terms both survive. -/
 theorem worked_example :
-    let M : ModelAssumptions :=
+    let M : ZimmDynamicsModel :=
       ⟨⟨Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain, ⟨1,
         zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
         1, zero_lt_one, 1, zero_lt_one⟩
@@ -758,8 +765,8 @@ theorem worked_example :
       kirkwood 1 1 1 q = 1/2 + 1/(12*π) := by
   dsimp only
   constructor
-  · rw [ModelAssumptions.longest_time_size _ (by norm_num)]
-    norm_num [ModelAssumptions.size, Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain,
+  · rw [ZimmDynamicsModel.longest_time_size _ (by norm_num)]
+    norm_num [ZimmDynamicsModel.size, Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain,
       ← Real.sqrt_eq_rpow]
   · have hr : hydrodynamicRadius (fun _ _ : Fin 2 => (1:ℝ)) = 2 := by
       norm_num [hydrodynamicRadius, pairSum, Fin.sum_univ_two]
@@ -770,16 +777,16 @@ theorem worked_example :
 
 end
 
-/-- Unconditional realizability witness for `ModelAssumptions` using unit chain and solvent
+/-- Unconditional realizability witness for `ZimmDynamicsModel` using unit chain and solvent
 parameters. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem ZimmDynamicsModel_nonempty : Nonempty ZimmDynamicsModel :=
   ⟨⟨⟨Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain, ⟨1,
     zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
      1, zero_lt_one, 1, zero_lt_one⟩⟩
 
 /-- Realizability of the mode assumptions. -/
 theorem zimmModeAssumptions_nonempty : Nonempty (ZimmModeAssumptions (1 / 2)) := by
-  obtain ⟨M⟩ := modelAssumptions_nonempty
+  obtain ⟨M⟩ := ZimmDynamicsModel_nonempty
   exact ⟨canonicalZimmModeModel M (1 / 2)⟩
 
 /-- Realizability of the viscoelastic assumptions. -/

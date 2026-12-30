@@ -6,9 +6,9 @@ public import Mathlib.Analysis.Matrix.Order
 /-!
 # Configuration interaction and coupled cluster for a two-level pair model
 
-## ModelAssumptions
+## Physical Scope
 
-1. `PairModelAssumptions` fixes a positive excitation gap and a nonzero real coupling `v`.
+1. `CoupledClusterPairModel` fixes a positive excitation gap and a nonzero real coupling `v`.
 2. Each fragment couples its reference to one double excitation. The two fragments
    are identical and do not interact. The optional single excitation is uncoupled.
 3. The gap, coupling and eigenvalues use the same energy unit. The cluster amplitude
@@ -16,6 +16,11 @@ public import Mathlib.Analysis.Matrix.Order
 4. At zero coupling the strict CID energy inequality disappears and the formula
    for the CCD amplitude divides by zero.
 5. The rank criterion for the retained CISD space is independent of both energies.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -37,7 +42,7 @@ def pairCI (k : ℕ) (gap v : ℝ) : Op (Fin (k + 1)) := fun i j =>
 def pairRoot (k : ℕ) (gap v : ℝ) := (gap - Real.sqrt (gap^2 + 4 * k * v^2)) / 2
 
 /-- Energy gap and coupling conditions in the pair model. -/
-structure PairModelAssumptions where
+structure CoupledClusterPairModel where
   /-- Pair excitation gap. -/
   gap : ℝ
   /-- Pair coupling. -/
@@ -47,7 +52,7 @@ structure PairModelAssumptions where
   /-- The pair coupling is nonzero. -/
   coupled : v ≠ 0
 
-variable (P : PairModelAssumptions)
+variable (P : CoupledClusterPairModel)
 
 /-- The lower root is negative and solves the secular equation. -/
 theorem pair_root_properties (k : ℕ) (hk : 0 < k) :
@@ -346,7 +351,7 @@ theorem cisd_size_failure :
 end
 
 /-- Existence of admissible pair parameters. -/
-theorem pairModelAssumptions_nonempty : Nonempty PairModelAssumptions :=
+theorem CoupledClusterPairModel_nonempty : Nonempty CoupledClusterPairModel :=
   ⟨⟨1, 1, zero_lt_one, one_ne_zero⟩⟩
 
 end FormalChem.QuantumChemistry.CoupledCluster

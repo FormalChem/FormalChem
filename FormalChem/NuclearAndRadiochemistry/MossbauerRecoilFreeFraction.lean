@@ -49,6 +49,13 @@ absolute; zero occupation at T = 0 leaves the ground-state variance.
   (`relativistic_recoil_of_conservation`, `nonrelativistic_recoil_error`,
   `free_line_centers_of_conservation`) and the general Gaussian elastic identity
   `gaussian_elastic_fraction` still hold.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

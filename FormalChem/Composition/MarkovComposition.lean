@@ -12,7 +12,7 @@ Baez, Fong and Pollard, *A Compositional Framework for Markov Processes*
 `Dynamics.DetailedBalance`: the rate from `s` to `t` is `Q s t` off the
 diagonal, and a population evolves by `p ᵥ* Q`.
 
-## ModelAssumptions
+## MarkovCompositionModel
 
 A process has a finite apex, arbitrary maps from its finite port sets, and
 a time-independent real generator with zero row sums and nonnegative
@@ -21,6 +21,13 @@ and out of the output. The boundary relation uses the real linear space of
 population solutions. Reversibility additionally requires a strictly positive
 reference weight and pairwise detailed balance. Weights need only agree at
 glued ports; normalization and irreducibility play no role.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -36,7 +43,8 @@ noncomputable section
 variable {A B C D X Y Z W U V : Type}
 
 /-- Markov generator with positive detailed-balance weights. -/
-structure ModelAssumptions {S : Type} [Fintype S] (Q : Matrix S S ℝ) (weight : S → ℝ) : Prop where
+structure MarkovCompositionModel {S : Type} [Fintype S] (Q : Matrix S S ℝ) (weight : S → ℝ) :
+  Prop where
   generator : IsGenerator Q
   positive : ∀ s, 0 < weight s
   balance : IsDetailedBalanced Q weight
@@ -57,9 +65,9 @@ private theorem transport_balance [Fintype A] (k : A → B) (Q : Matrix A A ℝ)
 
 /-- Compatible weights give detailed balance after gluing. -/
 theorem serial_detailed_balance (M : Process X Y) (N : Process Y Z)
-    {w : M.State → ℝ} {v : N.State → ℝ} (hm : ModelAssumptions M.Q w)
-    (hn : ModelAssumptions N.Q v) (h : ∀ y, w (M.output y) = v (N.input y)) :
-    ModelAssumptions (serial M N).Q (glue w v h) := by
+    {w : M.State → ℝ} {v : N.State → ℝ} (hm : MarkovCompositionModel M.Q w)
+    (hn : MarkovCompositionModel N.Q v) (h : ∀ y, w (M.output y) = v (N.input y)) :
+    MarkovCompositionModel (serial M N).Q (glue w v h) := by
   refine ⟨(serial M N).generator, ?_, ?_⟩
   · rintro ⟨s | s⟩
     · exact hm.positive s
@@ -83,7 +91,7 @@ def boundaryWork [Fintype X] [Fintype Y] {m n} (M : Process X Y) (w : M.State �
     current b v.2 ⬝ᵥ (value b u.2 / (w ∘ M.output))
 
 private theorem green_identity [Fintype X] [Fintype Y] {m n} (M : Process X Y)
-    {w : M.State → ℝ} (h : ModelAssumptions M.Q w) (a : Layout X m) (b : Layout Y n)
+    {w : M.State → ℝ} (h : MarkovCompositionModel M.Q w) (a : Layout X m) (b : Layout Y n)
     (u v : (Fin m → ℝ) × (Fin n → ℝ)) (p q : M.State → ℝ)
     (pi' : p ∘ M.input = value a u.1) (po' : p ∘ M.output = value b u.2)
     (hs : Steady M q (current a v.1) (current b v.2)) :
@@ -109,7 +117,7 @@ private theorem inner_comm {S : Type} [Fintype S] (w f g : S → ℝ) :
 
 /-- Reciprocity of the boundary response. -/
 theorem blackBox_reciprocity [Fintype X] [Fintype Y] {m n} (M : Process X Y) {w}
-    (h : ModelAssumptions M.Q w) (a : Layout X m) (b : Layout Y n)
+    (h : MarkovCompositionModel M.Q w) (a : Layout X m) (b : Layout Y n)
     {u v} (hu : u ∈ blackBox M a b) (hv : v ∈ blackBox M a b) :
     boundaryWork M w a b u v = boundaryWork M w a b v u := by
   obtain ⟨p,pi',po',hp⟩ := hu
@@ -119,7 +127,7 @@ theorem blackBox_reciprocity [Fintype X] [Fintype Y] {m n} (M : Process X Y) {w}
 
 /-- Dissipation inequality for the boundary response. -/
 theorem blackBox_dissipation [Fintype X] [Fintype Y] {m n} (M : Process X Y) {w}
-    (h : ModelAssumptions M.Q w) (a : Layout X m) (b : Layout Y n) {u}
+    (h : MarkovCompositionModel M.Q w) (a : Layout X m) (b : Layout Y n) {u}
     (hu : u ∈ blackBox M a b) : 0 ≤ boundaryWork M w a b u u := by
   obtain ⟨p,hi,ho,hs⟩ := hu
   rw [green_identity M h a b u u p p hi ho hs, inner_comm]
@@ -560,8 +568,8 @@ port numbering exhibited in `blackBox_parallel`. -/
 
 /-- Boundary laws for a composite process. -/
 theorem composite_boundary_laws [Fintype X] [Fintype Y] [Fintype Z] {m n k}
-    (M : Process X Y) (N : Process Y Z) {w v} (hm : ModelAssumptions M.Q w)
-    (hn : ModelAssumptions N.Q v) (h : ∀ y, w (M.output y) = v (N.input y))
+    (M : Process X Y) (N : Process Y Z) {w v} (hm : MarkovCompositionModel M.Q w)
+    (hn : MarkovCompositionModel N.Q v) (h : ∀ y, w (M.output y) = v (N.input y))
     (a : Layout X m) (b : Layout Y n) (c : Layout Z k) {u t}
     (hu : u ∈ SignalFlowGraphs.comp (blackBox M a b) (blackBox N b c))
     (ht : t ∈ SignalFlowGraphs.comp (blackBox M a b) (blackBox N b c)) :
@@ -586,7 +594,7 @@ abbrev edge : Process (Fin 1) (Fin 1) where
     · intro i j h; fin_cases i <;> fin_cases j <;> norm_num at *
 
 /-- Detailed balance for a single edge. -/
-theorem edge_reversible : ModelAssumptions edge.Q (fun _ => 1) := by
+theorem edge_reversible : MarkovCompositionModel edge.Q (fun _ => 1) := by
   refine ⟨edge.generator, fun _ => zero_lt_one, ?_⟩
   intro i j; change Fin 2 at i j
   fin_cases i <;> fin_cases j <;> norm_num [edge]
@@ -595,7 +603,7 @@ theorem edge_reversible : ModelAssumptions edge.Q (fun _ => 1) := by
 abbrev chain := serial edge edge
 
 /-- Detailed balance for the two-edge chain. -/
-theorem chain_reversible : ModelAssumptions chain.Q (fun _ => 1) := by
+theorem chain_reversible : MarkovCompositionModel chain.Q (fun _ => 1) := by
   have H := serial_detailed_balance edge edge edge_reversible edge_reversible (fun _ => rfl)
   have he : glue (f := edge.output) (g := edge.input) (fun _ => (1 : ℝ)) (fun _ => 1)
       (fun _ => rfl) = fun _ => 1 := by funext s; obtain ⟨s | s⟩ := s <;> rfl

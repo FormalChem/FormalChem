@@ -10,6 +10,13 @@ deltas. Antisymmetrizing leaves a sum over relative permutations. When occupatio
 ordered for maximum coincidence, only permutations supported on the active slots survive.
 
 Reference: A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry* (1996), §2.3.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

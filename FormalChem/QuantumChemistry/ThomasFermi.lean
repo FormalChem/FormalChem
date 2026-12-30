@@ -6,13 +6,18 @@ public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 /-!
 # Atomic Thomas–Fermi theory
 
-## ModelAssumptions
+## Physical Scope
 
 Atomic units and a spin degeneracy of two are used. The semiclassical functional
 contains the local kinetic energy, the field of a point nucleus and the classical
 Coulomb energy. Exchange, correlation, molecular binding and shell structure are
 outside its scope. Densities differing on a Lebesgue null set represent the same
 state. Variational statements concern finite integrals and positive electron number.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

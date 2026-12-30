@@ -17,9 +17,9 @@ concern positive turnover, away from equilibrium.
 
 Reference: C. T. Campbell, Topics in Catalysis 1 (1994), 353–366.
 
-## ModelAssumptions
+## SurfaceCatalysisModel
 
-- **Premise structure**: `ModelAssumptions` specifies a chain of reversible surface steps,
+- **Premise structure**: `SurfaceCatalysisModel` specifies a chain of reversible surface steps,
   positive forward constants and equilibrium ratios, reference weights, reduced activities
   and a common positive turnover.
 - **Physical idealizations**: Each edge follows first-order mass action in site populations.
@@ -30,6 +30,13 @@ Reference: C. T. Campbell, Topics in Catalysis 1 (1994), 353–366.
   step is a separate limit. The adsorption examples require quasi-equilibrated adsorption
   with a surface reaction or a direct gas impact as specified by their rate laws.
 - **Regime-independent results**: `logStep_ratio` cancels the common exponential factor.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -331,7 +338,7 @@ theorem eleyRideal_rds (i j : ι) {KA pA pB : ℝ} (hk : 0 < k i)
 open Chemlib.Kinetics.ReversibleInterface
 
 /-- A steady chain with populations b j * u j and detailed balance weights b. -/
-structure ModelAssumptions (n : ℕ) where
+structure SurfaceCatalysisModel (n : ℕ) where
   /-- Forward rate constants. -/
   forward : Fin (n + 1) → ℝ
   /-- Forward to reverse rate ratios. -/
@@ -352,7 +359,7 @@ structure ModelAssumptions (n : ℕ) where
     (forward i / ratio i) * (b (i.val + 1) * u (i.val + 1))
 
 /-- Two equally conducting steps between reduced activities three and one. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) := by
+theorem SurfaceCatalysisModel_nonempty : Nonempty (SurfaceCatalysisModel 1) := by
   refine ⟨⟨fun _ => 1, fun _ => 1, fun _ => 1,
     fun j => if j = 0 then 3 else if j = 1 then 2 else 1, 1,
     fun _ => one_pos, fun _ => one_pos, fun _ => one_pos, ?_, one_pos,
@@ -362,9 +369,9 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1) := by
   · intro i
     fin_cases i <;> norm_num
 
-namespace ModelAssumptions
+namespace SurfaceCatalysisModel
 
-variable {n : ℕ} (a : ModelAssumptions n) (i : Fin (n + 1))
+variable {n : ℕ} (a : SurfaceCatalysisModel n) (i : Fin (n + 1))
 
 /-- Embed one step in the two local site coordinates, using only the edge from 0 to 1. -/
 def edge : CycleEdge 1 :=
@@ -419,7 +426,7 @@ open Chemlib.ChemicalEngineering.ConversionSelectivity
 
 /-- In a two-step sequence the reversible branch currents leave the intermediate
 stationary while transferring one substrate equivalent per completed turnover. -/
-theorem two_step_source (m : ModelAssumptions 1) :
+theorem two_step_source (m : SurfaceCatalysisModel 1) :
     change ReactorStoich.series (fun j =>
       netFlux (m.edge j) ![m.b j.val * m.u j.val, m.b (j.val + 1) * m.u (j.val + 1)]) =
       ![-m.turnover, 0, m.turnover] := by
@@ -433,7 +440,7 @@ theorem two_step_source (m : ModelAssumptions 1) :
   funext j
   fin_cases j <;> simp [seriesStoich, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
 
-end ModelAssumptions
+end SurfaceCatalysisModel
 
 end
 end FormalChem.Kinetics.SurfaceCatalysis

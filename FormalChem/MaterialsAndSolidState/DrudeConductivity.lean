@@ -9,13 +9,18 @@ public import Mathlib.Analysis.Complex.RealDeriv
 
 Reference: N. W. Ashcroft and N. D. Mermin, *Solid State Physics* (1976), Ch. 1.
 
-## ModelAssumptions
+## Physical Scope
 
 The signed charge and one Cartesian component of the drift velocity are used
 throughout. The relaxation time and mass are positive. The harmonic convention
 is exp(-iωt). Optical results assume a vacuum interface, normal incidence, unit
 relative permeability and collisionless carriers. The Einstein relation uses
 local classical Boltzmann equilibrium and zero net particle flux.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

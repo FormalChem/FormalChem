@@ -39,6 +39,13 @@ primary `alpha`, which gives the decomposition of the total `alpha` fraction.
 
 Interfacial energy, non-equilibrium coring, finite phase-composition ranges with
 temperature and the kinetics of the eutectic reaction are excluded.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

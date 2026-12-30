@@ -27,6 +27,13 @@ raising the density shell by shell raises the shielding and lowers both the Larm
 frequency and the ppm shift.
 Anisotropic shielding, spin-spin coupling and relaxation lie outside these identities:
 the model carries no tensor structure, no coupling term and no decay rate.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

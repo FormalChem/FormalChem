@@ -18,7 +18,7 @@ For dispersion we consider only the fluctuation interaction between fragments.
 Its dipole matrix elements have a specified leading inverse-cube limit. Permanent
 electrostatics, induction and exchange are outside this dispersion coefficient.
 
-## ModelAssumptions
+## MollerPlessetPerturbationModel
 
 Each occupied orbital lies below every virtual orbital (`ordered`), so each
 double excitation has a positive gap. The MP2 correction is then nonpositive
@@ -26,6 +26,13 @@ and is strictly negative exactly when some double has nonzero coupling.
 Simultaneously swapping the occupied and virtual indices preserves the Coulomb
 integral (`exchange`), so swapping the occupied indices alone negates the
 antisymmetrised integral.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -122,7 +129,7 @@ abbrev DoubleExcitation (n m : ℕ) := OrbitalPair n × OrbitalPair m
 
 /-- Real canonical spin-orbital data. Simultaneous electron exchange preserves
 the direct integral ⟨ij|ab⟩. The strict occupied–virtual ordering is explicit. -/
-structure ModelAssumptions (n m : ℕ) where
+structure MollerPlessetPerturbationModel (n m : ℕ) where
   /-- Occupied orbital energies. -/
   occupied : Fin n → ℝ
   /-- Virtual orbital energies. -/
@@ -135,17 +142,18 @@ structure ModelAssumptions (n m : ℕ) where
 variable {n m : ℕ}
 
 /-- Excitation energy gap. -/
-def orbitalGap (M : ModelAssumptions n m) (q : DoubleExcitation n m) : ℝ :=
+def orbitalGap (M : MollerPlessetPerturbationModel n m) (q : DoubleExcitation n m) : ℝ :=
   M.virtual q.2.val.1 + M.virtual q.2.val.2 - M.occupied q.1.val.1 - M.occupied q.1.val.2
 
 /-- Antisymmetrized two-electron integral. -/
-def antisymIntegral (M : ModelAssumptions n m) (q : DoubleExcitation n m) : ℝ :=
+def antisymIntegral (M : MollerPlessetPerturbationModel n m) (q : DoubleExcitation n m) : ℝ :=
   M.integral q.1.val.1 q.1.val.2 q.2.val.1 q.2.val.2 -
     M.integral q.1.val.1 q.1.val.2 q.2.val.2 q.2.val.1
 
 /-- Other determinants have zero reference coupling. Summing over increasing
 pairs absorbs the factor 1/4 of the unrestricted spin-orbital sum. -/
-theorem mp2_orbital_pair_sum [Fintype ι] (M : ModelAssumptions n m) (otherGap : ι → ℝ) :
+theorem mp2_orbital_pair_sum [Fintype ι] (M : MollerPlessetPerturbationModel n m) (otherGap : ι
+  → ℝ) :
     secondOrder (Sum.elim otherGap (orbitalGap M))
       (Sum.elim (fun _ : ι => 0) (antisymIntegral M)) =
       ∑ q : DoubleExcitation n m, antisymIntegral M q ^ 2 /
@@ -270,10 +278,10 @@ theorem dispersion_asymptotic [Fintype ι] (d μ : ι → ℝ) (v : ℝ → ι �
 /-- A closed-shell spin pair and a virtual spin pair. Their unique double
 excitation has gap 3 and antisymmetrised coupling 2. -/
 theorem model_exists :
-    ∃ (M : ModelAssumptions 2 2) (q : DoubleExcitation 2 2),
+    ∃ (M : MollerPlessetPerturbationModel 2 2) (q : DoubleExcitation 2 2),
       orbitalGap M q = 3 ∧ antisymIntegral M q = 2 ∧
       secondOrder (orbitalGap M) (antisymIntegral M) = -(4/3 : ℝ) := by
-  let M : ModelAssumptions 2 2 :=
+  let M : MollerPlessetPerturbationModel 2 2 :=
     { occupied := fun _ => 0, virtual := fun _ => 3/2
       integral := fun i j a b => if i = a ∧ j = b then 2 else 0
       exchange := fun i j a b => by simp [and_comm]
@@ -293,7 +301,7 @@ theorem model_exists :
 At unit coupling its exact ground-state energy is −1, the attained minimum over
 all normalized complex states in this two-state space. Its MP2 energy is −4/3. -/
 theorem mp2_nonvariational :
-    ∃ (M : ModelAssumptions 2 2) (q : DoubleExcitation 2 2),
+    ∃ (M : MollerPlessetPerturbationModel 2 2) (q : DoubleExcitation 2 2),
       secondOrder (orbitalGap M) (antisymIntegral M) = -(4/3 : ℝ) ∧
       secondOrder (orbitalGap M) (antisymIntegral M) < -1 ∧
       (∃ s t : ℂ, ‖s‖ ^ 2 + ‖t‖ ^ 2 = 1 ∧
@@ -312,7 +320,7 @@ theorem mp2_nonvariational :
   simpa only [hroot, Complex.ofReal_ofNat] using (secular_two 0 3 2).2
 
 /-- Energy signs and excitation gaps under the orbital assumptions. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions n m) :
+theorem MollerPlessetPerturbationModel_bridge (M : MollerPlessetPerturbationModel n m) :
     (∀ q, 0 < orbitalGap M q) ∧ secondOrder (orbitalGap M) (antisymIntegral M) ≤ 0 ∧
       (secondOrder (orbitalGap M) (antisymIntegral M) < 0 ↔ ∃ q, antisymIntegral M q ≠ 0) ∧
       (∀ i j a b, M.integral j i a b - M.integral j i b a =

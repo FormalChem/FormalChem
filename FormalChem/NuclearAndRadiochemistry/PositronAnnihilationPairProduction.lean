@@ -19,6 +19,13 @@ along the detector axis to first order. Three-photon channels are excluded.
 The quoted 511 keV rest energy is rounded.
 
 Reference: G. F. Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

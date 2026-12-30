@@ -19,10 +19,10 @@ model. The Cu residual contains an additional distortion term. A strict Zn
 drop needs a quantitative margin over the ionic increment; its size has no
 universal positive lower bound built into the ordering.
 
-## ModelAssumptions
+## IrvingWilliamsModel
 
 1. `Parameters` supplies radii, charge factor, water and ligand splittings and distortion.
-   `ModelAssumptions` requires positive contracting radii, positive attraction and water
+   `IrvingWilliamsModel` requires positive contracting radii, positive attraction and water
    splitting, a stronger ligand field, positive distortion and margins for the Ni to Cu rise and
    Cu to Zn fall.
 2. Octahedral exchange adds an inverse-radius term, a common field gain weighted by occupancy
@@ -31,6 +31,13 @@ universal positive lower bound built into the ordering.
 4. A large final ionic increment can cancel the loss of field and distortion stabilization.
 5. `lfse_double_hump` compares successive shell weights for indices below ten without exchange
    data.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -76,7 +83,7 @@ def Series (p : Parameters) : Prop :=
   logK p 8 < logK p 9 ∧ logK p 10 < logK p 9
 
 /-- All inequalities concern energy inputs or radii at the six modeled ions. -/
-structure ModelAssumptions (p : Parameters) : Prop where
+structure IrvingWilliamsModel (p : Parameters) : Prop where
   /-- Ionic radii are positive. -/
   positiveRadius : ∀ n, 5 ≤ n → n ≤ 10 → 0 < p.radius n
   /-- The radii decrease along the series. -/
@@ -202,7 +209,7 @@ theorem enhanced_field_counterexample :
   · norm_num [exampleParams, logK, ionic, increment, weight, hsOcc, cfseO, gain]
 
 /-- The parameter assumptions imply the series. -/
-theorem series_of_assumptions (p : Parameters) (h : ModelAssumptions p) : Series p := by
+theorem series_of_assumptions (p : Parameters) (h : IrvingWilliamsModel p) : Series p := by
   apply (series_iff p).mpr
   refine ⟨?_,h.nickelMargin,h.zincMargin⟩
   intro n hl hu
@@ -212,7 +219,7 @@ theorem series_of_assumptions (p : Parameters) (h : ModelAssumptions p) : Series
   linarith
 
 /-- Existence of parameters satisfying the assumptions. -/
-theorem modelAssumptions_satisfiable : ∃ p, ModelAssumptions p := by
+theorem IrvingWilliamsModel_satisfiable : ∃ p, IrvingWilliamsModel p := by
   refine ⟨exampleParams 1 2 2, ?_⟩
   constructor
   · intro n hl _hu
@@ -235,7 +242,7 @@ theorem distortion_obstructs_affine_residual (p : Parameters) (hj : 0 < p.distor
   linarith
 
 /-- Stability ordering and copper enhancement under the assumptions. -/
-theorem modelAssumptions_bridge (p : Parameters) (h : ModelAssumptions p) :
+theorem IrvingWilliamsModel_bridge (p : Parameters) (h : IrvingWilliamsModel p) :
     Series p ∧ 0 < p.ligand ∧ weight 9 * gain p < logK p 9 - ionic p 9 := by
   refine ⟨series_of_assumptions p h, lt_trans h.aquaField h.enhanced, ?_⟩
   have hi := corrected_residual p 9

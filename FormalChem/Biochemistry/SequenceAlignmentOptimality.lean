@@ -17,6 +17,13 @@ The row builder retains the preceding row and constructs each new cell from its
 three neighbors. The same grid traversal selects the best local endpoint.
 Reference: Durbin, Eddy, Krogh and Mitchison, Biological Sequence Analysis,
 chapter 2 (1998).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

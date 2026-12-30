@@ -51,7 +51,8 @@ def dependency_lineage():
 
 def build_corpus():
     entries, _ = check_repo.validate_entries()
-    rows = audit.check_audit(ROOT, entries, kernel=False, offline=True)
+    pre_audit = os.environ.get("FORMALCHEM_PRE_AUDIT") == "1"
+    rows = audit.check_audit(ROOT, entries, kernel=False, pre_audit=pre_audit, offline=True)
     metadata = check_repo.check_semantic_metadata(entries, rows)
     require(len(entries) > 0 and entries.keys() == rows.keys() == metadata.keys(),
             "expected complete audit and metadata coverage for all registered entries")

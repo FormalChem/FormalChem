@@ -1,0 +1,1728 @@
+{
+  "registered_fqn_mappings": [
+    {
+      "entry_id": "M4-W2-SedimentationEquilibrium",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.SedimentationEquilibriumModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W5-ReactionEnthalpy",
+      "new_fqn": "FormalChem.ChemicalEngineering.ReactionEnthalpy.ReactionEnthalpyModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W6-ConductometricTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.ConductometricTitrationModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W6-ConductometricTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.ConductometricTitrationModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W7-RedoxIndicatorTransition",
+      "new_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.RedoxIndicatorTransitionModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W7-RedoxIndicatorTransition",
+      "new_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.RedoxIndicatorTransitionModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W6-OsmoticVirial",
+      "new_fqn": "FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel_nonempty",
+      "old_fqn": "FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W6-OsmoticVirial",
+      "new_fqn": "FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel.temp_pos",
+      "old_fqn": "FormalChem.Biochemistry.OsmoticVirial.ModelAssumptions.temp_pos"
+    },
+    {
+      "entry_id": "M4-W6-OsmoticVirial",
+      "new_fqn": "FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel_bridge",
+      "old_fqn": "FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W6-FaradayLaws",
+      "new_fqn": "FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W6-FaradayLaws",
+      "new_fqn": "FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel_bridge",
+      "old_fqn": "FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W7-RadiationDoseShielding",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W7-RadiationDoseShielding",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel.primary_bounds",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_bounds"
+    },
+    {
+      "entry_id": "M4-W7-RadiationDoseShielding",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel.primary_le_total",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.primary_le_total"
+    },
+    {
+      "entry_id": "M4-W7-RadiationDoseShielding",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel.exposure_from_reference",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions.exposure_from_reference"
+    },
+    {
+      "entry_id": "M4-W7-RadiochemicalYield",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W7-RadiochemicalYield",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel.corrected_yield",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.corrected_yield"
+    },
+    {
+      "entry_id": "M4-W7-RadiochemicalYield",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel.uncorrected_yield",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.uncorrected_yield"
+    },
+    {
+      "entry_id": "M4-W7-RadiochemicalYield",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel.max_iff_carrier_free",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions.max_iff_carrier_free"
+    },
+    {
+      "entry_id": "M4-W10-PhotometricErrorPropagation",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.PhotometricBeerLambertModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W10-PhotometricErrorPropagation",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.PhotometricBeerLambertModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W8-VSEPRGeometryPrediction",
+      "new_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.vseprGeometryModel_nonempty",
+      "old_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W8-VSEPRGeometryPrediction",
+      "new_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.vseprGeometryModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W8-Deactivation",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.DeactivationModel_nonempty",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W8-Deactivation",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.DeactivationModel_bridge",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W13-KKTDuality",
+      "new_fqn": "FormalChem.Foundations.KKTDuality.kktDualityModel_bridge",
+      "old_fqn": "FormalChem.Foundations.KKTDuality.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W13-VoigtReussBounds",
+      "new_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.VoigtReussBoundsModel_nonempty",
+      "old_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W13-VoigtReussBounds",
+      "new_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.VoigtReussBoundsModel_bridge",
+      "old_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W13-BetaDecayEnergetics",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.BetaDecayEnergeticsModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W11-IonSelectiveElectrodeSelectivity",
+      "new_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W11-IonSelectiveElectrodeSelectivity",
+      "new_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W11-SignalAveragingAndFiltering",
+      "new_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.SignalAveragingModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W11-SignalAveragingAndFiltering",
+      "new_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.SignalAveragingModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W12-GeometryOptimization",
+      "new_fqn": "FormalChem.ComputationalChemistry.GeometryOptimization.GeometryOptimizationModel_nonempty",
+      "old_fqn": "FormalChem.ComputationalChemistry.GeometryOptimization.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W12-NormalModesThermochemistry",
+      "new_fqn": "FormalChem.ComputationalChemistry.NormalModesThermochemistry.NormalModesThermochemistryModel_nonempty",
+      "old_fqn": "FormalChem.ComputationalChemistry.NormalModesThermochemistry.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W12-KernelMachineLearningPotentials",
+      "new_fqn": "FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.KernelPotentialModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W12-BasisSetSuperpositionError",
+      "new_fqn": "FormalChem.ComputationalChemistry.BasisSetSuperpositionError.BasisSetSuperpositionErrorModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.BasisSetSuperpositionError.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W14-DecayHeat",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.DecayHeatModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W14-DecayHeat",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.DecayHeatModel_bridge",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W14-ProchiralityAndStereotopicFaces",
+      "new_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ProchiralityModel_realized",
+      "old_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_realized"
+    },
+    {
+      "entry_id": "M4-W14-ProchiralityAndStereotopicFaces",
+      "new_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ProchiralityModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W14-GrunwaldWinsteinSolventScale",
+      "new_fqn": "FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.GrunwaldWinsteinModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W15-BetheWeizsackerMassFormula",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.BetheWeizsackerMassModel_satisfiable",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_satisfiable"
+    },
+    {
+      "entry_id": "M4-W15-BetheWeizsackerMassFormula",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.BetheWeizsackerMassModel_bridge",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W15-HundsRulesTermSymbols",
+      "new_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_satisfiable",
+      "old_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_satisfiable"
+    },
+    {
+      "entry_id": "M4-W15-HundsRulesTermSymbols",
+      "new_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_nonempty",
+      "old_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W15-HundsRulesTermSymbols",
+      "new_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W15-PolyproticSpeciationAndTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.PolyproticSpeciationModel_satisfiable",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_satisfiable"
+    },
+    {
+      "entry_id": "M4-W15-PolyproticSpeciationAndTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.PolyproticSpeciationModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W16-BETIsotherm",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.betIsothermModel_nonempty",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W16-BETIsotherm",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.betIsothermModel_bridge",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W16-RandlesSevcik",
+      "new_fqn": "FormalChem.Electrochemistry.RandlesSevcik.RandlesSevcikModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W16-RandlesSevcik",
+      "new_fqn": "FormalChem.Electrochemistry.RandlesSevcik.RandlesSevcikModel_bridge",
+      "old_fqn": "FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W16-IrvingWilliamsSeries",
+      "new_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.IrvingWilliamsModel_satisfiable",
+      "old_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_satisfiable"
+    },
+    {
+      "entry_id": "M4-W16-IrvingWilliamsSeries",
+      "new_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.IrvingWilliamsModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W16-MaierSaupeNematic",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.MaierSaupeNematicModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M4-W17-HartreeFockSCF",
+      "new_fqn": "FormalChem.ComputationalChemistry.HartreeFockSCF.HartreeFockSCFModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.HartreeFockSCF.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W17-MollerPlessetPerturbation",
+      "new_fqn": "FormalChem.ComputationalChemistry.MollerPlessetPerturbation.MollerPlessetPerturbationModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.MollerPlessetPerturbation.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W17-AlchemicalFreeEnergy",
+      "new_fqn": "FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.AlchemicalFreeEnergyModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W17-UmbrellaSamplingWHAM",
+      "new_fqn": "FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.UmbrellaSamplingModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W17-ThermostatsAndBarostats",
+      "new_fqn": "FormalChem.ComputationalChemistry.ThermostatsAndBarostats.ThermostatBarostatModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.ThermostatsAndBarostats.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W17-TensorNetworkDMRG",
+      "new_fqn": "FormalChem.ComputationalChemistry.TensorNetworkDMRG.TensorNetworkDMRGModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.TensorNetworkDMRG.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W17-BlochTheorem",
+      "new_fqn": "FormalChem.MaterialsAndSolidState.BlochTheorem.blochTheoremModel_bridge",
+      "old_fqn": "FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M4-W18-NuclearShellModel",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.NuclearShellModel.nuclearShellModel_bridge",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.NuclearShellModel.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M5-W20-MineralDissolution",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.MineralDissolutionModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W20-MineralDissolution",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.MineralDissolutionModel.of_forward_equilibrium",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.ModelAssumptions.of_forward_equilibrium"
+    },
+    {
+      "entry_id": "M5-W21-BellEvansPolanyi",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.BellEvansPolanyiModel_nonempty",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W21-RamanScattering",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.RamanScatteringModel_nonempty",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W21-RamanScattering",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.RamanScatteringModel.boltzmann_pos",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.ModelAssumptions.boltzmann_pos"
+    },
+    {
+      "entry_id": "M5-W21-StructureFactor",
+      "new_fqn": "FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.StructureFactor.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W21-StructureFactor",
+      "new_fqn": "FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel.temperature_pos",
+      "old_fqn": "FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions.temperature_pos"
+    },
+    {
+      "entry_id": "M5-W21-StructureFactor",
+      "new_fqn": "FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel.boltzmann_pos",
+      "old_fqn": "FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions.boltzmann_pos"
+    },
+    {
+      "entry_id": "M5-W22-ValenceConstraints",
+      "new_fqn": "FormalChem.Structure.ValenceConstraints.ValenceConstraintModel_nonempty",
+      "old_fqn": "FormalChem.Structure.ValenceConstraints.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W22-ValenceConstraints",
+      "new_fqn": "FormalChem.Structure.ValenceConstraints.OrganicValenceConstraintModel_nonempty",
+      "old_fqn": "FormalChem.Structure.ValenceConstraints.organicModelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W22-FilmTheory",
+      "new_fqn": "FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W22-FilmTheory",
+      "new_fqn": "FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.steady",
+      "old_fqn": "FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.steady"
+    },
+    {
+      "entry_id": "M5-W22-FilmTheory",
+      "new_fqn": "FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.pressure_flux",
+      "old_fqn": "FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.pressure_flux"
+    },
+    {
+      "entry_id": "M5-W22-FilmTheory",
+      "new_fqn": "FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.pressure_balance",
+      "old_fqn": "FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.pressure_balance"
+    },
+    {
+      "entry_id": "M5-W22-FilmTheory",
+      "new_fqn": "FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel.overall_from_slabs",
+      "old_fqn": "FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions.overall_from_slabs"
+    },
+    {
+      "entry_id": "M5-W22-DryingKinetics",
+      "new_fqn": "FormalChem.ChemicalEngineering.DryingKinetics.DryingKineticsModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.DryingKinetics.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W22-DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_bridge",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_bridge"
+    },
+    {
+      "entry_id": "M5-W22-DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W22-DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_totalLoss_pos",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_totalLoss_pos"
+    },
+    {
+      "entry_id": "M5-W22-DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_tendsto_zero",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_tendsto_zero"
+    },
+    {
+      "entry_id": "M5-W22-GasParticlePartitioning",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.GasParticlePartitioningModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W22-DonnanEquilibrium",
+      "new_fqn": "FormalChem.Electrochemistry.DonnanEquilibrium.DonnanEquilibriumModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W22-SaddleNodeBifurcation",
+      "new_fqn": "FormalChem.Dynamics.SaddleNodeBifurcation.SaddleNodeModel_field",
+      "old_fqn": "FormalChem.Dynamics.SaddleNodeBifurcation.field_modelAssumptions"
+    },
+    {
+      "entry_id": "M5-W23-SurfaceCatalysis",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel_nonempty",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W23-SurfaceCatalysis",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.balance_iff",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.balance_iff"
+    },
+    {
+      "entry_id": "M5-W23-SurfaceCatalysis",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.driven_affinity",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.driven_affinity"
+    },
+    {
+      "entry_id": "M5-W23-SurfaceCatalysis",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.displaced_ratio",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.displaced_ratio"
+    },
+    {
+      "entry_id": "M5-W23-SurfaceCatalysis",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.turnover_and_control",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.turnover_and_control"
+    },
+    {
+      "entry_id": "M5-W23-SurfaceCatalysis",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel.two_step_source",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions.two_step_source"
+    },
+    {
+      "entry_id": "M5-W23-PersistenceLength",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.PersistenceLength.PersistenceLengthModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.PersistenceLength.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W24-JouleThomson",
+      "new_fqn": "FormalChem.Thermodynamics.JouleThomson.JouleThomsonModel_nonempty",
+      "old_fqn": "FormalChem.Thermodynamics.JouleThomson.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W24-AdiabaticReactor",
+      "new_fqn": "FormalChem.ChemicalEngineering.AdiabaticReactor.AdiabaticReactorModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.AdiabaticReactor.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W24-WarburgImpedance",
+      "new_fqn": "FormalChem.Electrochemistry.WarburgImpedance.WarburgImpedanceModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.WarburgImpedance.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W24-KohlerActivation",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.KohlerActivationModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W27-RubberElasticity",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.RubberElasticity.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W33-UnderwoodReflux",
+      "new_fqn": "FormalChem.ChemicalEngineering.UnderwoodReflux.UnderwoodRefluxModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.UnderwoodReflux.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W33-FloryRehnerSwelling",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W33-FloryRehnerSwelling",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel.toPositiveTemperature_T",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.toPositiveTemperature_T"
+    },
+    {
+      "entry_id": "M5-W33-FloryRehnerSwelling",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel.kBT_pos",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.zimm_spectrum",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.zimm_spectrum"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.cosine_mode_rate",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.cosine_mode_rate"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.longest_time_size",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_time_size"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.longest_mode",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_mode"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.rouse_ratio_scaling",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.rouse_ratio_scaling"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.faster_than_rouse",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.faster_than_rouse"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.eventually_shorter",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.eventually_shorter"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor_pos",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor_pos"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.flory_fox",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.flory_fox"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.mark_houwink",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mark_houwink"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W33-ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.temperature_pos",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.temperature_pos"
+    },
+    {
+      "entry_id": "M5-W34-LatticeGas",
+      "new_fqn": "FormalChem.StatisticalMechanics.LatticeGas.LatticeGasModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W35-NonequilibriumWork",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.translatingTrapModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W35-NonequilibriumWork",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.finiteProtocolModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W35-NonequilibriumWork",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.nonequilibriumWorkModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W35-JahnTeller",
+      "new_fqn": "FormalChem.QuantumChemistry.JahnTeller.JahnTellerModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W36-CenterManifold",
+      "new_fqn": "FormalChem.Dynamics.CenterManifold.CenterManifoldModel_nonempty",
+      "old_fqn": "FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W36-CoupledCluster",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterAmplitudeModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W36-CoupledCluster",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPerturbationModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W36-CoupledCluster",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPairModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.pairModelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W36-HyperfineStructure",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.HyperfineStructureModel_nonempty",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W36-TwoPhotonAbsorption",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel.dyson_eq",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.dyson_eq"
+    },
+    {
+      "entry_id": "M5-W36-TwoPhotonAbsorption",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel.transient_div_time_bound",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_bound"
+    },
+    {
+      "entry_id": "M5-W36-TwoPhotonAbsorption",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel.transient_div_time_limit",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_limit"
+    },
+    {
+      "entry_id": "M5-W36-TwoPhotonAbsorption",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel_nonempty",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W38-HopfBifurcation",
+      "new_fqn": "FormalChem.Dynamics.HopfBifurcation.HopfBifurcationModel_nonempty",
+      "old_fqn": "FormalChem.Dynamics.HopfBifurcation.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M6-TransportAndStoichiometryBridge",
+      "new_fqn": "FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.TransportStoichiometryModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.modelAssumptions_nonempty"
+    },
+    {
+      "entry_id": "M5-W37-OscillatoryInstability",
+      "new_fqn": "FormalChem.Kinetics.OscillatoryInstability.BrusselatorNormalFormModel",
+      "old_fqn": "FormalChem.Kinetics.OscillatoryInstability.ModelAssumptions",
+      "registration_status": "required_abbrev_not_registered_in_current_formalization_yaml"
+    }
+  ],
+  "schema_version": "WP-FC-MIGRATION.v0120",
+  "source_commit": "a87b61af0511edc93adf8abd148279577d28de5b",
+  "structure_renames": [
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.ConductometricTitrationModel",
+      "old_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.ModelAssumptions",
+      "source": "FormalChem/AnalyticalChemistry/ConductometricTitration.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel",
+      "old_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ModelAssumptions",
+      "source": "FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.PhotometricBeerLambertModel",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.ModelAssumptions",
+      "source": "FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.PolyproticSpeciationModel",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.ModelAssumptions",
+      "source": "FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.RedoxIndicatorTransitionModel",
+      "old_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.ModelAssumptions",
+      "source": "FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.SignalAveragingModel",
+      "old_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.ModelAssumptions",
+      "source": "FormalChem/AnalyticalChemistry/SignalAveragingAndFiltering.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel",
+      "old_fqn": "FormalChem.Biochemistry.OsmoticVirial.ModelAssumptions",
+      "source": "FormalChem/Biochemistry/OsmoticVirial.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ChemicalEngineering.AdiabaticReactor.AdiabaticReactorModel",
+      "old_fqn": "FormalChem.ChemicalEngineering.AdiabaticReactor.ModelAssumptions",
+      "source": "FormalChem/ChemicalEngineering/AdiabaticReactor.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ChemicalEngineering.DryingKinetics.DryingKineticsModel",
+      "old_fqn": "FormalChem.ChemicalEngineering.DryingKinetics.ModelAssumptions",
+      "source": "FormalChem/ChemicalEngineering/DryingKinetics.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel",
+      "old_fqn": "FormalChem.ChemicalEngineering.FilmTheory.ModelAssumptions",
+      "source": "FormalChem/ChemicalEngineering/FilmTheory.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ChemicalEngineering.ReactionEnthalpy.ReactionEnthalpyModel",
+      "old_fqn": "FormalChem.ChemicalEngineering.ReactionEnthalpy.ModelAssumptions",
+      "source": "FormalChem/ChemicalEngineering/ReactionEnthalpy.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.TransportStoichiometryModel",
+      "old_fqn": "FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.ModelAssumptions",
+      "source": "FormalChem/ChemicalEngineering/TransportAndStoichiometryBridge.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ChemicalEngineering.UnderwoodReflux.UnderwoodRefluxModel",
+      "old_fqn": "FormalChem.ChemicalEngineering.UnderwoodReflux.ModelAssumptions",
+      "source": "FormalChem/ChemicalEngineering/UnderwoodReflux.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Composition.MarkovComposition.MarkovCompositionModel",
+      "old_fqn": "FormalChem.Composition.MarkovComposition.ModelAssumptions",
+      "source": "FormalChem/Composition/MarkovComposition.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.AlchemicalFreeEnergyModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/AlchemicalFreeEnergy.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.BasisSetSuperpositionError.BasisSetSuperpositionErrorModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.BasisSetSuperpositionError.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/BasisSetSuperpositionError.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.GaussianIntegrals.GaussianIntegralModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.GaussianIntegrals.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/GaussianIntegrals.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.GeometryOptimization.GeometryOptimizationModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.GeometryOptimization.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/GeometryOptimization.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.HartreeFockSCF.HartreeFockSCFModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.HartreeFockSCF.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/HartreeFockSCF.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.KernelPotentialModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/KernelMachineLearningPotentials.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.MollerPlessetPerturbation.MollerPlessetPerturbationModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.MollerPlessetPerturbation.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.NormalModesThermochemistry.NormalModesThermochemistryModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.NormalModesThermochemistry.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.TensorNetworkDMRG.TensorNetworkDMRGModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.TensorNetworkDMRG.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.ThermostatsAndBarostats.ThermostatBarostatModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.ThermostatsAndBarostats.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/ThermostatsAndBarostats.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.UmbrellaSamplingModel",
+      "old_fqn": "FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.ModelAssumptions",
+      "source": "FormalChem/ComputationalChemistry/UmbrellaSamplingWHAM.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Dynamics.CenterManifold.CenterManifoldModel",
+      "old_fqn": "FormalChem.Dynamics.CenterManifold.ModelAssumptions",
+      "source": "FormalChem/Dynamics/CenterManifold/Model.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Dynamics.HopfBifurcation.HopfBifurcationModel",
+      "old_fqn": "FormalChem.Dynamics.HopfBifurcation.ModelAssumptions",
+      "source": "FormalChem/Dynamics/HopfBifurcation/Model.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Dynamics.SaddleNodeBifurcation.SaddleNodeModel",
+      "old_fqn": "FormalChem.Dynamics.SaddleNodeBifurcation.ModelAssumptions",
+      "source": "FormalChem/Dynamics/SaddleNodeBifurcation.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Electrochemistry.CottrellResponse.CottrellResponseModel",
+      "old_fqn": "FormalChem.Electrochemistry.CottrellResponse.ModelAssumptions",
+      "source": "FormalChem/Electrochemistry/CottrellResponse.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Electrochemistry.DonnanEquilibrium.DonnanEquilibriumModel",
+      "old_fqn": "FormalChem.Electrochemistry.DonnanEquilibrium.ModelAssumptions",
+      "source": "FormalChem/Electrochemistry/DonnanEquilibrium.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel",
+      "old_fqn": "FormalChem.Electrochemistry.FaradayLaws.ModelAssumptions",
+      "source": "FormalChem/Electrochemistry/FaradayLaws.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Electrochemistry.RandlesSevcik.RandlesSevcikModel",
+      "old_fqn": "FormalChem.Electrochemistry.RandlesSevcik.ModelAssumptions",
+      "source": "FormalChem/Electrochemistry/RandlesSevcik.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Electrochemistry.SandEquation.SandEquationModel",
+      "old_fqn": "FormalChem.Electrochemistry.SandEquation.ModelAssumptions",
+      "source": "FormalChem/Electrochemistry/SandEquation.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Electrochemistry.WarburgImpedance.WarburgImpedanceModel",
+      "old_fqn": "FormalChem.Electrochemistry.WarburgImpedance.ModelAssumptions",
+      "source": "FormalChem/Electrochemistry/WarburgImpedance.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.ModelAssumptions",
+      "source": "FormalChem/EnvironmentalAndGeochemistry/DepositionVelocity.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.GasParticlePartitioningModel",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.ModelAssumptions",
+      "source": "FormalChem/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.GaussianPlume.GaussianPlumeModel",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.GaussianPlume.ModelAssumptions",
+      "source": "FormalChem/EnvironmentalAndGeochemistry/GaussianPlume.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.KohlerActivationModel",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.ModelAssumptions",
+      "source": "FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.MineralDissolutionModel",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.ModelAssumptions",
+      "source": "FormalChem/EnvironmentalAndGeochemistry/MineralDissolution.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Foundations.KKTDuality.KKTDualityModel",
+      "old_fqn": "FormalChem.Foundations.KKTDuality.ModelAssumptions",
+      "source": "FormalChem/Foundations/KKTDuality.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.ModelAssumptions",
+      "source": "FormalChem/Kinetics/SurfaceCatalysis.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.VoigtReussBoundsModel",
+      "old_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.ModelAssumptions",
+      "source": "FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.BetaDecayEnergeticsModel",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.ModelAssumptions",
+      "source": "FormalChem/NuclearAndRadiochemistry/BetaDecayEnergetics.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.BetheWeizsackerMassModel",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.ModelAssumptions",
+      "source": "FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.DecayHeatModel",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.ModelAssumptions",
+      "source": "FormalChem/NuclearAndRadiochemistry/DecayHeat.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.NuclearShellModel.NuclearShellModel",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.NuclearShellModel.ModelAssumptions",
+      "source": "FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.ModelAssumptions",
+      "source": "FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.ModelAssumptions",
+      "source": "FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.GrunwaldWinsteinModel",
+      "old_fqn": "FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ModelAssumptions",
+      "source": "FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel",
+      "old_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.ModelAssumptions",
+      "source": "FormalChem/OrganicAndInorganic/HundsRulesTermSymbols.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.IrvingWilliamsModel",
+      "old_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.ModelAssumptions",
+      "source": "FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ProchiralityModel",
+      "old_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ModelAssumptions",
+      "source": "FormalChem/OrganicAndInorganic/ProchiralityAndStereotopicFaces.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.VSEPRGeometryModel",
+      "old_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.ModelAssumptions",
+      "source": "FormalChem/OrganicAndInorganic/VSEPRGeometryPrediction.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions",
+      "source": "FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.MaierSaupeNematicModel",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.ModelAssumptions",
+      "source": "FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.PersistenceLength.PersistenceLengthModel",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.PersistenceLength.ModelAssumptions",
+      "source": "FormalChem/PolymerAndSoftMatter/PersistenceLength.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions",
+      "source": "FormalChem/PolymerAndSoftMatter/RubberElasticity.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.SedimentationEquilibriumModel",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.ModelAssumptions",
+      "source": "FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions",
+      "source": "FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterAmplitudeModel",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.ModelAssumptions",
+      "source": "FormalChem/QuantumChemistry/CoupledCluster.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPairModel",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.PairModelAssumptions",
+      "source": "FormalChem/QuantumChemistry/CoupledCluster/PairModel.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPerturbationModel",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.PerturbationModelAssumptions",
+      "source": "FormalChem/QuantumChemistry/CoupledCluster.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.QuantumChemistry.JahnTeller.JahnTellerModel",
+      "old_fqn": "FormalChem.QuantumChemistry.JahnTeller.ModelAssumptions",
+      "source": "FormalChem/QuantumChemistry/JahnTeller.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.QuantumChemistry.MollerPlesset.MollerPlessetReferenceModel",
+      "old_fqn": "FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions",
+      "source": "FormalChem/QuantumChemistry/MollerPlesset.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.HyperfineStructureModel",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.ModelAssumptions",
+      "source": "FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.RamanScatteringModel",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.ModelAssumptions",
+      "source": "FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions",
+      "source": "FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.StatisticalMechanics.LatticeGas.LatticeGasModel",
+      "old_fqn": "FormalChem.StatisticalMechanics.LatticeGas.ModelAssumptions",
+      "source": "FormalChem/StatisticalMechanics/LatticeGas.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.FiniteProtocolModel",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.ModelAssumptions",
+      "source": "FormalChem/StatisticalMechanics/NonequilibriumWork.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.NonequilibriumWorkModel",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.ModelAssumptions",
+      "source": "FormalChem/StatisticalMechanics/NonequilibriumWork.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.TranslatingTrapModel",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.ModelAssumptions",
+      "source": "FormalChem/StatisticalMechanics/NonequilibriumWork.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel",
+      "old_fqn": "FormalChem.StatisticalMechanics.StructureFactor.ModelAssumptions",
+      "source": "FormalChem/StatisticalMechanics/StructureFactor.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Structure.StereoisomerCounting.StereoisomerCountingModel",
+      "old_fqn": "FormalChem.Structure.StereoisomerCounting.ModelAssumptions",
+      "source": "FormalChem/Structure/StereoisomerCounting.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Structure.TreeIsomorphism.TreeIsomorphismModel",
+      "old_fqn": "FormalChem.Structure.TreeIsomorphism.ModelAssumptions",
+      "source": "FormalChem/Structure/TreeIsomorphism.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Structure.ValenceConstraints.ValenceConstraintModel",
+      "old_fqn": "FormalChem.Structure.ValenceConstraints.ModelAssumptions",
+      "source": "FormalChem/Structure/ValenceConstraints.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Structure.ValenceConstraints.OrganicValenceConstraintModel",
+      "old_fqn": "FormalChem.Structure.ValenceConstraints.OrganicModelAssumptions",
+      "source": "FormalChem/Structure/ValenceConstraints.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.BETIsothermModel",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.ModelAssumptions",
+      "source": "FormalChem/SurfaceAndCatalysis/BETIsotherm.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.BellEvansPolanyiModel",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.ModelAssumptions",
+      "source": "FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.DeactivationModel",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.ModelAssumptions",
+      "source": "FormalChem/SurfaceAndCatalysis/Deactivation.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.SabatierOptimum.SabatierOptimumModel",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.SabatierOptimum.ModelAssumptions",
+      "source": "FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean"
+    },
+    {
+      "kind": "structure",
+      "new_fqn": "FormalChem.Thermodynamics.JouleThomson.JouleThomsonModel",
+      "old_fqn": "FormalChem.Thermodynamics.JouleThomson.ModelAssumptions",
+      "source": "FormalChem/Thermodynamics/JouleThomson.lean"
+    },
+    {
+      "kind": "abbrev",
+      "new_fqn": "FormalChem.Kinetics.OscillatoryInstability.BrusselatorNormalFormModel",
+      "old_fqn": "FormalChem.Kinetics.OscillatoryInstability.ModelAssumptions",
+      "source": "FormalChem/Kinetics/OscillatoryInstability/NormalForm.lean"
+    }
+  ],
+  "target": "FormalChem@v0.12.0",
+  "witness_aliases": [
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.ConductometricTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.ConductometricTitrationModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.ConductometricTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.ConductometricTitrationModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.ConductometricTitration.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity",
+      "new_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity",
+      "new_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.IonSelectiveElectrodeModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.PhotometricBeerLambertModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.PhotometricBeerLambertModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.PolyproticSpeciationModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration",
+      "new_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.PolyproticSpeciationModel_satisfiable",
+      "old_fqn": "FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_satisfiable"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition",
+      "new_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.RedoxIndicatorTransitionModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition",
+      "new_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.RedoxIndicatorTransitionModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering",
+      "new_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.SignalAveragingModel_bridge",
+      "old_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering",
+      "new_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.SignalAveragingModel_nonempty",
+      "old_fqn": "FormalChem.AnalyticalChemistry.SignalAveragingAndFiltering.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Biochemistry.OsmoticVirial",
+      "new_fqn": "FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel_bridge",
+      "old_fqn": "FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Biochemistry.OsmoticVirial",
+      "new_fqn": "FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel_nonempty",
+      "old_fqn": "FormalChem.Biochemistry.OsmoticVirial.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ChemicalEngineering.AdiabaticReactor",
+      "new_fqn": "FormalChem.ChemicalEngineering.AdiabaticReactor.AdiabaticReactorModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.AdiabaticReactor.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ChemicalEngineering.DryingKinetics",
+      "new_fqn": "FormalChem.ChemicalEngineering.DryingKinetics.DryingKineticsModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.DryingKinetics.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ChemicalEngineering.FilmTheory",
+      "new_fqn": "FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ChemicalEngineering.ReactionEnthalpy",
+      "new_fqn": "FormalChem.ChemicalEngineering.ReactionEnthalpy.ReactionEnthalpyModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge",
+      "new_fqn": "FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.TransportStoichiometryModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ChemicalEngineering.UnderwoodReflux",
+      "new_fqn": "FormalChem.ChemicalEngineering.UnderwoodReflux.UnderwoodRefluxModel_nonempty",
+      "old_fqn": "FormalChem.ChemicalEngineering.UnderwoodReflux.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.AlchemicalFreeEnergy",
+      "new_fqn": "FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.AlchemicalFreeEnergyModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.AlchemicalFreeEnergy.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.BasisSetSuperpositionError",
+      "new_fqn": "FormalChem.ComputationalChemistry.BasisSetSuperpositionError.BasisSetSuperpositionErrorModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.BasisSetSuperpositionError.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.GeometryOptimization",
+      "new_fqn": "FormalChem.ComputationalChemistry.GeometryOptimization.GeometryOptimizationModel_nonempty",
+      "old_fqn": "FormalChem.ComputationalChemistry.GeometryOptimization.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.HartreeFockSCF",
+      "new_fqn": "FormalChem.ComputationalChemistry.HartreeFockSCF.HartreeFockSCFModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.HartreeFockSCF.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.KernelMachineLearningPotentials",
+      "new_fqn": "FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.KernelPotentialModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.KernelMachineLearningPotentials.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.MollerPlessetPerturbation",
+      "new_fqn": "FormalChem.ComputationalChemistry.MollerPlessetPerturbation.MollerPlessetPerturbationModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.MollerPlessetPerturbation.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.NormalModesThermochemistry",
+      "new_fqn": "FormalChem.ComputationalChemistry.NormalModesThermochemistry.NormalModesThermochemistryModel_nonempty",
+      "old_fqn": "FormalChem.ComputationalChemistry.NormalModesThermochemistry.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.TensorNetworkDMRG",
+      "new_fqn": "FormalChem.ComputationalChemistry.TensorNetworkDMRG.TensorNetworkDMRGModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.TensorNetworkDMRG.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.ThermostatsAndBarostats",
+      "new_fqn": "FormalChem.ComputationalChemistry.ThermostatsAndBarostats.ThermostatBarostatModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.ThermostatsAndBarostats.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM",
+      "new_fqn": "FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.UmbrellaSamplingModel_bridge",
+      "old_fqn": "FormalChem.ComputationalChemistry.UmbrellaSamplingWHAM.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Dynamics.CenterManifold.Model",
+      "new_fqn": "FormalChem.Dynamics.CenterManifold.CenterManifoldModel_nonempty",
+      "old_fqn": "FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Dynamics.HopfBifurcation.Model",
+      "new_fqn": "FormalChem.Dynamics.HopfBifurcation.HopfBifurcationModel_nonempty",
+      "old_fqn": "FormalChem.Dynamics.HopfBifurcation.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Electrochemistry.DonnanEquilibrium",
+      "new_fqn": "FormalChem.Electrochemistry.DonnanEquilibrium.DonnanEquilibriumModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Electrochemistry.FaradayLaws",
+      "new_fqn": "FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel_bridge",
+      "old_fqn": "FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Electrochemistry.FaradayLaws",
+      "new_fqn": "FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Electrochemistry.RandlesSevcik",
+      "new_fqn": "FormalChem.Electrochemistry.RandlesSevcik.RandlesSevcikModel_bridge",
+      "old_fqn": "FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Electrochemistry.RandlesSevcik",
+      "new_fqn": "FormalChem.Electrochemistry.RandlesSevcik.RandlesSevcikModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Electrochemistry.WarburgImpedance",
+      "new_fqn": "FormalChem.Electrochemistry.WarburgImpedance.WarburgImpedanceModel_nonempty",
+      "old_fqn": "FormalChem.Electrochemistry.WarburgImpedance.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_bridge",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_tendsto_zero",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_tendsto_zero"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.DepositionVelocityModel_totalLoss_pos",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_totalLoss_pos"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.GasParticlePartitioningModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.EnvironmentalAndGeochemistry.KohlerActivation",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.KohlerActivationModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution",
+      "new_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.MineralDissolutionModel_nonempty",
+      "old_fqn": "FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Foundations.KKTDuality",
+      "new_fqn": "FormalChem.Foundations.KKTDuality.kktDualityModel_bridge",
+      "old_fqn": "FormalChem.Foundations.KKTDuality.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Kinetics.SurfaceCatalysis",
+      "new_fqn": "FormalChem.Kinetics.SurfaceCatalysis.SurfaceCatalysisModel_nonempty",
+      "old_fqn": "FormalChem.Kinetics.SurfaceCatalysis.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.MaterialsAndSolidState.BlochTheorem",
+      "new_fqn": "FormalChem.MaterialsAndSolidState.BlochTheorem.blochTheoremModel_bridge",
+      "old_fqn": "FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.MaterialsAndSolidState.VoigtReussBounds",
+      "new_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.VoigtReussBoundsModel_bridge",
+      "old_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.MaterialsAndSolidState.VoigtReussBounds",
+      "new_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.VoigtReussBoundsModel_nonempty",
+      "old_fqn": "FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.BetaDecayEnergeticsModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetaDecayEnergetics.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.BetheWeizsackerMassModel_bridge",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.BetheWeizsackerMassModel_satisfiable",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_satisfiable"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.DecayHeat",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.DecayHeatModel_bridge",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.DecayHeat",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.DecayHeatModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.DecayHeat.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.NuclearShellModel",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.NuclearShellModel.nuclearShellModel_bridge",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.NuclearShellModel.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.RadiationDoseModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield",
+      "new_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.RadiochemicalYieldModel_nonempty",
+      "old_fqn": "FormalChem.NuclearAndRadiochemistry.RadiochemicalYield.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale",
+      "new_fqn": "FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.GrunwaldWinsteinModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols",
+      "new_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols",
+      "new_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_nonempty",
+      "old_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols",
+      "new_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.HundsRulesModel_satisfiable",
+      "old_fqn": "FormalChem.OrganicAndInorganic.HundsRulesTermSymbols.modelAssumptions_satisfiable"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries",
+      "new_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.IrvingWilliamsModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries",
+      "new_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.IrvingWilliamsModel_satisfiable",
+      "old_fqn": "FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_satisfiable"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces",
+      "new_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ProchiralityModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces",
+      "new_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.ProchiralityModel_realized",
+      "old_fqn": "FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_realized"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction",
+      "new_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.vseprGeometryModel_bridge",
+      "old_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction",
+      "new_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.vseprGeometryModel_nonempty",
+      "old_fqn": "FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.PolymerAndSoftMatter.MaierSaupeNematic",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.MaierSaupeNematicModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.PolymerAndSoftMatter.PersistenceLength",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.PersistenceLength.PersistenceLengthModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.PersistenceLength.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.PolymerAndSoftMatter.RubberElasticity",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.RubberElasticity.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.SedimentationEquilibriumModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.PolymerAndSoftMatter.ZimmDynamics",
+      "new_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel_nonempty",
+      "old_fqn": "FormalChem.PolymerAndSoftMatter.ZimmDynamics.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.QuantumChemistry.CoupledCluster",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterAmplitudeModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.QuantumChemistry.CoupledCluster.PairModel",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPairModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.pairModelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.QuantumChemistry.CoupledCluster",
+      "new_fqn": "FormalChem.QuantumChemistry.CoupledCluster.CoupledClusterPerturbationModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.QuantumChemistry.JahnTeller",
+      "new_fqn": "FormalChem.QuantumChemistry.JahnTeller.JahnTellerModel_nonempty",
+      "old_fqn": "FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.HyperfineStructureModel_nonempty",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.RamanScatteringModel_nonempty",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption",
+      "new_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.TwoPhotonAbsorptionModel_nonempty",
+      "old_fqn": "FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.StatisticalMechanics.LatticeGas",
+      "new_fqn": "FormalChem.StatisticalMechanics.LatticeGas.LatticeGasModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.StatisticalMechanics.NonequilibriumWork",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.finiteProtocolModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.StatisticalMechanics.NonequilibriumWork",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.translatingTrapModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.StatisticalMechanics.NonequilibriumWork",
+      "new_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.nonequilibriumWorkModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.NonequilibriumWork.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.StatisticalMechanics.StructureFactor",
+      "new_fqn": "FormalChem.StatisticalMechanics.StructureFactor.StructureFactorModel_nonempty",
+      "old_fqn": "FormalChem.StatisticalMechanics.StructureFactor.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Structure.ValenceConstraints",
+      "new_fqn": "FormalChem.Structure.ValenceConstraints.ValenceConstraintModel_nonempty",
+      "old_fqn": "FormalChem.Structure.ValenceConstraints.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Structure.ValenceConstraints",
+      "new_fqn": "FormalChem.Structure.ValenceConstraints.OrganicValenceConstraintModel_nonempty",
+      "old_fqn": "FormalChem.Structure.ValenceConstraints.organicModelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SurfaceAndCatalysis.BETIsotherm",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.betIsothermModel_bridge",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SurfaceAndCatalysis.BETIsotherm",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.betIsothermModel_nonempty",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SurfaceAndCatalysis.BellEvansPolanyi",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.BellEvansPolanyiModel_nonempty",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SurfaceAndCatalysis.Deactivation",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.DeactivationModel_bridge",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.SurfaceAndCatalysis.Deactivation",
+      "new_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.DeactivationModel_nonempty",
+      "old_fqn": "FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty"
+    },
+    {
+      "kind": "theorem",
+      "module": "FormalChem.Thermodynamics.JouleThomson",
+      "new_fqn": "FormalChem.Thermodynamics.JouleThomson.JouleThomsonModel_nonempty",
+      "old_fqn": "FormalChem.Thermodynamics.JouleThomson.modelAssumptions_nonempty"
+    }
+  ]
+}

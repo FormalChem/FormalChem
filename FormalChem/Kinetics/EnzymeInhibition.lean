@@ -10,6 +10,13 @@ Segel, *Enzyme Kinetics* (1975), chapters 3–4. Only ES turns over. Substrate
 and inhibitor denote free concentrations. The dimensionless inhibitor loads
 on E and ES are respectively `I / Ki` and `I / Ki'` for a binding site, and
 zero for an absent site. The substrate balance uses the QSSA Michaelis constant.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -37,7 +37,7 @@ private meta def legacyNameMap : List (String × String) := [
     "Legacy.FormalChem.QuantumChemistry.MollerPlesset.doubleIndex"),
   ("FormalChem.QuantumChemistry.MollerPlesset.fockOperator",
     "Legacy.FormalChem.QuantumChemistry.MollerPlesset.fockOperator"),
-  ("FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions.toHartreeFockSystem",
+  ("FormalChem.QuantumChemistry.MollerPlesset.MollerPlessetReferenceModel.toHartreeFockSystem",
     "Legacy.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions.toModelAssumptions"),
   ("Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium",
     "Legacy.Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.Equilibrium"),
@@ -67,7 +67,7 @@ private meta def legacyNameMap : List (String × String) := [
     "Legacy.Chemlib.PolymerAndSoftMatter.OsmoticVirial.secondVirial"),
   ("Chemlib.PolymerAndSoftMatter.OsmoticVirial.idealPressure",
     "Legacy.Chemlib.PolymerAndSoftMatter.OsmoticVirial.idealPressure"),
-  ("FormalChem.Kinetics.OscillatoryInstability.ModelAssumptions",
+  ("FormalChem.Kinetics.OscillatoryInstability.BrusselatorNormalFormModel",
     "Legacy.Chemlib.Dynamics.Brusselator.ModelAssumptions"),
   ("Chemlib.Kinetics.Autocatalysis.lowerFold",
     "Legacy.Chemlib.Kinetics.Autocatalysis.lowerFold"),
@@ -81,7 +81,7 @@ private meta def legacyNameMap : List (String × String) := [
     "Legacy.Chemlib.PolymerAndSoftMatter.FreelyJointedChain.unitChain"),
   ("Chemlib.PolymerAndSoftMatter.GaussianChainSpring.GaussianChainModel.mk",
     "Legacy.Chemlib.PolymerAndSoftMatter.GaussianChainSpring.ModelAssumptions.mk"),
-  ("FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mk",
+  ("FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.mk",
     "Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mk"),
   ("Chemlib.QuantumChemistry.DegeneratePerturbation.splitModel",
     "Legacy.Chemlib.QuantumChemistry.DegeneratePerturbation.splitModel"),
@@ -141,13 +141,13 @@ private meta def legacyNameMap : List (String × String) := [
     "Legacy.Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions"),
   ("Chemlib.Thermodynamics.EquationOfStateClass.MolarState",
     "Legacy.Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState"),
-  ("FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions",
+  ("FormalChem.QuantumChemistry.MollerPlesset.MollerPlessetReferenceModel",
     "Legacy.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions"),
-  ("FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions",
+  ("FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel",
     "Legacy.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions"),
-  ("FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions",
+  ("FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel",
     "Legacy.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions"),
-  ("FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions",
+  ("FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel",
     "Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions"),
   ("FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions",
     "Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions")
@@ -516,7 +516,7 @@ def molarStateEquiv {M : Type*}
 
 def rubberEquiv :
     _root_.Legacy.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions ≃
-      _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions :=
+      _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel :=
   { toFun := fun x => ⟨gaussianEquiv x.toGaussianChain, x.massDensity, x.strandMolarMass,
       x.avogadro, x.massDensity_pos, x.strandMolarMass_pos, x.avogadro_pos⟩
     invFun := fun x => ⟨gaussianEquiv.symm x.toGaussianChainModel, x.massDensity,
@@ -527,7 +527,7 @@ def rubberEquiv :
 
 def floryEquiv :
     _root_.Legacy.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions ≃
-      _root_.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions :=
+      _root_.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel :=
   { toFun := fun x => ⟨rubberEquiv x.toNetwork, x.dryVolume, x.solventMolarVolume,
       x.temperature, x.dryVolume_pos, x.solventMolarVolume_pos, x.temperature_pos⟩
     invFun := fun x => ⟨rubberEquiv.symm x.toNetwork, x.dryVolume, x.solventMolarVolume,
@@ -537,7 +537,7 @@ def floryEquiv :
 
 def zimmEquiv :
     _root_.Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions ≃
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions :=
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel :=
   { toFun := fun x => ⟨gaussianEquiv x.chain, ⟨x.T, x.T_pos⟩, x.eta, x.viscosity_pos,
       x.dragFactor, x.dragFactor_pos⟩
     invFun := fun x => ⟨gaussianEquiv.symm x.chain, ⟨x.T, x.T_pos⟩, x.eta,
@@ -561,7 +561,7 @@ def zimmModeEquiv {nu : ℝ} :
 
 def mollerPlessetEquiv {n m : ℕ} :
     _root_.Legacy.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions n m ≃
-      _root_.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions n m :=
+      _root_.FormalChem.QuantumChemistry.MollerPlesset.MollerPlessetReferenceModel n m :=
   { toFun := fun x => ⟨brillouinEquiv x.toModelAssumptions, x.ε, x.canonical, x.one,
       x.two, x.localRow, x.pairEntry⟩
     invFun := fun x => ⟨brillouinEquiv.symm x.toHartreeFockSystem, x.ε, x.canonical,
@@ -570,13 +570,13 @@ def mollerPlessetEquiv {n m : ℕ} :
     right_inv := by intro x; cases x; simp [brillouinEquiv] }
 
 @[simp] theorem mollerEquiv_symm_H {n m : ℕ}
-    (M : _root_.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions n m) :
+    (M : _root_.FormalChem.QuantumChemistry.MollerPlesset.MollerPlessetReferenceModel n m) :
     (Legacy.mollerPlessetEquiv.symm M).H = M.H := rfl
 @[simp] theorem mollerEquiv_H {n m : ℕ}
     (M : _root_.Legacy.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions n m) :
     (Legacy.mollerPlessetEquiv M).H = M.H := rfl
 @[simp] theorem mollerEquiv_symm_g {n m : ℕ}
-    (M : _root_.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions n m) :
+    (M : _root_.FormalChem.QuantumChemistry.MollerPlesset.MollerPlessetReferenceModel n m) :
     (Legacy.mollerPlessetEquiv.symm M).g = M.g := rfl
 @[simp] theorem mollerEquiv_g {n m : ℕ}
     (M : _root_.Legacy.FormalChem.QuantumChemistry.MollerPlesset.ModelAssumptions n m) :
@@ -842,11 +842,14 @@ def gasState (ab frag : _root_.Legacy.Chemlib.Thermodynamics.EquationOfStateQuan
     (zimmEquiv x).eta = x.eta := rfl
 @[simp] theorem zimmEquiv_dragFactor (x : _root_.Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions) :
     (zimmEquiv x).dragFactor = x.dragFactor := rfl
-@[simp] theorem zimmEquiv_symm_length (x : _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions) :
+@[simp] theorem zimmEquiv_symm_length (x :
+  _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel) :
     (zimmEquiv.symm x).length = x.length := rfl
-@[simp] theorem zimmEquiv_symm_kB (x : _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions) :
+@[simp] theorem zimmEquiv_symm_kB (x :
+  _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel) :
     (zimmEquiv.symm x).kB = x.kB := rfl
-@[simp] theorem zimmEquiv_symm_T (x : _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions) :
+@[simp] theorem zimmEquiv_symm_T (x :
+  _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel) :
     (zimmEquiv.symm x).T = x.T := rfl
 @[simp] theorem rubberEquiv_massDensity (x : _root_.Legacy.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions) :
     (rubberEquiv x).massDensity = x.massDensity := rfl
@@ -856,13 +859,17 @@ def gasState (ab frag : _root_.Legacy.Chemlib.Thermodynamics.EquationOfStateQuan
     (rubberEquiv x).avogadro = x.avogadro := rfl
 @[simp] theorem rubberEquiv_kB (x : _root_.Legacy.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions) :
     (rubberEquiv x).kB = x.kB := rfl
-@[simp] theorem rubberEquiv_symm_massDensity (x : _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions) :
+@[simp] theorem rubberEquiv_symm_massDensity (x :
+  _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel) :
     (rubberEquiv.symm x).massDensity = x.massDensity := rfl
-@[simp] theorem rubberEquiv_symm_strandMolarMass (x : _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions) :
+@[simp] theorem rubberEquiv_symm_strandMolarMass (x :
+  _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel) :
     (rubberEquiv.symm x).strandMolarMass = x.strandMolarMass := rfl
-@[simp] theorem rubberEquiv_symm_avogadro (x : _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions) :
+@[simp] theorem rubberEquiv_symm_avogadro (x :
+  _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel) :
     (rubberEquiv.symm x).avogadro = x.avogadro := rfl
-@[simp] theorem rubberEquiv_symm_kB (x : _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions) :
+@[simp] theorem rubberEquiv_symm_kB (x :
+  _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel) :
     (rubberEquiv.symm x).kB = x.kB := rfl
 
 @[simp] theorem freelyJointedChainEquiv_segments (x : _root_.Legacy.Chemlib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions) :
@@ -1063,16 +1070,19 @@ attribute [local simp] forall_equiv_iff
     (∀ y : _root_.Chemlib.Thermodynamics.EquationOfStateClass.MolarState m, P y) ↔
       ∀ x : _root_.Legacy.Chemlib.Thermodynamics.EquationOfStateQuantity.MolarState m, P (Legacy.molarStateEquiv x) :=
   forall_equiv_iff Legacy.molarStateEquiv P
-@[local simp] theorem rubber_forall {P : _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions → Prop} :
-    (∀ y : _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions, P y) ↔
+@[local simp] theorem rubber_forall {P :
+  _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel → Prop} :
+    (∀ y : _root_.FormalChem.PolymerAndSoftMatter.RubberElasticity.RubberElasticityModel, P y) ↔
       ∀ x : _root_.Legacy.FormalChem.PolymerAndSoftMatter.RubberElasticity.ModelAssumptions, P (Legacy.rubberEquiv x) :=
   forall_equiv_iff Legacy.rubberEquiv P
-@[local simp] theorem flory_forall {P : _root_.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions → Prop} :
-    (∀ y : _root_.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions, P y) ↔
+@[local simp] theorem flory_forall {P :
+  _root_.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel → Prop} :
+    (∀ y : _root_.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel, P y) ↔
       ∀ x : _root_.Legacy.FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions, P (Legacy.floryEquiv x) :=
   forall_equiv_iff Legacy.floryEquiv P
-@[local simp] theorem zimm_forall {P : _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions → Prop} :
-    (∀ y : _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions, P y) ↔
+@[local simp] theorem zimm_forall {P :
+  _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel → Prop} :
+    (∀ y : _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel, P y) ↔
       ∀ x : _root_.Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions, P (Legacy.zimmEquiv x) :=
   forall_equiv_iff Legacy.zimmEquiv P
 @[local simp] theorem zimm_mode_forall {nu : ℝ}
@@ -1233,7 +1243,10 @@ theorem transport_15 :
     exact h (Legacy.stokesEquiv x)
 
 theorem transport_16 :
-    (legacy_type% @FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos) ↔ (type_of% @FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos) := by
+    (legacy_type%
+      @FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel.kBT_pos) ↔
+        (type_of%
+          @FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.FloryRehnerModel.kBT_pos) := by
   constructor
   · intro h x
     exact h (Legacy.floryEquiv.symm x)
@@ -1321,7 +1334,8 @@ theorem transport_23 :
     exact h (Legacy.zimmEquiv M)
 
 theorem transport_24 :
-    (legacy_type% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.flory_fox) ↔ (type_of% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.flory_fox) := by
+    (legacy_type% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.flory_fox) ↔
+      (type_of% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.flory_fox) := by
   constructor
   · intro h M nu n hnu hn avogadro mass
     simpa [Legacy.zimmEquiv, Legacy.zimmModeEquiv, Legacy.gaussianEquiv,
@@ -1332,12 +1346,12 @@ theorem transport_24 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1352,12 +1366,12 @@ theorem transport_24 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1365,7 +1379,10 @@ theorem transport_24 :
       _root_.Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq] using h (Legacy.zimmEquiv M) hnu hn avogadro mass
 
 theorem transport_25 :
-    (legacy_type% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_time_size) ↔ (type_of% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_time_size) := by
+    (legacy_type%
+      @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.longest_time_size) ↔
+        (type_of%
+          @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.longest_time_size) := by
   constructor
   · intro h M nu n hn
     simpa [Legacy.zimmEquiv, Legacy.zimmModeEquiv, Legacy.gaussianEquiv,
@@ -1376,12 +1393,12 @@ theorem transport_25 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1396,12 +1413,12 @@ theorem transport_25 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1409,7 +1426,9 @@ theorem transport_25 :
       _root_.Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq] using h (Legacy.zimmEquiv M) hn
 
 theorem transport_26 :
-    (legacy_type% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mark_houwink) ↔ (type_of% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mark_houwink) := by
+    (legacy_type% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.mark_houwink)
+      ↔ (type_of% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.mark_houwink)
+        := by
   constructor
   · intro h M nu m mass hnu hm hM avogadro
     simpa [Legacy.zimmEquiv, Legacy.zimmModeEquiv, Legacy.gaussianEquiv,
@@ -1420,12 +1439,12 @@ theorem transport_26 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1440,12 +1459,12 @@ theorem transport_26 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1453,7 +1472,10 @@ theorem transport_26 :
       _root_.Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq] using h (Legacy.zimmEquiv M) hnu hm hM avogadro
 
 theorem transport_27 :
-    (legacy_type% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.rouse_ratio_scaling) ↔ (type_of% @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.rouse_ratio_scaling) := by
+    (legacy_type%
+      @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.rouse_ratio_scaling) ↔
+        (type_of%
+          @FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.rouse_ratio_scaling) := by
   constructor
   · intro h M nu friction hf
     simpa [Legacy.zimmEquiv, Legacy.zimmModeEquiv, Legacy.gaussianEquiv,
@@ -1464,12 +1486,12 @@ theorem transport_27 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1484,12 +1506,12 @@ theorem transport_27 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1508,12 +1530,12 @@ theorem transport_28 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1528,12 +1550,12 @@ theorem transport_28 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.timeFactor,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.timeFactor,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.floryFactor,
       _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.timeFactor,
       Legacy.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring,
@@ -1564,10 +1586,10 @@ theorem transport_30 :
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
       Legacy.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeTime,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeMobility,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.modeSpring,
-      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.size,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeTime,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeMobility,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.modeSpring,
+      _root_.FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmDynamicsModel.size,
       _root_.Chemlib.PolymerAndSoftMatter.RouseDynamics.spring_eq,
       _root_.Chemlib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq] <;>
     field_simp [Real.pi_ne_zero] <;> ring

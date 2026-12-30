@@ -43,6 +43,13 @@ arbitrary Benson count vectors.
   `group_balanced_cancellation`, `isodesmic_cancellation`, `homologous_CH2_increment`, and
   `homologous_exchange` remain valid for arbitrary real increments and offsets, and
   `symmetry_entropy_shift` still holds for every `q > 0` and `sigma : ℕ+`.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

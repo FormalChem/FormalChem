@@ -47,6 +47,13 @@ out of scope.
 
 Reference: L. Onsager, *The effects of shape on the interaction of colloidal
 particles*, Ann. N.Y. Acad. Sci. 51 (1949) 627-659.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -12,7 +12,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Atmospheric photostationary states and open box models
 
-## ModelAssumptions
+## Physical Scope
 
 Leighton and Chapman use steady photochemical balances, ideal gases, spatially uniform
 temperature and photolysis rates, and negligible transport. In the Leighton balance the
@@ -27,6 +27,11 @@ and outflow, time-independent coefficients and no chemical conversion. The excha
 rate from j to i is K i j, so conservation means zero column sums. Outflow reachability
 yields invertibility and a unique steady state. Reachability from positive sources
 gives strict positivity in every box.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -17,7 +17,7 @@ open ReptationDynamics
 
 -- Compare models at the same chain length, temperature and friction.
 -- The discrete Rouse time cancels between the two independently derived limits.
-example (m : ZimmDynamics.ModelAssumptions) {ν Ne a ζ : ℝ}
+example (m : ZimmDynamics.ZimmDynamicsModel) {ν Ne a ζ : ℝ}
     (hν : 3 * ν < 2) (he : 0 < Ne) (ha : 0 < a) (hζ : 0 < ζ)
     (mesh : a ^ 2 = Ne * m.length ^ 2) :
     Tendsto (fun N : ℕ => 3 * strands N Ne * m.modeTime ν N 1 /

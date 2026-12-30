@@ -8,13 +8,18 @@ public import Mathlib.CategoryTheory.Category.RelCat
 # Gray-boxing and steady-state black-boxing
 Baez and Pollard, *A compositional framework for reaction networks* (2017),
 doi:10.1142/S0129055X17500283.
-## ModelAssumptions
+## Physical Scope
 The species, reactions and interfaces are finite. Both port maps are arbitrary.
 Concentrations and signed currents are real, and each mass-action transition
 has natural-number stoichiometry and a constant rate coefficient. The algebraic
 laws allow arbitrary real coefficients, including ordinary positive chemical
 rates. The closed formula for the reversible chain requires the sum of the two
 rate constants out of the intermediate species to be nonzero.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 @[expose] public section
 namespace FormalChem.Composition.BlackBoxing
@@ -23,10 +28,8 @@ open Chemlib.Composition.SymmetricMonoidalNetworks (Cospan)
 open Chemlib.Composition.OpenNetworks (Network Side)
 open Chemlib.Composition.StoichiometricMonoid (Complex)
 noncomputable section
-
 attribute [local instance] Network.finitePlace Network.finiteTransition
 attribute [local instance 10] Fintype.ofFinite Classical.decEq
-
 variable {X Y Z U V P Q T : Type}
 /-- Real-valued state on the internal places. -/
 abbrev State (P : Type) := P → ℝ
@@ -34,7 +37,6 @@ abbrev State (P : Type) := P → ℝ
 abbrev Boundary (X : Type) := State X × State X
 /-- Push a flux forward by summing the currents on each fiber. -/
 abbrev push [Finite X] [Finite P] (i : X → P) := FunOnFinite.linearMap ℝ ℝ i
-
 private theorem push_comp [Finite X] [Finite Y] [Finite Z] (f : X → Y) (g : Y → Z)
     (v : State X) : push (g ∘ f) v = push g (push f v) :=
   DFunLike.congr_fun (FunOnFinite.linearMap_comp ℝ ℝ f g) v
@@ -47,10 +49,8 @@ abbrev Glue (f : Y → P) (g : Y → Q) := Quot (Seam f g)
 abbrev left (f : Y → P) (g : Y → Q) (p : P) : Glue f g := Quot.mk _ (.inl p)
 /-- Inclusion of the downstream places. -/
 abbrev right (f : Y → P) (g : Y → Q) (q : Q) : Glue f g := Quot.mk _ (.inr q)
-
 instance {f : Y → P} {g : Y → Q} [Finite P] [Finite Q] : Finite (Glue f g) :=
   Finite.of_surjective (Quot.mk _) Quot.mk_surjective
-
 private theorem seam_eq (f : Y → P) (g : Y → Q) (y : Y) :
     left f g (f y) = right f g (g y) := Quot.sound (.port y)
 

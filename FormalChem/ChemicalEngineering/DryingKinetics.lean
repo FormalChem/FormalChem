@@ -6,7 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Constant-rate and falling-rate drying periods
 
-## ModelAssumptions
+## DryingKineticsModel
 
 The dry mass and exposed area are fixed and positive. Surface vapour pressure
 exceeds the bulk partial pressure. The transfer coefficient is positive and
@@ -26,6 +26,13 @@ one-dimensional Fick diffusion in a slab with a symmetry plane and a surface
 at equilibrium. Its spatial mean solves the reduced moisture balance when
 the initial amplitude and decay rate match. The piecewise flux law remains
 a model assumption for general moisture profiles.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -37,7 +44,7 @@ open scoped Topology
 noncomputable section
 
 /-- Drying parameters with admissible moisture and transfer conditions. -/
-structure ModelAssumptions where
+structure DryingKineticsModel where
   /-- Mass of dry solid. -/
   mass : ℝ
   /-- Exposed drying area. -/
@@ -60,7 +67,7 @@ structure ModelAssumptions where
   transfer_pos : ∀ v > 0, 0 < transfer v
   transfer_increasing : StrictMonoOn transfer (Ioi 0)
 
-variable (d : ModelAssumptions)
+variable (d : DryingKineticsModel)
 
 /-- Surface flux during constant-rate drying. -/
 def constantRate (v : ℝ) : ℝ := d.transfer v * (d.surface - d.bulk)
@@ -461,7 +468,7 @@ theorem slabMeanMoisture_satisfies_balance {v A D L t : ℝ} (hv : 0 < v) (hD : 
   exact exponential_balance d v 0 t ht hv
 
 /-- A realization of the drying assumptions. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem DryingKineticsModel_nonempty : Nonempty DryingKineticsModel :=
   ⟨{ mass := 1, area := 1, equilibrium := 1, critical := 2, surface := 2, bulk := 1
      transfer := id
      mass_pos := zero_lt_one

@@ -18,7 +18,7 @@ open Chemlib.Kinetics.ArrheniusLaw (arrhenius_pos)
 
 -- For equal barrier slopes the maximum occurs when both waiting times
 -- coincide. Each step then carries half of the turnover sensitivity.
-example (m : FormalChem.SurfaceAndCatalysis.SabatierOptimum.ModelAssumptions)
+example (m : FormalChem.SurfaceAndCatalysis.SabatierOptimum.SabatierOptimumModel)
     (symmetry : m.b = m.a) (x : ℝ) (peak : ∀ y, tof m y ≤ tof m x) :
     let k : Fin 2 → ℝ := ![rateOne m x, rateTwo m x]
     let w : Fin 2 → ℝ := fun _ => 1

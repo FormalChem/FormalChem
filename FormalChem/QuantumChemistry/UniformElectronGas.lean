@@ -5,7 +5,7 @@ public import FormalChem.QuantumChemistry.UniformElectronGas.DiracExchange
 /-!
 # Uniform electron gas and Dirac exchange
 
-## ModelAssumptions
+## Physical Scope
 
 Atomic units, two equally populated spin states, and a neutralizing background
 are used. The local density approximation retains exchange only. Correlation
@@ -17,6 +17,11 @@ Negative exchange curvature gives strict concavity. The exact three-quarters
 identity relates the per-particle exchange energy to the local exchange potential. Three quarters of
 the classical self-energy of a uniformly charged unit sphere gives a different
 coefficient.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

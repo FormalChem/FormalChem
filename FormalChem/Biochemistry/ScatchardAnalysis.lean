@@ -9,6 +9,13 @@ Site conservation and detailed balance determine each class separately. The free
 concentration parametrizes both coordinates of the mixture. Three ordered free
 concentrations give a chord test in the bound coordinate. For the statistical
 calculation the free concentration is exact and the bound reading has additive error.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

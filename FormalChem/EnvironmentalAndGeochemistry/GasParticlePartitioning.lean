@@ -7,7 +7,7 @@ public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 /-!
 # Absorptive gas–particle partitioning
 
-## ModelAssumptions
+## GasParticlePartitioningModel
 
 One nonreacting trace solute equilibrates between an ideal gas and a homogeneous organic
 liquid at fixed temperature. Both concentrations count moles of solute per volume of air.
@@ -21,6 +21,13 @@ at a time. The logarithmic slope uses numerical pressures and coefficients in fi
 
 Reference: J. F. Pankow, *An absorption model of gas/particle partitioning of organic
 compounds in the atmosphere*, Atmospheric Environment 28 (1994), 185–188.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -34,7 +41,7 @@ open Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 noncomputable section
 
 /-- Observations and phase balances for one equilibrium state. -/
-structure ModelAssumptions extends ThermalState where
+structure GasParticlePartitioningModel extends ThermalState where
   /-- Reference pressure. -/
   pRef : ℝ
   /-- Standard gas-phase chemical potential. -/
@@ -79,7 +86,7 @@ def partitionCoefficient (cp tsp cg : ℝ) : ℝ := (cp / tsp) / cg
 def pankowCoefficient (R T f M gamma pL : ℝ) : ℝ := R * T * f / (M * gamma * pL)
 
 /-- The effective Henry constant in the mole-fraction convention is `gamma * pL`. -/
-theorem modified_raoult (m : ModelAssumptions) : m.p = m.x * m.gamma * m.pL := by
+theorem modified_raoult (m : GasParticlePartitioningModel) : m.p = m.x * m.gamma * m.pL := by
   have hpure := pressure_eq_henry_mul_activity m.R_pos m.T_pos m.pRef_pos m.pL_pos
     zero_lt_one m.pure_liquid
   rw [mul_one] at hpure
@@ -88,20 +95,20 @@ theorem modified_raoult (m : ModelAssumptions) : m.p = m.x * m.gamma * m.pL := b
   ring
 
 /-- The partition coefficient agrees with the Pankow formula. -/
-theorem partitionCoefficient_eq_pankow (m : ModelAssumptions) :
+theorem partitionCoefficient_eq_pankow (m : GasParticlePartitioningModel) :
     partitionCoefficient m.cp m.tsp m.cg = pankowCoefficient m.R m.T m.f m.M m.gamma m.pL := by
   rw [partitionCoefficient, pankowCoefficient, m.ideal_gas, m.particle_balance, modified_raoult]
   field_simp [m.x_range.1.ne', m.tsp_pos.ne', m.M_pos.ne', m.gamma_pos.ne', m.pL_pos.ne',
     m.R_pos.ne', m.T_pos.ne']
 
 /-- Density form of the equilibrium partition coefficient. -/
-theorem partitionCoefficient_eq_density_form (m : ModelAssumptions) {rho Vm : ℝ}
+theorem partitionCoefficient_eq_density_form (m : GasParticlePartitioningModel) {rho Vm : ℝ}
     (hm : m.M = rho * Vm) :
     partitionCoefficient m.cp m.tsp m.cg = m.R * m.T * m.f / (rho * Vm * m.gamma * m.pL) := by
   rw [partitionCoefficient_eq_pankow, pankowCoefficient, hm]
 
 /-- The density proportionality has prefactor R T / Vm at fixed temperature and molar volume. -/
-theorem partitionCoefficient_density_proportionality (m : ModelAssumptions) {rho Vm : ℝ}
+theorem partitionCoefficient_density_proportionality (m : GasParticlePartitioningModel) {rho Vm : ℝ}
     (hm : m.M = rho * Vm) :
     partitionCoefficient m.cp m.tsp m.cg = (m.R * m.T / Vm) * (m.f / (rho * m.gamma * m.pL)) := by
   rw [partitionCoefficient_eq_density_form m hm]
@@ -120,7 +127,8 @@ theorem fraction_of_mass_balance (hg : 0 < cg)
   rw [hTotal, hPart, ← one_add_mul, mul_div_mul_right _ _ hg.ne', boundFraction, coverage]
 
 /-- Combine the measured phase inventories with conservation in a single equilibrium state. -/
-theorem equilibrium_boundFraction (m : ModelAssumptions) (hTotal : total = m.cg + m.cp) :
+theorem equilibrium_boundFraction (m : GasParticlePartitioningModel) (hTotal : total = m.cg +
+  m.cp) :
     m.cp / total = boundFraction (pankowCoefficient m.R m.T m.f m.M m.gamma m.pL) m.tsp := by
   have hg : 0 < m.cg := m.ideal_gas ▸ div_pos m.p_pos (mul_pos m.R_pos m.T_pos)
   apply fraction_of_mass_balance hg hTotal
@@ -288,7 +296,7 @@ theorem log_pankowCoefficient_hasDerivAt (hR : 0 < R) (hT : 0 < T) (hf : 0 < f)
 end
 
 /-- The partition assumptions admit a realization. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem GasParticlePartitioningModel_nonempty : Nonempty GasParticlePartitioningModel := by
   refine ⟨{
     R := 1, T := 1, pRef := 1, gas := 0, liq := 0
     p := 1 / 2, pL := 1, gamma := 1, x := 1 / 2, f := 1 / 2

@@ -16,6 +16,13 @@ The first-order variance budget assumes uncorrelated inputs.
 Catalog reference: J. H. Gross, Mass Spectrometry: A Textbook, 3rd ed. (2017),
 Ch. 12 (Electrospray Ionization). Ch. 15 (Inorganic Mass Spectrometry)
 contains references on isotope dilution analysis.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -4,6 +4,13 @@ public import FormalChem.Dynamics.HopfBifurcation.ReturnMap
 
 /-!
 # A smooth spatial suspension with a frozen parameter
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -143,7 +150,7 @@ private theorem spatial_center_flow (a : ℝ) :
 
 /-- The reduced spatial family has radial coefficient `-a`. -/
 protected theorem spatial_reduced_model {a : ℝ} (ha : 0 < a) :
-    ∃ N : HopfBifurcation.ModelAssumptions (spatialReduced a), N.toPlanarJet.a = -a := by
+    ∃ N : HopfBifurcation.HopfBifurcationModel (spatialReduced a), N.toPlanarJet.a = -a := by
   let M := radialFamily_model a (-a) 0 frequency 0 ha.ne' (neg_ne_zero.mpr ha.ne')
     (by dsimp [frequency]; positivity)
   have eqn : ∀ᶠ p : ℝ × Plane in 𝓝 0, spatialReduced a p.1 p.2 =

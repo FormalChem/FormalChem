@@ -7,7 +7,7 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Pulay forces and analytic gradients in finite basis sets
 
-## ModelAssumptions
+## Physical Scope
 
 We differentiate in one real nuclear coordinate. The real AO Hamiltonian and overlap
 are symmetric at the evaluation point. Occupied orbitals have unit occupation and are
@@ -24,6 +24,11 @@ though its energy changes under a fixed rank-one Hamiltonian.
 
 P. Pulay, *Ab initio calculation of force constants and equilibrium geometries in
 polyatomic molecules I. Theory*, Molecular Physics **17** (1969), 197–204.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

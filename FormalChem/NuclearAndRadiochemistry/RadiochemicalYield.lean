@@ -15,9 +15,10 @@ does not discriminate between isotopes. All specific activities are per unit mas
 Reference: Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry,
 3rd ed. (1981), Ch. 9.
 
-## ModelAssumptions
+## RadiochemicalYieldModel
 
-- **Premise structure**: `ModelAssumptions` specifies radioactive and carrier masses, molar mass,
+- **Premise structure**: `RadiochemicalYieldModel` specifies radioactive and carrier masses,
+  molar mass,
   Avogadro constant, decay rate, assay delay, recovery and detector efficiency.
   `IsotopeDilutionAssumptions` adds a measured half-life and an aliquot fraction.
 - **Physical idealizations**: The initial activity comes from the radioactive mass alone. The
@@ -32,6 +33,13 @@ Reference: Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry,
   Zero recovery prevents inference of the initial mass from delayed counts.
 - **Regime-independent results**: `specificActivity_eq_massFraction` is an algebraic identity for
   arbitrary real inputs.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -206,7 +214,7 @@ theorem isotopeDilution_unknownMass {spikeMass unknownMass spikeSpecific measure
   linarith
 
 /-- Reference mixture and calibrated assay of a single radionuclide. -/
-structure ModelAssumptions where
+structure RadiochemicalYieldModel where
   /-- Parent decay constant in inverse time. -/
   rate : ℝ
   /-- Number of atoms per mole. -/
@@ -241,38 +249,38 @@ structure ModelAssumptions where
   efficiency_mem : efficiency ∈ Set.Ioc (0 : ℝ) 1
 
 /-- A mixed sample with partial recovery and imperfect detection in scaled units. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem RadiochemicalYieldModel_nonempty : Nonempty RadiochemicalYieldModel :=
   ⟨⟨1, 1, 1, 1, 1, 1, 1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num, by norm_num [Set.mem_Icc],
     by norm_num [Set.mem_Ioc]⟩⟩
 
-private theorem initial_pos (m : ModelAssumptions) :
+private theorem initial_pos (m : RadiochemicalYieldModel) :
     0 < massActivity m.rate m.avogadro m.molarMass m.mass :=
   mul_pos m.rate_pos (mul_pos (div_pos m.mass_pos m.molarMass_pos) m.avogadro_pos)
 
 /-- Calibration at assay time recovers the chemical fraction even after decay. -/
-theorem ModelAssumptions.corrected_yield (m : ModelAssumptions) :
+theorem RadiochemicalYieldModel.corrected_yield (m : RadiochemicalYieldModel) :
     let a := massActivity m.rate m.avogadro m.molarMass m.mass
     yieldRatio (countRate a m.rate m.elapsed m.recovery m.efficiency) m.efficiency
       (activity a m.rate m.elapsed) = m.recovery :=
   decayCorrectedYield_eq (initial_pos m) m.efficiency_mem.1
 
 /-- Using the original reference retains the parent survival factor. -/
-theorem ModelAssumptions.uncorrected_yield (m : ModelAssumptions) :
+theorem RadiochemicalYieldModel.uncorrected_yield (m : RadiochemicalYieldModel) :
     let a := massActivity m.rate m.avogadro m.molarMass m.mass
     yieldRatio (countRate a m.rate m.elapsed m.recovery m.efficiency) m.efficiency a =
       m.recovery * Real.exp (-(m.rate * m.elapsed)) :=
   uncorrectedYield_eq (initial_pos m) m.efficiency_mem.1
 
 /-- The mixture attains the pure parent specific activity exactly without carrier. -/
-theorem ModelAssumptions.max_iff_carrier_free (m : ModelAssumptions) :
+theorem RadiochemicalYieldModel.max_iff_carrier_free (m : RadiochemicalYieldModel) :
     specificActivity (massActivity m.rate m.avogadro m.molarMass m.mass) m.mass m.carrier =
       m.avogadro * m.rate / m.molarMass ↔ m.carrier = 0 :=
   specificActivity_eq_max_iff m.rate_pos m.avogadro_pos m.molarMass_pos m.mass_pos
     m.carrier_nonneg
 
 /-- A dilution experiment with a known time calibration and a recoverable sample. -/
-structure IsotopeDilutionAssumptions extends ModelAssumptions where
+structure IsotopeDilutionAssumptions extends RadiochemicalYieldModel where
   /-- Positive recovery fraction. -/
   recovery_pos : 0 < recovery
   /-- Positive carrier amount. -/
@@ -336,7 +344,7 @@ theorem aliquot_specific :
 /-- A half-life measurement calibrates the pure spike independently of its mass. -/
 theorem spike_specific :
     specificActivity a.initial a.mass 0 = a.avogadro * Real.log 2 / (a.molarMass * a.halfLife) :=
-  carrierFree_specificActivity_of_halfLife a.mass_pos (initial_pos a.toModelAssumptions)
+  carrierFree_specificActivity_of_halfLife a.mass_pos (initial_pos a.toRadiochemicalYieldModel)
     a.rate_pos a.half
 
 /-- Invert the count-derived dilution using only the calibrated pure specific activity. -/
@@ -345,7 +353,7 @@ theorem carrier_from_dilution :
       (a.avogadro * Real.log 2 / (a.molarMass * a.halfLife) / a.measured - 1) := by
   have hm : 0 < a.measured := by
     rw [a.aliquot_specific]
-    exact div_pos (initial_pos a.toModelAssumptions) (add_pos a.mass_pos a.carrier_pos)
+    exact div_pos (initial_pos a.toRadiochemicalYieldModel) (add_pos a.mass_pos a.carrier_pos)
   rw [← a.spike_specific]
   apply isotopeDilution_unknownMass a.mass_pos a.carrier_nonneg hm a.fraction_mem.1
   rw [aliquot_specificActivity a.fraction_mem.1, a.aliquot_specific,
@@ -355,7 +363,7 @@ theorem carrier_from_dilution :
 end IsotopeDilutionAssumptions
 
 /-- A positive detector efficiency preserves strict positivity of the initial activity. -/
-theorem calibratedActivity_pos (m : ModelAssumptions) :
+theorem calibratedActivity_pos (m : RadiochemicalYieldModel) :
     0 < m.efficiency * (m.rate * m.avogadro * m.mass / m.molarMass) := by
   have he := m.efficiency_mem.1
   have hr := m.rate_pos

@@ -9,7 +9,7 @@ public import Chemlib.QuantumChemistry.WignerEckart
 Angular momenta use units of ℏ. Natural-number labels are twice the physical
 spin. Each Clebsch–Gordan channel contributes one multiplet of dimension 2F+1.
 
-## ModelAssumptions
+## HyperfineStructureModel
 
 The first-order effective Hamiltonian has a magnetic dipole constant A and an
 electric quadrupole constant B. The quadrupole formula applies for I,J ≥ 1.
@@ -19,6 +19,13 @@ correction is computed. The electric dipole is an electronic rank-one tensor
 with the identity action on the nuclear factor.
 
 Reference: C. H. Townes and A. L. Schawlow, *Microwave Spectroscopy* (1955), Ch. 8.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -32,7 +39,7 @@ open Chemlib.QuantumChemistry ClebschGordan
 open scoped Kronecker ComplexConjugate
 
 /-- Parameters of one weak-field first-order hyperfine multiplet. -/
-structure ModelAssumptions where
+structure HyperfineStructureModel where
   /-- Twice the electronic angular momentum. -/
   twoJ : ℕ
   /-- Twice the nuclear spin. -/
@@ -121,7 +128,8 @@ def quadrupoleEnergy (B : ℝ) (j i f : ℕ) (_hj : 2 ≤ j) (_hi : 2 ≤ i) : �
   B * (3/4 * K * (K+1) - casimirValue i * casimirValue j) / quadrupoleDenom j i
 
 /-- Dipole and quadrupole terms of the first-order energy. -/
-def firstOrderEnergy (M : ModelAssumptions) (f : ℕ) (hj : 2 ≤ M.twoJ) (hi : 2 ≤ M.twoI) : ℝ :=
+def firstOrderEnergy (M : HyperfineStructureModel) (f : ℕ) (hj : 2 ≤ M.twoJ) (hi : 2 ≤ M.twoI)
+  : ℝ :=
   dipoleEnergy M.A M.twoJ M.twoI f + quadrupoleEnergy M.B M.twoJ M.twoI f hj hi
 
 private theorem denominator_pos {j i : ℕ} (hj : 2 ≤ j) (hi : 2 ≤ i) : 0 < quadrupoleDenom j i := by
@@ -133,7 +141,8 @@ private theorem denominator_pos {j i : ℕ} (hj : 2 ≤ j) (hi : 2 ≤ i) : 0 < 
   positivity
 
 /-- Dividing each interval by its upper F exposes the quadrupole term quadratic in F. -/
-theorem normalized_interval (M : ModelAssumptions) (f : ℕ) (hj : 2 ≤ M.twoJ) (hi : 2 ≤ M.twoI) :
+theorem normalized_interval (M : HyperfineStructureModel) (f : ℕ) (hj : 2 ≤ M.twoJ) (hi : 2 ≤
+  M.twoI) :
     let F := (f+2 : ℝ)/2
     (firstOrderEnergy M (f+2) hj hi - firstOrderEnergy M f hj hi) / F =
       M.A + 3*M.B * (2*F^2+1-2*(casimirValue M.twoJ + casimirValue M.twoI)) /
@@ -147,7 +156,8 @@ theorem normalized_interval (M : ModelAssumptions) (f : ℕ) (hj : 2 ≤ M.twoJ)
 
 /-- With nonzero B any two distinct adjacent intervals have different energy per upper F.
 The cross-multiplied comparison remains valid even when a total interval vanishes. -/
-theorem quadrupole_breaks_interval_rule (M : ModelAssumptions) (hj : 2 ≤ M.twoJ) (hi : 2 ≤ M.twoI)
+theorem quadrupole_breaks_interval_rule (M : HyperfineStructureModel) (hj : 2 ≤ M.twoJ) (hi : 2
+  ≤ M.twoI)
     (hB : M.B ≠ 0) {f g : ℕ} (hfg : f ≠ g) :
     (firstOrderEnergy M (f+2) hj hi - firstOrderEnergy M f hj hi) * (g+2 : ℝ) ≠
       (firstOrderEnergy M (g+2) hj hi - firstOrderEnergy M g hj hi) * (f+2 : ℝ) := by
@@ -355,7 +365,8 @@ theorem spin_dot_eigenvalue {j i : ℕ} (q : CoupledIndex j i) :
   module
 
 /-- Eigenvalue of the magnetic dipole Hamiltonian. -/
-theorem dipole_hamiltonian_eigenvalue (M : ModelAssumptions) (q : CoupledIndex M.twoJ M.twoI) :
+theorem dipole_hamiltonian_eigenvalue (M : HyperfineStructureModel) (q : CoupledIndex M.twoJ
+  M.twoI) :
     let J := electronicSpin M.twoJ M.twoI
     let I := nuclearSpin M.twoJ M.twoI
     let v := coupledBasis M.twoJ M.twoI q
@@ -373,7 +384,7 @@ def hyperfineLande (gJ : ℝ) (j i f : ℕ) : ℝ :=
   gJ * (casimirValue f + casimirValue j - casimirValue i) / (2 * casimirValue f)
 
 /-- The factor is obtained by contracting the electronic moment with F on the coupled ket. -/
-theorem hyperfine_lande_projection (M : ModelAssumptions) (q : CoupledIndex M.twoJ M.twoI)
+theorem hyperfine_lande_projection (M : HyperfineStructureModel) (q : CoupledIndex M.twoJ M.twoI)
     (hf : 0 < spin _ _ q.1) :
     let j := M.twoJ
     let i := M.twoI
@@ -398,7 +409,8 @@ theorem hyperfine_lande_projection (M : ModelAssumptions) (q : CoupledIndex M.tw
   module
 
 /-- Actual adjacent magnetic sublevels and their common weak-field energy spacing. -/
-theorem weak_field_spacing (M : ModelAssumptions) {f : ℕ} (hf : f ∈ allowedTwoF M.twoJ M.twoI)
+theorem weak_field_spacing (M : HyperfineStructureModel) {f : ℕ} (hf : f ∈ allowedTwoF M.twoJ
+  M.twoI)
     (hpos : 0 < f) (muB field : ℝ) {m : ℤ} (hm : m ∈ ZeemanEffect.magneticTwoM f)
     (hlt : m < f) :
     let g := hyperfineLande M.gJ M.twoJ M.twoI f
@@ -691,7 +703,7 @@ theorem sodium_quadrupole (A B : ℝ) (hB : B ≠ 0) :
 end
 
 /-- Existence of hyperfine parameters. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem HyperfineStructureModel_nonempty : Nonempty HyperfineStructureModel :=
   ⟨⟨1, 1, 1, 0, 2⟩⟩
 
 end FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure

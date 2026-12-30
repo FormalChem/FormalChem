@@ -47,6 +47,13 @@ uncondensed-counterion coefficient `φ_free = 1/2` and the per-length pressure c
 
 Reference: G. S. Manning, Limiting laws and counterion condensation in polyelectrolyte
 solutions I, J. Chem. Phys. 51 (1969), 924-933.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

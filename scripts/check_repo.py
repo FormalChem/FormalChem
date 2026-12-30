@@ -1126,9 +1126,12 @@ def report_api(path, registered, stats):
 
 def kernel_probe(modules, declarations, witnesses, active, *, stats=False):
     """Share one Lean invocation between the whole-tree and single-module interfaces."""
-    from docs_build import LEDGER_SUFFIXES
+    from docs_build import LEDGER_SUFFIXES, Structures
 
     started = time.monotonic()
+    premise_suffixes = list(LEDGER_SUFFIXES)
+    premise_suffixes.extend(row["fqn"].rsplit(".", 1)[-1] for row in Structures().rows)
+    premise_suffixes = sorted(set(premise_suffixes))
     imports = sorted(set(modules) | {m for _, m, _ in declarations})
     require(imports and all(identifier(m) for m in imports), "invalid Lean module")
     source = "".join(f"import {m}\n" for m in imports) + KERNEL
@@ -1138,7 +1141,7 @@ def kernel_probe(modules, declarations, witnesses, active, *, stats=False):
 
         write("modules", modules)
         write("mega", (name for mode, _, name in declarations if mode == "megatheorems"))
-        write("suffixes", LEDGER_SUFFIXES)
+        write("suffixes", premise_suffixes)
         write("active", ("\t".join(row) for row in active.items()))
         write("declarations", ("\t".join(row) for row in declarations))
         write("witnesses", ("\t".join(row) for row in witnesses))
@@ -1243,11 +1246,14 @@ def main():
     if not good:
         return 1
     from audit import check_audit
-    rows = check_audit(ROOT, entries, kernel=not args.skip_axioms, pre_audit=args.pre_audit)
+    # Fingerprint regeneration is a local preflight before the separate audit
+    # ledger migration commit lands in the next wave.
+    audit_preflight = args.pre_audit or args.update_fingerprints
+    rows = check_audit(ROOT, entries, kernel=not args.skip_axioms, pre_audit=audit_preflight)
     if not args.skip_axioms:
         verify_kernel(entries, update=args.update_fingerprints, stats=args.stats)
         check_type_index(ROOT / TYPE_INDEX)
-    check_semantic_metadata(entries, rows, args.pre_audit)
+    check_semantic_metadata(entries, rows, audit_preflight)
     check_policy()
     return 0
 

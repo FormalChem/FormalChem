@@ -19,6 +19,13 @@ The bounds assume thermal activation for Arrhenius kinetics, a reversible
 cell for the Nernst equation, independent single-occupancy sites for Langmuir
 adsorption, ideal dilution for Henry equilibrium and negligible molecular
 interactions for the ideal gas law.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

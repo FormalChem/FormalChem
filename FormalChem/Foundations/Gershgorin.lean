@@ -16,6 +16,13 @@ coordinates in a separated union of discs is continuous. It therefore descends
 to a constant on the unit interval, including at collisions of roots.
 
 Reference: Horn and Johnson, Matrix Analysis, second edition, Chapter 6.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

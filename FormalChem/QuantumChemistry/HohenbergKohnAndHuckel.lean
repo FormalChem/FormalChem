@@ -6,7 +6,7 @@ public import Mathlib.RingTheory.RootsOfUnity.Complex
 /-!
 # Discrete Hohenberg–Kohn theory and Hückel orbitals
 
-## ModelAssumptions
+## Physical Scope
 
 The one-particle Hilbert space consists of complex-valued functions on a
 finite lattice with the usual Hermitian inner product. The kinetic matrix
@@ -35,6 +35,11 @@ cosine modes `cos(2πki/N)`, which coincide for `k` and `N - k`. Consequently th
 candidate energy sum `hueckel_trace` does not establish degeneracy multiplicity
 or full spectral completeness. For the open chain, `openChain_eigen` verifies the
 matrix-vector action on each sine mode without constructing a full eigenbasis.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

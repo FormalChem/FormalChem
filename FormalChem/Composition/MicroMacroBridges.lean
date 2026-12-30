@@ -14,6 +14,13 @@ public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 Arrhenius rates determine single-site occupancy, and a shared transition state gives
 channel balance for mass-action fluxes. The Flory–Huggins lattice free energy connects
 to the solvent osmotic pressure and the solute infinite-dilution standard-state shift.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

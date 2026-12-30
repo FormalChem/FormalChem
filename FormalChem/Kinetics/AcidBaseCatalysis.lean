@@ -25,6 +25,13 @@ and a nonnegative product weight give a Brønsted slope in `[0, 1)`.
 As `Ka` grows, the molecular contribution then vanishes and the rate tends
 to the solvated-proton coefficient. At unit slope a residual molecular
 contribution remains.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

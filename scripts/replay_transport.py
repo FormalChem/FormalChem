@@ -604,7 +604,7 @@ def main():
                     require(name in V14_STRUCTURAL_INSTANCE_SHIFTS,
                             f"unmapped v14 AST reshaping: {name}")
                     deltas = V14_INSTANCE_DELTAS.get(name)
-                    if deltas is None:
+                    if not deltas:
                         deltas = []
                         for path, old_sub, new_sub in _v14_diff(old_tree, actual_left):
                             require(not _v14_subtree_constants(old_sub)

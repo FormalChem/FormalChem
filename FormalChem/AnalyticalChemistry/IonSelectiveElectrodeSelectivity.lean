@@ -16,7 +16,7 @@ The background detection limit is the intersection of extrapolated calibration
 branches (IUPAC Recommendations 1994, term 4); it is distinct from a chosen
 error tolerance. Drift and response time are outside this steady-state model.
 
-## ModelAssumptions
+## IonSelectiveElectrodeModel
 
 The binary model treats a single aqueous–membrane boundary at a common
 temperature. Both counterions have positive activities and nonzero charge
@@ -39,6 +39,13 @@ It cancels for equal valences. For unequal valences the ideal response is
 implicit in the site population, as in the phase-boundary treatment of
 E. Bakker, J. Electroanal. Chem. 639 (2010), 1–7. The multi-ion mixing rule
 in `nikolskyEisenman` remains an empirical input.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -51,7 +58,7 @@ open Filter
 open scoped Topology NNReal
 
 /-- Electrical work balances the chemical potential change at effective activity x. -/
-structure ModelAssumptions (potential : ℝ → ℝ) (E₀ R T F : ℝ) (z : ℤ) : Prop where
+structure IonSelectiveElectrodeModel (potential : ℝ → ℝ) (E₀ R T F : ℝ) (z : ℤ) : Prop where
   gasConstant_pos : 0 < R
   temperature_pos : 0 < T
   faraday_pos : 0 < F
@@ -59,8 +66,8 @@ structure ModelAssumptions (potential : ℝ → ℝ) (E₀ R T F : ℝ) (z : ℤ
   balance : ∀ x, 0 < x → (z : ℝ) * F * (potential x - E₀) = R * T * Real.log x
 
 /-- The electrode assumptions are satisfiable. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions Real.log 0 1 1 1 1) := by
+theorem IonSelectiveElectrodeModel_nonempty :
+    Nonempty (IonSelectiveElectrodeModel Real.log 0 1 1 1 1) := by
   exact ⟨⟨zero_lt_one, zero_lt_one, zero_lt_one, by norm_num, fun _ _ => by simp⟩⟩
 
 /-- Signed thermal voltage for a primary ion of charge number z. -/
@@ -335,7 +342,7 @@ def contribution {z : ℤ} (j : Interferent z) : ℝ :=
 variable {potential : ℝ → ℝ} {E₀ R T F : ℝ} {z : ℤ}
 
 /-- The assumptions give a nonzero Nernst factor and logarithmic response. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions potential E₀ R T F z) :
+theorem IonSelectiveElectrodeModel_bridge (h : IonSelectiveElectrodeModel potential E₀ R T F z) :
     nernstFactor R T F z ≠ 0 ∧
       ∀ x, 0 < x → potential x = E₀ + nernstFactor R T F z * Real.log x := by
   have hz : (z : ℝ) ≠ 0 := by exact_mod_cast h.charge_ne
@@ -347,13 +354,13 @@ theorem modelAssumptions_bridge (h : ModelAssumptions potential E₀ R T F z) :
   field_simp [hd, hz, h.faraday_pos.ne']
   linear_combination hb
 
-variable (h : ModelAssumptions potential E₀ R T F z)
+variable (h : IonSelectiveElectrodeModel potential E₀ R T F z)
 include h
 
 /-- The reference potential cancels between two equilibrium measurements. -/
 theorem nernstPotentialDifference {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     potential x - potential y = nernstFactor R T F z * Real.log (x / y) := by
-  obtain ⟨_, he⟩ := modelAssumptions_bridge h
+  obtain ⟨_, he⟩ := IonSelectiveElectrodeModel_bridge h
   rw [he x hx, he y hy, Real.log_div hx.ne' hy.ne']
   ring
 
@@ -368,12 +375,12 @@ theorem nikolskyEisenman {ι : Type*} (ions : Finset ι) (j : ι → Interferent
   have hb : 0 ≤ ∑ i ∈ ions, contribution (j i) :=
     Finset.sum_nonneg fun i _ => mul_nonneg (j i).coefficient.coe_nonneg
       (Real.rpow_nonneg (j i).activity.coe_nonneg _)
-  exact (modelAssumptions_bridge h).2 _ (add_pos_of_pos_of_nonneg ha hb)
+  exact (IonSelectiveElectrodeModel_bridge h).2 _ (add_pos_of_pos_of_nonneg ha hb)
 
 /-- Inverting the primary-only calibration gives the effective activity. -/
 theorem apparentActivity_eq {apparent effective : ℝ} (hx : 0 < apparent) (hm : 0 < effective)
     (reading : potential apparent = potential effective) : apparent = effective := by
-  obtain ⟨hs, he⟩ := modelAssumptions_bridge h
+  obtain ⟨hs, he⟩ := IonSelectiveElectrodeModel_bridge h
   rw [he _ hx, he _ hm] at reading
   exact Real.log_injOn_pos hx hm (mul_left_cancel₀ hs (add_left_cancel reading))
 
@@ -406,14 +413,14 @@ theorem potentialError_le_iff {a B t : ℝ} (ha : 0 < a) (hB : 0 ≤ B) :
   have hp : 0 < 1 + B / a := by linarith
   rw [interferencePotentialError h ha (by linarith), abs_mul,
     abs_of_nonneg (Real.log_nonneg (by linarith)), mul_le_mul_iff_right₀
-      (abs_pos.mpr (modelAssumptions_bridge h).1), Real.log_le_iff_le_exp hp,
+      (abs_pos.mpr (IonSelectiveElectrodeModel_bridge h).1), Real.log_le_iff_le_exp hp,
     ← div_le_iff₀ ha]
   constructor <;> intro hh <;> linarith
 
 /-- At vanishing primary activity the response tends to the background plateau. -/
 theorem backgroundPlateau {B : ℝ} (hB : 0 < B) :
     Tendsto (fun a => potential (a + B)) (𝓝[>] 0) (𝓝 (potential B)) := by
-  obtain ⟨_, he⟩ := modelAssumptions_bridge h
+  obtain ⟨_, he⟩ := IonSelectiveElectrodeModel_bridge h
   rw [he B hB]
   have hc : ContinuousAt (fun a : ℝ => E₀ + nernstFactor R T F z * Real.log (a + B)) 0 := by
     fun_prop (disch := simpa using hB.ne')
@@ -452,7 +459,7 @@ omit h in
 /-- With SI constants at 298.15 K, the signed slope in mV/dec is within
 0.005 / |z| of 59.16 / z. The quoted decimal is rounded. -/
 theorem roomTemperatureSlope
-    (model : ModelAssumptions potential E₀ 8.31446261815324 298.15 96485.3321233100184 z)
+    (model : IonSelectiveElectrodeModel potential E₀ 8.31446261815324 298.15 96485.3321233100184 z)
     {a : ℝ} (ha : 0 < a) :
     |1000 * (potential (10 * a) - potential a) - 59.16 / (z : ℝ)| < 0.005 / |(z : ℝ)| := by
   have hz : (z : ℝ) ≠ 0 := by exact_mod_cast model.charge_ne
@@ -478,7 +485,7 @@ theorem subNernstianSlope {observed : ℝ → ℝ} {gain a : ℝ} (ha : 0 < a)
     linear_combination response _ (show 0 < 10 * a by positivity) - response _ ha
   rw [eq, decadeSlope h ha, abs_mul gain, abs_of_pos hg]
   exact ⟨rfl, mul_lt_of_lt_one_left (abs_pos.mpr (mul_ne_zero
-    (modelAssumptions_bridge h).1 (Real.log_pos (by norm_num)).ne')) hg'⟩
+    (IonSelectiveElectrodeModel_bridge h).1 (Real.log_pos (by norm_num)).ne')) hg'⟩
 
 /-- Local slope per log10 activity unit at primary activity a and fixed background B. -/
 theorem mixedDecadeSlope {a B : ℝ} (ha : 0 < a) (hB : 0 ≤ B) :
@@ -490,7 +497,8 @@ theorem mixedDecadeSlope {a B : ℝ} (ha : 0 < a) (hB : 0 ≤ B) :
   have hs := (hlog.const_mul (nernstFactor R T F z)).const_add E₀
   apply HasDerivAt.congr_of_eventuallyEq (hs.congr_deriv ?_)
   · filter_upwards with u
-    rw [(modelAssumptions_bridge h).2 _ (add_pos_of_pos_of_nonneg (mul_pos ha (Real.exp_pos _)) hB)]
+    rw [(IonSelectiveElectrodeModel_bridge h).2 _ (add_pos_of_pos_of_nonneg (mul_pos ha
+  (Real.exp_pos _)) hB)]
     rfl
   · simp
     ring

@@ -16,7 +16,7 @@ Nonemptiness requires a nonempty state space. Independence
 of the absorbing set holds for bounded absorbing sets. The unstable set uses
 complete trajectories with bounded past and alpha-limit contained in the equilibria.
 
-## ModelAssumptions for trajectory persistence
+## Physical Scope for trajectory persistence
 
 * **Premises.** A finite reaction network specifies the source and target multiplicities.
   A global forward solution satisfies the mass-action equation on the nonnegative half-line.
@@ -33,6 +33,13 @@ complete trajectories with bounded past and alpha-limit contained in the equilib
 The proof follows the siphon criterion of Angeli, De Leenheer and Sontag (2007, 2011).
 It applies to the reversible pair for every choice of positive rates. General weakly reversible
 persistence and uniform permanence across initial conditions remain outside its scope.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

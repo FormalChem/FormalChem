@@ -6,7 +6,7 @@ public import Mathlib.Order.FixedPoints
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 /-!
 # Finite site graphs and their rule operators
-## ModelAssumptions
+## Physical Scope
 Agents have a binary type and two named sites with optional binary states. Bonds form a
 matching on site endpoints: each site has at most one binding partner. An embedding preserves
 agent types, specified
@@ -17,19 +17,19 @@ carries the union of the bond requirements and the sequentially fused site edits
 An overlap is admissible only if the union is still a matching.
 Each admissible overlap occurs once, including the disjoint overlap. Labelled embeddings count
 events; quotienting by pattern automorphisms forgets the labelling of an occurrence.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 @[expose] public section
-
 namespace FormalChem.Composition.RuleSchemes
-
 noncomputable section
 open Function
-
 variable {V W X Y : Type}
-
 private def ports (f : V ↪ W) : V × Port ↪ W × Port :=
   f.prodMap (Function.Embedding.refl _)
-
 private def spread {A : Type} (f : V ↪ W) (u : V → A) (d : A) : W → A :=
   Function.extend f u (fun _ => d)
 

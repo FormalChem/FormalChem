@@ -1,5 +1,4 @@
 module
-
 public import FormalChem.Dynamics.CenterManifold
 public import Chemlib.Dynamics.BendixsonDulac
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -11,6 +10,13 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Planar jets, homological equations and coupling to stable modes
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

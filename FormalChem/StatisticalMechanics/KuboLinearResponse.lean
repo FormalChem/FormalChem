@@ -8,6 +8,13 @@ public import Chemlib.StatisticalMechanics.BrownianLangevin
 Time differences are observation time minus perturbation time. The Fourier convention
 is exp(+iωt), so the imaginary part of a passive Debye susceptibility is positive
 at positive frequency. All time and frequency integrals use Lebesgue measure.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

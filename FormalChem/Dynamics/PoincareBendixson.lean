@@ -14,7 +14,7 @@ systems. Orientation is tested immediately after departure and immediately befor
 a possible contact. A first-contact argument extends it to all later times.
 The local coordinates come from the inverse function theorem for the joint C¹ flow.
 
-## ModelAssumptions
+## Physical Scope
 
 `Chemlib.Dynamics.LaSalle.FlowModel` supplies a complete real-time flow solving the
 autonomous ODE.
@@ -40,6 +40,11 @@ The polynomial Hopf field is treated on the forward half-line since its exterior
 solutions can have finite backward lifetime.
 
 Reference: Perko, *Differential Equations and Dynamical Systems*, Chapter 3.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

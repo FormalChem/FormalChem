@@ -27,6 +27,13 @@ the physical threshold equals it, exceeding minus the released energy by the pro
 mass ratio, while for an exothermic reaction the root is negative and the physical threshold is
 zero. Ground-state masses and a stationary target are assumed; excitation of the residual nucleus,
 relativistic corrections and momentum carried by emitted photons are not modelled.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

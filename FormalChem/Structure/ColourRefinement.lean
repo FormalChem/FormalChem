@@ -14,6 +14,13 @@ preceding stable partition.
 For trees, grow an isomorphism between connected induced subgraphs one vertex at a time.
 Neighbour multiplicities supply a fresh vertex of the right colour. Acyclicity forces
 each fresh vertex to have exactly one attachment to the old connected subgraph.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

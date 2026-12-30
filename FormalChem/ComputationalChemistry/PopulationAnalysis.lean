@@ -16,6 +16,13 @@ The assigned charges depend on the choice of basis across atoms and carry no
 claim of physical uniqueness.
 
 Reference: Szabo and Ostlund, Modern Quantum Chemistry (1989), Ch. 3.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

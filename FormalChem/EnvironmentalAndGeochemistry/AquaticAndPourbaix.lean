@@ -16,7 +16,7 @@ public import Mathlib.Tactic.Positivity
 /-!
 # Pourbaix predominance and carbonate buffering
 
-## ModelAssumptions
+## Physical Scope
 
 - **Dimensions and positivity**: Activities are positive and dimensionless. With molar energies, R
   in J/(mol·K), T in K and F in C/mol, potentials are in volts. Physical R, T and F are positive.

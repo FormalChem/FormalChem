@@ -12,6 +12,13 @@ model assumes fixed composition and bath concentration proportional to pressure.
 The coupled model tracks radicals and a precursor that releases secondary radicals.
 
 Semenov, *Chemical Kinetics and Chain Reactions* (1935), Ch. 2.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

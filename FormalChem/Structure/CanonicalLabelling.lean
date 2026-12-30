@@ -13,6 +13,13 @@ The disjoint union of a triangle and a square exhibits a stable class with two o
 
 Reference: H. L. Morgan, “The Generation of a Unique Machine Description for Chemical
 Structures”, Journal of Chemical Documentation 5 (1965), 107–113.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

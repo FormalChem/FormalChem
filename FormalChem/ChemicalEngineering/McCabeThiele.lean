@@ -23,6 +23,13 @@ The integer stage count is antitone in reflux. The initial state and first conta
 independent of reflux. Strict improvement starts at the second contact while the compared
 columns are still operating. At total reflux, Fenske's logarithmic value is a real stage
 requirement; the whole-stage count rounds it up.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

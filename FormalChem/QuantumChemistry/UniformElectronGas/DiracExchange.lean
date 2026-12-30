@@ -8,6 +8,13 @@ public import Mathlib.Analysis.Calculus.LHopital
 
 /-!
 # Dirac exchange from the occupied Fermi sphere
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

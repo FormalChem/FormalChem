@@ -16,9 +16,9 @@ original coordinates. Its resonant radial coefficient uses physical time.
 Reference: Guckenheimer and Holmes, *Nonlinear Oscillations, Dynamical
 Systems, and Bifurcations of Vector Fields* (1983), Chapter 3, §3.4.
 
-## ModelAssumptions
+## HopfBifurcationModel
 
-1. `ModelAssumptions` describes a smooth planar velocity family with an equilibrium at
+1. `HopfBifurcationModel` describes a smooth planar velocity family with an equilibrium at
    zero for every parameter. At the critical parameter the linear part rotates with
    positive frequency `w` and the real part crosses zero at nonzero speed `d`.
 2. The weighted jet evaluates the field at parameter `r²ν` and position `r • z`.
@@ -32,6 +32,13 @@ Systems, and Bifurcations of Vector Fields* (1983), Chapter 3, §3.4.
 5. The resulting small periodic orbits solve the original equation. For a complete
    flow they attract nearby orbits when `a < 0` and are unstable when `a > 0`.
    In the suspended system these conclusions concern each fixed parameter fiber.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -224,7 +231,7 @@ open scoped BoundedContinuousFunction
 open CenterManifold
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
-  {M : CenterManifold.ModelAssumptions X Y}
+  {M : CenterManifold.CenterManifoldModel X Y}
 
 private def liftGraph (h : X → Y) (x : X) : X × Y := (x,h x)
 
@@ -414,13 +421,14 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 frozen parameter and the planar state. A smooth nondegenerate reduced
 velocity gives a branch of full trajectories on the center graph. All
 positive-period returns lie on that same graph. -/
-theorem center_manifold_hopf (M : CenterManifold.ModelAssumptions X Y) (rates : RateAssumptions M)
+theorem center_manifold_hopf (M : CenterManifold.CenterManifoldModel X Y) (rates :
+  RateAssumptions M)
     (C : X ≃L[ℝ] (ℝ × Plane))
     (reduced : ∀ (h : X →ᵇ Y), CenterGraph M h → LipschitzWith 1 h →
-      ∃ F : ℝ → Plane → Plane, Nonempty (HopfBifurcation.ModelAssumptions F) ∧
+      ∃ F : ℝ → Plane → Plane, Nonempty (HopfBifurcation.HopfBifurcationModel F) ∧
         ∀ x, C (velocity M (x, h x)).1 = (0, F (C x).1 (C x).2)) :
     ∃ (h : X →ᵇ Y) (g : CenterGraph M h) (F : ℝ → Plane → Plane)
-      (N : HopfBifurcation.ModelAssumptions F) (B : HopfBranch F N.toPlanarJet),
+      (N : HopfBifurcation.HopfBifurcationModel F) (B : HopfBranch F N.toPlanarJet),
       LipschitzWith 1 h ∧
       (∀ {T : ℝ}, 0 < T → ∀ z : X × Y, M.flow T z = z ↔ z.2 = h z.1 ∧ reducedFlow M g T z.1 = z.1) ∧
       ∀ᶠ r in 𝓝[>] (0:ℝ), let μ := r^2*B.q r
@@ -514,9 +522,10 @@ def fiberGraphPoint (C : X ≃L[ℝ] (ℝ × Plane)) (h : X → Y) (μ : ℝ) (z
 
 omit [CompleteSpace X] [CompleteSpace Y] in
 private theorem graph_branch_stability [FiniteDimensional ℝ X]
-    (M : CenterManifold.ModelAssumptions X Y) (rates : RateAssumptions M) (C : X ≃L[ℝ] (ℝ × Plane))
+    (M : CenterManifold.CenterManifoldModel X Y) (rates : RateAssumptions M) (C : X ≃L[ℝ] (ℝ ×
+  Plane))
     (frozen : ∀ t z, (C (M.flow t z).1).1 = (C z.1).1)
-    {F : ℝ → Plane → Plane} (N : HopfBifurcation.ModelAssumptions F)
+    {F : ℝ → Plane → Plane} (N : HopfBifurcation.HopfBifurcationModel F)
     (h : X →ᵇ Y) (g : CenterGraph M h) (hl : LipschitzWith 1 h)
     (reduced : ∀ x, C (velocity M (x, h x)).1 = (0, F (C x).1 (C x).2)) :
     ∃ B : HopfBranch F N.toPlanarJet,
@@ -604,13 +613,14 @@ private theorem graph_branch_stability [FiniteDimensional ℝ X]
 /-- The lifted periodic branch of a suspended system, with continuous-time
 orbital stability and attraction measured within the conserved parameter fiber. -/
 theorem center_manifold_hopf_stability [FiniteDimensional ℝ X]
-    (M : CenterManifold.ModelAssumptions X Y) (rates : RateAssumptions M) (C : X ≃L[ℝ] (ℝ × Plane))
+    (M : CenterManifold.CenterManifoldModel X Y) (rates : RateAssumptions M) (C : X ≃L[ℝ] (ℝ ×
+  Plane))
     (frozen : ∀ t z, (C (M.flow t z).1).1 = (C z.1).1)
     (reduced : ∀ (h : X →ᵇ Y), CenterGraph M h → LipschitzWith 1 h →
-      ∃ F : ℝ → Plane → Plane, Nonempty (HopfBifurcation.ModelAssumptions F) ∧
+      ∃ F : ℝ → Plane → Plane, Nonempty (HopfBifurcation.HopfBifurcationModel F) ∧
         ∀ x, C (velocity M (x, h x)).1 = (0, F (C x).1 (C x).2)) :
     ∃ (h : X →ᵇ Y) (_ : CenterGraph M h) (F : ℝ → Plane → Plane)
-      (N : HopfBifurcation.ModelAssumptions F) (B : HopfBranch F N.toPlanarJet),
+      (N : HopfBifurcation.HopfBifurcationModel F) (B : HopfBranch F N.toPlanarJet),
       LipschitzWith 1 h ∧ (∀ x, C (velocity M (x,h x)).1 = (0,F (C x).1 (C x).2)) ∧
       ∀ᶠ r in 𝓝[>] (0:ℝ), let μ := r^2*B.q r
         let Φ := levelFlow M.flow (fun p => (C p.1).1) μ frozen
@@ -636,7 +646,7 @@ in each sufficiently small positive-radius branch fiber. The stable coordinate
 of every point on the selected center graph is zero. -/
 theorem spatial_suspension_attracting :
     ∀ᶠ a in 𝓝[>] (0:ℝ), ∃ (o : ODEAssumptions SpatialCenter ℝ)
-      (_ : RateAssumptions o.model) (N : HopfBifurcation.ModelAssumptions (spatialReduced a))
+      (_ : RateAssumptions o.model) (N : HopfBifurcation.HopfBifurcationModel (spatialReduced a))
       (B : HopfBranch (spatialReduced a) N.toPlanarJet)
       (frozen : ∀ t p, (spatialCoordinates (o.flow t p).1).1 = (spatialCoordinates p.1).1),
       N.toPlanarJet.a = -a ∧ CenterGraph o.model (fun _ => (0:ℝ)) ∧

@@ -9,7 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 4.
 
-## ModelAssumptions
+## SignalAveragingModel
 
 A nonempty finite window contains a fixed real signal plus additive, pairwise
 independent, centered square-integrable noise of known common positive standard
@@ -21,6 +21,13 @@ outside the model.
 The variance calculation uses sampled windows. For a continuous Lorentzian
 line the rectangular window is an interval average. Its full width at half
 maximum sets the width-based resolution scale.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -36,7 +43,7 @@ variable {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbab
 variable {e : Fin n → Ω → ℝ} {σ : ℝ}
 
 /-- Noise assumptions on the samples or replicate scans in one window. -/
-structure ModelAssumptions (μ : Measure Ω) (e : Fin n → Ω → ℝ) (σ : ℝ) : Prop where
+structure SignalAveragingModel (μ : Measure Ω) (e : Fin n → Ω → ℝ) (σ : ℝ) : Prop where
   count_pos : 0 < n
   sigma_pos : 0 < σ
   square_integrable : ∀ i, MemLp (e i) 2 μ
@@ -45,8 +52,8 @@ structure ModelAssumptions (μ : Measure Ω) (e : Fin n → Ω → ℝ) (σ : �
   common_variance : ∀ i, variance (e i) μ = σ ^ 2
 
 /-- A realization of the noise assumptions. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (Measure.pi fun _ : Fin 2 => gaussianReal 0 1)
+theorem SignalAveragingModel_nonempty :
+    Nonempty (SignalAveragingModel (Measure.pi fun _ : Fin 2 => gaussianReal 0 1)
       (fun i w => w i) 1) := by
   have law (i : Fin 2) := (measurePreserving_eval (fun _ : Fin 2 => gaussianReal 0 1) i).hasLaw
   refine ⟨⟨by decide, zero_lt_one, fun i => (law i).memLp (memLp_id_gaussianReal 2),
@@ -68,7 +75,7 @@ def boxcar (n : ℕ) (_ : Fin n) : ℝ := 1 / n
 def snr (μ : Measure Ω) (y : Ω → ℝ) : ℝ := |∫ ω, y ω ∂μ| / Real.sqrt (variance y μ)
 
 /-- Expectation of a linearly filtered signal. -/
-theorem filtered_expectation (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ) :
+theorem filtered_expectation (h : SignalAveragingModel μ e σ) (w s : Fin n → ℝ) :
     ∫ ω, filtered w s e ω ∂μ = ∑ i, w i * s i := by
   have hi (i : Fin n) : Integrable (e i) μ := (h.square_integrable i).integrable (by norm_num)
   unfold filtered
@@ -77,7 +84,7 @@ theorem filtered_expectation (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ
   simp [integral_const_mul, integral_add (integrable_const _) (hi _), h.centered]
 
 /-- Variance of a linearly filtered signal. -/
-theorem filtered_variance (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ) :
+theorem filtered_variance (h : SignalAveragingModel μ e σ) (w s : Fin n → ℝ) :
     variance (filtered w s e) μ = σ ^ 2 * energy w := by
   let X (i : Fin n) (ω : Ω) := w i * e i ω
   have hX (i : Fin n) : MemLp (X i) 2 μ := (h.square_integrable i).const_mul _
@@ -93,7 +100,7 @@ theorem filtered_variance (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ) :
       (measurable_const.mul measurable_id)
 
 /-- Normalized weights preserve a constant signal. -/
-theorem normalized_filter_preserves_dc (h : ModelAssumptions μ e σ) (w : Fin n → ℝ)
+theorem normalized_filter_preserves_dc (h : SignalAveragingModel μ e σ) (w : Fin n → ℝ)
     (hw : ∑ i, w i = 1) (c : ℝ) :
     ∫ ω, filtered w (fun _ => c) e ω ∂μ = c := by
   rw [filtered_expectation h, ← Finset.sum_mul, hw, one_mul]
@@ -103,24 +110,24 @@ private lemma boxcar_normalized (hn : 0 < n) : ∑ i, boxcar n i = 1 := by
   simp [boxcar, hn']
 
 /-- Expectation of the ensemble average. -/
-theorem ensemble_mean (h : ModelAssumptions μ e σ) (c : ℝ) :
+theorem ensemble_mean (h : SignalAveragingModel μ e σ) (c : ℝ) :
     ∫ ω, filtered (boxcar n) (fun _ => c) e ω ∂μ = c :=
   normalized_filter_preserves_dc h _ (boxcar_normalized h.count_pos) c
 
 /-- Variance of the uniform average. -/
-theorem boxcar_variance (h : ModelAssumptions μ e σ) (s : Fin n → ℝ) :
+theorem boxcar_variance (h : SignalAveragingModel μ e σ) (s : Fin n → ℝ) :
     variance (filtered (boxcar n) s e) μ = σ ^ 2 / n := by
   rw [filtered_variance h]
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr h.count_pos.ne'
   simp [energy, boxcar, div_eq_mul_inv, pow_two, hn]
 
 /-- Standard deviation of the ensemble average. -/
-theorem ensemble_standard_deviation (h : ModelAssumptions μ e σ) (c : ℝ) :
+theorem ensemble_standard_deviation (h : SignalAveragingModel μ e σ) (c : ℝ) :
     Real.sqrt (variance (filtered (boxcar n) (fun _ => c) e) μ) = σ / Real.sqrt n := by
   rw [boxcar_variance h, Real.sqrt_div (sq_nonneg _), Real.sqrt_sq h.sigma_pos.le]
 
 /-- Signal-to-noise gain from ensemble averaging. -/
-theorem ensemble_snr_gain (h : ModelAssumptions μ e σ) (c : ℝ) :
+theorem ensemble_snr_gain (h : SignalAveragingModel μ e σ) (c : ℝ) :
     snr μ (filtered (boxcar n) (fun _ => c) e) = Real.sqrt n * (|c| / σ) := by
   rw [snr, ensemble_mean h, ensemble_standard_deviation h, div_div_eq_mul_div]
   ring
@@ -132,7 +139,7 @@ theorem normalized_energy_lower_bound (hn : 0 < n) (w : Fin n → ℝ) (hw : ∑
   simpa [energy, hw] using Finset.sum_mul_sq_le_sq_mul_sq Finset.univ w (fun _ => (1 : ℝ))
 
 /-- Uniform weights minimize variance among normalized filters. -/
-theorem boxcar_minimizes_variance (h : ModelAssumptions μ e σ) (w s : Fin n → ℝ)
+theorem boxcar_minimizes_variance (h : SignalAveragingModel μ e σ) (w s : Fin n → ℝ)
     (hw : ∑ i, w i = 1) :
     variance (filtered (boxcar n) s e) μ ≤ variance (filtered w s e) μ := by
   rw [boxcar_variance h, filtered_variance h, ← mul_one_div]
@@ -140,7 +147,7 @@ theorem boxcar_minimizes_variance (h : ModelAssumptions μ e σ) (w s : Fin n �
 
 /-- Savitzky-Golay reproduction: matching the moments through degree d
 preserves the value of every polynomial of that degree at the target t. -/
-theorem polynomial_filter_unbiased (h : ModelAssumptions μ e σ) (w x : Fin n → ℝ)
+theorem polynomial_filter_unbiased (h : SignalAveragingModel μ e σ) (w x : Fin n → ℝ)
     (d : ℕ) (t : ℝ) (a : Fin (d + 1) → ℝ)
     (hm : ∀ k : Fin (d + 1), ∑ i, w i * x i ^ (k : ℕ) = t ^ (k : ℕ)) :
     ∫ ω, filtered w (fun i => ∑ k, a k * x i ^ (k : ℕ)) e ω ∂μ =
@@ -161,7 +168,7 @@ def convolutionSample (k s : Fin n → ℝ) (e : Fin n → Ω → ℝ) : Ω → 
 def matchedKernel (s : Fin n → ℝ) (i : Fin n) : ℝ := s i.rev
 
 /-- Signal-to-noise ratio of the matched filter. -/
-theorem matched_filter_snr (h : ModelAssumptions μ e σ) (s : Fin n → ℝ) :
+theorem matched_filter_snr (h : SignalAveragingModel μ e σ) (s : Fin n → ℝ) :
     snr μ (convolutionSample (matchedKernel s) s e) = Real.sqrt (energy s) / σ := by
   simp only [convolutionSample, matchedKernel, Fin.rev_rev, snr, filtered_expectation h,
     filtered_variance h, ← sq]
@@ -175,7 +182,7 @@ theorem matched_filter_snr (h : ModelAssumptions μ e σ) (s : Fin n → ℝ) :
     nlinarith [Real.sq_sqrt hE]
 
 /-- The matched filter maximizes the signal-to-noise ratio. -/
-theorem matched_filter_optimal (h : ModelAssumptions μ e σ) (k s : Fin n → ℝ) :
+theorem matched_filter_optimal (h : SignalAveragingModel μ e σ) (k s : Fin n → ℝ) :
     snr μ (convolutionSample k s e) ≤ snr μ (convolutionSample (matchedKernel s) s e) := by
   rw [matched_filter_snr h, convolutionSample, snr, filtered_expectation h, filtered_variance h,
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq h.sigma_pos.le]
@@ -300,7 +307,7 @@ theorem lorentzian_resolution_loss {g a center : ℝ} (hg : 0 < g) (ha : 0 < a)
   · exact div_lt_div_of_pos_left hc (by positivity) (by linarith)
 
 /-- Consequences for a fixed replicate signal and any normalized linear filter. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions μ e σ) (c : ℝ) (w : Fin n → ℝ)
+theorem SignalAveragingModel_bridge (h : SignalAveragingModel μ e σ) (c : ℝ) (w : Fin n → ℝ)
     (hw : ∑ i, w i = 1) :
     (∫ ω, filtered (boxcar n) (fun _ => c) e ω ∂μ) = c ∧
     (∀ i, snr μ (filtered (boxcar n) (fun _ => c) e) =

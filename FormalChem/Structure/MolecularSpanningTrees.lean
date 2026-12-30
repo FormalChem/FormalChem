@@ -11,6 +11,13 @@ from its smaller to its larger endpoint in a vertex numbering. The resulting
 incidence Laplacian is the degree matrix minus the adjacency matrix.
 
 Reference: N. Biggs, *Algebraic Graph Theory*, 2nd ed., Ch. 6 (1993).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

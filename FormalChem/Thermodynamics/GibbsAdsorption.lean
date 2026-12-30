@@ -31,6 +31,13 @@ The `1/(R T)` factor appears when changing variables to activity, log-activity, 
 ideal-dilute concentration through `μ = μ° + R T log a`, proved via the chain rule in
 `surfaceExcess_wrt_activity`, `surfaceExcess_wrt_logActivity`, and
 `surfaceExcess_wrt_concentration`.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

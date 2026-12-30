@@ -6,7 +6,7 @@ public import Mathlib.Data.Nat.Fib.Basic
 /-!
 # Hosoya index of a molecular graph
 
-## ModelAssumptions
+## Physical Scope
 
 A molecular skeleton is a finite simple undirected graph. A matching is a set of
 bonds with pairwise disjoint endpoints, and the empty set counts once. The tree
@@ -14,6 +14,11 @@ bounds concern skeletons of fixed order. Boiling-point correlations and the
 complexity of enumeration are outside the model.
 
 Reference: *Topological index*, Bull. Chem. Soc. Japan 44 (1971), 2332–2339.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

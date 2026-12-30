@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Annulene orbital filling and electrocyclic selection rules
 
-## ModelAssumptions
+## Physical Scope
 
 The ring is planar and rigid, with independent electrons, uniform nearest-neighbor
 coupling, and no Jahn–Teller distortion. The closed-form Hückel spectrum is model
@@ -30,6 +30,11 @@ next orbital. These assumptions concern frontier-orbital symmetry and filling.
 
 With these conventions, the bonding indices satisfy `4*k < N ∨ 3*N < 4*k`.
 The thermal selection is conrotatory for `4*n` and disrotatory for `4*n+2`.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

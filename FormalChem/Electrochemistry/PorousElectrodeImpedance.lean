@@ -23,6 +23,13 @@ correction is one third of the axial resistance.
 
 Reference: R. de Levie, On porous electrodes in electrolyte solutions:
 I. Capacitance effects, Electrochimica Acta 8 (1963), 751–780.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -30,11 +30,11 @@ open Chemlib.Foundations.QuantityBridge Chemlib.Kinetics.ReversibleInterface
 open Chemlib.QuantumChemistry.Operators
 open Chemlib.NuclearAndRadiochemistry.RadiocarbonDating (activity)
 
-example (a : TransportAndStoichiometryBridge.ModelAssumptions) (ξ : ℝ) :
+example (a : TransportAndStoichiometryBridge.TransportStoichiometryModel) (ξ : ℝ) :
     change a (fun _ => ξ) = ![-ξ, ξ, ξ, -ξ] :=
   TransportAndStoichiometryBridge.extent_coordinates a ξ
 
-example (f : FilmTheory.ModelAssumptions) :
+example (f : FilmTheory.TwoFilmModel) :
     J f.gas (f.bulkP - f.surfaceP) = J f.pressureSlab (f.surfaceP - f.slope * f.bulkC) :=
   f.gas_flux.trans f.pressure_flux.symm
 
@@ -43,7 +43,7 @@ example (m : DonnanEquilibrium.MembraneAssumptions) :
       m.inside - m.outside = m.transfer.nernstPotentialQ :=
   ⟨m.quotient_eq.1, m.voltage⟩
 
-example {n : ℕ} (m : SurfaceCatalysis.ModelAssumptions n) (i : Fin (n + 1))
+example {n : ℕ} (m : SurfaceCatalysis.SurfaceCatalysisModel n) (i : Fin (n + 1))
     {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     netFlux (m.edge i) ![x, y] = 0 ↔ y / x = m.ratio i := by
   have hd : ![x, y] ∈ domain (m.edge i) := ⟨hx, hy⟩

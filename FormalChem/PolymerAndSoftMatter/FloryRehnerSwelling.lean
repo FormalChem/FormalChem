@@ -10,7 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Flory–Rehner swelling equilibrium
 
-## ModelAssumptions
+## FloryRehnerModel
 
 A homogeneous neutral network swells isotropically in pure solvent. Solvent and
 polymer volumes add. The uptake variable is solvent amount in units of the dry
@@ -23,7 +23,7 @@ the affine Gaussian strand energy and the Flory–Rehner junction contribution
 `-G log J / 2` per dry volume. This volume entropy supplies the linear elastic
 term in the solvent chemical potential.
 
-- **Premise structure**: `SwellingAssumptions` adds interaction χ to `ModelAssumptions`.
+- **Premise structure**: `SwellingAssumptions` adds interaction χ to `FloryRehnerModel`.
 - **Physical idealizations**: The network and solvent form a neutral homogeneous phase.
 - **Validity regime**: Swollen volume exceeds dry volume. Uniqueness uses χ ≤ 1 / 2.
 - **Failure modes**: A dry network lies at the logarithmic singularity.
@@ -38,6 +38,13 @@ swelling. Uniqueness follows by normalizing the chemical potential by the cube r
 polymer fraction.
 
 Reference: P. J. Flory and J. Rehner, Jr., J. Chem. Phys. 11 (1943), 521–526.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -49,7 +56,7 @@ open scoped Topology
 noncomputable section
 
 /-- Thermal and network parameters for swelling. -/
-structure ModelAssumptions extends toNetwork : RubberElasticity.ModelAssumptions where
+structure FloryRehnerModel extends toNetwork : RubberElasticity.RubberElasticityModel where
   /-- Volume of dry polymer. -/
   dryVolume : ℝ
   /-- Solvent molar volume. -/
@@ -64,23 +71,23 @@ structure ModelAssumptions extends toNetwork : RubberElasticity.ModelAssumptions
   temperature_pos : 0 < temperature
 
 /-- Positive temperature data supplied by the swelling model. -/
-def ModelAssumptions.toPositiveTemperature (M : ModelAssumptions) :
+def FloryRehnerModel.toPositiveTemperature (M : FloryRehnerModel) :
     Chemlib.Foundations.Premises.PositiveTemperature where
   T := M.temperature
   T_pos := M.temperature_pos
 
 /-- The temperature projection retains the original value. -/
-theorem ModelAssumptions.toPositiveTemperature_T (M : ModelAssumptions) :
+theorem FloryRehnerModel.toPositiveTemperature_T (M : FloryRehnerModel) :
     M.toPositiveTemperature.T = M.temperature := rfl
 
 /-- The thermal energy scale is positive. -/
-theorem ModelAssumptions.kBT_pos (M : ModelAssumptions) :
+theorem FloryRehnerModel.kBT_pos (M : FloryRehnerModel) :
     0 < M.kB * M.toPositiveTemperature.T :=
   mul_pos M.kB_pos M.toPositiveTemperature.T_pos
 
 /-- Existence of admissible swelling parameters. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  obtain ⟨M⟩ := RubberElasticity.modelAssumptions_nonempty
+theorem FloryRehnerModel_nonempty : Nonempty FloryRehnerModel := by
+  obtain ⟨M⟩ := RubberElasticity.RubberElasticityModel_nonempty
   exact ⟨⟨M, 1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 /-- Uptake and polymer fraction are expressed relative to the dry network. -/
@@ -120,7 +127,7 @@ def elasticPotential (x : ℝ) := x ^ (1 / 3 : ℝ) - x / 2
 def residual (χ a x : ℝ) := mixingPotential χ x + a * elasticPotential x
 
 /-- RT-normalized affine energy from the upstream Gaussian endpoint ensemble. -/
-theorem affine_energy_from_network (M : RubberElasticity.ModelAssumptions) (V T n : ℝ)
+theorem affine_energy_from_network (M : RubberElasticity.RubberElasticityModel) (V T n : ℝ)
     (hT : 0 < T) :
     let s := (1 + n) ^ (1 / 3 : ℝ)
     let a := coupling V M.massDensity M.strandMolarMass
@@ -201,7 +208,7 @@ theorem molarTotalEnergy_hasDerivAt (RT rho Mc χ : ℝ) {D V n₁ : ℝ}
 
 /-- Physical osmotic pressures are minus the corresponding solvent chemical
 potentials divided by its molar volume. Their sum vanishes at stationary uptake. -/
-theorem model_pressure_balance (M : ModelAssumptions) (χ : ℝ) {n₁ : ℝ} (hn : 0 < n₁) :
+theorem model_pressure_balance (M : FloryRehnerModel) (χ : ℝ) {n₁ : ℝ} (hn : 0 < n₁) :
     let V := M.solventMolarVolume
     let RT := RubberElasticity.gasConstant M.toNetwork * M.temperature
     let x := fraction (n₁ * (V / M.dryVolume))
@@ -664,13 +671,13 @@ open Chemlib.Foundations.Premises Chemlib.Foundations.Units
 open Chemlib.Foundations.QuantityBridge Chemlib.Thermodynamics.EquationOfStateClass
 
 /-- An isotropic gel with a temperature-independent interaction parameter. -/
-structure SwellingAssumptions extends toGel : ModelAssumptions where
+structure SwellingAssumptions extends toGel : FloryRehnerModel where
   /-- Polymer–solvent interaction parameter. -/
   chi : ℝ
 
 /-- An athermal gel inherits the positive scales of the elastic network. -/
 theorem swellingAssumptions_nonempty : Nonempty SwellingAssumptions := by
-  obtain ⟨m⟩ := modelAssumptions_nonempty
+  obtain ⟨m⟩ := FloryRehnerModel_nonempty
   exact ⟨⟨m, 0⟩⟩
 
 variable (s : SwellingAssumptions)

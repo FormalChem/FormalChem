@@ -22,6 +22,13 @@ The two cluster remainders are controlled on the physical (positive activity)
 side. We use a local C² extension of the grand pressure to construct an actual
 inverse branch and to give the pressure an ordinary derivative at the origin.
 McMillan and Mayer, J. Chem. Phys. 13 (1945), 276–305.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

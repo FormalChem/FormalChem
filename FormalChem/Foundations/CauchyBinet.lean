@@ -16,6 +16,13 @@ this is Lebesgue measure. An arbitrary coordinate basis contributes its own
 Gram matrix to the coordinate formula.
 
 Reference: Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 0.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -18,6 +18,13 @@ To construct a chain, sort both vectors, find the first deficient coordinate
 and move mass from an earlier surplus. Each step fixes at least one coordinate.
 For the converse, sums of positive parts bound every sorted prefix, with
 equality at the appropriate threshold.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -22,9 +22,9 @@ strengths alone does not fix tradeoffs between different numbers of them.
 The model omits pi bonding and relativistic effects. The AX3E comparison
 predicts only the direction of angular deformation.
 
-## ModelAssumptions
+## VSEPRGeometryModel
 
-1. `ModelAssumptions bond lone` requires `bond_pos` and `bond_lt_lone`. The separate
+1. `VSEPRGeometryModel bond lone` requires `bond_pos` and `bond_lt_lone`. The separate
    predicate `Admissible` requires distinct unit directions.
 2. Pair repulsion varies inversely with chord distance. Within an ideal parent geometry,
    the occupancy rule ranks right-angle contacts lexicographically.
@@ -34,6 +34,13 @@ predicts only the direction of angular deformation.
    distortions outside the belt and antipodal families, respectively.
 5. The centered simplex energy bound and the count of right-angle contacts in each ideal
    arrangement are geometric results independent of the two repulsion weights.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -297,23 +304,23 @@ theorem steric_number_unique_parent (m k : ℕ) (lo : 2 ≤ m + k) (hi : m + k �
 
 /-- Effective positive charges at fixed separation. The empirical input is
 the larger angular demand of a lone domain. -/
-structure ModelAssumptions (bond lone : ℝ) : Prop where
+structure VSEPRGeometryModel (bond lone : ℝ) : Prop where
   /-- Bond repulsion strength is positive. -/
   bond_pos : 0 < bond
   /-- A lone pair repels more strongly than a bond. -/
   bond_lt_lone : bond < lone
 
 /-- Lone-pair strength is positive and exceeds bond strength. -/
-theorem modelAssumptions_bridge {bond lone : ℝ} (h : ModelAssumptions bond lone) :
+theorem vseprGeometryModel_bridge {bond lone : ℝ} (h : VSEPRGeometryModel bond lone) :
     0 < lone ∧ 1 < lone / bond :=
   ⟨h.bond_pos.trans h.bond_lt_lone, (one_lt_div h.bond_pos).2 h.bond_lt_lone⟩
 
 /-- Repulsion increases with the number of lone pairs in a contact. -/
-theorem pair_repulsion_order {bond lone r : ℝ} (h : ModelAssumptions bond lone) (hr : 0 < r) :
+theorem pair_repulsion_order {bond lone r : ℝ} (h : VSEPRGeometryModel bond lone) (hr : 0 < r) :
     bond * bond / r < lone * bond / r ∧ lone * bond / r < lone * lone / r :=
   ⟨div_lt_div_of_pos_right (mul_lt_mul_of_pos_right h.bond_lt_lone h.bond_pos) hr,
    div_lt_div_of_pos_right (mul_lt_mul_of_pos_left h.bond_lt_lone
-     (modelAssumptions_bridge h).1) hr⟩
+     (vseprGeometryModel_bridge h).1) hr⟩
 
 /-- One polar lone pair and three bonds on a common latitude -z with
 azimuthal gaps of 120 degrees. The two chord lengths are read from their
@@ -357,10 +364,10 @@ private theorem pyramidal_cosine_bounds {z : ℝ} (hz : 0 ≤ z) (hz' : z < 1) :
 
 /-- At an interior energy minimum the bond-bond angle of AX3E is strictly
 smaller than the regular AX4 angle. No numerical deformation is fitted. -/
-theorem pyramidal_bond_angle_compression {bond lone z : ℝ} (h : ModelAssumptions bond lone)
+theorem pyramidal_bond_angle_compression {bond lone z : ℝ} (h : VSEPRGeometryModel bond lone)
     (hz : 0 ≤ z) (hz' : z < 1) (hm : IsLocalMin (pyramidalEnergy (lone / bond)) z) :
     Real.arccos ((3*z^2-1)/2) < Real.arccos (-(1/3 : ℝ)) := by
-  have q := (modelAssumptions_bridge h).2
+  have q := (vseprGeometryModel_bridge h).2
   have station := pyramidal_stationarity hz hz' hm
   have hthird : 1/3 < z := by
     by_contra! hle
@@ -521,7 +528,7 @@ theorem octahedral_trans_before_cis :
   decide
 
 /-- Unit bond strength and double lone-pair strength realize the model. -/
-theorem modelAssumptions_nonempty : ModelAssumptions 1 2 :=
+theorem vseprGeometryModel_nonempty : VSEPRGeometryModel 1 2 :=
   ⟨zero_lt_one, by norm_num⟩
 
 end FormalChem.OrganicAndInorganic.VSEPRGeometryPrediction

@@ -27,12 +27,12 @@ Reference: S. Wiggins, *Introduction to Applied Nonlinear Dynamical Systems
 and Chaos* (2nd ed., Springer, 2003), Ch. 18, *Center Manifolds*, pp. 245–269,
 DOI 10.1007/0-387-21749-5_19.
 
-## ModelAssumptions
+## CenterManifoldModel
 
 1. `DominatedModel` describes a complete cutoff flow fixing zero. Its backward time-one
    map splits into linear blocks and a bounded C¹ remainder vanishing to first order.
    The two inequalities in `Gap` control the graph transform and its derivative.
-2. `ModelAssumptions` also requires subexponential growth of the center block and its
+2. `CenterManifoldModel` also requires subexponential growth of the center block and its
    inverse. In particular, every positive real center multiplier equals one.
 3. `ODEAssumptions` supplies the linear backward evolution and a Lipschitz bound on the
    forcing. Its smallness condition yields the time-one estimate used by `exists_centerGraph`.
@@ -42,6 +42,13 @@ DOI 10.1007/0-387-21749-5_19.
 5. The cutoff conclusions apply to original solution segments inside the region of
    agreement. Local graphs can differ, and a flat reduced field can have either stability
    behavior even when all derivatives at zero agree.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -369,7 +376,7 @@ theorem leadingOrder_stability {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.F
 /-- A trial graph determines the stability of the full center–stable system
 when its reduced velocity has a nonzero leading term. -/
 theorem carr_finiteDeterminacy {Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
-    [FiniteDimensional ℝ Y] {M : ModelAssumptions ℝ Y} (r : RateAssumptions M)
+    [FiniteDimensional ℝ Y] {M : CenterManifoldModel ℝ Y} (r : RateAssumptions M)
     (φ : ℝ → Y) (reg : ContDiff ℝ 1 φ) (φ0 : φ 0 = 0)
     (flat : HasFDerivAt φ (0 : ℝ →L[ℝ] Y) 0) {k : ℕ} (hk : 2 ≤ k)
     {c : ℝ} (hc : c ≠ 0) (defect : graphResidual M φ =O[𝓝 0] (fun x => ‖x‖ ^ (k + 1)))

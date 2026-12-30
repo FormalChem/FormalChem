@@ -17,6 +17,13 @@ ionic strength is a mathematical property of the formula. Its physical regime
 is a dilute electrolyte in a continuous dielectric.
 
 Reference: Robinson and Stokes, *Electrolyte Solutions*, 2nd ed. (1959), Ch. 3.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

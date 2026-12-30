@@ -13,7 +13,7 @@ Polarizabilities and dipoles are components in a fixed polarization channel. Int
 are in common units with the squared transition prefactor divided out for an active mode.
 The frequency-corrected line strengths and radiated powers are distinguished explicitly.
 
-## ModelAssumptions
+## RamanScatteringModel
 
 The thermal model has positive ℏ, mode frequency and Boltzmann constant. Thermal
 theorems require positive absolute temperature. The radiated-power ratio also requires
@@ -21,6 +21,13 @@ an incident frequency above the vibrational frequency so the Stokes photon has p
 
 Reference: D. A. Long, *The Raman Effect: A Unified Treatment of the Theory of Raman
 Scattering by Molecules* (2002), Ch. 3–4.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -190,7 +197,7 @@ theorem centrosymmetric_mutual_exclusion (α μ : ℝ → ℝ → ℝ)
   simp [hzero, hu, hd, hm]
 
 /-- Thermal parameters of a positive-frequency harmonic normal mode. -/
-structure ModelAssumptions extends Chemlib.Foundations.Premises.BoltzmannConstant where
+structure RamanScatteringModel extends Chemlib.Foundations.Premises.BoltzmannConstant where
   /-- Reduced Planck constant. -/
   ℏ : ℝ
   /-- Vibrational angular frequency. -/
@@ -201,9 +208,10 @@ structure ModelAssumptions extends Chemlib.Foundations.Premises.BoltzmannConstan
   frequency_pos : 0 < ω
 
 /-- Compatibility projection for the shared positivity premise. -/
-theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
+theorem RamanScatteringModel.boltzmann_pos (self : RamanScatteringModel) : 0 < self.kB :=
+  self.kB_pos
 
-variable (M : ModelAssumptions)
+variable (M : RamanScatteringModel)
 
 /-- Boltzmann factor for one vibrational quantum. -/
 def thermalFactor (T : ℝ) : ℝ := exp (-(M.ℏ * M.ω) / (M.kB * T))
@@ -357,7 +365,7 @@ theorem intensity_ratio_tendsto_one :
 end
 
 /-- Existence of admissible vibrational parameters. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem RamanScatteringModel_nonempty : Nonempty RamanScatteringModel :=
   ⟨{ ℏ := 1, ω := 1, kB := 1, hbar_pos := one_pos, frequency_pos := one_pos, kB_pos := one_pos }⟩
 
 end FormalChem.SpectroscopyAndPhotochemistry.RamanScattering

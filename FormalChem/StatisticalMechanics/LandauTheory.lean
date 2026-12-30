@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Calculus.Taylor
 /-!
 # Landau expansion at a continuous magnetic transition
 
-## ModelAssumptions
+## Physical Scope
 
 The order parameter and its conjugate field are real scalars. The quartic coefficient
 is positive and constant. The quadratic coefficient is linear in temperature with
@@ -18,6 +18,11 @@ positive slope. The reference free energy is constant, so entropy and heat capac
 below refer to the ordering contribution. A positive critical temperature makes
 the heat-capacity jump strictly positive. In the Weiss model the exchange energy
 is `k * Tc`, with positive Boltzmann constant and critical temperature.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

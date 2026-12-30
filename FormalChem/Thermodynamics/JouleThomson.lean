@@ -19,9 +19,9 @@ truncated molar volume as its equation of state.
 Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
 7th ed. (1997), chapters 10–11.
 
-## ModelAssumptions
+## JouleThomsonModel
 
-- **Premise structure**: `ModelAssumptions (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop` (no
+- **Premise structure**: `JouleThomsonModel (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop` (no
   parent; 5 local fields: endpoint continuity `continuous : ContinuousOn θ (Icc lo hi)`, constant
   enthalpy `enthalpy_eq : ∀ p ∈ Icc lo hi, gibbsEnthalpy G (θ p, p) = H₀`, interior smoothness
   `smooth : ∀ p ∈ Ioo lo hi, ContDiffAt ℝ 2 G (θ p, p)`, interior differentiability
@@ -31,7 +31,7 @@ Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
   in `J·K⁻¹` or `J·mol⁻¹·K⁻¹`, and `coefficient` in `K·Pa⁻¹`).
 - **Physical idealizations**: Models steady adiabatic throttling of a single-phase,
   fixed-composition fluid with negligible kinetic and potential energy changes as a regular
-  isenthalp `T = θ(p)` in `(T, p)` Gibbs coordinates (`isenthalpic_slope`, `ModelAssumptions`),
+  isenthalp `T = θ(p)` in `(T, p)` Gibbs coordinates (`isenthalpic_slope`, `JouleThomsonModel`),
   using `C²` smoothness of `G` to invoke Maxwell symmetry (`entropy_pressure_partial`,
   `enthalpy_pressure_partial`); fluid-specific theorems assume locally ideal-gas
   (`idealGas_responses`, `idealGas_throttling`), truncated second-virial (`virial_responses`,
@@ -66,8 +66,15 @@ Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
   ≠ 0`, and `isenthalpic_slope`, `idealGas_responses`, `idealGas_thermal_expansion`,
   `virial_responses`, `virial_vanDerWaals_inversion`, `inversion_iff_pressure_partials`, and
   `vanDerWaals_inversion` are pointwise results independent of the interval record
-  `ModelAssumptions`; moreover, `virial_boyle_iff` requires only `b ≠ 0`, `R ≠ 0`, `t ≠ 0`, and
+  `JouleThomsonModel`; moreover, `virial_boyle_iff` requires only `b ≠ 0`, `R ≠ 0`, `t ≠ 0`, and
   `inversionTemperature_dilute_limit` holds unconditionally for all real `a`, `b`, `R`.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -205,7 +212,7 @@ theorem idealGas_thermal_expansion (hG : ContDiffAt ℝ 2 G z) {n R : ℝ}
 
 /-- One pressure interval on a single regular isenthalp. Endpoint continuity
 suffices; all response hypotheses are needed only in the interior. -/
-structure ModelAssumptions (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop where
+structure JouleThomsonModel (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop where
   /-- Continuity along the pressure interval. -/
   continuous : ContinuousOn θ (Icc lo hi)
   /-- Constant enthalpy along the path. -/
@@ -218,8 +225,8 @@ structure ModelAssumptions (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : P
   capacity_ne : ∀ p ∈ Ioo lo hi, heatCapacity G (θ p, p) ≠ 0
 
 /-- A quadratic Gibbs field has positive heat capacity along the unit isotherm. -/
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions (fun z => -(z.1 ^ 2)) (fun _ => 1) 1 2 1) := by
+theorem JouleThomsonModel_nonempty :
+    Nonempty (JouleThomsonModel (fun z => -(z.1 ^ 2)) (fun _ => 1) 1 2 1) := by
   let G : Field := fun z => -(z.1 ^ 2)
   have enthalpy : gibbsEnthalpy G = fun z => z.1 ^ 2 := by
     funext z
@@ -242,26 +249,26 @@ theorem modelAssumptions_nonempty :
 
 variable {θ : ℝ → ℝ} {lo hi H₀ : ℝ}
 
-private theorem path_slope (M : ModelAssumptions G θ lo hi H₀) {p : ℝ} (hp : p ∈ Ioo lo hi) :
+private theorem path_slope (M : JouleThomsonModel G θ lo hi H₀) {p : ℝ} (hp : p ∈ Ioo lo hi) :
     deriv θ p = coefficient G (θ p, p) :=
   (isenthalpic_slope (M.smooth p hp) (M.temperature_diff p hp)
     (mem_of_superset (Ioo_mem_nhds hp.1 hp.2) (fun s hs => M.enthalpy_eq s ⟨hs.1.le, hs.2.le⟩))
     (M.capacity_ne p hp)).2
 
-private theorem mean_slope (M : ModelAssumptions G θ lo hi H₀) (h : lo < hi) :
+private theorem mean_slope (M : JouleThomsonModel G θ lo hi H₀) (h : lo < hi) :
     ∃ p ∈ Ioo lo hi, coefficient G (θ p, p) = (θ hi - θ lo) / (hi - lo) := by
   obtain ⟨p, hp, he⟩ := exists_deriv_eq_slope θ h M.continuous
     (fun s hs => (M.temperature_diff s hs).differentiableWithinAt)
   exact ⟨p, hp, (path_slope M hp).symm.trans he⟩
 
 /-- Cooling under a pressure drop. -/
-theorem pressureDrop_cools (M : ModelAssumptions G θ lo hi H₀) (h : lo < hi)
+theorem pressureDrop_cools (M : JouleThomsonModel G θ lo hi H₀) (h : lo < hi)
     (hc : ∀ p ∈ Ioo lo hi, 0 < coefficient G (θ p, p)) : θ lo < θ hi := by
   obtain ⟨p, hp, he⟩ := mean_slope M h
   exact sub_pos.mp ((div_pos_iff_of_pos_right (sub_pos.mpr h)).1 (he ▸ hc p hp))
 
 /-- Heating under a pressure drop. -/
-theorem pressureDrop_heats (M : ModelAssumptions G θ lo hi H₀) (h : lo < hi)
+theorem pressureDrop_heats (M : JouleThomsonModel G θ lo hi H₀) (h : lo < hi)
     (hc : ∀ p ∈ Ioo lo hi, coefficient G (θ p, p) < 0) : θ hi < θ lo := by
   obtain ⟨p, hp, he⟩ := mean_slope M h
   have hn := (div_lt_iff₀ (sub_pos.mpr h)).1 (he ▸ hc p hp)
@@ -269,7 +276,7 @@ theorem pressureDrop_heats (M : ModelAssumptions G θ lo hi H₀) (h : lo < hi)
 
 /-- Ideal-gas throttling conserves temperature and internal energy H − pV
 at every pressure of the closed interval. -/
-theorem idealGas_throttling (M : ModelAssumptions G θ lo hi H₀) {n R : ℝ}
+theorem idealGas_throttling (M : JouleThomsonModel G θ lo hi H₀) {n R : ℝ}
     (hp : 0 < lo) (heos : ∀ p ∈ Icc lo hi, ∀ᶠ t in 𝓝 (θ p),
       p * volume G (t, p) = n * R * t) {p : ℝ} (h : p ∈ Icc lo hi) :
     θ p = θ lo ∧ gibbsEnthalpy G (θ p, p) - p * volume G (θ p, p) = H₀ - n * R * θ lo := by

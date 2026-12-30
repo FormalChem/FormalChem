@@ -11,7 +11,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Spin echo: refocusing of static dephasing, transverse relaxation and diffusion
 
-## ModelAssumptions
+## Physical Scope
 
 An ensemble of noninteracting spins precesses in the transverse plane. Each spin carries a
 complex transverse magnetization `M_+` that solves the Bloch equation
@@ -37,6 +37,11 @@ exponent by `1/n²`.
 J-modulation, radiation damping, multi-spin cross relaxation and the detailed pulse
 dynamics lie outside this model: the pulse enters only through its net action on `M_+`, and
 no scalar coupling or dipolar term appears.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

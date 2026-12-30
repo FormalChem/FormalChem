@@ -14,6 +14,13 @@ an algebraic factor. The exact fractions are π/6, π√3/8, and π/(3√2).
 The ordering compares these three ideal contact configurations. Global optimality
 among sphere packings (the Kepler conjecture) and a construction of the hexagonal
 close-packed lattice lie outside the scope of this model.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

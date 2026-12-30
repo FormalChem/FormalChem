@@ -17,6 +17,13 @@ is `1 / (k * T)` as in the Einstein model. The Arrhenius concentration laws are
 low-temperature equivalents of the exact interior minimizers.
 
 Reference: C. Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 20.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

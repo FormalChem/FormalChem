@@ -26,7 +26,7 @@ Applications, 2nd ed. (2001), Ch. 1.
   the total. Opposing currents can produce ratios outside this interval.
 - **Model choices**: The kinetic model couples `FirstOrderRateLaws.IsSolution`
   (`n′ = -k n`) to the analyte current `I = -z F n′`. The separate reaction
-  extent formula uses `FaradayLaws.ModelAssumptions`. The bias identity assumes
+  extent formula uses `FaradayLaws.FaradayLawsModel`. The bias identity assumes
   integrable currents, analyte charge `z F n` and arbitrary signed background charge.
 - **Validity window**: The current formula and finite-time balance are identities
   for any real rate coefficient `k` (s⁻¹) and oriented interval. Physical elapsed
@@ -34,6 +34,13 @@ Applications, 2nd ed. (2001), Ch. 1.
 - **Failure modes**: Residual analyte reduces the ideal charge by `z F n(T)`.
   A zero rate leaves the initial amount unchanged. A positive net background
   charge increases the apparent amount by that charge divided by `z F`.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -174,7 +181,7 @@ theorem exhaustive_amount_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : �
 
 /-- Faradaic charge derived from the electrolysis laws. -/
 theorem faradayCharge_of_faradayLaws {z : ℕ} {M T : ℝ} {I : ℝ → ℝ}
-    (run : FormalChem.Electrochemistry.FaradayLaws.ModelAssumptions z M I 0 T) :
+    (run : FormalChem.Electrochemistry.FaradayLaws.FaradayLawsModel z M I 0 T) :
     charge I T = faradayCharge z Chemlib.Foundations.Units.faradayConstant.value
       (FormalChem.Electrochemistry.FaradayLaws.extent run.productRate 0 T) :=
   FormalChem.Electrochemistry.FaradayLaws.charge_eq_faraday_mul_extent run

@@ -23,6 +23,13 @@ compare isothermal first-order reactors at equal conversion. Two linear thermal 
 carry the entire hot utility duty in series. A uniform bed consumes part of a fixed pressure
 budget upstream of a local binary membrane at fixed feed composition. Fenske stages are
 continuous equivalents at total reflux. The finite column uses saturated liquid feed.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

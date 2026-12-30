@@ -27,7 +27,7 @@ the two occupations coincide and the two energies agree identically. The stateme
 about that energy comparison alone, not about tetrahedral spin crossover, and not about
 the kinetics of interconversion between the two occupations.
 
-## ModelAssumptions
+## Physical Scope
 
 An ideal crystal field splits the five d orbitals into a triplet and a doublet.
 The octahedral and tetrahedral splitting parameters are independent. The model
@@ -47,6 +47,11 @@ doublet. The low-spin occupations fill the triplet to capacity first. At d⁶ th
 high-spin electron pairs in the triplet. Counting pairs in both configurations gives a
 low-spin energy advantage precisely when the splitting exceeds the pairing cost for d⁴
 through d⁷.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

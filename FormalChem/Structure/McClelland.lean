@@ -20,6 +20,13 @@ this counts the positive bonding levels twice, in units of the resonance integra
 
 Reference: B. J. McClelland, “Properties of the Latent Roots of a Matrix: The Estimation
 of π-Electron Energies”, J. Chem. Phys. 54 (1971), 640–643.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

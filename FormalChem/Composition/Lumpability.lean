@@ -10,6 +10,13 @@ probability (or rate) into each target block must agree for all microscopic
 states with the same observable. Laws are row vectors.
 
 Reference: Kemeny and Snell, *Finite Markov Chains* (1960), Chapter 6.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

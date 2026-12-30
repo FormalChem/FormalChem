@@ -17,13 +17,21 @@ the allowed phase space is proportional to u^2 du times the squared neutrino
 energy. Linear and quadratic kinetic energy dispersions describe the
 ultrarelativistic and nonrelativistic approximations, respectively.
 
-## ModelAssumptions
+## BetaDecayEnergeticsModel
 
-- **Premise structure**: `ModelAssumptions` carries a positive light speed in SI coordinates.
+- **Premise structure**: `BetaDecayEnergeticsModel` carries a positive light speed in SI
+  coordinates.
 - **Physical idealizations**: Atomic masses omit binding corrections and neutrinos are massless.
 - **Validity regime**: Use rest masses and a common inertial frame for the energy balance.
 - **Failure modes**: Zero light speed loses the sign of a mass defect.
 - **Regime-independent results**: The conversion is linear for signed mass differences.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -206,38 +214,39 @@ theorem no_common_mean_fraction {e a : ℝ} (he : 0 < e) (ha : 0 < a) :
 open Chemlib.Foundations.Units Chemlib.Foundations.QuantityBridge
 
 /-- Speed converting a rest mass into its rest energy. -/
-structure ModelAssumptions where
+structure BetaDecayEnergeticsModel where
   /-- Speed of light. -/
   c : Quantity Velocity
   /-- The speed of light is positive. -/
   c_pos : 0 < c.value
 
 /-- The SI speed of light in metres per second. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem BetaDecayEnergeticsModel_nonempty : Nonempty BetaDecayEnergeticsModel :=
   ⟨⟨⟨299792458⟩, by norm_num⟩⟩
 
 /-- Signed mass defect converted to energy in joules. -/
-def massEnergy (s : ModelAssumptions) (m : Quantity (base .mass)) : Quantity Energy :=
+def massEnergy (s : BetaDecayEnergeticsModel) (m : Quantity (base .mass)) : Quantity Energy :=
   Quantity.cast (by dim_eq) (m * s.c.pow 2)
 
 /-- SI coordinate of the mass-energy conversion. -/
-@[chemlib_simp] theorem massEnergy_value (s : ModelAssumptions) (m : Quantity (base .mass)) :
+@[chemlib_simp] theorem massEnergy_value (s : BetaDecayEnergeticsModel) (m : Quantity (base
+  .mass)) :
     (massEnergy s m).value = m.value * s.c.value ^ 2 := rfl
 
 /-- Energy release computed before or after taking the mass difference. -/
-theorem mass_defect_release (s : ModelAssumptions) (p d : Quantity (base .mass)) :
+theorem mass_defect_release (s : BetaDecayEnergeticsModel) (p d : Quantity (base .mass)) :
     massEnergy s (p - d) = massEnergy s p - massEnergy s d := by
   quantity_bridge sub_mul p.value d.value (s.c.value ^ 2)
 
 /-- A positron channel opens precisely above the two-electron atomic mass threshold. -/
-theorem betaPlus_SI_iff (s : ModelAssumptions) (p d m : Quantity (base .mass)) (z : ℕ) :
+theorem betaPlus_SI_iff (s : BetaDecayEnergeticsModel) (p d m : Quantity (base .mass)) (z : ℕ) :
     0 < (massEnergy s (p - (d + m))).value ↔
       2 * m.value < atom p.value m.value (z + 1) - atom d.value m.value z := by
   rw [massEnergy_value, mul_pos_iff_of_pos_right (sq_pos_of_pos s.c_pos)]
   exact betaPlus_open_iff p.value d.value m.value z
 
 /-- Rest-energy ratios reduce to mass ratios, independently of light speed. -/
-theorem restEnergy_ratio (s : ModelAssumptions) (p d : Quantity (base .mass)) :
+theorem restEnergy_ratio (s : BetaDecayEnergeticsModel) (p d : Quantity (base .mass)) :
     sameDimRatio (massEnergy s p) (massEnergy s d) = sameDimRatio p d := by
   quantity_bridge mul_div_mul_right p.value d.value (sq_pos_of_pos s.c_pos).ne'
 

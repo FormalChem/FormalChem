@@ -28,6 +28,13 @@ barrier with a common slope and prefactor. Solvent and substituent effects are
 separable only for the explicitly factored rate ratio. Cubic plane spacing is geometric
 and implies no diffraction intensity. Fracture bounds use a scalar effective modulus
 and a common crack geometry and surface energy.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -90,7 +97,7 @@ theorem macrocycle_selectivity (M : ThermalState) (Hfree Hbound saddle : ℝ)
 
 open HammettMicroscopic GrunwaldWinsteinSolventScale in
 /-- With separable rate factors the solvent residual is the microscopic Hammett shift. -/
-theorem substituent_residual (M : GrunwaldWinsteinSolventScale.ModelAssumptions)
+theorem substituent_residual (M : GrunwaldWinsteinSolventScale.GrunwaldWinsteinModel)
     (r : Reaction) (o s : Solvent) (t : ThermalState)
     {A q α : ℝ} (N σ : ℝ) {E φ : ℝ → ℝ} (hA : 0 < A)
     (hφ : ∀ x, HasDerivAt φ α x) (hE : ∀ u, HasDerivAt E (-q) u) :
@@ -117,7 +124,7 @@ open GriffithFracture VoigtReussBounds MeasureTheory in
 /-- Voigt and Reuss moduli bracket the Griffith threshold at fixed crack length. -/
 theorem composite_fracture_bounds {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    {p : Phases} {A : Set (Field X Y)} (h : VoigtReussBounds.ModelAssumptions p)
+    {p : Phases} {A : Set (Field X Y)} (h : VoigtReussBounds.VoigtReussBoundsModel p)
     (ha : phaseConstants 1 1 ∈ A) (hr : 0 < reuss μ ν p) {a γ : ℝ}
     (hl : 0 < a) (hg : 0 ≤ γ) :
     criticalStress (effective μ ν p A) γ a ∈

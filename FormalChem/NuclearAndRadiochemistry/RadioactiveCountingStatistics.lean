@@ -21,7 +21,7 @@ at an incoming event. In a non-extending detector only accepted arrivals start
 dead intervals, so these intervals are disjoint. The two stationary counting
 rules below express these respective live fractions.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `DetectorCountingAssumptions` combines incident slots and live time.
 - **Physical idealizations**: Source and background give a stationary combined Poisson input.

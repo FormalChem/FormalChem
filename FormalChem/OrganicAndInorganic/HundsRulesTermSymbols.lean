@@ -18,7 +18,7 @@ projection pairs. Character equality compares the multiplicity of every weight.
 Spin projections, total spin and angular momentum J use doubled units.
 Orbital projections and L use ordinary units.
 
-## ModelAssumptions
+## HundsRulesModel
 
 For an isolated atom or free ion in LS coupling, Hund's discrete term choice
 prioritizes spin and then orbital angular momentum. Within that term a
@@ -29,6 +29,13 @@ quenching. The character identities depend only on Pauli counting.
 
 Reference: F. A. Cotton, *Chemical Applications of Group Theory*, 3rd ed.
 (1990), §9.2, “Electronic Structures of Free Atoms and Ions.”
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -255,7 +262,7 @@ theorem lande_interval_rule (a : ℝ) (t : Term) (j : ℕ) :
 
 /-- The empirical sign change and first-order spectrum in the selected LS term.
 Only allowed levels constrain the supplied energy function. -/
-structure ModelAssumptions (l n : ℕ) (a origin : ℝ) (energy : ℕ → ℝ) : Prop where
+structure HundsRulesModel (l n : ℕ) (a origin : ℝ) (energy : ℕ → ℝ) : Prop where
   /-- Positive coupling below half filling. -/
   below : n < 2 * l + 1 → 0 < a
   /-- Negative coupling above half filling. -/
@@ -276,7 +283,7 @@ private theorem angular_factor_increases (t : Term) {j k : ℕ} (h : j < k) :
 
 /-- Below half filling the lowest J minimizes energy. -/
 theorem hund_third_below {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
-    (h : ModelAssumptions l n a origin energy) (hn : n < 2 * l + 1) :
+    (h : HundsRulesModel l n a origin energy) (hn : n < 2 * l + 1) :
     IsGroundLevel (hundTerm l n) energy (lowerJ (hundTerm l n)) := by
   obtain ⟨hl, _⟩ := endpoints (hundTerm l n)
   refine ⟨hl, fun k hk hne => ?_⟩
@@ -286,7 +293,7 @@ theorem hund_third_below {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
 
 /-- Above half filling the highest J minimizes energy. -/
 theorem hund_third_above {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
-    (h : ModelAssumptions l n a origin energy) (hn : 2 * l + 1 < n) :
+    (h : HundsRulesModel l n a origin energy) (hn : 2 * l + 1 < n) :
     IsGroundLevel (hundTerm l n) energy (upperJ (hundTerm l n)) := by
   obtain ⟨_, hu⟩ := endpoints (hundTerm l n)
   refine ⟨hu, fun k hk hne => ?_⟩
@@ -301,8 +308,8 @@ theorem half_filled_level (l : ℕ) (hl : l = 1 ∨ l = 2) (j : ℕ) :
     norm_num [AllowedJ, lowerJ, upperJ, Nat.dist, hundTerm, capacity] <;> omega
 
 /-- Existence of energies satisfying the level assumptions. -/
-theorem modelAssumptions_satisfiable (l n : ℕ) :
-    ∃ (a origin : ℝ) (energy : ℕ → ℝ), ModelAssumptions l n a origin energy := by
+theorem HundsRulesModel_satisfiable (l n : ℕ) :
+    ∃ (a origin : ℝ) (energy : ℕ → ℝ), HundsRulesModel l n a origin energy := by
   let a : ℝ := if n < 2 * l + 1 then 1 else -1
   refine ⟨a, 0, landeShift a (hundTerm l n), ?_, ?_, ?_⟩
   · intro hn
@@ -313,8 +320,8 @@ theorem modelAssumptions_satisfiable (l n : ℕ) :
 
 /-- The reconstructed term occurs, attains both Hund maxima, and has the
 unique lowest allowed fine-structure level for the assumed energy law. -/
-theorem modelAssumptions_bridge {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
-    (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l) (h : ModelAssumptions l n a origin energy) :
+theorem HundsRulesModel_bridge {l n : ℕ} {a origin : ℝ} {energy : ℕ → ℝ}
+    (hl : l = 1 ∨ l = 2) (hn : n ≤ capacity l) (h : HundsRulesModel l n a origin energy) :
     hundTerm l n ∈ shellTerms l n ∧
     (∀ t ∈ shellTerms l n, t.2 ≤ (hundTerm l n).2 ∧
       (t.2 = (hundTerm l n).2 → t.1 ≤ (hundTerm l n).1)) ∧
@@ -331,9 +338,9 @@ theorem modelAssumptions_bridge {l n : ℕ} {a origin : ℝ} {energy : ℕ → �
   · simpa [not_le.mpr hgt] using hund_third_above h hgt
 
 /-- An explicit shell admits the model assumptions. -/
-theorem modelAssumptions_nonempty :
-    ∃ a origin energy, Nonempty (ModelAssumptions 1 1 a origin energy) := by
-  obtain ⟨a, origin, energy, h⟩ := modelAssumptions_satisfiable 1 1
+theorem HundsRulesModel_nonempty :
+    ∃ a origin energy, Nonempty (HundsRulesModel 1 1 a origin energy) := by
+  obtain ⟨a, origin, energy, h⟩ := HundsRulesModel_satisfiable 1 1
   exact ⟨a, origin, energy, ⟨h⟩⟩
 
 end FormalChem.OrganicAndInorganic.HundsRulesTermSymbols

@@ -12,6 +12,13 @@ space, with its relative topology. Compactness of an orbit closure is taken in t
 
 References: M. W. Hirsch, *Systems of differential equations that are competitive or
 cooperative II* (1985); M. W. Hirsch and H. L. Smith, *Monotone dynamical systems*, §1.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

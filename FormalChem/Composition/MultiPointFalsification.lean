@@ -15,7 +15,7 @@ public import Mathlib.Tactic.Ring
 /-!
 # Falsifying shared parameters with bounded observations
 
-## ModelAssumptions
+## Physical Scope
 
 - **Physical interpretation**. Temperatures are in kelvin, pressures use a common unit,
   and reaction quotients and activities are dimensionless and positive. Potentials may
@@ -37,6 +37,7 @@ with fewer hypotheses. The indexed results exclude a fit to a whole series using
 only the indicated observations. `TwoPointObservationAssumptions` packages the first
 two measurements when both are positive. The benchmarks are
 synthetic and use normalized constants except in the 298.15 K Nernst examples.
+- Quantities use the units and types declared by this module.
 -/
 
 @[expose] public section

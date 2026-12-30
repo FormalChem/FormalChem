@@ -21,6 +21,13 @@ multiplicities as model input. All selections refer to orbital symmetry of a
 concerted path. Geometric accessibility and reaction rates lie outside the model.
 
 Reference: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

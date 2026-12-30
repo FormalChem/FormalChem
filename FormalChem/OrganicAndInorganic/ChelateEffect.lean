@@ -16,6 +16,13 @@ n site-labelled waters independently accesses the free cells and the bound
 ligand has sigma equivalent closure modes. This is an ideal counting model;
 interactions, specific solvation and ring strain are outside its scope.
 Macrocycle comparisons use the same bound states and the same binding enthalpy.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

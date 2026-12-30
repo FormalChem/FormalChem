@@ -6,7 +6,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
 /-!
 # Raman depolarization ratios and vibrational symmetry classification
 
-## ModelAssumptions
+## Physical Scope
 
 Each entry of the real 3 × 3 derived tensor is the slope of the upstream scalar Placzek
 polarizability in one normal coordinate. For an isotropic ensemble we evaluate
@@ -30,6 +30,11 @@ and nonzero skew response the ratio exceeds 3 / 4, or is infinite if the paralle
 intensity vanishes. Finite experimental ratios require positive parallel power.
 
 Reference: D. A. Long, *Raman Spectroscopy* (1977), Ch. 3.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

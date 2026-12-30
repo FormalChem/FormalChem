@@ -16,7 +16,7 @@ The Fourier variable is angular wave number. We use the orthogonal splitting
 of physical space into one longitudinal coordinate and a transverse complex
 plane, both with ordinary Lebesgue volume.
 
-## ModelAssumptions
+## StructureFactorModel
 
 The classical homogeneous fluid has positive number density, volume, temperature
 and Boltzmann constant. Its connected pair correlation is integrable. The
@@ -28,6 +28,13 @@ fixed temperature and the thermodynamic-limit pair-count identity. Spatial
 clustering is an independent hypothesis in the decorrelation result.
 
 Reference: Hansen and McDonald, *Theory of Simple Liquids*, 4th ed. (2013), Ch. 4.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -337,7 +344,7 @@ theorem fluctuation_response {Z : ℕ → ℝ} {β b μ kB T : ℝ} (D : GrandDo
 
 /-- Thermodynamic state and the two physical identities relating pair counts
 and the fixed-temperature density response to the grand ensemble. -/
-structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
+structure StructureFactorModel extends PositiveTemperature, BoltzmannConstant where
   /-- Canonical partition functions. -/
   Z : ℕ → ℝ
   /-- Inverse temperature. -/
@@ -374,13 +381,15 @@ structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
   pairCount : numberVariance Z β μ = meanNumber Z β μ * (1 + ρ * ∫ x, totalCorrelation g x)
 
 /-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
-theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+theorem StructureFactorModel.temperature_pos (self : StructureFactorModel) : 0 < self.T :=
+  self.T_pos
 
 /-- Compatibility migration alias for `BoltzmannConstant.kB_pos`. -/
-theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
+theorem StructureFactorModel.boltzmann_pos (self : StructureFactorModel) : 0 < self.kB :=
+  self.kB_pos
 
 /-- Equal weights for the empty and two-particle sectors give mean and variance one. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem StructureFactorModel_nonempty : Nonempty StructureFactorModel := by
   let sectors : Finset ℕ := {0, 2}
   let Z : ℕ → ℝ := fun n => if n ∈ sectors then 1 else 0
   have outside (j : ℕ) (μ : ℝ) (n : ℕ) (hn : n ∉ sectors) : momentTerm Z 1 j μ n = 0 := by
@@ -412,7 +421,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     pairCount := by simp [variance, mean, totalCorrelation] }⟩
 
 /-- Compressibility sum rule for the zero mode. -/
-theorem compressibility_sum_rule (M : ModelAssumptions) :
+theorem compressibility_sum_rule (M : StructureFactorModel) :
     structureFactor M.ρ M.g 0 = (numberVariance M.Z M.β M.μ / meanNumber M.Z M.β M.μ : ℝ) ∧
       numberVariance M.Z M.β M.μ / meanNumber M.Z M.β M.μ = M.ρ * M.kB * M.T * M.κ := by
   have hn : meanNumber M.Z M.β M.μ ≠ 0 := M.mean_eq ▸ (mul_pos M.density_pos M.volume_pos).ne'
@@ -425,25 +434,25 @@ theorem compressibility_sum_rule (M : ModelAssumptions) :
     field_simp at hd ⊢
     linear_combination -(M.kB * M.T) * hd - numberVariance M.Z M.β M.μ * M.inverseTemperature
 
-private theorem structureFactor_zero_thermodynamic (M : ModelAssumptions) :
+private theorem structureFactor_zero_thermodynamic (M : StructureFactorModel) :
     structureFactor M.ρ M.g 0 = ((M.ρ * M.kB * M.T * M.κ : ℝ) : ℂ) := by
   obtain ⟨hS, hV⟩ := compressibility_sum_rule M
   rw [hS, hV]
 
 /-- Long-wavelength compressibility relation. -/
-theorem compressibility_limit (M : ModelAssumptions) :
+theorem compressibility_limit (M : StructureFactorModel) :
     Tendsto (structureFactor M.ρ M.g) (𝓝 0) (𝓝 ((M.ρ * M.kB * M.T * M.κ : ℝ) : ℂ)) := by
   rw [← structureFactor_zero_thermodynamic]
   exact structureFactor_tendsto_zeroWave M.ρ M.correlation_integrable
 
 /-- Positivity of the zero mode. -/
-theorem zeroWave_pos (M : ModelAssumptions) (hκ : 0 < M.κ) :
+theorem zeroWave_pos (M : StructureFactorModel) (hκ : 0 < M.κ) :
     0 < (structureFactor M.ρ M.g 0).re := by
   rw [structureFactor_zero_thermodynamic, Complex.ofReal_re]
   exact mul_pos (mul_pos (mul_pos M.density_pos M.boltzmann_pos) M.temperature_pos) hκ
 
 /-- Ideal gas compressibility. -/
-theorem ideal_compressibility (M : ModelAssumptions) (hκ : M.κ = 1 / (M.ρ * M.kB * M.T)) :
+theorem ideal_compressibility (M : StructureFactorModel) (hκ : M.κ = 1 / (M.ρ * M.kB * M.T)) :
     structureFactor M.ρ M.g 0 = 1 := by
   have hp := mul_pos (mul_pos M.density_pos M.boltzmann_pos) M.temperature_pos
   rw [structureFactor_zero_thermodynamic, hκ, one_div, mul_inv_cancel₀ hp.ne', Complex.ofReal_one]

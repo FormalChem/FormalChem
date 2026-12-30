@@ -20,9 +20,10 @@ Rayleigh–Schrödinger coefficients refer to an analytic eigenvalue at zero.
 References: C. Møller and M. S. Plesset, Phys. Rev. **46**, 618–622 (1934);
 A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, ch. 6.
 
-## ModelAssumptions
+## MollerPlessetReferenceModel
 
-1. `ModelAssumptions` extends the Brillouin reference data with orbital energies, a diagonal
+1. `MollerPlessetReferenceModel` extends the Brillouin reference data with orbital energies, a
+  diagonal
    Fock representation, one- and two-slot contributions to the reference row and the double
    substitution integral rule.
 2. A stationary single determinant defines the finite canonical orbital partition.
@@ -31,6 +32,13 @@ A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, ch. 6.
 4. Near degeneracy can amplify corrections and a vanishing excitation gap can invalidate
    division by the energy difference.
 5. `determinant_normalized` uses only the occupation basis and determinant indexing.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -203,7 +211,7 @@ theorem reference_ground (ε : Orb n m → ℝ) (hg : PositiveGap ε) (x : Excit
 Hamiltonian. In each local term every hole must be an active slot. For two
 substitutions the active pair's matrix element is the antisymmetrized integral
 with the retained-slot phase convention. -/
-structure ModelAssumptions (n m : ℕ)
+structure MollerPlessetReferenceModel (n m : ℕ)
     extends Chemlib.QuantumChemistry.BrillouinTheorem.HartreeFockSystem n m where
   /-- Canonical orbital energies. -/
   ε : Orb n m → ℝ
@@ -221,7 +229,7 @@ structure ModelAssumptions (n m : ℕ)
   pairEntry : ∀ q : Double n m, two q.1 (.inr (.inl q)) =
     g (.inl q.1.val.1) (.inl q.1.val.2) (.inr q.2.val.1) (.inr q.2.val.2)
 
-variable (M : ModelAssumptions n m)
+variable (M : MollerPlessetReferenceModel n m)
 
 /-- Action of the one-particle Fock matrix on a canonical orbital. -/
 def fockOrbital (p : Orb n m) : Chemlib.QuantumChemistry.BrillouinTheorem.Space n m :=
@@ -375,15 +383,15 @@ def denominator (ε : Orb n m → ℝ) (q : Double n m) : ℝ :=
   ε (.inl q.1.val.1) + ε (.inl q.1.val.2) - ε (.inr q.2.val.1) - ε (.inr q.2.val.2)
 
 /-- Two-electron integral associated with the excited pair. -/
-def integral (M : ModelAssumptions n m) (q : Double n m) : ℝ :=
+def integral (M : MollerPlessetReferenceModel n m) (q : Double n m) : ℝ :=
   M.g (.inl q.1.val.1) (.inl q.1.val.2) (.inr q.2.val.1) (.inr q.2.val.2)
 
 /-- Second-order correlation energy from double excitations. -/
-def correlation (M : ModelAssumptions n m) : ℝ :=
+def correlation (M : MollerPlessetReferenceModel n m) : ℝ :=
   ∑ q : Double n m, (electronic M none (doubleIndex q)) ^ 2 / denominator M.ε q
 
 /-- Correlation energy written as a sum over orbital integrals. -/
-theorem correlation_integrals (M : ModelAssumptions n m) :
+theorem correlation_integrals (M : MollerPlessetReferenceModel n m) :
     correlation M = -∑ q : Double n m, integral M q ^ 2 /
       (M.ε (.inr q.2.val.1) + M.ε (.inr q.2.val.2) - M.ε (.inl q.1.val.1) - M.ε
         (.inl q.1.val.2)) := by
@@ -397,7 +405,8 @@ theorem correlation_integrals (M : ModelAssumptions n m) :
   ring
 
 /-- Inactive channels contribute nothing at second order. -/
-theorem inactive_second_order (M : ModelAssumptions n m) (i : Fin n) (a : Fin m) (d : ℝ) :
+theorem inactive_second_order (M : MollerPlessetReferenceModel n m) (i : Fin n) (a : Fin m) (d
+  : ℝ) :
     fluctuation M none (singleIndex i a) ^ 2 / d = 0 ∧
       ∀ u : Higher n m, fluctuation M none (higherIndex u) ^ 2 / d = 0 := by
   simp [singles_vanish, higher_vanish]
@@ -435,7 +444,7 @@ theorem denominator_negative (ε : Orb n m → ℝ) (hg : PositiveGap ε) (q : D
   linarith [hg q.1.val.1 q.2.val.1, hg q.1.val.2 q.2.val.2]
 
 /-- Correlation is nonpositive and is negative exactly for nonzero coupling. -/
-theorem correlation_sign (M : ModelAssumptions n m) (hg : PositiveGap M.ε) :
+theorem correlation_sign (M : MollerPlessetReferenceModel n m) (hg : PositiveGap M.ε) :
     correlation M ≤ 0 ∧ (correlation M < 0 ↔ ∃ q : Double n m,
       electronic M none (doubleIndex q) ≠ 0) := by
   have hd := denominator_negative _ hg
@@ -450,7 +459,7 @@ theorem correlation_sign (M : ModelAssumptions n m) (hg : PositiveGap M.ε) :
   rw [div_lt_iff_of_neg (hd q), zero_mul, sq_pos_iff]
 
 /-- An analytic MP branch and its first three coefficients under a positive gap. -/
-theorem mp_expansion (M : ModelAssumptions n m) (hg : PositiveGap M.ε) :
+theorem mp_expansion (M : MollerPlessetReferenceModel n m) (hg : PositiveGap M.ε) :
     let R := series M (fun x => (reference_ground _ hg x).ne')
     ∃ (e : ℂ → ℂ) (w : ℂ → Fin (dim n m) → ℂ), AnalyticAt ℂ e 0 ∧
       (∀ᶠ t in 𝓝 0, R.Eigenpair t (e t) (w t)) ∧
@@ -522,7 +531,7 @@ private theorem pair_double :
   rw [pair_row, virBra, bra_ket]
   norm_num [doubleIndex, onlyPair, slots, Function.update, minor, delta]
 
-private def minimalModel : ModelAssumptions 2 2 where
+private def minimalModel : MollerPlessetReferenceModel 2 2 where
   H := pairHamiltonian
   symmetric := pair_symmetric
   h := Matrix.diagonal orbitalEnergy
@@ -555,7 +564,7 @@ private def minimalModel : ModelAssumptions 2 2 where
 
 /-- Two electrons, two spatial levels, four singles and one double. The
 occupied/virtual spin energies are 0/1 and the pair matrix element is 1. -/
-theorem minimal_basis_witness : ∃ M : ModelAssumptions 2 2, PositiveGap M.ε ∧
+theorem minimal_basis_witness : ∃ M : MollerPlessetReferenceModel 2 2, PositiveGap M.ε ∧
     (∀ i, M.ε (.inl i) = 0) ∧ (∀ a, M.ε (.inr a) = 1) ∧
     (∀ q : Double 2 2, electronic M none (doubleIndex q) = 1) ∧
     correlation M = -(1/2 : ℝ) ∧ correlation M < 0 := by

@@ -20,6 +20,13 @@ Its apparent order is the logarithmic pressure derivative of equilibrium coverag
 Comparing against molecular Langmuir adsorption at equal activity `x = K*p`, dissociative coverage
 exceeds molecular coverage for `0 < x < 1`, is smaller for `1 < x`, and agrees at `x = 0, 1`.
 At `x = 1/4` the two coverages are `1/3` and `1/5`, respectively.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

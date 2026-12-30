@@ -10,7 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 # Closed-shell Roothaan–Hall equations and finite-basis Kohn–Sham ensembles
 
-## ModelAssumptions
+## Physical Scope
 
 The Roothaan–Hall model uses a finite basis of linearly independent real
 atomic orbitals, with two electrons per occupied spatial orbital.
@@ -41,6 +41,11 @@ The Kohn–Sham ensemble model uses the following conventions.
 
 C. C. J. Roothaan, Rev. Mod. Phys. 23 (1951), 69–89.
 W. Kohn and L. J. Sham, Phys. Rev. 140 (1965), A1133–A1138.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

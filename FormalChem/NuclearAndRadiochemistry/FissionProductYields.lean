@@ -29,6 +29,13 @@ Any other branch leaves the selected chain without feeding back into it.
 Independent production at the stable member is included. All
 direct yields are nonnegative and sum to the selected mass yield, and each
 on-chain branching fraction lies between zero and one.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

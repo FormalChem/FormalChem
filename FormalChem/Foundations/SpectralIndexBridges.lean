@@ -9,11 +9,16 @@ public import Mathlib.Analysis.Matrix.Spectrum
 Weyl inequalities use decreasing indices. The ascending order in Hoffman–Wielandt
 reverses the same list, so both matrices in a matching use the same permutation.
 
-## ModelAssumptions
+## Physical Scope
 
 The matrices are Hermitian over a real or complex scalar field. No order on the
 coordinate type or choice within a repeated eigenspace is required. Only the
 endpoint statements require a nonempty spectrum.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

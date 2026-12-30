@@ -59,6 +59,13 @@ and Kinetics (2003), chapter 2.
   endothermic `H ≥ 0`) under their positivity and interior-coverage hypotheses; and
   `isosterePressure_pos` and `coverage_eq_iff_pressure_eq_isostere` hold for all real `H`, `S`,
   `R`, `T` whenever `0 < theta < 1` (and `0 < p`).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

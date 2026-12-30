@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-!
 # Thermostats, barostats and canonical sampling
 
-## ModelAssumptions
+## ThermostatBarostatModel
 
 Mass and Boltzmann's constant are one. The Nosé–Hoover and Kramers equations below
 describe one momentum coordinate in a differentiable potential. The thermostat inertia
@@ -26,6 +26,13 @@ The NPT example is one classical ideal particle in two dimensions. Integrating o
 position gives the area V, and in polar momentum coordinates the area element is
 proportional to dK for K = |p|²/2. Constant factors cancel in normalized averages.
 External pressure is positive. The instantaneous kinetic pressure is K/V.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -38,7 +45,7 @@ open scoped Topology NNReal
 namespace FormalChem.ComputationalChemistry.ThermostatsAndBarostats
 
 /-- Positive inverse temperature and thermostat mass. -/
-structure ModelAssumptions where
+structure ThermostatBarostatModel where
   /-- Inverse temperature. -/
   β : ℝ
   /-- Thermostat mass. -/
@@ -60,13 +67,13 @@ def pDot (U : ℝ → ℝ) (q p ξ : ℝ) := -deriv U q - ξ * p
 def xiDot (β Q p : ℝ) := (p ^ 2 - β⁻¹) / Q
 
 /-- Equations for a thermostatted trajectory. -/
-structure IsTrajectory (M : ModelAssumptions) (U q p ξ η : ℝ → ℝ) : Prop where
+structure IsTrajectory (M : ThermostatBarostatModel) (U q p ξ η : ℝ → ℝ) : Prop where
   position : ∀ t, HasDerivAt q (qDot (p t)) t
   momentum : ∀ t, HasDerivAt p (pDot U (q t) (p t) (ξ t)) t
   friction : ∀ t, HasDerivAt ξ (xiDot M.β M.Q (p t)) t
   bath : ∀ t, HasDerivAt η (ξ t) t
 
-private theorem bathEnergy_rate {M : ModelAssumptions} {U q p ξ η : ℝ → ℝ}
+private theorem bathEnergy_rate {M : ThermostatBarostatModel} {U q p ξ η : ℝ → ℝ}
     (hU : Differentiable ℝ U) (h : IsTrajectory M U q p ξ η) (t : ℝ) :
     HasDerivAt (fun s => bathEnergy U M.Q (q s) (p s) (ξ s)) (-ξ t / M.β) t := by
   apply ((((hU _).hasDerivAt.comp t (h.position t)).add (((h.momentum t).pow 2).div_const 2)).add
@@ -76,7 +83,7 @@ private theorem bathEnergy_rate {M : ModelAssumptions} {U q p ξ η : ℝ → �
   ring
 
 /-- The extended energy is conserved. -/
-theorem extendedEnergy_conserved {M : ModelAssumptions} {U q p ξ η : ℝ → ℝ}
+theorem extendedEnergy_conserved {M : ThermostatBarostatModel} {U q p ξ η : ℝ → ℝ}
     (hU : Differentiable ℝ U) (h : IsTrajectory M U q p ξ η) (s t : ℝ) :
     bathEnergy U M.Q (q s) (p s) (ξ s) + η s / M.β =
       bathEnergy U M.Q (q t) (p t) (ξ t) + η t / M.β := by
@@ -95,7 +102,7 @@ private theorem momentum_partial (U : ℝ → ℝ) (q p ξ : ℝ) :
   simpa [pDot] using (hasDerivAt_const p (-deriv U q)).fun_sub ((hasDerivAt_id p).const_mul ξ)
 
 /-- Divergence of the extended phase flow. -/
-theorem phaseDivergence_eq (M : ModelAssumptions) (U : ℝ → ℝ) (q p ξ : ℝ) :
+theorem phaseDivergence_eq (M : ThermostatBarostatModel) (U : ℝ → ℝ) (q p ξ : ℝ) :
     divergence (fun _ y _ => qDot y) (pDot U) (fun _ y _ => xiDot M.β M.Q y) q p ξ = -ξ := by
   simp [divergence, (momentum_partial U q p ξ).deriv]
 
@@ -116,7 +123,7 @@ private theorem density_partials {U : ℝ → ℝ} {q : ℝ} (hU : Differentiabl
     ring
 
 /-- Stationary continuity equation, evaluated by differentiating the actual fluxes. -/
-theorem weightedLiouville_stationary (M : ModelAssumptions) {U : ℝ → ℝ} {q : ℝ}
+theorem weightedLiouville_stationary (M : ThermostatBarostatModel) {U : ℝ → ℝ} {q : ℝ}
     (hU : DifferentiableAt ℝ U q) (p ξ : ℝ) :
     let ρ := density U M.β M.Q
     divergence (fun x y z => ρ x y z * qDot y) (fun x y z => ρ x y z * pDot U x y z)
@@ -130,7 +137,7 @@ theorem weightedLiouville_stationary (M : ModelAssumptions) {U : ℝ → ℝ} {q
   ring
 
 /-- Integrating out the Gaussian friction coordinate yields the physical Gibbs weight. -/
-theorem physical_marginal (M : ModelAssumptions) (U : ℝ → ℝ) (q p : ℝ) :
+theorem physical_marginal (M : ThermostatBarostatModel) (U : ℝ → ℝ) (q p : ℝ) :
     (∫ ξ, density U M.β M.Q q p ξ) =
       Real.exp (-M.β * (U q + p ^ 2 / 2)) * Real.sqrt (Real.pi / (M.β * M.Q / 2)) := by
   have factor (ξ : ℝ) : density U M.β M.Q q p ξ =
@@ -143,7 +150,7 @@ theorem physical_marginal (M : ModelAssumptions) (U : ℝ → ℝ) (q p : ℝ) :
   rw [integral_const_mul, integral_gaussian]
 
 /-- Reduced extended phase law, with partition function Z. -/
-def gibbsMeasure (M : ModelAssumptions) (U : ℝ → ℝ) (Z : ℝ) : Measure ((ℝ × ℝ) × ℝ) :=
+def gibbsMeasure (M : ThermostatBarostatModel) (U : ℝ → ℝ) (Z : ℝ) : Measure ((ℝ × ℝ) × ℝ) :=
   volume.withDensity (fun z => ENNReal.ofReal (density U M.β M.Q z.1.1 z.1.2 z.2 / Z))
 
 private theorem ergodic_mean {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -187,7 +194,7 @@ private theorem ergodic_mean {X : Type*} [MeasurableSpace X] {μ : Measure X}
 /-- For an ergodic time step on normalized extended Gibbs space, the orbit
 averages of every square-integrable physical observable converge in L² to its
 canonical expectation. Composition on L² is pullback by the time step. -/
-theorem ergodic_physical_sampling (M : ModelAssumptions) (U : ℝ → ℝ) (Z : ℝ)
+theorem ergodic_physical_sampling (M : ThermostatBarostatModel) (U : ℝ → ℝ) (Z : ℝ)
     [IsProbabilityMeasure (gibbsMeasure M U Z)] {T : (ℝ × ℝ) × ℝ → (ℝ × ℝ) × ℝ}
     (hT : Ergodic T (gibbsMeasure M U Z)) (f : ℝ × ℝ → ℝ)
     (hf : MemLp (f ∘ Prod.fst) 2 (gibbsMeasure M U Z)) :
@@ -389,11 +396,11 @@ theorem berendsen_variance_counterexample :
 
 /-- A global harmonic-potential trajectory with changing friction and nonzero
 phase divergence at time one. -/
-theorem model_exists : ∃ (M : ModelAssumptions) (q p ξ η : ℝ → ℝ),
+theorem model_exists : ∃ (M : ThermostatBarostatModel) (q p ξ η : ℝ → ℝ),
     IsTrajectory M (fun x => x ^ 2 / 2) q p ξ η ∧
     divergence (fun _ y _ => qDot y) (pDot (fun x => x ^ 2 / 2))
       (fun _ y _ => xiDot M.β M.Q y) (q 1) (p 1) (ξ 1) ≠ 0 := by
-  let M : ModelAssumptions := ⟨1, 1, zero_lt_one, zero_lt_one⟩
+  let M : ThermostatBarostatModel := ⟨1, 1, zero_lt_one, zero_lt_one⟩
   refine ⟨M, fun _ => 0, fun _ => 0, fun t => -t, fun t => -(t^2 / 2), ?_, ?_⟩
   · constructor
     · exact fun t => hasDerivAt_const t 0
@@ -409,7 +416,8 @@ theorem model_exists : ∃ (M : ModelAssumptions) (q p ξ η : ℝ → ℝ),
     norm_num
 
 /-- Phase compression and ensemble consequences of the thermostat assumptions. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) (U : ℝ → ℝ) (hU : Differentiable ℝ U)
+theorem ThermostatBarostatModel_bridge (M : ThermostatBarostatModel) (U : ℝ → ℝ) (hU :
+  Differentiable ℝ U)
     (q p ξ : ℝ) (hξ : ξ ≠ 0) :
     divergence (fun _ y _ => qDot y) (pDot U) (fun _ y _ => xiDot M.β M.Q y) q p ξ ≠ 0 ∧
     let ρ := density U M.β M.Q

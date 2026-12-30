@@ -11,7 +11,7 @@ public import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 Reference: D. Chandler, *Introduction to Modern Statistical Mechanics* (1987), Ch. 3.
 
-## ModelAssumptions
+## LatticeGasModel
 
 Each site is empty or contains one particle. The finite set of bonds lists each
 undirected nearest-neighbour pair once, in increasing order of its site labels.
@@ -28,6 +28,13 @@ equilibrium minimizes the single-site Weiss free energy over physical
 magnetizations in [−1,1].
 At coexistence either minimizer may be selected. The pressure limits below
 concern this variational model. The finite partition identity is exact.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -298,7 +305,7 @@ theorem langmuir_pressure_law {p0 : ℝ} (hp0 : 0 < p0) (beta mu0 : ℝ) :
 /-! ## Homogeneous mean-field isotherm -/
 
 /-- Physical parameters of homogeneous attractive Weiss theory and its ideal reservoir. -/
-structure ModelAssumptions (z : ℕ) (eps k T p0 : ℝ) : Prop where
+structure LatticeGasModel (z : ℕ) (eps k T p0 : ℝ) : Prop where
   /-- Positive coordination number. -/
   coordination_pos : 0 < z
   /-- Positive attraction strength. -/
@@ -357,7 +364,7 @@ theorem frumkin_log_iff {beta z eps mu m : ℝ} (hq : coverageOfSpin m ∈ Ioo 0
 def criticalTemp (z : ℕ) (eps k : ℝ) := curieTemperature (eps/4) z k
 
 /-- Coupling scale at criticality. -/
-theorem critical_scale {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z eps k T p0) :
+theorem critical_scale {z : ℕ} {eps k T p0 : ℝ} (M : LatticeGasModel z eps k T p0) :
     criticalTemp z eps k = z*eps/(4*k) ∧ (k * criticalTemp z eps k)⁻¹ * z * eps = 4 := by
   obtain ⟨hz, he, hk, _, _⟩ := M
   have hz' : (z : ℝ) ≠ 0 := by exact_mod_cast hz.ne'
@@ -427,7 +434,7 @@ private theorem smooth_pressure {p0 : ℝ} (hp0 : 0 < p0) (beta z eps mu0 : ℝ)
   fun_prop (disch := positivity)
 
 /-- High-temperature adsorption isotherm. -/
-theorem high_temperature_isotherm {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z eps k T p0)
+theorem high_temperature_isotherm {z : ℕ} {eps k T p0 : ℝ} (M : LatticeGasModel z eps k T p0)
     (hot : criticalTemp z eps k < T) (mu0 : ℝ) :
     let beta := (k*T)⁻¹
     ∃ theta : ℝ → ℝ, ContDiffOn ℝ ∞ theta (Ioi 0) ∧ StrictMonoOn theta (Ioi 0) ∧
@@ -564,7 +571,7 @@ private theorem zero_field_limit {beta K t : ℝ} (hb : 0 < beta) (hK : 0 < K)
 
 /-- Any equilibrium selection, including either tie choice at coexistence,
 has the same two one-sided pressure limits. -/
-theorem condensation_jump {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z eps k T p0)
+theorem condensation_jump {z : ℕ} {eps k T p0 : ℝ} (M : LatticeGasModel z eps k T p0)
     (cold : T < criticalTemp z eps k) (mu0 : ℝ) :
     let beta := (k*T)⁻¹
     let K := (z:ℝ)*eps/4
@@ -634,7 +641,7 @@ theorem condensation_jump {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z e
       · exact h
 
 /-- An equilibrium isotherm exists and is discontinuous at coexistence for T < Tc. -/
-theorem discontinuous_equilibrium {z : ℕ} {eps k T p0 : ℝ} (M : ModelAssumptions z eps k T p0)
+theorem discontinuous_equilibrium {z : ℕ} {eps k T p0 : ℝ} (M : LatticeGasModel z eps k T p0)
     (cold : T < criticalTemp z eps k) (mu0 : ℝ) :
     let beta := (k*T)⁻¹
     let pc := coexistencePressure beta z eps mu0 p0
@@ -683,7 +690,7 @@ theorem dimer_numeric :
 theorem unit_pressure_jump :
     ∃ m : ℝ → ℝ, (∀ p, 0 < p → Equilibrium 1 2 (pressureField 1 4 2 (-4) 1 p) (m p)) ∧
       ¬ ContinuousAt (fun p => coverageOfSpin (m p)) 1 := by
-  have M : ModelAssumptions 4 2 1 1 1 := ⟨by decide, by norm_num, by norm_num, by norm_num,
+  have M : LatticeGasModel 4 2 1 1 1 := ⟨by decide, by norm_num, by norm_num, by norm_num,
       by norm_num⟩
   have h := discontinuous_equilibrium M (by norm_num [criticalTemp, curieTemperature]) (-4)
   norm_num [coexistencePressure] at h
@@ -712,7 +719,7 @@ theorem independent_grandPotential (state : ThermalState) (mu : ℝ) :
 end
 
 /-- Existence of admissible lattice gas parameters. -/
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 4 2 1 1 1) := by
+theorem LatticeGasModel_nonempty : Nonempty (LatticeGasModel 4 2 1 1 1) := by
   refine ⟨⟨by decide, ?_, ?_, ?_, ?_⟩⟩ <;> norm_num
 
 end FormalChem.StatisticalMechanics.LatticeGas

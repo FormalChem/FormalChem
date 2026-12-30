@@ -10,7 +10,7 @@ public import Chemlib.SpectroscopyAndPhotochemistry.RepresentationSelection
 /-!
 # Variational energies and parity-resolved dipole amplitudes
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: Each theorem states its operator and state hypotheses directly.
   The electronic Hilbert space may have arbitrary dimension.

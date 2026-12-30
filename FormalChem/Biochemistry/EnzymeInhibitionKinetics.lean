@@ -13,6 +13,13 @@ velocity formula specializes to the upstream QSSA assay at its Michaelis constan
 
 The plotted lines agree with transformed velocities at physical concentrations.
 Their negative abscissae are intersections of affine extrapolations.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

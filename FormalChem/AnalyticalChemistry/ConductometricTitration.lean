@@ -22,9 +22,10 @@ salt hydrolysis and water autoionization. It describes the extrapolated
 segments rather than the rounded equilibrium curve. After equivalence the
 additional cation and hydroxide both increase the corrected conductivity.
 
-## ModelAssumptions
+## ConductometricTitrationModel
 
-1. Shared by all runs, `ModelAssumptions` requires positive acid moles, initial volume and base
+1. Shared by all runs, `ConductometricTitrationModel` requires positive acid moles, initial
+  volume and base
    concentration. `MolarConductivities` lists hydrogen, anion, cation and hydroxide
    contributions.
 2. One base equivalent consumes one acid equivalent. Ionic conductivities add at fixed mobility.
@@ -33,6 +34,13 @@ additional cation and hydroxide both increase the corrected conductivity.
 4. Changing ion mobilities or appreciable weak-acid dissociation can bend the fitted segments.
 5. `dilution_correction` cancels a positive total volume for arbitrary ionic amounts and
    coefficients.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -42,7 +50,7 @@ namespace FormalChem.AnalyticalChemistry.ConductometricTitration
 noncomputable section
 
 /-- Positive amounts, volumes and titrant concentration. -/
-structure ModelAssumptions where
+structure ConductometricTitrationModel where
   /-- Initial amount of acid. -/
   acidMoles : ℝ
   /-- Initial sample volume. -/
@@ -54,7 +62,7 @@ structure ModelAssumptions where
   base_pos : 0 < baseConcentration
 
 /-- The titration assumptions admit a realization. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem ConductometricTitrationModel_nonempty : Nonempty ConductometricTitrationModel :=
   ⟨⟨1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 /-- Acid dissociation regime before equivalence. -/
@@ -109,7 +117,7 @@ theorem extent_eq_min_iff (acid base extent : ℝ) :
     · rw [sub_eq_zero.mp h, min_eq_left hb]
     · rw [sub_eq_zero.mp h, min_eq_right ha]
 
-variable (s : ModelAssumptions) (m : MolarConductivities) (k : AcidForm)
+variable (s : ConductometricTitrationModel) (m : MolarConductivities) (k : AcidForm)
 
 /-- Titrant volume required for exact neutralization. -/
 def equivalenceVolume : ℝ := s.acidMoles / s.baseConcentration
@@ -259,7 +267,7 @@ theorem weak_unique_intersection_iff :
     exact unique_intersection s m .weak (fun h => he (hs.1 (sub_eq_zero.mpr h.symm)).symm)
 
 /-- The physical endpoint is positive and admits an actual dilution correction. -/
-theorem modelAssumptions_bridge :
+theorem ConductometricTitrationModel_bridge :
     0 < equivalenceVolume s ∧
       1 < (s.initialVolume + equivalenceVolume s) / s.initialVolume ∧
       s.baseConcentration * equivalenceVolume s = s.acidMoles := by

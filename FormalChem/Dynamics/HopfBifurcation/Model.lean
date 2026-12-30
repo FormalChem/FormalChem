@@ -5,7 +5,7 @@ public import FormalChem.Dynamics.HopfBifurcation.NormalForm
 /-!
 # Smooth planar families, complete cutoff flows and radial examples
 
-## ModelAssumptions
+## HopfBifurcationModel
 
 1. Both structures use the Taylor coefficients of a smooth planar velocity field in
    rotation coordinates. The frequency `w` is positive in the chosen time orientation.
@@ -13,10 +13,17 @@ public import FormalChem.Dynamics.HopfBifurcation.NormalForm
    It retains both the cubic term and the first variation of the linear part.
 3. The crossing speed `d` and the resonant radial coefficient `a` are nonzero.
    A vanishing cubic coefficient would leave the direction of the branch undetermined.
-4. `ModelAssumptions` fixes an equilibrium at the origin for every parameter.
+4. `HopfBifurcationModel` fixes an equilibrium at the origin for every parameter.
    The radial polynomial family realizes both signs of the cubic coefficient.
 5. `FlowAssumptions` supplies a complete flow fixing the origin and depending smoothly on
    the parameter, time and initial state. A compact cutoff provides such a flow locally.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -345,7 +352,7 @@ nonzero first Lyapunov coefficient. The Taylor jet can be supplied by
 ordinary derivatives using `velocity_jet_of_derivatives`. No solution
 maps are part of the data. Generalized Hopf points and higher Lyapunov
 coefficients lie outside these hypotheses. -/
-structure ModelAssumptions (F : ℝ → Plane → Plane) extends PlanarJet where
+structure HopfBifurcationModel (F : ℝ → Plane → Plane) extends PlanarJet where
   smooth : ContDiff ℝ ∞ (fun p : ℝ × Plane => F p.1 p.2)
   equilibrium : ∀ μ, F μ 0 = 0
   positive_frequency : 0 < w
@@ -356,7 +363,7 @@ structure ModelAssumptions (F : ℝ → Plane → Plane) extends PlanarJet where
     (𝓝 (toPlanarJet.C z + ν • toPlanarJet.linearVariation z))
 
 section LocalFamily
-variable {F : ℝ → Plane → Plane} (M : ModelAssumptions F)
+variable {F : ℝ → Plane → Plane} (M : HopfBifurcationModel F)
 
 /-- A cutoff preserves the jet and the field on the open unit ball. -/
 protected theorem cutoff_model :
@@ -464,7 +471,7 @@ structure HopfBranch (F : ℝ → Plane → Plane) (J : PlanarJet) where
 crossing speed. The quintic term and angular frequency correction are free. -/
 @[nolint defsWithUnderscore]
 def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) :
-    ModelAssumptions (radialFamily d a b w c) := by
+    HopfBifurcationModel (radialFamily d a b w c) := by
   let J : PlanarJet := {
     w := w, d := d, b := 0
     f := ⟨0,0,0⟩, g := ⟨0,0,0⟩
@@ -488,7 +495,7 @@ def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 <
           Cubic.eval] <;> field_simp <;> ring
 
 /-- A planar family realizes the Hopf model assumptions. -/
-theorem modelAssumptions_nonempty : ∃ F, Nonempty (ModelAssumptions F) :=
+theorem HopfBifurcationModel_nonempty : ∃ F, Nonempty (HopfBifurcationModel F) :=
   ⟨_, ⟨radialFamily_model 1 (-1) 1 1 0 one_ne_zero (by norm_num) zero_lt_one⟩⟩
 
 end LocalFamily

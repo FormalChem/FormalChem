@@ -35,6 +35,13 @@ occupied/virtual subspaces or enforcing shared Hamiltonian/XC data across branch
 References include Kohn–Sham (1965, DOI 10.1103/PhysRev.140.A1133), Janak
 (1978, DOI 10.1103/PhysRevB.18.7165) and Perdew–Parr–Levy–Balduz
 (1982, DOI 10.1103/PhysRevLett.49.1691).
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

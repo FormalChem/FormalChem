@@ -26,6 +26,13 @@ tube renewal law are compared at the same segment count. The dilute solution
 limit uses the Zimm spectrum. The membrane passes a single monovalent counterion
 whose free concentration follows Manning condensation. For the photon budget,
 occupied sites supply the first substrate and rates refer to a common time interval.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -84,7 +91,7 @@ theorem extension_loss {N Ne a b p thermal friction : ℝ} (hn : 0 < N)
 
 open ZimmDynamics MarkHouwink in
 /-- The limiting log reduced viscosity has the Mark–Houwink slope fixed by coil size. -/
-theorem dilute_log_viscosity (M : ZimmDynamics.ModelAssumptions)
+theorem dilute_log_viscosity (M : ZimmDynamics.ZimmDynamicsModel)
     {nu m mass avogadro : ℝ} (hu : 1 / 3 < nu) (hm : 0 < m) (hM : 0 < mass)
     (ha : 0 < avogadro) :
     let K := M.floryFactor avogadro nu * M.length ^ 3 / m ^ (3 * nu)

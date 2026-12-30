@@ -29,7 +29,7 @@ Within the displayed train family, area decreases weakly between approaches
 For an individual exchanger the exact comparison uses duty, coefficient and
 actual logarithmic mean driving force. The cascade alone specifies no area.
 
-## ModelAssumptions
+## Physical Scope
 
 - **Premise structure**: `PinchNetworkAssumptions` checks allowed contacts and exchanger data.
 - **Physical idealizations**: Each match has affine sensible profiles and a common positive U.

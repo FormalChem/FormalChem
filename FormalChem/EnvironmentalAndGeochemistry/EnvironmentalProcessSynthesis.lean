@@ -25,6 +25,13 @@ with the solute coefficient proportional to particulate mass. Biological oxygen 
 scales with growth while the same resource limits both cultures. The dryer and bed
 share a superficial velocity. Only usable geothermal heat is credited, assuming the
 required temperature grade is met. Ionic solubility factors are ideal Donnan ratios.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -82,7 +89,7 @@ theorem enrichment_deepens_sag {ι : Type*} [Finite ι] [Nonempty ι] [Decidable
 
 open DryingKinetics ErgunPackedBed in
 /-- A shorter drying cycle is equivalent to a larger bed pressure gradient. -/
-theorem drying_pressure_tradeoff (s : DryingKinetics.ModelAssumptions)
+theorem drying_pressure_tradeoff (s : DryingKinetics.DryingKineticsModel)
     {x y e d mu rho v w : ℝ} (hx : s.critical ≤ x) (hy : y ∈ Ioc s.equilibrium s.critical)
     (hxy : y < x) (he : e ∈ Ioo 0 1) (hd : 0 < d) (hm : 0 < mu) (hr : 0 < rho)
     (hv : 0 < v) (hw : 0 < w) :

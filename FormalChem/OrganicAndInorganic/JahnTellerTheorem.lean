@@ -20,6 +20,13 @@ degenerate electronic level at the reference geometry. The results concern this
 linear E ⊗ e Hamiltonian, with no higher-order warping or spin interactions.
 The symmetry tests for a linear molecule and an isolated Kramers pair below
 use their respective half-turn and time-reversal actions explicitly.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

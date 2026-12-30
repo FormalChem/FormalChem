@@ -33,6 +33,13 @@ in the standard leading-order Sommerfeld linear ansatz
 `lim_{T → 0⁺} C_V(T)/T` from a fixed-`N` finite-temperature energy `U(T)`).
 
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 8.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

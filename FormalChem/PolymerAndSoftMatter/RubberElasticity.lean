@@ -8,7 +8,7 @@ public import Mathlib.Analysis.MeanInequalities
 /-!
 # Affine network model of rubber elasticity
 
-## ModelAssumptions
+## RubberElasticityModel
 
 Elastically active Gaussian strands follow the principal stretches affinely. The
 reference average uses the upstream freely jointed endpoint ensemble, whose three
@@ -19,6 +19,13 @@ the minimum theorem. Uniaxial loading uses equal transverse stretches.
 
 Reference: L. R. G. Treloar, *The Physics of Rubber Elasticity*, 3rd ed. (1975),
 Ch. 4, eqs. (4.9), (4.18), and Ch. 5.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -35,7 +42,7 @@ open scoped Topology
 noncomputable section
 
 /-- Material parameters for the ideal network. -/
-structure ModelAssumptions extends GaussianChainSpring.GaussianChainModel where
+structure RubberElasticityModel extends GaussianChainSpring.GaussianChainModel where
   /-- Network mass per unit volume. -/
   massDensity : ℝ
   /-- Molar mass per elastic strand. -/
@@ -50,11 +57,11 @@ structure ModelAssumptions extends GaussianChainSpring.GaussianChainModel where
   avogadro_pos : 0 < avogadro
 
 /-- An admissible ideal network exists. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem RubberElasticityModel_nonempty : Nonempty RubberElasticityModel := by
   obtain ⟨chain⟩ := GaussianChainSpring.gaussianChainModel_nonempty
   exact ⟨⟨chain, 1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
-variable (M : ModelAssumptions)
+variable (M : RubberElasticityModel)
 
 /-- Number of elastic strands per volume. -/
 def strandDensity := M.massDensity * M.avogadro / M.strandMolarMass

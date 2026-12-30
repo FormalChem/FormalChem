@@ -16,13 +16,9 @@ public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-/-!
-# Cartesian Gaussian integrals
+/-! # Cartesian Gaussian integrals
 The primitives are unnormalised Cartesian Gaussians on three-dimensional Lebesgue
-space. Completing the square gives the product centre and a product of one-dimensional
-overlap moments. Applying the Cartesian Laplacian to the ket gives the kinetic matrix
 element. All polynomial moments are evaluated by a finite coefficient sum of Gamma values.
-For the Coulomb integral we integrate the half-line Gaussian representation of the
 kernel, use Fubini, and substitute `t = u / √(p + u²)`. In the six-dimensional ERI,
 the shear `(r,y) ↦ (r+y,y)` gives relative and electron coordinates with unit Jacobian.
 Mixed derivatives of the resulting Boys expression generate arbitrary Cartesian
@@ -39,14 +35,19 @@ The division-free Boys recurrence holds at every real argument. Its divided forw
 form requires `T ≠ 0`. At `T = 0` the integral gives `F₁(0) = 1/3`, while Lean's
 totalised quotient in that forward step is zero. Coulomb kernels use the inverse
 Euclidean distance away from coincidence. The coincidence set has measure zero.
-Reference: Helgaker, Jørgensen and Olsen, *Molecular Electronic-Structure Theory*
-(2000), Chapter 6.
-## ModelAssumptions
-- **Premise structure**: `ModelAssumptions` fixes exponents and displacement.
+Reference: Helgaker, Jørgensen and Olsen, *Molecular Electronic-Structure Theory* (2000), Chapter 6.
+## GaussianIntegralModel
+- **Premise structure**: `GaussianIntegralModel` fixes exponents and displacement.
 - **Physical idealizations**: Normalized Cartesian s orbitals in free space.
 - **Validity regime**: Positive exponents and separated centres.
 - **Failure modes**: Coincident nuclei have no finite inverse separation.
 - **Regime-independent results**: The undivided Boys identity includes zero.
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 @[expose] public section
 namespace FormalChem.ComputationalChemistry.GaussianIntegrals
@@ -766,11 +767,11 @@ private theorem divided_recurrence_at_zero_fails :
     boys 1 0 ≠ ((2*(0:ℝ)+1)*boys 0 0 - exp (-(0:ℝ)))/(2*0) := by
   norm_num [boys_zero]
 /-- Positive exponents and a nonzero displacement from the origin. -/
-structure ModelAssumptions (a b : ℝ) (R : Point) : Prop where
+structure GaussianIntegralModel (a b : ℝ) (R : Point) : Prop where
   h : 0 < a ∧ 0 < b
   apart : R ≠ 0
 /-- Unit exponents at distinct centres. -/
-theorem model_witness : ModelAssumptions 1 1 1 := ⟨⟨one_pos, one_pos⟩, one_ne_zero⟩
+theorem model_witness : GaussianIntegralModel 1 1 1 := ⟨⟨one_pos, one_pos⟩, one_ne_zero⟩
 /-- Effective volume of the squared primitive. -/
 def normVolume (a : ℝ) (ha : 0 < a) : Chemlib.Foundations.Premises.PositiveVolume :=
   ⟨mass (a+a), by unfold mass; positivity⟩
@@ -785,7 +786,7 @@ theorem normalized_space {a : ℝ} (ha : 0 < a) (A : Point) :
     (∫ x, gaussian (a+a) A x / (normVolume a ha).V) = 1 := by
   rw [integral_div, mass_eval]; exact div_self (normVolume a ha).V_pos.ne'
 /-- Normalized overlap and Coulomb attraction per unit negative charge. -/
-theorem normalized_integrals {a b : ℝ} {R : Point} (s : ModelAssumptions a b R) :
+theorem normalized_integrals {a b : ℝ} {R : Point} (s : GaussianIntegralModel a b R) :
     let D := √(normVolume a s.h.1).V * √(normVolume b s.h.2).V
     let f := fun x => gaussian a 0 x * gaussian b R x
     0 < coulomb R 0 ∧ (∫ x, f x / D) = pairFactor a b 0 R * mass (a+b) / D ∧

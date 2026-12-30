@@ -16,6 +16,13 @@ edge both halves are nonempty. Sizes count carbon atoms.
 
 G. Pólya, *Kombinatorische Anzahlbestimmungen für Gruppen, Graphen und
 chemische Verbindungen*, Acta Mathematica 68 (1937), 145–254.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

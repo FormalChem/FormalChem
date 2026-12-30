@@ -27,6 +27,13 @@ increment are applied to one reference, with no variational claim for the sum.
 Normal coordinates are mass weighted and exclude rigid motions and zero modes.
 The integration bound concerns one isolated harmonic coordinate. The sampled tensor
 residual is a squared norm, with no assumption relating it to an energy error.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -48,7 +55,7 @@ theorem closed_shell_zero_mode {n k m : ℕ} (C : Mat n k) (S : Sq n)
 
 open HartreeFockSCF KohnShamDensityFunctional in
 /-- The frozen removal error equals the difference of the two frontier energies. -/
-theorem frozen_removal_error {n k : ℕ} (M : HartreeFockSCF.ModelAssumptions n)
+theorem frozen_removal_error {n k : ℕ} (M : HartreeFockSCF.HartreeFockSCFModel n)
     (C : Mat n k) (i : Fin k) (e : ℝ) (hc : Cᵀ * M.S * C = 1)
     (he : let c := C * (single i 0 1 : Mat k 1)
           fock M (density C) * c = e • (M.S * c))

@@ -9,7 +9,7 @@ public import FormalChem.StatisticalMechanics.FermiGas
 
 Reference: C. Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 8.
 
-## ModelAssumptions
+## Physical Scope
 
 The conduction and valence bands are three-dimensional and parabolic, with two
 spin states and fixed positive DOS effective masses. The band edges are fixed and
@@ -20,6 +20,11 @@ ionized donors and acceptors.
 The uncompensated extrinsic limit and the low-temperature intrinsic limit are
 limits of this model. Transport uses independent Drude channels with fixed
 positive mobilities.
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

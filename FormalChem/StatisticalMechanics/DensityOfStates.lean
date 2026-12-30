@@ -18,6 +18,13 @@ Canonical averages use Lebesgue measure weighted by the density on positive
 energies. Differentiation takes place inside the domain of exponential
 integrability. Reference: Pathria and Beale, Statistical Mechanics, 3rd ed.,
 Ch. 6.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -20,7 +20,7 @@ indicator consumption, and perceptual variation are outside this model.
 Reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical
 Chemistry, 9th ed. (2014), Ch. 20.
 
-## ModelAssumptions
+## RedoxIndicatorTransitionModel
 
 - **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹), `T` (K), and `F` (C·mol⁻¹) are positive
   inherited constants. `formalPotential` (V) is real-valued, `n : ℕ+` is dimensionless, and
@@ -37,9 +37,17 @@ Chemistry, 9th ed. (2014), Ch. 20.
   `potential_in_band_iff` places the indicator potential outside the transition band, while
   `potential_eq_log_ratio` (and `potential_at_equal_activities` at unit ratio) still holds.
   Unequal activity coefficients can separate the activity fraction from the mole fraction.
-- **Premise structure:** `ModelAssumptions` has one local field, `formalPotential`, plus six
+- **Premise structure:** `RedoxIndicatorTransitionModel` has one local field,
+  `formalPotential`, plus six
   inherited fields from `ThermalState` and `FaradayConstant`. The equilibrium derivation
   separately assumes electrochemical balance and the Gibbs energy of the formal couple.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -53,16 +61,16 @@ open Set Chemlib.Electrochemistry.NernstEquation
 noncomputable section
 
 /-- Formal reduction potential and positive thermodynamic parameters. -/
-structure ModelAssumptions extends ThermalState, FaradayConstant where
+structure RedoxIndicatorTransitionModel extends ThermalState, FaradayConstant where
   /-- Potential at equal oxidized and reduced activities. -/
   formalPotential : ℝ
 
 /-- The indicator assumptions are satisfiable. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
+theorem RedoxIndicatorTransitionModel_nonempty : Nonempty RedoxIndicatorTransitionModel :=
   ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one,
      F := 1, F_pos := zero_lt_one, formalPotential := 1 }⟩
 
-variable (M : ModelAssumptions) (n : ℕ+)
+variable (M : RedoxIndicatorTransitionModel) (n : ℕ+)
 
 /-- Reversible half-cell potential, with the ratio measured as Ox over Red. -/
 def potential (ratio : ℝ) : ℝ :=
@@ -89,7 +97,7 @@ theorem potential_eq_log_ratio {r : ℝ} (hr : 0 < r) :
 
 open Chemlib.Thermodynamics Chemlib.Electrochemistry in
 /-- Reduction consumes one Ox and produces one Red, giving quotient `aRed / aOx`. -/
-theorem potential_of_electrochem_balance {M : ModelAssumptions} {n : ℕ+}
+theorem potential_of_electrochem_balance {M : RedoxIndicatorTransitionModel} {n : ℕ+}
     {muOx muRed aOx aRed muE phiAlpha phiBeta : ℝ} (hOx : 0 < aOx) (hRed : 0 < aRed)
     (hE0 : M.formalPotential = cellPotentialOfGibbs (muRed - muOx) (n : ℕ) M.F)
     (hbal : (ChemicalPotential.chemicalPotential muRed M.R M.T aRed -
@@ -288,7 +296,7 @@ theorem endpoint_on_monotone_segment_iff {curve : ℝ → ℝ} {a b : ℝ} (hab 
     exact ⟨v, hv, hE⟩
 
 /-- Monotonicity, reference potential and range under the indicator assumptions. -/
-theorem modelAssumptions_bridge :
+theorem RedoxIndicatorTransitionModel_bridge :
     StrictMonoOn (potential M n) (Ioi 0) ∧ potential M n 1 = M.formalPotential ∧
       transitionRange M n = Icc (M.formalPotential - decadeShift M n)
         (M.formalPotential + decadeShift M n) :=

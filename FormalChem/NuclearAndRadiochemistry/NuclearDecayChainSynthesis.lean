@@ -28,6 +28,13 @@ uses a common deposited energy and decay constant for the two fragments at shutd
 The dating sample is closed. The detector sees a cooled source through constant
 chemical recovery and efficiency, with nonextending dead time. Shielding refers to
 the unscattered component of a Gaussian elastic line.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -39,7 +46,7 @@ open Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
 
 /-- Including both annihilation photons restores the complete isobaric mass difference. -/
 theorem positron_energy_balance {c : Coefficients}
-    (h : BetheWeizsackerMassFormula.ModelAssumptions c) {A : ℕ} (hA : 0 < A)
+    (h : BetheWeizsackerMassFormula.BetheWeizsackerMassModel c) {A : ℕ} (hA : 0 < A)
     (z : ℕ) (mH mn parent daughter m : ℝ) {p q : Momentum} (ha : RestAnnihilation m p q)
     (hp : atom parent m (z + 1) = atomicMass c mH mn A (z + 1))
     (hd : atom daughter m z = atomicMass c mH mn A z) :

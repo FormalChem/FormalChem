@@ -16,6 +16,13 @@ an infinite homogeneous medium. J. Crank, *The Mathematics of Diffusion*,
 
 The released mass per unit area and the constant diffusivity are strictly
 positive. Space is the real line and the solution is evaluated at positive times.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -26,16 +26,23 @@ fixed positive proton fraction, with continuously varying mass. They describe
 binding differences for mass-conserving partitions, without a reaction-rate
 or barrier model.
 
-## ModelAssumptions
+## BetheWeizsackerMassModel
 
 1. `Coefficients` stores volume, surface, Coulomb, asymmetry and pairing weights.
-   `ModelAssumptions` makes each weight strictly positive.
+   `BetheWeizsackerMassModel` makes each weight strictly positive.
 2. The liquid drop has radius proportional to the cube root of mass number and a separate parity
    correction.
 3. For physical nuclei A is positive and the dimensionless proton fraction Z/A lies in [0, 1].
    The formula sets no lower mass threshold for empirical accuracy.
 4. Shell closures can cause local binding shifts absent from the smooth terms.
 5. `massDefect_five_terms` expands the atomic mass definition for arbitrary coefficient signs.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -47,7 +54,8 @@ noncomputable section
 open Set
 open Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
 
-/-- Global liquid-drop coefficients. Their physical domain is specified by `ModelAssumptions`. -/
+/-- Global liquid-drop coefficients. Their physical domain is specified by
+  `BetheWeizsackerMassModel`. -/
 structure Coefficients where
   /-- Bulk binding coefficient. -/
   volume : ℝ
@@ -61,7 +69,7 @@ structure Coefficients where
   pairing : ℝ
 
 /-- Conditions on the liquid-drop coefficients. -/
-structure ModelAssumptions (c : Coefficients) : Prop where
+structure BetheWeizsackerMassModel (c : Coefficients) : Prop where
   /-- Bulk binding is positive. -/
   volume_pos : 0 < c.volume
   /-- The surface coefficient is positive. -/
@@ -104,12 +112,12 @@ def bindingVertex (c : Coefficients) (A : ℝ) : ℝ :=
   betaStableZ A c.coulomb c.asymmetry 0 0
 
 /-- The coefficient conditions are consistent. -/
-theorem modelAssumptions_satisfiable : ∃ c, ModelAssumptions c :=
+theorem BetheWeizsackerMassModel_satisfiable : ∃ c, BetheWeizsackerMassModel c :=
   ⟨⟨1, 1, 1, 1, 1⟩, ⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 /-- Strict signs for the volume, surface, Coulomb prefactor, asymmetry
 prefactor and even–even pairing shift at every positive mass. -/
-theorem modelAssumptions_bridge {c : Coefficients} (h : ModelAssumptions c)
+theorem BetheWeizsackerMassModel_bridge {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {A : ℝ} (hA : 0 < A) :
     0 < c.volume * A ∧ 0 < c.surface * radius A ^ 2 ∧
     0 < c.coulomb * A ^ (-(1 / 3 : ℝ)) ∧ 0 < c.asymmetry / A ∧
@@ -126,7 +134,7 @@ theorem massDefect_five_terms (c : Coefficients) (mH mn : ℝ) (A Z : ℕ) :
       pairingTerm c A Z := by
   simp [atomicMass, bindingEnergy, smoothBinding]
 
-private theorem curvature_pos {c : Coefficients} (h : ModelAssumptions c)
+private theorem curvature_pos {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {A : ℝ} (hA : 0 < A) : 0 < curvature c A :=
   add_pos (div_pos (mul_pos (by norm_num) h.asymmetry_pos) hA)
     (mul_pos h.coulomb_pos (Real.rpow_pos_of_pos hA _))
@@ -138,7 +146,7 @@ private theorem smooth_eq (c : Coefficients) (A Z : ℝ) :
   ring
 
 /-- Smooth binding is strictly concave in charge. -/
-theorem smoothBinding_strictConcave {c : Coefficients} (h : ModelAssumptions c)
+theorem smoothBinding_strictConcave {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {A : ℝ} (hA : 0 < A) : StrictConcaveOn ℝ univ (smoothBinding c A) := by
   refine ⟨convex_univ, ?_⟩
   intro x hx y hy hxy s t hs ht hst
@@ -148,7 +156,7 @@ theorem smoothBinding_strictConcave {c : Coefficients} (h : ModelAssumptions c)
   linarith only [hm, congrArg (· * (c.volume * A - c.surface * radius A ^ 2)) hst]
 
 /-- Binding loss is quadratic about the optimal charge. -/
-theorem smoothBinding_vertex_gap {c : Coefficients} (h : ModelAssumptions c)
+theorem smoothBinding_vertex_gap {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {A : ℝ} (hA : 0 < A) (Z : ℝ) :
     smoothBinding c A (bindingVertex c A) - smoothBinding c A Z =
       curvature c A * (Z - bindingVertex c A) ^ 2 := by
@@ -156,7 +164,7 @@ theorem smoothBinding_vertex_gap {c : Coefficients} (h : ModelAssumptions c)
   exact bwMass_sub_betaStableZ hA h.coulomb_pos h.asymmetry_pos Z
 
 /-- Nearest is relative to the physical charge lattice; equal distances allow ties. -/
-theorem smoothBinding_integer_max_iff {c : Coefficients} (h : ModelAssumptions c)
+theorem smoothBinding_integer_max_iff {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {A z : ℕ} (hA : 0 < A) :
     (z ≤ A ∧ ∀ w : ℕ, w ≤ A → smoothBinding c A w ≤ smoothBinding c A z) ↔
     (z ≤ A ∧ ∀ w : ℕ, w ≤ A → |(z : ℝ) - bindingVertex c A| ≤ |(w : ℝ) - bindingVertex c A|) := by
@@ -185,7 +193,7 @@ theorem pairing_isobar_branches (c : Coefficients) {A Z : ℕ} (hz : Z ≤ A) :
     simp [pairingTerm, Nat.not_even_iff_odd.mpr ha]
 
 /-- An exact discrete optimum criterion including the competition between branches. -/
-theorem pairedBinding_integer_max_iff {c : Coefficients} (h : ModelAssumptions c)
+theorem pairedBinding_integer_max_iff {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {A z : ℕ} (hA : 0 < A) :
     (z ≤ A ∧ ∀ w : ℕ, w ≤ A → bindingEnergy c A w ≤ bindingEnergy c A z) ↔
     (z ≤ A ∧ ∀ w : ℕ, w ≤ A →
@@ -213,7 +221,7 @@ theorem evenEven_beats_oddOdd_iff (c : Coefficients) {A e o : ℕ}
 and unconditional dominance of all even–even isobars over all odd–odd ones. -/
 theorem pairing_counterexample :
     let c : Coefficients := ⟨1, 1, 1 / 3, 1, 2 * Real.sqrt 8⟩
-    ModelAssumptions c ∧ bindingVertex c 8 = 3 ∧
+    BetheWeizsackerMassModel c ∧ bindingVertex c 8 = 3 ∧
       bindingEnergy c 8 3 < bindingEnergy c 8 2 ∧ bindingEnergy c 8 3 < bindingEnergy c 8 4 ∧
       bindingEnergy c 8 8 < bindingEnergy c 8 3 := by
   intro c
@@ -232,7 +240,7 @@ theorem pairing_counterexample :
 
 /-- Actual atomic-mass comparison uses the mass vertex with unequal constituent
 masses and subtracts the pairing shift. The volume and surface terms cancel. -/
-theorem atomicMass_valley_difference {c : Coefficients} (h : ModelAssumptions c)
+theorem atomicMass_valley_difference {c : Coefficients} (h : BetheWeizsackerMassModel c)
     (mH mn : ℝ) {A : ℕ} (hA : 0 < A) (z w : ℕ) :
     let v := betaStableZ A c.coulomb c.asymmetry mH mn
     atomicMass c mH mn A z - atomicMass c mH mn A w =
@@ -294,12 +302,12 @@ private theorem specificBinding_deriv {c : Coefficients} {x A : ℝ} (hA : 0 < A
   field_simp [hr.ne', hA.ne']
   ring
 
-private theorem chargeFactor_pos {c : Coefficients} (h : ModelAssumptions c)
+private theorem chargeFactor_pos {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {x : ℝ} (hx : 0 < x) : 0 < 2 * (c.coulomb * x ^ 2) :=
   mul_pos (by norm_num) (mul_pos h.coulomb_pos (sq_pos_of_pos hx))
 
 /-- Specific binding increases up to the peak mass. -/
-theorem specificBinding_strictMono_below_peak {c : Coefficients} (h : ModelAssumptions c)
+theorem specificBinding_strictMono_below_peak {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {x : ℝ} (hx : 0 < x) :
     StrictMonoOn (specificBinding c x) (Ioc 0 (peakMass c x)) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioc _ _) (fun A hA =>
@@ -311,7 +319,7 @@ theorem specificBinding_strictMono_below_peak {c : Coefficients} (h : ModelAssum
   exact sub_pos.mpr (mul_comm A _ ▸ (lt_div_iff₀ (chargeFactor_pos h hx)).mp hA.2)
 
 /-- Specific binding decreases above the peak mass. -/
-theorem specificBinding_strictAnti_above_peak {c : Coefficients} (h : ModelAssumptions c)
+theorem specificBinding_strictAnti_above_peak {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {x : ℝ} (hx : 0 < x) :
     StrictAntiOn (specificBinding c x) (Ici (peakMass c x)) := by
   have hp := div_pos h.surface_pos (chargeFactor_pos h hx)
@@ -325,7 +333,7 @@ theorem specificBinding_strictAnti_above_peak {c : Coefficients} (h : ModelAssum
   exact sub_neg.mpr (mul_comm A _ ▸ (div_lt_iff₀ (chargeFactor_pos h hx)).mp hA)
 
 /-- The peak mass uniquely maximizes binding per nucleon. -/
-theorem specificBinding_unique_peak {c : Coefficients} (h : ModelAssumptions c)
+theorem specificBinding_unique_peak {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {x A : ℝ} (hx : 0 < x) (hA : 0 < A) :
     specificBinding c x A ≤ specificBinding c x (peakMass c x) ∧
       (specificBinding c x A = specificBinding c x (peakMass c x) ↔ A = peakMass c x) := by
@@ -341,7 +349,7 @@ theorem specificBinding_unique_peak {c : Coefficients} (h : ModelAssumptions c)
 
 /-- At fixed proton fraction fusion gains binding if the whole system is below
 the peak; splitting gains binding if both parts are already above the peak. -/
-theorem fusion_fission_binding_trends {c : Coefficients} (h : ModelAssumptions c)
+theorem fusion_fission_binding_trends {c : Coefficients} (h : BetheWeizsackerMassModel c)
     {x a b : ℝ} (hx : 0 < x) (ha : 0 < a) (hb : 0 < b) :
     let B := fun A => smoothBinding c A (x * A)
     (a + b ≤ peakMass c x → B a + B b < B (a + b)) ∧

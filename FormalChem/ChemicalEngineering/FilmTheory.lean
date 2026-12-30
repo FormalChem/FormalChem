@@ -17,9 +17,9 @@ equilibrium, with neither interfacial resistance nor reaction.
 
 Reference: R. E. Treybal, *Mass-Transfer Operations*, 3rd ed., McGraw-Hill (1980), Ch. 3.
 
-## ModelAssumptions
+## TwoFilmModel
 
-- **Premise structure**: `ModelAssumptions` gives two positive Fick slabs, bulk coordinates,
+- **Premise structure**: `TwoFilmModel` gives two positive Fick slabs, bulk coordinates,
   a positive Henry solubility and a shared steady flux.
 - **Physical idealizations**: Each film is planar and stagnant with a constant effective
   diffusivity. Local Henry partitioning introduces no kinetic drop or interfacial sink.
@@ -29,6 +29,13 @@ Reference: R. E. Treybal, *Mass-Transfer Operations*, 3rd ed., McGraw-Hill (1980
   pressure conversion or the equality of film fluxes.
 - **Regime-independent results**: The two unit-drop slopes are related algebraically by
   `overallLiquid_eq_mul_overallGas`.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -262,7 +269,7 @@ theorem interface_ratio_limit (m pG cL : ℝ) :
 open Chemlib.Foundations.LinearTransportLaw
 
 /-- Two steady slabs in their own driving coordinates, with solubility ci / pi. -/
-structure ModelAssumptions where
+structure TwoFilmModel where
   /-- Gas-film transfer coefficient. -/
   gas : FickSlab
   /-- Liquid-film transfer coefficient. -/
@@ -287,14 +294,14 @@ structure ModelAssumptions where
   liquid_flux : J liquid (surfaceC - bulkC) = flux
 
 /-- A nonzero absorption flux with a twofold concentration-to-pressure slope. -/
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
+theorem TwoFilmModel_nonempty : Nonempty TwoFilmModel := by
   refine ⟨⟨⟨1, 1, one_pos, one_pos⟩, ⟨2, 1, by norm_num, one_pos⟩, 1 / 2, by norm_num,
     4, 0, by norm_num, le_rfl, 2, 1, 2, by norm_num, ?_, ?_⟩⟩ <;>
     rw [linear] <;> norm_num [L]
 
-namespace ModelAssumptions
+namespace TwoFilmModel
 
-variable (a : ModelAssumptions)
+variable (a : TwoFilmModel)
 
 /-- Henry pressure per liquid coordinate. -/
 def slope : ℝ := a.solubility⁻¹
@@ -342,7 +349,7 @@ theorem overall_from_slabs :
       (div_pos a.liquid.thickness_pos (mul_pos a.liquid.D_pos a.solubility_pos))).ne').2 ?_⟩
   rw [a.pressure_balance, mul_comm]
 
-end ModelAssumptions
+end TwoFilmModel
 
 end
 end FormalChem.ChemicalEngineering.FilmTheory

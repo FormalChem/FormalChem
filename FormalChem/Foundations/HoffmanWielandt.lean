@@ -14,6 +14,13 @@ The Birkhoff–von Neumann decomposition and the rearrangement inequality identi
 the ascending real spectral sorting as the optimal coupling, including ties.
 
 Reference: R. Bhatia, *Matrix Analysis* (1997), Chapter 7.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

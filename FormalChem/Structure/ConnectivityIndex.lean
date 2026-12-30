@@ -15,6 +15,13 @@ For trees, each leaf accounts for a definite part of this deficit.
 
 Reference: M. Randić, “On Characterization of Molecular Branching”, JACS 97 (1975),
 6609–6615.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

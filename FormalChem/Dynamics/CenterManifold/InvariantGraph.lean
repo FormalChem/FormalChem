@@ -4,6 +4,13 @@ public import FormalChem.Dynamics.CenterManifold.Model
 
 /-!
 # Center graphs, quantitative reduction and the three-block splitting
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -119,7 +126,7 @@ private theorem exists_dominatedGraph [CompleteSpace E] [CompleteSpace F] :
   rw [eqn] at d
   simpa [z] using d.unique (normal_deriv m z 0)
 
-variable (m : ModelAssumptions E F)
+variable (m : CenterManifoldModel E F)
 
 /-- Existence for a spectrally neutral center and a stable complement. -/
 theorem exists_centerGraph [CompleteSpace E] [CompleteSpace F] :
@@ -159,7 +166,7 @@ theorem reducedFlow_solves {h : E → F} (g : CenterGraph m h) (x : E) (t : ℝ)
 section Estimates
 
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
-  [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] {M : ModelAssumptions X Y}
+  [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] {M : CenterManifoldModel X Y}
 
 private theorem weighted_mono {f d : ℝ → ℝ} {a : ℝ} (hd : ∀ t, HasDerivAt f (d t) t)
     (bound : ∀ t, 0 ≤ d t + a * f t) : Monotone (fun t => Real.exp (a*t)*f t) := by
@@ -178,7 +185,7 @@ private theorem force_distance (r : RateAssumptions M) (z v : X × Y) :
       ((le_max_right _ _).trans (r.lip.dist_le_mul z v))
 
 /-- Defect in the infinitesimal invariance equation of a trial graph. -/
-def graphResidual (M : ModelAssumptions X Y) (φ : X → Y) (x : X) : Y :=
+def graphResidual (M : CenterManifoldModel X Y) (φ : X → Y) (x : X) : Y :=
   fderiv ℝ φ x (velocity M (x,φ x)).1 - (velocity M (x,φ x)).2
 
 private theorem defect_energy (r : RateAssumptions M) (φ : X → Y) (z : X × Y)

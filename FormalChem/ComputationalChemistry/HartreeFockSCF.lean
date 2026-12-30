@@ -8,7 +8,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Restricted Hartree–Fock in a finite real atomic-orbital basis
 
-## ModelAssumptions
+## HartreeFockSCFModel
 
 The overlap is positive definite (linearly independent AOs). The one-spin density is
 `P = C Cᵀ`, so that the restricted Fock matrix is `h + 2 J(P) - K(P)`.
@@ -20,6 +20,13 @@ Stationarity tests the differential on the tangent space of the metric Stiefel c
 The occupied multiplier and its canonical eigenvalues are derived. The many-electron
 statements use an explicit compatibility hypothesis identifying determinant expectation
 values with the integral energy. Frozen removal keeps the opposite-spin partner occupied.
+
+## Physical Scope
+- Quantities use the units and types declared by this module.
+- Positivity and regularity hypotheses mark its admissible regime.
+- Equations follow the stated coordinates and constitutive conventions.
+- Results cover the finite or asymptotic regime in their hypotheses.
+- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
@@ -43,7 +50,7 @@ def Reciprocal (L : Sq n →ₗ[ℝ] Sq n) : Prop :=
   ∀ A B, ((L A) * B).trace = ((L B) * A).trace
 
 /-- Overlap, core and two-electron data for the SCF problem. -/
-structure ModelAssumptions (n : ℕ) where
+structure HartreeFockSCFModel (n : ℕ) where
   /-- Orbital overlap matrix. -/
   S : Sq n
   overlap : S.PosDef
@@ -61,7 +68,7 @@ structure ModelAssumptions (n : ℕ) where
   self_integral : ∀ c : Mat n 1,
     ((J (c * cᵀ)) * (c * cᵀ)).trace = ((K (c * cᵀ)) * (c * cᵀ)).trace
 
-variable (M : ModelAssumptions n)
+variable (M : HartreeFockSCFModel n)
 
 /-- Density matrix formed from occupied orbitals. -/
 def density (C : Mat n k) : Sq n := C * Cᵀ
@@ -450,7 +457,7 @@ private theorem onsite_recip : Reciprocal onsite := by
 private theorem onsite_symm (A : Sq 2) : (onsite A)ᵀ = onsite A := by
   simp [onsite, transpose_single]
 
-private def twoAO : ModelAssumptions 2 where
+private def twoAO : HartreeFockSCFModel 2 where
   S := diagonal (fun _ => 1 / 2)
   overlap := posDef_diagonal_iff.mpr fun _ => by norm_num
   h := !![-3 / 2, 1 / 2; 1 / 2, -1 / 2]
@@ -494,7 +501,7 @@ private theorem pair_stationary : Stationary twoAO (pair 1 1) := by
 
 /-- An interacting two-AO closed shell with a populated and a virtual orbital, a
 nonidentity overlap, exact stationarity, and electronic energy −1. -/
-theorem model_exists : ∃ (N : ModelAssumptions 2) (C A : Mat 2 1),
+theorem model_exists : ∃ (N : HartreeFockSCFModel 2) (C A : Mat 2 1),
     N.S ≠ 1 ∧ N.J (density C) ≠ 0 ∧ Cᵀ * N.S * C = 1 ∧ Aᵀ * N.S * A = 1 ∧
       Aᵀ * N.S * C = 0 ∧ Stationary N C ∧ energy N C = -1 := by
   refine ⟨twoAO, pair 1 1, pair 1 (-1), ?_, ?_, ?_, ?_, ?_, pair_stationary, ?_⟩
@@ -523,7 +530,7 @@ theorem model_exists : ∃ (N : ModelAssumptions 2) (C A : Mat 2 1),
 
 /-- Even for square coefficient matrices the AO Fock matrix can differ numerically
 from the Euler multiplier in a metric-orthonormal stationary frame. -/
-theorem fock_ne_multiplier_example : ∃ (N : ModelAssumptions 2) (C : Sq 2),
+theorem fock_ne_multiplier_example : ∃ (N : HartreeFockSCFModel 2) (C : Sq 2),
     Cᵀ * N.S * C = 1 ∧ Stationary N C ∧ fock N (density C) ≠ Cᵀ * fock N (density C) * C := by
   let C : Sq 2 := !![1, 1; 1, -1]
   have hc : Cᵀ * twoAO.S * C = 1 := by
@@ -543,7 +550,7 @@ theorem fock_ne_multiplier_example : ∃ (N : ModelAssumptions 2) (C : Sq 2),
 
 /-- A stationary closed shell with a flat orbital Hessian and a true fourth-order
 descent. The one-dimensional rotation spans all independent variations for this model. -/
-theorem zero_curvature_descent : ∃ (N : ModelAssumptions 2) (A : ℝ → Mat 2 1),
+theorem zero_curvature_descent : ∃ (N : HartreeFockSCFModel 2) (A : ℝ → Mat 2 1),
     (∀ t, (A t)ᵀ * N.S * A t = 1) ∧ Stationary N (A 0) ∧
     (∃ V, HasDerivAt A V 0 ∧ Vᵀ * N.S * V = 1) ∧
     (∀ t, energy N (A t) = -1 - 4 * Real.sin t ^ 4) ∧
@@ -602,7 +609,7 @@ theorem zero_curvature_descent : ∃ (N : ModelAssumptions 2) (A : ℝ → Mat 2
 /-- Stationarity is equivalent to a self-consistent ordinary eigenproblem after
 Löwdin transformation and occupied canonicalization. The reverse implication applies
 to any exact SCF fixed point, independently of how it was obtained. -/
-theorem modelAssumptions_bridge (C : Mat n k) (hc : Cᵀ * M.S * C = 1) :
+theorem HartreeFockSCFModel_bridge (C : Mat n k) (hc : Cᵀ * M.S * C = 1) :
     let X := lowdin M.S
     Stationary M C ↔ ∃ (U : Sq k) (Y : Mat n k) (ε : Fin k → ℝ),
       U * Uᵀ = 1 ∧ X * Y = C * U ∧ Yᵀ * Y = 1 ∧ density (X * Y) = density C ∧
