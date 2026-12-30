@@ -19,7 +19,7 @@ public import FormalChem.MaterialsAndSolidState.VoigtReussBounds
 /-!
 # Structural populations, kinetic response and material properties
 
-## Physical scope
+## Physical Scope
 
 Boltzmann ratios are compared at matched reduced energy gaps. This is a correspondence
 between populations, with no claim that rotamers create vacancies. Each vacant site
@@ -28,13 +28,6 @@ barrier with a common slope and prefactor. Solvent and substituent effects are
 separable only for the explicitly factored rate ratio. Cubic plane spacing is geometric
 and implies no diffraction intensity. Fracture bounds use a scalar effective modulus
 and a common crack geometry and surface energy.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

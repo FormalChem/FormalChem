@@ -8,36 +8,15 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Photometric error propagation
 
-## Physical scope
-
-An ideal single-wavelength Beer-Lambert slab has a constant attenuation coefficient.
-The physical domain requires absorptivity `0 < ε`, path length `0 < b`, and
-transmittance `0 < T < 1`. We propagate deterministic transmittance perturbations
-to first order, with amplitudes `σ` (additive), `σ * √T` (shot noise), and
-`σ * T` (multiplicative). The model excludes stray light, source drift, spectral
-overlap, nonlinear detector response, and statistical noise models.
-
-Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
-
-## PhotometricBeerLambertModel
-
-1. `PhotometricBeerLambertModel ε b T` records `absorptivity_pos` and `path_pos` for the slab and
-   `trans_pos` and `trans_lt_one` for the transmitted fraction.
-2. A single attenuation coefficient relates absorbance to concentration. The derivative
-   propagates a small change in transmittance with absorptivity and path length fixed.
-3. Dimensionless transmittance satisfies `0 < T < 1`, so optical depth `-log T` is positive.
-   For a local estimate, the perturbation should be small compared with `T`.
-4. Stray light can dominate at low transmission. Near unit transmission the inferred
-   concentration approaches zero, so a small absolute error can give a large relative error.
-5. The minima at depths one and two follow from the additive and shot noise curves alone.
-   Neither optimum requires values for absorptivity or path length.
-
 ## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
+- An ideal single-wavelength Beer-Lambert slab has a constant attenuation coefficient.
+- The physical domain requires absorptivity `0 < ε`, path length `0 < b`, and
+  transmittance `0 < T < 1`.
+- Deterministic transmittance perturbations propagate to first order with amplitudes
+  `σ`, `σ * √T`, and `σ * T`.
+- The model excludes stray light, source drift, spectral overlap, nonlinear detector
+  response, and statistical noise models.
+- Reference: Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2.
 -/
 
 @[expose] public section

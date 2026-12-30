@@ -433,7 +433,7 @@ def check_sharded_ledger():
 
 
 def check_v14_ast_faults():
-    """Lean-free synthetic checks for v14 subtree and atom restrictions."""
+    """Lean-free synthetic checks for strict v14 commitments and restrictions."""
     import replay_transport as replay
     old = ("app", ("const", 'a."Mathlib"."Old"', "[]"), ("lit", "natVal", "1"))
     new = ("app", ("const", 'a."Mathlib"."New"', "[]"), ("lit", "natVal", "1"))
@@ -442,13 +442,24 @@ def check_v14_ast_faults():
         raise ValueError("v14 synthetic atom rename failed")
     with rejected("v14 delta old subtree mismatch at (0,)"):
         replay._v14_apply_hunks(old, [{"path": [0], "old": ["const", "wrong"], "new": list(new[1])}])
-    bad = [{"path": [0], "old": ["const", 'a."FormalChem"."Bad"'],
-            "new": ["const", 'a."Mathlib"."New"']}]
-    with rejected("v14 delta contains a FormalChem or Chemlib constant"):
-        replay._v14_apply_hunks(old, bad)
-    if replay._v14_align_trees(("const", 'a."FormalChem"."Old"'),
-                               ("const", 'a."FormalChem"."New"')):
-        raise ValueError("v14 stale local-constant allowlist accepted")
+    _, commitment = replay._v14_delta_commitment(old, new)
+    tampered = dict(commitment, diff_sha256="0" * 64)
+    with rejected("v14 delta sha256 mismatch: synthetic"):
+        replay._v14_verify_delta_commitment("synthetic", old, new, tampered)
+    tampered = dict(commitment, hunk_count=commitment["hunk_count"] + 1)
+    with rejected("v14 delta hunk count mismatch: synthetic"):
+        replay._v14_verify_delta_commitment("synthetic", old, new, tampered)
+    with rejected('unlisted v14 atom rename: a."Mathlib"."Old" -> a."Mathlib"."New"'):
+        replay.normalize_v14_source_tree(
+            '1 0 0 const a."Mathlib"."Old" []',
+            '1 0 0 const a."Mathlib"."New" []')
+    with rejected("v14 structural alignment allowlist mismatch"):
+        replay._v14_check_failed_alignments(set())
+    changed_domain = ("app", ("const", 'a."FormalChem"."Changed"', "[]"),
+                      ("lit", "natVal", "1"))
+    _, changed_commitment = replay._v14_delta_commitment(old, changed_domain)
+    with rejected("changed FormalChem/Chemlib constants: synthetic"):
+        replay._v14_verify_delta_commitment("synthetic", old, changed_domain, changed_commitment)
     print("PASS v14 synthetic AST fault injections", flush=True)
 
 

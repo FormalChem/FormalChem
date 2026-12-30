@@ -18,8 +18,8 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 /-! # Cartesian Gaussian integrals
 The primitives are unnormalised Cartesian Gaussians on three-dimensional Lebesgue
-element. All polynomial moments are evaluated by a finite coefficient sum of Gamma values.
-kernel, use Fubini, and substitute `t = u / √(p + u²)`. In the six-dimensional ERI,
+space. All polynomial moments are evaluated by a finite coefficient sum of Gamma values.
+In the six-dimensional ERI,
 the shear `(r,y) ↦ (r+y,y)` gives relative and electron coordinates with unit Jacobian.
 Mixed derivatives of the resulting Boys expression generate arbitrary Cartesian
 angular momenta. The derivative under the integral is justified by integrable
@@ -43,11 +43,11 @@ Reference: Helgaker, Jørgensen and Olsen, *Molecular Electronic-Structure Theor
 - **Failure modes**: Coincident nuclei have no finite inverse separation.
 - **Regime-independent results**: The undivided Boys identity includes zero.
 ## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
+- Completing the square gives the product centre and a product of one-dimensional overlap moments.
+- Applying the Cartesian Laplacian to the ket gives the kinetic matrix element.
+- Coulomb uses a half-line Gaussian kernel representation, Fubini, and `t = u / √(p + u²)`.
+- The six-dimensional ERI shear and Boys derivatives cover relative and Cartesian coordinates.
+- Positive exponents and separated centres define the physical regime; coincidence is outside it.
 -/
 @[expose] public section
 namespace FormalChem.ComputationalChemistry.GaussianIntegrals

@@ -11,43 +11,16 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Donnan membrane equilibrium
 
-## Physical scope
-
-Ideal activities are concentrations measured relative to a common standard concentration.
-Both mobile ions equilibrate across the membrane with the same species standards on both sides.
-The concentrations, gas constant, absolute temperature and Faraday constant are positive.
-Each reservoir ion has concentration `s`. The signed immobile charge inside, in monovalent
-concentration units, is `q`.
-Internal electroneutrality therefore reads `p + q = n`. The pressure is the ideal
-mobile-ion contribution relative to the reservoir.
-
-Reference: F. G. Donnan, *Theorie der Membrangleichgewichte und Membranpotentiale bei
-Vorhandensein von nicht dialysierenden Elektrolyten*, Z. Elektrochem. 17 (1911), 572–581.
-
-## DonnanEquilibriumModel
-
-- **Dimensions and positivity**: The absolute temperature `T` (K), molar gas constant `R`
-  (J·mol⁻¹·K⁻¹) and Faraday constant `F` (C·mol⁻¹) are strictly positive.
-- **Physical idealizations**: The membrane passes both mobile ions and retains the fixed charge.
-  Ion binding and nonideal activity corrections are excluded.
-- **Validity window**: The monovalent solution allows any signed `q` and positive reservoir
-  concentration `s`. The high-salt limit holds `q` and the thermal voltage `R * T / F` fixed.
-- **Failure modes**: At `R * T = 0` the equilibrium equations lose their concentration terms.
-  At `F = 0` they no longer determine the potential difference.
-- **Prerequisite structure**: `DonnanEquilibriumModel` extends `ThermalState` and `FaradayConstant`
-  with no local fields. Concentrations and equilibrium conditions enter individual theorems.
-  `MembraneAssumptions` adds a common positive external concentration, positive internal
-  concentrations, signed fixed charge, electroneutrality and both ideal monovalent
-  equilibrium equations. Its potential is inside minus outside. Equal standards give
-  zero standard voltage, and the cation quotient uses inside divided by outside.
-  Unequal reservoir concentrations or nonideal activities require a different quotient.
-
 ## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
+- Ideal activities are concentrations measured relative to a common standard concentration.
+- Both mobile ions equilibrate across the membrane with the same species standards on both sides.
+- The concentrations, gas constant, absolute temperature, and Faraday constant are positive.
+- Each reservoir ion has concentration `s`, while the signed immobile charge inside is `q`
+  in monovalent concentration units.
+- Internal electroneutrality reads `p + q = n`; the pressure is the ideal mobile-ion
+  contribution relative to the reservoir. Reference: F. G. Donnan, *Theorie der
+  Membrangleichgewichte und Membranpotentiale bei Vorhandensein von nicht dialysierenden
+  Elektrolyten*, Z. Elektrochem. 17 (1911), 572–581.
 -/
 
 @[expose] public section

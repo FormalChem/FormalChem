@@ -18,7 +18,7 @@ public import FormalChem.ComputationalChemistry.TensorNetworkDMRG
 /-!
 # Electronic structure, sampling and nuclear motion
 
-## Physical scope
+## Physical Scope
 
 The same overlap metric is used for occupied orbitals and population analysis.
 The frozen removal comparison assumes aligned energy references, without identifying
@@ -27,13 +27,6 @@ increment are applied to one reference, with no variational claim for the sum.
 Normal coordinates are mass weighted and exclude rigid motions and zero modes.
 The integration bound concerns one isolated harmonic coordinate. The sampled tensor
 residual is a squared norm, with no assumption relating it to an energy error.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

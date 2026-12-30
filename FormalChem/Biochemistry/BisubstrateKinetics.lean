@@ -41,7 +41,7 @@ four-form random binding model has a quadratic one. The collision model
 does not resolve encounter complexes. These comparisons concern the stated
 mechanisms and ordinary mass-action or rapid-equilibrium equations.
 
-## Physical scope
+## Physical Scope
 
 The reciprocal-line assay uses a positive numerator coefficient, a positive
 A concentration and two distinct positive B concentrations. The constant and
@@ -54,13 +54,6 @@ cosubstrate concentration and enzyme total.
 
 References: Segel, Enzyme Kinetics (1975), Ch. 9; Cleland, Biochim. Biophys.
 Acta 67 (1963), 104-137 and 173-187.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

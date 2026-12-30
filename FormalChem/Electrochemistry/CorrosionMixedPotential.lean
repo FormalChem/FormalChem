@@ -13,20 +13,13 @@ are positive potential increments per natural-log unit (multiply by log 10 for
 volts per decade). Currents use a common density unit. The cathodic branch is
 given as a magnitude and enters the net current with a minus sign.
 
-## Physical scope
+## Physical Scope
 
 Both exchange current densities and both Tafel slopes must be positive.
 The equilibrium potentials may have either sign or ordering. The Tafel
 approximation requires large anodic and cathodic drives so that reverse
 currents are negligible. The mixed potential need not lie between the two
 equilibrium potentials (see `mixedPotential_between_iff`).
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

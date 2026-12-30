@@ -707,12 +707,20 @@ def check_physical_scope(*, require_five=False):
     for path in files:
         source = path.read_text(encoding="utf-8")
         comments = re.findall(r"/-!.*?-/", source, re.S)
+        physical = [heading for comment in comments
+                    for heading in re.findall(r"^##\s+physical\s+scope\b.*$", comment, re.I | re.M)]
+        model = [heading for comment in comments
+                 for heading in re.findall(r"^##\s+model\s+assumptions\b.*$", comment, re.I | re.M)]
+        require(len(physical) == 1,
+                f"expected exactly one Physical Scope heading in {path.relative_to(ROOT)}")
+        require(not model,
+                f"forbidden Model assumptions heading in {path.relative_to(ROOT)}")
+        require(physical[0] == "## Physical Scope",
+                f"Physical Scope heading must be exact in {path.relative_to(ROOT)}")
         matches = [comment for comment in comments
                    if re.findall(r"^## Physical Scope\s*$", comment, re.M)]
         require(len(matches) == 1,
-                f"expected exactly one Physical Scope heading in {path.relative_to(ROOT)}")
-        heading = re.findall(r"^## Physical Scope\s*$", matches[0], re.M)
-        require(len(heading) == 1, f"duplicate Physical Scope heading: {path.relative_to(ROOT)}")
+                f"expected one module-docstring Physical Scope section in {path.relative_to(ROOT)}")
         sections[path.relative_to(ROOT).as_posix()] = matches[0]
     if require_five:
         import docs_build

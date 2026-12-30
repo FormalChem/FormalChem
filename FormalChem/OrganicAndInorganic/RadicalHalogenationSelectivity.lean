@@ -15,7 +15,7 @@ units.
 
 Each abstraction yields one product at fixed site abundance and common integrated radical exposure.
 
-## Physical scope
+## Physical Scope
 
 The Arrhenius selectivity identities assume a positive thermal scale `R * T`.
 For ordered bond energies, bromination is more selective than chlorination whenever
@@ -25,13 +25,6 @@ to lie between zero and one.
 In the parallel ODEs, `T` denotes elapsed time and `temp` denotes absolute temperature.
 Product ratios require positive integrated exposure, nonnegative site abundance and
 rate in the first channel, and strictly positive values of both in the reference channel.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

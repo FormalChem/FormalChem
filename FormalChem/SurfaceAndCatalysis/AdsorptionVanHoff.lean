@@ -18,7 +18,7 @@ describes molecular adsorption on equivalent sites, without phase transitions.
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern Catalysis
 and Kinetics (2003), chapter 2.
 
-## Physical scope
+## Physical Scope
 
 - **Parameters**: The gas constant `R` (J·mol⁻¹·K⁻¹) and relative gas pressure `p` (dimensionless,
   referenced to `p°`) are positive. Standard molar adsorption enthalpy `H` (J·mol⁻¹) is negative
@@ -59,13 +59,6 @@ and Kinetics (2003), chapter 2.
   endothermic `H ≥ 0`) under their positivity and interior-coverage hypotheses; and
   `isosterePressure_pos` and `coverage_eq_iff_pressure_eq_isostere` hold for all real `H`, `S`,
   `R`, `T` whenever `0 < theta < 1` (and `0 < p`).
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

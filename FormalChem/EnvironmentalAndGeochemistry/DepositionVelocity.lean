@@ -21,8 +21,7 @@ and the deposition reference concentration equals the bulk concentration.
 1. `FluxBalance` equates three resistance fluxes. `DiffusiveLayer` orders the endpoints and
    requires continuous concentration, continuous positive diffusivity and a Fick gradient.
    `DepositionVelocityModel` adds positive height and resistances, nonnegative photolysis,
-  continuous
-   bulk concentration, flux balance and a column budget.
+   continuous bulk concentration, flux balance and a column budget.
 2. A well-mixed column feeds three steady transport and uptake steps in series.
 3. For forward time t the dimensionless exposures Jt and vt/H are nonnegative, with v the
    deposition velocity. Neither exposure needs to be small.

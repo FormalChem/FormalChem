@@ -17,7 +17,7 @@ proportional to the respective populations. Other catalytic channels, if
 present, must be added separately. The intrinsic and apparent slopes refer to
 different measurements, both with respect to the natural logarithm of Ka.
 
-## Physical scope
+## Physical Scope
 
 The prefactor, gas constant, temperature, solvated-proton rate coefficient
 and fixed conjugate-base activity are positive. A positive reactant weight
@@ -25,13 +25,6 @@ and a nonnegative product weight give a Brønsted slope in `[0, 1)`.
 As `Ka` grows, the molecular contribution then vanishes and the rate tends
 to the solvated-proton coefficient. At unit slope a residual molecular
 contribution remains.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -22,9 +22,9 @@ A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry*, ch. 6.
 
 ## MollerPlessetReferenceModel
 
-1. `MollerPlessetReferenceModel` extends the Brillouin reference data with orbital energies, a
-  diagonal
-   Fock representation, one- and two-slot contributions to the reference row and the double
+1. `MollerPlessetReferenceModel` extends the Brillouin reference data with orbital energies,
+   a diagonal Fock representation, one- and two-slot contributions to the reference row
+   and the double
    substitution integral rule.
 2. A stationary single determinant defines the finite canonical orbital partition.
 3. The expansion is local in a dimensionless coupling near zero. Analyticity there gives no

@@ -16,7 +16,7 @@ public import FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect
 /-!
 # Spectral readout and independent analytical calibrations
 
-## Physical scope
+## Physical Scope
 
 The pH curve is a separate constant-volume calibration indexed by delivered base per
 reference volume. Its use as an endpoint coordinate requires only strict monotonicity.
@@ -24,13 +24,6 @@ The electrochemical comparison uses matched temperature and positive ionic charg
 Optical channels see identical linear amplification. The line profile is centred before
 smoothing. The final loss uses separately calibrated weights to express mass variance,
 column dispersion and spectral residual in common units.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

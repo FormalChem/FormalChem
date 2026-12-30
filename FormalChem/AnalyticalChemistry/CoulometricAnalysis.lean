@@ -15,7 +15,7 @@ initial amount. An additional positive net charge raises the apparent amount.
 Reference: Bard and Faulkner, Electrochemical Methods: Fundamentals and
 Applications, 2nd ed. (2001), Ch. 1.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Integrating current (A) over time (s) gives charge (C).
   The conversion from charge to amount (mol) requires a positive electron count
@@ -34,13 +34,6 @@ Applications, 2nd ed. (2001), Ch. 1.
 - **Failure modes**: Residual analyte reduces the ideal charge by `z F n(T)`.
   A zero rate leaves the initial amount unchanged. A positive net background
   charge increases the apparent amount by that charge divided by `z F`.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

@@ -14,7 +14,7 @@ Anodic current is positive. The terminal voltage is the metal potential
 relative to a reversible reference at the far side of the electrolyte.
 Subtracting two half-cell potentials gives the metal-to-metal cell voltage.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**. The exchange current density `i0` (A m⁻²)
   and inverse thermal voltage `f` (V⁻¹) are positive, and the transfer coefficient
@@ -44,13 +44,6 @@ Subtracting two half-cell potentials gives the metal-to-metal cell voltage.
   Zero conductivity invalidates the local field law. The Faradaic coupling
   excludes parallel reactions and double-layer charging. Marginal balance
   requires an interior minimum with current free to vary in a neighborhood.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

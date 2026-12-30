@@ -17,7 +17,7 @@ public import FormalChem.Biochemistry.SequenceAlignmentOptimality
 /-!
 # Polymer conformation, transport and biochemical readout
 
-## Physical scope
+## Physical Scope
 
 Colloid energies add at a common surface gap in a dilute sedimenting bath.
 Each residue contributes one fixed contour increment. Sequence substitutions
@@ -26,13 +26,6 @@ tube renewal law are compared at the same segment count. The dilute solution
 limit uses the Zimm spectrum. The membrane passes a single monovalent counterion
 whose free concentration follows Manning condensation. For the photon budget,
 occupied sites supply the first substrate and rates refer to a common time interval.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

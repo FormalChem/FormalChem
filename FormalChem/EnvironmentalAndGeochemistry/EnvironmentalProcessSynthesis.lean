@@ -17,7 +17,7 @@ public import FormalChem.Electrochemistry.DonnanEquilibrium
 /-!
 # Coupled environmental and process responses
 
-## Physical scope
+## Physical Scope
 
 The absorber has fixed total inorganic carbon, bulk gas pressure and film coefficients.
 The aerosol model allocates a fixed steady inventory to a fixed number of droplets,
@@ -25,13 +25,6 @@ with the solute coefficient proportional to particulate mass. Biological oxygen 
 scales with growth while the same resource limits both cultures. The dryer and bed
 share a superficial velocity. Only usable geothermal heat is credited, assuming the
 required temperature grade is met. Ionic solubility factors are ideal Donnan ratios.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

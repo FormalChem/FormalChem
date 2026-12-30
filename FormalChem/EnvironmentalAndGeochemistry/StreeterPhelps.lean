@@ -8,7 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 /-!
 # Streeter–Phelps oxygen sag in a river
 
-## Physical scope
+## Physical Scope
 
 A fully mixed parcel moves at constant positive velocity without dispersion. First-order
 oxidation of its remaining biochemical oxygen demand supplies the oxygen deficit, and
@@ -16,13 +16,6 @@ first-order atmospheric reaeration removes it. Temperature and rates are constan
 Both rates are positive and both initial concentrations are nonnegative.
 Time zero is the mixing section. The analysis excludes photosynthesis, sediment demand,
 and downstream inputs. Following Streeter and Phelps, *Public Health Bulletin* 146 (1925).
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

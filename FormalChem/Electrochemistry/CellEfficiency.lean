@@ -15,7 +15,7 @@ ageing, heat integration, and auxiliary loads.
 
 Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 1.
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Reversible cell voltage magnitude `reversible`
   (`V`, `0 < reversible`), target and side reaction current densities `target` and `side`
@@ -67,13 +67,6 @@ Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 
   can give a negative concentration term.
 - **Prerequisite structure**: The transport theorems use Kinetics, SteadyDiffusionLayer and
   OhmicPotentialProfile from OverpotentialDecomposition.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

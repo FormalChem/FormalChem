@@ -19,7 +19,7 @@ public import FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold
 /-!
 # Nuclear energy balances and decay measurements
 
-## Physical scope
+## Physical Scope
 
 Masses in the beta and shell comparisons are expressed in energy units. The isobar
 comparison assumes the neutral-atom convention and annihilation at rest. Shell energies
@@ -28,13 +28,6 @@ uses a common deposited energy and decay constant for the two fragments at shutd
 The dating sample is closed. The detector sees a cooled source through constant
 chemical recovery and efficiency, with nonextending dead time. Shielding refers to
 the unscattered component of a Gaussian elastic line.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

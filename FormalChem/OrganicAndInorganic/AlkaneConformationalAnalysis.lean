@@ -23,7 +23,7 @@ the fitted profiles are outside the model. No absolute barrier is assigned.
 Reference: Carey and Sundberg, Advanced Organic Chemistry, Part A, 5th ed.,
 chapter 3 (2007).
 
-## Physical scope
+## Physical Scope
 
 - **Dimensions and positivity**: Angles are in radians. The ethane barrier v and butane
   scales b, s are molar energies (J·mol⁻¹), with v > 0 and 0 < s < b. The gas constant
@@ -38,13 +38,6 @@ identities hold for arbitrary real coefficients.
 - **Failure modes**: At s = 0 the wells are degenerate and the rotamer heat capacity
   vanishes. For s ≥ b the torque factor can vanish. Unequal intrawell factors change
   the population weights.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

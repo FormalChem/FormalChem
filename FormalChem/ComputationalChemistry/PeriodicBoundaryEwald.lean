@@ -13,20 +13,13 @@ inverse length divided by √π. Thus twice the integral of exp(-π r² t²) is 
 Using ordered pairs absorbs this factor of two into the pair-counting factor 1/2.
 The reciprocal boundary condition omits the uniform mode (conducting exterior).
 
-## Physical scope
+## Physical Scope
 
 Neutrality gives a finite zero-mode limit and makes the total energy independent
 of the positive Ewald parameter. A nonzero charge makes the sum of squared charges
 positive, so the self-energy correction is strictly negative. Separation gives
 positive squared distances for all periodic images of distinct particles, where
 the Coulomb splitting formula applies.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section

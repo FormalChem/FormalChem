@@ -12,17 +12,10 @@ An instantaneous planar source releases mass `M` per unit area at the origin of
 an infinite homogeneous medium. J. Crank, *The Mathematics of Diffusion*,
 2nd ed., Oxford University Press (1975), Ch. 2.
 
-## Physical scope
+## Physical Scope
 
 The released mass per unit area and the constant diffusivity are strictly
 positive. Space is the real line and the solution is evaluated at positive times.
-
-## Physical Scope
-- Quantities use the units and types declared by this module.
-- Positivity and regularity hypotheses mark its admissible regime.
-- Equations follow the stated coordinates and constitutive conventions.
-- Results cover the finite or asymptotic regime in their hypotheses.
-- Behavior outside those hypotheses is not inferred by these results.
 -/
 
 @[expose] public section
