@@ -4085,6 +4085,34 @@ entries:
     - FormalChem.Kinetics.SecondOrderRateLaws.limiting_reactant_depletion
     - FormalChem.Kinetics.SecondOrderRateLaws.equal_initial_limit
     - FormalChem.Kinetics.SecondOrderRateLaws.equal_initial_limit_along_solution
+- id: M5-W22-FilmInterfacialResistance
+  title: Finite interfacial resistance in two-film mass transfer
+  domain: ChemicalEngineering
+  kind: core_library
+  path: FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
+  status: proved
+  axioms: standard_only
+  notes: 'Adds a passive finite linear kinetic drop at the interface to the two-film model and proves the resulting series resistance, flux, limiting and typed-film consequences.'
+  verified_declarations:
+  - module: FormalChem.ChemicalEngineering.FilmInterfacialResistance
+    declarations:
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveTotal_pos
+    - FormalChem.ChemicalEngineering.FilmTheory.ResistiveInterface.pressure_balance
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_iff
+    - FormalChem.ChemicalEngineering.FilmTheory.ResistiveInterface.flux_eq
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_existsUnique
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_zero_iff
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveTotal_zero
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_zero
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_strictAntiOn
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_strictMonoOn
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_zero_drive
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveFlux_limit
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveInterface_nonempty
+    - FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.steady
+    - FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.flux_eq
+    - FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel.idealInterface
+    - FormalChem.ChemicalEngineering.FilmTheory.resistiveFilmModel_nonempty
 - id: M5-W22-FilmTheory
   title: Two-film theory and overall mass-transfer coefficients
   domain: ChemicalEngineering
@@ -4935,6 +4963,30 @@ entries:
     - FormalChem.ChemicalEngineering.AxialDispersion.conversion_eq_outlet
     - FormalChem.ChemicalEngineering.AxialDispersion.wehner_wilhelm
     - FormalChem.ChemicalEngineering.AxialDispersion.concentration_unique
+- id: M5-W24-AxialDispersionOpenMoments
+  title: Open-open axial dispersion concentration moments and boundary observables
+  domain: ChemicalEngineering
+  kind: core_library
+  path: FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
+  status: proved
+  axioms: standard_only
+  notes: 'Constructs and uniquely characterizes zeroth, first and second conservative concentration moments on open-open axial-dispersion half-lines, including outlet comparisons.'
+  verified_declarations:
+  - module: FormalChem.ChemicalEngineering.AxialDispersionOpenMoments
+    declarations:
+    - FormalChem.ChemicalEngineering.AxialDispersion.openMomentBalance_unique
+    - FormalChem.ChemicalEngineering.AxialDispersion.openMomentZero_solves
+    - FormalChem.ChemicalEngineering.AxialDispersion.openMomentOne_solves
+    - FormalChem.ChemicalEngineering.AxialDispersion.openMomentTwo_solves
+    - FormalChem.ChemicalEngineering.AxialDispersion.openMomentHierarchy_solves
+    - FormalChem.ChemicalEngineering.AxialDispersion.openMomentBalance_nonempty
+    - FormalChem.ChemicalEngineering.AxialDispersion.openMomentHierarchy_unique
+    - FormalChem.ChemicalEngineering.AxialDispersion.openVariance_from_balances
+    - FormalChem.ChemicalEngineering.AxialDispersion.openVariance_gt_firstPassage
+    - FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_lt_openVariance
+    - FormalChem.ChemicalEngineering.AxialDispersion.closed_open_outlet_mean_lt
+    - FormalChem.ChemicalEngineering.AxialDispersion.closed_open_outlet_variance_lt
+    - FormalChem.ChemicalEngineering.AxialDispersion.openNetFlux_outlet_moments
 - id: M5-W24-MembraneSeparation
   title: Solution-diffusion model of membrane gas separation
   domain: ChemicalEngineering
