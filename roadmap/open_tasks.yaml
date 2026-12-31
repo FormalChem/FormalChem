@@ -151,51 +151,82 @@ tasks:
     `lake build FormalChem.PolymerAndSoftMatter.ZimmDynamics && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-42
   title: 'AxialDispersion: derive open-open variance from the boundary-value problem'
+  status: completed
+  resolved_by: PR #183
+  resolved_files:
+  - FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
   category: caveat_elimination
   domain: ChemicalEngineering
   difficulty: intermediate
   estimated_effort: 1-2 days
   target_files:
   - FormalChem/ChemicalEngineering/AxialDispersion.lean
-  acceptance_command: lake build FormalChem.ChemicalEngineering.AxialDispersion && python3 -B scripts/check_repo.py --skip-axioms
+  - FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
+  acceptance_command: lake build FormalChem.ChemicalEngineering.AxialDispersionOpenMoments && python3 -B scripts/check_repo.py --skip-axioms
   labels:
-    - claimable
-    - chemical-engineering
-    - pde
-    - caveat
+  - completed
+  - chemical-engineering
+  - pde
+  - caveat
   suggested_body: |-
-    Close the derivation caveat in `FormalChem/ChemicalEngineering/AxialDispersion.lean`: the
-    open-open variance formula `2/Pe + 8/Pe^2` is currently defined and its limit analysed
-    without deriving it from the advection-dispersion boundary-value problem. Solve the
-    steady tracer or moment equations on a semi-infinite domain with open-open boundary
-    conditions, compute the first two spatial moments with explicit integrability and decay
-    hypotheses, and prove the resulting variance formula equals `openVariance`. Also relate
-    the closed-closed and open-open moments through their boundary conditions and document
-    the domain of validity. Preserve existing theorem statements. Acceptance:
-    `lake build FormalChem.ChemicalEngineering.AxialDispersion && python3 -B scripts/check_repo.py --skip-axioms`.
-- id: TASK-43
-  title: 'FilmTheory: finite interfacial resistance and reaction enhancement'
+    Completed in `FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean` (PR #183):
+    constructs and uniquely characterizes the zeroth, first, and second conservative
+    concentration-moment boundary-value problems on two infinite half-lines, derives
+    `openVariance p = 2/p + 8/p^2`, separates net-flux outlet moments, and proves strict
+    closed-closed versus open-open outlet comparisons while keeping `AxialDispersion.lean`
+    unchanged.
+- id: TASK-43a
+  title: 'FilmTheory: finite linear interfacial resistance'
+  status: completed
+  resolved_by: PR #185
+  resolved_files:
+  - FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
   category: caveat_elimination
   domain: ChemicalEngineering
   difficulty: intermediate
   estimated_effort: 1-2 days
   target_files:
   - FormalChem/ChemicalEngineering/FilmTheory.lean
-  acceptance_command: lake build FormalChem.ChemicalEngineering.FilmTheory && python3 -B scripts/check_repo.py --skip-axioms
+  - FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
+  acceptance_command: lake build FormalChem.ChemicalEngineering.FilmInterfacialResistance && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - completed
+  - chemical-engineering
+  - bridge
+  suggested_body: |-
+    Completed in `FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean` (PR #185):
+    adds a passive linear interfacial kinetic resistance in the gas-pressure basis to the
+    two-film balance, derives the series-resistance flux formula and unique interface
+    coordinates, proves exact reduction to `FilmTheory` at `R = 0`, monotonicity and
+    infinite-resistance limits, and bridges to typed `FickSlab`s via `ResistiveFilmModel`.
+- id: TASK-43b
+  title: 'FilmTheory: reaction-enhanced absorption (Hatta / enhancement factor) and nonlinear interfacial kinetics'
+  status: open
+  category: caveat_elimination
+  domain: ChemicalEngineering
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  target_files:
+  - FormalChem/ChemicalEngineering/FilmTheory.lean
+  - FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
+  acceptance_command: lake build FormalChem.ChemicalEngineering.FilmTheory && lake build FormalChem.ChemicalEngineering.FilmInterfacialResistance && python3 -B scripts/check_repo.py --skip-axioms
   labels:
   - claimable
   - chemical-engineering
   - bridge
+  - caveat
   suggested_body: |-
-    Extend `FormalChem/ChemicalEngineering/FilmTheory.lean` beyond the ideal interface. Add a
-    finite interfacial mass-transfer resistance (and a nonzero interfacial partition or kinetic
-    boundary condition) to the two-film balance, derive the corresponding series-resistance
-    formula for the overall coefficient, and prove the limiting cases: zero interfacial
-    resistance recovers `overallGas`, infinite resistance drives the flux to zero, and the
-    resistances remain additive and positive under stated hypotheses. If the module imports
-    kinetic rate laws, connect the interfacial jump to a bidirectional first-order rate law
-    while keeping every existing registered theorem unchanged. Acceptance:
-    `lake build FormalChem.ChemicalEngineering.FilmTheory && python3 -B scripts/check_repo.py --skip-axioms`.
+    Extend `FormalChem/ChemicalEngineering/FilmTheory.lean` and
+    `FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean` beyond passive linear
+    interfacial transfer. First, model chemical-reaction enhancement in the liquid film by
+    defining the Hatta number and enhancement factor (for example, first-order irreversible
+    reaction in a stagnant film) and proving the slow-reaction (`E -> 1`) and fast-reaction
+    asymptotics. Second, connect the interfacial jump to nonlinear or microscopic interfacial
+    kinetics (such as a bidirectional first-order or Hertz-Knudsen-style rate law) and show
+    how the linear passive resistance `R` is recovered in the small-driving-force limit.
+    Keep every existing registered theorem unchanged, add satisfiability witnesses for any
+    new premise structures, and keep `## Physical Scope` in sync. Acceptance:
+    `lake build FormalChem.ChemicalEngineering.FilmTheory && lake build FormalChem.ChemicalEngineering.FilmInterfacialResistance && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-44
   title: 'Quantity adoption: dimensioned Beer-Lambert law and photometric inversion'
   category: quantity_adoption

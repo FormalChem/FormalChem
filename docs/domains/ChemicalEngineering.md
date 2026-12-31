@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ChemicalEngineering:begin -->
-14 proved entries; 310 kernel-verified theorems in the `ChemicalEngineering` namespace.
+16 proved entries; 340 kernel-verified theorems in the `ChemicalEngineering` namespace.
 <!-- generated:domain-summary:ChemicalEngineering:end -->
 
 <!-- generated:domain-table:ChemicalEngineering:begin -->
@@ -14,10 +14,12 @@
 | `M4-W9-ResidenceTimeDistribution` | `FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean` | 15 | 0 | Residence time distributions of ideal reactors |
 | `M4-W11-ErgunPackedBed` | `FormalChem/ChemicalEngineering/ErgunPackedBed.lean` | 19 | 0 | Ergun equation for flow through packed beds |
 | `M4-W16-PinchAnalysis` | `FormalChem/ChemicalEngineering/PinchAnalysis.lean` | 19 | 0 | Pinch analysis targets for heat exchanger networks |
+| `M5-W22-FilmInterfacialResistance` | `FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean` | 17 | 0 | Finite interfacial resistance in two-film mass transfer |
 | `M5-W22-FilmTheory` | `FormalChem/ChemicalEngineering/FilmTheory.lean` | 21 | 0 | Two-film theory and overall mass-transfer coefficients |
 | `M5-W22-DryingKinetics` | `FormalChem/ChemicalEngineering/DryingKinetics.lean` | 30 | 0 | Constant-rate and falling-rate drying periods |
 | `M5-W24-AdiabaticReactor` | `FormalChem/ChemicalEngineering/AdiabaticReactor.lean` | 20 | 0 | Adiabatic energy balance and steady-state multiplicity |
 | `M5-W24-AxialDispersion` | `FormalChem/ChemicalEngineering/AxialDispersion.lean` | 20 | 0 | Axial dispersion model and its residence time variance |
+| `M5-W24-AxialDispersionOpenMoments` | `FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean` | 13 | 0 | Open-open axial dispersion concentration moments and boundary observables |
 | `M5-W24-MembraneSeparation` | `FormalChem/ChemicalEngineering/MembraneSeparation.lean` | 22 | 0 | Solution-diffusion model of membrane gas separation |
 | `M5-W26-McCabeThiele` | `FormalChem/ChemicalEngineering/McCabeThiele.lean` | 56 | 0 | McCabe-Thiele stage construction |
 | `M5-W33-UnderwoodReflux` | `FormalChem/ChemicalEngineering/UnderwoodReflux.lean` | 29 | 0 | Underwood equations for minimum reflux |

@@ -14,6 +14,7 @@ extra_structures:
 - FormalChem.Biochemistry.OsmoticVirial.OsmoticVirialEquationModel
 - FormalChem.ChemicalEngineering.AdiabaticReactor.AdiabaticReactorModel
 - FormalChem.ChemicalEngineering.DryingKinetics.DryingKineticsModel
+- FormalChem.ChemicalEngineering.FilmTheory.ResistiveFilmModel
 - FormalChem.ChemicalEngineering.FilmTheory.TwoFilmModel
 - FormalChem.ChemicalEngineering.ReactionEnthalpy.ReactionEnthalpyModel
 - FormalChem.ChemicalEngineering.TransportAndStoichiometryBridge.TransportStoichiometryModel

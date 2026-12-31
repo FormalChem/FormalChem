@@ -5,10 +5,10 @@
 <!-- generated:coverage:begin -->
 **自动生成的覆盖统计** —— [`formalization.yaml`](../../formalization.yaml) 中的活跃 `proved` 条目与本登记簿最新 `catalog_entry` 记录的对照：
 
-- 已审活跃 `proved` 条目：**266 / 266**（100.0%）
-- 登记簿共 **377** 个条目，其中 **266** 个活跃，**111** 个已移至上游。
-- 活跃条目审计结论：`verified_faithful`：**45**，`verified_with_caveats`：**221**，`needs_revision`：**0**
-- 已审声明：**5,835 / 5,835**（100.0%）
+- 已审活跃 `proved` 条目：**268 / 268**（100.0%）
+- 登记簿共 **379** 个条目，其中 **268** 个活跃，**111** 个已移至上游。
+- 活跃条目审计结论：`verified_faithful`：**45**，`verified_with_caveats`：**223**，`needs_revision`：**0**
+- 已审声明：**5,865 / 5,865**（100.0%）
 - 压缩基线：`SA-BASELINE-COMPACT-v1`，锚定 `588c7f89163edf6151b4032ed2d89b0ca8a24887`（承接 362 条记录）
 <!-- generated:coverage:end -->
 
@@ -33,4 +33,4 @@
 
 | 压缩后归档分片 | `docs/audit_archive/SEMANTIC_AUDIT_001.md`–`SEMANTIC_AUDIT_005.md`（1,642 条承接、被替代、已晋升及 `v1`–`v14` 依赖迁移记录，由英文页 `## Shard Manifest` 按 SHA-256 校验） |
 
-完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。当前活跃的 266 条 `v0.12.0` 双盲审计记录、`SA-MIGRATION-DEPS-v15`、基线块及分片清单见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。
+完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。当前活跃的 268 条双盲审计记录（含 266 条 `v0.12.0` 记录与 2 条新增 `v1` 记录）、`SA-MIGRATION-DEPS-v15`、基线块及分片清单见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。
