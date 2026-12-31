@@ -80,7 +80,7 @@ def build_corpus():
             for group in entry["verified_declarations"] for name in group["declarations"]
         ]
         records.append({
-            **{k: entry[k] for k in ("id", "title", "domain", "kind", "path", "status", "axioms")},
+            **{k: entry[k] for k in ("id", "canonical_id", "title", "domain", "kind", "path", "status", "axioms")},
             **{k: meta[k] for k in ("derivation_depth", "primary_theorem", "rationale", "caveats")},
             "semantic_audit": {
                 **{k: row[k] for k in ("record_id", "verdict", "auditors", "audited_commit")},

@@ -39,7 +39,7 @@ protected_paths = [
 # Papers/Conjectures/ComparatorChallenges statement freezing is governed in the
 # FormalChem-Research companion repository; this core library protects only its
 # own governance, build, and catalog surface.
-dual_blind_required_for = ["Chemlib"]
+dual_blind_required_for = ["FormalChem"]
 
 [repository]
 name = "FormalChem"

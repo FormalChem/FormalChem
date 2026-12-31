@@ -35,6 +35,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/MolecularDynamics.lean
+  canonical_id: ComputationalChemistry.MolecularDynamics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -59,6 +60,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/BeerLambert.lean
+  canonical_id: AnalyticalChemistry.BeerLambert
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -92,6 +94,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/QSSA.lean
+  canonical_id: Biochemistry.QSSA
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -133,6 +136,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/Separations.lean
+  canonical_id: ChemicalEngineering.Separations
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -164,6 +168,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/Photophysics.lean
+  canonical_id: SpectroscopyAndPhotochemistry.Photophysics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -195,6 +200,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean
+  canonical_id: EnvironmentalAndGeochemistry.AquaticAndPourbaix
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -238,6 +244,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/AtmosphericAndBoxModels.lean
+  canonical_id: EnvironmentalAndGeochemistry.AtmosphericAndBoxModels
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -271,6 +278,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/Stereochemistry.lean
+  canonical_id: Structure.Stereochemistry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -297,6 +305,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+  canonical_id: QuantumChemistry.HohenbergKohnAndHuckel
   support_paths:
   - FormalChem/QuantumChemistry/HohenbergKohnAndHuckel/HohenbergKohn.lean
   status: proved
@@ -349,6 +358,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/Crystallography.lean
+  canonical_id: MaterialsAndSolidState.Crystallography
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -368,6 +378,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/BandTheory.lean
+  canonical_id: MaterialsAndSolidState.BandTheory
   status: proved
   axioms: standard_only
   notes: Formalizes prescribed 1D monatomic tight-binding dispersion, first and second wave-vector derivatives (dispDeriv,
@@ -402,6 +413,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/AromaticityAndPericyclic.lean
+  canonical_id: OrganicAndInorganic.AromaticityAndPericyclic
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -422,6 +434,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/CoordinationChemistry.lean
+  canonical_id: OrganicAndInorganic.CoordinationChemistry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -455,6 +468,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/CrystalPacking.lean
+  canonical_id: MaterialsAndSolidState.CrystalPacking
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -480,6 +494,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean
+  canonical_id: PolymerAndSoftMatter.SedimentationEquilibrium
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -520,6 +535,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/UncertaintyPropagation.lean
+  canonical_id: AnalyticalChemistry.UncertaintyPropagation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -545,6 +561,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/ReactionEnthalpy.lean
+  canonical_id: ChemicalEngineering.ReactionEnthalpy
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -577,6 +594,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/CauchyBinet.lean
+  canonical_id: Foundations.CauchyBinet
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -602,6 +620,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/Gershgorin.lean
+  canonical_id: Foundations.Gershgorin
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -627,6 +646,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/LeverRule.lean
+  canonical_id: MaterialsAndSolidState.LeverRule
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -652,6 +672,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean
+  canonical_id: SpectroscopyAndPhotochemistry.ChemicalShift
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -677,6 +698,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/ConductometricTitration.lean
+  canonical_id: AnalyticalChemistry.ConductometricTitration
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -704,6 +726,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean
+  canonical_id: AnalyticalChemistry.RedoxIndicatorTransition
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -737,6 +760,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/OsmoticVirial.lean
+  canonical_id: Biochemistry.OsmoticVirial
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -765,6 +789,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/ScatchardAnalysis.lean
+  canonical_id: Biochemistry.ScatchardAnalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -790,6 +815,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/MolecularMechanicsForceField.lean
+  canonical_id: ComputationalChemistry.MolecularMechanicsForceField
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -821,6 +847,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/CellEfficiency.lean
+  canonical_id: Electrochemistry.CellEfficiency
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -850,6 +877,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/FaradayLaws.lean
+  canonical_id: Electrochemistry.FaradayLaws
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -884,6 +912,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/BirkhoffVonNeumann.lean
+  canonical_id: Foundations.BirkhoffVonNeumann
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -909,6 +938,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/SylvesterInertia.lean
+  canonical_id: Foundations.SylvesterInertia
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -934,6 +964,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/PositronAnnihilationPairProduction.lean
+  canonical_id: NuclearAndRadiochemistry.PositronAnnihilationPairProduction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -959,6 +990,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean
+  canonical_id: NuclearAndRadiochemistry.RadiationDoseShielding
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -994,6 +1026,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/RadiochemicalYield.lean
+  canonical_id: NuclearAndRadiochemistry.RadiochemicalYield
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1030,6 +1063,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean
+  canonical_id: OrganicAndInorganic.AlkaneConformationalAnalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1062,6 +1096,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean
+  canonical_id: AnalyticalChemistry.PhotometricErrorPropagation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1091,6 +1126,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean
+  canonical_id: AnalyticalChemistry.StandardAdditionAndInternalStandard
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1123,6 +1159,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/PhotolysisRate.lean
+  canonical_id: EnvironmentalAndGeochemistry.PhotolysisRate
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1155,6 +1192,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean
+  canonical_id: OrganicAndInorganic.BensonGroupAdditivity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1183,6 +1221,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/VSEPRGeometryPrediction.lean
+  canonical_id: OrganicAndInorganic.VSEPRGeometryPrediction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1210,6 +1249,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean
+  canonical_id: SpectroscopyAndPhotochemistry.DopplerBroadening
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1237,6 +1277,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/DensityOfStates.lean
+  canonical_id: StatisticalMechanics.DensityOfStates
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1262,6 +1303,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/KineticTheory.lean
+  canonical_id: StatisticalMechanics.KineticTheory
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1287,6 +1329,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+  canonical_id: SurfaceAndCatalysis.AdsorptionVanHoff
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1313,6 +1356,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: FormalChem/SurfaceAndCatalysis/Deactivation.lean
+  canonical_id: SurfaceAndCatalysis.Deactivation
   status: proved
   axioms: standard_only
   notes: Covers first- and second-order catalyst activity decay from fresh unit activity, quasi-steady CSTR conversion, constant-concentration
@@ -1342,6 +1386,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean
+  canonical_id: ChemicalEngineering.ResidenceTimeDistribution
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1367,6 +1412,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/PopulationAnalysis.lean
+  canonical_id: ComputationalChemistry.PopulationAnalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1392,6 +1438,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/GeothermalConduction.lean
+  canonical_id: EnvironmentalAndGeochemistry.GeothermalConduction
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1416,6 +1463,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/LiebigMinimum.lean
+  canonical_id: EnvironmentalAndGeochemistry.LiebigMinimum
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1441,6 +1489,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/KKTDuality.lean
+  canonical_id: Foundations.KKTDuality
   status: proved
   axioms: standard_only
   notes: Finite-dimensional affine inequality and equality constraints with a globally convex real-valued objective (ConvexOn
@@ -1469,6 +1518,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/Majorization.lean
+  canonical_id: Foundations.Majorization
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1494,6 +1544,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/MatrixInversionUpdate.lean
+  canonical_id: Foundations.MatrixInversionUpdate
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1519,6 +1570,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/SchurComplement.lean
+  canonical_id: Foundations.SchurComplement
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1544,6 +1596,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/SeparationAndTangent.lean
+  canonical_id: Foundations.SeparationAndTangent
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1569,6 +1622,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/AcidBaseCatalysis.lean
+  canonical_id: Kinetics.AcidBaseCatalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1594,6 +1648,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/RadicalPolymerization.lean
+  canonical_id: Kinetics.RadicalPolymerization
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1619,6 +1674,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/CurieWeiss.lean
+  canonical_id: MaterialsAndSolidState.CurieWeiss
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1644,6 +1700,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/GriffithFracture.lean
+  canonical_id: MaterialsAndSolidState.GriffithFracture
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1669,6 +1726,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean
+  canonical_id: MaterialsAndSolidState.VoigtReussBounds
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1696,6 +1754,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/BetaDecayEnergetics.lean
+  canonical_id: NuclearAndRadiochemistry.BetaDecayEnergetics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1726,6 +1785,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/NuclearFissionEnergetics.lean
+  canonical_id: NuclearAndRadiochemistry.NuclearFissionEnergetics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1751,6 +1811,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/RadioactiveCountingStatistics.lean
+  canonical_id: NuclearAndRadiochemistry.RadioactiveCountingStatistics
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1780,6 +1841,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/Gronwall.lean
+  canonical_id: Dynamics.Gronwall
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1805,6 +1867,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/DimensionalAnalysis.lean
+  canonical_id: Foundations.DimensionalAnalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1830,6 +1893,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean
+  canonical_id: NuclearAndRadiochemistry.ReactionQValueThreshold
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1855,6 +1919,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean
+  canonical_id: AnalyticalChemistry.IonSelectiveElectrodeSelectivity
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1896,6 +1961,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/IsotopeDilutionMassSpectrometry.lean
+  canonical_id: AnalyticalChemistry.IsotopeDilutionMassSpectrometry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1921,6 +1987,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/SignalAveragingAndFiltering.lean
+  canonical_id: AnalyticalChemistry.SignalAveragingAndFiltering
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1948,6 +2015,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean
+  canonical_id: AnalyticalChemistry.CoulometricAnalysis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -1979,6 +2047,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/SequenceAlignmentOptimality.lean
+  canonical_id: Biochemistry.SequenceAlignmentOptimality
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2004,6 +2073,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/PhotosyntheticQuantumRequirement.lean
+  canonical_id: Biochemistry.PhotosyntheticQuantumRequirement
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2035,6 +2105,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/ErgunPackedBed.lean
+  canonical_id: ChemicalEngineering.ErgunPackedBed
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2064,6 +2135,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/GeometryOptimization.lean
+  canonical_id: ComputationalChemistry.GeometryOptimization
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2096,6 +2168,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean
+  canonical_id: ComputationalChemistry.NormalModesThermochemistry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2129,6 +2202,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/KernelMachineLearningPotentials.lean
+  canonical_id: ComputationalChemistry.KernelMachineLearningPotentials
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2155,6 +2229,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/BasisSetSuperpositionError.lean
+  canonical_id: ComputationalChemistry.BasisSetSuperpositionError
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2181,6 +2256,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+  canonical_id: Electrochemistry.OverpotentialDecomposition
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2222,6 +2298,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/CorrosionMixedPotential.lean
+  canonical_id: Electrochemistry.CorrosionMixedPotential
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2252,6 +2329,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean
+  canonical_id: NuclearAndRadiochemistry.NeutronActivationAnalysis
   status: proved
   axioms: standard_only
   notes: Starting from zero initial product (irr 0 = 0) with continuous handover into source-free cooling, the activity after
@@ -2282,6 +2360,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/IsochronDating.lean
+  canonical_id: NuclearAndRadiochemistry.IsochronDating
   status: proved
   axioms: standard_only
   notes: The samples share a common initial daughter ratio if and only if every sample lies on the line with slope exp(lambda*t)-1
@@ -2310,6 +2389,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/DecayHeat.lean
+  canonical_id: NuclearAndRadiochemistry.DecayHeat
   status: proved
   axioms: standard_only
   notes: The Way-Wigner continuum model is compared with three measured total decay-heat values for uranium-235 after 35 days
@@ -2340,6 +2420,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/FissionProductYields.lean
+  canonical_id: NuclearAndRadiochemistry.FissionProductYields
   status: proved
   axioms: standard_only
   notes: The first mass moment of the product yield distribution equals the parent mass number minus the mean prompt neutron
@@ -2366,6 +2447,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/CyclohexaneConformersAndAValues.lean
+  canonical_id: OrganicAndInorganic.CyclohexaneConformersAndAValues
   status: proved
   axioms: standard_only
   notes: The ideal chair has six undirected endocyclic C-C-C-C torsions, read twelve times when each ring bond is traversed
@@ -2394,6 +2476,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/ProchiralityAndStereotopicFaces.lean
+  canonical_id: OrganicAndInorganic.ProchiralityAndStereotopicFaces
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2420,6 +2503,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/SN2WaldenInversion.lean
+  canonical_id: OrganicAndInorganic.SN2WaldenInversion
   status: proved
   axioms: standard_only
   notes: With priorities assigned independently at the two endpoints, the R/S descriptor inverts if and only if the CIP priority
@@ -2447,6 +2531,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean
+  canonical_id: OrganicAndInorganic.GrunwaldWinsteinSolventScale
   status: proved
   axioms: standard_only
   notes: If the second solvent coordinate is proportional to the ionising power Y (proportion c), the data lie exactly on
@@ -2483,6 +2568,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/BellEvansPolanyiRelation.lean
+  canonical_id: OrganicAndInorganic.BellEvansPolanyiRelation
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2508,6 +2594,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
+  canonical_id: OrganicAndInorganic.RadicalHalogenationSelectivity
   status: proved
   axioms: standard_only
   notes: For nonnegative yields with positive reference yield, the product ratio includes the site multiplicities, (s/t)*(k/l),
@@ -2541,6 +2628,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/ChelateEffect.lean
+  canonical_id: OrganicAndInorganic.ChelateEffect
   status: proved
   axioms: standard_only
   notes: Release of coordinated water makes the exchange free energy negative if and only if DeltaH + T*R*ln(c/sigma) < T*R*(n-1)*ln(q),
@@ -2569,6 +2657,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/GaussianIntegrals.lean
+  canonical_id: ComputationalChemistry.GaussianIntegrals
   status: proved
   axioms: standard_only
   notes: Overlap, kinetic, nuclear-attraction and four-centre electron-repulsion integrals are proved for unnormalised Cartesian
@@ -2602,6 +2691,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean
+  canonical_id: NuclearAndRadiochemistry.BetheWeizsackerMassFormula
   status: proved
   axioms: standard_only
   notes: The pairing term is positive for even-even, negative for odd-odd and zero for odd-mass nuclei. On an even-mass isobar
@@ -2642,6 +2732,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/HundsRulesTermSymbols.lean
+  canonical_id: OrganicAndInorganic.HundsRulesTermSymbols
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2669,6 +2760,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean
+  canonical_id: SurfaceAndCatalysis.DissociativeAdsorption
   status: proved
   axioms: standard_only
   notes: At equal activity x = K*p the dissociative coverage exceeds the molecular Langmuir coverage for 0 < x < 1, is smaller
@@ -2697,6 +2789,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean
+  canonical_id: AnalyticalChemistry.PolyproticSpeciationAndTitration
   status: proved
   axioms: standard_only
   notes: Proves that each intermediate species fraction rises to a unique peak where the mean number of bound protons equals
@@ -2729,6 +2822,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean
+  canonical_id: AnalyticalChemistry.IsotopePatternMassSpectrometry
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -2753,6 +2847,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/MembranePotentialGHK.lean
+  canonical_id: Biochemistry.MembranePotentialGHK
   status: proved
   axioms: standard_only
   notes: Zero net current at the Goldman-Hodgkin-Katz reversal voltage does not imply Donnan equilibrium, that is, zero electrochemical
@@ -2780,6 +2875,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+  canonical_id: SurfaceAndCatalysis.BETIsotherm
   status: proved
   axioms: standard_only
   notes: The BET coverage curve is convex on 0 < x < 1 exactly when C <= 2; for C > 2 it has an inflection point, and a C
@@ -2814,6 +2910,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/BisubstrateKinetics.lean
+  canonical_id: Biochemistry.BisubstrateKinetics
   status: proved
   axioms: standard_only
   notes: 'Proves Cleland''s product-inhibition patterns for the steady-state Ordered bi-bi mechanism: competitive against
@@ -2842,6 +2939,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/PinchAnalysis.lean
+  canonical_id: ChemicalEngineering.PinchAnalysis
   status: proved
   axioms: standard_only
   notes: The minimum feasible network area is not monotonically decreasing in DeltaTmin. network_area_counterexample gives
@@ -2873,6 +2971,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/PrincipalComponentCalibration.lean
+  canonical_id: AnalyticalChemistry.PrincipalComponentCalibration
   status: proved
   axioms: standard_only
   notes: 'Proves that the exact rank equals the number of positive eigenvalues, the spectral and Frobenius (Mirsky/Weyl, Eckart-Young)
@@ -2901,6 +3000,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/RandlesSevcik.lean
+  canonical_id: Electrochemistry.RandlesSevcik
   status: proved
   axioms: standard_only
   notes: The Randles-Sevcik peak coefficient is stated exactly as the maximum of the dimensionless current function divided
@@ -2930,6 +3030,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean
+  canonical_id: OrganicAndInorganic.IrvingWilliamsSeries
   status: proved
   axioms: standard_only
   notes: The double-humped peaks (at d3 and d8) belong to the full 3d-shell high-spin LFSE weight, whereas the full Mn < Fe
@@ -2963,6 +3064,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean
+  canonical_id: PolymerAndSoftMatter.MaierSaupeNematic
   status: proved
   axioms: standard_only
   notes: The global first-order nematic transition requires positive coupling U > 0; zero_coupling_flat shows that the free
@@ -2998,6 +3100,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/HartreeFockSCF.lean
+  canonical_id: ComputationalChemistry.HartreeFockSCF
   status: proved
   axioms: standard_only
   notes: 'Closed-shell restricted Hartree-Fock in a finite basis. The Roothaan-Hall equations FC = SC*Lambda hold with the
@@ -3030,6 +3133,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean
+  canonical_id: ComputationalChemistry.MollerPlessetPerturbation
   status: proved
   axioms: standard_only
   notes: 'Rayleigh-Schrodinger perturbation theory about a converged closed-shell Hartree-Fock reference. The zeroth- plus
@@ -3062,6 +3166,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/KohnShamDensityFunctional.lean
+  canonical_id: ComputationalChemistry.KohnShamDensityFunctional
   status: proved
   axioms: standard_only
   notes: Finite-lattice Kohn-Sham DFT with representable densities. Establishes the Levy constrained-search functional, the
@@ -3092,6 +3197,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/AlchemicalFreeEnergy.lean
+  canonical_id: ComputationalChemistry.AlchemicalFreeEnergy
   status: proved
   axioms: standard_only
   notes: Equilibrium canonical ensembles at fixed temperature. Establishes the Zwanzig free-energy perturbation identity,
@@ -3122,6 +3228,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/UmbrellaSamplingWHAM.lean
+  canonical_id: ComputationalChemistry.UmbrellaSamplingWHAM
   status: proved
   axioms: standard_only
   notes: Equilibrium sampling in overlapping windows with known bias potentials. Establishes the finite convex variational
@@ -3153,6 +3260,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/PeriodicBoundaryEwald.lean
+  canonical_id: ComputationalChemistry.PeriodicBoundaryEwald
   status: proved
   axioms: standard_only
   notes: Three-dimensional cubic periodic lattice with point charges. Establishes the minimum-image convention with at most
@@ -3182,6 +3290,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/ThermostatsAndBarostats.lean
+  canonical_id: ComputationalChemistry.ThermostatsAndBarostats
   status: proved
   axioms: standard_only
   notes: Classical extended-system dynamics. Establishes Nose-Hoover extended-energy conservation and the compressible phase-space
@@ -3212,6 +3321,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean
+  canonical_id: ComputationalChemistry.TensorNetworkDMRG
   status: proved
   axioms: standard_only
   notes: Finite one-dimensional orbital chains. Establishes the matrix-product-state Schmidt-rank bound, equivalence and gauge
@@ -3243,6 +3353,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/BlochTheorem.lean
+  canonical_id: MaterialsAndSolidState.BlochTheorem
   status: proved
   axioms: standard_only
   notes: Finite Born-von Karman one-dimensional periodic lattice with an intracell state space. Public registered theorems
@@ -3302,6 +3413,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean
+  canonical_id: OrganicAndInorganic.JahnTellerTheorem
   status: proved
   axioms: standard_only
   notes: Linear E x e vibronic-coupling model in an orbital doublet. Establishes the ring of minima at radius |F|/K, the stabilization
@@ -3330,6 +3442,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean
+  canonical_id: NuclearAndRadiochemistry.NuclearShellModel
   status: proved
   axioms: standard_only
   notes: Spherical mean-field model (physically motivated by the Woods-Saxon mean field). The bare three-dimensional harmonic
@@ -3369,6 +3482,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/MossbauerRecoilFreeFraction.lean
+  canonical_id: NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
   status: proved
   axioms: standard_only
   notes: Recoilless fraction in the harmonic approximation, f = exp(-<x^2>/lambdabar^2). The classical rigid-lattice limit
@@ -3399,6 +3513,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/CycloadditionSigmatropicRules.lean
+  canonical_id: OrganicAndInorganic.CycloadditionSigmatropicRules
   status: proved
   axioms: standard_only
   notes: Woodward-Hoffmann selection rules derived from terminal orbital-phase parity and electron count. A thermal [1,7]
@@ -3429,6 +3544,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/Planarity.lean
+  canonical_id: Structure.Planarity
   status: proved
   axioms: standard_only
   notes: 'Combinatorial rotation-system and planar-map treatment. For finite simple planar graphs with at least three vertices
@@ -3458,6 +3574,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/KamkeComparison.lean
+  canonical_id: Dynamics.KamkeComparison
   status: proved
   axioms: standard_only
   notes: 'Finite systems with continuously differentiable right-hand side satisfying the cooperative (nonnegative off-diagonal)
@@ -3486,6 +3603,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/MineralDissolution.lean
+  canonical_id: EnvironmentalAndGeochemistry.MineralDissolution
   status: proved
   axioms: standard_only
   notes: 'The pure solid has unit activity. Flux is per unit area on a uniform surface with a common forward and reverse transition
@@ -3528,6 +3646,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/WeylInequalities.lean
+  canonical_id: Foundations.WeylInequalities
   status: proved
   axioms: standard_only
   notes: 'Finite Hermitian matrices with eigenvalues ordered decreasingly. Non-claims: no singular value analogues beyond
@@ -3556,6 +3675,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/EnzymeInhibition.lean
+  canonical_id: Kinetics.EnzymeInhibition
   status: proved
   axioms: standard_only
   notes: 'Single-substrate steady-state enzyme kinetics with rapid equilibrium binding of a reversible inhibitor; substrate
@@ -3592,6 +3712,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean
+  canonical_id: SurfaceAndCatalysis.BellEvansPolanyi
   status: proved
   axioms: standard_only
   notes: 'Two-parameter linear free-energy family for a single reaction coordinate with a fixed pre-exponential factor. Excludes
@@ -3632,6 +3753,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/CanonicalLabelling.lean
+  canonical_id: Structure.CanonicalLabelling
   status: proved
   axioms: standard_only
   notes: 'Finite molecular graphs with iterated neighbour label aggregation. Non-claims: no claim that refinement decides
@@ -3659,6 +3781,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean
+  canonical_id: SpectroscopyAndPhotochemistry.RamanScattering
   status: proved
   axioms: standard_only
   notes: 'Nonresonant Raman scattering in the Placzek polarizability approximation with harmonic vibrations; resonance Raman
@@ -3700,6 +3823,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/CarnotTheorems.lean
+  canonical_id: Thermodynamics.CarnotTheorems
   status: proved
   axioms: standard_only
   notes: 'Reservoir temperatures are fixed and the working substance is arbitrary; no assumption of an ideal gas, no rate
@@ -3736,6 +3860,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/TransientDiffusion.lean
+  canonical_id: EnvironmentalAndGeochemistry.TransientDiffusion
   status: proved
   axioms: standard_only
   notes: 'Infinite one-dimensional domain with constant diffusivity and an instantaneous point source. Excludes advection,
@@ -3772,6 +3897,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/ColligativeProperties.lean
+  canonical_id: Thermodynamics.ColligativeProperties
   status: proved
   axioms: standard_only
   notes: 'For a nonvolatile, nondissociating solute with mole fraction 0 ≤ x < 1, the ideal solvent has activity 1 − x. Phase
@@ -3811,6 +3937,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/SlaterCondonRules.lean
+  canonical_id: QuantumChemistry.SlaterCondonRules
   status: proved
   axioms: standard_only
   notes: 'Orthonormal spin orbital sets and spin-independent two-body Hamiltonians in a finite basis. Non-claims: no three-body
@@ -3841,6 +3968,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/StructureFactor.lean
+  canonical_id: StatisticalMechanics.StructureFactor
   status: proved
   axioms: standard_only
   notes: 'Isotropic homogeneous classical fluid with pairwise additive interactions in the thermodynamic limit; orientational
@@ -3884,6 +4012,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/AlkaneIsomers.lean
+  canonical_id: Structure.AlkaneIsomers
   status: proved
   axioms: standard_only
   notes: 'Establishes the Polya-Otter cycle-index recurrences, rooted planted-branch bijection (Planted n), height-cutoff
@@ -3918,6 +4047,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/StochasticSimulation.lean
+  canonical_id: Kinetics.StochasticSimulation
   support_paths:
   - FormalChem/Kinetics/StochasticSimulation/MasterEquation.lean
   status: proved
@@ -3979,6 +4109,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/HartmanGrobman.lean
+  canonical_id: Dynamics.HartmanGrobman
   support_paths:
   - FormalChem/Dynamics/HartmanGrobman/Conjugacy.lean
   status: proved
@@ -4017,6 +4148,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/ValenceConstraints.lean
+  canonical_id: Structure.ValenceConstraints
   status: proved
   axioms: standard_only
   notes: 'Hydrogen-suppressed valence structures with the octet constraint and degree bound four. Non-claims: no electronic
@@ -4054,6 +4186,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/SecondOrderRateLaws.lean
+  canonical_id: Kinetics.SecondOrderRateLaws
   status: proved
   axioms: standard_only
   notes: 'Isothermal batch conditions with constant volume and no back reaction. The equal-concentration case is stated separately
@@ -4090,6 +4223,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
+  canonical_id: ChemicalEngineering.FilmInterfacialResistance
   status: proved
   axioms: standard_only
   notes: 'Adds a passive finite linear kinetic drop at the interface to the two-film model and proves the resulting series resistance, flux, limiting and typed-film consequences.'
@@ -4118,6 +4252,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/FilmTheory.lean
+  canonical_id: ChemicalEngineering.FilmTheory
   status: proved
   axioms: standard_only
   notes: 'Steady transfer across two stagnant films with linear equilibrium and no interfacial resistance or chemical reaction.
@@ -4152,6 +4287,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/DryingKinetics.lean
+  canonical_id: ChemicalEngineering.DryingKinetics
   status: proved
   axioms: standard_only
   notes: 'Convective drying of a wet solid with a constant air state, negligible shrinkage and no internal temperature gradients.
@@ -4195,6 +4331,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/DepositionVelocity.lean
+  canonical_id: EnvironmentalAndGeochemistry.DepositionVelocity
   status: proved
   axioms: standard_only
   notes: 'Single-layer well-mixed boundary layer with a single surface type and no chemical production. Excludes canopy heterogeneity,
@@ -4232,6 +4369,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean
+  canonical_id: EnvironmentalAndGeochemistry.GasParticlePartitioning
   status: proved
   axioms: standard_only
   notes: 'Equilibrium absorption of a nonreacting trace solute in a homogeneous organic phase at fixed temperature. The liquid
@@ -4270,6 +4408,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/CollatzWielandt.lean
+  canonical_id: Foundations.CollatzWielandt
   status: proved
   axioms: standard_only
   notes: 'Positive-order (Nonempty index set) finite nonnegative square matrices. The upper quotient has infimum rho(A) on
@@ -4294,6 +4433,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/DecoratedCospans.lean
+  canonical_id: Composition.DecoratedCospans
   status: proved
   axioms: standard_only
   notes: 'Finite cospans of sets decorated by a Set-valued lax symmetric monoidal functor for disjoint union, forming a monoidal
@@ -4325,6 +4465,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/DonnanEquilibrium.lean
+  canonical_id: Electrochemistry.DonnanEquilibrium
   status: proved
   axioms: standard_only
   notes: 'Ideal solutions of fully dissociated ions with a perfectly semipermeable membrane and a fixed charge that is uniformly
@@ -4377,6 +4518,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/SaddleNodeBifurcation.lean
+  canonical_id: Dynamics.SaddleNodeBifurcation
   status: proved
   axioms: standard_only
   notes: 'Scalar autonomous flows with a one-dimensional parameter and generic nondegeneracy conditions. Non-claims: no higher-codimension
@@ -4407,6 +4549,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/AlgebraicConnectivity.lean
+  canonical_id: Foundations.AlgebraicConnectivity
   status: proved
   axioms: standard_only
   notes: 'Finite undirected graphs with at least two vertices. The nodal-domain result assumes connectivity. The minimum Rayleigh
@@ -4444,6 +4587,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/SurfaceCatalysis.lean
+  canonical_id: Kinetics.SurfaceCatalysis
   status: proved
   axioms: standard_only
   notes: 'Steady-state microkinetic mechanisms with differentiable rate laws; builds on the Langmuir-Hinshelwood and Eley-Rideal
@@ -4481,6 +4625,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/KineticIsotopeEffect.lean
+  canonical_id: Kinetics.KineticIsotopeEffect
   status: proved
   axioms: standard_only
   notes: 'Semiclassical transition-state theory with Born-Oppenheimer isotope-invariant potential energy surfaces and harmonic
@@ -4515,6 +4660,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/PointDefects.lean
+  canonical_id: MaterialsAndSolidState.PointDefects
   status: proved
   axioms: standard_only
   notes: 'Non-interacting defects in thermal equilibrium with a perfect lattice, with negligible defect-defect interaction.
@@ -4548,6 +4694,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/ScheilSolidification.lean
+  canonical_id: MaterialsAndSolidState.ScheilSolidification
   status: proved
   axioms: standard_only
   notes: 'Planar solidification front, constant partition coefficient, no solid-state diffusion, and complete mixing in the
@@ -4583,6 +4730,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/PersistenceLength.lean
+  canonical_id: PolymerAndSoftMatter.PersistenceLength
   status: proved
   axioms: standard_only
   notes: 'Continuous chain of constant bending stiffness with thermal fluctuations and no excluded volume. Excludes torsional
@@ -4615,6 +4763,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/DepletionInteraction.lean
+  canonical_id: PolymerAndSoftMatter.DepletionInteraction
   status: proved
   axioms: standard_only
   notes: 'Hard-sphere colloids and ideal non-adsorbing depletants with size ratio below the sphere radius. Excludes depletant-depletant
@@ -4649,6 +4798,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/CircularDichroism.lean
+  canonical_id: SpectroscopyAndPhotochemistry.CircularDichroism
   status: proved
   axioms: standard_only
   notes: 'Isotropic solution of randomly oriented chiral molecules in the electric dipole-magnetic dipole approximation; electric
@@ -4680,6 +4830,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/MolecularSpanningTrees.lean
+  canonical_id: Structure.MolecularSpanningTrees
   status: proved
   axioms: standard_only
   notes: 'Finite simple molecular graphs with the hydrogen-suppressed convention. Non-claims: no weighted tree counting with
@@ -4716,6 +4867,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/ConnectivityIndex.lean
+  canonical_id: Structure.ConnectivityIndex
   status: proved
   axioms: standard_only
   notes: 'Finite simple molecular graphs with degrees between one and four. Non-claims: no correlation with experimental boiling
@@ -4745,6 +4897,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/MaxwellConstruction.lean
+  canonical_id: Thermodynamics.MaxwellConstruction
   status: proved
   axioms: standard_only
   notes: 'Single-component fluid with a smooth non-convex isotherm; the construction selects the global Gibbs minimum. No
@@ -4782,6 +4935,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/VirialExpansion.lean
+  canonical_id: Thermodynamics.VirialExpansion
   status: proved
   axioms: standard_only
   notes: 'Classical monatomic or effective pairwise fluid in the dilute regime; quantum virial corrections and many-body potentials
@@ -4822,6 +4976,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/JouleThomson.lean
+  canonical_id: Thermodynamics.JouleThomson
   status: proved
   axioms: standard_only
   notes: 'Steady adiabatic throttling with negligible kinetic energy change; real-gas behaviour enters through the equation
@@ -4858,6 +5013,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean
+  canonical_id: AnalyticalChemistry.ActivityCoefficientsDebyeHuckel
   status: proved
   axioms: standard_only
   notes: 'Primitive electrolyte model with point or finite-size ions in a continuous dielectric; valid only at low ionic strength
@@ -4897,6 +5053,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/AdiabaticReactor.lean
+  canonical_id: ChemicalEngineering.AdiabaticReactor
   status: proved
   axioms: standard_only
   notes: 'Lumped adiabatic reactor with constant density, constant heat capacities and a single reaction. Excludes heat exchange,
@@ -4933,6 +5090,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/AxialDispersion.lean
+  canonical_id: ChemicalEngineering.AxialDispersion
   status: proved
   axioms: standard_only
   notes: 'One-dimensional plug flow superimposed on Fickian axial dispersion with a constant dispersion coefficient. Excludes
@@ -4968,6 +5126,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
+  canonical_id: ChemicalEngineering.AxialDispersionOpenMoments
   status: proved
   axioms: standard_only
   notes: 'Constructs and uniquely characterizes zeroth, first and second conservative concentration moments on open-open axial-dispersion half-lines, including outlet comparisons.'
@@ -4992,6 +5151,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/MembraneSeparation.lean
+  canonical_id: ChemicalEngineering.MembraneSeparation
   status: proved
   axioms: standard_only
   notes: 'Isothermal permeation through a dense homogeneous membrane with constant permeabilities and negligible concentration
@@ -5028,6 +5188,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/TikhonovReduction.lean
+  canonical_id: Dynamics.TikhonovReduction
   status: proved
   axioms: standard_only
   notes: 'Quantitative finite-interval singular perturbation bounds for systems with a supplied differentiable Lipschitz root
@@ -5066,6 +5227,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/KohlrauschConductivity.lean
+  canonical_id: Electrochemistry.KohlrauschConductivity
   status: proved
   axioms: standard_only
   notes: 'Dilute strong electrolyte (arbitrary finite ion set, specialized to binary salts) with relaxation and electrophoretic
@@ -5105,6 +5267,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/WarburgImpedance.lean
+  canonical_id: Electrochemistry.WarburgImpedance
   status: proved
   axioms: standard_only
   notes: 'Small-amplitude sinusoidal perturbation, linear diffusion and a reversible interfacial boundary condition. Excludes
@@ -5140,6 +5303,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean
+  canonical_id: EnvironmentalAndGeochemistry.KohlerActivation
   status: proved
   axioms: standard_only
   notes: 'Spherical dilute solution droplet with a single involatile solute, ideal solution behaviour and a constant surface
@@ -5176,6 +5340,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/LogarithmicNorm.lean
+  canonical_id: Foundations.LogarithmicNorm
   status: proved
   axioms: standard_only
   notes: 'Finite real matrices and continuous-time linear evolution. Non-claims: no nonlinear stability theory and no sharpness
@@ -5206,6 +5371,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/KramersEscape.lean
+  canonical_id: Kinetics.KramersEscape
   status: proved
   axioms: standard_only
   notes: 'One-dimensional classical barrier escape with parabolic well and inverted parabolic barrier prefactors (high barrier
@@ -5251,6 +5417,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/DLVOColloids.lean
+  canonical_id: PolymerAndSoftMatter.DLVOColloids
   status: proved
   axioms: standard_only
   notes: 'Two identical charged spheres with Derjaguin approximation, constant surface potential, and pairwise additivity
@@ -5290,6 +5457,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/OnsagerNematic.lean
+  canonical_id: PolymerAndSoftMatter.OnsagerNematic
   status: proved
   axioms: standard_only
   notes: 'Hard rods with excluded-volume interactions only, in the second-virial approximation, with no attractive forces
@@ -5331,6 +5499,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/ManningCondensation.lean
+  canonical_id: PolymerAndSoftMatter.ManningCondensation
   status: proved
   axioms: standard_only
   notes: 'Infinitely long line charge with point counterions in a continuum dielectric, at infinite dilution and with no added
@@ -5377,6 +5546,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean
+  canonical_id: SpectroscopyAndPhotochemistry.LaserGain
   status: proved
   axioms: standard_only
   notes: 'Homogeneous broadening with a two-level or effective two-level medium and a linear resonator; mode locking, spatial
@@ -5423,6 +5593,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/SpinEcho.lean
+  canonical_id: SpectroscopyAndPhotochemistry.SpinEcho
   status: proved
   axioms: standard_only
   notes: 'Ensemble of noninteracting spins with static field inhomogeneity and a hard refocusing pulse; J-modulation, radiation
@@ -5469,6 +5640,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/MoessbauerEffect.lean
+  canonical_id: SpectroscopyAndPhotochemistry.MoessbauerEffect
   status: proved
   axioms: standard_only
   notes: 'Harmonic lattice with nuclei bound to lattice sites, treated with the Debye model for the recoilless fraction; magnetic
@@ -5524,6 +5696,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/LineShapeTheory.lean
+  canonical_id: SpectroscopyAndPhotochemistry.LineShapeTheory
   status: proved
   axioms: standard_only
   notes: 'Stationary Gaussian frequency modulation with a single correlation time and no population relaxation; non-Gaussian
@@ -5561,6 +5734,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/FermiGas.lean
+  canonical_id: StatisticalMechanics.FermiGas
   status: proved
   axioms: standard_only
   notes: 'Noninteracting spin-degenerate fermions in three dimensions modeled with the continuous square-root density of states.
@@ -5609,6 +5783,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/GibbsAdsorption.lean
+  canonical_id: Thermodynamics.GibbsAdsorption
   status: proved
   axioms: standard_only
   notes: 'Planar interface with a Gibbs dividing surface and local equilibrium between bulk and surface; curved interfaces
@@ -5641,6 +5816,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/McCabeThiele.lean
+  canonical_id: ChemicalEngineering.McCabeThiele
   status: proved
   axioms: standard_only
   notes: 'Binary distillation with constant molar overflow, saturated liquid feed and a single feed stage. Excludes non-ideal
@@ -5710,6 +5886,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/HypergraphCategory.lean
+  canonical_id: Composition.HypergraphCategory
   status: proved
   axioms: standard_only
   notes: 'Strict symmetric monoidal structure with finite objects. Non-claims: no weak or bicategorical version and no claims
@@ -5734,6 +5911,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/GraphicalLinearAlgebra.lean
+  canonical_id: Composition.GraphicalLinearAlgebra
   support_paths:
   - FormalChem/Composition/GraphicalLinearAlgebra/Diagrams.lean
   status: proved
@@ -5788,6 +5966,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/StochasticPetri.lean
+  canonical_id: Composition.StochasticPetri
   status: proved
   axioms: standard_only
   notes: 'Finite reaction networks with constant positive rate constants and finite initial populations. Non-claims: no diffusion
@@ -5822,6 +6001,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+  canonical_id: MaterialsAndSolidState.DrudeConductivity
   status: proved
   axioms: standard_only
   notes: 'Free classical electrons with a single momentum relaxation time and no band structure. Excludes quantum degeneracy,
@@ -5864,6 +6044,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/RubberElasticity.lean
+  canonical_id: PolymerAndSoftMatter.RubberElasticity
   status: proved
   axioms: standard_only
   notes: 'Gaussian chains between permanent crosslinks, affine deformation, incompressibility and no network defects. Excludes
@@ -5905,6 +6086,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/VirialTheorem.lean
+  canonical_id: QuantumChemistry.VirialTheorem
   status: proved
   axioms: standard_only
   notes: 'Abstract commutator virial theorems act on linear endomorphisms of a single inner-product space under explicit scaling-path
@@ -5944,6 +6126,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/MollerPlesset.lean
+  canonical_id: QuantumChemistry.MollerPlesset
   status: proved
   axioms: standard_only
   notes: 'Closed-shell restricted Hartree-Fock reference in a finite orbital basis. Non-claims: no size-consistency discussion
@@ -5982,6 +6165,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/KuboLinearResponse.lean
+  canonical_id: StatisticalMechanics.KuboLinearResponse
   status: proved
   axioms: standard_only
   notes: 'Classical linear response, with a finite-state Gibbs equilibrium instance. Time differences are observation time
@@ -6029,6 +6213,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/CharacterTables.lean
+  canonical_id: Structure.CharacterTables
   status: proved
   axioms: standard_only
   notes: 'Representations are finite dimensional over ℂ. The finite group acts exactly. The spatial example is an ideal trigonal
@@ -6081,6 +6266,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/ChiralityCriterion.lean
+  canonical_id: Structure.ChiralityCriterion
   status: proved
   axioms: standard_only
   notes: 'Coordinates are relative to the geometric centroid. An orthogonal operation can permute sites carrying equal labels.
@@ -6115,6 +6301,7 @@ entries:
   domain: Biochemistry
   kind: core_library
   path: FormalChem/Biochemistry/EnzymeInhibitionKinetics.lean
+  canonical_id: Biochemistry.EnzymeInhibitionKinetics
   status: proved
   axioms: standard_only
   notes: 'The variables a and b are the association constants for inhibitor binding to the free enzyme and to the enzyme–substrate
@@ -6152,6 +6339,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/Lumpability.lean
+  canonical_id: Composition.Lumpability
   status: proved
   axioms: standard_only
   notes: 'A block records an observable of the microscopic state. The total transition probability (or rate) into each target
@@ -6184,6 +6372,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/MarkHouwink.lean
+  canonical_id: PolymerAndSoftMatter.MarkHouwink
   status: proved
   axioms: standard_only
   notes: 'With mass-fraction weights, the number average occurs at exponent −1. The continuous extension at zero is the mass-weighted
@@ -6221,6 +6410,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/McClelland.lean
+  canonical_id: Structure.McClelland
   status: proved
   axioms: standard_only
   notes: 'For the real, unweighted adjacency matrix of a finite simple graph, graph energy is the sum of the absolute eigenvalues
@@ -6250,6 +6440,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/HoffmanWielandt.lean
+  canonical_id: Foundations.HoffmanWielandt
   status: proved
   axioms: standard_only
   notes: 'Finite-dimensional real symmetric and complex Hermitian matrices. The squared moduli of the unitary transition matrix
@@ -6276,6 +6467,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/Koopmans.lean
+  canonical_id: QuantumChemistry.Koopmans
   status: proved
   axioms: standard_only
   notes: 'The same one- and two-electron integrals are used at all three occupations. The orbital energies in the ionization
@@ -6304,6 +6496,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/PulayForces.lean
+  canonical_id: QuantumChemistry.PulayForces
   status: proved
   axioms: standard_only
   notes: 'Generalized MO stationarity cancels the coefficient response. Motion of the basis still differentiates the Hamiltonian
@@ -6330,6 +6523,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/RoothaanHall.lean
+  canonical_id: QuantumChemistry.RoothaanHall
   support_paths:
   - FormalChem/QuantumChemistry/RoothaanHall/Models.lean
   status: proved
@@ -6379,6 +6573,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/FermiGoldenRule.lean
+  canonical_id: QuantumChemistry.FermiGoldenRule
   status: proved
   axioms: standard_only
   notes: 'A perturbation switched on at time zero produces a finite-time line profile. Its normalization is obtained by integrating
@@ -6410,6 +6605,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/ChainBranching.lean
+  canonical_id: Kinetics.ChainBranching
   status: proved
   axioms: standard_only
   notes: 'At fixed temperature the initiation, branching and termination rates are constant. Growth means unbounded concentration
@@ -6452,6 +6648,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/StreeterPhelps.lean
+  canonical_id: EnvironmentalAndGeochemistry.StreeterPhelps
   status: proved
   axioms: standard_only
   notes: 'A fully mixed parcel moves at constant positive velocity without dispersion. First-order oxidation of its remaining
@@ -6494,6 +6691,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/SilicateWeathering.lean
+  canonical_id: EnvironmentalAndGeochemistry.SilicateWeathering
   status: proved
   axioms: standard_only
   notes: 'The global flux is the undersaturated mineral dissolution rate times runoff and a direct CO₂ factor. The general
@@ -6540,6 +6738,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/BlackBoxing.lean
+  canonical_id: Composition.BlackBoxing
   status: proved
   axioms: standard_only
   notes: 'Compositional semantics for networks with mass-action kinetics following Baez-Pollard (2017), distinguishing the
@@ -6584,6 +6783,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/NetworkMorphisms.lean
+  canonical_id: Composition.NetworkMorphisms
   status: proved
   axioms: standard_only
   notes: 'A map sums multiplicities over species fibers, respects both reaction endpoints, and can identify parallel channels.
@@ -6619,6 +6819,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/PoincareBendixson.lean
+  canonical_id: Dynamics.PoincareBendixson
   support_paths:
   - FormalChem/Dynamics/PoincareBendixson/FlowBox.lean
   status: proved
@@ -6679,6 +6880,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/GlobalAttractor.lean
+  canonical_id: Dynamics.GlobalAttractor
   support_paths:
   - FormalChem/Dynamics/GlobalAttractor/Semiflows.lean
   status: proved
@@ -6739,6 +6941,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/GenericConvergence.lean
+  canonical_id: Dynamics.GenericConvergence
   support_paths:
   - FormalChem/Dynamics/GenericConvergence/MonotoneSemiflows.lean
   status: proved
@@ -6787,6 +6990,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/PorousElectrodeImpedance.lean
+  canonical_id: Electrochemistry.PorousElectrodeImpedance
   status: proved
   axioms: standard_only
   notes: 'The uniform electrolyte has axial resistance per length R = ρ/(πr²). Linearization at the wall bias gives shunt
@@ -6833,6 +7037,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/GaussianPlume.lean
+  canonical_id: EnvironmentalAndGeochemistry.GaussianPlume
   status: proved
   axioms: standard_only
   notes: 'Steady advection balances transverse diffusion on the entire plane. Advective flux through each positive downwind
@@ -6860,6 +7065,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean
+  canonical_id: SpectroscopyAndPhotochemistry.FermiGoldenRule
   status: proved
   axioms: standard_only
   notes: 'Integrating in final energy and then taking the long-time limit gives the golden rule. Constant fractional depletion
@@ -6888,6 +7094,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean
+  canonical_id: SpectroscopyAndPhotochemistry.ZeemanEffect
   status: proved
   axioms: standard_only
   notes: 'Within an LS term, a positive-J level with nonzero Zeeman spacing has 2J+1 distinct energies. The line sets describe
@@ -6927,6 +7134,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/RamanDepolarization.lean
+  canonical_id: SpectroscopyAndPhotochemistry.RamanDepolarization
   status: proved
   axioms: standard_only
   notes: 'A non-totally-symmetric active mode has zero mean derivative and linear ratio 3/4. Symmetry permits an accidental
@@ -6974,6 +7182,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/HardSphereFluid.lean
+  canonical_id: StatisticalMechanics.HardSphereFluid
   status: proved
   axioms: standard_only
   notes: 'Verifies the fixed 1/3-2/3 Carnahan-Starling weighting identity combining the Percus-Yevick virial and compressibility
@@ -7010,6 +7219,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean
+  canonical_id: SurfaceAndCatalysis.SabatierOptimum
   status: proved
   axioms: standard_only
   notes: 'In general the optimum balances α₁/k₁ and α₂/k₂. The TOF is strictly below both step rates and at most half their
@@ -7045,6 +7255,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/OsmoticVirial.lean
+  canonical_id: Thermodynamics.OsmoticVirial
   status: proved
   axioms: standard_only
   notes: 'The quadratic coefficient after eliminating activity is the difference of the pressure and density cluster coefficients.
@@ -7076,6 +7287,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/OnsagerReciprocity.lean
+  canonical_id: Thermodynamics.OnsagerReciprocity
   status: proved
   axioms: standard_only
   notes: 'The measured observables have definite time-reversal parity. Regression postulates the macroscopic linear drift
@@ -7123,6 +7335,7 @@ entries:
   domain: Thermodynamics
   kind: core_library
   path: FormalChem/Thermodynamics/MaximumWork.lean
+  canonical_id: Thermodynamics.MaximumWork
   status: proved
   axioms: standard_only
   notes: 'The primitive process laws are energy balance and the single-bath Clausius inequality. Reversibility is characterized
@@ -7157,6 +7370,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/StableManifold.lean
+  canonical_id: Dynamics.StableManifold
   support_paths:
   - FormalChem/Dynamics/StableManifold/GraphTransform.lean
   status: proved
@@ -7191,6 +7405,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/MeanFieldLimit.lean
+  canonical_id: Kinetics.MeanFieldLimit
   support_paths:
   - FormalChem/Kinetics/MeanFieldLimit/Fluctuations.lean
   status: proved
@@ -7246,6 +7461,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/SecondQuantization.lean
+  canonical_id: QuantumChemistry.SecondQuantization
   status: proved
   axioms: standard_only
   notes: 'An occupation is the increasing exterior product of its occupied spin orbitals. Vacuum Wick theorem, with the complete
@@ -7285,6 +7501,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/DegreeBoundedTrees.lean
+  canonical_id: Structure.DegreeBoundedTrees
   support_paths:
   - FormalChem/Structure/DegreeBoundedTrees/Inventories.lean
   status: proved
@@ -7317,6 +7534,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/ColourRefinement.lean
+  canonical_id: Structure.ColourRefinement
   status: proved
   axioms: standard_only
   notes: 'At the stabilization bound, vertices in the same class have the same number of neighbours of each given colour.
@@ -7346,6 +7564,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/UnderwoodReflux.lean
+  canonical_id: ChemicalEngineering.UnderwoodReflux
   status: proved
   axioms: standard_only
   notes: 'Each consecutive pair brackets exactly one candidate root at any feed quality. With `n` volatilities this gives
@@ -7389,6 +7608,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/CottrellResponse.lean
+  canonical_id: Electrochemistry.CottrellResponse
   status: proved
   axioms: standard_only
   notes: 'The similarity solution satisfies Fick''s second law at every positive time. The initial current singularity is
@@ -7427,6 +7647,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean
+  canonical_id: PolymerAndSoftMatter.FloryRehnerSwelling
   status: proved
   axioms: standard_only
   notes: 'Physical osmotic pressures are minus the corresponding solvent chemical potentials divided by its molar volume.
@@ -7472,6 +7693,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/BlockSpinRG.lean
+  canonical_id: StatisticalMechanics.BlockSpinRG
   status: proved
   axioms: standard_only
   notes: 'Summing all internal spins preserves the zero-field transfer-matrix family. The compactified map fixes both endpoints
@@ -7511,6 +7733,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean
+  canonical_id: MaterialsAndSolidState.SemiconductorCarriers
   status: proved
   axioms: standard_only
   notes: 'The Fermi level cancels between the electron and hole Boltzmann weights. Charge neutrality and mass action uniquely
@@ -7549,6 +7772,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean
+  canonical_id: PolymerAndSoftMatter.ReptationDynamics
   status: proved
   axioms: standard_only
   notes: 'The summed field solves the heat equation at each positive time. The catalog scaling time is π² times the first-mode
@@ -7599,6 +7823,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean
+  canonical_id: PolymerAndSoftMatter.ZimmDynamics
   support_paths:
   - FormalChem/PolymerAndSoftMatter/ZimmDynamics/Hydrodynamics.lean
   status: proved
@@ -7662,6 +7887,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/CoordinateScaling.lean
+  canonical_id: QuantumChemistry.CoordinateScaling
   support_paths:
   - FormalChem/QuantumChemistry/CoordinateScaling/Dilation.lean
   status: proved
@@ -7724,6 +7950,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/LandauTheory.lean
+  canonical_id: StatisticalMechanics.LandauTheory
   status: proved
   axioms: standard_only
   notes: 'The entropy has the same value from both phases at the transition. One-sided heat capacities of the full log-cosh
@@ -7766,6 +7993,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/LatticeGas.lean
+  canonical_id: StatisticalMechanics.LatticeGas
   status: proved
   axioms: standard_only
   notes: 'Exact finite-graph lattice-gas to Ising correspondence; in the noninteracting limit the mean coverage follows the
@@ -7810,6 +8038,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/RuleSchemes.lean
+  canonical_id: Composition.RuleSchemes
   support_paths:
   - FormalChem/Composition/RuleSchemes/SiteGraphs.lean
   status: proved
@@ -7856,6 +8085,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/MarkovComposition.lean
+  canonical_id: Composition.MarkovComposition
   support_paths:
   - FormalChem/Composition/MarkovComposition/Processes.lean
   status: proved
@@ -7905,6 +8135,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/NonequilibriumWork.lean
+  canonical_id: StatisticalMechanics.NonequilibriumWork
   status: proved
   axioms: standard_only
   notes: 'Jensen''s inequality applied to the Jarzynski equality yields the second-law bound that the mean work is at least
@@ -7967,6 +8198,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/StereoisomerCounting.lean
+  canonical_id: Structure.StereoisomerCounting
   support_paths:
   - FormalChem/Structure/StereoisomerCounting/SiteActions.lean
   status: proved
@@ -8013,6 +8245,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/PassiveNetworks.lean
+  canonical_id: Composition.PassiveNetworks
   support_paths:
   - FormalChem/Composition/PassiveNetworks/Circuit.lean
   - FormalChem/Composition/PassiveNetworks/Dirichlet.lean
@@ -8128,6 +8361,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/JahnTeller.lean
+  canonical_id: QuantumChemistry.JahnTeller
   support_paths:
   - FormalChem/QuantumChemistry/JahnTeller/FreeOrbit.lean
   - FormalChem/QuantumChemistry/JahnTeller/Selection.lean
@@ -8271,6 +8505,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/CenterManifold.lean
+  canonical_id: Dynamics.CenterManifold
   support_paths:
   - FormalChem/Dynamics/CenterManifold/InvariantGraph.lean
   - FormalChem/Dynamics/CenterManifold/Model.lean
@@ -8333,6 +8568,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/CoupledCluster.lean
+  canonical_id: QuantumChemistry.CoupledCluster
   support_paths:
   - FormalChem/QuantumChemistry/CoupledCluster/PairModel.lean
   status: proved
@@ -8384,6 +8620,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean
+  canonical_id: SpectroscopyAndPhotochemistry.HyperfineStructure
   status: proved
   axioms: standard_only
   notes: 'Reference: Townes and Schawlow, Microwave Spectroscopy (1955), Ch. 8'
@@ -8422,6 +8659,7 @@ entries:
   domain: SpectroscopyAndPhotochemistry
   kind: core_library
   path: FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean
+  canonical_id: SpectroscopyAndPhotochemistry.TwoPhotonAbsorption
   status: proved
   axioms: standard_only
   notes: 'Reference: Goeppert-Mayer, Ueber Elementarakte mit zwei Quantenspruengen, Annalen der Physik 9 (1931), 273-294'
@@ -8469,6 +8707,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/TreeIsomorphism.lean
+  canonical_id: Structure.TreeIsomorphism
   support_paths:
   - FormalChem/Structure/TreeIsomorphism/AHU.lean
   - FormalChem/Structure/TreeIsomorphism/Radix.lean
@@ -8524,6 +8763,7 @@ entries:
   domain: Electrochemistry
   kind: core_library
   path: FormalChem/Electrochemistry/SandEquation.lean
+  canonical_id: Electrochemistry.SandEquation
   status: proved
   axioms: standard_only
   notes: 'Reference: Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001),
@@ -8558,6 +8798,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/ThomasFermi.lean
+  canonical_id: QuantumChemistry.ThomasFermi
   support_paths:
   - FormalChem/QuantumChemistry/ThomasFermi/Energy.lean
   status: proved
@@ -8609,6 +8850,7 @@ entries:
   domain: Structure
   kind: core_library
   path: FormalChem/Structure/HosoyaIndex.lean
+  canonical_id: Structure.HosoyaIndex
   status: proved
   axioms: standard_only
   notes: 'Reference: Hosoya, H., Topological index: a newly proposed quantity characterizing the topological nature of structural
@@ -8644,6 +8886,7 @@ entries:
   domain: Kinetics
   kind: core_library
   path: FormalChem/Kinetics/OscillatoryInstability.lean
+  canonical_id: Kinetics.OscillatoryInstability
   support_paths:
   - FormalChem/Kinetics/OscillatoryInstability/Amplitude.lean
   - FormalChem/Kinetics/OscillatoryInstability/NormalForm.lean
@@ -8712,6 +8955,7 @@ entries:
   domain: Dynamics
   kind: core_library
   path: FormalChem/Dynamics/HopfBifurcation.lean
+  canonical_id: Dynamics.HopfBifurcation
   support_paths:
   - FormalChem/Dynamics/HopfBifurcation/Model.lean
   - FormalChem/Dynamics/HopfBifurcation/NormalForm.lean
@@ -8806,6 +9050,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/UniformElectronGas.lean
+  canonical_id: QuantumChemistry.UniformElectronGas
   support_paths:
   - FormalChem/QuantumChemistry/UniformElectronGas/DiracExchange.lean
   status: proved
@@ -8867,6 +9112,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/VanDeemterDerivation.lean
+  canonical_id: AnalyticalChemistry.VanDeemterDerivation
   status: proved
   axioms: standard_only
   notes: Derives the van Deemter plate-height decomposition from finite path-ensemble variance, longitudinal diffusion, and
@@ -8888,6 +9134,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/ControlReactionBridge.lean
+  canonical_id: Composition.ControlReactionBridge
   status: proved
   axioms: standard_only
   notes: Rational-to-real exothermic CSTR balance interface certifying Arrhenius rate enclosures and inward-pointing box faces.
@@ -8907,6 +9154,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/ExperimentalFalsification.lean
+  canonical_id: Composition.ExperimentalFalsification
   status: proved
   axioms: standard_only
   notes: Interval-window deviation bounds, forward envelopes, continuous realizability, and falsification theorems for Arrhenius,
@@ -8951,6 +9199,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/MicroMacroBridges.lean
+  canonical_id: Composition.MicroMacroBridges
   status: proved
   axioms: standard_only
   notes: Connects Arrhenius kinetics to Boltzmann Langmuir occupancy, Eyring saddles to detailed balance, and Flory-Huggins
@@ -8974,6 +9223,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/GraphGroupAdditivity.lean
+  canonical_id: OrganicAndInorganic.GraphGroupAdditivity
   status: proved
   axioms: standard_only
   notes: Derives isomorphism-invariant Benson group occurrence multisets and additive property estimates from labelled first
@@ -8993,6 +9243,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/HammettMicroscopic.lean
+  canonical_id: OrganicAndInorganic.HammettMicroscopic
   status: proved
   axioms: standard_only
   notes: Derives local and global Hammett linear free-energy relations from substituent electrostatic perturbation of activation
@@ -9009,6 +9260,7 @@ entries:
   domain: SurfaceAndCatalysis
   kind: core_library
   path: FormalChem/SurfaceAndCatalysis/PolanyiWigner.lean
+  canonical_id: SurfaceAndCatalysis.PolanyiWigner
   status: proved
   axioms: standard_only
   notes: Derives first-order site-balance and regular-lattice second-order recombinative Polanyi-Wigner desorption rates and
@@ -9029,6 +9281,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/DimensionalChains.lean
+  canonical_id: Foundations.DimensionalChains
   status: proved
   axioms: standard_only
   notes: Provides compile-time Quantity d outer wrappers bridging Chemlib Arrhenius, Nernst, Langmuir, Henry, and Ideal Gas
@@ -9059,6 +9312,7 @@ entries:
   domain: Composition
   kind: core_library
   path: FormalChem/Composition/MultiPointFalsification.lean
+  canonical_id: Composition.MultiPointFalsification
   status: proved
   axioms: standard_only
   notes: Proves general closed-interval 1-parameter and 2-parameter affine multi-point falsification theorems without prior
@@ -9119,6 +9373,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/TransportAndStoichiometryBridge.lean
+  canonical_id: ChemicalEngineering.TransportAndStoichiometryBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9139,6 +9394,7 @@ entries:
   domain: QuantumChemistry
   kind: core_library
   path: FormalChem/QuantumChemistry/OperatorSymmetryBridge.lean
+  canonical_id: QuantumChemistry.OperatorSymmetryBridge
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9158,6 +9414,7 @@ entries:
   domain: AnalyticalChemistry
   kind: core_library
   path: FormalChem/AnalyticalChemistry/AnalyticalSpectroscopySynthesis.lean
+  canonical_id: AnalyticalChemistry.AnalyticalSpectroscopySynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9173,6 +9430,7 @@ entries:
   domain: ComputationalChemistry
   kind: core_library
   path: FormalChem/ComputationalChemistry/ComputationalElectronicSynthesis.lean
+  canonical_id: ComputationalChemistry.ComputationalElectronicSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9190,6 +9448,7 @@ entries:
   domain: EnvironmentalAndGeochemistry
   kind: core_library
   path: FormalChem/EnvironmentalAndGeochemistry/EnvironmentalProcessSynthesis.lean
+  canonical_id: EnvironmentalAndGeochemistry.EnvironmentalProcessSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9206,6 +9465,7 @@ entries:
   domain: NuclearAndRadiochemistry
   kind: core_library
   path: FormalChem/NuclearAndRadiochemistry/NuclearDecayChainSynthesis.lean
+  canonical_id: NuclearAndRadiochemistry.NuclearDecayChainSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9223,6 +9483,7 @@ entries:
   domain: OrganicAndInorganic
   kind: core_library
   path: FormalChem/OrganicAndInorganic/StructureMaterialsSynthesis.lean
+  canonical_id: OrganicAndInorganic.StructureMaterialsSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9240,6 +9501,7 @@ entries:
   domain: PolymerAndSoftMatter
   kind: core_library
   path: FormalChem/PolymerAndSoftMatter/SoftMatterBiochemSynthesis.lean
+  canonical_id: PolymerAndSoftMatter.SoftMatterBiochemSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9256,6 +9518,7 @@ entries:
   domain: ChemicalEngineering
   kind: core_library
   path: FormalChem/ChemicalEngineering/ChemicalEngineeringSynthesis.lean
+  canonical_id: ChemicalEngineering.ChemicalEngineeringSynthesis
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9272,6 +9535,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/ComplexSylvesterSchur.lean
+  canonical_id: Foundations.ComplexSylvesterSchur
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9294,6 +9558,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/GershgorinCertificates.lean
+  canonical_id: Foundations.GershgorinCertificates
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9323,6 +9588,7 @@ entries:
   domain: Foundations
   kind: core_library
   path: FormalChem/Foundations/SpectralIndexBridges.lean
+  canonical_id: Foundations.SpectralIndexBridges
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9348,6 +9614,7 @@ entries:
   domain: MaterialsAndSolidState
   kind: core_library
   path: FormalChem/MaterialsAndSolidState/CrystallographyD.lean
+  canonical_id: MaterialsAndSolidState.CrystallographyD
   status: proved
   axioms: standard_only
   verified_declarations:
@@ -9381,6 +9648,7 @@ entries:
   domain: StatisticalMechanics
   kind: core_library
   path: FormalChem/StatisticalMechanics/StructureFactor2D.lean
+  canonical_id: StatisticalMechanics.StructureFactor2D
   status: proved
   axioms: standard_only
   verified_declarations:

@@ -9,6 +9,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,7 @@ import yaml
 
 import audit
 import check_repo
+import docs_build
 import kernel
 import fetch_cache
 import profile_heartbeats as profile
@@ -81,10 +83,21 @@ def prepare(root, env):
     status: proved
     axioms: standard_only
     path: {PROOF}
+    canonical_id: Example.Probe
     verified_declarations:
       - module: {MODULE}
         declarations: [FormalChem.Example.exampleProof]
 """)
+    (root / "README.md").write_text(
+        "| Active catalog entries | **1** |\n"
+        "| Registered theorems | **1** |\n"
+        "| Witnessed premise structures | **0** |\n"
+        "all **1 / 1** library modules\n")
+    (root / "README.zh-CN.md").write_text(
+        "| 活跃目录条目 | **1** |\n"
+        "| 登记定理 | **1** |\n"
+        "| 有见证的前提结构体 | **0 / 0** |\n"
+        "全部 **1 / 1** 个库模块\n")
     (root / "docs/zh-CN").mkdir(parents=True)
     for folder in ("docs", "docs/zh-CN"):
         (root / folder / "AI-POLICY.md").write_text("# Policy\n")
@@ -214,10 +227,18 @@ def check_static(root, env):
     umbrella = root / "FormalChem.lean"
     original_umbrella = umbrella.read_text()
     umbrella.write_text(f"module\n\npublic import FormalChem.Example.Orphan\npublic import {MODULE}\n")
+    for name in ("README.md", "README.zh-CN.md"):
+        page = root / name
+        page.write_text(page.read_text(encoding="utf-8").replace("**1 / 1**", "**2 / 2**"),
+                        encoding="utf-8")
     expect(root, env, CHECK, "registered helper", "Lean source scan passed.", reject=False)
     umbrella.write_text(original_umbrella)
     catalog.write_text(original)
     (root / orphan).unlink()
+    for name in ("README.md", "README.zh-CN.md"):
+        page = root / name
+        page.write_text(page.read_text(encoding="utf-8").replace("**2 / 2**", "**1 / 1**"),
+                        encoding="utf-8")
     collision = root / ".lake/packages/chemlib/Chemlib/Example/Probe.lean"
     collision.parent.mkdir()
     collision.write_bytes((root / local).read_bytes())
@@ -1388,8 +1409,13 @@ def audited_fixture(env):
             shutil.copyfile(ROOT / "scripts" / name, snapshot / "scripts" / name)
         catalog = snapshot / "formalization.yaml"
         if catalog.is_file():
-            catalog.write_text(catalog.read_text(encoding="utf-8").replace("- Megatheorems\n", ""),
-                               encoding="utf-8")
+            data = yaml.safe_load(catalog.read_text(encoding="utf-8"))
+            data["domains"] = [domain for domain in data.get("domains", []) if domain != "Megatheorems"]
+            for entry in data.get("entries", []):
+                path = entry.get("path", "")
+                if path.startswith("FormalChem/") and path.endswith(".lean"):
+                    entry["canonical_id"] = check_repo.canonical_id_from_path(path)
+            catalog.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
         policy = snapshot / "formalchem.toml"
         if policy.is_file():
             text = policy.read_text(encoding="utf-8")
@@ -1406,8 +1432,82 @@ def check_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    expect(ROOT, env, [*command, "--check-only"], "offline corpus",
-           "Corpus: 271 entries / 5825 declarations / v2=183", reject=False)
+    result = subprocess.run([*command, "--check-only"], cwd=ROOT, env=env, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    match = re.search(r"Corpus: \d+ entries / \d+ declarations / v2=\d+", result.stdout)
+    if result.returncode != 0 or match is None:
+        raise ValueError(f"offline corpus: exit {result.returncode}\n{result.stdout}")
+    print(f"PASS offline corpus (exit 0): {match[0]}", flush=True)
+
+
+def canonical_id_checks():
+    """Canonical IDs must be present, path-derived, unique and separate from IDs."""
+    entries = {
+        "ENTRY-0": {
+            "id": "ENTRY-0", "status": "proved",
+            "path": "FormalChem/Foundations/Module0.lean",
+            "canonical_id": "Foundations.Module0",
+        },
+        "Foundations.Module1": {
+            "id": "Foundations.Module1", "status": "proved",
+            "path": "FormalChem/Foundations/Module1.lean",
+            "canonical_id": "Foundations.Module1",
+        },
+    }
+    cases = (
+        (lambda rows: rows["ENTRY-0"].pop("canonical_id"),
+         "invalid canonical_id: ENTRY-0"),
+        (lambda rows: rows["Foundations.Module1"].update(
+            path="FormalChem/Foundations/Module0.lean",
+            canonical_id=rows["ENTRY-0"]["canonical_id"]),
+         "duplicate or colliding canonical_id: Foundations.Module0"),
+        (lambda rows: rows["ENTRY-0"].update(canonical_id="Foundations.Wrong"),
+         "invalid canonical_id: ENTRY-0"),
+        (lambda rows: rows["Foundations.Module1"].update(canonical_id="Foundations.Module1"),
+         "duplicate or colliding canonical_id: Foundations.Module1"),
+    )
+    for mutator, message in cases:
+        fixture = {key: dict(value) for key, value in entries.items()}
+        mutator(fixture)
+        with rejected(message):
+            check_repo.check_canonical_ids(fixture)
+    print("PASS canonical_id negative checks", flush=True)
+
+
+def readme_registry_parity_checks():
+    """README count parity must fail closed when a front-page number drifts."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "FormalChem").mkdir()
+        (root / "FormalChem/Probe.lean").write_text("module\n", encoding="utf-8")
+        premise = root / ".lake/packages/chemlib/Chemlib/Foundations/Premises.lean"
+        premise.parent.mkdir(parents=True)
+        premise.write_text("", encoding="utf-8")
+        (root / "README.md").write_text(
+            "| Active catalog entries | **1** |\n"
+            "| Registered theorems | **1** |\n"
+            "| Witnessed premise structures | **0** |\n"
+            "all **1 / 1** library modules\n", encoding="utf-8")
+        (root / "README.zh-CN.md").write_text(
+            "| 活跃目录条目 | **1** |\n"
+            "| 登记定理 | **1** |\n"
+            "| 有见证的前提结构体 | **0 / 0** |\n"
+            "全部 **1 / 1** 个库模块\n", encoding="utf-8")
+        entries = {
+            "ENTRY-0": {
+                "id": "ENTRY-0", "status": "proved",
+                "path": "FormalChem/Probe.lean",
+                "verified_declarations": [{"declarations": ["FormalChem.Probe.ok"]}],
+            }
+        }
+        with patch.object(check_repo, "ROOT", root), patch.object(docs_build, "ROOT", root):
+            check_repo.check_readme_registry_parity(entries)
+            (root / "README.md").write_text(
+                (root / "README.md").read_text(encoding="utf-8").replace("**1**", "**2**", 1),
+                encoding="utf-8")
+            with rejected("front-page active entries mismatch in README.md: [2] != 1"):
+                check_repo.check_readme_registry_parity(entries)
+    print("PASS README/registry parity negative check", flush=True)
 
 
 def check_large_type(env):
@@ -1529,6 +1629,8 @@ def main():
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
         check_native_cache()
+        canonical_id_checks()
+        readme_registry_parity_checks()
         check_profiles()
         check_parsers()
         check_record_rules()

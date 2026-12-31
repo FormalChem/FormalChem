@@ -289,6 +289,34 @@ def canonical_path(value):
     return bool(path.parts) and not path.is_absolute() and ".." not in path.parts and str(path) == value
 
 
+def canonical_id_from_path(path):
+    """Return the stable catalog identifier derived from a FormalChem source path."""
+    value = str(path).removeprefix("FormalChem/")
+    if value.endswith(".lean"):
+        value = value[:-len(".lean")]
+    return value.replace("/", ".")
+
+
+def check_canonical_ids(entries):
+    """Require canonical IDs for active entries without changing immutable IDs."""
+    catalog_ids = set(entries)
+    canonical_ids = set()
+    active = 0
+    for key, entry in entries.items():
+        if not is_active_local(entry):
+            continue
+        active += 1
+        canonical = entry.get("canonical_id")
+        expected = canonical_id_from_path(entry["path"])
+        require(isinstance(canonical, str) and canonical and canonical == expected,
+                f"invalid canonical_id: {key}")
+        require(canonical not in canonical_ids and canonical not in catalog_ids,
+                f"duplicate or colliding canonical_id: {canonical}")
+        canonical_ids.add(canonical)
+    print(f"Canonical IDs: {len(canonical_ids)}/{active} active entries, "
+          f"{len(canonical_ids)} unique, 0 collisions", flush=True)
+
+
 def entry_path(value):
     require(canonical_path(value), "expected canonical relative path")
     result = ROOT / value
@@ -391,6 +419,7 @@ def validate_entries():
     for helper in support_files:
         require(helper not in primary_files and primary_files.isdisjoint(helper.parents),
                 f"support path overlaps entry: {helper.relative_to(ROOT)}")
+    check_canonical_ids(entries)
     return entries, proved_files | support_files
 
 
@@ -734,6 +763,50 @@ def check_physical_scope(*, require_five=False):
             tail = comment.split("## Physical Scope", 1)[1]
             bullets = re.findall(r"^\s*[-*+]\s+\S", tail, re.M)
             require(len(bullets) >= 5, f"Physical Scope needs five bullets: {row['fqn']}")
+
+
+def check_readme_registry_parity(entries):
+    """Keep the two front pages synchronized with registry-derived counts."""
+    active = active_local(entries)
+    expected = {
+        "active entries": len(active),
+        "theorems": sum(len(group["declarations"])
+                        for key, entry in entries.items() if key in active
+                        for group in entry["verified_declarations"]),
+        "modules": len(list((ROOT / "FormalChem").rglob("*.lean"))),
+    }
+    try:
+        import docs_build
+    except ModuleNotFoundError:
+        from scripts import docs_build
+    expected["premise structures"] = len(docs_build.Structures().rows)
+    patterns = {
+        "README.md": {
+            "active entries": r"\|\s*Active catalog entries\s*\|\s*\*\*([\d,]+)\*\*",
+            "theorems": r"\|\s*Registered theorems\s*\|\s*\*\*([\d,]+)\*\*",
+            "modules": r"all\s+\*\*([\d,]+)\s*/\s*[\d,]+\*\*[^\n]*(?:library modules)",
+            "premise structures": r"\|\s*Witnessed premise structures\s*\|\s*\*\*([\d,]+)\*\*",
+        },
+        "README.zh-CN.md": {
+            "active entries": r"\|\s*活跃目录条目\s*\|\s*\*\*([\d,]+)\*\*",
+            "theorems": r"\|\s*登记定理\s*\|\s*\*\*([\d,]+)\*\*",
+            "modules": r"全部\s+\*\*([\d,]+)\s*/\s*[\d,]+\*\*[^\n]*库模块",
+            "premise structures": r"\|\s*有见证的前提结构体\s*\|[^\n]*?\*\*([\d,]+)\s*/",
+        },
+    }
+    for name, page_patterns in patterns.items():
+        path = ROOT / name
+        require(path.is_file(), f"missing front page: {name}")
+        text = path.read_text(encoding="utf-8")
+        for label, pattern in page_patterns.items():
+            matches = re.findall(pattern, text)
+            require(matches and (label == "modules" or len(matches) == 1),
+                    f"front-page {label} count missing or ambiguous: {name}")
+            actuals = [int(value.replace(",", "")) for value in matches]
+            require(all(actual == expected[label] for actual in actuals),
+                    f"front-page {label} mismatch in {name}: {actuals} != {expected[label]}")
+    print("README/registry parity: active entries, theorems, modules and premise structures passed",
+          flush=True)
 
 
 def check_docgen_pin_guard():
@@ -1228,6 +1301,7 @@ def main():
     entries, proved_files = validate_entries()
     check_expert_review_queue(entries)
     check_modules(entries)
+    check_readme_registry_parity(entries)
     check_docgen_pin_guard()
     with (ROOT / "formalchem.toml").open("rb") as stream:
         quality = tomllib.load(stream)["quality"]
