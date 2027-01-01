@@ -31,6 +31,7 @@ public import FormalChem.ChemicalEngineering.ChemicalEngineeringSynthesis
 public import FormalChem.ChemicalEngineering.DryingKinetics
 public import FormalChem.ChemicalEngineering.ErgunPackedBed
 public import FormalChem.ChemicalEngineering.FilmInterfacialResistance
+public import FormalChem.ChemicalEngineering.FilmRawNoiseIdentifiability
 public import FormalChem.ChemicalEngineering.FilmTheory
 public import FormalChem.ChemicalEngineering.McCabeThiele
 public import FormalChem.ChemicalEngineering.MembraneSeparation
