@@ -60,15 +60,15 @@
 | `stale` | **0** | **0** | **0** |
 | 有见证的前提结构体 | **82** 个模块中 **102** 个（**102/102**） | **121** | **223** |
 | 核心接口组 | — | **11** 个内核准入核心类（3 个原接口降级为普通结构体） | — |
-| Lean 模块 | **309** 个原生模块（308 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（21 个登记命名空间：20 + `Meta`） | **455**（432 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
+| Lean 模块 | **310** 个原生模块（309 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（21 个登记命名空间：20 + `Meta`） | **455**（432 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
 
-每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **308 / 308**
+每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **309 / 309**
 个库模块均配备 `## Physical Scope` 文档串（其中登记在 `catalog/premise_structures.yaml` 的 **102 / 102**
 个含前提结构体均配备五点式说明），机器可读任务板在 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
 与 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) 中列出 **12** 条开放社区任务（`TASK-36`–`TASK-47`）。
 
-全部 **309 / 309** 个已编译 `.olean` 文件均携带 Lean 4.37 原生 module 数据（`lake exe module-system`），
-**0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **53 / 308** 个库模块（17%）为导入孤立模块
+全部 **310 / 310** 个已编译 `.olean` 文件均携带 Lean 4.37 原生 module 数据（`lake exe module-system`），
+**0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **54 / 309** 个库模块（17%）为导入孤立模块
 （既不导入也不被其他本地模块导入）。仓库另含 [`FormalChemTest/`](FormalChemTest/) 下 **7** 个模块与
 [`Examples/`](Examples/) 下 **8** 个端到端工作流示例。
 
@@ -108,9 +108,9 @@ example : 0 < gasConstant.value := gasConstant_pos
 
 | 路径 | 内容 |
 |---|---|
-| [`FormalChem/`](FormalChem/) | **308** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**309** 个原生模块；`FormalChem.*`，**268** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **7** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
+| [`FormalChem/`](FormalChem/) | **309** 个 Lean 4 库模块加根 `FormalChem.lean` 外观模块（**310** 个原生模块；`FormalChem.*`，**268** 条活跃目录条目；全部 ≤ 800 行，零裸 `import Mathlib.Tactic`），另有 **7** 个 `FormalChemTest/` 模块与 **8** 个 `Examples/` 工作流 |
 | [`formalization.yaml`](formalization.yaml) | 条目、声明与公理档位的权威登记簿 |
-| [`catalog/`](catalog/) | 领域目录、前提结构登记表、语义元数据、专家审查队列，以及纯 AST 声明类型索引 [`catalog/type_index.json.gz`](catalog/type_index.json.gz)（覆盖 **308** 个模块的 **15,707** 条声明，由 `python3 -B scripts/kernel.py --type-index` 生成） |
+| [`catalog/`](catalog/) | 领域目录、前提结构登记表、语义元数据、专家审查队列，以及纯 AST 声明类型索引 [`catalog/type_index.json.gz`](catalog/type_index.json.gz)（覆盖 **309** 个模块的 **15,709** 条声明，由 `python3 -B scripts/kernel.py --type-index` 生成） |
 | [`docs/`](docs/) | 自动生成的索引与手写指南 |
 | [`blueprint/`](blueprint/) | 由 `scripts/build_blueprint.py` 生成的 Lean Blueprint 源码与离线依赖门户 |
 | [`scripts/`](scripts/) | 校验、审计、文档构建、Blueprint 与心跳回归监控（`scripts/profile_heartbeats.py`）工具 |
@@ -139,7 +139,7 @@ example : 0 < gasConstant.value := gasConstant_pos
   `verified_faithful`、`verified_with_caveats` 或 `needs_revision`。台账记录适用边界、来源与
   监视文件，覆盖 **268 / 268** 条活跃条目（**5,865 / 5,865** 条声明），**0** 条 `stale`。
 - **显式前提。** 每个领域语义前提结构体都具备同文件公开零参数见证（**82** 个模块中的 **102 / 102**
-  个，登记于 `catalog/premise_structures.yaml`），全部 **308 / 308**（100%）个库模块均配备 `## Physical Scope`
+  个，登记于 `catalog/premise_structures.yaml`），全部 **309 / 309**（100%）个库模块均配备 `## Physical Scope`
   文档串（含前提模块为五点式），物理假设出现在定理类型或类型化前提结构体中，而不是隐藏在定义内部。`v0.12.0`
   重命名映射见 [`docs/MIGRATION_v0120.md`](docs/MIGRATION_v0120.md)。
 - **已发布文档与缓存。** CI 发布 GitHub Pages 文档门户（Blueprint 门户、交互式依赖图与 `doc-gen4` API 文档），
