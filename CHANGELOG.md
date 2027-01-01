@@ -39,18 +39,16 @@ post-migration re-audits refreshed at `111edbb1` preserving each entry's prior v
   `README.md`, `README.zh-CN.md`, `docs/architecture.md`, `docs/zh-CN/architecture.md`, `docs/README.md`,
   `docs/zh-CN/README.md`, `docs/GETTING_STARTED_TASKS.md`, `docs/zh-CN/GETTING_STARTED_TASKS.md`,
   `roadmap/ROADMAP.md`, and `docs/zh-CN/ROADMAP.md` to the `chemlib@v0.38.0` metrics (**462** proved upstream entries,
-  **9,376** registered theorems, **502** upstream modules). Historical `v0.12.0` and `v0.35.0` references in
+  **9,376** registered theorems, **505** compiled upstream modules). Historical `v0.12.0` and `v0.35.0` references in
   `CHANGELOG.md`, `docs/MIGRATION_v0120.*`, and the audit archive are preserved unchanged.
 
 ### Verification
 
 - Commit `111edbb1` passed `lake build`, `lake lint`, `lake exe module-system`, and the kernel statement-fingerprint
   comparison with **0 / 5,865** changed protected declaration fingerprints.
-- Pure-Python release gates on this commit: `python3 -B scripts/check_repo.py --skip-axioms`,
-  `python3 -B scripts/docs_build.py --check`, `python3 -B scripts/build_blueprint.py --check`,
-  `python3 -B scripts/export_corpus.py --check-only`, and `python3 -B scripts/self_test_ci.py --fast` all exit `0`
-  with **0** stale records. Kernel checks (`lake build` / `check_repo.py` without `--skip-axioms`) were not rerun
-  on this docs-only commit because no `.lean` file changed.
+- Full release gates (`python3 -B scripts/check_repo.py` including kernel axioms & fingerprints for all 308 modules /
+  5,865 declarations / 102 witnesses, `docs_build.py --check`, `build_blueprint.py --check`,
+  `export_corpus.py --check-only`, and `self_test_ci.py --fast`) all exit `0` with **0** stale records.
 
 ## [0.12.0] - 2026-12-30
 
