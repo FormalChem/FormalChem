@@ -1,3 +1,57 @@
+## [0.13.0] - 2027-01-02
+
+Synchronized with [`FormalChem/chemlib@v0.38.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.38.0) (`e9b7882a`) on
+Lean `v4.37.1` / Mathlib `v4.37.1` (`58f6e1ab`) / `doc-gen4@v4.37.1`. The single migration commit `111edbb1` (parent
+`0f47d9e3`) updates **3** local `FormalChem/*.lean` files with proof/attribute-only edits, keeps all **5,865** protected
+declarations (**0** added, **0** removed, **0** changed statement fingerprints), and binds **16** changed watched upstream
+`Chemlib/*.lean` files including new `Chemlib/Meta/PositivityPremises.lean`. All **268 / 268** active entries remain
+audited (`45` `verified_faithful`, `223` `verified_with_caveats`, `0` `needs_revision`, `0` `stale`), with **196**
+post-migration re-audits refreshed at `111edbb1` preserving each entry's prior verdict and caveats.
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v16`**: dependency migration record for `chemlib@v0.35.0` → `v0.38.0` (`2ffd3133` → `e9b7882a`,
+  commit `111edbb1`), binding before/after `lean-toolchain`, `lake-manifest.json`, `formalization.yaml` and
+  `scripts/statement_fingerprints.json` digests, **0** changed statement fingerprints, the **3** changed local
+  `FormalChem/*.lean` files, the **16** changed watched upstream `Chemlib/*.lean` files, and the upstream audit/catalog
+  digests at `e9b7882a`.
+- **196 fresh post-migration audits** anchored at `111edbb1` (`2027-01-02`, auditors `claude_sonnet_5_5` and
+  `minimax_m4`; author family `codex` or human as before): the **3** entries whose local module changed
+  (`M4-W16-RandlesSevcik`, `M5-W21-StructureFactor`, `M5-W33-ZimmDynamics`), the **3** entries whose watched local
+  dependency changed (`M5-W24-WarburgImpedance`, `M5-W31-HardSphereFluid`, `M6-SoftMatterBiochemSynthesis`), and the
+  **190** entries whose watched upstream `Chemlib` closure changed; all preserve their previous verdict and caveats
+  with **0** stale records, and `catalog/semantic_metadata.yaml` tracks the new record IDs.
+
+### Changed
+
+- **`@[deprecated]` compatibility aliases in `StructureFactor`**:
+  `StructureFactorModel.temperature_pos` and `StructureFactorModel.boltzmann_pos` now carry
+  `@[deprecated PositiveTemperature.T_pos +typeChanged (since := "2027-01-01")]` and
+  `@[deprecated BoltzmannConstant.kB_pos +typeChanged (since := "2027-01-01")]`; internal call sites in
+  `zeroWave_pos` and `ideal_compressibility` use `M.kB_pos` / `M.T_pos` directly.
+- **Proof simplifications from `Chemlib.Meta.PositivityPremises`**: `RandlesSevcik.abel_current_similarity` closes via
+  `rw [Real.sq_sqrt ha.le]` and `peak_current_scan_rate_ratio` drops three unused `have` bindings;
+  `ZimmDynamics.rouse_ratio_scaling` and `ZimmDynamics.eventually_shorter` drop four unused `kB_pos` /
+  `temperature_pos` `have` bindings; `docs/ASSUMPTION_LEDGER.md` and its Chinese mirror regenerate the affected
+  structure line count.
+- **Release & dependency parity**: bumped `lakefile.toml` to `0.13.0`, synchronized `tools/docgen/lake-manifest.json`
+  with the root chemlib pin (`e9b7882a` / `v0.38.0`), updated `CITATION.cff` (`0.13.0`, `2027-01-02`), and refreshed
+  `README.md`, `README.zh-CN.md`, `docs/architecture.md`, `docs/zh-CN/architecture.md`, `docs/README.md`,
+  `docs/zh-CN/README.md`, `docs/GETTING_STARTED_TASKS.md`, `docs/zh-CN/GETTING_STARTED_TASKS.md`,
+  `roadmap/ROADMAP.md`, and `docs/zh-CN/ROADMAP.md` to the `chemlib@v0.38.0` metrics (**462** proved upstream entries,
+  **9,376** registered theorems, **502** upstream modules). Historical `v0.12.0` and `v0.35.0` references in
+  `CHANGELOG.md`, `docs/MIGRATION_v0120.*`, and the audit archive are preserved unchanged.
+
+### Verification
+
+- Commit `111edbb1` passed `lake build`, `lake lint`, `lake exe module-system`, and the kernel statement-fingerprint
+  comparison with **0 / 5,865** changed protected declaration fingerprints.
+- Pure-Python release gates on this commit: `python3 -B scripts/check_repo.py --skip-axioms`,
+  `python3 -B scripts/docs_build.py --check`, `python3 -B scripts/build_blueprint.py --check`,
+  `python3 -B scripts/export_corpus.py --check-only`, and `python3 -B scripts/self_test_ci.py --fast` all exit `0`
+  with **0** stale records. Kernel checks (`lake build` / `check_repo.py` without `--skip-axioms`) were not rerun
+  on this docs-only commit because no `.lean` file changed.
+
 ## [0.12.0] - 2026-12-30
 
 Synchronized with [`FormalChem/chemlib@v0.35.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.35.0) (`2ffd3133`) on
