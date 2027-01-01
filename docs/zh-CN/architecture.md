@@ -10,7 +10,7 @@ FormalChem 把可复用化学与逐篇工作分开，依赖方向单向，并由
 ```text
 Mathlib v4.37.1（固定版本，外部）
       │
-Chemlib/（FormalChem/chemlib@v0.35.0）  严格审计的稳定上游核心库
+Chemlib/（FormalChem/chemlib@v0.38.0）  严格审计的稳定上游核心库
       │
 FormalChem/                       面向域的核心库（本仓，FormalChem.*）
       │   ├── <Domain>/            已验证模块，每个科学域一个目录（20 个活跃科学/接口域）
@@ -29,7 +29,7 @@ FormalChem/                       面向域的核心库（本仓，FormalChem.*�
 
 | 层次 | 保证 |
 |---|---|
-| `Chemlib/`（`FormalChem/chemlib@v0.35.0`） | 稳定上游核心，于 v0.5 拆出并以固定版本作为依赖；可复用定义与定理，无 `sorry`，`standard_only` 公理 |
+| `Chemlib/`（`FormalChem/chemlib@v0.38.0`） | 稳定上游核心，于 v0.5 拆出并以固定版本作为依赖；可复用定义与定理，无 `sorry`，`standard_only` 公理 |
 | `FormalChem/` | 可复用定义与定理，零 `sorry`，`standard_only` 公理，不导入论文/猜想/comparator 层 |
 | `FormalChem-Research`（伴随仓库） | 伴随论文、猜想路线套件、comparator 挑战与 vendored 持久性基座，各自带陈述文件、对齐说明与审计记录 |
 

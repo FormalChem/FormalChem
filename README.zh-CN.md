@@ -29,7 +29,7 @@
 [`chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib.*`）之上。每条活跃条目都是登记在
 [`formalization.yaml`](formalization.yaml) 中的 `proved` `core_library` 模块，经过内核验证，并由独立双盲语义审计覆盖。
 
-本库（`v0.12.0`）依赖 [`FormalChem/chemlib@v0.35.0`](https://github.com/FormalChem/chemlib/tree/v0.35.0)，
+本库（`v0.13.0`）依赖 [`FormalChem/chemlib@v0.38.0`](https://github.com/FormalChem/chemlib/tree/v0.38.0)，
 使用 Lean `v4.37.1` 与 `mathlib` `v4.37.1`；全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ### 三层结构
@@ -50,17 +50,17 @@
 
 ## 一览
 
-| 指标 | `FormalChem`（`v0.12.0`） | `chemlib`（`v0.35.0`） | 核心栈合计 |
+| 指标 | `FormalChem`（`v0.13.0`） | `chemlib`（`v0.38.0`） | 核心栈合计 |
 |---|---:|---:|---:|
-| 活跃目录条目 | **268**（另 **111** 个已晋升） | **419**（另 13 条退役） | **687** |
-| 登记定理 | **5,865** | **9,116** | **14,981** |
-| 已审声明 | **5,865** | **9,143** | **15,008** |
-| `verified_faithful` | **45** | **268** | **313** |
-| `verified_with_caveats` | **223** | **151** | **374** |
+| 活跃目录条目 | **268**（另 **111** 个已晋升） | **462**（另 4 条退役） | **730** |
+| 登记定理 | **5,865** | **9,376** | **15,241** |
+| 已审声明 | **5,865** | **9,403** | **15,268** |
+| `verified_faithful` | **45** | **272** | **317** |
+| `verified_with_caveats` | **223** | **190** | **413** |
 | `stale` | **0** | **0** | **0** |
 | 有见证的前提结构体 | **82** 个模块中 **102** 个（**102/102**） | **121** | **223** |
 | 核心接口组 | — | **11** 个内核准入核心类（3 个原接口降级为普通结构体） | — |
-| Lean 模块 | **310** 个原生模块（309 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（21 个登记命名空间：20 + `Meta`） | **455**（432 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
+| Lean 模块 | **310** 个原生模块（309 个库模块 + 根 `FormalChem.lean`），覆盖 20 个活跃领域（21 个登记命名空间：20 + `Meta`） | **505**（482 个非聚合模块 + 22 个聚合入口 + 根 `Chemlib.lean`） | — |
 
 每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **309 / 309**
 个库模块均配备 `## Physical Scope` 文档串（其中登记在 `catalog/premise_structures.yaml` 的 **102 / 102**
@@ -79,7 +79,7 @@
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.35.0
+lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.38.0
 python3 -B scripts/kernel.py --type-index  # 构建后重新生成 catalog/type_index.json.gz
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
