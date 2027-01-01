@@ -25,6 +25,7 @@
 | `M5-W24-ActivityCoefficientsDebyeHuckel` | `FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean` | 26 | 0 | Extended Debye-Huckel finite-ion-size activity corrections |
 | `M5-W38-VanDeemterDerivation` | `FormalChem/AnalyticalChemistry/VanDeemterDerivation.lean` | 9 | 0 | Dispersion-mixture derivation of the van Deemter plate-height law |
 | `M6-AnalyticalSpectroscopySynthesis` | `FormalChem/AnalyticalChemistry/AnalyticalSpectroscopySynthesis.lean` | 5 | 0 | Spectral readout and independent analytical calibrations |
+| `AnalyticalChemistry-StandardAddition` | `FormalChem/AnalyticalChemistry/StandardAddition.lean` | 0 | 0 | Concentration compatibility and boundedness under standard addition |
 <!-- generated:domain-table:AnalyticalChemistry:end -->
 
 *Assumptions.* Concentrations stand for activities in an ideal dilute solution on a fixed standard scale; the analytical acid concentration is held constant as pH varies, so no titrant dilution is modelled, and the charge balance includes free hydrogen. Beer–Lambert assumes no interaction, fluorescence or scattering, with strictly positive path length. Chromatography assumes $A \ge 0$, $B, C > 0$ and $u > 0$.
