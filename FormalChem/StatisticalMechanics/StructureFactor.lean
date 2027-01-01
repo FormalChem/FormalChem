@@ -381,10 +381,12 @@ structure StructureFactorModel extends PositiveTemperature, BoltzmannConstant wh
   pairCount : numberVariance Z β μ = meanNumber Z β μ * (1 + ρ * ∫ x, totalCorrelation g x)
 
 /-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
+@[deprecated PositiveTemperature.T_pos +typeChanged (since := "2027-01-01")]
 theorem StructureFactorModel.temperature_pos (self : StructureFactorModel) : 0 < self.T :=
   self.T_pos
 
 /-- Compatibility migration alias for `BoltzmannConstant.kB_pos`. -/
+@[deprecated BoltzmannConstant.kB_pos +typeChanged (since := "2027-01-01")]
 theorem StructureFactorModel.boltzmann_pos (self : StructureFactorModel) : 0 < self.kB :=
   self.kB_pos
 
@@ -449,12 +451,12 @@ theorem compressibility_limit (M : StructureFactorModel) :
 theorem zeroWave_pos (M : StructureFactorModel) (hκ : 0 < M.κ) :
     0 < (structureFactor M.ρ M.g 0).re := by
   rw [structureFactor_zero_thermodynamic, Complex.ofReal_re]
-  exact mul_pos (mul_pos (mul_pos M.density_pos M.boltzmann_pos) M.temperature_pos) hκ
+  exact mul_pos (mul_pos (mul_pos M.density_pos M.kB_pos) M.T_pos) hκ
 
 /-- Ideal gas compressibility. -/
 theorem ideal_compressibility (M : StructureFactorModel) (hκ : M.κ = 1 / (M.ρ * M.kB * M.T)) :
     structureFactor M.ρ M.g 0 = 1 := by
-  have hp := mul_pos (mul_pos M.density_pos M.boltzmann_pos) M.temperature_pos
+  have hp := mul_pos (mul_pos M.density_pos M.kB_pos) M.T_pos
   rw [structureFactor_zero_thermodynamic, hκ, one_div, mul_inv_cancel₀ hp.ne', Complex.ofReal_one]
 
 private theorem space_dim : Module.finrank ℝ Space = 3 := by

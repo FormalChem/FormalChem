@@ -5,7 +5,7 @@
 
 FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 基础。本页记录项目当前所在位置、下一步计划，以及采纳外部工作时遵循的规则。已验证内容与逐域细节见 [`README.zh-CN.md`](../../README.zh-CN.md)、[`docs/zh-CN/PAPERS.md`](PAPERS.md) 与 [`docs/zh-CN/domains/README.md`](domains/README.md)。
 
-科学范围对齐 IUPAC 分部与 ACS 技术分类，由 20 个活跃科学/接口域加 `Meta` 基础设施命名空间（共 21 个登记命名空间；原 `Megatheorems` 命名空间已于 `v0.12.0` 退役）构成，登记于 [`formalization.yaml`](../../formalization.yaml)，并在 [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.35.0/Chemlib/Meta/Status.lean) 中镜像。
+科学范围对齐 IUPAC 分部与 ACS 技术分类，由 20 个活跃科学/接口域加 `Meta` 基础设施命名空间（共 21 个登记命名空间；原 `Megatheorems` 命名空间已于 `v0.12.0` 退役）构成，登记于 [`formalization.yaml`](../../formalization.yaml)，并在 [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.38.0/Chemlib/Meta/Status.lean) 中镜像。
 
 ### 域分层
 

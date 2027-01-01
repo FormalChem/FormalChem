@@ -9,7 +9,7 @@ FormalChem separates reusable chemistry from per-paper work. The import directio
 ```text
 Mathlib v4.37.1  (pinned, external)
       │
-Chemlib/  (FormalChem/chemlib@v0.35.0)  Strictly audited stable upstream core library
+Chemlib/  (FormalChem/chemlib@v0.38.0)  Strictly audited stable upstream core library
       │
 FormalChem/                       Domain-oriented core library (this repository, FormalChem.*)
       │   ├── <Domain>/            Verified modules, one directory per scientific domain (20 active domains)
@@ -28,7 +28,7 @@ FormalChem/                       Domain-oriented core library (this repository,
 
 | Layer | Guarantee |
 |---|---|
-| `Chemlib/` (`FormalChem/chemlib@v0.35.0`) | The stable upstream core, split out in v0.5 and consumed as a pinned dependency; reusable definitions and theorems with no `sorry` and `standard_only` axioms |
+| `Chemlib/` (`FormalChem/chemlib@v0.38.0`) | The stable upstream core, split out in v0.5 and consumed as a pinned dependency; reusable definitions and theorems with no `sorry` and `standard_only` axioms |
 | `FormalChem/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the companion research tracks |
 | `FormalChem-Research` (companion repo) | Accompanying papers, conjecture-track suites, comparator challenges and the vendored persistence base, each with its own statement files, alignment notes and audit records |
 

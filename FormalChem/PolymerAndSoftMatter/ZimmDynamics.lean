@@ -506,8 +506,6 @@ theorem rouse_ratio_scaling {friction : ℝ} (hf : 0 < friction) :
   have hr := RouseDynamics.longest_relaxation_limit M.chain
     M.temperature_pos friction
   have hb := M.length_pos
-  have hk := M.kB_pos
-  have ht := M.temperature_pos
   apply (tendsto_const_nhds.div hr (by change friction * M.length^2 / (3 * π^2 * M.kB * M.T) ≠ 0
                                        positivity)).congr'
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
@@ -561,8 +559,6 @@ theorem eventually_shorter {nu friction : ℝ} (hnu : 3 * nu < 2) (hf : 0 < fric
       RouseDynamics.relaxationTime (RouseDynamics.spring M.chain M.T) friction N 1 := by
   have h := (M.faster_than_rouse hnu hf).eventually_lt_const zero_lt_one
   filter_upwards [h, eventually_gt_atTop (1 : ℕ)] with N hratio hN
-  have hk := M.kB_pos
-  have ht := M.temperature_pos
   have hs : 0 < RouseDynamics.spring M.chain M.T := by
     rw [RouseDynamics.spring_eq]
     have := M.length_pos

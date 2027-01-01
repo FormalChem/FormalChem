@@ -293,7 +293,7 @@ theorem abel_current_similarity (m : RandlesSevcikModel) (b : ℝ → ℝ) {v : 
     smul_eq_mul]
   change _ = m.n * m.F * m.A * m.C * √m.D * √a / √π * ∫ r : ℝ, g r
   field_simp
-  linear_combination (m.n * m.F * m.A * m.C * √m.D * ∫ y : ℝ, g y) * (Real.sq_sqrt ha.le).symm
+  rw [Real.sq_sqrt ha.le]
 
 private theorem loading_le_exp (z : ℝ) : loading z ≤ exp z := by
   rw [loading, div_le_iff₀ (by positivity)]
@@ -513,9 +513,6 @@ theorem peak_current_scan_rate_ratio (m : RandlesSevcikModel) {v w : ℝ} (hv : 
     Real.sqrt_div hw.le]
   have hc : 0 < peakCoefficient := div_pos (trace_pos _) (Real.sqrt_pos.2 Real.pi_pos)
   have hn := m.n_pos
-  have hF := m.F_pos
-  have hR := m.R_pos
-  have hT := m.T_pos
   have hA := m.A_pos
   have hD := m.D_pos
   have hC := m.C_pos
