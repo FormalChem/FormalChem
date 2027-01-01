@@ -63,7 +63,7 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 | `stale` | **0** | **0** | **0** |
 | Witnessed premise structures | **102** across 82 modules (**102/102**) | **121** | **223** |
 | Core interface groups | — | **11** kernel-admitted core classes (3 former interfaces demoted to plain structures) | — |
-| Lean modules | **309** native modules (308 + root `FormalChem.lean`) across 20 active domains (21 registered namespaces: 20 + `Meta`) | **502** (479 non-barrel + 22 barrels + root `Chemlib.lean`) | — |
+| Lean modules | **309** native modules (308 + root `FormalChem.lean`) across 20 active domains (21 registered namespaces: 20 + `Meta`) | **505** (482 non-barrel + 22 barrels + root `Chemlib.lean`) | — |
 
 Every active entry is covered by an independent dual-blind semantic audit, every registered theorem
 uses the `standard_only` axiom profile, all **308 / 308** library modules carry a `## Physical Scope`
