@@ -12,6 +12,10 @@ permissions:
   issues: read
   statuses: write
 
+concurrency:
+  group: review-gate-pr-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   review-gate:
     if: >-

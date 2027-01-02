@@ -46,6 +46,15 @@ def tool_path():
     return os.pathsep.join((os.environ.get("PATH", os.defpath), str(Path.home() / ".elan/bin")))
 
 
+def _scalar(raw):
+    value = raw.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        value = value[1:-1]
+    elif value.lower() in ("null", "~"):
+        return None
+    return value.strip() or None
+
+
 def tasks(repo):
     """Read the board's plain scalar fields without importing a YAML library."""
     path = repo / "roadmap/open_tasks.yaml"
@@ -55,12 +64,13 @@ def tasks(repo):
     task = None
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("- id: "):
-            task = line[6:].strip()
-            board[task] = {}
+            task = _scalar(line[6:])
+            if task:
+                board[task] = {}
         elif task and line.startswith("  issue_number: "):
             board[task]["number"] = int(line.split(":", 1)[1])
         elif task and line.startswith("  acceptance_command: "):
-            board[task]["acceptance_command"] = line.split(":", 1)[1].strip()
+            board[task]["acceptance_command"] = _scalar(line.split(":", 1)[1])
         elif task and line.startswith("  status: "):
-            board[task]["status"] = line.split(":", 1)[1].strip().strip("'\"")
+            board[task]["status"] = _scalar(line.split(":", 1)[1])
     return {key: row for key, row in board.items() if row.get("status") != "completed"}
