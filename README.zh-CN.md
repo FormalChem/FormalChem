@@ -29,7 +29,7 @@
 [`chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib.*`）之上。每条活跃条目都是登记在
 [`formalization.yaml`](formalization.yaml) 中的 `proved` `core_library` 模块，经过内核验证，并由独立双盲语义审计覆盖。
 
-本库（`v0.13.0`）依赖 [`FormalChem/chemlib@v0.38.0`](https://github.com/FormalChem/chemlib/tree/v0.38.0)，
+本库（`v0.14.0`）依赖 [`FormalChem/chemlib@v0.39.0`](https://github.com/FormalChem/chemlib/tree/v0.39.0)，
 使用 Lean `v4.37.1` 与 `mathlib` `v4.37.1`；全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ### 三层结构
@@ -50,7 +50,7 @@
 
 ## 一览
 
-| 指标 | `FormalChem`（`v0.13.0`） | `chemlib`（`v0.38.0`） | 核心栈合计 |
+| 指标 | `FormalChem`（`v0.14.0`） | `chemlib`（`v0.39.0`） | 核心栈合计 |
 |---|---:|---:|---:|
 | 活跃目录条目 | **268**（另 **111** 个已晋升） | **462**（另 4 条退役） | **730** |
 | 登记定理 | **5,865** | **9,376** | **15,241** |
@@ -67,6 +67,9 @@
 个含前提结构体均配备五点式说明），机器可读任务板在 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
 与 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) 中列出 **11** 条开放可认领社区任务（`TASK-36`–`TASK-47`；`TASK-42` 与 `TASK-43a` 已完成）。
 
+`chemlib@v0.39.0` 核心库共暴露 **18,110** 条公共 API 声明与 **146** 个公共全局 `@[simp]` FQN。
+[`catalog/expert_review_queue.yaml`](catalog/expert_review_queue.yaml) 的人工领域专家审查队列为 **0 / 30** 已审（**19** 条本地、**11** 条上游）。
+
 全部 **309 / 309** 个已编译 `.olean` 文件均携带 Lean 4.37 原生 module 数据（`lake exe module-system`），
 **0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **53 / 308** 个库模块（17%）为导入孤立模块
 （既不导入也不被其他本地模块导入）。仓库另含 [`FormalChemTest/`](FormalChemTest/) 下 **7** 个模块与
@@ -79,7 +82,7 @@
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.38.0
+lake build FormalChem              # 构建核心库；自动解析 chemlib@v0.39.0
 python3 -B scripts/kernel.py --type-index  # 构建后重新生成 catalog/type_index.json.gz
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check

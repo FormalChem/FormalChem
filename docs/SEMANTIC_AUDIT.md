@@ -48,7 +48,7 @@ carried_records_count: 362
 
 ## Active Audit Records (268)
 
-All **268** active catalog records below are current dual-blind audits: **266** `v0.12.0` audits anchored at `b36d84709699f6a62a673fdb2c2d604211b1f637` (`2026-12-30`), following `SA-MIGRATION-DEPS-v15` (`chemlib@v0.35.0`), plus **2** fresh `v1` audits anchored at `d812ba8d5455d39a58fe2f5c7ecf1fe0c8a90059` (`2026-12-31`) for `M5-W22-FilmInterfacialResistance` and `M5-W24-AxialDispersionOpenMoments`; **196** of these records were refreshed as post-migration audits anchored at `111edbb1d716f6f9523d688f16beaa92c6454605` (`2027-01-02`) following `SA-MIGRATION-DEPS-v16` (`chemlib@v0.38.0`), preserving each entry's verdict and caveats with **0** changed statement fingerprints. **0 / 268** active entries rely on carried baseline records; all superseded working-ledger records are preserved byte-for-byte in the chronological archive shards listed in the Shard Manifest below.
+All **268** active catalog records below are current dual-blind audits: **266** `v0.12.0` audits anchored at `b36d84709699f6a62a673fdb2c2d604211b1f637` (`2026-12-30`), following `SA-MIGRATION-DEPS-v15` (`chemlib@v0.35.0`), plus **2** fresh `v1` audits anchored at `d812ba8d5455d39a58fe2f5c7ecf1fe0c8a90059` (`2026-12-31`) for `M5-W22-FilmInterfacialResistance` and `M5-W24-AxialDispersionOpenMoments`; **196** of these records were refreshed as post-migration audits anchored at `111edbb1d716f6f9523d688f16beaa92c6454605` (`2027-01-02`) following `SA-MIGRATION-DEPS-v16` (`chemlib@v0.38.0`), preserving each entry's verdict and caveats with **0** changed statement fingerprints; the dependency pin then moved to `chemlib@v0.39.0` under `SA-MIGRATION-DEPS-v17` (`00d76cce`) with **0** changed local files and **0** changed watched upstream files, leaving every record current with **0** stale records. **0 / 268** active entries rely on carried baseline records; all superseded working-ledger records are preserved byte-for-byte in the chronological archive shards listed in the Shard Manifest below.
 
 ### `SA-MIGRATION-DEPS-v15`
 
@@ -168,6 +168,38 @@ changed_watched_upstream_files:
     after_sha256: 2a76cb73248342a4c2a23eb5db5649684603eaf5716210e7331a7e2a3167d724
     before_sha256: 15786bd19a1b4a5fac94310cc762a433900c25c5755a7e7f631771e0822b7c30
 upstream_audit_sha256: 5879189ef2999c6fc614e3e6e7b47b28d29dd8c6ce588a1115533d86aab3a567
+upstream_catalog_sha256: c2819fc0f8e8c3615cd5bf06c8d4a65831f965748d3becbe0a02ab07e303cb20
+```
+
+### `SA-MIGRATION-DEPS-v17`
+
+```yaml
+record_id: SA-MIGRATION-DEPS-v17
+audit_kind: migration
+migration_type: deps
+source_commit: 4488a7fcb5ff5cd163c6f9a507b11190e8034017
+migration_commit: 00d76cce8ce3f1e84b155b03db039606588b8a58
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.38.0
+upstream_from_commit: e9b7882a40938892b99543257708203bf492f94f
+upstream_to_rev: v0.39.0
+upstream_to_commit: cab333cee4c62352398609829d9116fbd4ba1157
+toolchain_before: leanprover/lean4:v4.37.1
+toolchain_before_sha256: 8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205
+manifest_before_sha256: 9339b2148234f67f88262b1b99aeb8edbae19593d176ee6f352c414a3ef88622
+catalog_pin_before: v0.38.0
+formalization_before_sha256: f99ef5acc4ae915d08ec80bd3959611942eca472c6ff118a85a11ff8c7d5a06f
+statement_fingerprints_before_sha256: 73373524ebec9ebc63bc6b1710b881081dc95a1efec0f33bc0c0f80eaf26ba4f
+toolchain_after: leanprover/lean4:v4.37.1
+toolchain_after_sha256: 8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205
+manifest_after_sha256: 8f334c663c9ea9d7b4c43a37c14f28935df7d30a8984024ed9b99af12b7c0dcb
+catalog_pin_after: v0.39.0
+formalization_after_sha256: 03d7977a12da6cad98f3204f084e515a1a14089ddb6944c5895d701fd13f04df
+statement_fingerprints_after_sha256: 73373524ebec9ebc63bc6b1710b881081dc95a1efec0f33bc0c0f80eaf26ba4f
+changed_fingerprint_declarations: []
+changed_local_files: {}
+changed_watched_upstream_files: {}
+upstream_audit_sha256: e83bbf2f4de323083e2a223f1b0a1782cacaa5962d8ac1f02da801aa33694efa
 upstream_catalog_sha256: c2819fc0f8e8c3615cd5bf06c8d4a65831f965748d3becbe0a02ab07e303cb20
 ```
 
