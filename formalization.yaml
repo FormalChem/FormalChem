@@ -9660,3 +9660,10 @@ entries:
     - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_neg
     - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_translate
     - FormalChem.StatisticalMechanics.StructureFactor2D.structureFactor2D_a2_bragg
+- id: AnalyticalChemistry-StandardAddition
+  title: Concentration compatibility and boundedness under standard addition
+  domain: AnalyticalChemistry
+  kind: core_library
+  path: FormalChem/AnalyticalChemistry/StandardAddition.lean
+  status: in_progress
+  axioms: standard_only

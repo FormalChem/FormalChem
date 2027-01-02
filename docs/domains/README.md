@@ -10,7 +10,7 @@ Every figure on this page and on the domain pages is generated from [`formalizat
 
 <!-- generated:stats:begin -->
 - **5,865** kernel-verified theorems
-- **268** proved entries of **268** registry entries
+- **268** proved entries of **269** registry entries
 - **0** statement-audited entries (**0** hash-locked audited declarations)
 - **21** registered namespaces (20 not counting the Meta infrastructure namespace)
 <!-- generated:stats:end -->
