@@ -114,13 +114,19 @@ def evaluate_status(items, pr, head, key, enabled):
         state = verify(item, pr, head, key)
         if state == "VERIFIED":
             overall = (metadata(item) or {}).get("overall")
-            verified.append(overall)
+            verified.append((item.get("updated_at", ""), overall))
             lines.append(f"- Comment {int(item['id'])} · {state} · overall: {overall}")
         else:
             rejected.append(state)
             lines.append(f"- Comment {int(item['id'])} · {state}")
     if not found:
         lines.append("No scoreboard found.")
+    latest_verdicts = []
+    if verified:
+        latest_ts = verified[0][0]
+        latest_verdicts = [overall for ts, overall in verified if ts == latest_ts]
+    non_pass_latest = [v for v in latest_verdicts if not passed({"overall": v})]
+    all_latest_pass = bool(latest_verdicts) and not non_pass_latest
     code = 0
     if enabled:
         if not verified:
@@ -129,11 +135,18 @@ def evaluate_status(items, pr, head, key, enabled):
             lines.append(f"FAIL — CI_REVIEW_ENABLED=true requires a verified signed scoreboard "
                          f"for head {head}.")
             code = 1
-        elif not passed({"overall": verified[0]}):
-            detail = (f"verified review overall verdict is {verified[0]!r}; "
-                      "only 'pass' is accepted")
-            lines.append(f"FAIL — verified review overall verdict is {verified[0]!r}; "
-                         f"only 'pass' is accepted for head {head}.")
+        elif not all_latest_pass:
+            if len(latest_verdicts) > 1 and any(passed({"overall": v}) for v in latest_verdicts):
+                detail = (f"conflicting verified verdicts at latest timestamp "
+                          f"{latest_verdicts!r}; only unambiguous 'pass' is accepted")
+                lines.append(f"FAIL — conflicting verified verdicts at latest timestamp "
+                             f"{latest_verdicts!r} for head {head}.")
+            else:
+                verdict = non_pass_latest[0]
+                detail = (f"verified review overall verdict is {verdict!r}; "
+                          "only 'pass' is accepted")
+                lines.append(f"FAIL — verified review overall verdict is {verdict!r}; "
+                             f"only 'pass' is accepted for head {head}.")
             code = 1
         else:
             detail = f"verified signed scoreboard for head {head[:12]}: overall 'pass'"
@@ -141,10 +154,10 @@ def evaluate_status(items, pr, head, key, enabled):
         state = "success" if code == 0 else "failure"
     else:
         state = "success"
-        if verified and passed({"overall": verified[0]}):
+        if all_latest_pass:
             detail = f"Advisory: verified scoreboard pass for head {head[:12]}"
         elif verified:
-            detail = f"Advisory: verified scoreboard overall {verified[0]!r} for head {head[:12]}"
+            detail = f"Advisory: verified scoreboard overall {non_pass_latest[0]!r} for head {head[:12]}"
         elif found:
             detail = f"Advisory: no verified signed scoreboard for head {head[:12]}"
         else:

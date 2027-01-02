@@ -105,7 +105,7 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 
 物理内容以数据表达，而非散文。依赖近似条件的模块声明领域语义前提结构体——统一登记在 `catalog/premise_structures.yaml`（如 `MMParams`、`VHTRates`、`FrumkinAdsorptionNetwork`、`MassAssumptions`、`CoupledClusterAmplitudeModel` 等）——其字段承载适用范围约束及其证明义务。定理在该结构上量化，因此结论不会悄悄依赖未声明的物理前提。
 
-`FormalChem/` 的全部 **306** 个库模块均配备带 `## Physical Scope` 小节的 Lean 模块文档字符串（`/-!`），全部 **101** 个前提结构体均附同文件公开零参数可满足性见证与五点式 `## Physical Scope` 说明。[`domains/README.md`](domains/README.md) 按域汇总。
+`FormalChem/` 的全部 **308** 个库模块均配备带 `## Physical Scope` 小节的 Lean 模块文档字符串（`/-!`），全部 **102** 个前提结构体均附同文件公开零参数可满足性见证与五点式 `## Physical Scope` 说明。[`domains/README.md`](domains/README.md) 按域汇总。
 
 这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查；这些审查的公开记录就在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中，逐条覆盖全部核心 `proved` 条目——另见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。
 

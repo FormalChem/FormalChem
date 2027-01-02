@@ -48,11 +48,38 @@ def tool_path():
 
 def _scalar(raw):
     value = raw.strip()
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-        value = value[1:-1]
-    elif value.lower() in ("null", "~"):
+    if not value:
         return None
-    return value.strip() or None
+    if value[0] in ("'", '"'):
+        quote = value[0]
+        out = []
+        i = 1
+        while i < len(value):
+            ch = value[i]
+            if quote == '"' and ch == "\\" and i + 1 < len(value):
+                out.append(value[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                if quote == "'" and i + 1 < len(value) and value[i + 1] == "'":
+                    out.append("'")
+                    i += 2
+                    continue
+                rest = value[i + 1:].strip()
+                if rest and not rest.startswith("#"):
+                    return None
+                return "".join(out).strip() or None
+            out.append(ch)
+            i += 1
+        return None
+    for i, ch in enumerate(value):
+        if ch == "#" and (i == 0 or value[i - 1].isspace()):
+            value = value[:i]
+            break
+    cleaned = value.strip()
+    if not cleaned or cleaned.lower() in ("null", "~"):
+        return None
+    return cleaned
 
 
 def tasks(repo):
@@ -68,7 +95,9 @@ def tasks(repo):
             if task:
                 board[task] = {}
         elif task and line.startswith("  issue_number: "):
-            board[task]["number"] = int(line.split(":", 1)[1])
+            raw_num = _scalar(line.split(":", 1)[1])
+            if raw_num is not None:
+                board[task]["number"] = int(raw_num)
         elif task and line.startswith("  acceptance_command: "):
             board[task]["acceptance_command"] = _scalar(line.split(":", 1)[1])
         elif task and line.startswith("  status: "):

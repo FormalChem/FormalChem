@@ -70,9 +70,9 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 **Lean 要求：低。** 补充模块文档串（`/-! ... -/`）不涉及证明工程，起草新模块蓝图只需清晰的化学与数学界定。
 
-### `## Physical Scope` 文档串覆盖（已完成：306 / 306 个模块）
+### `## Physical Scope` 文档串覆盖（已完成：308 / 308 个模块）
 
-核心库 `FormalChem/` 内全部 **306 / 306（100%）** 个库模块均在顶部 `/-! ... -/` 文档串中配备了 `## Physical Scope` 小节。其中 **81 个含前提模块**声明了 **101 个本地领域语义前提结构**（登记于 `catalog/premise_structures.yaml`）；另有 13 个共享前提结构——`PositiveTemperature`、`GasConstant`、`BoltzmannConstant`、`FaradayConstant`、`PlanckConstant`、复合结构 `ThermalState`、`PositiveVolume`、`PositivePressure`、`PositiveAmount`、`PositiveConcentration`、`PositiveActivity` 以及复合结构 `FluidState`、`SolutionState`——位于上游 `Chemlib/Foundations/Premises.lean`。目前 **101 / 101（100%）** 本地结构均已具备同文件公开零参数可满足性见证及五点式 `## Physical Scope` 文档小节。
+核心库 `FormalChem/` 内全部 **308 / 308（100%）** 个库模块均在顶部 `/-! ... -/` 文档串中配备了 `## Physical Scope` 小节。其中 **82 个含前提模块**声明了 **102 个本地领域语义前提结构**（登记于 `catalog/premise_structures.yaml`）；另有 13 个共享前提结构——`PositiveTemperature`、`GasConstant`、`BoltzmannConstant`、`FaradayConstant`、`PlanckConstant`、复合结构 `ThermalState`、`PositiveVolume`、`PositivePressure`、`PositiveAmount`、`PositiveConcentration`、`PositiveActivity` 以及复合结构 `FluidState`、`SolutionState`——位于上游 `Chemlib/Foundations/Premises.lean`。目前 **102 / 102（100%）** 本地结构均已具备同文件公开零参数可满足性见证及五点式 `## Physical Scope` 文档小节。
 
 使用 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 核对模块中的前提结构体与已登记定理，并在新增或修改前提结构时保持 `## Physical Scope` 小节覆盖全部**五点要求**（见 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md#约定)）：
 
@@ -182,7 +182,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
    - 可在本地用 `lake env lean -Dprofiler=true <file>` 定位耗时语句，在保持**每条已登记声明签名与 `standard_only` 公理配置完全不变**的前提下改写慢策略，并在 PR 中附上优化前后实测耗时。
 2. **校验脚本与仓库卫生（`scripts/`）。**
    - 可在本地运行 `python3 -B scripts/profile_heartbeats.py --git-diff main --max-files 20 --fail-on-regression` 做模块心跳回归监控，并用 `python3 -B scripts/build_blueprint.py --check` 校验 Blueprint 生成物。
-   - 可用 `python3 -B scripts/kernel.py --type-index` 重新生成纯 AST 声明类型索引 `catalog/type_index.json.gz`（覆盖 **306** 个库模块的 **15,601** 条公开声明，供 Loogle 风格的类型签名检索使用），运行前需先构建 `FormalChem`。
+   - 可用 `python3 -B scripts/kernel.py --type-index` 重新生成纯 AST 声明类型索引 `catalog/type_index.json.gz`（覆盖 **308** 个库模块的 **15,707** 条公开声明，供 Loogle 风格的类型签名检索使用），运行前需先构建 `FormalChem`。
    - 新增或修改校验规则前请先开 issue 讨论；保持 [`scripts/check_repo.py`](../../scripts/check_repo.py) 可复现且失败即报错，新增拦截规则时须同步在 [`scripts/self_test_ci.py`](../../scripts/self_test_ci.py) 中补充对应故障注入用例。
 3. **中英双语文档同步。**
    - 英文页为准，`docs/zh-CN/` 与 `*.zh-CN.md` 在同一次提交内维护。修正死链、提升表述清晰度或同步新增域条目均欢迎直接提 PR。

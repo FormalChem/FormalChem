@@ -2,8 +2,7 @@
 
 Synchronized with [`FormalChem/chemlib@v0.39.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.39.0) (`cab333ce`) on
 Lean `v4.37.1` / Mathlib `v4.37.1` (`58f6e1ab`) / `doc-gen4@v4.37.1`; `mathlib` stays pinned at `v4.37.1` (`58f6e1ab`,
-`inherited = false`). The single migration commit `00d76cce` (parent `4488a7fc`) changes **0** `.lean` files, keeps all
-**5,865** protected declarations (**0 / 5,865** changed statement fingerprints), and records `SA-MIGRATION-DEPS-v17`.
+`inherited = false`). The dependency-pin migration commit `00d76cce` (parent `4488a7fc`) changes **0** `.lean` files and keeps all **5,865** protected declarations (**0 / 5,865** changed statement fingerprints); the accompanying release audit commit records `SA-MIGRATION-DEPS-v17`.
 All **268 / 268** active entries remain audited (`45` `verified_faithful`, `223` `verified_with_caveats`, `0`
 `needs_revision`, `0` `stale`) with **309 / 309** native Lean 4.37.1 modules and **102** premise witnesses.
 
