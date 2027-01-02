@@ -41,6 +41,9 @@ post-migration re-audits refreshed at `111edbb1` preserving each entry's prior v
   `roadmap/ROADMAP.md`, and `docs/zh-CN/ROADMAP.md` to the `chemlib@v0.38.0` metrics (**462** proved upstream entries,
   **9,376** registered theorems, **505** compiled upstream modules). Historical `v0.12.0` and `v0.35.0` references in
   `CHANGELOG.md`, `docs/MIGRATION_v0120.*`, and the audit archive are preserved unchanged.
+- **PR #183 / PR #185 integration relative to `v0.12.0`**: compared with the `v0.12.0` tag (`3f19f873`, **5,835**
+  protected declarations), `main` also integrated `FilmInterfacialResistance` and `AxialDispersionOpenMoments`
+  (**+30** declarations → **5,865** total).
 
 ### Verification
 

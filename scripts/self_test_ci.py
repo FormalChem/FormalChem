@@ -438,6 +438,7 @@ def check_sharded_ledger():
         cases = [
             ("missing shard", lambda: (root / "docs/audit_archive/shard.md").unlink()),
             ("tampered SHA-256", lambda: write(f"| shard.md | 1 | {'0' * 64} |\n")),
+            ("record count mismatch", lambda: write(f"| shard.md | 2 | {sha} |\n")),
             ("unlisted shard", lambda: (root / "docs/audit_archive/extra.md").write_bytes(shard)),
             ("path traversal", lambda: write(f"| ../shard.md | 1 | {sha} |\n")),
             ("missing markers", lambda: (root / audit.REGISTRY).write_text(baseline)),

@@ -65,7 +65,7 @@
 每条活跃条目都经过独立双盲语义审计，全部登记定理均使用 `standard_only` 公理档位，全部 **308 / 308**
 个库模块均配备 `## Physical Scope` 文档串（其中登记在 `catalog/premise_structures.yaml` 的 **102 / 102**
 个含前提结构体均配备五点式说明），机器可读任务板在 [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md)
-与 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) 中列出 **12** 条开放社区任务（`TASK-36`–`TASK-47`）。
+与 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) 中列出 **11** 条开放可认领社区任务（`TASK-36`–`TASK-47`；`TASK-42` 与 `TASK-43a` 已完成）。
 
 全部 **309 / 309** 个已编译 `.olean` 文件均携带 Lean 4.37 原生 module 数据（`lake exe module-system`），
 **0** 项 `maxHeartbeats` 覆盖（`module_overrides: {}`），且 **53 / 308** 个库模块（17%）为导入孤立模块
@@ -154,8 +154,8 @@ example : 0 < gasConstant.value := gasConstant_pos
 FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行工作。
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`start.md`](start.md) —— 社区健康入口、PR 检查清单与零凭据端到端贡献者指南。
-- [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六条轨道的贡献指南，含 **12** 条开放已追踪任务
-  （`TASK-36`–`TASK-47`）；机器可读任务板为 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)。
+- [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六条轨道的贡献指南，含 **11** 条开放可认领任务
+  （`TASK-36`–`TASK-47`；`TASK-42` 与 `TASK-43a` 已完成）；机器可读任务板为 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)。
 - [`COORDINATION.md`](COORDINATION.md) —— 协作契约：`[HARD]` 不变量与 `[COOP]` 约定，包括通过 GitHub
   Issue 认领任务以及机器可读的 PR 目标标记（`<!--formalchem-target:v1 ...-->`）。
 - [`docs/AI-POLICY.md`](docs/AI-POLICY.md) —— AI 辅助形式化的诚信规则。

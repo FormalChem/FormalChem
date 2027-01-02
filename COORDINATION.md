@@ -80,7 +80,7 @@ The following provenance rules apply:
 
 ### 2.1 Task claiming through GitHub Issues
 
-Open tasks from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) are published as GitHub Issues in `FormalChem/FormalChem` — the current board lists **12 open tasks** (`TASK-36`–`TASK-47`; earlier tasks `TASK-01`–`TASK-35` are closed). Claims are recorded directly on the corresponding Issue; there is no separate lease repository.
+Open tasks from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) are published as GitHub Issues in `FormalChem/FormalChem` — the current board lists **11 open claimable tasks** (`TASK-36`–`TASK-47`; `TASK-42` and `TASK-43a` are completed, and earlier tasks `TASK-01`–`TASK-35` are closed). Claims are recorded directly on the corresponding Issue; there is no separate lease repository.
 
 > **Not a security boundary.** A claim comment records intent so two contributors can see who is working on what. It does not enforce access control; enforcement lives in `[HARD]` §1.
 

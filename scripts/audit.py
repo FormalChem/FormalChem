@@ -72,6 +72,9 @@ def _ledger_bytes(data, shard, actual=None):
         shard_bytes = shard(rel)
         require(shard_bytes is not None and hashlib.sha256(shard_bytes).hexdigest() == sha,
                 f"archive shard SHA-256 mismatch: {rel}")
+        recorded = sum(1 for block in BLOCK.findall(shard_bytes) if b"record_id:" in block)
+        require(recorded == int(count),
+                f"archive shard record count mismatch: {rel} (declared {count}, found {recorded})")
         rows.append((rel, shard_bytes.decode("utf-8")))
         require(rel not in listed, f"duplicate archive shard: {rel}")
         listed.add(rel)

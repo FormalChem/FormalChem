@@ -7,6 +7,7 @@ schema_version: 1
 tasks:
 - id: TASK-36
   title: 'MolecularDynamics: shadow-energy error bound beyond the harmonic model'
+  status: open
   category: caveat_elimination
   domain: ComputationalChemistry
   difficulty: advanced
@@ -30,6 +31,7 @@ tasks:
     `lake build FormalChem.ComputationalChemistry.MolecularDynamics && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-37
   title: 'GaussianIntegrals: normalized primitives and the T = 0 Boys recurrence'
+  status: open
   category: caveat_elimination
   domain: ComputationalChemistry
   difficulty: intermediate
@@ -53,6 +55,7 @@ tasks:
     `lake build FormalChem.ComputationalChemistry.GaussianIntegrals && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-38
   title: 'ReactionQValueThreshold: exact relativistic two-body kinematics'
+  status: open
   category: caveat_elimination
   domain: NuclearAndRadiochemistry
   difficulty: advanced
@@ -77,6 +80,7 @@ tasks:
     `lake build FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-39
   title: 'NormalModesThermochemistry: linear-molecule 3N − 5 mode count and rotor partition'
+  status: open
   category: caveat_elimination
   domain: ComputationalChemistry
   difficulty: intermediate
@@ -100,6 +104,7 @@ tasks:
     `lake build FormalChem.ComputationalChemistry.NormalModesThermochemistry && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-40
   title: 'FloryRehnerSwelling: ionic Donnan contribution to swelling equilibrium'
+  status: open
   category: caveat_elimination
   domain: PolymerAndSoftMatter
   difficulty: advanced
@@ -126,6 +131,7 @@ tasks:
     `lake build FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling && lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-41
   title: 'ZimmDynamics: finite bead-spring hydrodynamic matrix without preaveraging'
+  status: open
   category: caveat_elimination
   domain: PolymerAndSoftMatter
   difficulty: advanced
@@ -152,7 +158,7 @@ tasks:
 - id: TASK-42
   title: 'AxialDispersion: derive open-open variance from the boundary-value problem'
   status: completed
-  resolved_by: PR #183
+  resolved_by: "PR #183"
   resolved_files:
   - FormalChem/ChemicalEngineering/AxialDispersionOpenMoments.lean
   category: caveat_elimination
@@ -178,7 +184,7 @@ tasks:
 - id: TASK-43a
   title: 'FilmTheory: finite linear interfacial resistance'
   status: completed
-  resolved_by: PR #185
+  resolved_by: "PR #185"
   resolved_files:
   - FormalChem/ChemicalEngineering/FilmInterfacialResistance.lean
   category: caveat_elimination
@@ -229,6 +235,7 @@ tasks:
     `lake build FormalChem.ChemicalEngineering.FilmTheory && lake build FormalChem.ChemicalEngineering.FilmInterfacialResistance && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-44
   title: 'Quantity adoption: dimensioned Beer-Lambert law and photometric inversion'
+  status: open
   category: quantity_adoption
   domain: AnalyticalChemistry
   difficulty: intermediate
@@ -254,6 +261,7 @@ tasks:
     `lake build FormalChem.AnalyticalChemistry.BeerLambert && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-45
   title: 'Bridge SedimentationEquilibrium onto Chemlib unit systems and osmotic virial scales'
+  status: open
   category: cross_layer_bridge
   domain: PolymerAndSoftMatter
   difficulty: intermediate
@@ -280,6 +288,7 @@ tasks:
     `lake build FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-46
   title: 'Mathlib upstream: prepare Majorization.lean PR draft'
+  status: open
   category: mathlib_upstream
   domain: Foundations
   difficulty: intermediate
@@ -303,6 +312,7 @@ tasks:
     `lake build FormalChem.Foundations.Majorization && python3 -B scripts/check_repo.py --skip-axioms`.
 - id: TASK-47
   title: 'Mathlib upstream: generalize DimensionalAnalysis to arbitrary fields and draft the PR'
+  status: open
   category: mathlib_upstream
   domain: Foundations
   difficulty: intermediate

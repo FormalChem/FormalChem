@@ -68,8 +68,9 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 Every active entry is covered by an independent dual-blind semantic audit, every registered theorem
 uses the `standard_only` axiom profile, all **308 / 308** library modules carry a `## Physical Scope`
 docstring (five-point format on all **102 / 102** premise-bearing structures registered in
-`catalog/premise_structures.yaml`), and the machine-readable board lists **12** open community tasks
-(`TASK-36`–`TASK-47`) in [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) and
+`catalog/premise_structures.yaml`), and the machine-readable board lists **11** open claimable
+community tasks (`TASK-36`–`TASK-47`; `TASK-42` and `TASK-43a` are completed) in
+[`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) and
 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml).
 
 All **309 / 309** compiled `.olean` files carry Lean 4.37 native module data (`lake exe module-system`),
@@ -167,7 +168,8 @@ public repository.
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`start.md`](start.md) — community health entry point, pull-request checklist, and zero-credential contributor guide.
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) — contribution guide across six
-  tracks with **12** open tracked tasks (`TASK-36`–`TASK-47`); the machine-readable board is
+  tracks with **11** open claimable tasks (`TASK-36`–`TASK-47`; `TASK-42` and `TASK-43a` are
+  completed); the machine-readable board is
   [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml).
 - [`COORDINATION.md`](COORDINATION.md) — collaboration contract: `[HARD]` invariants and `[COOP]`
   conventions, including GitHub Issue task claiming and the machine-readable PR target marker

@@ -77,6 +77,62 @@ def verify(comment, pr, head, key):
     return "VERIFIED"
 
 
+def metadata(comment):
+    body = (comment.get("body") or "").replace("\r\n", "\n")
+    prefix = MARKER + "\n\n" + META
+    if not body.startswith(prefix):
+        return None
+    raw, sep, display = body[len(prefix):].partition("-->\n\n")
+    if not sep or MARKER in display or META in display:
+        return None
+    try:
+        meta = json.loads(raw, object_pairs_hook=unique)
+    except (ValueError, TypeError, RecursionError):
+        return None
+    return meta if isinstance(meta, dict) else None
+
+
+def passed(meta):
+    overall = meta.get("overall") if isinstance(meta, dict) else None
+    return isinstance(overall, str) and overall.strip().lower() == "pass"
+
+
+def evaluate(items, pr, head, key, enabled):
+    """Return (exit code, summary) for advisory or fail-closed review-gate mode."""
+    lines = [f"### {'Review gate' if enabled else 'Advisory review'} for PR #{pr}"]
+    if not key:
+        lines.append("ADVISORY/UNSIGNED — configure REVIEW_SIGNING_KEY before requiring this check.")
+    found = False
+    verified = []
+    for item in sorted(items, key=lambda c: c.get("updated_at", ""), reverse=True):
+        body = item.get("body") or ""
+        if MARKER not in body:
+            continue
+        found = True
+        state = verify(item, pr, head, key)
+        if state == "VERIFIED":
+            overall = (metadata(item) or {}).get("overall")
+            verified.append(overall)
+            lines.append(f"- Comment {int(item['id'])} · {state} · overall: {overall}")
+        else:
+            lines.append(f"- Comment {int(item['id'])} · {state}")
+    if not found:
+        lines.append("No scoreboard found.")
+    code = 0
+    if enabled:
+        if not verified:
+            lines.append(f"FAIL — CI_REVIEW_ENABLED=true requires a verified signed scoreboard "
+                         f"for head {head}.")
+            code = 1
+        elif not passed({"overall": verified[0]}):
+            lines.append(f"FAIL — verified review overall verdict is {verified[0]!r}; "
+                         f"only 'pass' is accepted for head {head}.")
+            code = 1
+        else:
+            lines.append(f"PASS — verified review for head {head} has overall verdict 'pass'.")
+    return code, "\n\n".join(lines)
+
+
 def self_test():
     key = secrets.token_hex()
     head = "a" * 40
@@ -84,7 +140,7 @@ def self_test():
                 angles=["scope"], summary="Check scope")
     display = "## Review · block\n\nCheck scope\n\n- A:1 incorrect claim"
     body = encode(meta, display, key)
-    comment = dict(body=body, author_association="OWNER")
+    comment = dict(id=1, body=body, author_association="OWNER")
     for expected, item, sha, secret in [
         ("VERIFIED", comment, head, key),
         ("INVALID_SIGNATURE", dict(comment, body=body.replace("Check", "Skip", 1)), head, key),
@@ -98,6 +154,27 @@ def self_test():
         if actual != expected:
             raise AssertionError(f"expected {expected}, got {actual}")
         print("PASS", expected)
+    pass_meta = dict(meta, overall="pass")
+    pass_comment = dict(id=2, author_association="OWNER",
+                        body=encode(pass_meta, "## Review · pass\n\nCheck scope", key))
+    stale_pass = dict(id=3, author_association="OWNER",
+                      body=encode(dict(pass_meta, head_sha="b" * 40),
+                                  "## Review · pass\n\nCheck scope", key))
+    for label, items, secret, enabled, expected in [
+        ("advisory missing review", [], key, False, 0),
+        ("advisory block verdict", [comment], key, False, 0),
+        ("advisory pass verdict", [pass_comment], key, False, 0),
+        ("fail-closed missing review", [], key, True, 1),
+        ("fail-closed block verdict", [comment], key, True, 1),
+        ("fail-closed pass verdict", [pass_comment], key, True, 0),
+        ("fail-closed stale head", [stale_pass], key, True, 1),
+        ("fail-closed unsigned pass", [pass_comment], "", True, 1),
+        ("fail-closed untrusted pass", [dict(pass_comment, author_association="NONE")], key, True, 1),
+    ]:
+        code, summary = evaluate(items, 7, head, secret, enabled)
+        if code != expected:
+            raise AssertionError(f"{label}: expected exit {expected}, got {code}: {summary}")
+        print("PASS", label, "->", code)
 
 
 def main():
@@ -113,22 +190,14 @@ def main():
     items = comments(repo, pr)
     head = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/pulls/{pr}"]))["head"]["sha"]
     key = os.getenv("REVIEW_SIGNING_KEY", "")
-    lines = [f"### Advisory review for PR #{pr}"]
-    if not key:
-        lines.append("ADVISORY/UNSIGNED — configure REVIEW_SIGNING_KEY before requiring this check.")
-    found = False
-    for item in sorted(items, key=lambda c: c.get("updated_at", ""), reverse=True):
-        if MARKER in (item.get("body") or ""):
-            found = True
-            status = verify(item, pr, head, key)
-            lines.append(f"- Comment {int(item['id'])} · {status}")
-    if not found:
-        lines.append("No scoreboard found.")
-    summary = "\n\n".join(lines)
+    enabled = os.getenv("CI_REVIEW_ENABLED", "false").strip().lower() == "true"
+    code, summary = evaluate(items, pr, head, key, enabled)
     print(summary)
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
             print(summary, file=stream)
+    if code:
+        raise SystemExit(code)
 
 
 if __name__ == "__main__":

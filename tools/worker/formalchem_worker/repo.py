@@ -47,7 +47,7 @@ def tool_path():
 
 
 def tasks(repo):
-    """Read the board's three plain scalar fields without importing a YAML library."""
+    """Read the board's plain scalar fields without importing a YAML library."""
     path = repo / "roadmap/open_tasks.yaml"
     if not path.is_file():
         return {}
@@ -61,4 +61,6 @@ def tasks(repo):
             board[task]["number"] = int(line.split(":", 1)[1])
         elif task and line.startswith("  acceptance_command: "):
             board[task]["acceptance_command"] = line.split(":", 1)[1].strip()
-    return board
+        elif task and line.startswith("  status: "):
+            board[task]["status"] = line.split(":", 1)[1].strip().strip("'\"")
+    return {key: row for key, row in board.items() if row.get("status") != "completed"}
