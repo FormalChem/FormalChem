@@ -4,7 +4,7 @@
 
 FormalChem builds a machine-checked Lean 4 foundation for the whole of theoretical, computational and mathematical chemistry. This page records where the project is, what it plans next, and the rules by which it adopts outside work. Verified content and per-domain detail live in [`README.md`](../README.md), [`PAPERS.md`](../docs/PAPERS.md) and [`docs/domains/README.md`](../docs/domains/README.md).
 
-The scientific scope is aligned with IUPAC divisions and ACS technical disciplines: the 20 active scientific and interface domains plus the `Meta` infrastructure namespace (`21` registered namespaces; the former `Megatheorems` namespace was retired in `v0.12.0`) are registered in [`formalization.yaml`](../formalization.yaml) and mirrored in [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.38.0/Chemlib/Meta/Status.lean).
+The scientific scope is aligned with IUPAC divisions and ACS technical disciplines: the 20 active scientific and interface domains plus the `Meta` infrastructure namespace (`21` registered namespaces; the former `Megatheorems` namespace was retired in `v0.12.0`) are registered in [`formalization.yaml`](../formalization.yaml) and mirrored in [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.39.0/Chemlib/Meta/Status.lean).
 
 ### Domain layers
 

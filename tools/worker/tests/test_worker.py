@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -12,7 +13,7 @@ sys.path.insert(0, str(ROOT / "tools/worker"))
 
 from formalchem_worker.claims import Claims, MARKER
 from formalchem_worker.cli import main, parser
-from formalchem_worker.repo import CommandError, run
+from formalchem_worker.repo import CommandError, run, tasks
 from formalchem_worker.review import trusted_base
 
 
@@ -53,6 +54,17 @@ class Offline(unittest.TestCase):
         self.assertEqual(actual, code, err.getvalue())
         return err.getvalue() if code else out.getvalue()
 
+    def board_repo(self, board):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        repo = Path(folder.name).resolve()
+        (repo / "scripts").mkdir()
+        (repo / "scripts/run_review.py").write_text("", encoding="utf-8")
+        (repo / "formalization.yaml").write_text("schema_version: 1\n", encoding="utf-8")
+        (repo / "roadmap").mkdir()
+        (repo / "roadmap/open_tasks.yaml").write_text(board, encoding="utf-8")
+        return repo
+
     def test_doctor(self):
         with patch("formalchem_worker.cli.shutil.which", side_effect=lambda name, path: name):
             result = json.loads(self.invoke("doctor", "--repo", str(ROOT), "--json"))
@@ -85,13 +97,28 @@ class Offline(unittest.TestCase):
 
     def test_resolution(self):
         claims = Claims()
-        for target in ("TASK-01", "102", "#102"):
+        for target in ("102", "#102"):
             self.assertEqual(claims.resolve(target, ROOT), 102)
+        self.calls.assert_not_called()
+        repo = self.board_repo(
+            "schema_version: 1\ntasks:\n"
+            "- id: TASK-43b\n  issue_number: 102\n"
+            "- id: TASK-42\n  status: completed\n  issue_number: 103\n")
+        self.assertEqual(claims.resolve("TASK-43b", repo), 102)
         self.calls.assert_not_called()
         with patch.dict(os.environ, FORMALCHEM_REPO=""), patch(
                 "formalchem_worker.claims.discover", side_effect=ValueError):
             self.assertEqual(claims.resolve("TASK-01"), 102)
         self.assertIn("[TASK-01]", self.calls.call_args.args)
+
+    def test_board_excludes_completed_and_accepts_suffixed_task_ids(self):
+        board = tasks(ROOT)
+        self.assertEqual(len(board), 11)
+        for completed in ("TASK-42", "TASK-43a"):
+            self.assertNotIn(completed, board)
+        self.assertIn("TASK-43b", board)
+        self.issue["title"] = "[TASK-43b] example"
+        self.assertEqual(Claims().resolve("TASK-43b", ROOT), 102)
 
     def test_acquire_conflict_force_release(self):
         args = ("claim", "acquire", "TASK-01", "--repo", str(ROOT), "--owner")
@@ -108,7 +135,13 @@ class Offline(unittest.TestCase):
 
     def test_work(self):
         self.issues.insert(0, dict(self.issue, number=101, comments=[marker("claim", "a")]))
-        args = ("work", "--repo", str(ROOT), "--owner", "b", "--worker-command", "worker -q", "--json")
+        repo = self.board_repo(
+            "schema_version: 1\ntasks:\n"
+            "- id: TASK-36\n  status: open\n  issue_number: 102\n"
+            "  acceptance_command: lake build FormalChem.Example && python3 -B scripts/check_repo.py --skip-axioms\n"
+            "- id: TASK-42\n  status: completed\n  issue_number: 103\n"
+            "  acceptance_command: echo done\n")
+        args = ("work", "--repo", str(repo), "--owner", "b", "--worker-command", "worker -q", "--json")
         with patch("formalchem_worker.work.subprocess.run") as execute:
             plan = json.loads(self.invoke(*args, "--dry-run"))
             self.assertEqual(plan["number"], 102)
@@ -116,18 +149,58 @@ class Offline(unittest.TestCase):
             execute.assert_not_called()
             self.invoke(*args)
             self.assertEqual(execute.call_args_list[0].args[0], ["worker", "-q"])
-            self.assertEqual(execute.call_args_list[0].kwargs["cwd"], ROOT)
-            self.assertEqual(execute.call_args_list[-1].args[0], ["python3", "-B", "scripts/check_repo.py"])
+            self.assertEqual(execute.call_args_list[0].kwargs["cwd"], repo)
+            self.assertEqual(execute.call_args_list[-1].args[0],
+                             ["python3", "-B", "scripts/check_repo.py", "--skip-axioms"])
             self.assertEqual(len(self.posts), 2)
 
     def test_work_without_worker_command_claims_only(self):
-        args = ("work", "--repo", str(ROOT), "--target", "TASK-01", "--owner", "b", "--json")
+        repo = self.board_repo(
+            "schema_version: 1\ntasks:\n"
+            "- id: TASK-43b\n  status: open\n  issue_number: 102\n"
+            "  acceptance_command: lake build FormalChem.Example && python3 -B scripts/check_repo.py --skip-axioms\n")
+        args = ("work", "--repo", str(repo), "--target", "TASK-43b", "--owner", "b", "--json")
         with patch("formalchem_worker.work.subprocess.run") as execute:
             res = json.loads(self.invoke(*args))
         self.assertEqual(res["action"], "claim")
         self.assertTrue(res["acceptance_command"])
         execute.assert_not_called()
         self.assertEqual(len(self.posts), 1)
+
+    def test_work_real_board_target_populates_acceptance(self):
+        self.issue["title"] = "[TASK-43b] FilmTheory: reaction-enhanced absorption"
+        args = ("work", "--repo", str(ROOT), "--target", "TASK-43b", "--owner", "b",
+                "--dry-run", "--json")
+        plan = json.loads(self.invoke(*args))
+        self.assertEqual(plan["number"], 102)
+        self.assertIsNotNone(plan["acceptance_command"])
+        self.assertIn("lake build FormalChem.ChemicalEngineering.FilmTheory",
+                      plan["acceptance_command"])
+        self.assertFalse(self.posts)
+
+    def test_work_matches_task_from_issue_title_without_issue_number(self):
+        self.issue["title"] = "[TASK-36] example"
+        repo = self.board_repo(
+            "schema_version: 1\ntasks:\n"
+            "- id: TASK-36\n  status: open\n"
+            "  acceptance_command: echo ok\n")
+        args = ("work", "--repo", str(repo), "--target", "#102", "--owner", "b",
+                "--dry-run", "--json")
+        plan = json.loads(self.invoke(*args))
+        self.assertEqual(plan["number"], 102)
+        self.assertEqual(plan["acceptance_command"], "echo ok")
+
+    def test_work_missing_acceptance_command_refuses_real_work(self):
+        repo = self.board_repo(
+            "schema_version: 1\ntasks:\n"
+            "- id: TASK-43b\n  status: open\n  issue_number: 102\n")
+        args = ("work", "--repo", str(repo), "--target", "TASK-43b", "--owner", "b",
+                "--worker-command", "worker -q", "--json")
+        with patch("formalchem_worker.work.subprocess.run") as execute:
+            error = self.invoke(*args, code=1)
+        self.assertIn("acceptance_command", error)
+        execute.assert_not_called()
+        self.assertFalse(self.posts)
 
     def test_review_real_scoreboard(self):
         sha = "a" * 40

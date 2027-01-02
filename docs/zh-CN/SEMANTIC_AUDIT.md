@@ -33,4 +33,4 @@
 
 | 压缩后归档分片 | `docs/audit_archive/SEMANTIC_AUDIT_001.md`–`SEMANTIC_AUDIT_005.md`（1,642 条承接、被替代、已晋升及 `v1`–`v14` 依赖迁移记录，由英文页 `## Shard Manifest` 按 SHA-256 校验） |
 
-完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。当前活跃的 268 条双盲审计记录（含 266 条 `v0.12.0` 记录与 2 条新增 `v1` 记录），其中 196 条已作为 `SA-MIGRATION-DEPS-v16`（`chemlib@v0.38.0`）之后的迁移后复审记录锚定于 `111edbb1d716f6f9523d688f16beaa92c6454605`（`2027-01-02`）并保留原裁决与适用边界；`SA-MIGRATION-DEPS-v15`、`SA-MIGRATION-DEPS-v16`、基线块及分片清单见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。
+完整归档账本永久保存在上述提交的 `docs/SEMANTIC_AUDIT.md` 中，可通过 `git show 588c7f89163edf6151b4032ed2d89b0ca8a24887:docs/SEMANTIC_AUDIT.md` 查看。当前活跃的 268 条双盲审计记录（含 266 条 `v0.12.0` 记录与 2 条新增 `v1` 记录），其中 196 条已作为 `SA-MIGRATION-DEPS-v16`（`chemlib@v0.38.0`）之后的迁移后复审记录锚定于 `111edbb1d716f6f9523d688f16beaa92c6454605`（`2027-01-02`）并保留原裁决与适用边界；随后依赖版本在 `SA-MIGRATION-DEPS-v17`（`00d76cce`）下推进至 `chemlib@v0.39.0`，本地与被监视上游 `.lean` 文件变更数均为 **0**，所有记录保持有效且 `stale` 为 **0**；`SA-MIGRATION-DEPS-v15`、`SA-MIGRATION-DEPS-v16`、`SA-MIGRATION-DEPS-v17`、基线块及分片清单见英文页 [`../SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md)。

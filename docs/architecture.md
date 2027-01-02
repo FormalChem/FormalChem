@@ -9,7 +9,7 @@ FormalChem separates reusable chemistry from per-paper work. The import directio
 ```text
 Mathlib v4.37.1  (pinned, external)
       │
-Chemlib/  (FormalChem/chemlib@v0.38.0)  Strictly audited stable upstream core library
+Chemlib/  (FormalChem/chemlib@v0.39.0)  Strictly audited stable upstream core library
       │
 FormalChem/                       Domain-oriented core library (this repository, FormalChem.*)
       │   ├── <Domain>/            Verified modules, one directory per scientific domain (20 active domains)
@@ -28,7 +28,7 @@ FormalChem/                       Domain-oriented core library (this repository,
 
 | Layer | Guarantee |
 |---|---|
-| `Chemlib/` (`FormalChem/chemlib@v0.38.0`) | The stable upstream core, split out in v0.5 and consumed as a pinned dependency; reusable definitions and theorems with no `sorry` and `standard_only` axioms |
+| `Chemlib/` (`FormalChem/chemlib@v0.39.0`) | The stable upstream core, split out in v0.5 and consumed as a pinned dependency; reusable definitions and theorems with no `sorry` and `standard_only` axioms |
 | `FormalChem/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the companion research tracks |
 | `FormalChem-Research` (companion repo) | Accompanying papers, conjecture-track suites, comparator challenges and the vendored persistence base, each with its own statement files, alignment notes and audit records |
 
@@ -104,7 +104,7 @@ scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
 
 Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a domain-semantic premise structure—registered in `catalog/premise_structures.yaml` (e.g., `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, `CoupledClusterAmplitudeModel`, and 81 renamed domain-semantic structures)—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
 
-Every one of the **306** library modules in `FormalChem/` carries a Lean module docstring (`/-!`) with a `## Physical Scope` section, and all **101** premise structures carry a same-file public zero-binder satisfiability witness and five-point `## Physical Scope` documentation. The domain catalogue in [`domains/README.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), which tracks every core `proved` entry entry by entry—see also [`AI-POLICY.md`](AI-POLICY.md).
+Every one of the **308** library modules in `FormalChem/` carries a Lean module docstring (`/-!`) with a `## Physical Scope` section, and all **102** premise structures carry a same-file public zero-binder satisfiability witness and five-point `## Physical Scope` documentation. The domain catalogue in [`domains/README.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), which tracks every core `proved` entry entry by entry—see also [`AI-POLICY.md`](AI-POLICY.md).
 
 ## Axiom control
 

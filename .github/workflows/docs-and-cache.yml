@@ -189,6 +189,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Configure swap space
         run: |
@@ -228,6 +229,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-formalchem-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - run: lake build FormalChem
+      - name: Run full repository, audit and kernel gate
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: python3 -B scripts/check_repo.py
       - run: python3 -B scripts/cache_release.py --tag "${GITHUB_REF_NAME}" --out-dir dist-cache
       - run: python3 -B scripts/fetch_cache.py --tag "${GITHUB_REF_NAME}" --from-dir dist-cache --verify-only
       - name: Publish cache

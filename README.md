@@ -30,7 +30,7 @@ audited core library [`chemlib`](https://github.com/FormalChem/chemlib) (`Chemli
 entry is a `proved` `core_library` module registered in [`formalization.yaml`](formalization.yaml),
 kernel-checked, and covered by an independent dual-blind semantic audit.
 
-The library (`v0.13.0`) depends on [`FormalChem/chemlib@v0.38.0`](https://github.com/FormalChem/chemlib/tree/v0.38.0)
+The library (`v0.14.0`) depends on [`FormalChem/chemlib@v0.39.0`](https://github.com/FormalChem/chemlib/tree/v0.39.0)
 with Lean `v4.37.1` and `mathlib` `v4.37.1`; all dependency revisions are locked in
 [`lake-manifest.json`](lake-manifest.json).
 
@@ -53,7 +53,7 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 
 ## At a glance
 
-| Metric | `FormalChem` (`v0.13.0`) | `chemlib` (`v0.38.0`) | Combined core stack |
+| Metric | `FormalChem` (`v0.14.0`) | `chemlib` (`v0.39.0`) | Combined core stack |
 |---|---:|---:|---:|
 | Active catalog entries | **268** (+ **111** promoted) | **462** (+ 4 retired) | **730** |
 | Registered theorems | **5,865** | **9,376** | **15,241** |
@@ -68,9 +68,14 @@ Because `chemlib` depends on no downstream repository, reverse dependencies into
 Every active entry is covered by an independent dual-blind semantic audit, every registered theorem
 uses the `standard_only` axiom profile, all **308 / 308** library modules carry a `## Physical Scope`
 docstring (five-point format on all **102 / 102** premise-bearing structures registered in
-`catalog/premise_structures.yaml`), and the machine-readable board lists **12** open community tasks
-(`TASK-36`–`TASK-47`) in [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) and
+`catalog/premise_structures.yaml`), and the machine-readable board lists **11** open claimable
+community tasks (`TASK-36`–`TASK-47`; `TASK-42` and `TASK-43a` are completed) in
+[`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) and
 [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml).
+
+The `chemlib@v0.39.0` core exposes **18,110** public API declarations and **146** public global `@[simp]` FQNs. The
+human domain-expert review queue in [`catalog/expert_review_queue.yaml`](catalog/expert_review_queue.yaml) records
+**0 / 30** completed reviews (**19** local, **11** upstream).
 
 All **309 / 309** compiled `.olean` files carry Lean 4.37 native module data (`lake exe module-system`),
 **0** `maxHeartbeats` overrides are declared (`module_overrides: {}`), and **53 / 308** library modules
@@ -85,7 +90,7 @@ examples under [`Examples/`](Examples/).
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the core library; resolves chemlib@v0.38.0
+lake build FormalChem              # build the core library; resolves chemlib@v0.39.0
 python3 -B scripts/kernel.py --type-index  # regenerate catalog/type_index.json.gz after building
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check
@@ -167,7 +172,8 @@ public repository.
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`start.md`](start.md) — community health entry point, pull-request checklist, and zero-credential contributor guide.
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) — contribution guide across six
-  tracks with **12** open tracked tasks (`TASK-36`–`TASK-47`); the machine-readable board is
+  tracks with **11** open claimable tasks (`TASK-36`–`TASK-47`; `TASK-42` and `TASK-43a` are
+  completed); the machine-readable board is
   [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml).
 - [`COORDINATION.md`](COORDINATION.md) — collaboration contract: `[HARD]` invariants and `[COOP]`
   conventions, including GitHub Issue task claiming and the machine-readable PR target marker

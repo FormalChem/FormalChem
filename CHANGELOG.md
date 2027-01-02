@@ -1,3 +1,54 @@
+## [0.14.0] - 2027-01-02
+
+Synchronized with [`FormalChem/chemlib@v0.39.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.39.0) (`cab333ce`) on
+Lean `v4.37.1` / Mathlib `v4.37.1` (`58f6e1ab`) / `doc-gen4@v4.37.1`; `mathlib` stays pinned at `v4.37.1` (`58f6e1ab`,
+`inherited = false`). The dependency-pin migration commit `00d76cce` (parent `4488a7fc`) changes **0** `.lean` files and keeps all **5,865** protected declarations (**0 / 5,865** changed statement fingerprints); the accompanying release audit commit records `SA-MIGRATION-DEPS-v17`.
+All **268 / 268** active entries remain audited (`45` `verified_faithful`, `223` `verified_with_caveats`, `0`
+`needs_revision`, `0` `stale`) with **309 / 309** native Lean 4.37.1 modules and **102** premise witnesses.
+
+### Added
+
+- **`SA-MIGRATION-DEPS-v17`**: dependency migration record for `chemlib@v0.38.0` → `v0.39.0` (`e9b7882a` → `cab333ce`,
+  commit `00d76cce`), binding before/after `lean-toolchain` (unchanged at `v4.37.1`), `lake-manifest.json`,
+  `formalization.yaml` and `scripts/statement_fingerprints.json` digests, **0** changed statement fingerprints,
+  **0** changed local `FormalChem/*.lean` files, **0** changed watched upstream `Chemlib/*.lean` files, and the upstream
+  audit/catalog digests at `cab333ce`; no post-migration re-audits were triggered. `chemlib@v0.39.0` exposes **462**
+  active proved entries (**4** retired / **13** historical retired), **9,376** registered theorems (**9,403** audited:
+  **272** `verified_faithful`, **190** `verified_with_caveats`, **0** `stale`), **505** compiled modules (**482**
+  non-barrel + **22** barrels + root `Chemlib.lean`), **18,110** public API declarations, and **146** public global
+  `@[simp]` FQNs.
+
+### Changed
+
+- **Release & CI hardening**: bumped `lakefile.toml` to `0.14.0` and `CITATION.cff` to `0.14.0` (`2027-01-02`); the tag
+  release workflow (`.github/workflows/docs-and-cache.yml`) now uses `fetch-depth: 0` and runs full
+  `scripts/check_repo.py` before cache upload; `.github/workflows/toolchain-compat.yml` defaults to `v4.37.1`.
+- **Review gate hardening**: `.github/workflows/review-gate.yml` runs on `pull_request_target` and
+  `issue_comment(created, edited)`, is serialized per PR via `concurrency` (`cancel-in-progress: false`), never executes
+  untrusted PR code, and posts an explicit `review-gate` commit status on the PR head SHA; `CI_REVIEW_ENABLED=true` fails
+  closed on non-pass, missing, stale, unsigned, untrusted-author, or edited-away scoreboards.
+- **Task board & worker hardening**: `roadmap/open_tasks.yaml` quotes `resolved_by` PR references cleanly (**11** open
+  claimable tasks, **2** completed: `TASK-42`, `TASK-43a`); `formalchem_worker` filters out `completed` tasks, supports
+  letter-suffixed task IDs (e.g. `TASK-43b`), matches exact task IDs and unique bracketed `[TASK-...]` tags without
+  fallback hijacking, and validates `acceptance_command` (rejecting empty, quoted-empty, `null`, or malformed commands)
+  before claiming.
+- **Audit shard & queue hygiene**: `scripts/audit.py` verifies `^record_id:` shard counts against the Shard Manifest;
+  `catalog/expert_review_queue.yaml` header updated from stale `v0.24.0` (**0 / 30** reviewed: **19** local, **11**
+  upstream); `docs/GETTING_STARTED_TASKS.md` (EN/ZH) and `COORDINATION.md` synchronized.
+- **Release docs parity**: refreshed `README.md` and `README.zh-CN.md` (`v0.14.0`, `chemlib@v0.39.0`, **505** chemlib
+  modules, **18,110** public API / **146** global `@[simp]`, **11** open claimable tasks, **0 / 30** expert review
+  queue), `docs/architecture.md`, `docs/zh-CN/architecture.md`, `docs/README.md`, `docs/zh-CN/README.md`,
+  `roadmap/ROADMAP.md`, `docs/zh-CN/ROADMAP.md`, `docs/GETTING_STARTED_TASKS.md`, and
+  `docs/zh-CN/GETTING_STARTED_TASKS.md`. Historical `v0.13.0` / `v0.38.0` references in `CHANGELOG.md`,
+  `docs/MIGRATION_v0120.*`, and the audit archive are preserved unchanged.
+
+### Verification
+
+- `python3 -B scripts/check_repo.py --skip-axioms` (**268 / 268** active entries, **5,865** declarations, **0** stale
+  records), `python3 -B scripts/docs_build.py --check`, `python3 -B scripts/build_blueprint.py --check`,
+  `python3 -B scripts/export_corpus.py --check-only`, `python3 -B scripts/check_review_gate.py --self-test`, and
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/worker/tests` all exit `0`.
+
 ## [0.13.0] - 2027-01-02
 
 Synchronized with [`FormalChem/chemlib@v0.38.0`](https://github.com/FormalChem/chemlib/releases/tag/v0.38.0) (`e9b7882a`) on
@@ -41,6 +92,9 @@ post-migration re-audits refreshed at `111edbb1` preserving each entry's prior v
   `roadmap/ROADMAP.md`, and `docs/zh-CN/ROADMAP.md` to the `chemlib@v0.38.0` metrics (**462** proved upstream entries,
   **9,376** registered theorems, **505** compiled upstream modules). Historical `v0.12.0` and `v0.35.0` references in
   `CHANGELOG.md`, `docs/MIGRATION_v0120.*`, and the audit archive are preserved unchanged.
+- **PR #183 / PR #185 integration relative to `v0.12.0`**: compared with the `v0.12.0` tag (`3f19f873`, **5,835**
+  protected declarations), `main` also integrated `FilmInterfacialResistance` and `AxialDispersionOpenMoments`
+  (**+30** declarations → **5,865** total).
 
 ### Verification
 

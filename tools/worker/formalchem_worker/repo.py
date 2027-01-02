@@ -46,8 +46,44 @@ def tool_path():
     return os.pathsep.join((os.environ.get("PATH", os.defpath), str(Path.home() / ".elan/bin")))
 
 
+def _scalar(raw):
+    value = raw.strip()
+    if not value:
+        return None
+    if value[0] in ("'", '"'):
+        quote = value[0]
+        out = []
+        i = 1
+        while i < len(value):
+            ch = value[i]
+            if quote == '"' and ch == "\\" and i + 1 < len(value):
+                out.append(value[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                if quote == "'" and i + 1 < len(value) and value[i + 1] == "'":
+                    out.append("'")
+                    i += 2
+                    continue
+                rest = value[i + 1:].strip()
+                if rest and not rest.startswith("#"):
+                    return None
+                return "".join(out).strip() or None
+            out.append(ch)
+            i += 1
+        return None
+    for i, ch in enumerate(value):
+        if ch == "#" and (i == 0 or value[i - 1].isspace()):
+            value = value[:i]
+            break
+    cleaned = value.strip()
+    if not cleaned or cleaned.lower() in ("null", "~"):
+        return None
+    return cleaned
+
+
 def tasks(repo):
-    """Read the board's three plain scalar fields without importing a YAML library."""
+    """Read the board's plain scalar fields without importing a YAML library."""
     path = repo / "roadmap/open_tasks.yaml"
     if not path.is_file():
         return {}
@@ -55,10 +91,15 @@ def tasks(repo):
     task = None
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("- id: "):
-            task = line[6:].strip()
-            board[task] = {}
+            task = _scalar(line[6:])
+            if task:
+                board[task] = {}
         elif task and line.startswith("  issue_number: "):
-            board[task]["number"] = int(line.split(":", 1)[1])
+            raw_num = _scalar(line.split(":", 1)[1])
+            if raw_num is not None:
+                board[task]["number"] = int(raw_num)
         elif task and line.startswith("  acceptance_command: "):
-            board[task]["acceptance_command"] = line.split(":", 1)[1].strip()
-    return board
+            board[task]["acceptance_command"] = _scalar(line.split(":", 1)[1])
+        elif task and line.startswith("  status: "):
+            board[task]["status"] = _scalar(line.split(":", 1)[1])
+    return {key: row for key, row in board.items() if row.get("status") != "completed"}

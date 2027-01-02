@@ -65,7 +65,7 @@ class Claims:
     def resolve(self, target, repo=None):
         if re.fullmatch(r"#?[1-9][0-9]*", target):
             return int(target.lstrip("#"))
-        if not re.fullmatch(r"TASK-[0-9]+", target):
+        if not re.fullmatch(r"TASK-[0-9]+[A-Za-z0-9]*", target):
             raise ValueError(f"Expected TASK-XX or issue number, got {target!r}")
         try:
             checkout = discover(repo)

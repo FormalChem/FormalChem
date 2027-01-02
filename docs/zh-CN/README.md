@@ -74,7 +74,7 @@ FormalChem 的文档分三层，每页只属于其中一层。每页说明自己
 | 论文、猜想与 comparator 的陈述目标 | [`../STATEMENTS.md`](../STATEMENTS.md) |
 | 前提面：逐结构体的假设、层级与见证 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md)，按 [`catalog/premise_structures.yaml`](../../catalog/premise_structures.yaml) 从 `FormalChem/**/*.lean` 抽取并与 [`formalization.yaml`](../../formalization.yaml) 交叉核对 |
 | 公理政策与标准公理 | [`AI-POLICY.md`](AI-POLICY.md)（`standard_only`：`propext`、`Classical.choice`、`Quot.sound`；原 `Megatheorems` 命名空间已退役） |
-| 类型化域分类 | [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.38.0/Chemlib/Meta/Status.lean) |
+| 类型化域分类 | [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.39.0/Chemlib/Meta/Status.lean) |
 | 构建与审计行为 | [`../../scripts`](../../scripts) |
 
 `scripts/check_repo.py` 会在索引行与登记簿在 ID、域、路径、状态、公理配置与定理集合上不一致时报错，因此这些字段不会静默漂移。`catalog/` 与其他受跟踪文件一样接受通用卫生扫描，但其 schema 与条目由审查把关、不由 CI 把关，且对一个还没有证明的目标谈不上内核审计。行序不参与比较，`STATEMENTS.md` 的 `Statement / Target` 文字只检查非空，所以那里的措辞仍需人工审查。
