@@ -435,6 +435,16 @@ def check_sharded_ledger():
         expanded = [yaml.safe_load(b)["record_id"] for b in audit.BLOCK.findall(audit.load_ledger_bytes(root))]
         if expanded != ["SA-BASELINE-COMPACT-v1", "SA-example-v1", "SA-example-v2"]:
             raise ValueError(f"unexpected sharded ledger order: {expanded}")
+        # A prose mention of record_id inside a YAML block must not inflate the shard count.
+        prose = shard + b"```yaml\ncaveats:\n  - 'Mention record_id: inside caveat prose'\n```\n"
+        prose_sha = hashlib.sha256(prose).hexdigest()
+        (root / "docs/audit_archive/shard.md").write_bytes(prose)
+        (root / audit.REGISTRY).write_text(
+            baseline + active + "<!-- generated:archive:begin -->\n"
+            f"| Shard | Records | SHA-256 |\n|---|---|---|\n| shard.md | 1 | {prose_sha} |\n"
+            "<!-- generated:archive:end -->\n", encoding="utf-8")
+        audit.load_ledger_bytes(root)
+        print("PASS sharded ledger ignores prose record_id mentions", flush=True)
         cases = [
             ("missing shard", lambda: (root / "docs/audit_archive/shard.md").unlink()),
             ("tampered SHA-256", lambda: write(f"| shard.md | 1 | {'0' * 64} |\n")),

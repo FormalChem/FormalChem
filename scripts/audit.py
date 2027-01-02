@@ -15,6 +15,7 @@ BASELINE_FIELDS = {"record_id", "audit_kind", "baseline_commit", "archived_ledge
                    "carried_records_count"}
 VERDICTS = ("verified_faithful", "verified_with_caveats", "needs_revision")
 BLOCK = re.compile(rb"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+RECORD_ID_LINE = re.compile(rb"^record_id:[ \t]+\S", re.M)
 WATCH_CONFIG = {MANIFEST, "lean-toolchain"}
 DEPS_FIELDS = {
     "record_id", "audit_kind", "migration_type", "source_commit", "migration_commit",
@@ -72,7 +73,8 @@ def _ledger_bytes(data, shard, actual=None):
         shard_bytes = shard(rel)
         require(shard_bytes is not None and hashlib.sha256(shard_bytes).hexdigest() == sha,
                 f"archive shard SHA-256 mismatch: {rel}")
-        recorded = sum(1 for block in BLOCK.findall(shard_bytes) if b"record_id:" in block)
+        recorded = sum(1 for block in BLOCK.findall(shard_bytes)
+                       if RECORD_ID_LINE.search(block))
         require(recorded == int(count),
                 f"archive shard record count mismatch: {rel} (declared {count}, found {recorded})")
         rows.append((rel, shard_bytes.decode("utf-8")))

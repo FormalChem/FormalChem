@@ -14,6 +14,7 @@ MARKER = "<!--formalchem-scoreboard-->"
 META = "<!--formalchem-meta:v1 "
 FIELDS = ("pr", "head_sha", "overall", "stages", "angles", "summary", "findings_sha256")
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+STATUS_CONTEXT = "review-gate"
 
 
 def unique(pairs):
@@ -97,13 +98,14 @@ def passed(meta):
     return isinstance(overall, str) and overall.strip().lower() == "pass"
 
 
-def evaluate(items, pr, head, key, enabled):
-    """Return (exit code, summary) for advisory or fail-closed review-gate mode."""
+def evaluate_status(items, pr, head, key, enabled):
+    """Return (exit code, summary, commit-status payload) for the PR head."""
     lines = [f"### {'Review gate' if enabled else 'Advisory review'} for PR #{pr}"]
     if not key:
         lines.append("ADVISORY/UNSIGNED — configure REVIEW_SIGNING_KEY before requiring this check.")
     found = False
     verified = []
+    rejected = []
     for item in sorted(items, key=lambda c: c.get("updated_at", ""), reverse=True):
         body = item.get("body") or ""
         if MARKER not in body:
@@ -115,22 +117,66 @@ def evaluate(items, pr, head, key, enabled):
             verified.append(overall)
             lines.append(f"- Comment {int(item['id'])} · {state} · overall: {overall}")
         else:
+            rejected.append(state)
             lines.append(f"- Comment {int(item['id'])} · {state}")
     if not found:
         lines.append("No scoreboard found.")
     code = 0
     if enabled:
         if not verified:
+            reason = ", ".join(dict.fromkeys(rejected)) if rejected else "missing"
+            detail = f"no verified signed scoreboard for head {head[:12]} ({reason})"
             lines.append(f"FAIL — CI_REVIEW_ENABLED=true requires a verified signed scoreboard "
                          f"for head {head}.")
             code = 1
         elif not passed({"overall": verified[0]}):
+            detail = (f"verified review overall verdict is {verified[0]!r}; "
+                      "only 'pass' is accepted")
             lines.append(f"FAIL — verified review overall verdict is {verified[0]!r}; "
                          f"only 'pass' is accepted for head {head}.")
             code = 1
         else:
+            detail = f"verified signed scoreboard for head {head[:12]}: overall 'pass'"
             lines.append(f"PASS — verified review for head {head} has overall verdict 'pass'.")
-    return code, "\n\n".join(lines)
+        state = "success" if code == 0 else "failure"
+    else:
+        state = "success"
+        if verified and passed({"overall": verified[0]}):
+            detail = f"Advisory: verified scoreboard pass for head {head[:12]}"
+        elif verified:
+            detail = f"Advisory: verified scoreboard overall {verified[0]!r} for head {head[:12]}"
+        elif found:
+            detail = f"Advisory: no verified signed scoreboard for head {head[:12]}"
+        else:
+            detail = "Advisory: no scoreboard found"
+    status = {
+        "state": state,
+        "context": STATUS_CONTEXT,
+        "description": detail[:140],
+    }
+    return code, "\n\n".join(lines), status
+
+
+def evaluate(items, pr, head, key, enabled):
+    """Return (exit code, summary) for advisory or fail-closed review-gate mode."""
+    code, summary, _ = evaluate_status(items, pr, head, key, enabled)
+    return code, summary
+
+
+def status_payload(items, pr, head, key, enabled):
+    """Return the commit status payload bound to the PR head SHA."""
+    _, _, status = evaluate_status(items, pr, head, key, enabled)
+    return status
+
+
+def post_status(repo, head, payload):
+    """Post an explicit commit status for the PR head using the GitHub token."""
+    subprocess.run([
+        "gh", "api", "--method", "POST", f"repos/{repo}/statuses/{head}",
+        "-f", f"state={payload['state']}",
+        "-f", f"context={payload['context']}",
+        "-f", f"description={payload['description']}",
+    ], check=True, stdout=subprocess.DEVNULL)
 
 
 def self_test():
@@ -175,6 +221,35 @@ def self_test():
         if code != expected:
             raise AssertionError(f"{label}: expected exit {expected}, got {code}: {summary}")
         print("PASS", label, "->", code)
+    edited_away = dict(pass_comment, body="Scoreboard removed by an edit.")
+    for label, items, secret, enabled, code_expected, state, prefix in [
+        ("status enforced pass", [pass_comment], key, True, 0, "success", "verified"),
+        ("status enforced block", [comment], key, True, 1, "failure", "verified"),
+        ("status enforced missing", [], key, True, 1, "failure", "no verified"),
+        ("status enforced edited-away scoreboard", [edited_away], key, True, 1, "failure", "no verified"),
+        ("status enforced stale head", [stale_pass], key, True, 1, "failure", "no verified"),
+        ("status enforced unsigned", [pass_comment], "", True, 1, "failure", "no verified"),
+        ("status advisory missing", [], key, False, 0, "success", "Advisory"),
+        ("status advisory block", [comment], key, False, 0, "success", "Advisory"),
+        ("status advisory pass", [pass_comment], key, False, 0, "success", "Advisory"),
+        ("status advisory edited-away", [edited_away], key, False, 0, "success", "Advisory"),
+    ]:
+        code, _, status = evaluate_status(items, 7, head, secret, enabled)
+        payload = status_payload(items, 7, head, secret, enabled)
+        if payload != status:
+            raise AssertionError(f"{label}: status_payload disagrees with evaluate_status")
+        if code != code_expected or status["state"] != state:
+            raise AssertionError(f"{label}: expected exit {code_expected}/{state}, "
+                                 f"got {code}/{status['state']}")
+        if status["context"] != STATUS_CONTEXT:
+            raise AssertionError(f"{label}: unexpected context {status['context']!r}")
+        if not status["description"].startswith(prefix):
+            raise AssertionError(f"{label}: unexpected description {status['description']!r}")
+        if len(status["description"]) > 140:
+            raise AssertionError(f"{label}: description exceeds 140 characters")
+        if enabled and code == 0 and secret and state != "success":
+            raise AssertionError(f"{label}: enforced pass did not yield success")
+        print("PASS", label, "->", status["state"], status["description"])
 
 
 def main():
@@ -191,11 +266,15 @@ def main():
     head = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/pulls/{pr}"]))["head"]["sha"]
     key = os.getenv("REVIEW_SIGNING_KEY", "")
     enabled = os.getenv("CI_REVIEW_ENABLED", "false").strip().lower() == "true"
-    code, summary = evaluate(items, pr, head, key, enabled)
+    code, summary, status = evaluate_status(items, pr, head, key, enabled)
     print(summary)
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
             print(summary, file=stream)
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if (os.getenv("GITHUB_ACTIONS", "").strip().lower() == "true" and token
+            and re.fullmatch(r"[0-9a-f]{40}", head)):
+        post_status(repo, head, status)
     if code:
         raise SystemExit(code)
 

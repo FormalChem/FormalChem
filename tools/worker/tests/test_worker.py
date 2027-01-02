@@ -167,6 +167,41 @@ class Offline(unittest.TestCase):
         execute.assert_not_called()
         self.assertEqual(len(self.posts), 1)
 
+    def test_work_real_board_target_populates_acceptance(self):
+        self.issue["title"] = "[TASK-43b] FilmTheory: reaction-enhanced absorption"
+        args = ("work", "--repo", str(ROOT), "--target", "TASK-43b", "--owner", "b",
+                "--dry-run", "--json")
+        plan = json.loads(self.invoke(*args))
+        self.assertEqual(plan["number"], 102)
+        self.assertIsNotNone(plan["acceptance_command"])
+        self.assertIn("lake build FormalChem.ChemicalEngineering.FilmTheory",
+                      plan["acceptance_command"])
+        self.assertFalse(self.posts)
+
+    def test_work_matches_task_from_issue_title_without_issue_number(self):
+        self.issue["title"] = "[TASK-36] example"
+        repo = self.board_repo(
+            "schema_version: 1\ntasks:\n"
+            "- id: TASK-36\n  status: open\n"
+            "  acceptance_command: echo ok\n")
+        args = ("work", "--repo", str(repo), "--target", "#102", "--owner", "b",
+                "--dry-run", "--json")
+        plan = json.loads(self.invoke(*args))
+        self.assertEqual(plan["number"], 102)
+        self.assertEqual(plan["acceptance_command"], "echo ok")
+
+    def test_work_missing_acceptance_command_refuses_real_work(self):
+        repo = self.board_repo(
+            "schema_version: 1\ntasks:\n"
+            "- id: TASK-43b\n  status: open\n  issue_number: 102\n")
+        args = ("work", "--repo", str(repo), "--target", "TASK-43b", "--owner", "b",
+                "--worker-command", "worker -q", "--json")
+        with patch("formalchem_worker.work.subprocess.run") as execute:
+            error = self.invoke(*args, code=1)
+        self.assertIn("acceptance_command", error)
+        execute.assert_not_called()
+        self.assertFalse(self.posts)
+
     def test_review_real_scoreboard(self):
         sha = "a" * 40
 
